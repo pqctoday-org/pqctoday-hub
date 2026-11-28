@@ -31,9 +31,12 @@ afterEach(() => {
   usePersonaStore.getState().setExperienceLevel(null)
 })
 
-// The intro has two Start Quiz buttons: the timed one up top and the topic one after the topic list.
+// The setup asks one question at a time and the last step says Start: go on until it does.
 function startSelectedTopics() {
-  fireEvent.click(screen.getAllByRole('button', { name: 'Start Quiz' }).at(-1)!)
+  while (!screen.queryByRole('button', { name: 'Start' })) {
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Start' }))
 }
 
 function renderQuiz(initialPath: string) {
@@ -67,7 +70,7 @@ describe('a quiz topic that the difficulty filter leaves empty (desktop)', () =>
     startSelectedTopics()
     // The intro is still there and no quiz screen replaced it.
     expect(screen.getByText('PQC Knowledge Quiz')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Exit Quiz/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Exit quiz/ })).not.toBeInTheDocument()
     expect(screen.getByTestId('quiz-no-match')).toBeInTheDocument()
   })
 
@@ -78,7 +81,7 @@ describe('a quiz topic that the difficulty filter leaves empty (desktop)', () =>
     startSelectedTopics()
     const expected = QUIZ_QUESTIONS.filter((q) => q.category === topicWithoutBeginner.id).length
     expect(screen.getByText(`0 of ${expected} answered`)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Check Answer/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Check answer/ })).toBeInTheDocument()
   })
 
   it('shows no notice for a topic that has questions at the current difficulty', () => {

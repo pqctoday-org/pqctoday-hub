@@ -55,6 +55,20 @@ describe('MobileTransitionWizard', () => {
     expect(screen.getByText(/What matters most when moving/)).toBeInTheDocument()
   })
 
+  // ECDH (P-256) has Encryption/KEM and Hybrid KEM rows; both are key establishment, and a choice
+  // selects the name and the group, so the name is one choice, not two identical buttons.
+  it('offers each classical name once per group, even when its rows name different functions', () => {
+    renderWizard()
+    const kemGroup = screen.getByText('KEM').parentElement as HTMLElement
+    const moreKem = within(kemGroup).queryByText(/^\+\d+ more$/)
+    if (moreKem) fireEvent.click(moreKem)
+    const labels = within(kemGroup)
+      .getAllByRole('button')
+      .map((b) => b.textContent ?? '')
+    expect(labels.filter((l) => l === 'ECDH (P-256)')).toHaveLength(1)
+    expect(new Set(labels).size).toBe(labels.length)
+  })
+
   it('the escape hatch to the full table is still present', () => {
     renderWizard()
     expect(screen.getByText('Show full table →')).toBeInTheDocument()

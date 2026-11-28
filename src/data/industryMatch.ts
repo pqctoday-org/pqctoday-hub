@@ -85,3 +85,18 @@ export function matchesIndustry(rowIndustry: string, userIndustry: string): bool
   }
   return (rowIndustry || '').toLowerCase().includes(user.toLowerCase())
 }
+
+/**
+ * Does a product serve `userIndustry`? A product's `industries` column holds every industry the product
+ * states (UX grammar D9; no cap, owner 27 Nov 2026), spelled as the industry list's names (the 24
+ * industry-landscape names plus Critical Manufacturing and Transportation Systems). The product is found
+ * under each of them, by the same sector-key join as every other row, and a Cross-Industry product is found
+ * under every industry. A product with no value in the column is found under none: the free-text
+ * `targetIndustries` is no longer read for this.
+ */
+export function productMatchesIndustry(
+  product: { industries?: readonly string[] },
+  userIndustry: string
+): boolean {
+  return (product.industries ?? []).some((name) => matchesIndustry(name, userIndustry))
+}

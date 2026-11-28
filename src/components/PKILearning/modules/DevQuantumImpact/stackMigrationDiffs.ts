@@ -121,7 +121,7 @@ SSL_CTX_set1_groups_list(ssl_ctx, "X25519MLKEM768:X25519:P-256");`,
     interopCaveats:
       'Pure ML-DSA requires one-shot EVP_DigestSign / EVP_DigestVerify with a NULL digest name (not streaming Update/Final with SHA-256). Check return values strictly (1 = valid on verify, 0 = invalid, other = error).',
     verificationBoundary:
-      'This diff does not verify that your OS/container ships OpenSSL 3.5+, that your FIPS provider certificate approves ML-KEM/ML-DSA, or that fixed-size buffers in callers accommodate 3,309-byte signatures.',
+      'This diff does not verify that your OS/container ships OpenSSL 3.5+, that your FIPS provider certificate approves ML-KEM/ML-DSA, or that fixed-size buffers in callers accommodate 3,309 B signatures.',
   },
   {
     id: 'nodejs',
@@ -179,9 +179,9 @@ const server = tls.createServer({
     apiCapability:
       'Node.js 24+ exposes OpenSSL 3.5+ ML-KEM and ML-DSA natively in node:crypto without third-party native addons. Node 24.5.0+ (and backported 22.20.0+) defaults to X25519MLKEM768 in node:tls.',
     interopCaveats:
-      'ML-KEM decapsulation uses implicit rejection: corrupted ciphertext returns a pseudorandom 32-byte Buffer instead of throwing, so always authenticate ciphertext or check the AEAD tag before using recovered keys.',
+      'ML-KEM decapsulation uses implicit rejection: corrupted ciphertext returns a pseudorandom 32 B Buffer instead of throwing, so always authenticate ciphertext or check the AEAD tag before using recovered keys.',
     verificationBoundary:
-      'This diff does not confirm your production containers run Node 24+ / OpenSSL 3.5+, that @types/node matches runtime overloads, or that HTTP cookie/header budgets fit 3,309-byte ML-DSA-65 JWT signatures.',
+      'This diff does not confirm your production containers run Node 24+ / OpenSSL 3.5+, that @types/node matches runtime overloads, or that HTTP cookie/header budgets fit 3,309 B ML-DSA-65 JWT signatures.',
   },
   {
     id: 'java',

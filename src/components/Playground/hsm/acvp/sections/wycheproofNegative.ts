@@ -136,7 +136,7 @@ export function verdict(
     return {
       ok: true,
       observed: 'byte-equal',
-      details: `${what}[${got!.length}B] byte-equal to the Wycheproof value; upstream result=${result}`,
+      details: `${what}[${got!.length} B] byte-equal to the Wycheproof value; upstream result=${result}`,
     }
   return {
     ok: false,
@@ -358,7 +358,7 @@ export async function runWycheproofEddsaSection(ctx: ClassicalSectionCtx): Promi
         const algorithm = `${spec.curve} EdDSA — Wycheproof (${eName})`
         const testCase =
           `Verify · Wycheproof ${spec.key}_test tg${gi + 1}/tc${t.tcId} · ${spec.curve} · ` +
-          `msg ${t.msg.length / 2}B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+          `msg ${t.msg.length / 2} B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
           (t.result === 'valid'
             ? 'CKR_OK'
             : t.result === 'invalid'
@@ -486,7 +486,7 @@ export async function runWycheproofKeywrapSection(ctx: ClassicalSectionCtx): Pro
         const algorithm = `AES-${g.keySize}-${spec.mode} — Wycheproof (${eName})`
         const testCase =
           `Unwrap · Wycheproof ${spec.key === 'aeskw' ? 'aes_wrap' : 'aes_kwp'}_test tg${gi + 1}/tc${t.tcId} · ` +
-          `AES-${g.keySize} · wrapped ${t.ct.length / 2}B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+          `AES-${g.keySize} · wrapped ${t.ct.length / 2} B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
           (t.result === 'valid'
             ? 'unwrapped CKA_VALUE byte-match'
             : t.result === 'invalid'
@@ -610,7 +610,7 @@ export async function runWycheproofRsaPssSection(ctx: ClassicalSectionCtx): Prom
       const algorithm = `RSA-${g.keySize} PSS ${g.sha} — Wycheproof (${eName})`
       const testCase =
         `Verify · Wycheproof rsa_pss_2048_sha256_mgf1_32_test tg${gi + 1}/tc${t.tcId} · ` +
-        `${g.keySize}-bit · ${g.sha} · ${g.mgf}-${g.mgfSha} · sLen ${g.sLen} · msg ${t.msg.length / 2}B · ` +
+        `${g.keySize}-bit · ${g.sha} · ${g.mgf}-${g.mgfSha} · sLen ${g.sLen} · msg ${t.msg.length / 2} B · ` +
         `flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
         (t.result === 'valid'
           ? 'CKR_OK'

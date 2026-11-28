@@ -16,12 +16,17 @@ import { TLSNegotiationResults } from '../PKILearning/modules/TLSBasics/componen
 import { TLSSummary } from '../PKILearning/modules/TLSBasics/components/TLSSummary'
 import { TLSComparisonTable } from '../PKILearning/modules/TLSBasics/components/TLSComparisonTable'
 import { useSampleTrustDefaults } from '@/components/PKILearning/modules/TLSBasics/utils/useSampleTrustDefaults'
-import { Button } from '@/components/ui/button'
+import { Chip, RoleButton, TimelineLanes, verbLabel, type TimelineLane } from '@/components/grammar'
+import {
+  handshakeMessages,
+  messageSize,
+} from '../PKILearning/modules/TLSBasics/utils/handshakeSequence'
 import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
 import { LIFECYCLE_STYLES, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { bundleFilename, downloadBlob } from '@/services/exportBundle'
 import { runManifestToMarkdown } from '@/services/runManifest'
 import { SaveRunToEvidence } from '@/components/shared/SaveRunToEvidence'
+import { useRegisterToolManifest } from '@/components/Playground/toolFrame/toolSession'
 import { tlsRunManifest, TLS_SIMULATOR_VERSION } from './tlsRunManifest'
 
 export const TLSSimulatorTab: React.FC = () => {
@@ -72,6 +77,9 @@ export const TLSSimulatorTab: React.FC = () => {
       bundleFilename('tls-demo-run', 'md')
     )
   }, [buildRunRecord])
+
+  // Inside a Playground tool frame, the frame's record bar offers this run's record.
+  const framed = useRegisterToolManifest(buildRunRecord)
 
   /* HSM mode toggle removed: it never produced a successful handshake for
    * end-users and the "HSM ON" toggle was misleading. softhsm v3 +
@@ -158,6 +166,23 @@ export const TLSSimulatorTab: React.FC = () => {
     setClientConfig(config)
     setServerConfig(config)
   }, [launchGroup, setClientConfig, setServerConfig, setResults])
+  // The handshake as a message sequence (block 8): one lane per party, each message with its size.
+  const sequenceLanes: TimelineLane[] = (['client', 'server'] as const).map((party) => ({
+    id: party,
+    label: party === 'client' ? 'Client' : 'Server',
+    items: handshakeMessages(results?.trace ?? [])
+      .filter((m) => m.party === party)
+      .map((m) => {
+        const size = messageSize(m)
+        return {
+          id: `${m.seq}-${m.name}`,
+          label: m.note ? `${m.name} (${m.note})` : m.name,
+          date: null,
+          seq: m.seq,
+          chips: size ? <Chip family="category" word={size} /> : undefined,
+        }
+      }),
+  }))
   const [isSpinning, setIsSpinning] = useState(false)
   useEffect(() => {
     setIsSpinning(isSimulating)
@@ -277,50 +302,58 @@ export const TLSSimulatorTab: React.FC = () => {
         </p>
       </WhyThisMatters>
 
-      <div className="flex justify-end gap-3">
-        {lastRun && (
-          <Button
-            variant="outline"
+      <div className="flex flex-wrap justify-end gap-3">
+        {lastRun && !framed && (
+          <RoleButton
             onClick={saveRunRecord}
-            className="flex items-center gap-2 px-4 py-3"
             title="Downloads a small file with the settings, the results and what this run does not prove"
           >
             <Download size={16} aria-hidden="true" />
             Save what this run showed
-          </Button>
+          </RoleButton>
         )}
-        {lastRun && <SaveRunToEvidence getManifest={buildRunRecord} testId="tls-run-record" />}
+        {lastRun && !framed && (
+          <SaveRunToEvidence getManifest={buildRunRecord} testId="tls-run-record" />
+        )}
         {results && (
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="quiet"
             onClick={() => {
               setResults(null)
               clearSession()
             }}
-            className="flex items-center gap-2 px-4 py-3"
           >
-            Reset
-          </Button>
+            {verbLabel('startOver')}
+          </RoleButton>
         )}
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={triggerSimulation}
           disabled={isSpinning}
-          className="flex items-center gap-2 px-6 py-3 text-lg"
+          aria-busy={isSpinning}
         >
           {isSpinning ? (
             <Loader2 size={20} className="animate-spin" aria-hidden="true" />
           ) : (
             <Play size={20} fill="currentColor" aria-hidden="true" />
           )}
-          {results ? 'Run Again' : 'Start Full Interaction'}
-        </Button>
+          {isSpinning ? 'Running…' : verbLabel('run', 'handshake')}
+        </RoleButton>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <TLSClientPanel />
         <TLSServerPanel />
       </div>
+
+      {results && (
+        <TimelineLanes
+          sequence
+          title="Message sequence"
+          lanes={sequenceLanes}
+          emptyThing="messages"
+        />
+      )}
 
       {results && (
         <TLSSummary

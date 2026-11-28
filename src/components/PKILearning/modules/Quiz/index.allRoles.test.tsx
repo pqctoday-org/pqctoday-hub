@@ -55,6 +55,24 @@ afterEach(() => {
   usePersonaStore.getState().setExperienceLevel(null)
 })
 
+// The setup asks one question at a time: Who for, Time, Difficulty, then Topics, whose step says Start.
+const toTopics = () => {
+  while (!screen.queryByRole('button', { name: 'Start' })) {
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  }
+}
+const toWhoFor = () => {
+  while (screen.queryByRole('button', { name: 'Back' })) {
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  }
+}
+const startQuiz = () => {
+  toTopics()
+  fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+}
+// A topic's card has one action, named after the topic.
+const topicCard = (label: string) => screen.getByRole('button', { name: `Add topic: ${label}` })
+
 function renderQuiz(initialPath: string) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
@@ -112,7 +130,7 @@ describe('Quiz "Show questions for all roles" (desktop)', () => {
     usePersonaStore.getState().setPersona(pair.personaId)
     renderQuiz(`/learn/quiz?category=${pair.category}`)
     fireEvent.click(screen.getByRole('button', { name: SHOW_ALL }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'Start Quiz' }).at(-1)!)
+    startQuiz()
     expect(screen.getByText(`0 of ${pair.total} answered`)).toBeInTheDocument()
     expect(usePersonaStore.getState().selectedPersona).toBe(pair.personaId)
   })
@@ -168,7 +186,7 @@ describe('Quiz "My role / All roles" switch on the desktop intro', () => {
   it('is always on the intro when a role is set, with My role selected', () => {
     usePersonaStore.getState().setPersona(pair.personaId)
     renderQuiz('/learn/quiz')
-    const group = screen.getByRole('radiogroup', { name: 'Questions for' })
+    const group = screen.getByRole('radiogroup', { name: 'Who for' })
     expect(within(group).getByRole('radio', { name: /My role/ })).toBeChecked()
     expect(within(group).getByRole('radio', { name: 'All roles' })).not.toBeChecked()
     expect(group).toHaveTextContent(PERSONAS[pair.personaId].label)
@@ -190,7 +208,7 @@ describe('Quiz "My role / All roles" switch on the desktop intro', () => {
 
   it('is not shown when no role is set, because every question already applies', () => {
     renderQuiz('/learn/quiz')
-    expect(screen.queryByRole('radiogroup', { name: 'Questions for' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Who for' })).not.toBeInTheDocument()
   })
 
   it('choosing All roles lists the topics the role had none for, and the note appears', () => {
@@ -235,6 +253,7 @@ describe('Quiz "My role / All roles" switch on the desktop intro', () => {
 
   // The role's own topics are ticked when the intro opens, so the count is read, not assumed.
   const selectedCount = () => {
+    toTopics()
     const match = /(\d+) topics? selected/.exec(document.body.textContent ?? '')
     return match ? Number(match[1]) : 0
   }
@@ -243,17 +262,19 @@ describe('Quiz "My role / All roles" switch on the desktop intro', () => {
     usePersonaStore.getState().setPersona(pair.personaId)
     renderQuiz('/learn/quiz')
     const startedWith = selectedCount()
+    toWhoFor()
     fireEvent.click(screen.getByRole('radio', { name: 'All roles' }))
     const label = QUIZ_CATEGORIES.find((c) => c.id === pair.category)!.label
-    fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`^${label}`) })[0])
+    toTopics()
+    fireEvent.click(topicCard(label))
     expect(selectedCount()).toBe(startedWith + 1)
 
+    toWhoFor()
     fireEvent.click(screen.getByRole('radio', { name: /My role/ }))
     // The topic left the list and its tick left with it; the role's own ticks stay.
     expect(selectedCount()).toBe(startedWith)
     // Start counts only topics the reader can see, so it cannot land on an empty notice.
-    const startButtons = screen.getAllByRole('button', { name: 'Start Quiz' })
-    fireEvent.click(startButtons[startButtons.length - 1])
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(screen.queryByTestId('quiz-no-match')).not.toBeInTheDocument()
   })
 
@@ -261,13 +282,16 @@ describe('Quiz "My role / All roles" switch on the desktop intro', () => {
     usePersonaStore.getState().setPersona(pair.personaId)
     renderQuiz('/learn/quiz')
     const startedWith = selectedCount()
+    toWhoFor()
     fireEvent.click(screen.getByRole('radio', { name: 'All roles' }))
     const ticked = new Set(PERSONAS[pair.personaId].quizCategories as string[])
     const extra = QUIZ_CATEGORIES.find(
       (c) => !ticked.has(c.id) && forRole(pair.personaId, c.id).length > 0
     )!
-    fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`^${extra.label}`) })[0])
+    toTopics()
+    fireEvent.click(topicCard(extra.label))
     expect(selectedCount()).toBe(startedWith + 1)
+    toWhoFor()
     fireEvent.click(screen.getByRole('radio', { name: /My role/ }))
     expect(selectedCount()).toBe(startedWith + 1)
   })
@@ -288,7 +312,7 @@ describe('Quiz "Show questions for all roles" (phone)', () => {
     renderQuiz(`/learn/quiz?category=${pair.category}`)
     const button = screen.getByRole('button', { name: SHOW_ALL })
     expect(button.className).toContain('whitespace-normal')
-    expect(button.className).toContain('min-h-11')
+    expect(button.className).toContain('min-h-touch')
   })
 
   it('a long topic first offers the length choice and repeats that these are all roles', () => {

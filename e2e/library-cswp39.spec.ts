@@ -2,8 +2,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Library detail drawer CSWP 39 cluster — verify the auto-derived link from
- * a library doc → /business zone (via pillar pill) and → /compliance
+ * Library record viewer CSWP 39 cluster — verify the auto-derived link from
+ * a library doc → /business zone (via pillar link) and → /compliance
  * CSWP39Explorer filtered by ref_id (via the evidence-map link).
  *
  * Uses `NIST CSWP 39` as a target — it's the only ref_id with rows in the
@@ -11,16 +11,16 @@ import { test, expect, type Page } from '@playwright/test'
  * spanning all 5 pillars), so the cluster is reliably present. The
  * `BSI TR-02102-2` doc the original (quarantined) version of this spec
  * targeted has since dropped out of that dataset. Opened directly via the
- * `?ref=` deep-link (LibraryViewRedesign.tsx's real drawer-open mechanism)
+ * `?ref=` deep-link (it opens the record viewer as ?open=LIB:<ref>)
  * rather than simulating a search + card click.
  *
  * UN-QUARANTINED 2026-08-02 (design_handoff_2026_pages/IMPLEMENTATION-PLAN-
  * LIBRARY-2026-08-01.md §3.2): the CSWP-39 pillar-pill and evidence-map
  * link were removed with the legacy library card (commit 13a35844) and had
- * no equivalent in the redesign drawer. Both are now restored in
- * LibraryDetailDrawer.tsx (the default redesign detail view) and
- * LibraryDetailPopover.tsx (the legacy table-view popover). Rewritten
- * against the drawer instead of the deleted card. See e2e/TRIAGE.md.
+ * no equivalent in the redesign drawer. Both are now in the one record
+ * viewer (LibraryRecordViewer.tsx, slot V6) and in LibraryDetailPopover.tsx
+ * (Compliance's popover). The two tests run against the record viewer, which
+ * replaced the old Library drawer (4.229.0). See e2e/TRIAGE.md.
  */
 test.beforeEach(async ({ page }) => {
   // Suppress the WhatsNew alertdialog so it doesn't intercept clicks.
@@ -46,24 +46,22 @@ async function openDrawer(page: Page, ref: string) {
   await expect(page.getByRole('heading', { name: 'PQC Library' })).toBeVisible({
     timeout: 15_000,
   })
-  // The drawer is role="dialog" named by the DOCUMENT TITLE, not the ref id
-  // (LibraryDetailDrawer.tsx), so match on role alone — WhatsNew is suppressed
-  // above and the disclaimer is role="alert", so there is no other dialog.
-  const drawer = page.getByRole('dialog')
-  await expect(drawer).toBeVisible({ timeout: 15_000 })
-  return drawer
+  // The record viewer is the one right-hand panel (data-record-viewer), named "Record: <title>".
+  const viewer = page.locator('[data-record-viewer]')
+  await expect(viewer).toBeVisible({ timeout: 15_000 })
+  return viewer
 }
 
-test('library detail drawer pillar pill jumps to /business zone', async ({ page }) => {
-  await openDrawer(page, 'NIST CSWP 39')
+test('library record viewer pillar link jumps to /business zone', async ({ page }) => {
+  const viewer = await openDrawer(page, 'NIST CSWP 39')
 
-  // Any zone pill in the drawer's CSWP-39 requirements section — NIST
+  // Any zone link in the viewer's CSWP-39 requirements section — NIST
   // CSWP 39 spans all 5 pillars, so don't pin to a specific one. The href +
   // URL change after click is the actual contract under test. The
   // /business view itself renders a Welcome state when there are no
   // artifacts (metrics.isFullyEmpty), which is the default in a fresh test
   // browser — so we assert URL hash only, not the destination DOM.
-  const pillarPill = page.locator('a[href^="/business#zone-"]').first()
+  const pillarPill = viewer.locator('a[href^="/business#zone-"]').first()
   await expect(pillarPill).toBeVisible()
   const href = await pillarPill.getAttribute('href')
   expect(href).toMatch(
@@ -73,12 +71,12 @@ test('library detail drawer pillar pill jumps to /business zone', async ({ page 
   await expect(page).toHaveURL(new RegExp(href!.replace('#', '\\#')))
 })
 
-test('library detail drawer evidence-map link deep-links into the Compliance CSWP 39 explorer', async ({
+test('library record viewer evidence-map link deep-links into the Compliance CSWP 39 explorer', async ({
   page,
 }) => {
-  await openDrawer(page, 'NIST CSWP 39')
+  const viewer = await openDrawer(page, 'NIST CSWP 39')
 
-  const evidenceLink = page.locator('a[href*="/compliance?tab=cswp39&evref="]').first()
+  const evidenceLink = viewer.locator('a[href*="/compliance?tab=cswp39&evref="]').first()
   await expect(evidenceLink).toBeVisible()
   await evidenceLink.click()
 

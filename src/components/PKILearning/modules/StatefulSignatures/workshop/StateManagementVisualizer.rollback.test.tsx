@@ -122,7 +122,7 @@ describe('StateManagementVisualizer: Simulate State Loss', () => {
     fireEvent.click(screen.getByRole('button', { name: /Simulate State Loss/ }))
     const result = await screen.findByTestId('rollback-result')
     expect(
-      within(result).getByText(/THE ENGINE LET PART OF THE ROLLBACK THROUGH/)
+      within(result).getByText(/The engine let part of the rollback through/)
     ).toBeInTheDocument()
     expect(within(result).queryByText(/ROLLBACK REFUSED/)).not.toBeInTheDocument()
     expect(result.textContent).not.toContain('no leaf was reused')
@@ -139,7 +139,7 @@ describe('StateManagementVisualizer: Simulate State Loss', () => {
     fireEvent.click(sign)
     expect(await screen.findByText('Counter unavailable')).toBeInTheDocument()
     expect(screen.getByText('Last confirmed used: 1')).toBeInTheDocument()
-    expect(screen.queryByText('KEY EXHAUSTED')).toBeNull()
+    expect(screen.queryByText('Key exhausted')).toBeNull()
     expect(sign).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Reset key' }))
     expect(screen.getByText('Used: 0')).toBeInTheDocument()

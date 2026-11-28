@@ -56,11 +56,16 @@ const open = () =>
       <ChangelogView />
     </MemoryRouter>
   )
+const selectRole = (name: RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name: 'Role' }))
+  fireEvent.click(screen.getByRole('option', { name }))
+}
+
 describe('changelog role tags precede untagged keyword guesses', () => {
   it('keeps explicit selected and multi-role entries, guesses only untagged, and restores all when switched off', () => {
     open()
     expect(screen.getByText('Fixture NIST architect-only')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'For me' }))
+    selectRole(/executive/i)
     expect(screen.getByText('Fixture explicit leader')).toBeInTheDocument()
     expect(screen.getByText('Fixture shared explicit')).toBeInTheDocument()
     expect(screen.getByText('Fixture NIST untagged')).toBeInTheDocument()
@@ -70,14 +75,14 @@ describe('changelog role tags precede untagged keyword guesses', () => {
     expect(screen.getByText(/explicitly tagged for your role/)).toHaveTextContent(
       'Showing 3 entries explicitly tagged for your role, plus 1 matched by keyword'
     )
-    fireEvent.click(screen.getByRole('button', { name: 'For me' }))
+    selectRole(/all roles/i)
     expect(screen.getByText('Fixture NIST architect-only')).toBeInTheDocument()
     expect(screen.getByText('Fixture unrelated')).toBeInTheDocument()
   })
   it('retains search and section intersections and updates when the selected role changes', () => {
     open()
-    fireEvent.click(screen.getByRole('button', { name: 'For me' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search changelog entries' }), {
+    selectRole(/executive/i)
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search changelog entries' }), {
       target: { value: 'NIST' },
     })
     expect(screen.getByText('Fixture NIST untagged')).toBeInTheDocument()
@@ -86,13 +91,14 @@ describe('changelog role tags precede untagged keyword guesses', () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'architect' }))
     expect(screen.getByText('Fixture NIST architect-only')).toBeInTheDocument()
     expect(screen.queryByText('Fixture NIST untagged')).not.toBeInTheDocument()
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search changelog entries' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search changelog entries' }), {
       target: { value: '' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'New Features' }))
+    // The release kinds are now one facet (only the chosen kind is listed), not a toggle that hides a kind
+    fireEvent.click(screen.getByRole('button', { name: /^Bug Fixes/ }))
     expect(screen.queryByText('Fixture NIST architect-only')).not.toBeInTheDocument()
     expect(screen.queryByText('Fixture shared explicit')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'For me' }))
+    selectRole(/all roles/i)
     expect(screen.getByText('Fixture fixed leader')).toBeInTheDocument()
   })
 })

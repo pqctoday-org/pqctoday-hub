@@ -15,20 +15,21 @@ import {
   Key,
   Server,
   Cpu,
-  Loader2,
   AppWindow,
   Globe,
   ShieldCheck,
   Info,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { OperationBar, SetupSheet, type VerdictRowData } from '@/components/grammar'
+import {
+  PlaygroundToolOutput,
+  logLinesToOperations,
+} from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useSyncedToolStep, useToolParam } from '@/components/Playground/toolFrame/toolAddress'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ScopeTransparencyBanner } from '@/components/ui/ScopeTransparencyBanner'
-import {
-  WorkshopOperationLog,
-  type LogEntry,
-} from '@/components/PKILearning/common/WorkshopOperationLog'
+import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
 import {
   TEE_HSM_INTEGRATIONS,
   QUANTUM_THREAT_VECTORS,
@@ -83,6 +84,7 @@ import {
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { clampStep } from '@/utils/clampStep'
+import { formatSessionTime } from '@/lib/format'
 
 const TEE_LIVE_OPERATIONS = [
   'C_GenerateKeyPair',
@@ -234,8 +236,8 @@ function buildProvisioningSteps(
         ? `${integration.pqcSigningAlgo ?? 'ML-DSA-65'} keypair generation`
         : `${integration.currentSigningAlgo} keypair generation`,
       dataSize: pqcMode
-        ? `${mlDsaBytes.publicKey.toLocaleString()}-byte ${mlDsaSet} public key (FIPS 204)`
-        : '~64 bytes (ECDSA public key)',
+        ? `${mlDsaBytes.publicKey.toLocaleString()} B ${mlDsaSet} public key (FIPS 204)`
+        : '~64 B (ECDSA public key)',
     },
     {
       title: 'TLS transport to enclave',
@@ -244,9 +246,7 @@ function buildProvisioningSteps(
         ? "ML-KEM replaces the ECDH key exchange vulnerable to Shor's algorithm. An adversary recording this TLS session today cannot retroactively decrypt it once a CRQC is available (harvest-now-decrypt-later is mitigated). Forward secrecy is preserved per TLS 1.3."
         : 'ECDH P-256 key exchange is quantum-vulnerable. An adversary recording this session can retroactively decrypt the wrapped key material when a cryptographically-relevant quantum computer (CRQC) is available — a harvest-now-decrypt-later (HNDL) attack.',
       crypto: `Key exchange: ${kem} | Auth: ${signingAlgo}`,
-      dataSize: pqcMode
-        ? '~1.5 KB (ML-KEM ciphertext + cert)'
-        : '~200 bytes (ECDH ephemeral + cert)',
+      dataSize: pqcMode ? '~1.5 KB (ML-KEM ciphertext + cert)' : '~200 B (ECDH ephemeral + cert)',
     },
     {
       title: 'Enclave receives wrapped key',
@@ -255,8 +255,8 @@ function buildProvisioningSteps(
         'Wrapping ensures the key is never in plaintext during transit — even if the TLS channel is compromised at the application layer. The wrapping key is derived from the session so only the intended receiver can unwrap it. Without this step, the key is exposed to any process that can intercept the TLS payload.',
       crypto: `AES-256-GCM key wrapping over ${kem} session`,
       dataSize: pqcMode
-        ? `${(mlDsaBytes.privateKey + GCM_WRAP_OVERHEAD_BYTES).toLocaleString()} bytes (${mlDsaBytes.privateKey.toLocaleString()}-byte ${mlDsaSet} private key, FIPS 204, plus ${GCM_WRAP_OVERHEAD_BYTES} bytes of AES-256-GCM wrapping)`
-        : '~100 bytes (wrapped ECDSA private key)',
+        ? `${(mlDsaBytes.privateKey + GCM_WRAP_OVERHEAD_BYTES).toLocaleString()} B (${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key, FIPS 204, plus ${GCM_WRAP_OVERHEAD_BYTES} B of AES-256-GCM wrapping)`
+        : '~100 B (wrapped ECDSA private key)',
     },
     {
       title: 'Enclave unseals with sealing key',
@@ -265,8 +265,8 @@ function buildProvisioningSteps(
         "The sealing key is derived from the enclave identity (MRENCLAVE/MRSIGNER) and CPU secrets — it only exists inside the enclave and cannot be extracted. This ensures only the exact, unmodified enclave code can access the provisioned key. The key size depends on the platform (SGX's sgx_get_key returns a 128-bit key); a 128-bit key (NIST Category 1) is about 2^64 iterations in the idealized Grover model, a thinner model margin than AES-256 (Category 5) and not a demonstrated break.",
       crypto: 'AES-GCM sealing (hardware-derived key; key size per platform)',
       dataSize: pqcMode
-        ? `${mlDsaBytes.privateKey.toLocaleString()}-byte ${mlDsaSet} private key (FIPS 204)`
-        : '~32 bytes (unsealed ECDSA private key)',
+        ? `${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key (FIPS 204)`
+        : '~32 B (unsealed ECDSA private key)',
     },
   ]
 }
@@ -296,8 +296,15 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
 
   const [selectedTeeVendor, setSelectedTeeVendor] = useState<string>('All')
   const [selectedHsmVendor, setSelectedHsmVendor] = useState<string>('All')
-  const [pqcMode, setPqcMode] = useState(false)
-  const [currentStep, setCurrentStep] = useState(initialStep)
+  // ?alg= is the protocol mode (classical is the first, so it has no parameter) and ?step= the
+  // provisioning step: both are kept in the address (P3).
+  const [modeParam, setModeParam] = useToolParam('alg', {
+    allowed: ['classical', 'pqc'],
+    initial: 'classical',
+  })
+  const pqcMode = modeParam === 'pqc'
+  const setPqcMode = (on: boolean) => setModeParam(on ? 'pqc' : 'classical')
+  const [currentStep, setCurrentStep] = useSyncedToolStep(32, initialStep)
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
 
   // Find matching integration
@@ -351,6 +358,24 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
     setLogEntries([])
   }
 
+  // A rejection the learner asked for (a fault injected, or a signer other than the expected one)
+  // is the expected result; any other failure is an error.
+  const rejectionExpected = pqcMode && (channelFault !== 'none' || expectedSigner === 'staging')
+  const provisioningVerdicts: VerdictRowData[] = liveError
+    ? rejectionExpected
+      ? [
+          {
+            id: 'provisioning',
+            label: 'Provisioning',
+            word: 'Rejected as expected',
+            detail: liveError,
+          },
+        ]
+      : []
+    : liveResults.length > 0
+      ? [{ id: 'provisioning', label: 'Provisioning', word: 'Pass' }]
+      : []
+
   const runLiveDemo = useCallback(async () => {
     if (!hsm.moduleRef.current) return
     setLiveRunning(true)
@@ -365,7 +390,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
     const overallStartedAt = performance.now()
     setLogEntries([{ status: 'pending', message: overallLabel }])
 
-    const now = () => new Date().toLocaleTimeString()
+    const now = () => formatSessionTime(new Date())
     const addResult = (r: ProvisioningResult) => {
       setLiveResults((prev) => [...prev, r])
       setCompletedSteps((prev) => new Set([...prev, r.step - 1]))
@@ -1463,192 +1488,213 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
 
       {hsm.isReady && (
         <div className="glass-panel p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold">
-              Run TEE-HSM Key Provisioning ({pqcMode ? 'PQC' : 'Classical'})
-            </p>
-            <Button variant="default" size="sm" onClick={runLiveDemo} disabled={liveRunning}>
-              {liveRunning ? (
-                <>
-                  <Loader2 size={11} className="animate-spin mr-1" aria-hidden="true" /> Running…
-                </>
-              ) : (
-                'Execute (Live WASM)'
-              )}
-            </Button>
-          </div>
+          <p className="text-sm font-semibold">
+            Run TEE-HSM Key Provisioning ({pqcMode ? 'PQC' : 'Classical'})
+          </p>
 
-          {logEntries.length > 0 && (
-            <WorkshopOperationLog entries={logEntries} className="max-h-48" />
-          )}
-
-          {pqcMode && (
-            <div className="space-y-1 text-xs">
-              <label className="block space-y-1">
-                <span className="block font-semibold">Expected sample signer</span>
-                {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-                <select
-                  value={expectedSigner}
-                  aria-describedby={signerHintId}
-                  disabled={liveRunning}
-                  className="min-h-[44px] max-w-full rounded-md border border-border bg-background px-2"
-                  onChange={(event) => {
-                    setExpectedSigner(event.target.value === 'staging' ? 'staging' : 'provisioning')
-                    clearLiveOutcome()
-                  }}
-                >
-                  <option value="provisioning">Fictional provisioning HSM</option>
-                  <option value="staging">Fictional staging HSM</option>
-                </select>
-              </label>
-              <p id={signerHintId} className="text-muted-foreground">
-                The receiver checks the signed statement with the public key selected here before it
-                can unwrap a key. Both sample identities are local software keys.
-              </p>
-            </div>
-          )}
-
-          {pqcMode && (
-            <fieldset
-              className="text-xs space-y-1"
-              data-testid="channel-fault"
-              disabled={liveRunning}
-            >
-              <legend className="font-semibold text-foreground">
-                Channel check (simulated fault injection)
-              </legend>
-              {(
-                [
-                  ['none', 'No fault: right recipient key, committed ciphertext'],
-                  ['swap-ciphertext', 'Receiver gets a different ciphertext of the same length'],
-                  ['wrong-recipient-key', 'Statement names a different recipient ML-KEM key'],
-                  ['replayed-challenge', 'The challenge was already used once (replay)'],
-                ] as const
-              ).map(([id, label]) => (
-                <label key={id} className="flex items-center gap-2 text-muted-foreground">
-                  <input
-                    type="radio"
-                    name="channel-fault"
-                    checked={channelFault === id}
-                    onChange={() => {
-                      setChannelFault(id)
+          <SetupSheet
+            count={2}
+            current={
+              expectedSigner === 'staging' ? 'Fictional staging HSM' : 'Fictional provisioning HSM'
+            }
+          >
+            {pqcMode && (
+              <div className="space-y-1 text-xs">
+                <label className="block space-y-1">
+                  <span className="block font-semibold">Expected sample signer</span>
+                  {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
+                  <select
+                    value={expectedSigner}
+                    aria-describedby={signerHintId}
+                    disabled={liveRunning}
+                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
+                    onChange={(event) => {
+                      setExpectedSigner(
+                        event.target.value === 'staging' ? 'staging' : 'provisioning'
+                      )
                       clearLiveOutcome()
                     }}
-                  />
-                  {label}
+                  >
+                    <option value="provisioning">Fictional provisioning HSM</option>
+                    <option value="staging">Fictional staging HSM</option>
+                  </select>
                 </label>
-              ))}
-            </fieldset>
-          )}
+                <p id={signerHintId} className="text-muted-foreground">
+                  The receiver checks the signed statement with the public key selected here before
+                  it can unwrap a key. Both sample identities are local software keys.
+                </p>
+              </div>
+            )}
 
-          {liveError && (
-            <div role="alert">
-              <ErrorAlert message={liveError} onRetry={() => void runLiveDemo()} />
-            </div>
-          )}
+            {pqcMode && (
+              <fieldset
+                className="text-xs space-y-1"
+                data-testid="channel-fault"
+                disabled={liveRunning}
+              >
+                <legend className="font-semibold text-foreground">
+                  Channel check (simulated fault injection)
+                </legend>
+                {(
+                  [
+                    ['none', 'No fault: right recipient key, committed ciphertext'],
+                    ['swap-ciphertext', 'Receiver gets a different ciphertext of the same length'],
+                    ['wrong-recipient-key', 'Statement names a different recipient ML-KEM key'],
+                    ['replayed-challenge', 'The challenge was already used once (replay)'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <label key={id} className="flex items-center gap-2 text-muted-foreground">
+                    <input
+                      type="radio"
+                      name="channel-fault"
+                      checked={channelFault === id}
+                      onChange={() => {
+                        setChannelFault(id)
+                        clearLiveOutcome()
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </SetupSheet>
 
-          {liveResults.length > 0 && (
-            <div className="space-y-2">
-              {liveResults.map((r) => (
-                <div
-                  key={r.step}
-                  className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
-                >
-                  {/* Step header */}
-                  <div className="flex items-center gap-2">
-                    <CheckCircle size={13} className="text-status-success shrink-0" />
-                    <span className="text-xs font-semibold text-foreground">{r.title}</span>
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
-                    >
-                      {PURPOSE_ICON[r.purpose]}
-                      {PURPOSE_DISPLAY[r.purpose]}
+          <OperationBar
+            runningId={liveRunning ? 'provision' : null}
+            operations={[
+              {
+                id: 'provision',
+                label: 'Run provisioning',
+                onRun: () => void runLiveDemo(),
+                done: liveResults.length > 0,
+              },
+            ]}
+          />
+
+          <PlaygroundToolOutput
+            state={
+              liveRunning
+                ? 'running'
+                : liveError && !rejectionExpected
+                  ? 'error'
+                  : liveResults.length > 0 || liveError
+                    ? 'done'
+                    : 'ready'
+            }
+            label="Provisioning output"
+            firstVerb="Run provisioning"
+            error={liveError ?? undefined}
+            onRetry={() => void runLiveDemo()}
+            operations={logLinesToOperations(logEntries)}
+            verdicts={provisioningVerdicts}
+          >
+            {liveResults.length > 0 && (
+              <div className="space-y-2">
+                {liveResults.map((r) => (
+                  <div
+                    key={r.step}
+                    className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
+                  >
+                    {/* Step header */}
+                    <div className="flex items-center gap-2">
+                      <CheckCircle size={13} className="text-status-success shrink-0" />
+                      <span className="text-xs font-semibold text-foreground">{r.title}</span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
+                      >
+                        {PURPOSE_ICON[r.purpose]}
+                        {PURPOSE_DISPLAY[r.purpose]}
+                      </span>
+                    </div>
+
+                    {/* PKCS#11 call */}
+                    <div className="bg-muted/50 rounded px-2 py-1.5 border border-border/50">
+                      {r.pkcs11Call.split('\n').map((line, i) => (
+                        <p
+                          key={i}
+                          className="text-[11px] font-mono text-muted-foreground break-all"
+                        >
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+
+                    {/* Detail + note */}
+                    <p className="text-[10px] font-mono text-muted-foreground">{r.detail}</p>
+                    <p className="text-[10px] text-muted-foreground italic border-t border-border/30 pt-1">
+                      {r.note}
+                    </p>
+                  </div>
+                ))}
+                <p className="text-[10px] text-muted-foreground">
+                  Real output from SoftHSM3 WASM · PKCS#11 v3.2 ·{' '}
+                  {pqcMode
+                    ? 'Live demo uses ML-DSA-65 + ML-KEM-768; select a vendor above to see algorithm differences.'
+                    : 'Switch to PQC mode to run ML-DSA-65 + ML-KEM-768 + HKDF.'}
+                </p>
+              </div>
+            )}
+
+            {/* Vendor-specific notes when scenario is selected */}
+            {liveResults.length > 0 && integration && (
+              <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1">
+                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Server size={12} className="text-primary" />
+                  {selectedHsmVendor} + {teeArch?.name ?? selectedTeeVendor} — Integration Notes
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
+                  <div>
+                    <span className="text-muted-foreground">Channel type: </span>
+                    <span className="text-foreground font-medium">
+                      {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                     </span>
                   </div>
-
-                  {/* PKCS#11 call */}
-                  <div className="bg-muted/50 rounded px-2 py-1.5 border border-border/50">
-                    {r.pkcs11Call.split('\n').map((line, i) => (
-                      <p key={i} className="text-[11px] font-mono text-muted-foreground break-all">
-                        {line}
-                      </p>
-                    ))}
+                  <div>
+                    <span className="text-muted-foreground">Mutual attestation: </span>
+                    <span
+                      className={
+                        integration.mutualAttestation
+                          ? 'text-status-success font-medium'
+                          : 'text-status-error font-medium'
+                      }
+                    >
+                      {integration.mutualAttestation ? 'Yes' : 'No'}
+                    </span>
                   </div>
-
-                  {/* Detail + note */}
-                  <p className="text-[10px] font-mono text-muted-foreground">{r.detail}</p>
-                  <p className="text-[10px] text-muted-foreground italic border-t border-border/30 pt-1">
-                    {r.note}
+                  <div>
+                    <span className="text-muted-foreground">TLS channel binding: </span>
+                    <span
+                      className={
+                        integration.tlsChannelBinding
+                          ? 'text-status-success font-medium'
+                          : 'text-muted-foreground font-medium'
+                      }
+                    >
+                      {integration.tlsChannelBinding ? 'Yes' : 'No'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Migration complexity: </span>
+                    <span
+                      className={`font-bold rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
+                    >
+                      {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
+                        integration.migrationComplexity}
+                    </span>
+                  </div>
+                </div>
+                <HsmCapabilityEvidence
+                  softwareName={CAPABILITY_PRODUCT_BY_INTEGRATION[integration.id]}
+                />
+                {integration.notes && (
+                  <p className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                    Integration scenario, not deployment evidence: {integration.notes}
                   </p>
-                </div>
-              ))}
-              <p className="text-[10px] text-muted-foreground">
-                Real output from SoftHSM3 WASM · PKCS#11 v3.2 ·{' '}
-                {pqcMode
-                  ? 'Live demo uses ML-DSA-65 + ML-KEM-768; select a vendor above to see algorithm differences.'
-                  : 'Switch to PQC mode to run ML-DSA-65 + ML-KEM-768 + HKDF.'}
-              </p>
-            </div>
-          )}
-
-          {/* Vendor-specific notes when scenario is selected */}
-          {liveResults.length > 0 && integration && (
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1">
-              <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <Server size={12} className="text-primary" />
-                {selectedHsmVendor} + {teeArch?.name ?? selectedTeeVendor} — Integration Notes
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
-                <div>
-                  <span className="text-muted-foreground">Channel type: </span>
-                  <span className="text-foreground font-medium">
-                    {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Mutual attestation: </span>
-                  <span
-                    className={
-                      integration.mutualAttestation
-                        ? 'text-status-success font-medium'
-                        : 'text-status-error font-medium'
-                    }
-                  >
-                    {integration.mutualAttestation ? 'Yes' : 'No'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">TLS channel binding: </span>
-                  <span
-                    className={
-                      integration.tlsChannelBinding
-                        ? 'text-status-success font-medium'
-                        : 'text-muted-foreground font-medium'
-                    }
-                  >
-                    {integration.tlsChannelBinding ? 'Yes' : 'No'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Migration complexity: </span>
-                  <span
-                    className={`font-bold rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
-                  >
-                    {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
-                      integration.migrationComplexity}
-                  </span>
-                </div>
+                )}
               </div>
-              <HsmCapabilityEvidence
-                softwareName={CAPABILITY_PRODUCT_BY_INTEGRATION[integration.id]}
-              />
-              {integration.notes && (
-                <p className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
-                  Integration scenario, not deployment evidence: {integration.notes}
-                </p>
-              )}
-            </div>
-          )}
+            )}
+          </PlaygroundToolOutput>
         </div>
       )}
 

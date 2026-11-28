@@ -29,7 +29,7 @@ function context() {
 describe('SUCI shared-secret failure gate', () => {
   beforeEach(() => vi.resetAllMocks())
   it.each(['A', 'B'] as const)(
-    'retains actual 32-byte output and clears downstream state in profile %s',
+    'retains actual 32 B output and clears downstream state in profile %s',
     async (profile) => {
       const ctx = context()
       vi.mocked(openSSLService.execute).mockImplementation(async (command) => ({
@@ -121,7 +121,7 @@ describe('SUCI shared-secret failure gate', () => {
   it('rejects malformed supplied vector bytes rather than silently coercing them', async () => {
     const ctx = context()
     ctx.enableTestMode({ profileA: { hnPriv: '', ephPriv: '', zEcdh: 'zz' } })
-    await expect(ctx.computeSharedSecret('A', 'private', 'public')).rejects.toThrow(/32 bytes/)
+    await expect(ctx.computeSharedSecret('A', 'private', 'public')).rejects.toThrow(/32 B/)
     expect(openSSLService.execute).not.toHaveBeenCalled()
   })
 })

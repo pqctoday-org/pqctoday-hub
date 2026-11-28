@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback } from 'react'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
@@ -14,6 +15,7 @@ import {
   CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '../../PQCRiskManagement/data/cnsaLabels'
+import { formatDateStamp } from '@/lib/format'
 
 const MODULE_ID = 'vendor-risk'
 
@@ -240,7 +242,7 @@ export function renderContractPreview(
   data: Record<string, Record<string, string | string[]>>
 ): string {
   let md = '# PQC VENDOR CONTRACT REQUIREMENTS\n\n'
-  md += `**Document Generated:** ${new Date().toLocaleDateString()}\n`
+  md += `**Document Generated:** ${formatDateStamp(new Date())}\n`
   md += '**Classification:** Draft — For Legal Review\n\n---\n\n'
 
   // PQC Timeline
@@ -444,12 +446,12 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
 
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
-      const md = renderContractPreview(data)
+      const md = markSampleReport(data, renderContractPreview(data))
       addExecutiveDocument({
         id: `contract-clause-${Date.now()}`,
         moduleId: MODULE_ID,
         type: 'contract-clause',
-        title: `PQC Vendor Contract Requirements — ${new Date().toLocaleDateString()}`,
+        title: `PQC Vendor Contract Requirements — ${formatDateStamp(new Date())}`,
         data: md,
         // Persist the raw form so the draft is restorable on remount.
         inputs: data,
@@ -496,10 +498,14 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
         review any language before it goes into a vendor agreement.
       </div>
       {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Contract scope informed by ${seedSources.join(' + ')}.`} />
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Contract scope informed by ${seedSources.join(' + ')}.`}
+        />
       )}
       {lowReadinessVendors.length > 0 && (
         <PreFilledBanner
+          sources={['your Step 2 scorecard']}
           summary={`Pre-filled with ${lowReadinessVendors.length} low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} from Step 2: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
         />
       )}
@@ -522,6 +528,7 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
       </div>
 
       <ArtifactBuilder
+        hasDocumentSeed={seedSources.length > 0}
         title="PQC Vendor Contract Requirements"
         description="Generated contract clauses for vendor PQC compliance."
         sections={CONTRACT_SECTIONS}

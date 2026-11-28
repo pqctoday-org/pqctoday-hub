@@ -201,8 +201,8 @@ export const MLKEMRoundTrip = () => {
           {ciphertext && secret ? (
             <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
               <dt className="text-xs text-muted-foreground">Encapsulation returned</dt>
-              <dd className="text-foreground">Ciphertext: {ciphertext.length} bytes</dd>
-              <dd className="text-foreground">Shared secret: {secret.length} bytes</dd>
+              <dd className="text-foreground">Ciphertext: {ciphertext.length} B</dd>
+              <dd className="text-foreground">Shared secret: {secret.length} B</dd>
               <dd className="font-mono text-xs break-all text-foreground">{toHex(secret)}</dd>
             </div>
           ) : null}

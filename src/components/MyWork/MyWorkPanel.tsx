@@ -40,6 +40,7 @@ import { addressOf, currentContentVersion } from '@/services/myWork/tags'
 import { buildMarkdown, downloadMarkdown } from '@/services/myWork/markdownExport'
 import { trackMyWork } from '@/services/myWork/myWorkAnalytics'
 import { useTagLabels } from './useTagLabels'
+import { formatDate } from '@/lib/format'
 
 export interface MyWorkPanelProps {
   /** The learner's objectives, for the filter and for filing outputs. Omit when there are none. */
@@ -68,20 +69,11 @@ const TYPE_FILTERS: { id: TypeFilter; label: string }[] = [
 
 const dayHeading = (day: string): string => {
   const d = new Date(`${day}T12:00:00`)
-  return Number.isNaN(d.getTime())
-    ? day
-    : d.toLocaleDateString('en-GB', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+  return Number.isNaN(d.getTime()) ? day : formatDate(d, 'day', { relative: false })
 }
 const shortDay = (iso: string): string => {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return Number.isNaN(d.getTime()) ? '' : formatDate(d, 'day', { relative: false })
 }
 
 const CLAMP = 280
@@ -289,7 +281,7 @@ export function MyWorkPanel({
               {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown opens a portal menu; this short inline choice is better as the native control */}
               <select
                 id={`${uid}-file-${o.id}`}
-                className="min-h-[44px] rounded-full border-2 border-ink bg-card px-3 text-sm text-card-foreground"
+                className="min-h-touch rounded-full border-2 border-ink bg-card px-3 text-sm text-card-foreground"
                 value={
                   o.objectiveId && objectives.some((x) => x.id === o.objectiveId)
                     ? o.objectiveId
@@ -438,6 +430,9 @@ export function MyWorkPanel({
             Add a comment on any lesson or section, save an answer from the Assistant, or run a
             tool. It appears here, on this device.
           </p>
+          <StoryButton variant="quiet" onClick={() => open('/learn?mode=mypath')}>
+            Start a module
+          </StoryButton>
         </div>
       ) : (
         <>

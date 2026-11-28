@@ -13,6 +13,9 @@
  * Timing alone does not establish task scope or sufficient funded capacity.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { CalendarClock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,6 +25,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { getCswp39RefForArtifactType } from '@/components/BusinessCenter/businessToolsRegistry'
 import { Cswp39SectionBadge } from '@/components/BusinessCenter/widgets/Cswp39SectionBadge'
+import { formatDateStamp } from '@/lib/format'
 
 /** Default already-funded refresh programs the user can edit, add to, or remove. */
 export const SEED_PROGRAM_NAMES = [
@@ -209,6 +213,17 @@ export const RefreshCycleAlignment: React.FC = () => {
     }
   })
 
+  const loadSample = () =>
+    setState({
+      planningHorizonYears: '3',
+      rows: SEED_PROGRAM_NAMES.map((programName) => ({
+        id: newId(),
+        programName,
+        nextRefreshYear: '',
+        pqcTaskToEmbed: '',
+      })),
+    })
+
   const set = <K extends keyof RefreshState>(key: K, value: RefreshState[K]) =>
     setState((prev) => ({ ...prev, [key]: value }))
 
@@ -218,14 +233,17 @@ export const RefreshCycleAlignment: React.FC = () => {
       rows: prev.rows.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     }))
 
-  const addRow = () =>
+  // The open row is ?open=<program id>: the table lists the programs, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(state.rows.map((row) => row.id))
+
+  const addRow = () => {
+    const id = newId()
     setState((prev) => ({
       ...prev,
-      rows: [
-        ...prev.rows,
-        { id: newId(), programName: '', nextRefreshYear: '', pqcTaskToEmbed: '' },
-      ],
+      rows: [...prev.rows, { id, programName: '', nextRefreshYear: '', pqcTaskToEmbed: '' }],
     }))
+    setOpen(id)
+  }
 
   const removeRow = (id: string) =>
     setState((prev) => ({ ...prev, rows: prev.rows.filter((row) => row.id !== id) }))
@@ -252,6 +270,38 @@ export const RefreshCycleAlignment: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={loadSample} />
+      <StatTiles
+        title="Refresh programs"
+        tiles={[
+          {
+            id: 'programs',
+            label: 'Programs',
+            value: String(state.rows.length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'dated',
+            label: 'With a next refresh year',
+            value: String(state.rows.filter((r) => r.nextRefreshYear.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'tasks',
+            label: 'With a PQC task',
+            value: String(state.rows.filter((r) => r.pqcTaskToEmbed.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'horizon',
+            label: 'Planning horizon',
+            value: state.planningHorizonYears.trim()
+              ? `${state.planningHorizonYears.trim()} yr`
+              : 'Not recorded',
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
       <header className="flex items-start gap-3">
         <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -347,6 +397,37 @@ export const RefreshCycleAlignment: React.FC = () => {
           the program horizon. The planning window starts in {currentYear}. Check funding and task
           completion in their source records.
         </p>
+        {alignedRows.length > 0 && (
+          <DataTable
+            title="Refresh program list"
+            hideTitle
+            caption="Refresh program list"
+            rows={alignedRows}
+            getTag={({ row }) => row.id}
+            onOpen={(id) => setOpen(id)}
+            openTag={open}
+            columns={[
+              {
+                key: 'programName',
+                header: 'Refresh program',
+                phone: 'title',
+                render: ({ row }) => row.programName || 'Unnamed refresh program',
+              },
+              {
+                key: 'nextRefreshYear',
+                header: 'Next refresh',
+                phone: 'status',
+                render: ({ row }) => row.nextRefreshYear,
+              },
+              {
+                key: 'pqcTaskToEmbed',
+                header: 'PQC task to embed',
+                phone: 'meta',
+                render: ({ row }) => row.pqcTaskToEmbed,
+              },
+            ]}
+          />
+        )}
         <div className="space-y-3">
           {alignedRows.map(({ row, align }) => {
             const badge = ALIGN_BADGE[align]
@@ -355,7 +436,9 @@ export const RefreshCycleAlignment: React.FC = () => {
                 key={row.id}
                 role="group"
                 aria-label={row.programName || 'Unnamed refresh program'}
-                className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr_1.6fr_auto] gap-3 items-end border-b border-border pb-3 last:border-b-0 last:pb-0"
+                data-register-row={row.id}
+                aria-current={open === row.id ? 'true' : undefined}
+                className={`grid grid-cols-1 sm:grid-cols-[1.4fr_1fr_1.6fr_auto] gap-3 items-end border-b border-border pb-3 last:border-b-0 last:pb-0 ${open === row.id ? 'ring-2 ring-highlight-border rounded-2xl p-2' : ''}`}
               >
                 <div className="block">
                   <label
@@ -450,15 +533,7 @@ export const RefreshCycleAlignment: React.FC = () => {
             )
           })}
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={addRow}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
-        >
-          + Add refresh program
-        </Button>
+        <RoleButton onClick={addRow}>{verbLabel('add', 'refresh program')}</RoleButton>
       </section>
 
       <ExportableArtifact
@@ -477,7 +552,7 @@ export const RefreshCycleAlignment: React.FC = () => {
             id: `refresh-cycle-alignment-${Date.now()}`,
             moduleId: 'migration-program',
             type: 'refresh-cycle-alignment',
-            title: `Refresh-Cycle Alignment — ${new Date().toLocaleDateString()}`,
+            title: `Refresh-Cycle Alignment — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: {
               ...state,
@@ -490,8 +565,8 @@ export const RefreshCycleAlignment: React.FC = () => {
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Save this alignment to your Command Center, or export as markdown / PDF / Word. This is a
-          Phase-4 Activity 4.3 timing worksheet, not evidence of cost avoidance.
+          Save this alignment to your Command Center, or export as Markdown, PDF, Word or CSV. This
+          is a Phase-4 Activity 4.3 timing worksheet, not evidence of cost avoidance.
         </p>
       </ExportableArtifact>
     </div>

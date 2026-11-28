@@ -1,168 +1,344 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Rules & Standards — an educational applicability catalogue.
+ * Rules & standards — an educational applicability catalogue, as the list shape (decisions 69, 114).
  *
- * The page's other tabs browse a 197-row catalogue. This one answers the
- * question the catalogue makes you work out for yourself, using the tiering the
- * applicability engine already computes. Three rules hold it honest:
+ * Records are listed on arrival: with no country and no sector chosen the list holds every active
+ * entry, and the lens (Industry, Geography, the Role pill) narrows it. Once a scope is set the rows
+ * carry the applicability engine's tier and reason. Three rules hold it honest:
  *
- *  - Reasons are the engine's own structured source classification rendered as
- *    concise copy; the UI does not invent a regulator or jurisdiction label.
- *  - Requirement counts are context, never a denominator. Nothing here shows a
- *    percentage over requirements, because the requirement corpus is
- *    model-extracted and a percentage would claim more than it can carry.
- *  - The advisory band collapses on arrival. For an EU finance profile it is 23
- *    sector-matched global standards against 12 mandatory; expanded by default
- *    it would recreate the catalogue-browser problem this tab replaces.
+ *  - Reasons are the engine's own structured source classification rendered as concise copy; the UI
+ *    does not invent a regulator or jurisdiction label.
+ *  - Requirement counts are context, never a denominator. Nothing here shows a percentage over
+ *    requirements, because the requirement corpus is model-extracted.
+ *  - Role is a reading lens: it re-orders and annotates, and every row always survives.
+ *
+ * First screen: the one filter row (lens, Requires PQC pills, search), the At a glance tiles (the
+ * PQC requirement of the list), then the list. The binding and applicability groups are the facet
+ * column; the scope sentences and the last data change are closed sections after the list.
  */
-import { cswp39Note } from '@/data/complianceData'
-import { frameworkDateLine } from '@/utils/frameworkDateLine'
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Info, ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
 import {
-  complianceFrameworks,
-  PQC_REQUIREMENT_LABEL as PQC_LABEL,
-  type ComplianceFramework,
-  type PQCRequirement,
-} from '@/data/complianceData'
-import {
-  TIER_META,
-  TIER_ORDER,
-  type ApplicabilityTier,
-  type UserProfile,
-} from '@/utils/applicabilityEngine'
+  RecordList,
+  SortControl,
+  StatTiles,
+  type ActiveFilter,
+  type FacetColumnGroup,
+  type ShapeSection,
+} from '@/components/grammar'
+import { bindingDataPresent, type BodyType } from '@/data/complianceData'
+import { TIER_META, TIER_ORDER, type ApplicabilityTier } from '@/utils/applicabilityEngine'
+import { BINDING_GROUP_META, bindingGroupOf, type BindingGroup } from '@/utils/bindingSplit'
 import type { PersonaId } from '@/data/learningPersonas'
-import { applyRoleOrder, roleFramingFor, roleNoteFor } from './roleLens'
+import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { useRevisions } from '@/hooks/useRevisions'
+import { applyRoleOrder, roleFramingFor, roleNoteFor } from './roleLens'
 import { formatChangeDate, summarizeRecentChanges } from './recentChanges'
-import { InlineScopeStep, isScopeIncomplete, scopeValue } from '@/components/common/InlineScopeStep'
+import { summarize, type ObligationRow } from './obligationsModel'
+import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
 import {
-  buildObligations,
-  groupObligations,
-  summarize,
-  COLLAPSED_BY_DEFAULT,
-  type ObligationRow,
-} from './obligationsModel'
-import { SourceFreshnessBadge } from '../SourceFreshnessBadge'
-import { summarizeComplianceDataQuality } from '../complianceDataQuality'
-
-const TIER_TONE: Record<ApplicabilityTier, string> = {
-  mandatory: 'text-status-error',
-  recognized: 'text-status-warning',
-  'cross-border': 'text-status-info',
-  advisory: 'text-status-info',
-  derived: 'text-muted-foreground',
-  informational: 'text-muted-foreground',
-}
-
-const PQC_TONE: Record<PQCRequirement, string> = {
-  yes: 'text-status-error',
-  partial: 'text-status-warning',
-  expected: 'text-status-warning',
-  guidance: 'text-status-info',
-  no: 'text-muted-foreground',
-  unknown: 'text-muted-foreground',
-}
-
-const COUNTRY_ANY = 'All'
-
-/** Region codes are storage values; these are what a reader should see. */
-const REGION_LABEL: Record<string, string> = {
-  eu: 'European Union',
-  americas: 'Americas',
-  apac: 'Asia-Pacific',
-  mena: 'Middle East & Africa',
-  global: 'Global',
-}
+  BODY_TYPE_LABEL,
+  PQC_STATUS_ORDER,
+  frameworkRichRow,
+  frameworkTag,
+  pqcStatusWord,
+  type PqcStatusWord,
+} from '../complianceRowParts'
+import { FRAMEWORK_SORT_OPTIONS, sortFrameworks, type FrameworkSortOption } from '../landscapeModel'
+import type { ComplianceFramework } from '@/data/complianceData'
 
 interface ObligationsTabProps {
-  /** Scope the register is computed for. `country` may be null — see the note. */
-  profile: UserProfile
-  /** Page-local country override; `All` means "fall back to the profile". */
-  countryValue: string
-  onCountryChange: (country: string) => void
-  /**
-   * Sector, shown read-only. It is the top bar's Industry — this tab no longer
-   * offers its own picker for it (2026-08-11), so there is no `onSectorChange`.
-   */
-  sectorValue: string
-  onOpenDetail: (framework: ComplianceFramework) => void
+  chrome: ComplianceChrome
+  /** The register: the engine's rows for the chosen scope, or every active entry when none is set. */
+  rows: ObligationRow[]
   /** Reading order and per-row annotation only — never what applies. */
   persona: PersonaId | null
+  /** The Role pill is on: the list is read in the role's order. */
+  roleOrdered: boolean
+  onOpenDetail: (framework: ComplianceFramework) => void
+  /** The framework whose viewer is open: its row is marked. */
+  openFrameworkId?: string | null
+}
+
+const CSWP_STAGES = ['governance', 'lifecycle', 'assurance'] as const
+type CswpStage = (typeof CSWP_STAGES)[number] | 'none'
+
+const cswpStageOf = (row: ObligationRow): CswpStage => {
+  const tags = (row.framework.cswp39Tags ?? []).map((t) => t.replace('cswp39:', ''))
+  return CSWP_STAGES.find((s) => tags.includes(s)) ?? 'none'
+}
+
+const CSWP_STAGE_LABEL: Record<CswpStage, string> = {
+  governance: 'Governance',
+  lifecycle: 'Lifecycle',
+  assurance: 'Assurance',
+  none: 'No CSWP.39 stage applies',
 }
 
 export function ObligationsTab({
-  profile,
-  countryValue,
-  onCountryChange,
-  sectorValue,
-  onOpenDetail,
+  chrome,
+  rows,
   persona,
+  roleOrdered,
+  onOpenDetail,
+  openFrameworkId,
 }: ObligationsTabProps) {
-  const rows = useMemo(() => buildObligations(profile), [profile])
-  const groups = useMemo(
-    () =>
-      groupObligations(rows).map((group) => ({
-        ...group,
-        rows: applyRoleOrder(group.rows, persona),
-      })),
-    [rows, persona]
-  )
-  const totals = useMemo(() => summarize(rows), [rows])
-  const dataQuality = useMemo(() => summarizeComplianceDataQuality(complianceFrameworks), [])
+  const [pqc, setPqc] = useState<PqcStatusWord | null>(null)
+  const [binding, setBinding] = useState<BindingGroup | null>(null)
+  const [tier, setTier] = useState<ApplicabilityTier | null>(null)
+  const [body, setBody] = useState<BodyType | null>(null)
+  const [stage, setStage] = useState<CswpStage | null>(null)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<FrameworkSortOption>('deadline')
+  const [searchFocus, setSearchFocus] = useState(0)
 
-  // Re-homes the About-strip's revisions feed, scoped to this reader's rows.
+  const myFrameworks = useComplianceSelectionStore((s) => s.myFrameworks)
+  const toggleMyFramework = useComplianceSelectionStore((s) => s.toggleMyFramework)
   const { revisions } = useRevisions()
   const changes = useMemo(() => summarizeRecentChanges(revisions, rows), [revisions, rows])
+  const showBinding = bindingDataPresent()
+  const scoped = rows.some((r) => r.scoped)
+  const totals = useMemo(() => summarize(rows), [rows])
 
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const isOpen = (tier: ApplicabilityTier) => expanded[tier] ?? !COLLAPSED_BY_DEFAULT.has(tier)
+  // The list in the chosen sort; a scoped register keeps its tiers together (strongest first).
+  const ordered = useMemo(() => {
+    const sortedFw = sortFrameworks(
+      rows.map((r) => r.framework),
+      sort
+    )
+    const byId = new Map(rows.map((r) => [r.framework.id, r]))
+    const sortedRows = sortedFw.map((fw) => byId.get(fw.id)!)
+    const tiered = scoped
+      ? [...sortedRows].sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier))
+      : sortedRows
+    return roleOrdered ? applyRoleOrder(tiered, persona) : tiered
+  }, [rows, sort, scoped, roleOrdered, persona])
 
-  const countryItems = useMemo(
-    () => [COUNTRY_ANY, ...ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b))],
-    []
-  )
-  const pickers = {
-    countryValue,
-    onCountryChange,
-    sectorValue,
-    countryItems,
-    profile,
+  const matches = (
+    row: ObligationRow,
+    skip?: 'pqc' | 'binding' | 'tier' | 'body' | 'stage'
+  ): boolean => {
+    const fw = row.framework
+    if (skip !== 'pqc' && pqc && pqcStatusWord(fw.pqcRequirement) !== pqc) return false
+    if (skip !== 'binding' && binding && bindingGroupOf(fw.bindingStatus) !== binding) return false
+    if (skip !== 'tier' && tier && row.tier !== tier) return false
+    if (skip !== 'body' && body && fw.bodyType !== body) return false
+    if (skip !== 'stage' && stage && cswpStageOf(row) !== stage) return false
+    const q = query.trim().toLowerCase()
+    return !q || `${fw.id} ${fw.label} ${fw.description}`.toLowerCase().includes(q)
   }
-  // What the register is actually using — the page override, else the profile
-  // fallback (assessment answer). The inline step asks only for what is missing.
-  const usedCountry = scopeValue(
-    countryValue !== COUNTRY_ANY ? countryValue : profile.country,
-    'Global'
-  )
-  const usedSector = scopeValue(sectorValue !== COUNTRY_ANY ? sectorValue : profile.industry)
-  const scopeStep = {
-    country: usedCountry,
-    countryItems,
-    onCountryChange,
-    sector: usedSector,
+  const visible = ordered.filter((r) => matches(r))
+
+  const count = (predicate: (r: ObligationRow) => boolean, skip: Parameters<typeof matches>[1]) =>
+    rows.filter((r) => matches(r, skip) && predicate(r)).length
+
+  const pqcCounts = PQC_STATUS_ORDER.map((p) => ({
+    word: p.word,
+    count: rows.filter((r) => pqcStatusWord(r.framework.pqcRequirement) === p.word).length,
+  }))
+
+  const clearAll = () => {
+    setPqc(null)
+    setBinding(null)
+    setTier(null)
+    setBody(null)
+    setStage(null)
+    setQuery('')
+    setSearchFocus((n) => n + 1)
   }
+  const activeFilters: ActiveFilter[] = [
+    ...(pqc ? [{ id: 'pqc', label: `Requires PQC: ${pqc}`, onClear: () => setPqc(null) }] : []),
+    ...(binding
+      ? [
+          {
+            id: 'binding',
+            label: `Binding status: ${BINDING_GROUP_META[binding].label}`,
+            onClear: () => setBinding(null),
+          },
+        ]
+      : []),
+    ...(tier
+      ? [
+          {
+            id: 'tier',
+            label: `Applicability: ${TIER_META[tier].label}`,
+            onClear: () => setTier(null),
+          },
+        ]
+      : []),
+    ...(body
+      ? [
+          {
+            id: 'body',
+            label: `Source type: ${BODY_TYPE_LABEL[body]}`,
+            onClear: () => setBody(null),
+          },
+        ]
+      : []),
+    ...(stage
+      ? [
+          {
+            id: 'stage',
+            label: `CSWP.39: ${CSWP_STAGE_LABEL[stage]}`,
+            onClear: () => setStage(null),
+          },
+        ]
+      : []),
+  ]
 
-  return (
-    <div className="space-y-4">
-      <ScopeBar {...pickers} totals={totals} framing={roleFramingFor(persona)} />
+  const bodyTypes = Array.from(new Set(rows.map((r) => r.framework.bodyType)))
+  const facets: FacetColumnGroup[] = [
+    ...(showBinding
+      ? [
+          {
+            id: 'binding',
+            title: 'Binding status',
+            active: binding !== null,
+            items: (['binding', 'guidance', 'unclassified'] as BindingGroup[]).map((g) => ({
+              id: g,
+              label: BINDING_GROUP_META[g].label,
+              count: count((r) => bindingGroupOf(r.framework.bindingStatus) === g, 'binding'),
+              pressed: binding === g,
+              detail: BINDING_GROUP_META[g].description,
+              onToggle: (on: boolean) => setBinding(on ? g : null),
+            })),
+          },
+        ]
+      : []),
+    ...(scoped
+      ? [
+          {
+            id: 'tier',
+            title: 'Applicability',
+            active: tier !== null,
+            items: TIER_ORDER.filter((t) => (totals.byTier[t] ?? 0) > 0).map((t) => ({
+              id: t,
+              label: TIER_META[t].label,
+              count: count((r) => r.tier === t, 'tier'),
+              pressed: tier === t,
+              detail: TIER_META[t].description,
+              onToggle: (on: boolean) => setTier(on ? t : null),
+            })),
+          },
+        ]
+      : []),
+    {
+      id: 'body',
+      title: 'Source type',
+      defaultOpen: false,
+      active: body !== null,
+      items: bodyTypes.map((b) => ({
+        id: b,
+        label: BODY_TYPE_LABEL[b],
+        count: count((r) => r.framework.bodyType === b, 'body'),
+        pressed: body === b,
+        onToggle: (on: boolean) => setBody(on ? b : null),
+      })),
+    },
+    {
+      id: 'stage',
+      title: 'NIST CSWP 39 stage',
+      defaultOpen: false,
+      active: stage !== null,
+      items: ([...CSWP_STAGES, 'none'] as CswpStage[]).map((s) => ({
+        id: s,
+        label: CSWP_STAGE_LABEL[s],
+        count: count((r) => cswpStageOf(r) === s, 'stage'),
+        pressed: stage === s,
+        onToggle: (on: boolean) => setStage(on ? s : null),
+      })),
+    },
+  ]
 
-      <aside className="rounded-xl border border-border bg-muted/20 px-3.5 py-3 text-[11px] text-muted-foreground">
-        <span className="font-semibold text-foreground">Catalogue coverage:</span>{' '}
-        {dataQuality.sourceCheckRecorded.toLocaleString()} of {dataQuality.total.toLocaleString()}{' '}
-        active entries have a source check recorded within the last 12 months;{' '}
-        {dataQuality.sourceCheckOlderThanYear.toLocaleString()} have an older check and{' '}
-        {dataQuality.sourceCheckMissing.toLocaleString()} have no recorded check date. Missing
-        freshness means “not tracked,” not “obsolete.”{' '}
-        {dataQuality.bindingRows - dataQuality.bindingRowsMissingBasis} of {dataQuality.bindingRows}{' '}
-        binding-classified entries include a stated basis.
-      </aside>
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`${rows.length.toLocaleString('en-GB')} rules and standards`}
+      tiles={[
+        { word: 'Required' as const, label: 'Requires PQC' },
+        { word: 'Expected' as const, label: 'PQC expected' },
+        { word: 'Guidance' as const, label: 'PQC guidance' },
+        { word: 'Not required' as const, label: 'PQC not required' },
+      ].map((t) => ({
+        id: t.word,
+        label: t.label,
+        value: (pqcCounts.find((c) => c.word === t.word)?.count ?? 0).toLocaleString('en-GB'),
+        action: 'See the list ›',
+        pressed: pqc === t.word,
+        onSelect: () => setPqc(pqc === t.word ? null : t.word),
+      }))}
+    />
+  )
 
-      {changes.hasHistory && rows.length > 0 && (
-        <p className="px-1 text-[11.5px] text-muted-foreground">
+  const main = (
+    <RecordList
+      title="Rules and standards"
+      hideTitle={false}
+      aside={
+        <SortControl
+          value={sort}
+          onChange={setSort}
+          options={FRAMEWORK_SORT_OPTIONS as { id: FrameworkSortOption; label: string }[]}
+        />
+      }
+      rows={visible}
+      total={visible.length}
+      toRow={(row) => ({
+        tag: frameworkTag(row.framework.id),
+        title: row.framework.label,
+        ...frameworkRichRow(row.framework, {
+          saved: myFrameworks.includes(row.framework.id),
+          onToggleSaved: toggleMyFramework,
+          row: row.scoped ? row : undefined,
+          roleNote: roleOrdered ? roleNoteFor(row, persona) : null,
+        }),
+      })}
+      onOpen={(tag) => {
+        const row = rows.find((r) => frameworkTag(r.framework.id) === tag)
+        if (row) onOpenDetail(row.framework)
+      }}
+      openTag={openFrameworkId ? frameworkTag(openFrameworkId) : null}
+      emptyThing="rules and standards"
+      onClearFilters={activeFilters.length > 0 || query ? clearAll : undefined}
+    />
+  )
+
+  const tierSummary = TIER_ORDER.filter((t) => (totals.byTier[t] ?? 0) > 0)
+    .map((t) => `${totals.byTier[t]} ${TIER_META[t].label.toLowerCase()}`)
+    .join(' · ')
+  const sections: ShapeSection[] = []
+  if (scoped && totals.total > 0)
+    sections.push({
+      id: 'scope',
+      title: 'What this scope covers',
+      summary: tierSummary,
+      count: totals.total,
+      content: (
+        <div className="flex flex-col gap-1.5 type-small text-muted-foreground">
+          {roleOrdered && <p className="italic">{roleFramingFor(persona)}</p>}
+          <p>
+            <span className="font-semibold text-foreground">{totals.total}</span> instruments in
+            scope — {tierSummary}.{' '}
+            <span className="font-semibold text-foreground">{totals.pqcMandated}</span> of them
+            actually mandate post-quantum cryptography.
+          </p>
+          {totals.pqcMandated === 0 && (
+            <p>
+              None of these instruments mandates PQC today. Several expect it or publish guidance —
+              the PQC status chip says which.
+            </p>
+          )}
+        </div>
+      ),
+    })
+  if (changes.hasHistory && rows.length > 0)
+    sections.push({
+      id: 'last-change',
+      title: 'Last recorded data change',
+      summary: formatChangeDate(changes.changedAt),
+      count: changes.matched.length,
+      content: (
+        <p className="type-small text-muted-foreground">
           Last recorded data change {formatChangeDate(changes.changedAt)} —{' '}
           {changes.matched.length > 0 ? (
             <>
@@ -173,333 +349,35 @@ export function ObligationsTab({
               .
             </>
           ) : (
-            'none of your obligations were affected.'
+            'none of the listed rules were affected.'
           )}
         </p>
-      )}
-
-      {rows.length > 0 && isScopeIncomplete(usedCountry, usedSector) && (
-        <InlineScopeStep {...scopeStep} variant="strip" />
-      )}
-
-      {rows.length === 0 ? (
-        // The zero state IS the first screen for anyone who has not taken the
-        // assessment, so it carries the controls that fix it rather than
-        // sending the visitor to another page to come back from.
-        <div className="glass-panel p-6 text-center">
-          <ShieldCheck size={26} className="mx-auto text-muted-foreground" />
-          <p className="mt-2 text-sm font-semibold text-foreground">
-            Choose a context to explore potentially relevant sources
-          </p>
-          <p className="mx-auto mt-1 max-w-xl text-xs text-muted-foreground">
-            The catalogue uses country and sector signals to teach applicability reasoning. It does
-            not decide what legally binds an organisation.
-          </p>
-          {/* CHANGED 2026-10-16 (owner decision D3, GRC journey audit): the
-              pickers are back in this card. On 2026-08-11 they were replaced by a
-              pointer ("sector at the top right, country just above") to avoid a
-              second copy of the scope bar's controls — but sector lives only in
-              the top-bar modal, and a new GRC or Executive reader lands here from
-              Home with neither set. The card now offers only what is missing and
-              writes through the same handlers, so there is still one scope. */}
-          <InlineScopeStep {...scopeStep} />
-        </div>
-      ) : (
-        groups.map((group) => {
-          const open = isOpen(group.tier)
-          const meta = TIER_META[group.tier]
-          return (
-            <section
-              key={group.tier}
-              className="overflow-hidden rounded-xl border border-border bg-card"
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={open}
-                onClick={() => setExpanded((prev) => ({ ...prev, [group.tier]: !open }))}
-                className="h-auto w-full justify-start gap-2 rounded-none border-b border-border bg-muted/40 px-4 py-3 text-left"
-              >
-                {open ? (
-                  <ChevronDown size={15} className="shrink-0 text-muted-foreground" />
-                ) : (
-                  <ChevronRight size={15} className="shrink-0 text-muted-foreground" />
-                )}
-                <span className={`text-sm font-bold ${TIER_TONE[group.tier]}`}>{meta.label}</span>
-                <span className="rounded-full bg-background px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                  {group.rows.length}
-                </span>
-                <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">
-                  {meta.description}
-                </span>
-              </Button>
-
-              {open && (
-                <ul className="divide-y divide-border">
-                  {group.rows.map((row) => (
-                    <ObligationListRow
-                      key={row.framework.id}
-                      row={row}
-                      onOpen={onOpenDetail}
-                      roleNote={roleNoteFor(row, persona)}
-                    />
-                  ))}
-                </ul>
-              )}
-            </section>
-          )
-        })
-      )}
-    </div>
-  )
-}
-
-// ── Scope bar ───────────────────────────────────────────────────────────
-
-function ScopePicker({
-  label,
-  value,
-  items,
-  onChange,
-}: {
-  label: string
-  value: string
-  items: string[]
-  onChange: (v: string) => void
-}) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      <FilterDropdown
-        items={items}
-        selectedId={value}
-        onSelect={onChange}
-        size="sm"
-        searchable
-        defaultLabel="Any"
-        label={label}
-      />
-    </div>
-  )
-}
-
-function ScopeBar({
-  profile,
-  countryValue,
-  countryItems,
-  onCountryChange,
-  sectorValue,
-  totals,
-  framing,
-}: {
-  profile: UserProfile
-  countryValue: string
-  countryItems: string[]
-  onCountryChange: (c: string) => void
-  /** Read-only here — the sector comes from the top bar. */
-  sectorValue: string
-  totals: ReturnType<typeof summarize>
-  framing: string
-}) {
-  // TIER_ORDER, not map-insertion order — the summary must read strongest-first
-  // for the same reason the bands are stacked that way.
-  const tierSummary = TIER_ORDER.filter((tier) => (totals.byTier[tier] ?? 0) > 0)
-    .map((tier) => `${totals.byTier[tier]} ${TIER_META[tier].label.toLowerCase()}`)
-    .join(' · ')
-
-  // The control shows the country the register actually used. When the page has
-  // no override of its own the engine falls back to the assessment answer, and
-  // a control reading "Any" beside a list of French regulators would be a lie.
-  const inheritedCountry = countryValue === COUNTRY_ANY && !!profile.country
-  const shownCountry = inheritedCountry ? (profile.country as string) : countryValue
-  const inheritedSector = sectorValue === COUNTRY_ANY && !!profile.industry
-  const shownSector = inheritedSector ? (profile.industry as string) : sectorValue
-  const inherited = inheritedCountry || inheritedSector
+      ),
+    })
 
   return (
-    <div className="glass-panel p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <ScopeChip
-          label="Region"
-          value={profile.region ? (REGION_LABEL[profile.region] ?? profile.region) : 'any'}
-        />
-        {/* CHANGED 2026-08-11: Sector is a read-only chip now. It is the top
-            bar's Industry — the page had its own picker offering a different,
-            uncurated vocabulary read straight off the CSV (29 values including
-            raw NAICS codes '22', '48', '52' and duplicate synonyms such as
-            'Finance & Banking' beside 'Finance & Insurance'). Two controls for
-            one concept, and the in-page one was the worse list.
-
-            Country stays a picker here on purpose: the top bar carries a region
-            BLOC (americas/eu/…) and has no country, and the tier engine needs
-            one. This is the only scope control left on the page. */}
-        <ScopeChip label="Sector" value={shownSector === COUNTRY_ANY ? 'any' : shownSector} />
-        <ScopePicker
-          label="Country"
-          value={shownCountry}
-          items={countryItems}
-          onChange={onCountryChange}
-        />
-        {inherited && <span className="text-[10.5px] text-muted-foreground">from your scope</span>}
-      </div>
-
-      {totals.total > 0 && <p className="mt-3 text-xs italic text-muted-foreground">{framing}</p>}
-
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        {totals.total > 0 ? (
-          <>
-            <span className="font-semibold text-foreground">{totals.total}</span> instruments in
-            scope — {tierSummary}.{' '}
-            <span className="font-semibold text-foreground">{totals.pqcMandated}</span> of them
-            actually mandate post-quantum cryptography.
-          </>
-        ) : (
-          'Applicability tiers are unavailable without a country and a sector.'
-        )}
-      </p>
-
-      {totals.total > 0 && totals.pqcMandated === 0 && (
-        <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Info size={13} className="mt-0.5 shrink-0 text-primary" />
-          None of these instruments mandates PQC today. Several expect it or publish guidance — the
-          PQC column says which.
-        </p>
-      )}
-    </div>
-  )
-}
-
-function ScopeChip({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] bg-chip text-chip-foreground font-bold">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      {value}
-    </span>
-  )
-}
-
-// ── Row ─────────────────────────────────────────────────────────────────
-
-function ObligationListRow({
-  row,
-  onOpen,
-  roleNote,
-}: {
-  row: ObligationRow
-  onOpen: (framework: ComplianceFramework) => void
-  roleNote: string | null
-}) {
-  const fw = row.framework
-  const shown = row.milestones.slice(0, 2)
-  const extra = row.milestones.length - shown.length
-
-  return (
-    <li className="grid gap-3 p-4 md:grid-cols-[minmax(0,2fr)_190px_120px] md:items-start">
-      {/* Obligation & why it applies. The NAME is the focusable action — the row
-          is deliberately not a button, so the chips inside it stay reachable
-          without the nested-interactive violation FrameworkCard was refactored
-          away from. */}
-      <div className="min-w-0">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => onOpen(fw)}
-          className="h-auto justify-start whitespace-normal p-0 text-left text-[13.5px] font-bold text-foreground hover:text-primary"
-        >
-          {fw.label}
-        </Button>
-
-        <p className={`mt-0.5 text-[11.5px] ${TIER_TONE[row.tier]}`}>
-          {row.reason}
-          {fw.countries.length > 0 && (
-            <span className="text-muted-foreground"> · Scope: {fw.countries.join(', ')}</span>
-          )}
-        </p>
-
-        {row.sourceContext && (
-          <details className="mt-1 text-[10.5px] text-muted-foreground">
-            <summary className="w-fit cursor-pointer font-semibold text-foreground">
-              Why this is shown
-            </summary>
-            <p className="mt-1 max-w-2xl leading-relaxed">
-              Source relationship: {row.sourceContext.relationship}. Source type:{' '}
-              {row.sourceContext.bodyType?.replaceAll('_', ' ') ?? 'not classified'}. Recorded
-              scope: {fw.countries.length > 0 ? fw.countries.join(', ') : 'not stated'}. This
-              explains why the catalogue included the item; it is not an applicability or legal
-              determination.
-            </p>
-          </details>
-        )}
-
-        {roleNote && <p className="mt-0.5 text-[11px] font-medium text-primary">{roleNote}</p>}
-
-        {fw.notes && (
-          <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">{fw.notes}</p>
-        )}
-
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-muted-foreground">
-          {typeof fw.confidenceScore === 'number' && <span>Trust {fw.confidenceScore}</span>}
-          {fw.industries.slice(0, 2).map((ind) => (
-            <span key={ind} className="rounded bg-muted px-1.5 py-0.5">
-              {ind}
-            </span>
-          ))}
-          {cswp39Note(fw.cswp39Tags) !== null && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
-              {cswp39Note(fw.cswp39Tags)}
-            </span>
-          )}
-          {(fw.cswp39Tags ?? []).slice(0, 2).map((tag) => (
-            <span key={tag} className="rounded bg-muted px-1.5 py-0.5 font-mono">
-              {tag.replace('cswp39:', '')}
-            </span>
-          ))}
-          <span>
-            {row.requirementCount > 0
-              ? `${row.requirementCount} extracted practices`
-              : 'no extracted practices'}
-          </span>
-          <SourceFreshnessBadge lastVerified={fw.lastVerified} />
-          {fw.website && (
-            <a
-              href={fw.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 text-primary hover:underline"
-            >
-              Site <ExternalLink size={10} />
-            </a>
-          )}
-        </div>
-      </div>
-
-      {/* Timeline & key milestones — verbatim text, then structured dates. */}
-      <div className="min-w-0 text-[11.5px]">
-        {frameworkDateLine(fw).kind !== 'none' && (
-          <p className="text-foreground">{frameworkDateLine(fw).text}</p>
-        )}
-        {shown.map((m) => (
-          <p key={`${m.year}-${m.label}`} className="mt-0.5 text-muted-foreground">
-            <span className="font-mono text-[10.5px] text-foreground">{m.year}</span> {m.label}
-          </p>
-        ))}
-        {extra > 0 && <p className="mt-0.5 text-[10.5px] text-muted-foreground">+{extra} more</p>}
-        {fw.deadlineKind && (
-          <p className="mt-1 font-mono text-[9.5px] uppercase text-muted-foreground">
-            {fw.deadlineKind}
-          </p>
-        )}
-      </div>
-
-      {/* PQC stance — the column the "0 of these mandate PQC" headline reads. */}
-      <div className={`text-[11.5px] font-semibold ${PQC_TONE[fw.pqcRequirement]}`}>
-        <span className="md:hidden text-muted-foreground">PQC: </span>
-        {PQC_LABEL[fw.pqcRequirement]}
-      </div>
-    </li>
+    <ComplianceTabFrame
+      chrome={chrome}
+      roleNarrows
+      pills={{
+        facetKey: 'pqc',
+        label: 'Requires PQC',
+        facets: pqcCounts.map((c) => ({ slug: c.word, label: c.word, count: c.count })),
+        value: pqc,
+        onChange: (slug) => setPqc((slug as PqcStatusWord | null) ?? null),
+      }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search compliance',
+        focusToken: searchFocus,
+      }}
+      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
+      tiles={tiles}
+      facets={facets}
+      facetsLabel="Filter the rules and standards"
+      main={main}
+      sections={sections}
+    />
   )
 }

@@ -101,7 +101,7 @@ describe('pkcs11Inspect — v3.x decoders', () => {
     const { M, bytes } = fakeModule()
     const p = bytes([0xde, 0xad, 0xbe, 0xef])
     const r = buildInspect(M, 'C_GenerateRandom', [1, p, 4], 0)
-    expect(row(r, 'ulRandomLen')?.value).toBe('4 bytes')
+    expect(row(r, 'ulRandomLen')?.value).toBe('4 B')
     expect(row(r, 'Random Data')?.value).toBe('deadbeef')
   })
 
@@ -110,7 +110,7 @@ describe('pkcs11Inspect — v3.x decoders', () => {
     const out = bytes([1, 2, 3])
     const r = buildInspect(M, 'C_EncryptUpdate', [1, bytes([9, 9]), 2, out, u32(3)], 0)
     expect(row(r, 'Plaintext Part')?.value).toBe('0909')
-    expect(row(r, '*pulOutPartLen')?.value).toBe('3 bytes')
+    expect(row(r, '*pulOutPartLen')?.value).toBe('3 B')
     expect(row(r, 'Ciphertext Part')?.value).toBe('010203')
   })
 
@@ -118,7 +118,7 @@ describe('pkcs11Inspect — v3.x decoders', () => {
     const { M, u32 } = fakeModule()
     const r = buildInspect(M, 'C_DecryptFinal', [1, 0, u32(16)], 0x150)
     expect(row(r, 'pLastPart')?.value).toBe('NULL (size query)')
-    expect(row(r, '*pulLastPartLen')?.value).toBe('16 bytes')
+    expect(row(r, '*pulLastPartLen')?.value).toBe('16 B')
   })
 
   it('C_SignMessageNext marks a middle part and a final part', () => {
@@ -141,7 +141,7 @@ describe('pkcs11Inspect — v3.x decoders', () => {
       [1, gcm, 24, bytes([0xaa]), 1, bytes([1, 2]), 2, bytes([0, 0]), u32(2)],
       0
     )
-    expect(row(r, 'IV')?.value).toBe(`12 bytes  [${'ab'.repeat(12)}]`)
+    expect(row(r, 'IV')?.value).toBe(`12 B  [${'ab'.repeat(12)}]`)
     expect(row(r, 'ivGenerator')?.value).toBe('CKG_GENERATE_RANDOM')
     expect(row(r, 'Tag')?.value).toBe(`128 bits  [${'cd'.repeat(16)}]`)
     expect(row(r, 'Associated Data')?.value).toBe('aa')
@@ -209,7 +209,7 @@ describe('pkcs11Inspect — hybrid mechanisms (PKCS#11 v3.3 composite, HPKE / X-
   it('C_VerifySignatureInit(CKM_COMP_SIG) splits the up-front signature', () => {
     const { M, bytes, mech } = fakeModule({ 5: 0x03 })
     const r = buildInspect(M, 'C_VerifySignatureInit', [13, mech(0x403e), 5, bytes([0]), 2484], 0)
-    expect(row(r, 'ulSignatureLen')?.value).toBe('2484 bytes')
+    expect(row(r, 'ulSignatureLen')?.value).toBe('2484 B')
     expect(row(r, 'Signature split')?.value).toBe(SPLIT)
   })
 
@@ -229,7 +229,7 @@ describe('pkcs11Inspect — hybrid mechanisms (PKCS#11 v3.3 composite, HPKE / X-
     expect(get('kdfId')).toBe('HKDF-SHA256 (0x0001)')
     expect(get('aeadId')).toBe('AES-256-GCM (0x0002)')
     expect(get('mode')).toBe('Base (0x0000)')
-    expect(get('info')).toBe('2 bytes  [0102]')
+    expect(get('info')).toBe('2 B  [0102]')
   })
 
   it('C_DecapsulateKey with CKM_HPKE decodes the same parameters', () => {

@@ -6,7 +6,7 @@
  * quoting these as live values without verification against authoritative
  * sources.
  */
-import { FlaskConical } from 'lucide-react'
+import { Chip } from '@/components/grammar'
 
 const CMVP_URL = 'https://csrc.nist.gov/projects/cryptographic-module-validation-program'
 
@@ -15,7 +15,7 @@ export interface SampleDataBadgeProps {
   href?: string
   /** Tooltip override. */
   tooltip?: string
-  /** Label override. Defaults to "sample". */
+  /** Names the link for assistive technology (the chip itself always reads Sample). Defaults to "sample". */
   label?: string
 }
 
@@ -30,10 +30,10 @@ export function SampleDataBadge({
       target="_blank"
       rel="noopener noreferrer"
       title={tooltip}
-      className="inline-flex items-center gap-1 rounded px-1 py-0 text-[9px] font-semibold uppercase tracking-wider bg-status-warning/15 text-status-warning border border-status-warning/30 hover:bg-status-warning/25 align-middle"
+      aria-label={`${label}: ${tooltip}`}
+      className="inline-flex rounded-full align-middle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
-      <FlaskConical size={9} aria-hidden />
-      {label}
+      <Chip family="origin" word="Sample" />
     </a>
   )
 }

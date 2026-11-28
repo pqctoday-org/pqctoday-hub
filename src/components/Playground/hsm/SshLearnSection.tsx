@@ -348,9 +348,9 @@ export function SshLearnSection() {
               detect impersonation or key replacement.
             </p>
             <p>
-              In PQC deployments the fingerprint covers an ML-DSA-65 public key (1,952 bytes vs 32
-              bytes for Ed25519), so <span className="font-mono text-foreground">known_hosts</span>{' '}
-              entries are significantly larger. Use{' '}
+              In PQC deployments the fingerprint covers an ML-DSA-65 public key (1,952 B vs 32 B for
+              Ed25519), so <span className="font-mono text-foreground">known_hosts</span> entries
+              are significantly larger. Use{' '}
               <span className="font-mono text-foreground">ssh-keygen -lf</span> to display the
               fingerprint.
             </p>

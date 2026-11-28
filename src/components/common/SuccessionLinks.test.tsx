@@ -11,10 +11,8 @@ import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
 import { libraryData, findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
 import { SuccessionLinks } from './SuccessionLinks'
-import { LibraryDetailDrawer } from '@/components/Library/redesign/LibraryDetailDrawer'
-import { LibraryDetailPopover } from '@/components/Library/LibraryDetailPopover'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 import { LibraryViewRedesign } from '@/components/Library/redesign/LibraryViewRedesign'
-import { MobileLibraryView } from '@/components/Mobile/screens/MobileLibraryView'
 
 // The Library page tests below render the real page. Over the whole data set (about
 // 1,275 documents) that took 15 s alone and hit its 60 s limit on a loaded machine,
@@ -35,6 +33,9 @@ vi.mock('@/data/libraryData', async (importOriginal) => {
     throw new Error(`a page document is missing from the library: ${PAGE_DOCUMENTS}`)
   return { ...actual, libraryData: small as typeof actual.libraryData }
 })
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
@@ -151,69 +152,29 @@ describe('SuccessionLinks', () => {
 })
 
 describe('succession links where a document is shown', () => {
-  it('the drawer of the older document links to the newer one', () => {
+  it('the viewer of the older document links to the newer one', async () => {
     const onOpenRef = vi.fn()
-    render(
-      <MemoryRouter initialEntries={['/library?ref=x']}>
-        <LibraryDetailDrawer
-          item={{ ...older, supersededByRefs: [newer.referenceId] }}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-          onOpenRef={onOpenRef}
-        />
-      </MemoryRouter>
+    const { viewer } = await openLibraryViewer(
+      { ...older, supersededByRefs: [newer.referenceId] },
+      { onOpenRef }
     )
-    const group = within(screen.getByRole('dialog')).getByRole('region', {
-      name: 'Newer document',
-    })
+    const group = within(viewer).getByRole('region', { name: 'Newer document' })
     fireEvent.click(within(group).getByRole('button', { name: new RegExp(newer.referenceId) }))
     expect(onOpenRef).toHaveBeenCalledWith(newer.referenceId)
   })
 
-  it('the pop-up of the newer document lists what it replaces', () => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailPopover
-          isOpen
-          onClose={noop}
-          item={{ ...newer, replacesRefs: [older.referenceId] }}
-        />
-      </MemoryRouter>
+  it('the viewer of the newer document lists what it replaces', async () => {
+    const onOpenRef = vi.fn()
+    const { viewer } = await openLibraryViewer(
+      { ...newer, replacesRefs: [older.referenceId] },
+      { onOpenRef }
     )
-    const group = within(screen.getByRole('dialog')).getByRole('region', { name: 'Replaces' })
-    expect(within(group).getByRole('link')).toHaveAttribute(
-      'href',
-      `/library?ref=${encodeURIComponent(older.referenceId)}`
-    )
+    const group = within(viewer).getByRole('region', { name: 'Replaces' })
+    fireEvent.click(within(group).getByRole('button', { name: new RegExp(older.referenceId) }))
+    expect(onOpenRef).toHaveBeenCalledWith(older.referenceId)
   })
 
-  it('the phone sheet links both ways, and a tap opens the other document in the sheet', () => {
-    linkThem()
-    mockUseIsMobileShell.mockReturnValue(true)
-    render(
-      <MemoryRouter initialEntries={[`/library?ref=${encodeURIComponent(older.referenceId)}`]}>
-        <MobileLibraryView />
-      </MemoryRouter>
-    )
-    let sheet = screen.getByTestId('library-detail-sheet')
-    fireEvent.click(
-      within(within(sheet).getByRole('region', { name: 'Newer document' })).getByRole('button', {
-        name: new RegExp(newer.referenceId),
-      })
-    )
-    sheet = screen.getByTestId('library-detail-sheet')
-    expect(within(sheet).getAllByText(newer.documentTitle).length).toBeGreaterThan(0)
-    const back = within(within(sheet).getByRole('region', { name: 'Replaces' })).getByRole(
-      'button',
-      { name: new RegExp(older.referenceId) }
-    )
-    fireEvent.click(back)
-    sheet = screen.getByTestId('library-detail-sheet')
-    expect(within(sheet).getByRole('region', { name: 'Newer document' })).toBeInTheDocument()
-  })
-
-  it('on the Library page, the link opens the newer document and its link goes back', () => {
+  it('on the Library page, the link opens the newer document and its link goes back', async () => {
     linkThem()
     function Probe() {
       return <output data-testid="search">{useLocation().search}</output>
@@ -224,24 +185,24 @@ describe('succession links where a document is shown', () => {
         <Probe />
       </MemoryRouter>
     )
-    let drawer = screen.getByRole('dialog')
+    let drawer = await screen.findByRole('complementary', { name: /^Record:/ })
     fireEvent.click(
       within(within(drawer).getByRole('region', { name: 'Newer document' })).getByRole('button', {
         name: new RegExp(newer.referenceId),
       })
     )
-    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('ref')).toBe(
-      newer.referenceId
+    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('open')).toBe(
+      `LIB:${newer.referenceId}`
     )
-    drawer = screen.getByRole('dialog')
-    expect(within(drawer).getAllByText(newer.documentTitle).length).toBeGreaterThan(0)
+    drawer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(drawer).getByRole('region', { name: 'Replaces' })).toBeInTheDocument()
     fireEvent.click(
       within(within(drawer).getByRole('region', { name: 'Replaces' })).getByRole('button', {
         name: new RegExp(older.referenceId),
       })
     )
-    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('ref')).toBe(
-      older.referenceId
+    expect(new URLSearchParams(screen.getByTestId('search').textContent ?? '').get('open')).toBe(
+      `LIB:${older.referenceId}`
     )
   }, 60_000)
 })

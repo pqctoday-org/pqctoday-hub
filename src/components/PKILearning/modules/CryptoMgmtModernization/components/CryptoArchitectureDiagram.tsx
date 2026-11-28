@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from '@/components/PKILearning/common/executive/ScenarioComparison'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
-import { downloadCsv } from '@/utils/csvExport'
-import { withEducationNoticeCsv } from '@/data/educationNotice'
 /**
  * Crypto Architecture Diagram builder — CSWP.39 §5.4.
  *
@@ -16,8 +15,15 @@ import { withEducationNoticeCsv } from '@/data/educationNotice'
  * the same flow as RiskRegisterBuilder etc.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Trash2, Copy, Check, Network, FileType2 } from 'lucide-react'
-import { CompleteStepAction } from '../../../common/CompleteStepAction'
+import { Plus, Trash2, Network } from 'lucide-react'
+import { RecordExportBar, StatTiles } from '@/components/grammar'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from '@/components/PKILearning/common/executive/artifactDownload'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -34,6 +40,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useHasUserInteracted } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { MermaidDiagram } from '@/components/Simulation/MermaidDiagram'
 import { renderMermaidToPngDataUrl } from '@/components/Simulation/mermaidRender'
 import { useEffectiveTheme } from '@/hooks/useTheme'
@@ -304,6 +311,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
     !hasSavedComponents && !hasAssessmentSeed
   )
   const [savedAt, setSavedAt] = useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedMarkdown, setLastSavedMarkdown] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -337,7 +345,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       id: `crypto-architecture-${Date.now()}`,
       type: 'crypto-architecture',
       title: 'Crypto Architecture (CSWP.39 §5.4)',
-      data: markdown,
+      data: withEducationNoticeMarkdown(markdown),
       // Persist so the diagram is restorable (see savedComponents above).
       inputs: components,
       createdAt: Date.now(),
@@ -399,7 +407,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(markdown)
+      await navigator.clipboard.writeText(withEducationNoticeMarkdown(markdown))
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
@@ -407,9 +415,26 @@ export const CryptoArchitectureDiagram: React.FC = () => {
     }
   }, [markdown])
 
+  const exportCsv = useMemo(
+    () => decisionModelToCsv({ components, diagram: mermaidSource, decisionBrief: markdown }),
+    [components, mermaidSource, markdown]
+  )
+
+  const handleDownload = useCallback(
+    (format: ExportFormat) =>
+      downloadArtifact(format, {
+        markdown,
+        csv: exportCsv,
+        filename: 'crypto-architecture',
+        title: 'Crypto Architecture (CSWP.39 §5.4)',
+        wideTable: true,
+      }),
+    [markdown, exportCsv]
+  )
+
   const handleDownloadPdf = useCallback(async () => {
     const title = 'Crypto Architecture (CSWP.39 §5.4)'
-    const doc = buildArtifactPdf(markdown, title, {
+    const doc = buildArtifactPdf(withEducationNoticeMarkdown(markdown), title, {
       // The Components table carries free-text Detail/Depends-on columns;
       // render landscape so they don't cramp in portrait — also a better fit
       // for the wide LR diagram appended below.
@@ -449,12 +474,34 @@ export const CryptoArchitectureDiagram: React.FC = () => {
         </div>
       </div>
 
+      <ToolStartBar
+        loadSample={() => {
+          setComponents(seedComponents())
+          setSeededFromAssessment(false)
+          setShowingSample(true)
+        }}
+        seedFromAssessment={() => {
+          if (assessmentSeed.length === 0) return
+          setComponents(assessmentSeed)
+          setSeededFromAssessment(true)
+          setShowingSample(false)
+        }}
+      />
+
       {hasSavedComponents && (
-        <PreFilledBanner summary="Restored your last saved architecture — edit any row and save again to update it." />
+        <PreFilledBanner
+          sources={['your last saved architecture']}
+          summary="Restored your last saved architecture — edit any row and save again to update it."
+        />
       )}
 
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={[
+            transitions.length > 0 && 'your reported crypto',
+            myProducts.length > 0 && 'your /migrate selection',
+            useCases.length > 0 && 'your use cases',
+          ].filter((s): s is string => typeof s === 'string')}
           summary={[
             transitions.length > 0 &&
               `${transitions.length} algorithm row${transitions.length !== 1 ? 's' : ''} from reported crypto (implementing library still to identify)`,
@@ -481,6 +528,38 @@ export const CryptoArchitectureDiagram: React.FC = () => {
           Example architecture — replace with your own components.
         </p>
       )}
+
+      <StatTiles
+        title="Architecture summary"
+        tiles={[
+          {
+            id: 'components',
+            label: 'Components',
+            value: String(components.length),
+            origin: {
+              word: showingSample ? 'Sample' : seededFromAssessment ? 'Seeded' : 'Yours',
+            },
+          },
+          {
+            id: 'named',
+            label: 'Named',
+            value: `${components.filter((c) => c.name.trim()).length} of ${components.length}`,
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'with-dependencies',
+            label: 'With dependencies listed',
+            value: String(components.filter((c) => c.dependsOn.trim()).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'kinds',
+            label: 'Kinds of component',
+            value: `${new Set(components.map((c) => c.kind)).size} of ${Object.keys(KIND_LABELS).length}`,
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -607,45 +686,23 @@ export const CryptoArchitectureDiagram: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <CompleteStepAction
-          recordsArtifact
-          saved={savedAt !== null}
-          editedSinceSave={editedSinceSave}
-          onClick={handleSave}
-          dataWorkshopTarget="crypto-architecture-save"
-        />
-        <Button variant="outline" onClick={handleCopy}>
-          {copied ? (
-            <>
-              <Check size={14} className="mr-1.5 text-status-success" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy size={14} className="mr-1.5" />
-              Copy markdown
-            </>
-          )}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() =>
-            downloadCsv(
-              withEducationNoticeCsv(
-                decisionModelToCsv({ components, diagram: mermaidSource, decisionBrief: markdown })
-              ),
-              'crypto-architecture.csv'
-            )
-          }
-        >
-          Download CSV
-        </Button>
-        <Button variant="outline" onClick={handleDownloadPdf}>
-          <FileType2 size={14} className="mr-1.5" />
-          Download PDF
-        </Button>
-      </div>
+      <RecordExportBar
+        onSave={handleSave}
+        saveTarget="crypto-architecture-save"
+        saved={
+          savedAt !== null
+            ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+            : undefined
+        }
+        editedSinceSave={editedSinceSave}
+        onCopy={handleCopy}
+        copied={copied}
+        onPrint={() => window.print()}
+        downloads={downloadMenuFormats(['csv'], { csv: exportCsv }).map((d) => ({
+          ...d,
+          onSelect: () => (d.id === 'pdf' ? handleDownloadPdf() : handleDownload(d.id)),
+        }))}
+      />
     </div>
   )
 }

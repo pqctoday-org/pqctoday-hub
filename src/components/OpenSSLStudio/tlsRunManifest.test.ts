@@ -47,8 +47,8 @@ describe('TLS simulator run record', () => {
     expect(m.summary).toEqual({ passed: 4, failed: 0 })
     const text = m.cases.map((c) => c.actual).join(' | ')
     expect(text).toContain('X25519MLKEM768')
-    expect(text).toContain('3676 bytes handshake')
-    expect(text).toContain('573 bytes application data')
+    expect(text).toContain('3676 B handshake')
+    expect(text).toContain('573 B application data')
     expect(m.limitations).toEqual(TLS_RUN_LIMITATIONS)
   })
 

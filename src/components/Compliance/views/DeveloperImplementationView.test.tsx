@@ -70,7 +70,7 @@ describe('DeveloperImplementationView', () => {
   it('renders the Standards → implementation section with applicable framework', () => {
     renderView()
     expect(screen.getByText(/Standards.*implementation docs/i)).toBeInTheDocument()
-    expect(screen.getByText('FIPS 203 ML-KEM')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /FIPS 203 ML-KEM/ })).toBeInTheDocument()
   })
 
   it('separates incomplete input and review outcomes from the limited no-finding result', () => {

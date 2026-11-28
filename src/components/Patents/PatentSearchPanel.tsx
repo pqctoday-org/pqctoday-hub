@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef, useState } from 'react'
 import MiniSearch from 'minisearch'
-import { Search, X, ExternalLink, ChevronRight, Zap } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { BlockFrame, FacetPill, RecordList, RoleButton } from '@/components/grammar'
+import { StoryInput } from '@/components/storybook'
 import type { PatentItem } from '@/types/PatentTypes'
 import { logPatentSearch, logPatentView } from '@/utils/analytics'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { expandAlgorithmAliases } from '@/data/algorithmNameAliases'
 
 import { exactUSPatentNumber } from '@/data/patentsScope'
-import { highlightTerms } from './highlightTerms'
+import { patentRichRow, patentTag } from './patentRowParts'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -48,6 +48,8 @@ interface PatentSearchPanelProps {
   /** Called with each settled (debounced) query so the host can write `?sq`;
    *  '' when the box is cleared. */
   onQueryChange?: (query: string) => void
+  /** The latest grants, shown before anything is typed. */
+  recent?: PatentItem[]
 }
 
 // ── MiniSearch index (built once per patent array reference) ──────────────────
@@ -132,6 +134,7 @@ export function PatentSearchPanel({
   onExport,
   urlQuery = '',
   onQueryChange,
+  recent,
 }: PatentSearchPanelProps) {
   const [query, setQuery] = useState(urlQuery)
   // Seeded too, so a reloaded `?sq` link has its results (and the drawer's
@@ -259,16 +262,25 @@ export function PatentSearchPanel({
   const showEmpty = queryIsCurrent && debouncedQuery.trim().length >= 2 && !results.length
   const showResults = currentPatents.length > 0
 
-  return (
-    <div className="flex flex-col h-full gap-4">
-      {/* Search bar */}
+  const recentRows = recent ?? []
+  // Before a query is settled the list is the latest grants (the list Search has always opened with);
+  // a settled query shows its results, or the empty note when nothing matches.
+  const searching = debouncedQuery.trim().length >= 2
+  const rows: PatentSearchResult[] = searching
+    ? results
+    : recentRows.map((patent) => ({ patent, score: 1, matchedFields: [] }))
+  const byTag = new Map(rows.map((r) => [patentTag(r.patent), r]))
+  const status = isBuilding ? 'loading' : showEmpty ? 'empty' : 'ready'
+
+  const searchBox = (
+    <div className="flex flex-col gap-2">
       <div className="relative">
         <Search
           size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
-        <Input
+        <StoryInput
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -277,7 +289,7 @@ export function PatentSearchPanel({
             if (e.key === 'Enter') setDebouncedQuery(query)
           }}
           placeholder={'Search patents — e.g. “ML-KEM key management” or “IBM lattice hybrid”'}
-          className="pl-9 pr-9"
+          className="min-h-touch w-full pl-9 pr-10"
           aria-label="Patent natural-language search"
           disabled={isBuilding}
           // eslint-disable-next-line jsx-a11y/no-autofocus -- search panel auto-focus is intentional UX
@@ -293,120 +305,106 @@ export function PatentSearchPanel({
               setDebouncedQuery('')
               inputRef.current?.focus()
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-auto p-1 text-muted-foreground hover:text-foreground"
+            className="absolute right-3 top-1/2 h-auto -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
             aria-label="Clear search"
           >
             <X size={14} />
           </Button>
         )}
       </div>
-
-      {/* Loading skeleton */}
-      {isBuilding && (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-lg" />
-          ))}
-        </div>
-      )}
-
-      {/* Example chips (shown when query is empty) */}
       {!isBuilding && !query && (
-        <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <Zap size={12} className="text-primary" aria-hidden="true" />
-            Try a query or click an example
-          </p>
-          <div className="flex flex-wrap gap-2">
+        <>
+          <div
+            role="group"
+            aria-label="Example searches"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <span className="type-small text-muted-foreground">
+              Try a query or click an example
+            </span>
             {EXAMPLE_QUERIES.map((q) => (
-              <Button
-                key={q}
-                variant="ghost"
-                size="sm"
-                onClick={() => setQuery(q)}
-                className="text-xs h-auto px-2.5 py-1 rounded-full transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-              >
-                {q}
-              </Button>
+              <FacetPill key={q} label={q} pressed={false} onToggle={() => setQuery(q)} />
             ))}
           </div>
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground">
             Searches across{' '}
-            <span className="text-foreground font-medium">{patents.length.toLocaleString()}</span>{' '}
+            <span className="font-medium text-foreground">{patents.length.toLocaleString()}</span>{' '}
             patents — title, assignee, summary, claims, algorithms, protocols, and standards. Index
             is built in your browser from downloaded index and model files. Usage analytics may
             record that a search occurred, without its query text.
           </p>
-        </div>
+        </>
       )}
-
-      {/* Result count */}
       {showResults && (
-        <p className="text-xs text-muted-foreground shrink-0">
-          <span className="text-foreground font-medium">{results.length}</span> result
+        <p className="type-small text-muted-foreground" aria-live="polite">
+          <span className="font-medium text-foreground">{results.length}</span> result
           {results.length !== 1 ? 's' : ''} for{' '}
-          <span className="text-primary font-medium">&ldquo;{debouncedQuery}&rdquo;</span>
+          <span className="font-medium text-primary-legible">&ldquo;{debouncedQuery}&rdquo;</span>
           {results.length === 30 ? ' — showing top 30' : ''}
         </p>
       )}
-
-      {onExport && query.trim() && (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="self-start"
-          disabled={!showResults}
-          onClick={() => onExport(currentPatents)}
-        >
-          Export matching patents
-        </Button>
-      )}
-
-      {/* Empty state */}
-      {showEmpty && (
-        <div className="flex flex-col items-center justify-center py-12 gap-2">
-          <Search size={28} className="text-muted-foreground/40" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">
-            No patents matched{' '}
-            <span className="text-foreground">&ldquo;{debouncedQuery}&rdquo;</span>
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Try broader terms — algorithm name, assignee, or protocol
-          </p>
-        </div>
-      )}
-
-      {/* Results list */}
-      {showResults && (
-        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-          {results.map(({ patent, score, matchedFields }) => (
-            <PatentResultCard
-              key={patent.patentNumber}
-              patent={patent}
-              score={score}
-              matchedFields={matchedFields}
-              query={debouncedQuery}
-              onSelect={(id) => {
-                logPatentView(id)
-                onSelectPatent(id)
-              }}
-            />
-          ))}
-        </div>
-      )}
     </div>
   )
-}
 
-// ── Result card ───────────────────────────────────────────────────────────────
-
-interface PatentResultCardProps {
-  patent: PatentItem
-  score: number
-  matchedFields: string[]
-  query: string
-  onSelect: (id: string) => void
+  return (
+    <div className="flex flex-col gap-3">
+      {/* The box and its examples are one block; the list below it is the latest grants until a query
+          is settled, then its results. */}
+      <BlockFrame
+        title={`Search the ${patents.length.toLocaleString('en-GB')} patents`}
+        hideTitle={false}
+      >
+        {searchBox}
+      </BlockFrame>
+      <RecordList
+        title={searching ? 'Search results' : 'Recent grants'}
+        hideTitle={false}
+        aside={
+          onExport && query.trim() ? (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              disabled={!showResults}
+              onClick={() => onExport(currentPatents)}
+            >
+              Export matching patents
+            </RoleButton>
+          ) : !searching && recentRows.length > 0 ? (
+            'shown before you type'
+          ) : undefined
+        }
+        status={status}
+        rows={rows}
+        total={rows.length}
+        toRow={({ patent, score, matchedFields }) => {
+          const matchLabels = matchedFields
+            .map((f) => FIELD_LABEL[f])
+            .filter(Boolean)
+            .slice(0, 4)
+          return patentRichRow(patent, {
+            hint: searching
+              ? `Relevance: ${Math.round(score * 100)}% of the best match`
+              : undefined,
+            details: searching ? (
+              <p className="type-small text-muted-foreground">
+                {matchLabels.length > 0 && <>Matched: {matchLabels.join(', ')} · </>}
+                Relevance: {Math.round(score * 100)}% of the best match
+              </p>
+            ) : undefined,
+          })
+        }}
+        onOpen={(tag) => {
+          const hit = byTag.get(tag)
+          if (!hit) return
+          logPatentView(hit.patent.patentNumber)
+          onSelectPatent(hit.patent.patentNumber)
+        }}
+        emptyThing="patents"
+        emptyNote="Try broader terms — algorithm name, assignee, or protocol"
+        activeFilter={`Search: “${debouncedQuery}”`}
+      />
+    </div>
+  )
 }
 
 const FIELD_LABEL: Partial<Record<string, string>> = {
@@ -420,152 +418,4 @@ const FIELD_LABEL: Partial<Record<string, string>> = {
   qtechnology: 'technology',
   standards: 'standards',
   threatModel: 'threat model',
-}
-
-function PatentResultCard({
-  patent,
-  score,
-  matchedFields,
-  query,
-  onSelect,
-}: PatentResultCardProps) {
-  const summarySnippet = useMemo(() => {
-    const text = patent.summary || patent.primaryInventiveClaim || ''
-    return text.length > 220 ? text.slice(0, 220) + '…' : text
-  }, [patent])
-
-  const highlightedTitle = useMemo(() => highlightTerms(patent.title, query), [patent.title, query])
-  const highlightedSummary = useMemo(
-    () => highlightTerms(summarySnippet, query),
-    [summarySnippet, query]
-  )
-
-  const matchLabels = matchedFields
-    .map((f) => FIELD_LABEL[f])
-    .filter(Boolean)
-    .slice(0, 4)
-
-  const topAlgos = patent.pqcAlgorithms.slice(0, 4)
-  // `score` is relative (0–1, best hit = 1) — see the results memo.
-  const scoreBar = Math.max(4, Math.min(100, Math.round(score * 100)))
-
-  return (
-    <div
-      className="glass-panel rounded-2xl p-3.5 flex flex-col gap-2 hover:border-primary/40 transition-colors cursor-pointer group"
-      onClick={() => onSelect(patent.patentNumber)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onSelect(patent.patentNumber)
-        }
-      }}
-      role="button"
-      tabIndex={0}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          {/* Number + assignee */}
-          <div className="flex items-center gap-2 flex-wrap mb-1">
-            <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-              {patent.patentNumber}
-            </span>
-            {patent.assignee && (
-              <span className="text-[10px] font-medium text-secondary truncate max-w-[200px]">
-                {patent.assignee}
-              </span>
-            )}
-            {patent.issueDate && (
-              <span className="text-[10px] text-muted-foreground shrink-0">
-                {patent.issueDate.slice(0, 7)}
-              </span>
-            )}
-          </div>
-
-          {/* Title */}
-          <h3
-            className="text-sm font-medium leading-snug line-clamp-2 font-display text-heading"
-            dangerouslySetInnerHTML={{ __html: highlightedTitle }}
-          />
-        </div>
-
-        {/* Score + impact */}
-        <div className="flex flex-col items-end gap-1 shrink-0">
-          <span
-            className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-              patent.impactLevel === 'High'
-                ? 'bg-status-error/15 text-status-error'
-                : patent.impactLevel === 'Medium'
-                  ? 'bg-status-warning/15 text-status-warning'
-                  : 'bg-muted text-muted-foreground'
-            }`}
-          >
-            {patent.impactLevel}
-          </span>
-          <div
-            className="h-1 w-12 rounded-full bg-muted overflow-hidden"
-            title={`Relevance: ${Math.round(score * 100)}% of the best match`}
-          >
-            <div
-              className="h-full bg-primary rounded-full transition-all"
-              style={{ width: `${scoreBar}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Summary */}
-      {summarySnippet && (
-        <p
-          className="text-xs text-muted-foreground leading-relaxed line-clamp-3"
-          dangerouslySetInnerHTML={{ __html: highlightedSummary }}
-        />
-      )}
-
-      {/* Footer: algorithms + matched fields + actions */}
-      <div className="flex items-center justify-between gap-2 mt-1">
-        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          {topAlgos.map((a) => (
-            <span
-              key={a}
-              className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
-            >
-              {a}
-            </span>
-          ))}
-          {matchLabels.length > 0 && (
-            <span className="text-[10px] text-muted-foreground">
-              matched: {matchLabels.join(', ')}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <a
-            href={`https://patents.google.com/patent/${patent.patentNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="p-1 text-muted-foreground hover:text-foreground"
-            title="Open on Google Patents"
-            aria-label="Open on Google Patents"
-          >
-            <ExternalLink size={12} />
-          </a>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-xs gap-0.5"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect(patent.patentNumber)
-            }}
-            aria-label={`View details for patent ${patent.patentNumber}`}
-          >
-            Details
-            <ChevronRight size={11} />
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
 }

@@ -37,10 +37,20 @@ for (const [tool, module, query] of lessons) {
       })
       await page.goto(`/playground/${tool}`)
       const lessonPath = `/learn/${module}?tab=workshop${query ? `&${query}` : ''}`
-      const lesson = page.getByRole('link', { name: /^Learn with / })
+      // Since 4.229 the tool frame names its lesson twice: "Back to <lesson>" in the page header
+      // and "Practises <lesson>" in the brief card (the old "Learn with" link). Both go to the
+      // registered workshop step.
+      const back = page
+        .locator('header[data-page-part="A"]')
+        .getByRole('link', { name: /^Back to / })
+      await expect(back).toHaveAttribute('href', lessonPath)
+      const lessonTitle = (await back.innerText()).trim().replace(/^Back to /, '')
+      expect(lessonTitle.length).toBeGreaterThan(0)
+      const lesson = page
+        .locator('[data-tool-brief]')
+        .getByRole('link', { name: lessonTitle, exact: true })
       await expect(lesson).toHaveAttribute('href', lessonPath)
-      const backLabel = (await lesson.innerText()).replace(/^Learn with /, 'Back to ')
-      await page.getByRole('button', { name: backLabel, exact: true }).click()
+      await back.click()
       await expect(page).toHaveURL((url) => {
         if (url.pathname !== `/learn/${module}` || url.searchParams.get('tab') !== 'workshop') {
           return false
@@ -49,7 +59,10 @@ for (const [tool, module, query] of lessons) {
         return expectedStep === null || (url.searchParams.get('step') ?? '0') === expectedStep
       })
       if (module === 'digital-assets') {
-        await expect(page.getByRole('button', { name: /Back to Chain Selection/ })).toBeVisible()
+        // The chain the tool came from is the workshop's current step.
+        await expect(
+          page.locator(`[data-workshop-step="${query.replace('flow=', '')}"]`)
+        ).toBeVisible()
       } else if (tool === 'kdf-derivation') {
         await expect(
           page.getByRole('heading', { name: /Local Key-Delivery Illustration/ })

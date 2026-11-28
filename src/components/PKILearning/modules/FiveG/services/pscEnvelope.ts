@@ -106,7 +106,7 @@ export function normalizeX25519Public(bytes: Uint8Array): Uint8Array {
       return bytes.subarray(X25519_SPKI_PREFIX.length)
     throw new Error('PSC1: SPKI is not an X25519 public key')
   }
-  throw new Error('PSC1: X25519 public key must be 32 raw bytes or a 44-byte X25519 SPKI')
+  throw new Error('PSC1: X25519 public key must be 32 raw bytes or a 44 B X25519 SPKI')
 }
 
 function headerBytes(header: Psc1Header, msinCiphertextBytes: number): Uint8Array {
@@ -122,7 +122,7 @@ function headerBytes(header: Psc1Header, msinCiphertextBytes: number): Uint8Arra
     msinCiphertextBytes < 1 ||
     msinCiphertextBytes > PSC1_MAX_MSIN_CIPHERTEXT_BYTES
   )
-    throw new Error('PSC1: MSIN ciphertext must be 1 to 8 bytes')
+    throw new Error('PSC1: MSIN ciphertext must be 1 to 8 B')
   return concat(
     utf8(PSC1_MAGIC),
     Uint8Array.of(header.mode),
@@ -150,7 +150,7 @@ export function buildPsc1MacInput(
   if (header.mode === 1 && parts.ephemeralPublicKey?.length)
     throw new Error('PSC1: pure mode carries no ephemeral public key')
   if (parts.kemCiphertext.length !== PSC1_KEM_CIPHERTEXT_BYTES)
-    throw new Error('PSC1: ML-KEM-768 ciphertext must be 1,088 bytes')
+    throw new Error('PSC1: ML-KEM-768 ciphertext must be 1,088 B')
   return concat(
     headerBytes(header, parts.msinCiphertext.length),
     ephemeral,
@@ -161,7 +161,7 @@ export function buildPsc1MacInput(
 
 /** Appends the (truncated) MAC to the covered bytes to make the transmitted envelope. */
 export function assemblePsc1(macInput: Uint8Array, tag: Uint8Array): Uint8Array {
-  if (tag.length !== PSC1_MAC_BYTES) throw new Error('PSC1: MAC must be 8 bytes')
+  if (tag.length !== PSC1_MAC_BYTES) throw new Error('PSC1: MAC must be 8 B')
   return concat(macInput, tag)
 }
 

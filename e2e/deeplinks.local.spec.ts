@@ -53,9 +53,12 @@ async function seed(page: Page, visitor: Visitor, extra: Record<string, string> 
 const persona = (state: Record<string, unknown>) =>
   JSON.stringify({ state: { hasSkippedPersonalization: true, ...state }, version: 11 })
 
-/** The opened resource: a dialog / drawer / sheet that contains `text`. */
+/** The opened resource: a dialog / drawer / sheet, or the one record viewer, that contains `text`. */
 const opened = (page: Page, text: string) =>
-  page.locator('[role="dialog"]:visible').filter({ hasText: text }).first()
+  page
+    .locator('[role="dialog"]:visible, aside[data-record-viewer]:visible')
+    .filter({ hasText: text })
+    .first()
 
 const notice = (page: Page, kind: 'widened' | 'not-found' | 'moved') =>
   page.getByTestId(`deeplink-notice-${kind}`).first()
@@ -245,16 +248,19 @@ test.describe('desktop — resource links open the resource', () => {
     await expect(page.locator('input[value="lattice"]').first()).toBeVisible()
   })
 
-  test('compliance evref without a tab lands on CSWP.39', async ({ page }) => {
+  test('compliance evref without a tab lands on the Landscape tab, which holds CSWP.39', async ({
+    page,
+  }) => {
     await seed(page, 'returning')
     await page.goto('/compliance?evref=CMMC-2.0-MODEL')
-    await expect(page.getByRole('tab', { name: /CSWP\.39/ })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: 'Landscape' })).toHaveAttribute(
       'aria-selected',
       'true',
       {
         timeout: 30_000,
       }
     )
+    await expect(page.getByText(/CSWP\.39/).first()).toBeVisible()
   })
 
   test('compliance landscape is not empty for a reader with a saved region', async ({ page }) => {
@@ -370,12 +376,6 @@ test.describe('share from inside an open item overlay', () => {
       expected: '/library?ref=KpqC-Competition-Results',
     },
     {
-      name: 'threat dialog',
-      url: '/threats?id=FIN-001&mode=cards',
-      open: 'Project Leap',
-      expected: '/threats?id=FIN-001',
-    },
-    {
       name: 'patent drawer',
       url: '/patents?patent=US12676741',
       open: 'Key exchange system',
@@ -388,8 +388,8 @@ test.describe('share from inside an open item overlay', () => {
       expected: '/algorithms?algo=ml-kem-768',
     },
     {
-      name: 'protocol modal',
-      url: '/algorithms?tab=support&protocol=ssh&matrixView=detailed',
+      name: 'protocol viewer',
+      url: '/algorithms?tab=support&protocol=ssh',
       open: 'SSH',
       expected: '/algorithms?tab=support&protocol=ssh',
     },
@@ -443,6 +443,25 @@ test.describe('share from inside an open item overlay', () => {
       }
     })
   }
+})
+
+// A threat opens in the one record viewer, whose Copy link copies the universal address.
+test('threat viewer: the old ?id= link opens it, is rewritten to ?open=, and Copy link copies /go/<tag>', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await seed(page, 'returning')
+  await page.goto('/threats?id=FIN-001&mode=cards')
+  const viewer = opened(page, 'Project Leap')
+  await expect(viewer).toBeVisible({ timeout: 30_000 })
+  await expect.poll(() => new URL(page.url()).search).toContain('open=FIN-001')
+  expect(new URL(page.url()).search).not.toContain('id=')
+  await viewer.getByRole('button', { name: 'Copy link' }).click()
+  await expect(viewer).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(new URL(copied).pathname).toBe('/go/FIN-001')
 })
 
 test.describe('merged profiles and stacked overlays', () => {

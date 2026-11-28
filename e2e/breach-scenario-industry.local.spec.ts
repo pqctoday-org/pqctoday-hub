@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`breach scenario findings and export follow the selected sector at ${width}px`, async ({
@@ -19,7 +20,7 @@ for (const width of [1280, 390]) {
       .getByRole('heading', { name: 'Key Findings', exact: true })
       .locator('../..')
     await expect(sector).toContainText('Other')
-    await page.getByRole('button', { name: 'Load fictional finance scenario' }).click()
+    await page.getByRole('button', { name: 'Load sample' }).click()
     await expect(sector).toContainText('Finance & Banking')
 
     await sector.click()
@@ -34,7 +35,7 @@ for (const width of [1280, 390]) {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
+      chooseDownload(page, 'md'),
     ])
     const markdown = await text(await download.createReadStream())
     expect(markdown).toContain('# PQC Breach Scenario — Telecommunications')

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
 import {
   Database,
@@ -7,8 +7,6 @@ import {
   Lock,
   Bot,
   Server,
-  ChevronDown,
-  ChevronUp,
   ArrowRight,
   AlertTriangle,
   FileCheck,
@@ -18,45 +16,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-
-// ── Local CollapsibleSection ─────────────────────────────────────────────
-
-interface CollapsibleSectionProps {
-  title: string
-  icon: React.ReactNode
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  icon,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="text-xl font-bold text-gradient">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
-    </section>
-  )
-}
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
 // ── Introduction Component ───────────────────────────────────────────────
 
@@ -337,7 +297,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               Service
             </span>
           </div>
-          <p className="text-xs text-foreground/60 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             In a delegation design like this one, each hop carries a signed{' '}
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a
@@ -452,7 +412,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </LearnSection>
 
       {/* AI-Assisted Migration & the Human-Review Gate (Applied Quantum §5.7) */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="ai-assisted-migration"
         title="AI-Assisted Migration: the Human-Review Gate"
         icon={<Bot size={24} className="text-primary" />}
       >
@@ -507,10 +468,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           Source: Applied Quantum PQC Migration Framework §5.7 (AI-assisted migration).
         </p>
         <ReadingCompleteButton />
-      </CollapsibleSection>
+      </LearnSection>
 
       {/* CTA */}
-      <div className="glass-panel p-6 border-primary/20 text-center">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20 text-center">
         <h3 className="text-lg font-bold text-foreground mb-2">Ready for the Workshop?</h3>
         <p className="text-sm text-muted-foreground mb-4">
           Explore 7 interactive tools: audit AI pipelines, verify data authenticity, configure model
@@ -520,7 +481,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <Button onClick={onNavigateToWorkshop} variant="gradient" className="gap-2">
           Start Workshop <ArrowRight size={16} />
         </Button>
-      </div>
+      </ReaderSection>
     </div>
   )
 }

@@ -57,3 +57,19 @@ then wrap it in an annual Plan-Do-Check-Act cycle for strategy and budget.
 - Pick the KPIs your board needs to see
 - Audit management-tool coverage, prioritise CBOM risks, and decide between migration and a compensating gateway
 - Practise evaluating fictional CLM platform profiles on PQC readiness criteria
+
+## What This Is About
+
+This lesson explains how organizations can replace ad-hoc encryption tracking with a structured management program. Built around the NIST CSWP.39 framework, it walks through setting up governance, maintaining an automated cryptographic inventory, auditing discovery tools, and scoring risks. It also covers planning legacy upgrades, checking vendor readiness, testing changes in an isolated lab, and building a business case that works even without a quantum threat.
+
+## Why It Matters
+
+Cryptographic failures compound across layers. A complete list of website certificates will not protect an organization if an underlying software library is outdated, an application still calls a deprecated method, or hardware keys cannot rotate in time. Without continuous tracking, teams miss hidden certificates, fail compliance audits when FIPS 140-3 validations or SP 800-90B entropy checks lapse, and cannot quickly find vulnerable services when a new security flaw is disclosed. Even before post-quantum algorithms are required, manual processes break down as certificate lifetimes shrink and regulatory checks expand. Treating cryptography as an unmanaged afterthought leads to preventable service outages, emergency hardware replacements, and prolonged exposure to known weaknesses.
+
+## The Key Takeaway
+
+Buying a software tool or passing a single audit does not make an organization ready for cryptographic change. A platform only provides data; lasting readiness requires a continuous program with clear human ownership, automated discovery, and repeatable processes. Organizations need a live inventory that connects applications, libraries, certificates, and hardware modules, paired with lab testing before any production rollout. When a legacy system cannot be updated directly, a compensating gateway can buy time, but only alongside a clear retirement plan. Above all, modernizing cryptographic management pays off today through fewer outages and faster vulnerability response, while also building the foundation needed for future post-quantum transitions.
+
+## What's Happening
+
+Multiple standards and deadlines are taking effect. Under CA/B Forum SC-081v3, public TLS certificates drop to 100 days in March 2027 and 47 days in March 2029. NIST moved FIPS 140-2 modules to its Historical list in September 2026, updated CSWP.39 in June 2026, and published NIST IR 8547 in October 2026. US rules, including EO 14412, OMB M-26-15, and NSA CNSA 2.0, set transition deadlines from 2027, while EU DORA and NIS2 require stronger governance. AWS KMS and Google Cloud KMS already offer post-quantum keys, though many FIPS 140-3 validations remain in progress.

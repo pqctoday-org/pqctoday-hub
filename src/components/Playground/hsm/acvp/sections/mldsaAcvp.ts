@@ -560,7 +560,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
       const id = `mldsa-sigver-nist-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const testCase =
         `SigVer · NIST sigVer tg${g.tgId}/tc${t.tcId} · ${mode}` +
-        (g.externalMu ? '' : ` · ctx ${ctxLen}B`) +
+        (g.externalMu ? '' : ` · ctx ${ctxLen} B`) +
         ` · expect ${expectValid ? 'valid' : `invalid (${t.reason})`}`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
@@ -630,7 +630,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           testCase,
           referenceUrl,
           status: ok ? 'pass' : 'fail',
-          details: `${observed} (expected ${rvText(want)})${verdict} · msg ${nBytes(data)}B${gp ? ` · ${gp.label}` : ''} · ${srcTag(SV_PROV)}`,
+          details: `${observed} (expected ${rvText(want)})${verdict} · msg ${nBytes(data)} B${gp ? ` · ${gp.label}` : ''} · ${srcTag(SV_PROV)}`,
           caseMeta: { ...meta, observed },
         })
         addLog(`[${eName}] [id:${id}] ${ps} ${testCase}: ${ok ? 'PASS' : 'FAIL'} (${observed})`)
@@ -761,7 +761,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
       const id = `mldsa-siggen-det-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const testCase =
         `SigGen deterministic · NIST sigGen tg${g.tgId}/tc${t.tcId} · ${mode}` +
-        (g.externalMu ? '' : ` · ctx ${ctxBytes.length}B`) +
+        (g.externalMu ? '' : ` · ctx ${ctxBytes.length} B`) +
         ' · byte-match'
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
@@ -821,7 +821,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           referenceUrl,
           status: ok ? 'pass' : 'fail',
           details: ok
-            ? `sig[${s.sig.length}B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject) · ${srcTag(SG_PROV)}`
+            ? `sig[${s.sig.length} B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject) · ${srcTag(SG_PROV)}`
             : `signature mismatch: ${diff} · got ${hexOf(s.sig.slice(0, 8))}… · ${srcTag(SG_PROV)}`,
           caseMeta: { ...meta, observed: ok ? 'byte-equal' : diff },
         })
@@ -888,7 +888,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           referenceUrl,
           status: ok ? 'pass' : 'fail',
           details:
-            (ok ? `pk[${pk.length}B] byte-equal to NIST expected` : `pk mismatch: ${diff}`) +
+            (ok ? `pk[${pk.length} B] byte-equal to NIST expected` : `pk mismatch: ${diff}`) +
             ' · seed supplied in the private-key template (§6.67.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
             ` · ${srcTag(KG_PROV)}`,
           caseMeta: { ...meta, observed: ok ? 'byte-equal' : diff },

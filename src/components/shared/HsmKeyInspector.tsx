@@ -20,6 +20,7 @@ import {
 import { keyIdentity } from '@/components/Playground/keystore/keyIdentity'
 import { estimateKeySize, KeyAttrModal, PurposeBadge } from '@/components/shared/hsmKeyAttrDisplay'
 import { CKK_TO_FAMILY, CKO_TO_ROLE } from '@/components/Playground/keystore/discoverHsmObjects'
+import { useInToolFrame } from '@/components/Playground/toolFrame/toolSession'
 
 // ── Role styling ──────────────────────────────────────────────────────────────
 
@@ -56,11 +57,22 @@ export interface HsmKeyInspectorProps {
    * Returning null means "could not read attributes" (treated like a thrown error).
    */
   attrsResolver?: (key: HsmKey) => Promise<KeyAttributeSet | null>
+  /**
+   * Inside a Playground tool frame the frame's PKCS#11 panel (Keys tab) is the one place the
+   * keys are shown, so this table draws nothing there. Set this to keep it in a frame as well.
+   */
+  showInFrame?: boolean
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export const HsmKeyInspector = ({
+export const HsmKeyInspector = (props: HsmKeyInspectorProps) => {
+  const inFrame = useInToolFrame()
+  if (inFrame && !props.showInFrame) return null
+  return <HsmKeyInspectorBody {...props} />
+}
+
+const HsmKeyInspectorBody = ({
   keys,
   moduleRef,
   hSessionRef,

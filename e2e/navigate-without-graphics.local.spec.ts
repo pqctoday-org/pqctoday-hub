@@ -60,7 +60,7 @@ for (const viewport of [
     await expect(list.getByRole('option', { name: /ML-KEM-768/ }).first()).toBeVisible()
     await search.press('Enter')
     await expect(title).toHaveText('ML-KEM-768')
-    await details.getByRole('button', { name: 'Close details' }).click()
+    await details.getByRole('button', { name: 'Close' }).click()
     await expect(search).toBeFocused()
   })
 }

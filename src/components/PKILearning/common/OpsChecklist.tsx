@@ -1,11 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ScenarioComparison } from './executive/ScenarioComparison'
 import React, { useState, useCallback, useMemo } from 'react'
-import { Wrench, ChevronDown, ChevronRight, Copy, Check, FileType2 } from 'lucide-react'
-import { CompleteStepAction } from './CompleteStepAction'
-import { Button } from '@/components/ui/button'
+import { Wrench } from 'lucide-react'
+import {
+  AccordionGroup,
+  EvidenceChip,
+  RecordExportBar,
+  type RecordExportBarProps,
+  StatTiles,
+  slugify,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useToolStart, useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from './executive/artifactDownload'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { markdownToPdf } from '@/services/export/pdfExport'
 import { cn } from '@/lib/utils'
 import { copyToClipboard } from '@/utils/clipboard'
 
@@ -28,11 +43,15 @@ interface OpsChecklistProps {
   /** When provided, renders a "Save to Command Center" button that hands back the
    *  rendered markdown + the set of checked item ids so the caller can persist
    *  an executive artifact. Omit to hide the button (back-compat default). */
-  onSave?: (payload: { markdown: string; checkedItems: string[] }) => void
+  onSave?: (payload: { markdown: string; checkedItems: string[]; sample?: boolean }) => void
   /** Restore-on-mount half of the save/restore pair — the caller's own
    *  `useSavedArtifactInputs('<type>')` read-back. Omit to start unchecked
    *  (the pre-existing behavior for callers with no persistence at all). */
+  initialSample?: boolean
+  sampleItems?: string[]
   initialCheckedItems?: string[]
+  extraDownloads?: RecordExportBarProps['downloads']
+  onPrint?: () => void
 }
 
 /** Extracted (07192026, Batch 3) so the simulation's real-tool doc generator
@@ -62,14 +81,27 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   sections,
   onSave,
   initialCheckedItems,
+  initialSample = false,
+  sampleItems,
+  extraDownloads = [],
+  onPrint,
 }) => {
   const { selectedPersona } = usePersonaStore()
   const isOps = selectedPersona === 'ops'
 
   const [checkedItems, setCheckedItems] = useState<Set<string>>(() => new Set(initialCheckedItems))
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set(sections.map((s) => s.title))
-  )
+  const [sample, setSample] = useState(initialSample)
+  useToolStart({
+    loadSample: sampleItems
+      ? () => {
+          setCheckedItems(new Set(sampleItems))
+          setSample(true)
+        }
+      : undefined,
+  })
+  // Inside the Business tool frame the open group is ?group=; elsewhere the part keeps it itself.
+  const routed = useToolStartFrame()
+  const [urlGroup, setUrlGroup] = useToolUrlParamOrLocal('group', undefined, routed)
   const [copied, setCopied] = useState(false)
   // Persistent done-state keyed on the checked items (survives further edits).
   // Seeded from a restored save so reopening this checklist right after
@@ -79,11 +111,12 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     [initialCheckedItems]
   )
   const [wasSaved, setWasSaved] = useState(initialKey !== null)
+  const [savedAt, setSavedAt] = useState<number | undefined>(undefined)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedKey, setLastSavedKey] = useState<string | null>(initialKey)
 
   const totalItems = useMemo(() => sections.reduce((sum, s) => sum + s.items.length, 0), [sections])
   const checkedCount = checkedItems.size
-  const progress = totalItems > 0 ? (checkedCount / totalItems) * 100 : 0
 
   const toggleItem = useCallback((id: string) => {
     setCheckedItems((prev) => {
@@ -94,19 +127,10 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     })
   }, [])
 
-  const toggleSection = useCallback((sectionTitle: string) => {
-    setExpandedSections((prev) => {
-      const next = new Set(prev)
-      if (next.has(sectionTitle)) next.delete(sectionTitle)
-      else next.add(sectionTitle)
-      return next
-    })
-  }, [])
-
-  const buildMarkdown = useCallback(
-    () => buildChecklistMarkdown(title, description, sections, checkedItems),
-    [title, description, sections, checkedItems]
-  )
+  const buildMarkdown = useCallback(() => {
+    const markdown = buildChecklistMarkdown(title, description, sections, checkedItems)
+    return sample ? 'Sample data\n\n' + markdown : markdown
+  }, [title, description, sections, checkedItems, sample])
 
   const handleCopyMarkdown = useCallback(async () => {
     const ok = await copyToClipboard(buildMarkdown())
@@ -115,20 +139,31 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     setTimeout(() => setCopied(false), 2000)
   }, [buildMarkdown])
 
-  const currentKey = useMemo(() => Array.from(checkedItems).sort().join('|'), [checkedItems])
+  const currentKey = useMemo(
+    () => JSON.stringify([sample, Array.from(checkedItems).sort()]),
+    [checkedItems, sample]
+  )
   const editedSince = wasSaved && lastSavedKey !== null && currentKey !== lastSavedKey
 
   const handleSave = useCallback(() => {
     if (!onSave || (lastSavedKey !== null && currentKey === lastSavedKey)) return
-    onSave({ markdown: buildMarkdown(), checkedItems: Array.from(checkedItems) })
+    onSave({
+      markdown: buildMarkdown(),
+      checkedItems: Array.from(checkedItems),
+      ...(sample ? { sample: true } : {}),
+    })
     setLastSavedKey(currentKey)
     setWasSaved(true)
-  }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey])
+    setSavedAt(Date.now())
+  }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey, sample])
 
-  const handleDownloadPdf = useCallback(async () => {
-    const filename = title.replace(/[^A-Za-z0-9-_ ]/g, '').trim() || 'checklist'
-    await markdownToPdf(buildMarkdown(), filename, title)
-  }, [buildMarkdown, title])
+  const handleDownload = useCallback(
+    (format: ExportFormat) => {
+      const filename = title.replace(/[^A-Za-z0-9-_ ]/g, '').trim() || 'checklist'
+      return downloadArtifact(format, { markdown: buildMarkdown(), filename, title })
+    },
+    [buildMarkdown, title]
+  )
 
   return (
     <div
@@ -137,6 +172,15 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
         isOps && 'border-l-2 border-l-primary bg-primary/5'
       )}
     >
+      {sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() => {
+            setCheckedItems(new Set())
+            setSample(false)
+          }}
+        />
+      )}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Wrench size={20} className="text-primary" aria-hidden="true" />
@@ -152,107 +196,129 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">
             {checkedCount}/{totalItems}
           </span>
-          <Button variant="outline" size="sm" onClick={handleCopyMarkdown}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span className="ml-1.5">{copied ? 'Copied' : 'Copy'}</span>
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
-            <FileType2 size={14} />
-            <span className="ml-1.5">.pdf</span>
-          </Button>
-          {onSave && (
-            <CompleteStepAction
-              recordsArtifact
-              saved={wasSaved}
-              editedSinceSave={editedSince}
-              onClick={handleSave}
-            />
-          )}
+          <RecordExportBar
+            onSave={onSave ? handleSave : undefined}
+            saved={
+              wasSaved
+                ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+                : undefined
+            }
+            editedSinceSave={editedSince}
+            onCopy={handleCopyMarkdown}
+            copied={copied}
+            downloads={[
+              ...downloadMenuFormats(undefined, {}).map((d) => ({
+                ...d,
+                onSelect: () => handleDownload(d.id),
+              })),
+              ...extraDownloads,
+            ]}
+            onPrint={onPrint}
+          />
         </div>
       </div>
 
       <ScenarioComparison reportId={title} report={buildMarkdown()} />
-      {/* Progress bar */}
-      <div
-        className="w-full bg-muted rounded-full h-2"
-        role="progressbar"
-        aria-valuenow={progress}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`Checklist progress: ${checkedCount} of ${totalItems} items complete`}
-      >
-        <div
-          className="bg-primary h-2 rounded-full transition-all duration-300"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+      <StatTiles
+        title="Progress"
+        tiles={[
+          {
+            id: 'done',
+            label: 'Done',
+            value: `${checkedCount} of ${totalItems}`,
+            origin: { word: sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'open',
+            label: 'Still open',
+            value: String(totalItems - checkedCount),
+            origin: { word: sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'groups-done',
+            label: 'Groups finished',
+            value: `${sections.filter((x) => x.items.every((i) => checkedItems.has(i.id))).length} of ${sections.length}`,
+            origin: { word: sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'critical-open',
+            label: 'Critical items still open',
+            value: String(
+              sections.reduce(
+                (n, x) => n + x.items.filter((i) => i.critical && !checkedItems.has(i.id)).length,
+                0
+              )
+            ),
+            origin: { word: sample ? 'Sample' : 'Yours' },
+          },
+        ]}
+      />
 
-      {/* Sections */}
-      {sections.map((section) => {
-        const isExpanded = expandedSections.has(section.title)
-        const sectionChecked = section.items.filter((i) => checkedItems.has(i.id)).length
-
-        return (
-          <div key={section.title} className="border border-border rounded-lg overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => toggleSection(section.title)}
-              className="w-full flex items-center justify-between p-3 h-auto rounded-none text-left"
-              aria-expanded={isExpanded}
-            >
-              <div className="flex items-center gap-2">
-                {isExpanded ? (
-                  <ChevronDown size={16} className="text-muted-foreground" />
-                ) : (
-                  <ChevronRight size={16} className="text-muted-foreground" />
-                )}
-                <span className="font-medium text-foreground">{section.title}</span>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {sectionChecked}/{section.items.length}
-              </span>
-            </Button>
-
-            {isExpanded && (
-              <div className="border-t border-border p-3 space-y-2">
+      <AccordionGroup
+        title={title}
+        hideTitle
+        openId={
+          sections.map((x) => slugify(x.title)).find((id) => id === urlGroup) ??
+          (sections[0] ? slugify(sections[0].title) : null)
+        }
+        onOpenChange={(id) =>
+          setUrlGroup(id === null || (sections[0] && id === slugify(sections[0].title)) ? null : id)
+        }
+        items={sections.map((section) => {
+          const sectionChecked = section.items.filter((i) => checkedItems.has(i.id)).length
+          return {
+            id: slugify(section.title),
+            title: (
+              <>
+                <span>{section.title}</span>
+                <span className="type-small font-normal text-muted-foreground">
+                  {sectionChecked}/{section.items.length}
+                </span>
+              </>
+            ),
+            content: (
+              <div className="space-y-2 pt-2">
                 {section.items.map((item) => (
-                  <label
+                  <div
                     key={item.id}
                     className={cn(
-                      'flex items-start gap-3 p-2 rounded-md hover:bg-muted/30 cursor-pointer transition-colors',
+                      'flex items-start gap-2 rounded-md p-2',
                       item.critical && 'border border-destructive/30 bg-destructive/5'
                     )}
                   >
-                    <input
-                      type="checkbox"
-                      checked={checkedItems.has(item.id)}
-                      onChange={() => toggleItem(item.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <span
-                        className={cn(
-                          'text-sm text-foreground',
-                          checkedItems.has(item.id) && 'line-through text-muted-foreground'
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={checkedItems.has(item.id)}
+                        onChange={() => toggleItem(item.id)}
+                        className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            'text-sm text-foreground',
+                            checkedItems.has(item.id) && 'line-through text-muted-foreground'
+                          )}
+                        >
+                          {item.label}
+                        </span>
+                        {item.detail && (
+                          <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
                         )}
-                      >
-                        {item.label}
-                      </span>
-                      {item.detail && (
-                        <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
-                      )}
-                    </div>
-                  </label>
+                      </div>
+                    </label>
+                    <EvidenceChip word={checkedItems.has(item.id) ? 'Recorded' : 'Planned'} />
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
-        )
-      })}
+            ),
+          }
+        })}
+      />
     </div>
   )
 }

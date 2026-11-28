@@ -75,13 +75,21 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   }) => {
     await page.getByRole('tab', { name: 'Workshop', exact: true }).first().click()
     // Step 2 is "Family Math Explainer" — navigate to it by clicking next twice.
-    // (Alternative: directly click the family-math step icon — the icon has no text, so use Next Step.)
-    const next = page.getByRole('button', { name: /Next Step/i })
+    // (Alternative: directly click the family-math step icon — the icon has no text, so use Next step.)
+    const next = page.getByRole('button', { name: /Next step/i })
     await next.click()
-    // Verify a family-button label shows
-    await expect(page.getByText('MPC-in-the-Head').first()).toBeVisible()
-    await expect(page.getByText('Multivariate').first()).toBeVisible()
-    await expect(page.getByText('Isogeny').first()).toBeVisible()
-    await expect(page.getByText('Lattice').first()).toBeVisible()
+    // One button per family (its name, then its candidates); the chosen one is pressed and
+    // names the explanation below it.
+    const family = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) })
+    for (const name of ['MPC-in-the-Head', 'Multivariate', 'Isogeny', 'Lattice']) {
+      await expect(family(name)).toBeVisible()
+    }
+    await expect(family('MPC-in-the-Head')).toHaveAttribute('aria-pressed', 'true')
+    for (const name of ['Multivariate', 'Isogeny', 'Lattice']) {
+      await family(name).click()
+      await expect(family(name)).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    }
+    await expect(family('MPC-in-the-Head')).toHaveAttribute('aria-pressed', 'false')
   })
 })

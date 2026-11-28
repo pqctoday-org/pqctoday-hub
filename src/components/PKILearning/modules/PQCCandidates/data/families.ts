@@ -52,7 +52,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'Three of the six second-round MPC-in-the-Head candidates were kept (NIST IR 8610): FAEST (AES; NIST found most confidence in its security), MQOM (MQ problem; strongest performance numbers) and SDitH (syndrome decoding for random linear codes; algorithmic diversity).',
     openConcerns:
-      'Signatures are kilobytes (3,540 to 5,170 bytes at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the ROM and QROM security proofs might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
+      'Signatures are kilobytes (3,540 to 5,170 B at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the ROM and QROM security proofs might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
     candidateIds: ['faest', 'mqom', 'sdith'],
     colorClass: 'text-status-success',
     borderClass: 'border-status-success/40',
@@ -84,7 +84,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
       analogy:
         'Imagine a giant puzzle made of quadratic equations. To anyone without the secret shortcut, solving it would take longer than the universe has existed. But the signer knows a hidden trick: pick random values for half the puzzle (called the "vinegar"), and the other half (the "oil") collapses into simple linear math you can solve in milliseconds. The verifier sees only the public puzzle template — which looks impenetrably random — and has no idea where the shortcut hides.',
       whatsDifferent:
-        'This family produces the smallest signatures of any candidate in the contest — about the size of a short tweet, sometimes just 96 bytes. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
+        'This family produces the smallest signatures of any candidate in the contest — about the size of a short tweet, sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
       catch:
         'In 2025 a clever mathematical trick (the "wedge attack") found a way to spot where the secret shortcut hides for several variants — security dropped below target overnight, and teams are now reparameterising. One variant called QR-UOV was unscathed thanks to an unusual design choice; expect that to become the template going forward.',
     },
@@ -106,7 +106,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     bgClass: 'bg-status-info/10',
     layman: {
       analogy:
-        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through millions of rooms. Your signature is a compact 148-byte note that proves you knew the path — without revealing which doors you actually took.',
+        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through millions of rooms. Your signature is a compact 148 B note that proves you knew the path — without revealing which doors you actually took.',
       whatsDifferent:
         "The signature plus the public key combined is smaller than any other PQC candidate — small enough to fit in a single network packet. That's transformative for use cases where every byte matters: digital certificates, firmware updates, billions of IoT devices, smart cards that have to phone home over slow radio links.",
       catch:

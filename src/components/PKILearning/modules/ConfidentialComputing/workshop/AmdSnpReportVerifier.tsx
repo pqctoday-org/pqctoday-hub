@@ -168,7 +168,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
           },
           {
             key: 'swapped-ciphertext',
-            title: `Different ciphertext of the same length (${swapped.length} bytes)`,
+            title: `Different ciphertext of the same length (${swapped.length} B)`,
             checks: checkChannelBinding({ ...base, ciphertext: swapped }).checks,
             expectedToFail: true,
           },

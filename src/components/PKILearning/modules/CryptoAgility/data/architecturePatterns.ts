@@ -70,7 +70,7 @@ export const ABSTRACTION_BACKENDS: AbstractionBackend[] = [
     algorithm: 'RSA-2048',
     type: 'classical',
     config: 'provider: "openssl"\nalgorithm: "RSA-2048"\nmode: "OAEP-SHA256"',
-    keySize: '~294 bytes public key (DER)',
+    keySize: '~294 B public key (DER)',
     quantumSafe: false,
   },
   {
@@ -79,7 +79,7 @@ export const ABSTRACTION_BACKENDS: AbstractionBackend[] = [
     algorithm: 'ML-KEM-768',
     type: 'pqc',
     config: 'provider: "openssl"\nalgorithm: "ML-KEM-768"\nmode: "KEM"',
-    keySize: '1,184 bytes public key',
+    keySize: '1,184 B public key',
     quantumSafe: true,
   },
   {
@@ -88,7 +88,7 @@ export const ABSTRACTION_BACKENDS: AbstractionBackend[] = [
     algorithm: 'X25519MLKEM768',
     type: 'hybrid',
     config: 'provider: "openssl"\nalgorithm: "X25519MLKEM768"\nmode: "hybrid-KEM"',
-    keySize: '1,216 bytes public key',
+    keySize: '1,216 B public key',
     quantumSafe: true,
   },
 ]

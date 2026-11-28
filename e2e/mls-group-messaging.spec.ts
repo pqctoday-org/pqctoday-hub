@@ -42,17 +42,45 @@ test.describe('MLS — Group Messaging module', () => {
     expect(errors).toEqual([])
   })
 
-  test('Workshop tab renders TreeKEM and Provider components', async ({ page }) => {
+  test('Workshop tab shows one tool per step: TreeKEM, Provider, crypto primitives, reinitialization', async ({
+    page,
+  }) => {
     await suppressWhatsNew(page)
     await page.goto(ROUTE)
     await page.getByRole('tab', { name: 'Workshop', exact: true }).first().click()
-    // TreeKEMVisualizer is the first workshop block; ProviderArchitecture follows.
-    // Use page text rather than role-based selectors since these are static
-    // sections, not interactive controls.
-    await expect(page.getByText(/TreeKEM|treekem|Ratchet Tree/i).first()).toBeVisible({
-      timeout: 15_000,
-    })
-    await expect(page.getByText(/Provider|openmls|PKCS#11/i).first()).toBeVisible()
+    // The first step is the TreeKEM visualizer; each Next step opens the following tool.
+    const steps = page.getByRole('list', { name: 'Workshop steps' })
+    await expect(steps.getByRole('listitem')).toHaveCount(4)
+    await expect(page.locator('[data-workshop-step="treekem"]')).toBeVisible({ timeout: 15_000 })
+    await expect(
+      page.getByRole('heading', { name: 'TreeKEM ratchet tree', exact: true })
+    ).toBeVisible()
+    const next = page.locator('[data-workshop-target="learn-stepper-next"]')
+    await next.click()
+    await expect(page.locator('[data-workshop-step="provider-arch"]')).toBeVisible()
+    await expect(page.getByText(/Signature key custody/i)).toBeVisible()
+    await next.click()
+    await expect(page.locator('[data-workshop-step="crypto-operations"]')).toBeVisible()
+    await expect(page.getByText(/Live MLS crypto primitives/i).first()).toBeVisible()
+    await next.click()
+    await expect(page.locator('[data-workshop-step="reinitialization"]')).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Check a proposed group reinitialization' })
+    ).toBeVisible()
+    await expect(next).toHaveCount(0)
+    await expect(page.locator('[data-workshop-target="learn-stepper-complete"]')).toBeVisible()
+  })
+
+  test('each step address opens its own tool', async ({ page }) => {
+    await suppressWhatsNew(page)
+    const anchors = ['treekem', 'provider-arch', 'crypto-operations', 'reinitialization']
+    for (const [index, anchor] of anchors.entries()) {
+      await page.goto(`${ROUTE}?tab=workshop&step=${index}`)
+      await expect(page.locator(`[data-workshop-step="${anchor}"]`)).toBeVisible({
+        timeout: 15_000,
+      })
+      await expect(page.locator('[data-workshop-step]')).toHaveCount(1)
+    }
   })
 
   test('References tab loads without error', async ({ page }) => {
@@ -87,9 +115,14 @@ test.describe('MLS — Playground tool', () => {
     await page.goto('/playground/mls-group-messaging')
     // MLSCryptoOperations section
     await expect(page.getByText(/Live MLS crypto primitives/i)).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText(/Credential signing key/i)).toBeVisible()
-    await expect(page.getByText(/TreeKEM node update/i)).toBeVisible()
-    await expect(page.getByText(/Application message encryption/i)).toBeVisible()
+    // The three crypto steps are one stage at a time: all three are named in the step strip.
+    for (const name of [
+      /Credential signing key/i,
+      /TreeKEM node update/i,
+      /Application message encryption/i,
+    ]) {
+      await expect(page.getByRole('button', { name }).first()).toBeVisible()
+    }
     // TreeKEMVisualizer — heading role: the persona paragraph (personaBlocks.ts,
     // round 9) quotes "the TreeKEM ratchet tree" so a text locator is ambiguous.
     await expect(page.getByRole('heading', { name: /TreeKEM ratchet tree/i })).toBeVisible()
@@ -110,9 +143,15 @@ test.describe('MLS — Playground tool', () => {
       .getByRole('link', { name: /MLS Group Messaging/i })
       .first()
       .click()
-    await expect(page.getByRole('heading', { name: /TreeKEM ratchet tree/i })).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: 'TreeKEM ratchet tree', exact: true })
+    ).toBeVisible({
       timeout: 15_000,
     })
+    // The Learn workshop shows one tool per step; the Playground tool shows them together.
+    if (page.url().includes('/learn/')) {
+      await page.locator('[data-workshop-target="learn-stepper-next"]').click()
+    }
     await expect(page.getByRole('heading', { name: /openmls_pqctoday_crypto/i })).toBeVisible()
     // The matrix link resolves via moduleLink = '/learn/mls-group-messaging?tab=workshop'.
     // Accept either /learn or /playground — both render the same playground component.
@@ -123,18 +162,19 @@ test.describe('MLS — Playground tool', () => {
     page,
   }) => {
     // LiveHSMToggle with autoInit=true auto-starts softhsmv3 on mount.
-    // We wait for "Live HSM Mode Active" before clicking Run so the session
+    // We wait for the engine bar to say the session is open before clicking Run so the session
     // is open and C_MessageSignInit can proceed without error.
     await suppressWhatsNew(page)
     await page.goto('/playground/mls-group-messaging')
 
     // Wait for the WASM to finish initializing — the toggle switches from
-    // "Initializing SoftHSM…" to "Live HSM Mode Active" when the session opens.
-    await expect(page.getByText(/Live HSM Mode Active/i)).toBeVisible({ timeout: 30_000 })
+    // "Initializing SoftHSM…" to "… session open" when the session opens.
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 30_000,
+    })
 
-    // Click Run on the first step card (Credential signing key — ML-DSA-65).
-    // The StepCard Run button is the first "Run" button on the page.
-    await page.getByRole('button', { name: /^Run$/i }).first().click()
+    // Run the first step (Credential signing key — ML-DSA-65), the stage the tool opens on.
+    await page.getByRole('button', { name: 'Run step', exact: true }).first().click()
 
     // Wait for the output pre element to contain HSM-prefixed key material.
     const output = page.locator('pre').first()

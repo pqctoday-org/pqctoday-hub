@@ -21,6 +21,7 @@
  */
 
 import type { OpenGap, RunResultSource } from '@/data/validation/coverageModel'
+import { formatDate } from '@/lib/format'
 
 /** The current evidence a plain entry may be written from. */
 export interface GapPlainContext {
@@ -94,7 +95,7 @@ export const GAP_PLAIN_TEXT: Readonly<Record<string, GapPlainText>> = {
   'ecdsa-p521-cpp-ec-point-der': {
     title: 'ECDSA P-521 NIST sample failed on C++ — the demo’s key import was at fault (fixed)',
     summary:
-      'The C++ engine rejected NIST’s ECDSA P-521 signature-check sample because the demo’s key-import step encoded the length of the 133-byte public point incorrectly (a length byte of 0x85, which DER reads as: five length bytes follow). The import step is fixed, and the re-recorded run passes on both engines.',
+      'The C++ engine rejected NIST’s ECDSA P-521 signature-check sample because the demo’s key-import step encoded the length of the 133 B public point incorrectly (a length byte of 0x85, which DER reads as: five length bytes follow). The import step is fixed, and the re-recorded run passes on both engines.',
     scope: 'C++ (wasm) — the demo’s key-import step',
   },
   'suci-inject-testkey-cpp': {
@@ -176,13 +177,7 @@ const RUNNER_PLAIN_NAME: Readonly<Record<string, string>> = {
 
 const thousands = (n: number): string => n.toLocaleString('en-US')
 
-const longDate = (iso: string): string =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+const longDate = (iso: string): string => formatDate(iso, 'day', { relative: false })
 
 /** Where a recorded run executed, in words a reader can check: Node.js (not a browser), a browser, or the raw host. */
 const venueText = (r: RunResultSource): string => {

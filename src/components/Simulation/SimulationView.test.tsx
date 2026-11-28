@@ -139,6 +139,7 @@ describe('SimulationView (Mission Control)', () => {
   // completed assessment it shows a gate, not the playable console.
   it('renders the require-assessment gate when no assessment exists', () => {
     useAssessmentResultStore.setState({ lastResult: null, completedAt: null })
+    useAssessmentFormStore.getState().reset()
     renderPage()
     // the gate prompt + a link to start the assessment
     // W6.6: the entry screen no longer says "Simulation locked" / "Run your
@@ -152,10 +153,42 @@ describe('SimulationView (Mission Control)', () => {
       'href',
       '/assess'
     )
-    expect(screen.getByRole('link', { name: /View report/i })).toHaveAttribute('href', '/report')
+    // No report to view (owner decision, 4.229: "Hide it when there's no report"): no
+    // stored result and no answers to compute one, so no "View report" link.
+    expect(screen.queryByRole('link', { name: /View report/i })).not.toBeInTheDocument()
+    // the sample organization stays on offer
+    expect(
+      screen.getByRole('button', { name: /Explore with a sample organization/i })
+    ).toBeInTheDocument()
     // the console is NOT rendered
     expect(screen.queryByText('Phases cleared')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /End Quarter/ })).not.toBeInTheDocument()
+  })
+
+  it('offers "View report" on the gate when there is a report to view', () => {
+    // An assessment under way: the Report page computes a report from these answers, but
+    // nothing is stored yet and the sim only unlocks on a completed one, so the gate shows.
+    useAssessmentResultStore.setState({ lastResult: null, completedAt: null })
+    useAssessmentFormStore.getState().reset()
+    useAssessmentFormStore.setState({
+      industry: 'Technology',
+      country: 'Australia',
+      sensitivityUnknown: true,
+      migrationStatus: 'not-started',
+      assessmentStatus: 'in-progress',
+    })
+    expect(useAssessmentFormStore.getState().getInput()).not.toBeNull()
+    renderPage()
+    expect(
+      screen.getByText(/Practise on a sample organization, or run it on your own/i)
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /View report/i })).toHaveAttribute('href', '/report')
+    expect(screen.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
+      'href',
+      '/assess'
+    )
+    expect(screen.queryByRole('button', { name: /End Quarter/ })).not.toBeInTheDocument()
+    useAssessmentFormStore.getState().reset()
   })
 
   // Regression: the self-unlock effect used to bail out whenever ANY result
@@ -221,9 +254,9 @@ describe('SimulationView (Mission Control)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Option [A-C]: Build the business case/ }))
     const rightCall = screen.getByText(/Right call/)
     // CTA opens the module IN the sim (embedded), under a persistent "Simulation
-    // mode" bar. Scope to the "Right call" box (the parent of the label div) — the
-    // active-band ladder also has "open here" controls now, so the label is shared.
-    const rightCallBox = rightCall.parentElement as HTMLElement
+    // mode" bar. Scope to the decision's workbench (the options, the run bar and the outcome
+    // are one block) — the active-band ladder also has "open here" controls now, so the label is shared.
+    const rightCallBox = rightCall.closest('section') as HTMLElement
     fireEvent.click(within(rightCallBox).getByRole('button', { name: /open here/i }))
     expect(screen.getByText(/Simulation mode/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Back to board/i })).toBeInTheDocument()
@@ -299,7 +332,7 @@ describe('SimulationView (Mission Control)', () => {
     // switching phase must not land the player on the new phase's Resources tab
     fireEvent.click(screen.getByRole('button', { name: /Discovery/i }))
     expect(screen.queryByText(/Open a resource/)).not.toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Decide' })).toHaveAttribute('data-state', 'active')
+    expect(screen.getByRole('tab', { name: 'Decide' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('End Quarter advances the turn and opens the Quarter Report', () => {
@@ -436,6 +469,58 @@ describe('SimulationView (Mission Control)', () => {
 // point. Rev. 3: the modal always opens (except when resumable, which stays a
 // direct one-click Resume); persona only changes which card is pre-emphasized,
 // never which one auto-starts.
+describe('SimulationView — grammar parts (phase strip, tab bar, decision workbench)', () => {
+  it('draws the phase journey as the step strip: one stage per phase, the current one marked', () => {
+    renderPage()
+    const strip = screen.getByRole('list', { name: 'Phase journey' })
+    expect(strip).toHaveAttribute('data-block', '12')
+    const stages = within(strip).getAllByRole('listitem')
+    // The lifecycle phases, then the spanning Foundations band.
+    expect(stages.length).toBeGreaterThan(8)
+    expect(within(strip).getByRole('button', { name: /Foundations/ })).toBeInTheDocument()
+    expect(stages.filter((li) => li.getAttribute('aria-current') === 'step')).toHaveLength(1)
+    // Choosing a phase moves the mark.
+    fireEvent.click(within(strip).getByRole('button', { name: /Discovery/ }))
+    const current = within(strip)
+      .getAllByRole('listitem')
+      .find((li) => li.getAttribute('aria-current') === 'step')
+    expect(current).toHaveTextContent('Discovery')
+  })
+
+  it('draws the four views as the page tab bar, with the tab held in the address', () => {
+    renderPage(['/simulation?tab=resources'])
+    const bar = screen.getByRole('tablist', { name: 'Phase views' })
+    expect(bar).toHaveAttribute('data-page-part', 'C')
+    expect(
+      within(bar)
+        .getAllByRole('tab')
+        .map((t) => t.textContent)
+    ).toEqual(['Decide', 'Progress', 'Resources', 'Signals'])
+    expect(within(bar).getByRole('tab', { name: 'Resources' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'sim-tab-resources')
+  })
+
+  it('has one H1, the phase name, in the page title style', () => {
+    renderPage()
+    const titles = screen.getAllByRole('heading', { level: 1 })
+    expect(titles.some((h) => h.textContent === 'Executive Mandate')).toBe(true)
+    for (const h of titles) expect(h.className).toContain('page-title')
+  })
+
+  it('shows the next move as a workbench: options, the step a right call opens, and the outcome', () => {
+    renderPage()
+    const workbench = screen.getByRole('region', { name: 'Next move — pick the right play' })
+    expect(workbench.querySelector('[data-workbench="controls"]')).not.toBeNull()
+    // Nothing to show beside the options until the player picks.
+    expect(workbench.querySelector('[data-workbench="instrument"]')).toBeNull()
+    fireEvent.click(within(workbench).getAllByRole('button', { name: /^Option [A-C]:/ })[0])
+    expect(workbench.querySelector('[data-workbench="instrument"]')).not.toBeNull()
+  })
+})
+
 describe('SimulationView — unified PLAY modal', () => {
   beforeEach(() => {
     usePersonaStore.getState().setPersona(null)
@@ -741,7 +826,7 @@ describe('SimulationView — mobile-ux-layer Brief+check kinds (WS-2/WS-3)', () 
   }
 
   /** Answers whatever quiz dialog is open (module gate or Brief check) by
-   *  trying each real answer option until Submit reveals a pass. */
+   *  trying each real answer option until Check answer reveals a pass. */
   const passAnyQuiz = () => {
     // jsdom has no CSS engine, so a desktop-only instance of some dialogs can
     // stay in the DOM alongside the mobile one (same reason this file's other
@@ -751,26 +836,15 @@ describe('SimulationView — mobile-ux-layer Brief+check kinds (WS-2/WS-3)', () 
     if (dialogs.length === 0) return
     const dialog = dialogs[0]!
     for (let attempt = 0; attempt < 8; attempt++) {
-      // Answer options render as real <button> tags but with role="radio"
-      // (QuestionCard.tsx, single-select) — an explicit role overrides the
-      // element's implicit ARIA role, so getByRole('button') would miss
-      // them. Query the tag directly, same as this spec's e2e counterpart.
-      const candidates = Array.from(dialog.querySelectorAll('button')).filter((b) => {
-        const text = (b.textContent ?? '').trim()
-        const label = b.getAttribute('aria-label') ?? ''
-        // Exclude the action row (Submit/Try again/Mark complete) AND the
-        // icon-only close/cancel button (empty text content, aria-label
-        // only) — otherwise it's `candidates[0]` and "clicking an answer"
-        // silently closes the dialog's close button instead.
-        if (!text) return false
-        if (/^(submit|try again|mark complete|cancel)$/i.test(text)) return false
-        if (/cancel|close/i.test(label)) return false
-        return true
-      })
+      // The answer options are the shared Check yourself's radio buttons (or check
+      // boxes for a multi-select question).
+      const candidates = Array.from(
+        dialog.querySelectorAll<HTMLInputElement>('input[type="radio"], input[type="checkbox"]')
+      ).filter((i) => !i.disabled)
       if (candidates.length === 0) return
       fireEvent.click(candidates[attempt % candidates.length]!)
-      const submitBtn = within(dialog).queryByRole('button', { name: /^Submit$/i })
-      if (submitBtn) fireEvent.click(submitBtn)
+      const checkBtn = within(dialog).queryByRole('button', { name: /^Check answer$/i })
+      if (checkBtn) fireEvent.click(checkBtn)
       const passBtn = within(dialog).queryByRole('button', { name: /Mark complete/i })
       if (passBtn) {
         fireEvent.click(passBtn)

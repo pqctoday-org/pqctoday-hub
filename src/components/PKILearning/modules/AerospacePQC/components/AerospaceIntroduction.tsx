@@ -17,7 +17,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 
 // -- Local CollapsibleSection ------------------------------------------------
@@ -310,14 +309,13 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </h3>
               <p className="text-xs text-muted-foreground">
                 A signer holds long-lived secret material: an ML-DSA private key is
-                2,560&ndash;4,896 bytes (FIPS 204), and an LMS/XMSS signer also keeps a state
-                counter that must never let a one-time key sign twice, because two signatures from
-                one key could let an attacker forge (NIST SP 800-208). A corrupted or rolled-back
-                counter is therefore a serious fault. Protect signer state with ECC memory,
-                integrity checks, redundant copies and a defined recovery path such as a
-                pre-provisioned backup key. A Hamming code that corrects one flipped bit and detects
-                two stores extra check bits: 8 per 64 data bits (12.5%) on NASA&apos;s TOMS
-                recorder, 8 per 32 (25%) on SAMPEX.
+                2,560&ndash;4,896 B (FIPS 204), and an LMS/XMSS signer also keeps a state counter
+                that must never let a one-time key sign twice, because two signatures from one key
+                could let an attacker forge (NIST SP 800-208). A corrupted or rolled-back counter is
+                therefore a serious fault. Protect signer state with ECC memory, integrity checks,
+                redundant copies and a defined recovery path such as a pre-provisioned backup key. A
+                Hamming code that corrects one flipped bit and detects two stores extra check bits:
+                8 per 64 data bits (12.5%) on NASA&apos;s TOMS recorder, 8 per 32 (25%) on SAMPEX.
               </p>
             </div>
           </div>
@@ -727,8 +725,6 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
         </div>
       </LearnSection>
-
-      <VendorCoverageNotice migrateLayer="Hardware" />
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">

@@ -2,6 +2,8 @@
 import { expect } from '@playwright/test'
 import { getViolations, injectAxe } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
+import { choosePicker } from './helpers/artifactDownload'
+import { backToEdit } from './helpers/reveal'
 
 test('draft, review and restore contract clauses at desktop and phone widths', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -27,10 +29,8 @@ test('draft, review and restore contract clauses at desktop and phone widths', a
       'show the legal review boundary before drafting'
     ).toBeVisible()
 
-    const choose = async (label: string, option: RegExp) => {
-      await page.getByRole('button', { name: label, exact: true }).click()
-      await page.getByRole('option', { name: option }).click()
-    }
+    // Five options or fewer are a segmented control, six or more a dropdown; the helper takes either.
+    const choose = (label: string, option: RegExp) => choosePicker(page, label, option)
     await choose('PQC Compliance Deadline Year', /^2030/)
     await choose('Required FIPS 140-3 Security Level', /^Level 3/)
     await page.getByRole('checkbox', { name: /CMVP Certificate Number/ }).check()
@@ -43,7 +43,7 @@ test('draft, review and restore contract clauses at desktop and phone widths', a
     const penalty = page.getByRole('textbox', { name: 'Non-Compliance Penalty' })
     await penalty.fill(revisedPenalty)
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+    await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await expect(page.getByText(/Draft.*For Legal Review/)).toBeVisible()
     await expect(page.getByText(/2030/).last()).toBeVisible()
@@ -68,6 +68,8 @@ test('draft, review and restore contract clauses at desktop and phone widths', a
     )
 
     await page.reload()
+    // The Preview lens is in the address: return to the form to read the restored field.
+    await backToEdit(page)
     const restored = page.getByRole('textbox', { name: 'Non-Compliance Penalty' })
     await expect(restored).toHaveValue(revisedPenalty)
   }

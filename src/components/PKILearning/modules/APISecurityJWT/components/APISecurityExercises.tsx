@@ -52,7 +52,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       badge: 'PQC Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'The JWT structure is identical for both algorithms. Only the signature length differs dramatically: ~300 bytes total for ES256 vs ~4,700 bytes for ML-DSA-65.',
+        'The JWT structure is identical for both algorithms. Only the signature length differs dramatically: ~300 B total for ES256 vs ~4,700 B for ML-DSA-65.',
       productionCheck:
         'Decision & evidence: Confirm your identity provider, JOSE library, and KMS/HSM support RFC 9964 AKP JWKs and ML-DSA signing/verification, and retain interoperability test traces between issuer and resource servers.',
       config: { step: 1 },
@@ -78,7 +78,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       badge: 'JWE Encryption',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'JWE keeps its 5 parts (vs 3 for JWS), but in HPKE Integrated Encryption the IV and tag are empty: the Encrypted Key carries the HPKE encapsulated secret (1,088 bytes for ML-KEM-768, 1,120 for the hybrid) and the GCM tag sits inside the ciphertext.',
+        'JWE keeps its 5 parts (vs 3 for JWS), but in HPKE Integrated Encryption the IV and tag are empty: the Encrypted Key carries the HPKE encapsulated secret (1,088 B for ML-KEM-768, 1,120 for the hybrid) and the GCM tag sits inside the ciphertext.',
       productionCheck:
         'Decision & evidence: Track IETF publication status before locking production JWE formats; verify whether confidentiality is required at the token layer (HNDL exposure) or already covered by hybrid TLS, and keep recipient private keys non-extractable in your HSM/KMS.',
       config: { step: 3 },
@@ -91,7 +91,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       badge: 'Size Analyzer',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'SLH-DSA-SHA2-128s produces the largest signature (7,856 bytes) but the smallest public key (32 bytes). ML-DSA-87 balances key and signature sizes. Only classical algorithms fit comfortably in standard HTTP headers.',
+        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key (32 B). ML-DSA-87 balances key and signature sizes. Only classical algorithms fit comfortably in standard HTTP headers.',
       productionCheck:
         'Decision & evidence: Measure actual Authorization and DPoP header lines against configured per-header and aggregate limits on your API gateways, load balancers, and CDNs before choosing self-contained PQC JWTs versus reference tokens.',
       config: { step: 4 },

@@ -6,10 +6,14 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Your keys are only as safe as the hardware holding them — HSMs are where PQC migration meets the physical root of trust.',
   learnSections: [
-    { id: 'pkcs11', label: 'PKCS#11 PQC Mechanisms' },
-    { id: 'vendors', label: 'HSM Vendor Landscape' },
-    { id: 'migration', label: 'Firmware Dual-Partition' },
-    { id: 'hardware-maintenance', label: 'Hardware maintenance procedures' },
+    { id: 'hsm-architecture', label: 'HSM Architecture for PQC' },
+    { id: 'pkcs11', label: 'PKCS#11 v3.2 PQC Mechanisms' },
+    { id: 'vendors', label: 'On-Prem HSM PQC Deep Dive' },
+    { id: 'cloud-hsm-deep-dive', label: 'Cloud HSM PQC Deep Dive' },
+    { id: 'side-channel-attack-surfaces', label: 'Side-Channel Attack Surfaces' },
+    { id: 'migration', label: 'HSM Firmware Migration' },
+    { id: 'stateful-signature-state', label: 'Stateful Signature State in HSMs' },
+    { id: 'hardware-maintenance', label: 'Hardware maintenance policies and lifecycle procedures' },
   ],
   workshopSteps: [
     { id: 'pkcs11-simulator', label: 'PKCS#11 Simulator' },

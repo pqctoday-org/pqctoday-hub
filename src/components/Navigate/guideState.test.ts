@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { isGuideVisible, REOPEN_GUIDE } from './guideState'
+import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 
 const ready = { loading: false, error: false, touring: false }
 
@@ -32,5 +32,15 @@ describe('Navigate guide visibility', () => {
     expect(isGuideVisible({ ...base, touring: true })).toBe(false)
     expect(isGuideVisible({ ...base, loading: true })).toBe(false)
     expect(isGuideVisible({ ...base, error: true })).toBe(false)
+  })
+})
+
+describe('Navigate guide on a phone (decision 98)', () => {
+  it('starts closed on a phone from the first visit', () => {
+    expect(guideStartsClosed(false, true)).toBe(true)
+  })
+  it('starts open on a larger screen until the reader closes it', () => {
+    expect(guideStartsClosed(false, false)).toBe(false)
+    expect(guideStartsClosed(true, false)).toBe(true)
   })
 })

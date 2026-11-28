@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { render, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { LibraryViewRedesign } from './LibraryViewRedesign'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { logLibrarySearch } from '@/utils/analytics'
+import { shownTotal } from './libraryTestHelpers'
 vi.mock('@/utils/analytics', async (orig) => ({
   ...(await orig<typeof import('@/utils/analytics')>()),
   logLibrarySearch: vi.fn(),
@@ -44,15 +45,14 @@ describe('Library search and role interactions', { timeout: 60_000 }, () => {
   // not about anything the test or the harness is doing wrong.
   it('a persona set globally (top-bar control) narrows the grid to its focus areas (architect ≠ all docs)', () => {
     renderView()
-    const allCount = screen.getByText(/^\d+ documents?$/i).textContent
+    const allCount = shownTotal()
     // The page only reads selectedPersona now — persona changes come from the
     // shared top-bar role switcher, so drive the store directly here rather
     // than clicking a local control (LibraryRoleLens was removed).
     act(() => {
       usePersonaStore.getState().setPersona('architect')
     })
-    const narrowedCount = screen.getByText(/^\d+ documents?$/i).textContent
-    expect(narrowedCount).not.toBeNull()
+    const narrowedCount = shownTotal()
     // Architect has a non-empty preferred-category set, so the grid changes.
     expect(narrowedCount).not.toBe(allCount)
   }, 60_000)

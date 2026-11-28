@@ -24,6 +24,8 @@ import type { Pkcs11LogEntry } from '../../wasm/softhsm'
 import { lookupCkr } from '../../wasm/pkcs11Inspect'
 import { InspectPanel } from './Pkcs11InspectPanel'
 import { pkcs11PlainEnglish } from '../../wasm/pkcs11PlainEnglish'
+import { formatDuration } from '@/lib/format'
+import { useInToolFrame } from '@/components/Playground/toolFrame/toolSession'
 
 // ── Entry row ────────────────────────────────────────────────────────────────
 
@@ -395,6 +397,12 @@ interface Pkcs11LogPanelProps {
    * there to keep sections in the order they were produced instead.
    */
   groupOrder?: 'newest-first' | 'chronological'
+  /**
+   * Inside a Playground tool frame the frame's PKCS#11 panel (Calls and Keys, `?panel=calls`) is
+   * the one place the calls are shown, so this log draws nothing there. Set this to keep it in a
+   * frame as well. A lesson-mode log is a lesson's own trace and always stays.
+   */
+  showInFrame?: boolean
 }
 
 /**
@@ -429,7 +437,13 @@ const SESSION_MGMT_FNS = new Set([
 const countCryptoCalls = (log: Pkcs11LogEntry[]) =>
   log.reduce((n, e) => (SESSION_MGMT_FNS.has(e.fn) ? n : n + 1), 0)
 
-export const Pkcs11LogPanel = ({
+export const Pkcs11LogPanel = (props: Pkcs11LogPanelProps) => {
+  const inFrame = useInToolFrame()
+  if (inFrame && !props.showInFrame && !props.lessonMode) return null
+  return <Pkcs11LogPanelBody {...props} />
+}
+
+const Pkcs11LogPanelBody = ({
   log,
   onClear,
   title = 'PKCS#11 Call Log',
@@ -503,7 +517,10 @@ export const Pkcs11LogPanel = ({
 
   const copyAll = () => {
     const text = visibleLog
-      .map((e) => `[${e.timestamp}] ${e.fn}(${e.args}) → ${e.rvName} ${e.rvHex} [${e.ms}ms]`)
+      .map(
+        (e) =>
+          `[${e.timestamp}] ${e.fn}(${e.args}) → ${e.rvName} ${e.rvHex} ${formatDuration(e.ms, 'ms')}`
+      )
       .join('\n')
     navigator.clipboard
       .writeText(text)

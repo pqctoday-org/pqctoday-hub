@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { HEALTHCARE_DATA_PROFILES } from '../data/healthcareConstants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -731,7 +731,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       </LearnSection>
 
       {/* -- Workshop CTA ----------------------------------------------------- */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Ready to assess healthcare PQC risks?</h3>
@@ -745,9 +745,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             Start Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
-
-      <VendorCoverageNotice migrateLayer="AppServers" />
+      </ReaderSection>
 
       {/* -- Reading Complete ------------------------------------------------- */}
       <ReadingCompleteButton />

@@ -245,6 +245,9 @@ export default defineConfig([
                 '!@/components/BusinessCenter/lib',
                 '@/components/BusinessCenter/lib/*',
                 '!@/components/BusinessCenter/lib/cswp39Tier',
+                // lib/outputKind.ts — the five Output-kind words of each Business tool, a pure
+                // table (no JSX); the phone catalogue shows the same chip as the desktop grid.
+                '!@/components/BusinessCenter/lib/outputKind',
                 '!@/components/BusinessCenter/sections',
                 '@/components/BusinessCenter/sections/*',
                 '!@/components/BusinessCenter/sections/ActionItemsSection',
@@ -619,6 +622,10 @@ export default defineConfig([
                 '!@/components/PKILearning/common',
                 '@/components/PKILearning/common/*',
                 '!@/components/PKILearning/common/LessonResourcesBox',
+                // RelatedModulesPanel.tsx (common) — the lesson page's "Related modules" list, one
+                // responsive component that reads src/data/moduleRelations.ts; the phone mounts the
+                // same file instead of a second list that could drift.
+                '!@/components/PKILearning/common/RelatedModulesPanel',
                 '!@/components/PKILearning/redesign',
                 '@/components/PKILearning/redesign/*',
                 '!@/components/PKILearning/redesign/learnRedesign.helpers',
@@ -677,6 +684,13 @@ export default defineConfig([
                 '!@/components/Playground/workshopRegistry',
                 '!@/components/Playground/cryptoLabMeta',
                 '!@/components/Playground/cryptoLabTaxonomy',
+                // toolMeta.ts (the one table of each route's How it runs word) and toolEvidence.ts
+                // (each tool's scope sentence): pure data, no JSX. The phone catalogue's cards and
+                // sheet read the same words as the desktop cards, so the two cannot disagree.
+                '!@/components/Playground/toolFrame',
+                '@/components/Playground/toolFrame/*',
+                '!@/components/Playground/toolFrame/toolMeta',
+                '!@/components/Playground/toolEvidence',
                 // simChrome.ts (Simulation) — isSimResumePending()/
                 // markSimExited() + the small style/label maps, pure
                 // sessionStorage helpers + data, no React, no store, no JSX
@@ -703,6 +717,12 @@ export default defineConfig([
                 '!@/components/Journey/ModuleFitStrip',
                 '!@/components/Journey/ModuleJourneyHeader',
                 '!@/components/Journey/mountPoints',
+                // grammar — the UX grammar's shared parts (chips, buttons, page header, blocks):
+                // one set of components for desktop and phone, so the two cannot drift.
+                '!@/components/grammar',
+                // storybook — the shared Storybook Blue building blocks (sticker card, story row, chip):
+                // presentation only, no data and no desktop layout, so the phone draws the same rows.
+                '!@/components/storybook',
               ],
               message:
                 'src/components/Mobile may not import a desktop view component. If the data it needs is trapped inside one, extract it as a pure-move (IMPLEMENTATION-PLAN.md §5.4) rather than importing the component. If this IS a pure logic/data module (no JSX), add an explicit 4-line exception above instead (see the comment above this rule).',

@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import {
+  BLANK_DOWNLOADS,
+  RecordExportBar,
+  TimelineLanes,
+  type LaneItem,
+  type TimelineLane,
+} from '@/components/grammar'
+import { GANTT_PHASE_TYPES } from '@/data/timelineData'
 import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
@@ -40,6 +48,7 @@ import type { ComplianceGanttRow, UserMilestone, ComplianceDeadline } from './Co
 import type { TimelinePhase, TimelineEvent, EventType } from '@/types/timeline'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { JURISDICTIONS } from '../data/jurisdictions'
+import { formatDateStamp } from '@/lib/format'
 
 // ---------------------------------------------------------------------------
 // Data helpers
@@ -451,6 +460,42 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return deadlines.sort((a, b) => a.year - b.year)
   }, [ganttRows, frameworks, selectedJurisdictions, selectedCountryNames, dismissedFrameworkIds])
 
+  // The same records as lanes, one lane per phase that has records (a phone reads one row per lane).
+  // A framework deadline sits in the Deadline lane with the year its data states; the learner's own
+  // milestones are the last lane.
+  const phaseLanes = useMemo<TimelineLane[]>(() => {
+    const byPhase = new Map<string, LaneItem[]>()
+    const add = (phase: string, item: LaneItem) =>
+      byPhase.set(phase, [...(byPhase.get(phase) ?? []), item])
+    for (const row of ganttRows) {
+      for (const phase of row.phases) {
+        add(phase.phase, {
+          id: `${row.bodyName}:${phase.phase}:${phase.title}:${phase.startYear}`,
+          label: `${row.bodyName}: ${phase.title}`,
+          date: String(phase.startYear),
+        })
+      }
+    }
+    for (const d of externalDeadlines) {
+      if (d.detail?.type === 'framework') {
+        add('Deadline', { id: d.key, label: d.label, date: String(d.year) })
+      }
+    }
+    const lanes: TimelineLane[] = GANTT_PHASE_TYPES.filter((p) => byPhase.has(p)).map((p) => ({
+      id: p,
+      label: `${p} (${byPhase.get(p)!.length})`,
+      items: byPhase.get(p)!,
+    }))
+    if (milestones.length > 0) {
+      lanes.push({
+        id: 'milestones',
+        label: `Your milestones (${milestones.length})`,
+        items: milestones.map((m) => ({ id: m.id, label: m.label, date: String(m.year) })),
+      })
+    }
+    return lanes
+  }, [ganttRows, externalDeadlines, milestones])
+
   // Dynamic year range
   const yearRange = useMemo((): [number, number] => {
     let min = 2024
@@ -538,7 +583,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
   // Export markdown
   const exportMarkdown = useMemo(() => {
     let md = '# Compliance Timeline\n\n'
-    md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+    md += `Generated: ${formatDateStamp(new Date())}\n\n`
     md += `Sample scenario as-of year: ${scenarioAsOfYear ?? 'Unknown'}\n\n`
     md +=
       'Explicitly linked fictional activities only. Year comparisons do not establish applicability, technical results or compliance with an exact dated deadline.\n\n'
@@ -692,6 +737,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
           Select your operating jurisdictions above (or in Step 1 of the workshop) to see the
           regulatory timeline and build your sample migration plan.
         </p>
+        {/* Blank: the record bar is there, and waits for something to keep. */}
+        <RecordExportBar disabled className="mt-4 justify-center" downloads={BLANK_DOWNLOADS} />
       </div>
     )
   }
@@ -704,7 +751,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     <div className="space-y-6">
       {(savedInputs?.milestones?.length ?? 0) > 0 ||
       (savedInputs?.pinnedDeadlines?.length ?? 0) > 0 ? (
-        <PreFilledBanner summary="Restored your milestones and pinned deadlines from your last saved timeline." />
+        <PreFilledBanner
+          sources={['your last saved timeline']}
+          summary="Restored your milestones and pinned deadlines from your last saved timeline."
+        />
       ) : null}
 
       {/* Gantt Chart */}
@@ -725,6 +775,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
           </p>
         </div>
       )}
+
+      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} />}
 
       {/* Add Milestone Form */}
       <div className="glass-panel p-4">
@@ -1023,7 +1075,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                       <Button
                         variant="ghost"
                         type="button"
-                        className="flex h-auto min-h-11 min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
+                        className="flex h-auto min-h-touch min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
                         aria-expanded={expandedGapKey === item.key}
                         aria-controls={`${gapId}-record-${idx}`}
                         onClick={() =>
@@ -1067,7 +1119,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-11 w-11 p-0"
+                          className="h-touch w-touch p-0"
                           onClick={() => togglePinned(item.key)}
                           aria-pressed={pinnedDeadlines.has(item.key)}
                           aria-label={
@@ -1113,22 +1165,20 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
       )}
 
       {/* Export */}
-      {(milestones.length > 0 || ganttRows.length > 0 || externalDeadlines.length > 0) && (
-        <ExportableArtifact
-          title="Timeline Export"
-          exportData={exportMarkdown}
-          filename="compliance-timeline"
-          formats={['markdown', 'csv', 'pdf']}
-          csvData={exportCsv}
-          wideTable
-          onExport={handleSaveToDocuments}
-        >
-          <p className="text-sm text-muted-foreground">
-            Export your planning timeline, explicit activity links, recorded sample dates, and
-            obligation review.
-          </p>
-        </ExportableArtifact>
-      )}
+      <ExportableArtifact
+        title="Timeline Export"
+        exportData={exportMarkdown}
+        filename="compliance-timeline"
+        formats={['markdown', 'csv', 'pdf']}
+        csvData={exportCsv}
+        wideTable
+        onExport={handleSaveToDocuments}
+      >
+        <p className="text-sm text-muted-foreground">
+          Export your planning timeline, explicit activity links, recorded sample dates, and
+          obligation review.
+        </p>
+      </ExportableArtifact>
 
       {/* Detail Popover */}
       <GanttDetailPopover

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
-import { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '@/components/PKILearning/common/CuriousSummaryBanner'
+import { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '@/components/PKILearning/common/curiousSummaryData'
 
 const ROOT_DIR = path.resolve(__dirname, '../..')
 const INFOGRAPHICS_DIR = path.join(ROOT_DIR, 'public/images/infographics')

@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {
+  markSampleReport,
+  STAKEHOLDER_COMMS_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -8,6 +12,7 @@ import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBa
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { findCountryNextMilestone } from '@/components/Report/countryMilestone'
 import type { RoadmapOutput } from '../types'
+import { formatDateStamp } from '@/lib/format'
 
 type CommsFormData = Record<string, Record<string, string | string[]>>
 
@@ -302,7 +307,7 @@ export function renderCommsPreview(
   data: Record<string, Record<string, string | string[]>>
 ): string {
   let md = '# PQC Migration — Stakeholder Communications Plan\n\n'
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n---\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n---\n\n`
 
   // Stakeholder Map
   md += '## 1. Stakeholder Map\n\n'
@@ -409,7 +414,7 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
 
   const handleExport = useCallback(
     (data: CommsFormData) => {
-      const markdown = renderCommsPreview(data)
+      const markdown = markSampleReport(data, renderCommsPreview(data))
       addExecutiveDocument({
         id: `stakeholder-comms-${Date.now()}`,
         moduleId: MODULE_ID,
@@ -471,10 +476,14 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
   return (
     <div className="space-y-6">
       {savedFormData ? (
-        <PreFilledBanner summary="Restored your last saved plan — edit any field and re-export to update it." />
+        <PreFilledBanner
+          sources={['your last saved plan']}
+          summary="Restored your last saved plan — edit any field and re-export to update it."
+        />
       ) : (
         seedSources.length > 0 && (
           <PreFilledBanner
+            sources={seedSources}
             summary={`Stakeholders, concerns, board message, and escalation triggers seeded from ${seedSources.join(' + ')}.`}
             onClear={() => setSeedCleared(true)}
           />
@@ -482,6 +491,7 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
       )}
       {!seedCleared && effectiveRoadmapOutput && effectiveRoadmapOutput.milestones.length > 0 && (
         <PreFilledBanner
+          sources={[roadmapOutput ? 'Step 1' : 'your last Roadmap Builder export']}
           summary={`${effectiveRoadmapOutput.milestones.length} roadmap milestone${effectiveRoadmapOutput.milestones.length !== 1 ? 's' : ''} ${roadmapOutput ? 'from Step 1' : 'from your last Roadmap Builder export'} added as communication trigger points in the Escalation Criteria section.`}
         />
       )}
@@ -499,6 +509,10 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
       </div>
 
       <ArtifactBuilder
+        hasDocumentSeed={
+          seedSources.length > 0 || Boolean(effectiveRoadmapOutput?.milestones.length)
+        }
+        sampleFill={STAKEHOLDER_COMMS_SAMPLE}
         key={builderKey}
         title="Stakeholder Communications Plan"
         description="PQC Migration Program — Communications Strategy"

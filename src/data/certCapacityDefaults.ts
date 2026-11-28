@@ -15,7 +15,7 @@ export const CERT_CAPACITY_DEFAULTS: AlgoCapacityProfile[] = [
     publicKeyBytes: 256,
     publicKeyEncodingBytes: 38,
     signatureBytes: 256,
-    sizeSource: 'RFC 8017 / RFC 5280; 256-byte modulus, estimated 294-byte encoded SPKI',
+    sizeSource: 'RFC 8017 / RFC 5280; 256 B modulus, estimated 294 B encoded SPKI',
   },
   {
     name: 'ECDSA P-256',
@@ -23,28 +23,28 @@ export const CERT_CAPACITY_DEFAULTS: AlgoCapacityProfile[] = [
     publicKeyEncodingBytes: 27,
     signatureBytes: 72,
     sizeSource:
-      'RFC 5480 / RFC 3279; 65-byte uncompressed point plus SPKI wrapper; 72-byte DER signature upper bound',
+      'RFC 5480 / RFC 3279; 65 B uncompressed point plus SPKI wrapper; 72 B DER signature upper bound',
   },
   {
     name: 'ML-DSA-44',
     publicKeyBytes: 1312,
     publicKeyEncodingBytes: 22,
     signatureBytes: 2420,
-    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22-byte DER SPKI wrapper',
+    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22 B DER SPKI wrapper',
   },
   {
     name: 'ML-DSA-65',
     publicKeyBytes: 1952,
     publicKeyEncodingBytes: 22,
     signatureBytes: 3309,
-    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22-byte DER SPKI wrapper',
+    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22 B DER SPKI wrapper',
   },
   {
     name: 'ML-DSA-87',
     publicKeyBytes: 2592,
     publicKeyEncodingBytes: 22,
     signatureBytes: 4627,
-    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22-byte DER SPKI wrapper',
+    sizeSource: 'FIPS 204 / RFC 9881; raw sizes plus 22 B DER SPKI wrapper',
   },
 ]
 

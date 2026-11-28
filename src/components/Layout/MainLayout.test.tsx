@@ -929,4 +929,31 @@ describe('MainLayout', () => {
       expect(screen.queryByRole('dialog', { name: /switch your role/i })).not.toBeInTheDocument()
     })
   })
+
+  // A plain /algorithms opens the Transition Guide for everyone (owner decision 21), so the menu
+  // link of a role that has its own tab says which one.
+  describe('Algorithms menu link carries the role tab', () => {
+    const algorithmsHref = (persona: 'researcher' | 'cert-engineer' | 'developer') => {
+      usePersonaStore.getState().setPersona(persona)
+      renderLayout()
+      const rail = getRailNav()
+      if (within(rail).queryByRole('link', { name: /algorithms view/i }) === null)
+        toggleForYouGroup(rail, 'Reference')
+      return within(rail)
+        .getByRole('link', { name: /algorithms view/i })
+        .getAttribute('href')
+    }
+
+    it('researcher: the detailed comparison', () => {
+      expect(algorithmsHref('researcher')).toBe('/algorithms?tab=detailed-comparison')
+    })
+
+    it('cert engineer: validation', () => {
+      expect(algorithmsHref('cert-engineer')).toBe('/algorithms?tab=validation')
+    })
+
+    it('every other role: the plain address, which opens the Transition Guide', () => {
+      expect(algorithmsHref('developer')).toBe('/algorithms')
+    })
+  })
 })

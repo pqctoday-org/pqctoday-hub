@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { ReleaseNotesSection } from './sections/ReleaseNotesSection'
 import { VisionSection } from './sections/VisionSection'
 import { PersonalizationSection } from './sections/PersonalizationSection'
 import { TransparencySection } from './sections/TransparencySection'
-import { TrustEngineSection } from './sections/TrustEngineSection'
+import { RevisionAuditSection, TrustEngineSection } from './sections/TrustEngineSection'
 import { CloudSyncPrivacySection } from './sections/CloudSyncPrivacySection'
 import { CommunitySection } from './sections/CommunitySection'
 import { DataFoundationSection } from './sections/DataFoundationSection'
@@ -22,16 +22,26 @@ import { ExecutiveAboutSummary } from './ExecutiveAboutSummary'
 import { useIsEmbedded } from '../../embed/EmbedProvider'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { logAboutOutboundLink } from '@/utils/analytics'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { useScrollToHash } from '@/hooks/useScrollToHash'
-import { MobileAboutView } from '@/components/Mobile/screens/MobileAboutView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { BrandLogo } from '@/components/brand/BrandLogo'
+import { cn } from '@/lib/utils'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import {
+  CardGrid,
+  PageHeader,
+  ProseBlock,
+  ReadingPage,
+  StatTiles,
+  type ShapeSection,
+} from '@/components/grammar'
+import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
 export function AboutView() {
   const { hash } = useLocation()
-  const isMobileShell = useIsMobileShell()
   const isEmbedded = useIsEmbedded()
+  const phoneGutter = usePhoneGutter()
+  const navigate = useNavigate()
+  const forYou = usePersonaForYou('/about')
   const isExecutive = usePersonaStore((s) => s.selectedPersona) === 'executive'
   const containerRef = useRef<HTMLDivElement>(null)
   // /about#about-<slug> links: scroll the section into view once it renders.
@@ -62,120 +72,252 @@ export function AboutView() {
     return () => node.removeEventListener('click', handler)
   }, [])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). AboutView is never
-  // simulation-embedded (no widget under shared/widgets imports it), so
-  // unlike Threats/Library this needs no simEmbed-equivalent guard.
-  if (isMobileShell) {
-    return <MobileAboutView />
-  }
+  const sections: {
+    slug: string
+    heading: string
+    group: string
+    node: React.ReactNode
+    show?: boolean
+  }[] = [
+    {
+      slug: 'vision',
+      group: 'Vision & how it adapts',
+      heading: 'About PQC Today',
+      node: <VisionSection defaultExpanded={isExecutive} />,
+    },
+    // B+ remediation 1.1 (2026-08-10): placed second, directly under Vision
+    // and above everything else, because the review traced relevance
+    // penalties on other pages back to this one unexplained mechanic —
+    // it has to be read early to do its job.
+    {
+      slug: 'personalization',
+      group: 'Vision & how it adapts',
+      heading: 'How this hub adapts to you',
+      node: <PersonalizationSection />,
+    },
+    {
+      slug: 'release-notes',
+      group: 'Vision & how it adapts',
+      heading: 'Release Notes',
+      node: <ReleaseNotesSection />,
+    },
+    {
+      slug: 'transparency',
+      group: 'Trust & verification',
+      heading: 'Transparency & Disclaimer',
+      node: <TransparencySection />,
+    },
+    {
+      slug: 'trust-engine',
+      group: 'Trust & verification',
+      heading: 'Trust Engine',
+      node: <TrustEngineSection />,
+    },
+    {
+      slug: 'revision-audit',
+      group: 'Trust & verification',
+      heading: 'Content Audit Trail',
+      node: <RevisionAuditSection />,
+    },
+    // Cloud sync, community, embedding docs, and appearance are standalone-only
+    {
+      slug: 'cloud-sync',
+      group: 'Data & privacy',
+      heading: 'Google Drive Sync — Privacy Terms',
+      node: <CloudSyncPrivacySection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'community',
+      group: 'Assistant, community & preferences',
+      heading: 'Community',
+      node: <CommunitySection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'data-foundation',
+      group: 'Data & privacy',
+      heading: 'Platform Data',
+      node: <DataFoundationSection />,
+    },
+    {
+      slug: 'sbom',
+      group: 'Open source & enterprise',
+      heading: 'Software Bill of Materials (SBOM)',
+      node: <SbomSection openFromLink={hash === '#about-sbom'} />,
+    },
+    {
+      slug: 'security-audit',
+      group: 'Trust & verification',
+      heading: 'Recorded Security Review',
+      node: <SecurityAuditSection />,
+    },
+    {
+      slug: 'data-privacy',
+      group: 'Data & privacy',
+      heading: 'Data Privacy',
+      node: <DataPrivacySection />,
+    },
+    {
+      slug: 'enterprise',
+      group: 'Open source & enterprise',
+      heading: 'Enterprise',
+      node: <EnterpriseSection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'license',
+      group: 'Open source & enterprise',
+      heading: 'Open Source License',
+      node: <LicenseSection />,
+    },
+    {
+      slug: 'rag-ai',
+      group: 'Assistant, community & preferences',
+      heading: 'PQC Assistant',
+      node: <RagAiSection />,
+    },
+    {
+      slug: 'cryptobuff',
+      group: 'Assistant, community & preferences',
+      heading: 'Cryptography Buff',
+      node: <CryptoBuffSection />,
+      show: !isEmbedded,
+    },
+    {
+      slug: 'appearance',
+      group: 'Assistant, community & preferences',
+      heading: 'Appearance',
+      node: <AppearanceSection />,
+      show: !isEmbedded,
+    },
+  ]
+
+  // The contents rail lists the five groups, each once, in the order below (decision 103).
+  const GROUP_ORDER = [
+    'Vision & how it adapts',
+    'Trust & verification',
+    'Data & privacy',
+    'Open source & enterprise',
+    'Assistant, community & preferences',
+  ]
+  const visible = sections
+    .filter((section) => section.show !== false)
+    .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
+  const goTo = (to: string) => () => navigate(to)
+
+  const extraSections: ShapeSection[] =
+    isExecutive && !isEmbedded
+      ? [
+          {
+            id: 'for-leaders',
+            title: 'For risk & governance leaders',
+            summary: 'What the hub does for your program, and how to engage',
+            content: <ExecutiveAboutSummary />,
+          },
+        ]
+      : []
 
   return (
-    <div ref={containerRef} className="max-w-6xl mx-auto space-y-6 md:space-y-8">
-      {/* /about has never had a level-one heading — VisionSection's "About PQC
-          Today" is an <h2>, and this page deliberately omits the standard
-          PageHeader (which is what supplies the h1 elsewhere). axe's
-          `page-has-heading-one` therefore fires here, intermittently enough
-          that the smoke gate had been passing by luck; confirmed present on
-          origin/main too, so it predates the B+ work.
-
-          Visually hidden rather than a new visible title: the page already
-          reads as "About PQC Today" two lines below, and adding a second
-          visible one to satisfy a linter would be the tail wagging the dog.
-          Screen readers and axe both get the landmark they need. */}
-      <h1 className="sr-only">About PQC Today</h1>
-      <BrandLogo variant="full" size={144} className="mx-auto" />
-      <PersonaPageNote route="/about" />
-      <nav
-        aria-label="Project sources and policies"
-        className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary underline"
-      >
-        <Link to="#about-sbom">Find a software component</Link>
-        <Link to="/editorial-independence">Editorial independence</Link>
-        <Link to="/terms">Terms of service</Link>
-        <Link to="/sponsor">Sponsorship</Link>
-      </nav>
-      {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
-      <AboutSection slug="vision">
-        <VisionSection defaultExpanded={isExecutive} />
-      </AboutSection>
-      {/* B+ remediation 1.1 (2026-08-10): placed second, directly under Vision
-          and above everything else, because the review traced relevance
-          penalties on other pages back to this one unexplained mechanic —
-          it has to be read early to do its job. */}
-      <AboutSection slug="personalization">
-        <PersonalizationSection />
-      </AboutSection>
-      <AboutSection slug="release-notes">
-        <ReleaseNotesSection />
-      </AboutSection>
-      <AboutSection slug="transparency">
-        <TransparencySection />
-      </AboutSection>
-      <AboutSection slug="trust-engine">
-        <TrustEngineSection />
-      </AboutSection>
-      {/* Cloud sync, community, embedding docs, and appearance are standalone-only */}
-      {!isEmbedded && (
-        <AboutSection slug="cloud-sync">
-          <CloudSyncPrivacySection />
-        </AboutSection>
-      )}
-      {!isEmbedded && (
-        <AboutSection slug="community">
-          <CommunitySection />
-        </AboutSection>
-      )}
-      <AboutSection slug="data-foundation">
-        <DataFoundationSection />
-      </AboutSection>
-      <AboutSection slug="sbom">
-        <SbomSection openFromLink={hash === '#about-sbom'} />
-      </AboutSection>
-      <AboutSection slug="security-audit">
-        <SecurityAuditSection />
-      </AboutSection>
-      <AboutSection slug="data-privacy">
-        <DataPrivacySection />
-      </AboutSection>
-      {!isEmbedded && (
-        <AboutSection slug="enterprise">
-          <EnterpriseSection />
-        </AboutSection>
-      )}
-      <AboutSection slug="license">
-        <LicenseSection />
-      </AboutSection>
-      <AboutSection slug="rag-ai">
-        <RagAiSection />
-      </AboutSection>
-      {!isEmbedded && (
-        <AboutSection slug="cryptobuff">
-          <CryptoBuffSection />
-        </AboutSection>
-      )}
-      {!isEmbedded && (
-        <AboutSection slug="appearance">
-          <AppearanceSection />
-        </AboutSection>
-      )}
-
-      <AboutNextStepCTA />
+    // The phone shell gives a page no side margin of its own, so the page brings its gutter.
+    <div ref={containerRef} className={phoneGutter}>
+      <ReadingPage
+        className={cn('gap-6 md:gap-8')}
+        header={
+          <PageHeader
+            eyebrow="About"
+            title="About PQC Today"
+            titleClassName="page-title"
+            summary="What the hub is, how it adapts to you, its data and trust engine."
+            count={{ value: visible.length, unit: 'sections' }}
+            forYou={forYou}
+          />
+        }
+        body={
+          <div className="flex flex-col gap-6 md:gap-8">
+            <StatTiles
+              title="What the hub holds"
+              aside="from the Hub catalogues"
+              phoneLayout="two-column-actions"
+              hideTitle={false}
+              tiles={[
+                {
+                  id: 'sources',
+                  label: 'sources',
+                  value: SOURCE_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('#about-data-foundation'),
+                },
+                {
+                  id: 'library',
+                  label: 'library records',
+                  value: LIBRARY_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/library'),
+                },
+                {
+                  id: 'algorithms',
+                  label: 'algorithms',
+                  value: ALGORITHM_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/algorithms'),
+                },
+                {
+                  id: 'vendors',
+                  label: 'vendors',
+                  value: VENDOR_COUNT.toLocaleString('en-GB'),
+                  action: 'See the list ›',
+                  onSelect: goTo('/migrate?tab=vendor-roadmaps'),
+                },
+              ]}
+            />
+            <ProseBlock
+              title="About"
+              aside={`${visible.length} sections`}
+              wide
+              sections={visible.map((section) => ({
+                id: `about-${section.slug}`,
+                heading: section.heading,
+                group: section.group,
+                hideHeading: true,
+                dataAttrs: { 'data-workshop-target': `section-${section.slug}` },
+                body: section.node,
+              }))}
+            />
+          </div>
+        }
+        sections={extraSections}
+        related={
+          <div className="flex flex-col gap-6 md:gap-8">
+            <CardGrid
+              title="Project sources and policies"
+              cards={[
+                {
+                  id: 'sbom',
+                  title: 'Find a software component',
+                  action: { label: 'Open', href: '#about-sbom' },
+                },
+                {
+                  id: 'editorial',
+                  title: 'Editorial independence',
+                  action: { label: 'Open', href: '/editorial-independence' },
+                },
+                {
+                  id: 'terms',
+                  title: 'Terms of service',
+                  action: { label: 'Open', href: '/terms' },
+                },
+                {
+                  id: 'sponsor',
+                  title: 'Sponsorship',
+                  action: { label: 'Open', href: '/sponsor' },
+                },
+              ]}
+            />
+            <AboutNextStepCTA />
+          </div>
+        }
+      />
     </div>
   )
 }
-
-/**
- * Wrapper that gives each /about section a stable HTML anchor (`id="about-{slug}"`)
- * and a workshop selector (`data-workshop-target="section-{slug}"`). Workshop cues
- * use `scroll-to` + `spotlight` to walk a viewer through the about page.
- */
-const AboutSection: React.FC<{ slug: string; children: React.ReactNode }> = ({
-  slug,
-  children,
-}) => (
-  <div id={`about-${slug}`} data-workshop-target={`section-${slug}`} className="scroll-mt-20">
-    {children}
-  </div>
-)

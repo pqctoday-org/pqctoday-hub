@@ -65,7 +65,7 @@ const toHex = (bytes: Uint8Array): string =>
  */
 export const parseIsakmpHeader = (bytes: Uint8Array): IsakmpHeader => {
   if (bytes.length < ISAKMP_HEADER_BYTES) {
-    throw new Error(`ISAKMP header requires ${ISAKMP_HEADER_BYTES} bytes, got ${bytes.length}`)
+    throw new Error(`ISAKMP header requires ${ISAKMP_HEADER_BYTES} B, got ${bytes.length}`)
   }
   const dv = new DataView(bytes.buffer, bytes.byteOffset, ISAKMP_HEADER_BYTES)
   const versionByte = dv.getUint8(17)

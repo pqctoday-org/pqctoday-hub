@@ -161,7 +161,7 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
           ],
           migrationReadiness: 'in-progress',
           migrationNotes:
-            'ML-DSA for JOSE and COSE is published as RFC 9964 (May 2026); gateway and library support still has to be checked product by product. HMAC-signed requests are outside the signature migration only if the shared secret is random, at least as long as the hash output (32 bytes for SHA-256, per RFC 2104) and protected at both ends.',
+            'ML-DSA for JOSE and COSE is published as RFC 9964 (May 2026); gateway and library support still has to be checked product by product. HMAC-signed requests are outside the signature migration only if the shared secret is random, at least as long as the hash output (32 B for SHA-256, per RFC 2104) and protected at both ends.',
         },
       },
       {
@@ -668,7 +668,7 @@ export const TRANSACTION_FLOW_STEPS: TransactionFlowStep[] = [
       'Signature encoding (DER / compact recovery)',
     ],
     pqcConsiderations:
-      'Transaction hashing (SHA-256, Keccak) is quantum-safe. Signature encoding will need to accommodate larger PQC signatures (ML-DSA-65: 3,309 bytes vs ECDSA: 72 bytes).',
+      'Transaction hashing (SHA-256, Keccak) is quantum-safe. Signature encoding will need to accommodate larger PQC signatures (ML-DSA-65: 3,309 B vs ECDSA: 72 B).',
   },
   {
     id: 'broadcast-audit',

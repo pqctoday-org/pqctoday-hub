@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Round 9, wave 1.3 (2026-09-19) — "Tools for this role", under the board's
+ * Round 9, wave 1.3 (2026-09-19) — the content of the board's closed "Tools for this role" section, under the board's
  * track strip: every playground and business tool the role can reach, from
  * `src/data/roleTools.ts`. The first six show inline (Start-here picks and the
  * role's business sequence first); the rest sit behind a disclosure so the
@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Wrench, Briefcase } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton, roleButtonClass } from '@/components/grammar'
 import { toolsForRole } from '@/data/roleTools'
 import type { PersonaId } from '@/data/personaIds'
 
@@ -43,57 +43,47 @@ export function RoleToolsRow({ personaId }: RoleToolsRowProps) {
   const shown = open ? all : all.slice(0, INLINE)
   const hidden = all.length - INLINE
   return (
-    <section
-      aria-labelledby="role-tools-title"
-      data-testid="role-tools-row"
-      className="mt-8 border-t border-border pt-6"
-    >
-      <h2
-        id="role-tools-title"
-        className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display"
-      >
-        Tools for this role
-      </h2>
-      <p className="mt-1 text-xs text-muted-foreground" data-testid="role-tools-counts">
-        {playground.length} Playground {playground.length === 1 ? 'tool' : 'tools'}
-        {businessNamingRole.length > 0
-          ? ` and ${businessNamingRole.length} Command Center ${businessNamingRole.length === 1 ? 'tool' : 'tools'}`
-          : ''}{' '}
-        name this role.
-        {suggested > 0
-          ? ` ${suggested} ${businessNamingRole.length > 0 ? 'more ' : ''}Command Center ${suggested === 1 ? 'tool is a' : 'tools are'} suggested starting ${suggested === 1 ? 'point' : 'points'}.`
-          : ''}
+    <div className="flex flex-col gap-3">
+      <p className="type-small text-muted-foreground">
+        <span data-testid="role-tools-counts">
+          {playground.length} Playground {playground.length === 1 ? 'tool' : 'tools'}
+          {businessNamingRole.length > 0
+            ? ` and ${businessNamingRole.length} Command Center ${businessNamingRole.length === 1 ? 'tool' : 'tools'}`
+            : ''}{' '}
+          name this role.
+          {suggested > 0
+            ? ` ${suggested} ${businessNamingRole.length > 0 ? 'more ' : ''}Command Center ${suggested === 1 ? 'tool is a' : 'tools are'} suggested starting ${suggested === 1 ? 'point' : 'points'}.`
+            : ''}
+        </span>
       </p>
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tools for this role">
-        {shown.map((t) => (
-          <li key={t.key}>
-            <Link
-              to={t.to}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-            >
-              {t.kind === 'Playground' ? (
-                <Wrench size={12} aria-hidden="true" />
-              ) : (
-                <Briefcase size={12} aria-hidden="true" />
-              )}
-              <span>{t.name}</span>
-              <span className="sr-only"> ({t.kind})</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {hidden > 0 && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-          className="mt-2 h-auto px-2 py-1 text-xs"
-        >
-          {open ? 'Show fewer' : `Show all ${all.length} tools`}
-        </Button>
-      )}
-    </section>
+      <div data-testid="role-tools-row" className="flex flex-col gap-2">
+        <ul className="flex flex-wrap gap-2" aria-label="Tools for this role">
+          {shown.map((t) => (
+            <li key={t.key}>
+              <Link to={t.to} className={roleButtonClass('secondary', true)}>
+                {t.kind === 'Playground' ? (
+                  <Wrench size={12} aria-hidden="true" />
+                ) : (
+                  <Briefcase size={12} aria-hidden="true" />
+                )}
+                <span>{t.name}</span>
+                <span className="sr-only"> ({t.kind})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {hidden > 0 && (
+          <RoleButton
+            emphasis="quiet"
+            dense
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            className="w-fit"
+          >
+            {open ? 'Show fewer' : `Show all ${all.length} tools`}
+          </RoleButton>
+        )}
+      </div>
+    </div>
   )
 }

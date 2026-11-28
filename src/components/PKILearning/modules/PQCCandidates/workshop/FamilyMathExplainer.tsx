@@ -28,6 +28,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
               variant="ghost"
               size="tile"
               onClick={() => setIdx(i)}
+              aria-pressed={i === idx}
               className={`rounded-md border p-2 text-left transition-colors h-auto block ${
                 i === idx
                   ? `${f.borderClass} ${f.bgClass}`

@@ -22,18 +22,39 @@ import type { Model, Rec } from './engine/strict'
  */
 
 const ACTIVE = (r: KnowledgeRecord) => (r.status ?? 'active') === 'active' && r.active !== false
-const OMITTED_TYPES = new Set(['release', 'question', 'quizcategory'])
+const OMITTED_TYPES = new Set([
+  'release',
+  'question',
+  'quizcategory',
+  'path',
+  'stage',
+  'track',
+  'nicearea',
+  'workrole',
+  'roleboard',
+  'persona',
+])
 const OMITTED_IDS = new Set(['PAGE:changelog', 'PAGE:quiz', 'LM:quiz'])
+const OMITTED_PREFIXES = [
+  'CHG:',
+  'QZ:',
+  'QC:',
+  'PATH:',
+  'STG:',
+  'TRK:',
+  'NICE:',
+  'workrole:',
+  'roleboard:',
+  'persona:',
+]
 const OMITTED_PATH = /^\/(?:changelog|learn\/quiz)(?:$|[/?#])/
 
-/** Release notes, the changelog page and standalone quizzes are omitted from Assistant answers. */
+/** Release notes, standalone quizzes and generic curriculum overview wrappers are omitted from Assistant answers. */
 export function isOmittedFromAssistant(r: Pick<KnowledgeRecord, 'id' | 'type' | 'link'>): boolean {
   return (
     OMITTED_TYPES.has(r.type) ||
     OMITTED_IDS.has(r.id) ||
-    r.id.startsWith('CHG:') ||
-    r.id.startsWith('QZ:') ||
-    r.id.startsWith('QC:') ||
+    OMITTED_PREFIXES.some((p) => r.id.startsWith(p)) ||
     OMITTED_PATH.test(r.link ?? '')
   )
 }
@@ -227,7 +248,7 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
       fields,
     }
   })
-  const aliases: Model['aliases'] = {}
+  const aliases: Model['aliases'] = Object.create(null)
   for (const [name, list] of Object.entries(core.aliases)) {
     const kept = list.filter(([id]) => byId.has(id)).map(([id, kind]) => ({ id, kind }))
     if (kept.length) aliases[name] = kept
@@ -350,20 +371,21 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
   }
   // the learning journey: only the lessons the core's curriculum names, each with its stage (the stage record it belongs
   // to), its track, how general it is and the topics it explains
+  const coreById = new Map(core.records.map((r) => [r.id, r]))
   const stages: Record<string, string> = {}
-  for (const r of keptRecords) {
+  for (const r of core.records) {
     if (r.id.startsWith('STG:')) stages[r.id.slice(4)] = r.label
   }
   const modules: Record<string, Record<string, unknown>> = {}
   for (const [tag, extra] of Object.entries(core.curriculum ?? {})) {
     const r = byId.get(tag)
     if (!r || !r.link.startsWith('/learn/') || !(r.parent ?? '').startsWith('STG:')) continue
-    const track = byId.get(r.facets?.track ?? '')?.label ?? ''
+    const track = coreById.get(r.facets?.track ?? '')?.label ?? ''
     modules[r.link.slice('/learn/'.length)] = { stage: Number(r.parent?.slice(4)), track, ...extra }
   }
   // each role path record: the lessons of the path, and those under "more for this role"
   const rolePaths: Record<string, { first: string[]; rest: string[] }> = {}
-  for (const r of keptRecords) {
+  for (const r of core.records) {
     if (r.kind === 'role path' && r.parts?.length)
       rolePaths[r.id.slice(r.id.indexOf(':') + 1)] = {
         first: [...r.parts],

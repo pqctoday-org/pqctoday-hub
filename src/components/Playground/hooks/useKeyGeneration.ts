@@ -11,6 +11,7 @@ import type { ExecutionMode, ClassicalAlgorithm } from '../PlaygroundContext'
 import { useModuleStore } from '../../../store/useModuleStore'
 import { openSSLService } from '../../../services/crypto/OpenSSLService'
 import { secp256k1 } from '@noble/curves/secp256k1.js'
+import { formatSessionTime } from '@/lib/format'
 
 interface UseKeyGenerationProps {
   algorithm: string
@@ -62,7 +63,7 @@ export const useKeyGeneration = ({
           throw new Error('WASM libraries not loaded')
         }
 
-        const timestamp = new Date().toLocaleTimeString([], { hour12: false })
+        const timestamp = formatSessionTime(new Date())
         const idBase = Math.random().toString(36).substring(2, 9)
 
         let newKeys: Key[] = []
@@ -125,7 +126,7 @@ export const useKeyGeneration = ({
           addLog({
             keyLabel: `${algoName} Pair`,
             operation: 'Key Generation (WASM)',
-            result: `PK: ${keys.publicKey.length}B, SK: ${keys.secretKey.length}B`,
+            result: `PK: ${keys.publicKey.length} B, SK: ${keys.secretKey.length} B`,
             executionTime: end - start,
           })
         } else if (algorithm === 'ML-DSA' || algorithm.startsWith('ML-DSA-')) {
@@ -180,7 +181,7 @@ export const useKeyGeneration = ({
           addLog({
             keyLabel: `${algoName} Pair`,
             operation: 'Key Generation (WASM)',
-            result: `PK: ${keypair.publicKey.length}B, SK: ${keypair.secretKey.length}B`,
+            result: `PK: ${keypair.publicKey.length} B, SK: ${keypair.secretKey.length} B`,
             executionTime: end - start,
           })
         } else if (
@@ -240,7 +241,7 @@ export const useKeyGeneration = ({
           addLog({
             keyLabel: `${algoName} Pair`,
             operation: 'Key Generation (liboqs)',
-            result: `PK: ${keypair.publicKey.length}B, SK: ${keypair.secretKey.length}B`,
+            result: `PK: ${keypair.publicKey.length} B, SK: ${keypair.secretKey.length} B`,
             executionTime: end - start,
           })
         } else if (algorithm.startsWith('LMS-')) {
@@ -307,7 +308,7 @@ export const useKeyGeneration = ({
           addLog({
             keyLabel: `${algoName} Pair`,
             operation: 'Key Generation (LMS WASM)',
-            result: `PK: ${keypair.publicKey.length}B, SK: ${keypair.privateKey.length}B`,
+            result: `PK: ${keypair.publicKey.length} B, SK: ${keypair.privateKey.length} B`,
             executionTime: end - start,
           })
         }
@@ -315,7 +316,7 @@ export const useKeyGeneration = ({
         // Mock Mode - Simulated operations
         await new Promise((resolve) => setTimeout(resolve, 800))
 
-        const timestamp = new Date().toLocaleTimeString([], { hour12: false })
+        const timestamp = formatSessionTime(new Date())
         const idBase = Math.random().toString(36).substring(2, 9)
 
         const algorithmLabel = algorithm === 'ML-KEM' ? `ML-KEM-${keySize}` : `ML-DSA-${keySize}`
@@ -385,7 +386,7 @@ export const useKeyGeneration = ({
     const start = performance.now()
 
     try {
-      const timestamp = new Date().toLocaleTimeString([], { hour12: false })
+      const timestamp = formatSessionTime(new Date())
       const idBase = Math.random().toString(36).substring(2, 9)
       let newKeys: Key[] = []
       let keyPairResult
@@ -714,11 +715,11 @@ export const useKeyGeneration = ({
         // Asymmetric
         const pkSize = newKeys[0].value.length / 2 // hex to bytes
         const skSize = newKeys[1].value.length / 2
-        resultStr = `PK: ${pkSize}B, SK: ${skSize}B`
+        resultStr = `PK: ${pkSize} B, SK: ${skSize} B`
       } else if (newKeys.length === 1) {
         // Symmetric
         const keySize = newKeys[0].value.length / 2
-        resultStr = `Key: ${keySize}B`
+        resultStr = `Key: ${keySize} B`
       } else {
         resultStr = `Generated ${newKeys.length} key(s)`
       }

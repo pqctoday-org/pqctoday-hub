@@ -22,7 +22,7 @@
  */
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { useEmbedInit } from '../embeddedLearnContext'
+import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,14 +38,26 @@ import { OffPathBadge, OptionalReferenceBadge } from './LearnPathPicker'
 import { SectionReadControl, SECTION_READ_ATTR } from './SectionReadControl'
 import { planSectionControls } from './sectionControlPlan'
 import { createRoot, type Root } from 'react-dom/client'
+import { SubsectionSteps } from './ReaderSection'
+import { READER_SCROLL_MARGIN_CLASS } from './readerConfig'
 import { requiredLearnSectionIdsFor } from '../manifest/learnPathScope'
 
 export interface LearnSectionProps {
   /** must match the manifest's `learnSections[].id` */
   sectionId: string
   title: string
-  icon: React.ReactNode
+  /** Kept so a lesson can still pass it; the page mockup draws sections without an icon. */
+  icon?: React.ReactNode
+  /** Open when the page loads. The reader opens every section by default (handoff 6.1, point 5):
+   *  text stays findable and reading progress honest. Pass `false` for a reference panel that
+   *  should start closed. */
   defaultOpen?: boolean
+  /** D2: show the section's parts as steps. `'auto'` (the default) does so when the body is close to the 1,800 px budget; `false` never. */
+  steps?: boolean | 'headings' | 'auto'
+  /** Classes for the body, for a lesson whose text is set smaller than the page default. */
+  bodyClassName?: string
+  /** The lesson's prerequisites or its end-of-module card: the section keeps its id and tick, and is not counted as a reading section. */
+  kind?: 'prerequisites' | 'end'
   children: React.ReactNode
 }
 
@@ -78,15 +90,7 @@ function isHalfRead(entry: IntersectionObserverEntry): boolean {
   return boundingClientRect.height > 2 * screen && intersectionRect.height >= 0.5 * screen
 }
 
-/** Reads the deep-link target from either `#section-id` or `?section=`. */
-export const useDeepLinkTarget = (): string => {
-  const location = useLocation()
-  const { initialSection } = useEmbedInit()
-  if (initialSection) return initialSection
-  const fromHash = location.hash.replace(/^#/, '')
-  if (fromHash) return decodeURIComponent(fromHash)
-  return new URLSearchParams(location.search).get('section') ?? ''
-}
+export { useDeepLinkTarget }
 
 /**
  * Makes already-present `data-section-id` anchors live, for modules that
@@ -240,8 +244,10 @@ export const useActiveLearnPath = (): void => {
 export const LearnSection: React.FC<LearnSectionProps> = ({
   sectionId,
   title,
-  icon,
-  defaultOpen = false,
+  defaultOpen = true,
+  steps = 'auto',
+  bodyClassName,
+  kind,
   children,
 }) => {
   // ModuleShell's context when present (also correct inside the simulation
@@ -322,38 +328,31 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       data-section-id={sectionId}
       data-section-read="own"
       data-optional={optional || undefined}
+      data-reader-kind={kind}
       aria-labelledby={headingId}
-      className="glass-panel overflow-hidden scroll-mt-24"
+      className={`border-b border-border pb-5 ${READER_SCROLL_MARGIN_CLASS}`}
     >
       <Button
         variant="ghost"
         onClick={() => setUserToggled(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left max-sm:h-auto max-sm:min-h-12 max-sm:px-4 max-sm:py-3"
+        className="flex h-auto min-h-touch w-full items-center justify-between gap-3 px-0 py-2 text-left"
         aria-expanded={isOpen}
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="shrink-0 p-2 rounded-lg bg-primary/10">{icon}</div>
-          {/* On a phone the title gets the whole row and the labels sit under it (they
-              used to share the row, so a badge squeezed the title to "Regional sche…").
-              From `sm` up the layout is the original single row. The title wraps instead
-              of overflowing: the gradient text fill stops at the box, so overflow was
-              invisible rather than ellipsised. */}
-          <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <h2
-              id={headingId}
-              className="min-w-0 whitespace-normal text-xl font-bold text-gradient max-sm:text-lg"
-            >
-              {title}
-            </h2>
-            {optional || offPath ? (
-              <span className="flex flex-wrap gap-1.5">
-                {optional ? <OptionalReferenceBadge /> : null}
-                {offPath ? (
-                  <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
-                ) : null}
-              </span>
-            ) : null}
-          </div>
+        {/* The section's title is the page's section heading (teal, Fredoka). The labels sit after it
+            and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
+            is not drawn: the page mockup's sections are headings with text. */}
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+          <h2 id={headingId} className="type-section-title min-w-0 whitespace-normal text-heading">
+            {title}
+          </h2>
+          {optional || offPath ? (
+            <span className="flex flex-wrap gap-1.5">
+              {optional ? <OptionalReferenceBadge /> : null}
+              {offPath ? (
+                <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
+              ) : null}
+            </span>
+          ) : null}
         </div>
         {isOpen ? (
           <ChevronUp size={20} className="text-muted-foreground shrink-0" />
@@ -362,8 +361,10 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
         )}
       </Button>
       {isOpen && (
-        <div className="px-6 pb-6 space-y-4">
-          {children}
+        <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
+          <SubsectionSteps steps={steps} className="space-y-4">
+            {children}
+          </SubsectionSteps>
           {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
         </div>
       )}

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Download, FlaskConical } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FlaskConical } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CRYPTO_LIBRARIES,
@@ -37,10 +37,14 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useAlgorithmTransitionsForAssessment } from '@/hooks/useAlgorithmTransitionsForAssessment'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { FacetPill, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { SampleDataBadge } from '@/components/BusinessCenter/widgets/SampleDataBadge'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { useLiveCmvpStatus } from '@/hooks/useLiveCmvpStatus'
 import { LiveCmvpBadge } from '@/components/BusinessCenter/widgets/LiveCmvpBadge'
+import { formatDateStamp } from '@/lib/format'
 
 type Mode = 'sbom' | 'libs' | 'hsm' | 'files' | 'assessment'
 
@@ -136,9 +140,17 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       : null
   // An explicitly saved scope stays selected even when its current inputs
   // are empty; do not substitute unrelated catalogue records on restore.
-  const [mode, setMode] = useState<Mode>(
+  const routed = useToolStartFrame()
+  const [urlMode, setUrlMode] = useToolUrlParamOrLocal('lens', VALID_MODES, routed)
+  const [ownMode, setOwnMode] = useState<Mode>(
     initialSbomDraft?.mode ?? savedMode ?? (hasAssessmentCrypto ? 'assessment' : 'libs')
   )
+  // The inventory view is ?lens=<view> inside the Business tool frame; the address wins over the saved view.
+  const mode: Mode = urlMode ?? ownMode
+  const setMode = (next: Mode) => {
+    setOwnMode(next)
+    setUrlMode(next)
+  }
   const [selectedSbom, setSelectedSbom] = useState<string>(
     initialSbomDraft?.selectedSbom ??
       (savedInputs?.selectedSbom && SAMPLE_SBOMS.some((s) => s.id === savedInputs.selectedSbom)
@@ -371,6 +383,12 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
     }
     if (mode === 'sbom') {
       lines.push(
+        activeSbom.id === 'user'
+          ? 'Pasted components draft'
+          : `Sample SBOM: ${activeSbom.filename}`,
+        ''
+      )
+      lines.push(
         `## CBOM slice — ${cbomSlice.length} component${cbomSlice.length !== 1 ? 's' : ''}`
       )
       lines.push('')
@@ -471,7 +489,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       lines.push('')
     }
     return lines.join('\n')
-  }, [mode, cbomSlice, assessmentTransitions, myProducts])
+  }, [mode, cbomSlice, assessmentTransitions, myProducts, activeSbom])
 
   return (
     <div className="space-y-6">
@@ -487,54 +505,34 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
         or validity; check the original source for its standard, module and configuration scope.
       </p>
 
+      <ToolStartBar
+        loadSample={userSbom.trim() ? undefined : () => setMode('sbom')}
+        seedFromAssessment={() => setMode('assessment')}
+      />
+
       <div className="flex flex-wrap gap-2" role="group" aria-label="CBOM inventory view">
-        {(hasAssessmentCrypto || mode === 'assessment') && (
-          <Button
-            variant={mode === 'assessment' ? 'gradient' : 'outline'}
-            aria-pressed={mode === 'assessment'}
-            onClick={() => setMode('assessment')}
-            className="text-xs"
-          >
-            From your assessment
-          </Button>
-        )}
-        <Button
-          variant={mode === 'sbom' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'sbom'}
-          onClick={() => setMode('sbom')}
-          className="text-xs"
-        >
-          SBOM → CBOM
-        </Button>
-        <Button
-          variant={mode === 'libs' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'libs'}
-          onClick={() => setMode('libs')}
-          className="text-xs"
-        >
-          Library posture
-        </Button>
-        <Button
-          variant={mode === 'hsm' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'hsm'}
-          onClick={() => setMode('hsm')}
-          className="text-xs"
-        >
-          HSM inventory
-        </Button>
-        <Button
-          variant={mode === 'files' ? 'gradient' : 'outline'}
-          aria-pressed={mode === 'files'}
-          onClick={() => setMode('files')}
-          className="text-xs"
-        >
-          File artifacts
-        </Button>
+        {(
+          [
+            ...(hasAssessmentCrypto || mode === 'assessment'
+              ? ([['assessment', 'From your assessment']] as const)
+              : []),
+            ['sbom', 'SBOM → CBOM'],
+            ['libs', 'Library posture'],
+            ['hsm', 'HSM inventory'],
+            ['files', 'File artifacts'],
+          ] as const
+        ).map(([id, label]) => (
+          <FacetPill key={id} label={label} pressed={mode === id} onToggle={() => setMode(id)} />
+        ))}
       </div>
 
       {mode === 'assessment' && (
         <div className="space-y-3">
           <PreFilledBanner
+            sources={[
+              assessmentTransitions.length > 0 && 'your assessment',
+              myProducts.length > 0 && 'your /migrate selection',
+            ].filter((s): s is string => typeof s === 'string')}
             summary={
               ([
                 assessmentTransitions.length > 0 &&
@@ -647,6 +645,42 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 Unmatched posture/status values are teaching fallbacks, not confirmed certification
                 or availability findings.
               </p>
+            )}
+            {parsedSbom.valid && cbomSlice.length > 0 && (
+              <StatTiles
+                title="CBOM slice summary"
+                className="mb-3"
+                tiles={[
+                  {
+                    id: 'components',
+                    label: 'Components mapped',
+                    value: String(cbomSlice.length),
+                    origin: { word: userSbom.trim() ? 'Yours' : 'Sample' },
+                  },
+                  {
+                    id: 'unmatched',
+                    label: 'Without a catalogue match',
+                    value: String(cbomSlice.filter((row) => !row.matched).length),
+                    origin: { word: 'Catalogue' },
+                  },
+                  {
+                    id: 'past-eol',
+                    label: 'Past end of life',
+                    value: String(cbomSlice.filter((row) => isPastEol(row)).length),
+                    origin: { word: 'Catalogue' },
+                  },
+                  {
+                    id: 'fips-active',
+                    label: 'FIPS active',
+                    value: String(
+                      cbomSlice.filter(
+                        (row) => row.fipsStatus === 'active' || row.fipsStatus === 'active-pqc'
+                      ).length
+                    ),
+                    origin: { word: 'Catalogue' },
+                  },
+                ]}
+              />
             )}
             {!parsedSbom.valid ? (
               <p role="alert" className="text-xs text-status-error">
@@ -935,22 +969,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       {/* Machine-readable CycloneDX 1.7 export */}
       <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Download a schema-valid{' '}
+          The Download menu offers a schema-valid{' '}
           <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of the
           current view — a machine-readable sample artifact for Dependency-Track, scanners, or
           auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
           components; align production schemas with CISA minimum CBOM elements due 19 March 2027
           under EO 14412).
         </p>
-        <Button
-          onClick={handleDownloadCycloneDx}
-          disabled={mode === 'sbom' && !parsedSbom.valid}
-          variant="outline"
-          className="shrink-0"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Download CycloneDX 1.7
-        </Button>
       </div>
 
       {/* Save to Command Center / export */}
@@ -961,13 +986,16 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
           filename="crypto-bom"
           formats={['markdown', 'pdf', 'docx']}
           wideTable
+          extraDownloads={[
+            { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCycloneDx },
+          ]}
           onExport={() => {
             if (mode === 'sbom' && !latestSbomValidity.current) return
             addExecutiveDocument({
               id: `crypto-cbom-${Date.now()}`,
               moduleId: 'crypto-mgmt-modernization',
               type: 'crypto-cbom',
-              title: `CBOM — ${new Date().toLocaleDateString()}`,
+              title: `CBOM — ${formatDateStamp(new Date())}`,
               data: exportMarkdown,
               inputs: {
                 mode,

@@ -155,9 +155,8 @@ export function sampleReportView(livePersona: PersonaId | null): SharedReportVie
  * store. Returns `null` when the current URL carries none of these, meaning
  * "render the recipient's own live result instead."
  *
- * Shared by desktop (`ReportView.tsx`) and mobile (`MobileReportView.tsx`,
- * via the prop `ReportView` passes down) so both read the identical
- * resolution instead of mobile silently having none at all — which is what
+ * Read once by `ReportView.tsx`, which every width uses, so a phone reads the identical
+ * resolution — a gap the earlier phone-only report had, and which
  * the Executive/GRC split's E2E acceptance surfaced (2026-09-07): a GRC (or
  * any persona's) shared/example link opened on a phone landed on "No Report
  * Yet" instead of the sender's report.

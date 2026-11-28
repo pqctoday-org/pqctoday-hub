@@ -5,7 +5,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   Lock,
   Unlock,
   ShieldCheck,
@@ -13,9 +12,9 @@ import {
   Mail,
   RefreshCw,
 } from 'lucide-react'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   WorkshopOperationLog,
@@ -203,7 +202,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
       setResult((prev) => ({ ...prev, certPem: c.certPem }))
       op.done()
 
-      op = beginOp(`Encrypting payload (${payload.length} bytes) with ${cipher}…`)
+      op = beginOp(`Encrypting payload (${payload.length} B) with ${cipher}…`)
       setStage('encrypt')
       const e = await svc.encrypt({
         recipientCertId: certId,
@@ -252,7 +251,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         )
       }
       setResult((prev) => ({ ...prev, enveloped: e.enveloped, inspection }))
-      op.done(`Enveloped — ${e.enveloped.length} bytes (.p7m)`)
+      op.done(`Enveloped — ${e.enveloped.length} B (.p7m)`)
 
       op = beginOp('Decrypting via recipient key…')
       setStage('decrypt')
@@ -428,7 +427,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         )}
         {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
-        {error && <ErrorAlert message={error} onRetry={run} />}
+        {error && <ToolOutput label="Email encryption" state="error" error={error} onRetry={run} />}
       </div>
 
       {(stage !== 'idle' || result.keyPem || result.caKeyPem) && (
@@ -519,7 +518,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                 )}
               </>
             ) : null}
-            {result.enveloped ? <KVRow label="Size" value={`${sizes.envBytes} bytes`} /> : null}
+            {result.enveloped ? <KVRow label="Size" value={`${sizes.envBytes} B`} /> : null}
             {result.enveloped && (
               <details className="mt-2">
                 <summary className="cursor-pointer text-[11px] text-primary">
@@ -546,13 +545,13 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
           >
             {result.decryptOk === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  Plaintext recovered via {displayed.useHsm ? 'HSM' : 'software'} key
-                </div>
+                <Verdict
+                  word="Pass"
+                  detail={`Plaintext recovered via ${displayed.useHsm ? 'HSM' : 'software'} key`}
+                />
                 <KVRow
                   label="Payload"
-                  value={`${result.decryptPayload?.length ?? 0} bytes recovered`}
+                  value={`${result.decryptPayload?.length ?? 0} B recovered`}
                 />
                 {decryptedText && (
                   <details className="mt-2">
@@ -568,10 +567,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             )}
             {result.decryptOk === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  Decryption failed
-                </div>
+                <Verdict word="Fail" detail="Decryption failed" />
                 {result.decryptStderr && (
                   <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                     {result.decryptStderr}

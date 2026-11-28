@@ -110,6 +110,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
     <div className="space-y-6">
       {focusAssetClass && VALID_ASSET_CLASSES.includes(focusAssetClass as AssetClass) && (
         <PreFilledBanner
+          sources={['your Step 1 self-rating']}
           summary={`Focused on ${ASSET_CLASS_LABELS[focusAssetClass as AssetClass]} — your lowest self-rated area from Step 1. Switch the filter to view other asset classes.`}
         />
       )}

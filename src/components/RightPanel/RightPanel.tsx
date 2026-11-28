@@ -8,9 +8,10 @@ import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { useWorkshopStore, isWorkshopPinning } from '@/store/useWorkshopStore'
 import { useEmbedState } from '@/embed/EmbedProvider'
 import { AssistantConversation } from '../Assistant/AssistantConversation'
+import { RecordReturnBar } from '../grammar/RecordReturnBar'
 import { COPY } from '../Assistant/copy'
 import { useAssistantDrawerWidth, useAssistantLayout } from '../Assistant/useAssistantLayout'
-import { usePageModal } from '../Assistant/usePageModal'
+import { currentRecordViewer, usePageModal, useRecordViewer } from '../Assistant/usePageModal'
 import { AssistantResizeHandle } from './AssistantResizeHandle'
 import { PanelHeader } from './PanelHeader'
 
@@ -53,7 +54,18 @@ export const RightPanel: React.FC = () => {
   // open the docked drawer steps behind it, so the record is fully visible and usable. The drawer
   // comes back, with its answer, when the dialog closes or "Back to your answer" is used.
   const pageDialogOpen = usePageModal(isOpen && !sheet) !== null
-  const stepBehind = !sheet && pageDialogOpen
+  // The record viewer is not modal but sits at the same right edge. The newer of the two is in front: a viewer that opens
+  // while the drawer shows (a record opened from an answer, or a row the learner opens beside the drawer) puts the drawer
+  // behind it until it closes; a viewer already open when the drawer opens stays behind the drawer.
+  const viewer = useRecordViewer(isOpen && !sheet)
+  const [openedWith, setOpenedWith] = useState<{ open: boolean; viewer: HTMLElement | null }>(
+    () => ({ open: isOpen, viewer: isOpen ? currentRecordViewer() : null })
+  )
+  if (openedWith.open !== isOpen) {
+    setOpenedWith({ open: isOpen, viewer: isOpen ? currentRecordViewer() : null })
+  }
+  const newerViewer = viewer !== null && viewer !== openedWith.viewer
+  const stepBehind = !sheet && (pageDialogOpen || newerViewer)
   const embedState = useEmbedState()
   const assistantTitle = embedState.isEmbedded
     ? (embedState.policy?.features?.assistantTitle ?? COPY.title)
@@ -158,6 +170,7 @@ export const RightPanel: React.FC = () => {
               docked={!sheet}
             />
             <div className="flex min-h-0 flex-1 flex-col">
+              {activeTab === 'chat' && <RecordReturnBar />}
               {activeTab === 'chat' && <AssistantConversation />}
               {activeTab === 'workshop' && (
                 <React.Suspense fallback={Spinner}>

@@ -68,7 +68,7 @@ describe('Hub planning template and related-reading scope', () => {
       'Related reading:'
     )
     fireEvent.click(hybrid)
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
     expect(
       screen.getAllByText(/Compatibility depends on the negotiated profile/).length
     ).toBeGreaterThan(0)

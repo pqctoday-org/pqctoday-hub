@@ -14,6 +14,7 @@ import {
   Shuffle,
   Users,
 } from 'lucide-react'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
@@ -159,23 +160,25 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
         </p>
       </div>
 
-      <Callout title="Revision discipline: ACVP is a moving protocol family">
-        <p>
-          The current published core protocol remains <strong>draft-ietf-acvp-spec-01</strong> and
-          this is still an Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub pins
-          an older repository snapshot for reproducible protocol examples; it is not the newest
-          published text. Algorithm JSON specifications evolve separately. For example, NIST
-          published a newer ML-DSA draft on 30 October 2026 <Cite s="acvpMlDsaCurrent" />. Evidence
-          must name the exact protocol and algorithm-specification revisions, operational
-          environment and vector-set source.
-        </p>
-        <p>
-          The eight evidence classes and the nine-rung claim ladder in this module are PQC Today’s
-          own scale for describing test results; NIST does not define one. The scale prevents a
-          public ACVP-Server sample, an imported prompt and an ACVTS-issued vector set from being
-          reported as if they were interchangeable.
-        </p>
-      </Callout>
+      <ReaderSection sectionId="revision-discipline" kind="prerequisites" bare>
+        <Callout title="Revision discipline: ACVP is a moving protocol family">
+          <p>
+            The current published core protocol remains <strong>draft-ietf-acvp-spec-01</strong> and
+            this is still an Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub
+            pins an older repository snapshot for reproducible protocol examples; it is not the
+            newest published text. Algorithm JSON specifications evolve separately. For example,
+            NIST published a newer ML-DSA draft on 30 October 2026 <Cite s="acvpMlDsaCurrent" />.
+            Evidence must name the exact protocol and algorithm-specification revisions, operational
+            environment and vector-set source.
+          </p>
+          <p>
+            The eight evidence classes and the nine-rung claim ladder in this module are PQC Today’s
+            own scale for describing test results; NIST does not define one. The scale prevents a
+            public ACVP-Server sample, an imported prompt and an ACVTS-issued vector set from being
+            reported as if they were interchangeable.
+          </p>
+        </Callout>
+      </ReaderSection>
 
       {/* 1 ─────────────────────────────────────────────────────────────── */}
       <Section
@@ -520,7 +523,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             [
               <>ML-KEM.Encaps</>,
               <>
-                32-byte <code>m</code> drawn inside the module; Encaps_internal(ek, m) takes it as
+                32 B <code>m</code> drawn inside the module; Encaps_internal(ek, m) takes it as
                 input <Cite s="fips203" at="Alg. 17, 20" />
               </>,
               <>Byte-exact testing needs the internal interface with the server’s m.</>,
@@ -602,8 +605,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <>
                 Standard PKCS#11 has no field for <code>m</code>: C_EncapsulateKey takes a
                 public-key handle and a template <Cite s="pkcs11" at="§5.18.8" />. This HSM accepts{' '}
-                <code>m</code> (32 bytes) as an optional test input, the CKM_ML_KEM mechanism
-                parameter <Cite s="fips203" at="Alg. 17" />
+                <code>m</code> (32 B) as an optional test input, the CKM_ML_KEM mechanism parameter{' '}
+                <Cite s="fips203" at="Alg. 17" />
               </>,
               <>
                 Executed on both engines in the Playground suite and in Step 3: c and k are

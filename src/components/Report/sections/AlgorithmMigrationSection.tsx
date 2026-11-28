@@ -2,6 +2,8 @@
 // /report's "Algorithm Migration Priority" section (REPORT_SECTION_ORDER:
 // 'algorithmMigration'). Extracted from ReportContent.tsx — see
 // reportSectionToCswp39.ts.
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { Link } from 'react-router'
 import {
   ShieldAlert,
@@ -187,7 +189,7 @@ export const AlgorithmMigrationSection = ({
                 )}`
               : ''
           }`}
-          className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+          className={cn(roleButtonClass('quiet', true))}
         >
           <ArrowRight size={12} />
           Compare algorithms

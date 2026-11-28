@@ -21,9 +21,19 @@ import type { AssessStepKey } from './assessFlowModel'
 
 const state = () => useAssessmentStore.getState() as unknown as AssessReviewState
 
-/** The label an option shows: its bold title when it has one, else its whole text. */
+/** Every option of a group: a card the grammar's wizard block draws (a radio input in a label) or a radio button. */
+const optionsOf = (group: HTMLElement) => [
+  ...group.querySelectorAll<HTMLElement>('input[type="radio"], [role="radio"]'),
+]
+
+/** The label an option shows: the label text of a wizard option, its bold title, else its whole text. */
 const optionLabel = (radio: HTMLElement) =>
-  (radio.querySelector('span.font-bold')?.textContent ?? radio.textContent ?? '').trim()
+  (
+    radio.closest('label')?.querySelector('.type-body')?.textContent ??
+    radio.querySelector('span.font-bold')?.textContent ??
+    radio.textContent ??
+    ''
+  ).trim()
 
 /**
  * Click each radio of the named group in turn on a fresh render; return what the review says
@@ -41,9 +51,7 @@ function reviewForEachOption(
         <Step />
       </MemoryRouter>
     )
-    const n = screen
-      .getByRole('radiogroup', { name: group })
-      .querySelectorAll('[role="radio"]').length
+    const n = optionsOf(screen.getByRole('radiogroup', { name: group })).length
     view.unmount()
     return n
   })()
@@ -55,9 +63,7 @@ function reviewForEachOption(
         <Step />
       </MemoryRouter>
     )
-    const radio = screen
-      .getByRole('radiogroup', { name: group })
-      .querySelectorAll<HTMLElement>('[role="radio"]')[i]
+    const radio = optionsOf(screen.getByRole('radiogroup', { name: group }))[i]
     const label = optionLabel(radio)
     fireEvent.click(radio)
     out.push({ label, reviewText: summarizeAnswer(key, state()).text })
@@ -115,7 +121,7 @@ describe('the review shows each answer with its own question label', () => {
     )
     const radios = screen
       .getByRole('group', { name: 'Credential lifetime selection' })
-      .querySelectorAll<HTMLElement>('[role="radio"]')
+      .querySelectorAll<HTMLElement>('input[type="checkbox"]')
     const labels = Array.from(radios).map(optionLabel)
     view.unmount()
     expect(labels.length).toBeGreaterThan(0)
@@ -128,7 +134,7 @@ describe('the review shows each answer with its own question label', () => {
       )
       const radio = screen
         .getByRole('group', { name: 'Credential lifetime selection' })
-        .querySelectorAll<HTMLElement>('[role="radio"]')[i]
+        .querySelectorAll<HTMLElement>('input[type="checkbox"]')[i]
       fireEvent.click(radio)
       expect(summarizeAnswer('credential-lifetime', state()).text, label).toBe(label)
       view.unmount()

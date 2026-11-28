@@ -15,18 +15,17 @@ describe('retirement worked sample stays separate from planning completion', () 
   beforeEach(() => addExecutiveDocument.mockClear())
   it('shows all snapshots without changing checklist selections or saving a document', () => {
     render(<DeploymentPlaybook />)
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /Records archiving and retrieval service: retirement example/,
+      })
+    )
     const sample = screen.getByRole('region', { name: 'Fictional retirement worked sample' })
     expect(
       within(sample).getByRole('status', { name: 'Retirement sample result' })
     ).toHaveTextContent('Incomplete')
     const checkboxes = screen.getAllByRole('checkbox')
-    expect(
-      checkboxes.every(
-        (checkbox) =>
-          !checkbox.hasAttribute('data-state') ||
-          checkbox.getAttribute('data-state') === 'unchecked'
-      )
-    ).toBe(true)
+    for (const checkbox of checkboxes) expect(checkbox).not.toBeChecked()
     fireEvent.click(screen.getByRole('button', { name: 'Fictional snapshot:' }))
     fireEvent.click(screen.getByRole('option', { name: 'Gateway removed, fallback remains' }))
     expect(
@@ -38,9 +37,7 @@ describe('retirement worked sample stays separate from planning completion', () 
     expect(
       within(sample).getByRole('status', { name: 'Retirement sample result' })
     ).toHaveTextContent('Consistent for the declared sample paths')
-    expect(checkboxes.every((checkbox) => checkbox.getAttribute('aria-checked') !== 'true')).toBe(
-      true
-    )
+    for (const checkbox of checkboxes) expect(checkbox).not.toBeChecked()
     expect(addExecutiveDocument).not.toHaveBeenCalled()
     fireEvent.click(checkboxes[0])
     expect(
@@ -56,6 +53,11 @@ describe('retirement worked sample stays separate from planning completion', () 
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     render(<DeploymentPlaybook />)
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /Records archiving and retrieval service: retirement example/,
+      })
+    )
     const sample = screen.getByRole('region', { name: 'Fictional retirement worked sample' })
     fireEvent.click(screen.getByRole('button', { name: 'Fictional snapshot:' }))
     fireEvent.click(screen.getByRole('option', { name: 'Gateway removed, fallback remains' }))

@@ -58,7 +58,7 @@ test.describe('PQC SSH Simulator', () => {
   })
 
   test('shows the reset button', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /reset/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /start over/i })).toBeVisible()
   })
 
   test('renders comparison panel placeholders for both legs', async ({ page }) => {
@@ -81,8 +81,10 @@ test.describe('PQC SSH Simulator', () => {
   })
 
   test('shows the PKCS#11 calls tab', async ({ page }) => {
-    const pkcs11Tab = page.getByRole('tab', { name: /pkcs#?11/i })
-    await expect(pkcs11Tab).toBeVisible()
+    // The calls live in the tool frame's PKCS#11 panel, opened on its Calls tab.
+    await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+    const panel = page.locator('[data-pkcs11-panel]')
+    await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
   })
 
   test('shows the wire packets tab unconditionally', async ({ page }) => {
@@ -152,9 +154,11 @@ test.describe('PQC SSH Simulator', () => {
 
     test('PKCS#11 log shows real ML-DSA + ML-KEM mechanisms after run', async ({ page }) => {
       await runComparison(page)
-      await page.getByRole('tab', { name: /pkcs#?11/i }).click()
+      await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+      const panel = page.locator('[data-pkcs11-panel]')
+      await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
       await expect(
-        page.getByText(/C_GenerateKeyPair|C_Sign|C_EncapsulateKey/i).first()
+        panel.getByText(/C_GenerateKeyPair|C_Sign|C_EncapsulateKey/i).first()
       ).toBeVisible()
     })
 
@@ -207,14 +211,16 @@ test.describe('PQC SSH Simulator', () => {
     // check widened to match — these two now drive the REAL OpenSSH WASM
     // binary (real C_Sign, not the modeled TS engine), not just ssh-mldsa-65.
     test('ssh-mldsa-44 host key drives a real handshake (sig 2,420 B)', async ({ page }) => {
-      await page.getByRole('button', { name: /^ssh-mldsa-44/ }).click()
+      await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+      await page.getByRole('option', { name: /^ssh-mldsa-44/ }).click()
       await runComparison(page)
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/2,420 B/i).first()).toBeVisible()
     })
 
     test('ssh-mldsa-87 host key drives a real handshake (sig 4,627 B)', async ({ page }) => {
-      await page.getByRole('button', { name: /^ssh-mldsa-87/ }).click()
+      await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+      await page.getByRole('option', { name: /^ssh-mldsa-87/ }).click()
       await runComparison(page)
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/4,627 B/i).first()).toBeVisible()
@@ -229,7 +235,8 @@ test.describe('PQC SSH Simulator', () => {
     test('ssh-slh-dsa-sha2-128s host key drives a real handshake (sig 7,856 B)', async ({
       page,
     }) => {
-      await page.getByRole('button', { name: /^ssh-slh-dsa-sha2-128s/ }).click()
+      await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+      await page.getByRole('option', { name: /^ssh-slh-dsa-sha2-128s/ }).click()
       await runComparison(page)
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/7,856 B/i).first()).toBeVisible()
@@ -238,7 +245,8 @@ test.describe('PQC SSH Simulator', () => {
     test('ssh-slh-dsa-shake-128f host key drives a real handshake (sig 17,088 B)', async ({
       page,
     }) => {
-      await page.getByRole('button', { name: /^ssh-slh-dsa-shake-128f/ }).click()
+      await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+      await page.getByRole('option', { name: /^ssh-slh-dsa-shake-128f/ }).click()
       await runComparison(page)
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/17,088 B/i).first()).toBeVisible()
@@ -247,7 +255,8 @@ test.describe('PQC SSH Simulator', () => {
     test('ssh-slh-dsa-sha2-256f host key drives a real handshake (sig 49,856 B)', async ({
       page,
     }) => {
-      await page.getByRole('button', { name: /^ssh-slh-dsa-sha2-256f/ }).click()
+      await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+      await page.getByRole('option', { name: /^ssh-slh-dsa-sha2-256f/ }).click()
       await runComparison(page)
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/49,856 B/i).first()).toBeVisible()

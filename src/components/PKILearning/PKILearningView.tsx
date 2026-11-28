@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { LearningActivityBoundary } from './LearningActivityBoundary'
+import React, { useEffect, useRef, useState, type ComponentType } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router'
 import { LearnRedesignView } from './redesign/LearnRedesignView'
 import { ArrowLeft } from 'lucide-react'
@@ -10,12 +11,13 @@ import { ModuleCompletionWatcher } from './ModuleCompletionWatcher'
 import { CuriousModuleView } from './common/CuriousModuleView'
 import { ProductionCapabilityChecklist } from './common/ProductionCapabilityChecklist'
 import { WorkshopEvidenceNavigation } from './common/workshopEvidenceNavigation'
-import { MODULE_CATALOG, LM_ID_MAP } from './moduleData'
+import { LEARN_SECTIONS, MODULE_CATALOG, LM_ID_MAP } from './moduleData'
 import { MANIFESTS } from './manifest/registry'
 import {
   SPLIT_MODULE_REDIRECTS,
   MOVED_CONTENT_REDIRECTS,
   REORDERED_WORKSHOP_STEPS,
+  RENAMED_MODULE_TABS,
   resolveSplitRedirect,
 } from './manifest/moduleRedirects'
 import { MovedContentGate } from './MovedContentGate'
@@ -80,6 +82,7 @@ export const PKILearningView: React.FC = () => {
   const moduleId = location.pathname.replace(/^\/learn\/?/, '')
   // Show progress sidebar for module pages (not dashboard, not quiz)
   const showSidebar = !isDashboard && moduleId !== 'quiz' && moduleId !== ''
+  const sectionCount = LEARN_SECTIONS[moduleId]?.length // eslint-disable-line security/detect-object-injection -- a module route indexes the catalogue
   const moduleMeta = MODULE_CATALOG[moduleId] // eslint-disable-line security/detect-object-injection
 
   const searchParams = new URLSearchParams(location.search)
@@ -105,7 +108,8 @@ export const PKILearningView: React.FC = () => {
   //     `custom` manifest skips ModuleShell's header) keep the standalone link
   //     below — without it they'd have no way back at all.
   const hasOwnBackLink = Boolean(moduleMeta) && !CUSTOM_MODULE_IDS.has(moduleId)
-  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink
+  // The quiz's setup page has its own breadcrumb back to Learn.
+  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
 
   const openWorksheet = (trigger: HTMLButtonElement) => {
     const worksheet = worksheetRef.current
@@ -221,15 +225,16 @@ export const PKILearningView: React.FC = () => {
           {isCuriousMode && showSidebar ? (
             <CuriousModuleView moduleId={moduleId} />
           ) : (
-            <Suspense
-              fallback={
-                <div className="flex h-64 w-full items-center justify-center">
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                    <p className="text-muted-foreground">Loading Module...</p>
-                  </div>
-                </div>
+            <LearningActivityBoundary
+              key={moduleId}
+              summary={moduleMeta?.description}
+              count={
+                moduleId !== 'quiz' && sectionCount
+                  ? { value: sectionCount, unit: 'sections' }
+                  : undefined
               }
+              activity={moduleId === 'quiz' ? 'quiz' : moduleMeta ? 'lesson' : undefined}
+              title={moduleId === 'quiz' ? 'PQC Knowledge Quiz' : (moduleMeta?.title ?? 'Learn')}
             >
               <WorkshopEvidenceNavigation.Provider
                 value={showSidebar && !isEmbed && moduleMeta ? openWorksheet : null}
@@ -248,8 +253,10 @@ export const PKILearningView: React.FC = () => {
                       key={path}
                       path={path}
                       element={
-                        MOVED_CONTENT_REDIRECTS.has(path) || REORDERED_WORKSHOP_STEPS.has(path) ? (
-                          // This module gave content to another one, or reordered its workshop steps: old links move on.
+                        MOVED_CONTENT_REDIRECTS.has(path) ||
+                        REORDERED_WORKSHOP_STEPS.has(path) ||
+                        RENAMED_MODULE_TABS.has(path) ? (
+                          // This module gave content to another one, reordered its workshop steps or renamed a tab: old links move on.
                           <MovedContentGate from={path}>
                             <Component />
                           </MovedContentGate>
@@ -271,7 +278,7 @@ export const PKILearningView: React.FC = () => {
                   <Route path="common-ground" element={<CommonGroundPath />} />
                 </Routes>
               </WorkshopEvidenceNavigation.Provider>
-            </Suspense>
+            </LearningActivityBoundary>
           )}
           {showSidebar && !isEmbed && (
             <ProductionCapabilityChecklist

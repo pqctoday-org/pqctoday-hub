@@ -25,7 +25,6 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
@@ -235,12 +234,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
         <p>
           The <strong>db size impact</strong> is a key operational concern: a minimal self-signed
-          ML-DSA-65 X.509 certificate is about <strong>5.5 KB</strong> (5,538 bytes) against about{' '}
-          <strong>0.8 KB</strong> (809 bytes) for RSA-2048, measured with OpenSSL 3.6.3.
-          Certificates with more fields are larger. Secure Boot variable storage is
-          platform-specific; firmware reports it through QueryVariableInfo() (UEFI 2.11 section
-          8.2.4). A full PQC db migration may require platform NVRAM reallocation — verify UEFI
-          NVRAM capacity before planning.
+          ML-DSA-65 X.509 certificate is about <strong>5.5 KB</strong> (5,538 B) against about{' '}
+          <strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3. Certificates
+          with more fields are larger. Secure Boot variable storage is platform-specific; firmware
+          reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration
+          may require platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
         </p>
 
         {/* Boot chain visual */}
@@ -288,25 +286,25 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <InlineTooltip term="ML-DSA">ML-DSA-65</InlineTooltip> (FIPS 204, formerly
           CRYSTALS-Dilithium3) is the NIST-standardized post-quantum signature algorithm at NIST
           Security Level 3. It is a common choice for firmware signing because its signature size
-          (3,309 bytes) balances security and UEFI storage overhead better than ML-DSA-87. For
-          National Security Systems, CNSA 2.0 specifies ML-DSA-87 for all classification levels, so
-          firmware for NSS customers uses ML-DSA-87 or LMS/XMSS.
+          (3,309 B) balances security and UEFI storage overhead better than ML-DSA-87. For National
+          Security Systems, CNSA 2.0 specifies ML-DSA-87 for all classification levels, so firmware
+          for NSS customers uses ML-DSA-87 or LMS/XMSS.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-status-error/5 rounded-lg p-4 border border-status-error/20">
             <div className="text-xs font-bold text-status-error mb-2">RSA-2048 (Current)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>&bull; RSA modulus: 256 bytes</li>
-              <li>&bull; Signature: 256 bytes</li>
+              <li>&bull; RSA modulus: 256 B</li>
+              <li>&bull; Signature: 256 B</li>
               <li>&bull; Quantum-safe: No (Shor&apos;s algorithm)</li>
             </ul>
           </div>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <div className="text-xs font-bold text-primary mb-2">ML-DSA-65 (Target)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>&bull; Raw public key: 1,952 bytes</li>
-              <li>&bull; Signature: 3,309 bytes (12.9&times; larger)</li>
+              <li>&bull; Raw public key: 1,952 B</li>
+              <li>&bull; Signature: 3,309 B (12.9&times; larger)</li>
               <li>&bull; Quantum-safe: Yes (NIST Level 3)</li>
             </ul>
           </div>
@@ -410,9 +408,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             During the transition period, firmware images can carry both an RSA-2048 and ML-DSA-65
             signature. Legacy systems that do not support ML-DSA fall back to RSA verification. New
             systems validate the ML-DSA signature. This dual-signature approach requires careful
-            UEFI variable budget planning — the combined overhead is approximately 3,565 bytes
-            (3,309 B ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per signed component; with an RSA-4096
-            second signature it is about 3,821 bytes (3,309 B + 512 B).
+            UEFI variable budget planning — the combined overhead is approximately 3,565 B (3,309 B
+            ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per signed component; with an RSA-4096 second
+            signature it is about 3,821 B (3,309 B + 512 B).
           </p>
         </div>
 
@@ -1064,6 +1062,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 5: Supply Chain Security */}
       <CollapsibleSection
+        sectionId="supply-chain-firmware-integrity"
         icon={<Cpu size={24} className="text-primary" />}
         title="Hardware Supply Chain and Firmware Integrity at Scale"
       >
@@ -1148,8 +1147,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </div>
         </div>
       </CollapsibleSection>
-
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="codesign" />
 
       {/* CTA */}
       <div className="text-center">

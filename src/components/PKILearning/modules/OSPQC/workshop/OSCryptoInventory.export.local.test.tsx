@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { OSCryptoInventory } from './OSCryptoInventory'
 import rawManifest from '../manifest'
 import { EDUCATION_NOTICE } from '@/data/educationNotice'
+import { migrateLayerHref } from '@/utils/migrateLinks'
 import { resolveManifest } from '@/components/PKILearning/manifest/resolve'
 
 const manifest = resolveManifest(rawManifest)
@@ -99,10 +100,9 @@ describe('OS inventory faithful sample download', () => {
       lowEffort: 3,
     })
     expect(summary.references.learningResource).toBe('/learn/os-pqc')
-    expect(screen.getByRole('link', { name: 'Migrate catalog →' })).toHaveAttribute(
-      'href',
-      summary.references.relatedCatalogue
-    )
+    // The catalogue link now sits in the lesson's one notice line ("More ›"), not in this tool
+    expect(screen.queryByRole('link', { name: 'Migrate catalog →' })).not.toBeInTheDocument()
+    expect(summary.references.relatedCatalogue).toBe(migrateLayerHref('OS'))
     expect(summary.references.rowSourceStatus).toContain('not recorded')
     expect(summary.sampleAssumptions.inventory).toContain(
       'no OS discovery or inspection was executed'

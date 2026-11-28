@@ -47,10 +47,14 @@ test('executive persona does not imply an industry on /threats', async ({ page }
   await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
     timeout: 15000,
   })
+  // Your Exposure is a closed section after the list (owner decision 53); its row counts what is
+  // in scope (every threat, since no sector is implied) and opens to the scope prompt.
+  const exposure = page.locator('[data-closed-section="your-exposure"]')
+  await expect(exposure.getByText('75 in scope', { exact: true })).toBeVisible()
+  await exposure.getByRole('button', { name: /^Your Exposure/ }).click()
   await expect(page.getByRole('group', { name: /Complete your scope/i })).toContainText(
     /Still unknown: sector/i
   )
-  await expect(page.getByText('75 in scope', { exact: true })).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: /matched to your role/i })).toHaveCount(0)
 })
 
@@ -90,10 +94,16 @@ test('phone Threats runner stays within the viewport and exposes progressive sea
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/threats')
 
-    await expect(page.getByPlaceholder('Search threats, crypto, mitigations…')).toBeVisible({
+    // The phone's one filter row: the Filters sheet button and the search (grammar rule 114);
+    // the list grows 25 rows at a time from its footer.
+    await expect(page.getByRole('searchbox', { name: 'Search threats' })).toBeVisible({
       timeout: 15000,
     })
-    await expect(page.getByRole('button', { name: /Show 12 more/i })).toBeVisible()
+    await expect(
+      page.locator('[data-filter-part]').getByRole('button', { name: /Filters/ })
+    ).toBeVisible()
+    await expect(page.getByText(/^Showing 1–25 of 75/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Show 25 more' })).toBeVisible()
 
     const overflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -108,7 +118,7 @@ test('tablet-width Threats shell stays within the viewport', async ({ page }) =>
   await page.goto('/threats')
 
   // The responsive breakpoint intentionally uses the compact shell at 768px.
-  await expect(page.getByPlaceholder('Search threats, crypto, mitigations…')).toBeVisible({
+  await expect(page.getByRole('searchbox', { name: 'Search threats' })).toBeVisible({
     timeout: 15000,
   })
   const overflow = await page.evaluate(() => ({
@@ -118,15 +128,23 @@ test('tablet-width Threats shell stays within the viewport', async ({ page }) =>
   expect(overflow.scrollWidth, '768px tablet page').toBeLessThanOrEqual(overflow.clientWidth)
 })
 
-test('desktop Threats cards and dossier do not spill at supported widths', async ({ page }) => {
+test('desktop Threats cards and the record viewer do not spill at supported widths', async ({
+  page,
+}) => {
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/threats')
     await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
       timeout: 15000,
     })
-    await page.getByRole('radio', { name: 'Cards' }).click()
-    await expect(page.getByRole('radio', { name: 'Cards' })).toBeChecked()
+    // The Rows / Table view switch (owner decision 51) beside the list heading: Rows is the
+    // card-like rich-row view that replaced the old card grid.
+    await page.getByRole('radio', { name: 'Rows', exact: true }).click()
+    await expect(page.getByRole('radio', { name: 'Rows', exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+    await expect(page.locator('#threat-catalog [data-page-part="F"]').first()).toBeVisible()
 
     const cardOverflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -136,8 +154,10 @@ test('desktop Threats cards and dossier do not spill at supported widths', async
       cardOverflow.clientWidth
     )
 
-    await page.getByRole('button', { name: 'Open dossier' }).first().click()
-    await expect(page.getByRole('button', { name: 'Close details' })).toBeVisible()
+    // A row opens the record viewer.
+    await page.locator('#threat-catalog [data-page-part="F"]').first().click()
+    const viewer = page.locator('aside[data-record-viewer]')
+    await expect(viewer.getByRole('button', { name: 'Close' })).toBeVisible()
     const dossierOverflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -145,7 +165,7 @@ test('desktop Threats cards and dossier do not spill at supported widths', async
     expect(dossierOverflow.scrollWidth, `${width}px dossier`).toBeLessThanOrEqual(
       dossierOverflow.clientWidth
     )
-    await page.getByRole('button', { name: 'Close details' }).click()
+    await viewer.getByRole('button', { name: 'Close' }).click()
   }
 })
 
@@ -156,32 +176,40 @@ test('desktop Threats controls complete the core journey from the keyboard', asy
     timeout: 15000,
   })
 
-  const cards = page.getByRole('radio', { name: 'Cards' })
-  await cards.focus()
-  await page.keyboard.press('Space')
-  await expect(cards).toBeChecked()
+  // The Rows / Table switch is one segmented group (owner decision 42).
+  const rows = page.getByRole('radio', { name: 'Rows', exact: true })
+  await rows.focus()
+  await page.keyboard.press('Enter')
+  await expect(rows).toHaveAttribute('aria-checked', 'true')
 
-  const opener = page.getByRole('button', { name: 'Open dossier' }).first()
+  // A row is one control: Enter opens the record viewer.
+  const opener = page.locator('#threat-catalog [data-page-part="F"]').first()
   await opener.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
+  const viewer = page.locator('aside[data-record-viewer]')
+  await expect(viewer).toBeVisible()
 
-  const responseTab = page.getByRole('tab', { name: /Incident Response/i })
+  const responseTab = viewer.getByRole('tab', { name: /Incident Response/i })
   await responseTab.focus()
   await page.keyboard.press('Enter')
   await expect(responseTab).toHaveAttribute('aria-selected', 'true')
 
-  const close = page.getByRole('button', { name: 'Close details' })
-  await close.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Esc closes the viewer.
+  await viewer.focus()
+  await page.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
 
-  const table = page.getByRole('radio', { name: 'Table' })
+  const table = page.getByRole('radio', { name: 'Table', exact: true })
   await table.focus()
-  await page.keyboard.press('Space')
-  await expect(table).toBeChecked()
-  const prioritySort = page.getByRole('button', { name: 'Site priority' })
-  await prioritySort.focus()
   await page.keyboard.press('Enter')
-  await expect(prioritySort.locator('xpath=ancestor::th')).toHaveAttribute('aria-sort', /.+/)
+  await expect(table).toHaveAttribute('aria-checked', 'true')
+
+  // A severity tile filters the table and says it is pressed.
+  const critical = page
+    .getByRole('region', { name: 'At a glance' })
+    .getByRole('button', { name: /Critical/ })
+  await critical.focus()
+  await page.keyboard.press('Enter')
+  await expect(critical).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => new URL(page.url()).searchParams.get('severity')).toBe('critical')
 })

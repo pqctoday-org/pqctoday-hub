@@ -39,10 +39,17 @@ for (const viewport of [
       )
     }, viewport.name === 'phone')
     await page.goto('/report')
-    const disclosure = page.getByText('Compare one assessment answer', { exact: true })
+    // 4.229.0: the comparison is the report's closed "Compare one assessment answer" section,
+    // opened from the keyboard by its one row button.
+    const section = page.locator('[data-closed-section="compare-answer"]')
+    const disclosure = section.getByRole('button', { name: /^Compare one assessment answer/ })
     await expect(disclosure).toBeVisible({ timeout: 45_000 })
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
     await disclosure.focus()
     await disclosure.press('Enter')
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    // One disclosure only: no second toggle of the same name inside the section.
+    await expect(page.getByText('Compare one assessment answer', { exact: true })).toHaveCount(1)
     const storedAnswer = await page.evaluate(
       () => JSON.parse(localStorage.getItem('pqc-assessment-form')!).state.cryptoUnknown
     )

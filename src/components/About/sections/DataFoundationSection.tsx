@@ -20,6 +20,7 @@ import { vendorRoadmaps } from '@/data/vendorRoadmapData'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { glossaryTerms } from '@/data/glossaryData'
+import { formatDateStamp } from '@/lib/format'
 
 // Excludes the synthetic 'quiz' entry — matches the count Landing already shows.
 const MODULE_COUNT = Object.keys(MODULE_CATALOG).filter((k) => k !== 'quiz').length
@@ -48,7 +49,7 @@ const LANDSCAPE_USE_CASE_COUNT = loadIndustryLandscape().useCases.length
 
 function formatLastUpdate(date: Date | null | undefined): string | null {
   if (!date) return null
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return formatDateStamp(date)
 }
 
 export function DataFoundationSection() {
@@ -107,7 +108,7 @@ export function DataFoundationSection() {
       <div className="flex items-center gap-3 mb-2">
         <Database className="text-primary shrink-0" size={24} />
         <div>
-          <h2 className="text-xl font-semibold font-display text-heading">Platform Data</h2>
+          <h2 className="type-section-title text-heading">Platform Data</h2>
           <p className="text-xs text-muted-foreground">Curated datasets powering every page</p>
         </div>
       </div>

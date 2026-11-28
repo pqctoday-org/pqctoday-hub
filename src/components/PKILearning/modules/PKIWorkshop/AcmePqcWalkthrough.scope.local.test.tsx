@@ -103,7 +103,7 @@ describe('ACME matching public sample artifacts and mocked transport', () => {
     expect(ACME_STEPS.find((step) => step.id === 'challenge')?.mockResponse?.body).toMatchObject({
       token: 'AAECAwQFBgcICQoLDA0ODw',
     })
-    expect(screen.getByText(/fixed public token encodes 16 bytes/)).toBeInTheDocument()
+    expect(screen.getByText(/fixed public token encodes 16 B/)).toBeInTheDocument()
     expect(controlled.generate).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
   })

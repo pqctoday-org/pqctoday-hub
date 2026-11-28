@@ -49,7 +49,7 @@ export const SecretsManagementExercises: React.FC<SecretsManagementExercisesProp
       badge: 'Vault',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'ML-KEM-768 key wrapping produces 1,088-byte ciphertexts vs 256 bytes for RSA — a 4.25x increase. ML-DSA-65 signatures are 3,309 bytes vs 64 bytes for ECDSA P-256 — a 51.7x increase. AES-256-GCM and HMAC-SHA256 have zero size impact. SYMMETRIC encryption and MAC operations require no algorithm change, only KEK upgrade.',
+        'ML-KEM-768 key wrapping produces 1,088 B ciphertexts vs 256 B for RSA — a 4.25x increase. ML-DSA-65 signatures are 3,309 B vs 64 B for ECDSA P-256 — a 51.7x increase. AES-256-GCM and HMAC-SHA256 have zero size impact. SYMMETRIC encryption and MAC operations require no algorithm change, only KEK upgrade.',
       config: { step: 1 },
     },
     {

@@ -34,16 +34,18 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole('heading', { name: 'Hybrid Key Establishment (X25519 + ML-KEM-768)' })
     ).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText('Live HSM Mode Active')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 60_000,
+    })
     await expectNoSeriousAxeViolations(page)
 
     const actions = [
-      'Generate Alice Keypair',
-      'Generate Bob Keypair',
+      'Generate Alice key pair',
+      'Generate Bob key pair',
       'Compute ECDH',
-      'Generate ML-KEM Keypair',
+      'Generate ML-KEM key pair',
       'Encapsulate',
-      'Decapsulate & Combine',
+      'Decapsulate and combine',
     ]
     for (const [index, action] of actions.entries()) {
       const actionButton = page.getByRole('button', { name: action, exact: true })
@@ -59,12 +61,12 @@ for (const width of [1280, 390]) {
         timeout: 30_000,
       })
       if (index < actions.length - 1) {
-        await page.getByRole('button', { name: 'Next Step' }).click()
+        await page.getByRole('button', { name: 'Next step' }).click()
       }
     }
 
-    await expect(page.getByText(/KEM match: ✓ Verified/)).toBeVisible()
-    await expect(page.getByText('32-byte hybrid session key:', { exact: true })).toBeVisible()
+    await expect(page.getByText(/KEM match: Match/)).toBeVisible()
+    await expect(page.getByText('32 B hybrid session key:', { exact: true })).toBeVisible()
     await expectNoSeriousAxeViolations(page)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))

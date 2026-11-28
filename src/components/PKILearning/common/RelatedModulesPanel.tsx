@@ -13,52 +13,41 @@
  * Nothing renders when the module supplies its own hand-written related block
  * (`origin === 'authored-inline'`) or when there is genuinely nothing to show.
  */
-import { Link } from 'react-router'
-import { Network, ArrowRight } from 'lucide-react'
+import { CardGrid, type GridCard } from '@/components/grammar'
 import { moduleRelations } from '@/data/moduleRelations'
 import { PERSONAS } from '@/data/learningPersonas'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
 export interface RelatedModulesPanelProps {
   moduleId: string
+  /** The panel sits in a closed section that names it: the block keeps its name for a screen reader only. */
+  hideTitle?: boolean
 }
 
-export function RelatedModulesPanel({ moduleId }: RelatedModulesPanelProps) {
+/** The lesson's related modules as cards, with each card's reason. Empty when the lesson has none. */
+export function useRelatedModuleCards(moduleId: string): { origin: string; cards: GridCard[] } {
   const persona = usePersonaStore((state) => state.selectedPersona)
   const learnerPath = persona ? PERSONAS[persona]?.recommendedPath : undefined
   const { origin, entries } = moduleRelations(moduleId, undefined, learnerPath)
-  if (entries.length === 0) return null
+  return {
+    origin,
+    cards: entries.map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      body: entry.reason ? (
+        <span className="type-small text-muted-foreground">{entry.reason}</span>
+      ) : undefined,
+      action: { label: 'Open', href: `/learn/${entry.id}`, ariaLabel: `Open ${entry.title}` },
+    })),
+  }
+}
 
+export function RelatedModulesPanel({ moduleId, hideTitle }: RelatedModulesPanelProps) {
+  const { origin, cards } = useRelatedModuleCards(moduleId)
+  if (cards.length === 0) return null
   return (
-    <section
-      aria-labelledby={`related-modules-${moduleId}`}
-      data-relations-origin={origin}
-      className="rounded-xl border border-border bg-card p-4 sm:p-5"
-    >
-      <div className="mb-3 flex items-center gap-2">
-        <Network size={18} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 id={`related-modules-${moduleId}`} className="text-sm font-semibold text-foreground">
-          Related modules
-        </h2>
-      </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {entries.map((entry) => (
-          <li key={entry.id}>
-            <Link
-              to={`/learn/${entry.id}`}
-              className="flex items-start gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-sm transition-colors hover:border-primary/40 hover:bg-muted"
-            >
-              <ArrowRight size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block font-medium text-foreground">{entry.title}</span>
-                {entry.reason ? (
-                  <span className="block text-[11px] text-muted-foreground">{entry.reason}</span>
-                ) : null}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div data-relations-origin={origin}>
+      <CardGrid title="Related modules" hideTitle={hideTitle} cards={cards} />
+    </div>
   )
 }

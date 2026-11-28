@@ -3,9 +3,15 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MobilePlaygroundView } from './MobilePlaygroundView'
-import { WORKSHOP_TOOLS, CATEGORIES } from '@/components/Playground/workshopRegistry'
+import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
+import {
+  INDEX_CATEGORIES,
+  indexCategoryName,
+  indexCategoryOf,
+} from '@/components/Playground/cryptoLabMeta'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { playgroundToolMeta } from '@/components/Playground/toolFrame/toolMeta'
 
 // Real data throughout — WORKSHOP_TOOLS is the same real registry every
 // desktop Playground surface reads. Assertions are structural (derived at
@@ -59,13 +65,15 @@ describe('MobilePlaygroundView', () => {
     renderView()
     expect(screen.getByText('Good places to start')).toBeInTheDocument()
     const count = MOBILE_TOOLS.filter((t) => t.category === 'Entropy & Random').length
-    fireEvent.click(screen.getByRole('button', { name: `Entropy & Random · ${count}` }))
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Entropy & Random\\s*${count}$`) })
+    )
     expect(screen.queryByText('Good places to start')).not.toBeInTheDocument()
   })
 
   it('shows the real hand-authored tool count, excluding sandbox scenarios', () => {
     renderView()
-    expect(screen.getByText(`${MOBILE_TOOLS.length} tools · runs in-browser`)).toBeInTheDocument()
+    expect(screen.getByText(`${MOBILE_TOOLS.length} tools`)).toBeInTheDocument()
     // The hand-authored tools minus the 3 dropped — never the full registry
     // (that includes the Docker sandbox scenarios, cut from mobile).
     expect(MOBILE_TOOLS.length).toBeLessThan(WORKSHOP_TOOLS.filter((t) => !t.sandbox).length)
@@ -82,17 +90,23 @@ describe('MobilePlaygroundView', () => {
 
   it('never shows a dropped tool — its own UI does not distill to a phone screen', () => {
     renderView()
-    expect(screen.queryByText('PQC VPN Simulator')).not.toBeInTheDocument()
-    expect(screen.queryByText('MLS Group Messaging')).not.toBeInTheDocument()
-    expect(screen.queryByText('OpenSSL Studio')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'PQC VPN Simulator' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'MLS Group Messaging' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'OpenSSL Studio' })).not.toBeInTheDocument()
   })
 
   it('renders every real category as a filter chip with a live, non-invented count', () => {
     renderView()
-    for (const cat of CATEGORIES) {
-      const count = MOBILE_TOOLS.filter((t) => t.category === cat).length
+    // Six categories: the Digital Identity tool counts under Blockchain & Digital Assets.
+    expect(INDEX_CATEGORIES).toHaveLength(6)
+    for (const cat of INDEX_CATEGORIES) {
+      const count = MOBILE_TOOLS.filter((t) => indexCategoryOf(t.category) === cat).length
       if (count === 0) continue // a category could be fully dropped in principle
-      expect(screen.getByRole('button', { name: `${cat} · ${count}` })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', {
+          name: new RegExp(`^${indexCategoryName(cat).replace(/[&]/g, '\\$&')}\\s*${count}$`),
+        })
+      ).toBeInTheDocument()
     }
   })
 
@@ -101,7 +115,9 @@ describe('MobilePlaygroundView', () => {
     const target = MOBILE_TOOLS.find((t) => t.category === 'Entropy & Random')
     expect(target).toBeDefined()
     const count = MOBILE_TOOLS.filter((t) => t.category === 'Entropy & Random').length
-    fireEvent.click(screen.getByRole('button', { name: `Entropy & Random · ${count}` }))
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Entropy & Random\\s*${count}$`) })
+    )
     expect(screen.getByText(target!.name)).toBeInTheDocument()
     const nonMatch = MOBILE_TOOLS.find((t) => t.category !== 'Entropy & Random')
     expect(screen.queryByText(nonMatch!.name)).not.toBeInTheDocument()
@@ -121,7 +137,7 @@ describe('MobilePlaygroundView', () => {
   it('typing a search query narrows the list via the real synonym-expanding pipeline', () => {
     renderView()
     const sample = MOBILE_TOOLS[0]
-    fireEvent.change(screen.getByPlaceholderText(/Search — try/i), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search tools' }), {
       target: { value: sample.name },
     })
     expect(screen.getByText(sample.name)).toBeInTheDocument()
@@ -131,13 +147,32 @@ describe('MobilePlaygroundView', () => {
     if (nonMatch) expect(screen.queryByText(nonMatch.name)).not.toBeInTheDocument()
   })
 
-  it('toggles a tool bookmark via the real useBookmarkStore ("My tools")', () => {
+  it('saves a tool to "My tools" from a small bookmark toggle on its card (real useBookmarkStore)', () => {
     renderView()
     const first = MOBILE_TOOLS[0]
     const grid = screen.getByTestId('playground-tools-grid')
-    const btn = within(grid).getAllByRole('button', { name: 'Add to My tools' })[0]
-    fireEvent.click(btn)
+    const card = within(grid).getByRole('heading', { name: first.name }).closest('li')!
+    const save = within(card).getByRole('button', { name: 'Add to My tools' })
+    expect(save).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(save)
     expect(useBookmarkStore.getState().myPlaygroundTools).toContain(first.id)
+    expect(within(card).getByRole('button', { name: 'Remove from My tools' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+  })
+
+  it('gives each card one Difficulty chip and the How it runs chip of its route', () => {
+    renderView()
+    const grid = screen.getByTestId('playground-tools-grid')
+    const tool = MOBILE_TOOLS.find((t) => playgroundToolMeta(t.id))!
+    const card = within(grid).getByRole('heading', { name: tool.name }).closest('li')!
+    expect(
+      within(card).getByText(new RegExp(playgroundToolMeta(tool.id)!.howItRuns))
+    ).toBeInTheDocument()
+    expect(
+      within(card).getByText(tool.difficulty[0].toUpperCase() + tool.difficulty.slice(1))
+    ).toBeInTheDocument()
   })
 
   it('states what was cut rather than silently dropping it', () => {
@@ -145,55 +180,34 @@ describe('MobilePlaygroundView', () => {
     expect(screen.getByText(/Docker-backed sandbox scenarios are on a laptop/i)).toBeInTheDocument()
   })
 
-  it('tapping a tool card opens the real detail sheet with its algorithms, and Close dismisses it', () => {
+  it('a tool card is one real link to the real, unmodified /playground/:id route: no detail sheet', () => {
     renderView()
     const first = MOBILE_TOOLS[0]
-    fireEvent.click(screen.getByText(first.name).closest('button')!)
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(sheet).toBeInTheDocument()
-    for (const algo of first.algorithms) {
-      expect(within(sheet).getByText(algo)).toBeInTheDocument()
-    }
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    const open = within(screen.getByTestId('playground-tools-grid')).getByRole('link', {
+      name: `Open ${first.name}`,
+    })
+    expect(open).toHaveAttribute('href', `/playground/${first.id}`)
+    expect(screen.queryByRole('button', { name: `Open ${first.name}` })).toBeNull()
     expect(screen.queryByTestId('playground-tool-detail-sheet')).not.toBeInTheDocument()
   })
 
-  it('the detail sheet\'s "Open tool" is a real link to the real, unmodified /playground/:id route', () => {
-    renderView()
-    const first = MOBILE_TOOLS[0]
-    fireEvent.click(screen.getByText(first.name).closest('button')!)
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet).getByRole('link', { name: 'Open tool' })).toHaveAttribute(
-      'href',
-      `/playground/${first.id}`
+  it('a link that names Digital Identity (?cat=) lands on the merged category', () => {
+    render(
+      <MemoryRouter initialEntries={['/playground?cat=Digital%20Identity']}>
+        <MobilePlaygroundView />
+      </MemoryRouter>
     )
+    const merged = MOBILE_TOOLS.filter(
+      (t) => indexCategoryOf(t.category) === 'Blockchain & Digital Assets'
+    )
+    expect(merged.some((t) => t.category === 'Digital Identity')).toBe(true)
+    for (const t of merged) expect(screen.getByText(t.name)).toBeInTheDocument()
   })
 
-  it('the detail sheet shows a real related-module link only when moduleLink is a real /learn/ route', () => {
-    renderView()
-    // slh-dsa's real moduleLink is '/learn/slh-dsa' (workshopRegistry.tsx)
-    const withModule = MOBILE_TOOLS.find((t) => t.id === 'slh-dsa')
-    expect(withModule).toBeDefined()
-    fireEvent.click(screen.getByText(withModule!.name).closest('button')!)
-    const sheet = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet).getByText(/Related module/i)).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-
-    // Every tool on the phone now opens a lesson: the one that did not (the KMIP control plane)
-    // was linked to Crypto Agility on 25 Nov 2026, and the only tool still without a lesson,
-    // OpenSSL Studio, is not offered on the phone. The "no /learn/ route, no link" rule itself
-    // is covered in moduleToolLinks.test.ts (moduleIdFromToolLink).
+  it('every phone tool has a lesson to link to from its own page', () => {
+    // The tool page's header carries the lesson link; the catalogue no longer repeats it.
     expect(
       MOBILE_TOOLS.filter((t) => !t.moduleLink.startsWith('/learn/')).map((t) => t.id)
     ).toEqual([])
-
-    // The KMIP control plane tool is linked to the Crypto Agility lesson (owner, 25 Nov 2026):
-    // its card shows the related module, and its own page stays /playground/cacp.
-    const kmip = MOBILE_TOOLS.find((t) => t.id === 'cacp-kmip')
-    expect(kmip?.moduleLink).toBe('/learn/crypto-agility')
-    fireEvent.click(screen.getByText(kmip!.name).closest('button')!)
-    const sheet3 = screen.getByTestId('playground-tool-detail-sheet')
-    expect(within(sheet3).getByText(/Related module/i)).toBeInTheDocument()
   })
 })

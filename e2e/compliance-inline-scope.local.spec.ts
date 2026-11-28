@@ -94,7 +94,6 @@ for (const viewport of VIEWPORTS) {
 // architect, ops, GRC and Executive once their defaults are removed) used to see
 // "N threats apply to all sectors". The exposure card now offers the sector picker.
 for (const viewport of VIEWPORTS) {
-  const isMobile = viewport.width < 1024
   test(`threats at ${viewport.width}px: no sector offers the picker, a pick scopes the count`, async ({
     page,
   }) => {
@@ -107,10 +106,7 @@ for (const viewport of VIEWPORTS) {
     await expect(step).toBeVisible({ timeout: 40000 })
     await pick(page, /Your sector/i, 'Healthcare')
     await expect(step).toHaveCount(0)
-    if (isMobile) {
-      await expect(page.getByText(/in your focus areas/)).toBeVisible()
-    } else {
-      await expect(page.getByText(/in the catalog match\s+Healthcare/)).toBeVisible()
-    }
+    // The phone shows the same page, so the same line.
+    await expect(page.getByText(/in the catalog match\s+Healthcare/)).toBeVisible()
   })
 }

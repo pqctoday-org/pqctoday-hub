@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// The record viewer (UX grammar part H) for a Migrate record: a vendor (its roadmap and its
+// products) or a catalogue product. The Roadmaps, Replace and Plan tabs share it, so a record
+// looks and acts the same wherever it opens.
+
+import { useMemo, type ReactNode } from 'react'
+import { roadmapByVendorId } from '@/data/vendorRoadmapData'
+import {
+  crossSourceEnrichmentForRoadmap,
+  enrichmentByVendorId,
+  enrichmentForRoadmap,
+} from '@/data/vendorRoadmapEnrichmentData'
+import { vendorMap, softwareData } from '@/data/migrateData'
+import type { SoftwareItem } from '@/types/MigrateTypes'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import {
+  EmptyState,
+  RecordViewer,
+  goPath,
+  verbLabel,
+  type ViewerRecord,
+} from '@/components/grammar'
+import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
+import { ProductDetail } from './ProductDetail'
+import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
+
+const PRODUCT_BY_ID = new Map(softwareData.map((p) => [p.productId, p]))
+
+/** What a tag opens: a vendor with a roadmap card or a vendor of the catalogue, or a product. */
+export function migrateRecordKind(tag: string | null): 'vendor' | 'product' | null {
+  if (!tag) return null
+  if (PRODUCT_BY_ID.has(tag)) return 'product'
+  return vendorMap.has(tag) || roadmapByVendorId.has(tag) || enrichmentByVendorId.has(tag)
+    ? 'vendor'
+    : null
+}
+
+function recordFor(
+  tag: string,
+  productActions?: (product: SoftwareItem) => ReactNode
+): ViewerRecord | null {
+  const product = PRODUCT_BY_ID.get(tag)
+  if (product)
+    return productViewerRecord(product, {
+      detail: (
+        <div className="flex flex-col gap-3">
+          {productActions?.(product)}
+          <ProductDetail product={product} />
+        </div>
+      ),
+    })
+  if (migrateRecordKind(tag) !== 'vendor') return null
+  const roadmaps = roadmapByVendorId.get(tag) ?? []
+  const analyses = enrichmentByVendorId.get(tag) ?? []
+  const website = vendorMap.get(tag)?.website
+  return vendorViewerRecord(tag, {
+    detail:
+      roadmaps.length > 0 || analyses.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          {roadmaps.length > 0 ? (
+            roadmaps.map((r) => (
+              <VendorRoadmapPanel
+                key={r.compositeId}
+                roadmap={r}
+                enrichment={enrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
+                crossSource={crossSourceEnrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
+              />
+            ))
+          ) : (
+            <VendorRoadmapPanel roadmap={undefined} enrichment={analyses[0]} />
+          )}
+        </div>
+      ) : (
+        <EmptyState thing="roadmaps" reason="not-recorded" />
+      ),
+    sourceAndTrust: website ? (
+      <a
+        href={website}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="type-small text-primary-legible underline underline-offset-2"
+      >
+        {verbLabel('source')}
+      </a>
+    ) : undefined,
+  })
+}
+
+interface MigrateRecordViewerProps {
+  /** The open record's tag (a product id or a vendor id), or null for closed. */
+  tag: string | null
+  /** Open another record (the related list) or close (null). */
+  onOpen: (tag: string | null) => void
+  /** Extra actions for a product record (for example Choose for the plan), above its detail. */
+  productActions?: (product: SoftwareItem) => ReactNode
+}
+
+export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateRecordViewerProps) {
+  const askAssistant = useAskAssistant()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions are re-read when the tag changes, not on every render
+  const record = useMemo(() => (tag ? recordFor(tag, productActions) : null), [tag])
+  return (
+    <RecordViewer
+      record={record}
+      onClose={() => onOpen(null)}
+      onAskAssistant={() => record && askAssistant(record.title ?? record.tag)}
+      onCopyLink={(t) => {
+        void navigator.clipboard?.writeText(`${window.location.origin}${goPath(t)}`)
+      }}
+      onOpenRelated={onOpen}
+    />
+  )
+}

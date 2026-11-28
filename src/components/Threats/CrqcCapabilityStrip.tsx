@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
-import { Activity, ChevronDown, Cpu } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Activity } from 'lucide-react'
+import {
+  Chip,
+  Expander,
+  HeadingLevelProvider,
+  StatTiles,
+  type StatTile,
+} from '@/components/grammar'
 import {
   CRQC_ESTIMATE_KIND_LABELS,
   CURRENT_QUANTUM_COMPUTERS,
@@ -119,74 +125,29 @@ export const CrqcCapabilityStrip: React.FC<{
     []
   )
 
-  return (
-    <section
-      className="glass-panel glass-panel-row p-4 mb-4"
-      aria-labelledby="crqc-strip-heading"
-      data-testid="crqc-capability-strip"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <Activity size={20} className="text-warning mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <h2
-              id="crqc-strip-heading"
-              className="text-base font-bold flex items-center gap-2 flex-wrap font-display text-heading"
-            >
-              CRQC Capability Watch
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning uppercase tracking-wide">
-                CTI
-              </span>
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              When the clock stops: the published expert forecast of CRQC arrival, the migration
-              deadlines regulators have set (deadlines, not forecasts), and how far today&apos;s
-              hardware has come.
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls="crqc-strip-body"
-          className="shrink-0 text-xs gap-1"
-        >
-          <Cpu size={14} aria-hidden="true" />
-          {expanded ? 'Hide sources' : 'Sources'}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </Button>
-      </div>
+  const earliestDeadline = deadlines.length ? Math.min(...deadlines.map((e) => e.yearLow)) : null
 
-      <UnresolvedEstimatesNotice
-        detail={showsClaims ? 'claimsShown' : 'sourcesListed'}
-        className="mt-3"
-      />
-
-      {/* Headline strip — always visible */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-        <div className="rounded-2xl border border-border bg-muted/30 p-3">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              CRQC expert survey
-            </div>
-            {forecast.sources.map((e) => (
-              <UnsettledMark key={e.source} claim={claimFor(e)} />
-            ))}
-          </div>
-          <div className="text-2xl font-bold text-warning">{forecast.headline}</div>
-          <div className="text-xs text-muted-foreground mt-0.5">{forecast.label}</div>
-        </div>
-        <div className="rounded-2xl border border-border bg-muted/30 p-3">
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Migration deadlines (not forecasts)
-          </div>
-          <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+  const tiles: StatTile[] = [
+    {
+      id: 'forecast',
+      label: 'CRQC expert survey',
+      value: forecast.headline,
+      hint: forecast.label,
+      extra: (
+        <span className="flex flex-wrap gap-x-2">
+          {forecast.sources.map((e) => (
+            <UnsettledMark key={e.source} claim={claimFor(e)} />
+          ))}
+        </span>
+      ),
+    },
+    {
+      id: 'deadlines',
+      label: 'Migration deadlines (not forecasts)',
+      value: earliestDeadline === null ? '—' : String(earliestDeadline),
+      extra: (
+        <>
+          <ul className="type-small text-muted-foreground">
             {deadlines.map((e) => (
               <li key={e.source}>
                 <span className="font-semibold text-foreground">{e.source}</span>:{' '}
@@ -194,81 +155,115 @@ export const CrqcCapabilityStrip: React.FC<{
               </li>
             ))}
           </ul>
-          <div className="text-[10px] text-muted-foreground mt-1">
+          <span className="type-small text-muted-foreground">
             {yearsToLow > 0
               ? `Calculators on this page start their ${forecast.rangeLabel} ${yearsToLow} year${yearsToLow === 1 ? '' : 's'} out.`
               : `Calculators on this page use a ${forecast.rangeLabel}, which has already begun.`}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-border bg-muted/30 p-3">
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-            Demonstrated hardware snapshot
-          </div>
-          <div className="text-2xl font-bold text-primary">
-            {leadMachine.estimatedLogicalQubits}
-            <span className="text-sm font-normal text-muted-foreground"> recorded LQ</span>
-          </div>
-          <div className="text-[10px] text-muted-foreground mt-1">
-            Largest count in this curated machine list. Demonstrations use different hardware, code
-            distances and error-correction claims, so this number is not a percentage of a
-            cryptanalytic target and must not be read as a countdown.
-          </div>
-          <div className="text-[10px] text-muted-foreground mt-1">
+          </span>
+        </>
+      ),
+    },
+    {
+      id: 'hardware',
+      label: 'Demonstrated hardware snapshot',
+      value: `${leadMachine.estimatedLogicalQubits} recorded LQ`,
+      hint: 'Largest count in this curated machine list. Demonstrations use different hardware, code distances and error-correction claims, so this number is not a percentage of a cryptanalytic target and must not be read as a countdown.',
+      extra: (
+        <>
+          <span className="type-small text-muted-foreground">
             The <em>logical</em>-qubit count for the same RSA-2048 target has fallen too: 2n+2,
             which gives 4,098 (2016-era estimate, arXiv:1611.07995) → ~1,730
             (Chevignard–Fouque–Schrottenloher, ePrint 2024/222) → ~1,537 (Gidney 2025,
             arXiv:2505.15917) — an algorithmic improvement independent of the
             physical-qubit-overhead cuts above.
-          </div>
-          <div className="text-[10px] text-muted-foreground mt-1">
+          </span>
+          <span className="type-small text-muted-foreground">
             Lead: {leadMachine.vendor} {leadMachine.name} ({leadMachine.qubitType})
-          </div>
+          </span>
+        </>
+      ),
+    },
+  ]
+
+  return (
+    <section
+      className="flex flex-col gap-3"
+      aria-labelledby="crqc-strip-heading"
+      data-testid="crqc-capability-strip"
+    >
+      <div className="flex items-start gap-3">
+        <Activity size={20} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+        <div>
+          <h2
+            id="crqc-strip-heading"
+            className="type-block-title flex flex-wrap items-center gap-2"
+          >
+            CRQC Capability Watch
+            <Chip family="category" word="CTI" />
+          </h2>
+          <p className="type-small text-muted-foreground">
+            When the clock stops: the published expert forecast of CRQC arrival, the migration
+            deadlines regulators have set (deadlines, not forecasts), and how far today&apos;s
+            hardware has come.
+          </p>
         </div>
       </div>
 
+      {/* The strip's own H2 is above: the blocks inside it are H3. */}
+      <HeadingLevelProvider level={3}>
+        <UnresolvedEstimatesNotice detail={showsClaims ? 'claimsShown' : 'sourcesListed'} />
+
+        {/* Headline strip — always visible */}
+        <StatTiles title="CRQC Capability Watch tiles" tiles={tiles} />
+      </HeadingLevelProvider>
+
       {/* Per-source + per-machine detail — collapsible */}
-      {expanded && (
-        <div id="crqc-strip-body" className="mt-4 space-y-4">
-          <EstimateList title="CRQC arrival forecast — the window above" items={forecast.sources} />
-          <EstimateList
-            title="Migration deadlines and planning guidance — dates to finish migrating, not forecasts"
-            items={deadlines}
-          />
-          <ResourceEstimates claim={googleClaim} />
-          <OpenQuestions claims={otherOpenQuestions} />
-          <div>
-            <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Current modality progress (logical-qubit estimates)
-            </h3>
-            <ul className="space-y-1.5">
-              {[...CURRENT_QUANTUM_COMPUTERS]
-                .sort((a, b) => b.estimatedLogicalQubits - a.estimatedLogicalQubits)
-                .map((m) => (
-                  <li
-                    key={`${m.vendor}-${m.name}`}
-                    className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs"
-                  >
-                    <span className="font-mono font-semibold text-primary w-12 shrink-0">
-                      {m.estimatedLogicalQubits} LQ
-                    </span>
-                    <span className="font-medium text-foreground sm:w-48 shrink-0">
-                      {m.vendor} {m.name}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {m.qubitType} · {m.physicalQubits} physical · {m.year}
-                    </span>
-                  </li>
-                ))}
-            </ul>
+      <Expander title="Sources" open={expanded} onOpenChange={setExpanded}>
+        {expanded && (
+          <div id="crqc-strip-body" className="space-y-4">
+            <EstimateList
+              title="CRQC arrival forecast — the window above"
+              items={forecast.sources}
+            />
+            <EstimateList
+              title="Migration deadlines and planning guidance — dates to finish migrating, not forecasts"
+              items={deadlines}
+            />
+            <ResourceEstimates claim={googleClaim} />
+            <OpenQuestions claims={otherOpenQuestions} />
+            <div>
+              <h3 className="type-eyebrow mb-2">
+                Current modality progress (logical-qubit estimates)
+              </h3>
+              <ul className="space-y-1.5">
+                {[...CURRENT_QUANTUM_COMPUTERS]
+                  .sort((a, b) => b.estimatedLogicalQubits - a.estimatedLogicalQubits)
+                  .map((m) => (
+                    <li
+                      key={`${m.vendor}-${m.name}`}
+                      className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs"
+                    >
+                      <span className="font-mono font-semibold text-primary w-12 shrink-0">
+                        {m.estimatedLogicalQubits} LQ
+                      </span>
+                      <span className="font-medium text-foreground sm:w-48 shrink-0">
+                        {m.vendor} {m.name}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {m.qubitType} · {m.physicalQubits} physical · {m.year}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Expander>
     </section>
   )
 }
 
-const GROUP_TITLE_CLASS =
-  'text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2'
+const GROUP_TITLE_CLASS = 'type-eyebrow mb-2'
 
 /**
  * One attributed list of CRQC_ESTIMATES entries, each tagged with its kind. An estimate that has

@@ -57,7 +57,8 @@ async function downloadMarkdown() {
   })
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-  fireEvent.click(screen.getByRole('button', { name: '.md' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Markdown' }))
   expect(captured).toBeDefined()
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -71,7 +72,7 @@ describe('Breach scenario probability persistence', () => {
   it('saves a decimal override, JSON-roundtrips, remounts and reproduces the export and computed output', async () => {
     const view = mountScenario()
     expect(screen.queryByText(/Loaded inputs did not record/)).not.toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: '17.3' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -87,7 +88,7 @@ describe('Breach scenario probability persistence', () => {
       }))
     )
     mountScenario()
-    expect(screen.getByLabelText('Annual Breach Probability')).toHaveValue('17.3')
+    expect(screen.getAllByLabelText('Annual Breach Probability')[0]).toHaveValue('17.3')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(saved().inputs).toEqual(original.inputs)
     expect(saved().output).toEqual(original.output)
@@ -99,7 +100,7 @@ describe('Breach scenario probability persistence', () => {
     installSaved({ selectedIndustry: 'Other', orgSizeTier: 'fortune1000', annualBreachProbPct: 0 })
     const view = mountScenario()
     expect(screen.queryByText(/Loaded inputs did not record/)).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Annual Breach Probability')).toHaveValue('0')
+    expect(screen.getAllByLabelText('Annual Breach Probability')[0]).toHaveValue('0')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     const originalDownload = await downloadMarkdown()
     expect(saved().inputs).toMatchObject({ orgSizeTier: 'fortune1000', annualBreachProbPct: 0 })
@@ -112,7 +113,7 @@ describe('Breach scenario probability persistence', () => {
       }))
     )
     mountScenario()
-    expect(screen.getByLabelText('Annual Breach Probability')).toHaveValue('0')
+    expect(screen.getAllByLabelText('Annual Breach Probability')[0]).toHaveValue('0')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(saved().inputs).toEqual(original.inputs)
     expect(saved().output).toEqual(original.output)
@@ -123,7 +124,7 @@ describe('Breach scenario probability persistence', () => {
   it('uses the unchanged tier default for a legacy saved draft without a probability override', () => {
     installSaved({ selectedIndustry: 'Other', orgSizeTier: 'smb' })
     mountScenario()
-    expect(screen.getByLabelText('Annual Breach Probability')).toHaveValue(
+    expect(screen.getAllByLabelText('Annual Breach Probability')[0]).toHaveValue(
       String(ANNUAL_BREACH_PROBABILITY_PCT.smb)
     )
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -134,7 +135,7 @@ describe('Breach scenario probability persistence', () => {
     expect(screen.getByText(/Loaded inputs did not record/)).toHaveTextContent(
       'This run started from the organization-tier default; the original value was not recovered.'
     )
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: '19.2' },
     })
     expect(screen.getByText(/Loaded inputs did not record/)).toBeInTheDocument()
@@ -148,13 +149,13 @@ describe('Breach scenario probability persistence', () => {
         <BreachCostModel onInputsChanged={inputs} onCostCalculated={costs} />
       </MemoryRouter>
     )
-    fireEvent.change(screen.getByLabelText('Annual Breach Probability'), {
+    fireEvent.change(screen.getAllByLabelText('Annual Breach Probability')[0], {
       target: { value: '19.2' },
     })
     expect(screen.queryByText(/Loaded inputs did not record/)).not.toBeInTheDocument()
     expect(inputs.mock.lastCall?.[0].annualBreachProbPct).toBe(19.2)
     expect(costs.mock.lastCall?.[0].annualBreachProbPct).toBe(19.2)
-    fireEvent.click(screen.getByRole('button', { name: /^SMB/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /^SMB/ }))
     expect(inputs.mock.lastCall?.[0]).toMatchObject({
       orgSizeTier: 'smb',
       annualBreachProbPct: ANNUAL_BREACH_PROBABILITY_PCT.smb,

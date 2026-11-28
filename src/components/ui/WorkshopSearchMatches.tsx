@@ -58,7 +58,7 @@ export function WorkshopSearchMatches({
               <Link
                 to={href}
                 state={linkState}
-                className="flex min-h-11 flex-col justify-center rounded-md px-2 py-1 text-primary underline"
+                className="flex min-h-touch flex-col justify-center rounded-md px-2 py-1 text-primary underline"
               >
                 <span className="font-semibold">{label}</span>
                 <span className="text-xs text-muted-foreground">{module.title}</span>

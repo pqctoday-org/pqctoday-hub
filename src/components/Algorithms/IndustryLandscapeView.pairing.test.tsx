@@ -7,7 +7,7 @@
 // not silently green.
 
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -137,6 +137,8 @@ describe('landscape tile — per-row Learn module', () => {
 
   it('the industry rollup lists every module its rows name, default first', () => {
     renderAt('&industry=Cross-Industry')
+    // The industry rollup is one closed section of the industry view.
+    fireEvent.click(screen.getByRole('button', { name: /Learn, standards, tools and regulatory/ }))
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href') ?? '')
     for (const m of [
       'tls-basics',

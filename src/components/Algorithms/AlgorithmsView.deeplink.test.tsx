@@ -51,17 +51,11 @@ vi.mock('./AlgorithmComparison', () => ({
   AlgorithmComparison: ({
     filteredData = [],
     selectedRowId = null,
-    highlightFromLink = false,
   }: {
     filteredData?: { classical: string; pqc: string }[]
     selectedRowId?: string | null
-    highlightFromLink?: boolean
   }) => (
-    <ul
-      data-testid="transition-body"
-      data-selected-row={selectedRowId ?? ''}
-      data-from-link={String(highlightFromLink)}
-    >
+    <ul data-testid="transition-body" data-selected-row={selectedRowId ?? ''}>
       {filteredData.map((t) => (
         <li key={`${t.classical}|${t.pqc}`}>{`${t.classical} → ${t.pqc}`}</li>
       ))}
@@ -81,18 +75,35 @@ vi.mock('./AlgorithmDetailedComparison', () => ({
     </ul>
   ),
 }))
-vi.mock('./AlgorithmValidationView', () => ({
-  AlgorithmValidationView: ({
-    katParam,
-    polarityParam,
-  }: {
-    katParam?: string | null
-    polarityParam?: string | null
-  }) => <div data-testid="validation-body">{`kat=${katParam} polarity=${polarityParam}`}</div>,
-}))
-vi.mock('./PQCProtocolMatrix', () => ({
-  PQCProtocolMatrix: () => <div data-testid="protocol-matrix" />,
-}))
+vi.mock('./AlgorithmValidationView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    AlgorithmValidationView: ({
+      shell,
+      katParam,
+      polarityParam,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+      katParam?: string | null
+      polarityParam?: string | null
+    }) => (
+      <AlgorithmsTabFrame
+        shell={shell}
+        main={
+          <div data-testid="validation-body">{`kat=${katParam} polarity=${polarityParam}`}</div>
+        }
+      />
+    ),
+  }
+})
+vi.mock('./PQCProtocolMatrix', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    PQCProtocolMatrix: ({ shell }: { shell?: import('./AlgorithmsTabFrame').AlgorithmsShell }) => (
+      <AlgorithmsTabFrame shell={shell} main={<div data-testid="protocol-matrix" />} />
+    ),
+  }
+})
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../data/pqcAlgorithmsData')>()),
   loadPQCAlgorithmsData: vi
@@ -156,8 +167,8 @@ describe('AlgorithmsView — deep links', () => {
     expect(urlSearch()).not.toContain('quickview=')
   })
 
-  it('drops the NIST-picks default to show a hidden highlighted row, with Undo', async () => {
-    renderAt('/algorithms?highlight=HQC-128')
+  it('drops the NIST-picks quick view to show a hidden highlighted row, with Undo', async () => {
+    renderAt('/algorithms?highlight=HQC-128&quickview=nist-picks')
     expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent('HQC-128')
     expect(await screen.findByText('HQC-128')).toBeInTheDocument()
     await waitFor(() => expect(urlSearch()).toContain('quickview=none'))
@@ -165,7 +176,7 @@ describe('AlgorithmsView — deep links', () => {
     await waitFor(() => expect(screen.queryByText('HQC-128')).not.toBeInTheDocument(), {
       timeout: 5000,
     })
-    await waitFor(() => expect(urlSearch()).not.toContain('quickview='))
+    await waitFor(() => expect(urlSearch()).toContain('quickview=nist-picks'))
     expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
   })
 
@@ -190,7 +201,7 @@ describe('AlgorithmsView — deep links', () => {
   it('treats ?protocol without ?tab as the Protocol Support tab', async () => {
     renderAt('/algorithms?protocol=ssh')
     expect(await screen.findByTestId('protocol-matrix')).toBeInTheDocument()
-    await waitFor(() => expect(urlSearch()).toContain('tab=support'))
+    await waitFor(() => expect(urlSearch()).toContain('tab=protocol-support'))
   })
 
   it.each([
@@ -219,14 +230,16 @@ describe('AlgorithmsView — deep links', () => {
     ).toBeInTheDocument()
   })
 
-  it('a filter change on the persona-default tab still pins ?tab (share carries it)', async () => {
+  it('a filter change on the first tab does not write a tab key; on another landing tab it still pins ?tab', async () => {
     const defaultTab = getAlgorithmDefaults('developer').tab
     renderAt('/algorithms')
     await screen.findByTestId(defaultTab === 'detailed' ? 'detailed-body' : 'transition-body')
     expect(urlSearch()).not.toContain('tab=')
-    fireEvent.click(screen.getAllByRole('button', { name: /Everything/ })[0])
-    await waitFor(() => expect(urlSearch()).toContain('quickview=none'))
-    expect(urlSearch()).toContain(`tab=${defaultTab}`)
+    fireEvent.click(screen.getAllByRole('button', { name: /^NIST picks/ })[0])
+    await waitFor(() => expect(urlSearch()).toContain('quickview=nist-picks'))
+    // The first tab (the Transition Guide) is keyless; any other landing tab is pinned.
+    if (defaultTab === 'transition') expect(urlSearch()).not.toContain('tab=')
+    else expect(urlSearch()).toContain('tab=')
   })
 
   it('follows ?quickview and ?cnsa on a second link while already on the page', async () => {
@@ -279,11 +292,10 @@ describe('AlgorithmsView — ?transition row links', () => {
     expect(transitionRowSlug(mlkem)).toBe('encryption-kem-rsa-ml-kem-768-nist-level-3')
   })
 
-  it('opens the Transition tab on the linked row (pins ?tab, opens the phone list)', async () => {
+  it('opens the Transition tab on the linked row and pins ?tab', async () => {
     renderAt(`/algorithms?transition=${transitionRowSlug(mlkem)}`)
     const body = await screen.findByTestId('transition-body')
     await waitFor(() => expect(body).toHaveAttribute('data-selected-row', transitionRowId(mlkem)))
-    expect(body).toHaveAttribute('data-from-link', 'true')
     await waitFor(() => expect(urlSearch()).toContain('tab=transition'))
     expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
     expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
@@ -296,7 +308,7 @@ describe('AlgorithmsView — ?transition row links', () => {
   })
 
   it('widens the filters when the linked row is hidden, with Undo', async () => {
-    renderAt(`/algorithms?tab=transition&transition=${transitionRowSlug(hqc)}`)
+    renderAt(`/algorithms?tab=transition&quickview=nist-picks&transition=${transitionRowSlug(hqc)}`)
     expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent('HQC-128')
     expect(await screen.findByText('RSA → HQC-128 (NIST Level 1)')).toBeInTheDocument()
     expect(screen.getByTestId('transition-body')).toHaveAttribute(

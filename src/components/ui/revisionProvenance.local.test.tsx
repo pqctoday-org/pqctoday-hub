@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import type { RevisionEntry } from '@/hooks/useRevisions'
@@ -41,6 +41,12 @@ function revision(overrides: Partial<RevisionEntry> = {}): RevisionEntry {
   } as RevisionEntry
 }
 
+/** The feed's row holds a one-word status; its full review sentence is in the record viewer (decision 111). */
+function openFeedRow() {
+  const row = screen.getAllByRole('row').find((r) => r.getAttribute('data-record-tag'))!
+  fireEvent.keyDown(row, { key: 'Enter' })
+}
+
 function show(surface: 'feed' | 'drilldown' | 'updates') {
   render(
     <MemoryRouter>
@@ -67,7 +73,8 @@ describe('Revision authorship and review attribution', () => {
     (surface) => {
       fixture.entries = [revision({ authored_by_llm: false })]
       show(surface)
-      expect(screen.getByLabelText('Non-LLM authorship recorded')).toBeInTheDocument()
+      if (surface === 'feed') openFeedRow()
+      expect(screen.getAllByLabelText('Non-LLM authorship recorded').length).toBeGreaterThan(0)
       expect(screen.getByText(/^Review metadata not recorded/)).toBeInTheDocument()
       expect(screen.queryByLabelText('Human-reviewed')).not.toBeInTheDocument()
     }
@@ -84,7 +91,8 @@ describe('Revision authorship and review attribution', () => {
         }),
       ]
       show(surface)
-      expect(screen.getByLabelText('LLM authorship recorded')).toBeInTheDocument()
+      if (surface === 'feed') openFeedRow()
+      expect(screen.getAllByLabelText('LLM authorship recorded').length).toBeGreaterThan(0)
       expect(
         screen.getByText(/^Recorded reviewer: Sample reviewer · recorded method: offline/)
       ).toBeInTheDocument()
@@ -94,7 +102,8 @@ describe('Revision authorship and review attribution', () => {
   it('does not treat a missing author flag or lone reviewer name as a review outcome', () => {
     fixture.entries = [revision({ reviewer_display: 'Sample reviewer' })]
     show('feed')
-    expect(screen.getByLabelText('Authorship not recorded')).toBeInTheDocument()
+    openFeedRow()
+    expect(screen.getAllByLabelText('Authorship not recorded').length).toBeGreaterThan(0)
     expect(
       screen.getByText('Recorded reviewer: Sample reviewer · approval method not recorded')
     ).toBeInTheDocument()

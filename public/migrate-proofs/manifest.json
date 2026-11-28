@@ -34088,6 +34088,36 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Azure-Cloud-HSM",
+      "refId": "Azure-Cloud-HSM",
+      "file": "Azure-Cloud-HSM-0f198a99-044f0f48.html",
+      "sizeBytes": 96117,
+      "content_type": "text/html",
+      "url": "https://learn.microsoft.com/en-us/azure/cloud-hsm/faq",
+      "sha256": "044f0f48ef64c1e6385bc04a8350bbeb24c84efbe1dbf7b52f79dacecbc96dd9",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-11-27T09:14:08.998383+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "cisa-pqc-migration-framework",
+      "refId": "cisa-pqc-migration-framework",
+      "file": "cisa-pqc-migration-framework-a257d8ff-4bb0992f.html",
+      "sizeBytes": 72870,
+      "content_type": "text/html",
+      "url": "https://www.cisa.gov/resources-tools/resources/product-categories-technologies-use-post-quantum-cryptography-standards",
+      "sha256": "4bb0992ff0af6cda788b1fcd107b6da65535d69adfc26bfd358e01434af9707e",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-11-27T09:14:09.496753+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."

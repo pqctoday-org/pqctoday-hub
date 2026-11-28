@@ -1,44 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Inline banner shown at the top of an artifact builder when its initial
- * values were pre-filled from the user's assessment data. Lets the user know
- * the source and gives them a one-click way to clear those values.
+ * Says where a tool's starting values came from. It no longer draws a banner: inside the Business
+ * tool frame it reports to slot S (the seeded-from line); elsewhere it draws that same line in
+ * place. `sources` names each pre-fill source (one Origin chip each); `summary` is what was
+ * seeded, in the tool's own words, shown under "Details".
  */
-import { Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import * as React from 'react'
+import { SeededFromLine } from '@/components/grammar'
+import { ToolSeedContext } from '../lib/toolSeedContext'
 
 export interface PreFilledBannerProps {
-  /** Short summary of what was pre-filled (e.g., "3 algorithms from your assessment"). */
+  /** What was pre-filled, in the tool's own words (e.g. "3 algorithms from your assessment"). */
   summary: string
+  /** One short source name per chip ("your assessment"). Defaults to one chip from `summary`. */
+  sources?: string[]
   /**
-   * Called when the user clicks "Clear all" — builder should reset its state.
-   * Omit it for purely informational banners (no resettable state); the
-   * "Clear all" button is then hidden rather than rendered as a dead no-op.
+   * Called when the reader chooses "Start blank" — the tool should reset its state. Omit it for
+   * purely informational lines (no resettable state); "Start blank" is then hidden rather than
+   * rendered as a dead no-op.
    */
   onClear?: () => void
-  /** Optional dense variant for builders with tight headers. */
-  dense?: boolean
 }
 
-export function PreFilledBanner({ summary, onClear, dense = false }: PreFilledBannerProps) {
+export function PreFilledBanner({ summary, sources, onClear }: PreFilledBannerProps) {
+  const frame = React.useContext(ToolSeedContext)
+  const id = React.useId()
+  const clearRef = React.useRef(onClear)
+  React.useEffect(() => {
+    clearRef.current = onClear
+  })
+  const hasClear = onClear !== undefined
+  const names = sources && sources.length > 0 ? sources : [summary]
+  const details = sources?.length ? summary : undefined
+  const key = names.join('\u0001')
+  React.useEffect(() => {
+    if (!frame) return
+    return frame.report({
+      id,
+      sources: key.split('\u0001'),
+      details,
+      onClear: hasClear ? () => clearRef.current?.() : undefined,
+    })
+  }, [frame, id, key, details, hasClear])
+  if (frame) return null
   return (
-    <div
-      className={`flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 ${
-        dense ? 'p-2' : 'p-3'
-      }`}
-      role="status"
-    >
-      <Sparkles size={dense ? 14 : 16} className="text-primary shrink-0 mt-0.5" />
-      <div className="flex-1 min-w-0">
-        <p className="text-xs text-foreground">
-          <span className="font-semibold">Pre-filled from your assessment.</span> {summary}
-        </p>
-      </div>
-      {onClear && (
-        <Button variant="ghost" size="sm" onClick={onClear} className="shrink-0 h-7 px-2 text-xs">
-          Clear all
-        </Button>
-      )}
-    </div>
+    <SeededFromLine
+      sources={names}
+      details={details ? [details] : undefined}
+      onStartBlank={hasClear ? () => clearRef.current?.() : undefined}
+    />
   )
 }

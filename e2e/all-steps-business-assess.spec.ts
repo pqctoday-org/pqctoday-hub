@@ -47,12 +47,15 @@ for (const route of BUSINESS_TOOL_ROUTES) {
     expect(spec, `checklist entry for ${route.path}`).toBeDefined()
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('How to interpret this business tool')).toBeVisible()
+    // The one-line notice (what the content is and is not) comes before the tool; it replaced the limits card.
+    await expect(page.locator('[data-fixed-line="notice"]')).toContainText('About this content')
 
-    const footer = page.getByTestId('business-capability-footer')
-    await expect(footer).not.toHaveAttribute('open', '')
-    await footer.locator('summary').click()
-    await expect(footer).toHaveAttribute('open', '')
+    // 4.229.0: the checklist lives in the tool page's closed "Production tool capabilities" section.
+    const section = page.locator('[data-closed-section="production-tool-capabilities"]')
+    await expect(section).toHaveAttribute('data-open', 'false')
+    await section.getByRole('button', { name: /Production tool capabilities/ }).click()
+    await expect(section).toHaveAttribute('data-open', 'true')
+    const footer = section.getByTestId('business-capability-footer')
     const items = footer.locator('ul > li')
     await expect(items).toHaveCount(spec!.requiredCapabilities.length)
     await expect(items).toHaveText(spec!.requiredCapabilities)
@@ -71,6 +74,6 @@ for (const mode of ['quick', 'comprehensive'] as const) {
     await page.getByRole('radio', { name: /Finance & Banking/i }).click()
     await page.getByRole('button', { name: /^Continue/ }).click()
     await expect(firstQuestion).toBeHidden()
-    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /which jurisdiction/i })).toBeVisible()
   })
 }

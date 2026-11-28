@@ -14,6 +14,7 @@
  * Phase-0 tools.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { useSimulationStore } from '@/store/useSimulationStore'
 import { DISCOVERY_CHARTER } from '@/components/Simulation/autorun/discoveryCharter'
 import {
@@ -29,6 +30,7 @@ import { ExportableArtifact } from '@/components/PKILearning/common/executive/Ex
 import { useModuleStore } from '@/store/useModuleStore'
 import { ROLE_CROSSWALK, type FrameworkRoleId } from '@/data/roleCrosswalk'
 import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
+import { formatDateStamp } from '@/lib/format'
 
 /** Governance review cadences offered for the SteerCo. */
 const CADENCE_OPTIONS = ['Weekly', 'Bi-weekly', 'Monthly', 'Quarterly'] as const
@@ -241,67 +243,74 @@ export function buildMarkdown(s: CharterState): string {
   return lines.join('\n')
 }
 
+function blankCharter(): CharterState {
+  return {
+    programName: '',
+    purpose: '',
+    scopeInclude: '',
+    scopeExclude: '',
+    sponsorName: '',
+    sponsorTitle: '',
+    qrpmName: '',
+    cadencePmo: 'Weekly',
+    cadenceSteerCo: 'Monthly',
+    cadenceBoard: 'Quarterly',
+    budgetYear1: '',
+    budgetMultiYear: '',
+    budgetHorizonYears: '3',
+    steerCo: {
+      'exec-sponsor': true,
+      qrpm: true,
+      'crypto-architect': true,
+      'security-eng': true,
+      'appsec-lead': false,
+      'ot-specialist': false,
+      'vendor-lead': false,
+      'pmo-analyst': true,
+    },
+    signOffDate: '',
+    approvalReference: '',
+    workstreams: Object.fromEntries(WORKSTREAMS.map((w) => [w.id, false])),
+    successCriteria: '',
+    riskAppetiteStatement: '',
+    escalationTriggers: '',
+  }
+}
+
+/** The Hub's fictional sample charter: role titles (no invented names) and framework-anchored illustrative content. */
+function sampleCharter(base: CharterState): CharterState {
+  return {
+    ...base,
+    programName: 'Post-Quantum Cryptography Migration Program',
+    purpose:
+      'Migrate the enterprise to NIST-standardized post-quantum cryptography ahead of mandate deadlines — protecting harvest-now-decrypt-later data and long-lived trust anchors — and establish durable crypto-agility.',
+    scopeInclude:
+      'Internet-exposed key exchange (TLS, VPN), >10-year secrecy data, and signature/PKI trust anchors across Tier-1 systems (Two-Track: HNDL + TNFL).',
+    scopeExclude:
+      'Systems past their confidentiality horizon or slated for retirement — addressed via crypto-shred / decommission rather than migration.',
+    sponsorName: 'Chief Information Security Officer',
+    sponsorTitle: 'Executive Sponsor',
+    signOffDate: todayIso(),
+    approvalReference: 'Fictional simulation sponsor decision',
+    qrpmName: 'Head of Cryptographic Engineering',
+    budgetYear1: '$1.5M–$4M — discovery, tooling, 2–3 hybrid pilots, training',
+    budgetMultiYear: 'Phased multi-year program aligned to infrastructure refresh cycles',
+    successCriteria:
+      'Phase-0 gate passed; board KPI pack baselined (Coverage, Trust, Inventory, Vendors, Agility) with Year-1 targets; CBOM v1 at ≥70% Tier-1 coverage; two hybrid pilots (TLS, VPN) live.',
+    escalationTriggers:
+      'Escalate to SteerCo/Board on: a material change in CRQC timeline estimates; the program running >6 months behind the regulatory buffer; a confirmed vulnerability in a deployed PQC algorithm; a Tier-1 vendor abandoning PQC without an alternative.',
+    ...(isExecutiveBankOverview(useSimulationStore.getState().sector) ? DISCOVERY_CHARTER : {}),
+  }
+}
+
 export const ProgramCharter: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<CharterState>('program-charter')
   const [state, setState] = useState<CharterState>(() => {
-    const base: CharterState = {
-      programName: '',
-      purpose: '',
-      scopeInclude: '',
-      scopeExclude: '',
-      sponsorName: '',
-      sponsorTitle: '',
-      qrpmName: '',
-      cadencePmo: 'Weekly',
-      cadenceSteerCo: 'Monthly',
-      cadenceBoard: 'Quarterly',
-      budgetYear1: '',
-      budgetMultiYear: '',
-      budgetHorizonYears: '3',
-      steerCo: {
-        'exec-sponsor': true,
-        qrpm: true,
-        'crypto-architect': true,
-        'security-eng': true,
-        'appsec-lead': false,
-        'ot-specialist': false,
-        'vendor-lead': false,
-        'pmo-analyst': true,
-      },
-      signOffDate: '',
-      approvalReference: '',
-      workstreams: Object.fromEntries(WORKSTREAMS.map((w) => [w.id, false])),
-      successCriteria: '',
-      riskAppetiteStatement: '',
-      escalationTriggers: '',
-    }
+    const base = blankCharter()
     // Auto-run demo fill: role titles (no invented names) + framework-anchored
     // illustrative content (Phase 0 activities 0.2c economics / 0.3 governance).
-    if (isAutoRunFillActive()) {
-      return {
-        ...base,
-        programName: 'Post-Quantum Cryptography Migration Program',
-        purpose:
-          'Migrate the enterprise to NIST-standardized post-quantum cryptography ahead of mandate deadlines — protecting harvest-now-decrypt-later data and long-lived trust anchors — and establish durable crypto-agility.',
-        scopeInclude:
-          'Internet-exposed key exchange (TLS, VPN), >10-year secrecy data, and signature/PKI trust anchors across Tier-1 systems (Two-Track: HNDL + TNFL).',
-        scopeExclude:
-          'Systems past their confidentiality horizon or slated for retirement — addressed via crypto-shred / decommission rather than migration.',
-        sponsorName: 'Chief Information Security Officer',
-        sponsorTitle: 'Executive Sponsor',
-        signOffDate: todayIso(),
-        approvalReference: 'Fictional simulation sponsor decision',
-        qrpmName: 'Head of Cryptographic Engineering',
-        budgetYear1: '$1.5M–$4M — discovery, tooling, 2–3 hybrid pilots, training',
-        budgetMultiYear: 'Phased multi-year program aligned to infrastructure refresh cycles',
-        successCriteria:
-          'Phase-0 gate passed; board KPI pack baselined (Coverage, Trust, Inventory, Vendors, Agility) with Year-1 targets; CBOM v1 at ≥70% Tier-1 coverage; two hybrid pilots (TLS, VPN) live.',
-        escalationTriggers:
-          'Escalate to SteerCo/Board on: a material change in CRQC timeline estimates; the program running >6 months behind the regulatory buffer; a confirmed vulnerability in a deployed PQC algorithm; a Tier-1 vendor abandoning PQC without an alternative.',
-        ...(isExecutiveBankOverview(useSimulationStore.getState().sector) ? DISCOVERY_CHARTER : {}),
-      }
-    }
+    if (isAutoRunFillActive()) return sampleCharter(base)
     // Restore the user's last-saved charter so it round-trips across visits.
     if (savedInputs) {
       return {
@@ -335,6 +344,7 @@ export const ProgramCharter: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={() => setState(sampleCharter(blankCharter()))} />
       <header className="flex items-start gap-3">
         <ScrollText size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -744,7 +754,7 @@ export const ProgramCharter: React.FC = () => {
             id: `program-charter-${Date.now()}`,
             moduleId: 'pqc-governance',
             type: 'program-charter',
-            title: `Program Charter — ${new Date().toLocaleDateString()}`,
+            title: `Program Charter — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: state,
             createdAt: Date.now(),

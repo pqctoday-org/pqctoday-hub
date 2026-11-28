@@ -132,7 +132,7 @@ export const MAX_TITLE = 70
  * resources. The page then gets the question about its lesson. A test asks the engine about every section and keeps this list
  * equal to the sections that fail.
  */
-export const NOT_ASKABLE: ReadonlySet<string> = new Set(['LM-027/s:internals'])
+export const NOT_ASKABLE: ReadonlySet<string> = new Set([])
 
 const ask = {
   // a lesson title is quoted, so a title that begins with "The" or holds a colon still reads as a title

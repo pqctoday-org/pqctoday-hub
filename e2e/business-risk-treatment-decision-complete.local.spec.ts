@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`risk treatment models a hypothetical and explains priority at ${width}px`, async ({
@@ -62,7 +63,7 @@ for (const width of [1280, 390]) {
     await priorityReason.fill('Align with the approved data-center maintenance window')
 
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: '.md' }).click()
+    await chooseDownload(page, 'md')
     const file = await download
     const stream = await file.createReadStream()
     const chunks: Buffer[] = []

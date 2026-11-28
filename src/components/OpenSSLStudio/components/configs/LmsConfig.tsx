@@ -609,7 +609,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
                 .filter((f: { name: string }) => f.name.endsWith('.key'))
                 .map((f: { name: string; size: number }) => ({
                   id: f.name,
-                  label: `${f.name} (${f.size} bytes)`,
+                  label: `${f.name} (${f.size} B)`,
                 }))}
               defaultLabel="Select a private key..."
               noContainer
@@ -736,7 +736,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
               )
               .map((f: { name: string; size: number }) => ({
                 id: f.name,
-                label: `${f.name} (${f.size} bytes)`,
+                label: `${f.name} (${f.size} B)`,
               }))}
             defaultLabel="Select a public key file..."
             noContainer
@@ -763,7 +763,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
               )
               .map((f: { name: string; size: number }) => ({
                 id: f.name,
-                label: `${f.name} (${f.size} bytes)`,
+                label: `${f.name} (${f.size} B)`,
               }))}
             defaultLabel="Select a signature file..."
             noContainer
@@ -798,7 +798,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
             })
             .map((f: { name: string; size: number }) => ({
               id: f.name,
-              label: `${f.name} (${f.size} bytes)`,
+              label: `${f.name} (${f.size} B)`,
             }))}
           defaultLabel="Select a data file..."
           noContainer

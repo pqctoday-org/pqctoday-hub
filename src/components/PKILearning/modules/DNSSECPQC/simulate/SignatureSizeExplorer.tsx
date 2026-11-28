@@ -67,9 +67,8 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
         <p className="text-xs text-muted-foreground">
           Signature size is a major constraint on this migration. Click a row to highlight it
           against a common conservative UDP payload limit of{' '}
-          <strong>{DNS_UDP_LIMIT_BYTES.toLocaleString()} bytes</strong> (RFC 9715 recommends up to
-          1,400 bytes) &mdash; a response over the advertised limit needs another transport,
-          normally TCP.
+          <strong>{DNS_UDP_LIMIT_BYTES.toLocaleString()} B</strong> (RFC 9715 recommends up to 1,400
+          B) &mdash; a response over the advertised limit needs another transport, normally TCP.
         </p>
       </div>
 
@@ -124,11 +123,11 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Dashed line marks a common conservative 1,232-byte UDP payload limit. Both post-quantum
-        options shown exceed it &mdash; ML-DSA-44 by roughly 2&times;, SLH-DSA-SHA2-128s by more
-        than 6&times; &mdash; while the classical signatures shown fit below it. A complete DNS
-        response also carries other data, so signature size alone doesn&apos;t guarantee the whole
-        response fits.
+        Dashed line marks a common conservative 1,232 B UDP payload limit. Both post-quantum options
+        shown exceed it &mdash; ML-DSA-44 by roughly 2&times;, SLH-DSA-SHA2-128s by more than
+        6&times; &mdash; while the classical signatures shown fit below it. A complete DNS response
+        also carries other data, so signature size alone doesn&apos;t guarantee the whole response
+        fits.
       </p>
     </div>
   )

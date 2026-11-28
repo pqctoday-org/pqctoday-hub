@@ -254,7 +254,7 @@ const TourCard: React.FC<{
           variant="ghost"
           size="icon"
           onClick={onDismiss}
-          className="min-h-[44px] min-w-[44px] shrink-0"
+          className="min-h-touch min-w-touch shrink-0"
           aria-label="Dismiss tour"
         >
           <X size={14} />
@@ -283,7 +283,7 @@ const TourCard: React.FC<{
           variant="ghost"
           size="sm"
           onClick={onDismiss}
-          className="text-xs text-muted-foreground hover:text-foreground min-h-[44px]"
+          className="text-xs text-muted-foreground hover:text-foreground min-h-touch"
         >
           Skip
         </Button>
@@ -293,7 +293,7 @@ const TourCard: React.FC<{
               variant="ghost"
               size="icon"
               onClick={onPrev}
-              className="min-h-[44px] min-w-[44px]"
+              className="min-h-touch min-w-touch"
               aria-label="Previous"
             >
               <ChevronLeft size={16} />
@@ -302,7 +302,7 @@ const TourCard: React.FC<{
           <Button
             variant="ghost"
             onClick={onNext}
-            className="flex items-center gap-1 px-4 min-h-[44px] text-primary font-bold"
+            className="flex items-center gap-1 px-4 min-h-touch text-primary font-bold"
           >
             {isLastSlide ? lastLabel : 'Next'}
             {!isLastSlide && <ChevronRight size={14} />}

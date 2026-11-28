@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Button } from '@/components/ui/button'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { verbLabel } from '@/components/grammar'
 
 interface KpiSampleBaselineControlProps {
   loaded: boolean
@@ -19,6 +21,8 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
   onClear,
 }) => (
   <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
+    {/* The KPIs the reader does not type in come from their own data; clearing the sample shows them again. */}
+    <ToolStartBar seedFromAssessment={onClear} />
     <div className="flex flex-wrap items-center gap-2">
       {loaded ? (
         <Button type="button" variant="outline" size="sm" onClick={onClear}>
@@ -26,7 +30,7 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
         </Button>
       ) : (
         <Button type="button" variant="outline" size="sm" onClick={onLoad}>
-          Load sample baseline
+          {verbLabel('loadSample')}
         </Button>
       )}
       <span role="status">

@@ -2,6 +2,7 @@
 import { test, expect } from './fixtures/blockAnalytics'
 import type { Page } from '@playwright/test'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { chooseDownload } from './helpers/artifactDownload'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -17,9 +18,9 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-async function download(page: Page, format: '.md' | '.csv') {
+async function download(page: Page, format: 'md' | 'csv') {
   const pending = page.waitForEvent('download')
-  await page.getByRole('button', { name: format, exact: true }).click()
+  await chooseDownload(page, format)
   let content = ''
   for await (const chunk of await (await pending).createReadStream()) content += chunk.toString()
   return content
@@ -34,18 +35,18 @@ for (const width of [1280, 390]) {
     await expect(ciso).toHaveAccessibleName(/CISO: A/)
     await cto.click({ clickCount: 2 })
     await expect(page.getByText('Multiple Accountable assignments', { exact: true })).toBeVisible()
-    expect(await download(page, '.md')).toMatch(
+    expect(await download(page, 'md')).toMatch(
       /Crypto Inventory.*Conflicting accountable roles \(CISO, CTO\)/
     )
 
     await ciso.click()
     await cto.click()
     await expect(page.getByText('Missing Accountable assignment', { exact: true })).toBeVisible()
-    expect(await download(page, '.csv')).toMatch(/Crypto Inventory[^\n]*Missing accountable role/)
+    expect(await download(page, 'csv')).toMatch(/Crypto Inventory[^\n]*Missing accountable role/)
 
     for (let clicks = 0; clicks < 4; clicks++) await cto.click()
     await expect(page.getByText('Missing Accountable assignment', { exact: true })).toHaveCount(0)
-    expect(await download(page, '.md')).toMatch(/Crypto Inventory.*One accountable role \(CTO\)/)
+    expect(await download(page, 'md')).toMatch(/Crypto Inventory.*One accountable role \(CTO\)/)
   })
 
   test(`a disputed owner does not populate policy approvals at ${width}px`, async ({ page }) => {
@@ -55,7 +56,7 @@ for (const width of [1280, 390]) {
     const cto = page.getByRole('button', { name: /Crypto Inventory — CTO:/ })
     await cto.click({ clickCount: 2 })
     await expect(page.getByText('Multiple Accountable assignments', { exact: true })).toBeVisible()
-    const steps = page.getByRole('navigation', { name: 'Workshop steps', exact: true })
+    const steps = page.getByRole('list', { name: 'Workshop steps', exact: true })
     await steps.getByRole('button', { name: /Policy Generator/ }).click()
     const owner = page.getByLabel('Policy Owner (role or name)', { exact: true })
     const approver = page.getByLabel('Approver / Sign-off', { exact: true })

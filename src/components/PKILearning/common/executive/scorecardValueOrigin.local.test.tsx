@@ -69,7 +69,7 @@ describe('KPI value labels describe the operation actually performed', () => {
       target: { value: '17' },
     })
     expect(screen.getByText(/Scored-value coverage: 100%/)).toBeInTheDocument()
-    expect(screen.getByText('29')).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^29 \/ 100/)
     expect(
       within(screen.getByTestId('kpi-dim-manual')).getByText(/Learner-entered sample value/)
     ).toBeInTheDocument()
@@ -114,7 +114,7 @@ describe('KPI value labels describe the operation actually performed', () => {
     expect(screen.getByText(/Scored-value coverage: 50%/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Use current calculation (40)' }))
     expect(screen.getByText(/Scored-value coverage: 100%/)).toBeInTheDocument()
-    expect(screen.getByText('20')).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^20 \/ 100/)
     expect(scores.mock.lastCall?.[0]).toEqual({ manual: 0, calc: 40 })
     expect(origins.mock.lastCall?.[0]).toEqual({
       manual: 'learner-entered',
@@ -275,7 +275,8 @@ describe('KPI value labels describe the operation actually performed', () => {
         />
       )
       fireEvent.click(screen.getByRole('button', { name: 'Use current calculation (40)' }))
-      fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
       expect(exported?.type).toBe('text/csv')
       const text = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()

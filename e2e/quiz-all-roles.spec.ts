@@ -65,6 +65,15 @@ test.beforeEach(async ({ page }) => {
   await seedRole(page)
 })
 
+async function startQuizFromSetup(page: import('@playwright/test').Page) {
+  // The setup asks one question at a time; the last step says Start.
+  const start = page.getByRole('button', { name: 'Start', exact: true })
+  while ((await start.count()) === 0) {
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
+  await start.click()
+}
+
 test('desktop: the notice widens this quiz only, the role stays, and focus lands on the switch', async ({
   page,
 }) => {
@@ -83,7 +92,7 @@ test('desktop: the notice widens this quiz only, the role stays, and focus lands
   expect(await storedRole(page)).toBe(ROLE)
 
   // The topic is now on the page and can be started.
-  await page.getByRole('button', { name: 'Start Quiz' }).last().click()
+  await startQuizFromSetup(page)
   await expect(page.getByText(/^0 of \d+ answered$/)).toBeVisible()
   expect(await storedRole(page)).toBe(ROLE)
 })
@@ -93,7 +102,7 @@ test('desktop: the My role / All roles switch is always on the intro and works w
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/learn/quiz')
-  const group = page.getByRole('radiogroup', { name: 'Questions for' })
+  const group = page.getByRole('radiogroup', { name: 'Who for' })
   await expect(group).toBeVisible({ timeout: 15_000 })
   const mine = group.getByRole('radio', { name: /My role/ })
   await expect(mine).toBeChecked()
@@ -157,7 +166,7 @@ for (const width of [375, 768]) {
     await page.addInitScript(() => localStorage.setItem('pqc-feature-mobile-shell', '0'))
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/learn/quiz')
-    const group = page.getByRole('radiogroup', { name: 'Questions for' })
+    const group = page.getByRole('radiogroup', { name: 'Who for' })
     await expect(group).toBeVisible({ timeout: 15_000 })
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1)
 

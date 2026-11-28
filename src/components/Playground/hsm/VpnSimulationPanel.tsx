@@ -18,6 +18,8 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import { useSyncedToolParam } from '../toolFrame/toolAddress'
+import { RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -26,9 +28,6 @@ import { VpnScorecard } from './VpnScorecard'
 import { VpnLearnSection } from './VpnLearnSection'
 import { VpnComparisonPanel } from './VpnComparisonPanel'
 import { GlossaryAutoWrap } from '@/components/PKILearning/common/GlossaryAutoWrap'
-import { HsmKeyInspector } from '../../shared/HsmKeyInspector'
-import { resolveKeyHandle } from '../keystore/resolveKeyHandle'
-import { Pkcs11LogPanel } from '../../shared/Pkcs11LogPanel'
 
 import { CKF_RW_SESSION, CKF_SERIAL_SESSION, CKU_USER } from '@/wasm/softhsm/constants'
 import {
@@ -39,8 +38,6 @@ import {
   hsm_signBytesMLDSA,
   hsm_initToken,
   hsm_openUserSession,
-  hsm_getKeyAttributes,
-  type KeyAttributeSet,
 } from '@/wasm/softhsm'
 
 import {
@@ -75,7 +72,7 @@ import {
   id_ce_subjectKeyIdentifier,
 } from '@peculiar/asn1-x509'
 import { AsnSerializer, OctetString } from '@peculiar/asn1-schema'
-import { useHsmContext, type HsmKey } from './HsmContext'
+import { useHsmContext } from './HsmContext'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Button } from '@/components/ui/button'
@@ -88,6 +85,7 @@ import {
   vpnSimRunMarkdown,
   type VpnSimRunInputs,
 } from '@/services/opsArtifacts'
+import { formatDateTime } from '@/lib/format'
 
 export interface VpnSimulationPanelProps {
   initialMode?: IKEv2Mode
@@ -555,17 +553,17 @@ const IKE_PHASE_CLASS: Record<IkePhase, string> = {
   IKE_AUTH: 'bg-accent/20 text-foreground',
 }
 
+const IKEV2_MODE_IDS = ['classical', 'hybrid', 'pure-pqc'] as const satisfies readonly IKEv2Mode[]
+const LENS_IDS = ['form', 'config'] as const
+
 export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialMode }) => {
   const {
     moduleRef,
     hSessionRef,
     addHsmLog,
-    hsmLog,
     addHsmKey,
     registerKey,
     hsmKeys,
-    clearHsmKeys,
-    removeHsmKey,
     forgetSession,
     forgetSlot,
   } = useHsmContext()
@@ -574,11 +572,20 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     hsmKeysRef.current = hsmKeys
   }, [hsmKeys])
   const browserSupport = useChromiumGate()
-  const [selectedMode, setSelectedMode] = useState<IKEv2Mode>(() => {
-    const p = new URLSearchParams(window.location.search).get('vpnMode')
-    if (p === 'classical' || p === 'hybrid' || p === 'pure-pqc') return p
-    return initialMode ?? 'classical'
-  })
+  const vpnModeParam = new URLSearchParams(window.location.search).get('vpnMode')
+  const [selectedMode, setSelectedMode] = useSyncedToolParam<IKEv2Mode>(
+    'alg',
+    IKEV2_MODE_IDS,
+    'classical',
+    {
+      start:
+        vpnModeParam === 'classical' || vpnModeParam === 'hybrid' || vpnModeParam === 'pure-pqc'
+          ? vpnModeParam
+          : initialMode,
+    }
+  )
+  // The Form or Config view is in the address too (?tab=config; Form, the first, leaves it).
+  const [lens, setLens] = useSyncedToolParam<'form' | 'config'>('tab', LENS_IDS, 'form')
   const selectedModeRef = React.useRef<IKEv2Mode>(selectedMode)
   React.useEffect(() => {
     selectedModeRef.current = selectedMode
@@ -694,120 +701,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const serverSessionRef = React.useRef(0)
   const vpnSlotsRef = React.useRef<{ init: number; resp: number }>({ init: 0, resp: 1 })
 
-  // Attribute resolver for HsmKeyInspector. Two cases:
-  //   • 'main' (or undefined) → key lives in panel rawM. Try the live refs and
-  //     the stored key.sessionHandle in turn — any of them can be stale after a
-  //     Generate Certs / Start Daemon cycle. Always returns a KeyAttributeSet
-  //     (possibly with every field null) so the modal opens with a visible
-  //     diagnostic instead of silently failing.
-  //   • 'worker-init' / 'worker-resp' → key lives in a strongSwan worker's
-  //     statically-linked softhsmv3. Route through strongSwanEngine.pkcs11.
-  const emptyAttrs: KeyAttributeSet = React.useMemo(
-    () => ({
-      ckClass: null,
-      ckKeyType: null,
-      ckParameterSet: null,
-      ckKeyGenMechanism: null,
-      ckToken: null,
-      ckPrivate: null,
-      ckSensitive: null,
-      ckExtractable: null,
-      ckAlwaysSensitive: null,
-      ckNeverExtractable: null,
-      ckLocal: null,
-      ckEncrypt: null,
-      ckDecrypt: null,
-      ckSign: null,
-      ckVerify: null,
-      ckWrap: null,
-      ckUnwrap: null,
-      ckDerive: null,
-      ckEncapsulate: null,
-      ckDecapsulate: null,
-      ckValueLen: null,
-      ckUniqueId: null,
-      ckLabel: null,
-      ckModifiable: null,
-      ckCopyable: null,
-      ckDestroyable: null,
-      ckId: null,
-      ckStartDate: null,
-      ckEndDate: null,
-      ckAllowedMechanisms: null,
-      ckTrusted: null,
-      ckWrapWithTrusted: null,
-      ckAlwaysAuthenticate: null,
-      ckEcParams: null,
-      ckEcPoint: null,
-      ckModulusBits: null,
-      ckModulus: null,
-      ckPublicExponent: null,
-      ckPublicKeyInfo: null,
-      // All-null fallback: none of these fields were actually probed, so
-      // there's no CKR_* to classify — the empty map correctly says "unknown
-      // reason" rather than fabricating one.
-      unavailable: {},
-      ckKeysRemaining: null,
-      ckCheckValue: null,
-    }),
-    []
-  )
-
-  const isAllNull = React.useCallback(
-    (a: KeyAttributeSet) => a.ckClass === null && a.ckKeyType === null && a.ckToken === null,
-    []
-  )
-
-  const vpnAttrsResolver = React.useCallback(
-    async (key: HsmKey): Promise<KeyAttributeSet | null> => {
-      if (!key.wasmContext || key.wasmContext === 'main') {
-        const M = moduleRef.current
-        if (!M) return emptyAttrs
-        // The key's own slotId says which session actually owns it — no more
-        // guessing across a candidate list of sessions and hoping one of them
-        // happens to still recognize the raw handle (a handle is only ever
-        // valid on the session that returned it, PKCS#11 v3.2 §3.2, and
-        // trying it blind on other sessions risked matching a DIFFERENT
-        // object that reused the same handle number on that other session).
-        // resolveKeyHandle re-resolves the CURRENT handle via CKA_UNIQUE_ID
-        // on the one right session instead.
-        const hSession = key.slotId === 1 ? serverSessionRef.current : hSessionRef.current
-        if (!hSession) return emptyAttrs
-        try {
-          const liveHandle = resolveKeyHandle(M, hSession, key)
-          if (liveHandle === null) return emptyAttrs
-          const a = hsm_getKeyAttributes(M, hSession, liveHandle)
-          return isAllNull(a) ? emptyAttrs : a
-        } catch {
-          // No attributes available — surface the modal anyway with all-null
-          // fields so the user sees a clear state instead of a silent no-op.
-          return emptyAttrs
-        }
-      }
-      const role = key.wasmContext === 'worker-init' ? 'initiator' : 'responder'
-      const hSess = key.sessionHandle
-      if (!hSess) return emptyAttrs
-      try {
-        const { rv, data } = await strongSwanEngine.pkcs11(role, 'getKeyAttributes', {
-          hSess,
-          hObj: key.handle,
-        })
-        if (rv !== 0) return emptyAttrs
-        const d = data as Record<string, unknown>
-        // ckCheckValue arrives as number[] over postMessage; rehydrate to Uint8Array.
-        const cv = d.ckCheckValue
-        return {
-          ...(d as unknown as KeyAttributeSet),
-          ckCheckValue: Array.isArray(cv) ? new Uint8Array(cv as number[]) : null,
-        }
-      } catch {
-        // Worker terminated or RPC timed out — return empty so the modal still
-        // opens and the user sees the key handle / label rather than nothing.
-        return emptyAttrs
-      }
-    },
-    [moduleRef, hSessionRef, emptyAttrs, isAllNull]
-  )
   // Guards VPN-specific slot init — separate from moduleRef since other panels share that ref.
   const vpnRpcInitRef = React.useRef(false)
   // Set to true when generateCertsViaWorker has spawned workers, provisioned
@@ -2084,7 +1977,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 }
                 strongSwanEngine.dispatchLog({
                   level: 'info',
-                  text: `[RPC] ECDH shared secret (${secretLen91}B): 0x${secretHex91 || '(read failed)'}${fp91 ? ` | FP: 0x${fp91}` : ''}`,
+                  text: `[RPC] ECDH shared secret (${secretLen91} B): 0x${secretHex91 || '(read failed)'}${fp91 ? ` | FP: 0x${fp91}` : ''}`,
                 })
               }
             } else {
@@ -2247,7 +2140,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 })
                 strongSwanEngine.dispatchLog({
                   level: 'info',
-                  text: `[RPC] ML-KEM shared secret (${secretLen92}B): 0x${secretHex92 || '(read failed)'}${fp92 ? ` | FP: 0x${fp92}` : ''}`,
+                  text: `[RPC] ML-KEM shared secret (${secretLen92} B): 0x${secretHex92 || '(read failed)'}${fp92 ? ` | FP: 0x${fp92}` : ''}`,
                 })
               }
               M._free(ctLenPtr92)
@@ -2337,7 +2230,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               })
               strongSwanEngine.dispatchLog({
                 level: 'info',
-                text: `[RPC] ML-KEM shared secret (${secretLen93}B): 0x${secretHex93 || '(read failed)'}${fp93 ? ` | FP: 0x${fp93}` : ''}`,
+                text: `[RPC] ML-KEM shared secret (${secretLen93} B): 0x${secretHex93 || '(read failed)'}${fp93 ? ` | FP: 0x${fp93}` : ''}`,
               })
             }
             M._free(mechPtr93)
@@ -2946,7 +2839,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const algLabel = (keys: typeof initKeys) => keys.variant
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT] Certs signed by softhsmv3 — initiator=${algLabel(initKeys)} responder=${algLabel(respKeys)}. Private keys remain in HSM. Click Start Daemon to begin.`,
+        text: `[CERT] Certs signed by softhsmv3 — initiator=${algLabel(initKeys)} responder=${algLabel(respKeys)}. Private keys remain in HSM. Click Run IKEv2 exchange to begin.`,
       })
     } catch (err: unknown) {
       setSabError(translateCryptoError(err instanceof Error ? err.message : String(err)))
@@ -3195,7 +3088,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       dualWorkerReadyRef.current = true
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Start Daemon.`,
+        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
       })
     } catch (err: unknown) {
       const msg = translateCryptoError(err instanceof Error ? err.message : String(err))
@@ -3493,12 +3386,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             </span>
             IKE wire protocol: charon serializes real IKE_SA_INIT / IKE_INTERMEDIATE / IKE_AUTH
             messages and exchanges them between the two workers over a SharedArrayBuffer wire —
-            inspect the bytes in Live Wire Capture. (The step diagram&apos;s payload sizes are a
+            inspect the bytes in Message sequence. (The step diagram&apos;s payload sizes are a
             teaching model from <code className="text-[10px] mx-0.5">ikev2Constants.ts</code>.)
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
-              CAPTURE LIMIT
+              Capture limit
             </span>
             Fragmentation settings request RFC 7383 behavior. A retained SKF header alone does not
             establish peer support negotiation, fragment validity or successful reassembly. Evaluate
@@ -3513,7 +3406,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-              SIMULATED
+              Simulated
             </span>
             Step auto-advance: driven by log-string heuristics, not by charon bus events.
           </div>
@@ -3524,7 +3417,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </span>
             ) : (
               <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-                SIMULATED
+                Simulated
               </span>
             )}
             {authMode === 'dual'
@@ -3535,7 +3428,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
             plane (userspace libipsec port) so payload traffic actually crosses the CHILD_SA. For a
             kernel-backed deployment today, use the &ldquo;Launch full-fidelity sandbox&rdquo;
-            button in the Raw Config tab (runs real strongSwan 6.0.5 in Docker).
+            button in the Config tab (runs real strongSwan 6.0.5 in Docker).
           </div>
         </div>
       </div>
@@ -3552,7 +3445,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-            Ready: click Generate Certs or Start Daemon
+            Ready: click Generate Certs or Run IKEv2 exchange
           </span>
         ) : ssState === 'LOADING' ? (
           <span
@@ -3609,7 +3502,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 For Dual Cert auth: click <strong>Generate Certs</strong> first
               </li>
               <li>
-                Click <strong>Start Daemon</strong> and watch the IKEv2 exchange
+                Click <strong>Run IKEv2 exchange</strong> and watch the IKEv2 exchange
               </li>
             </ol>
           </div>
@@ -3627,13 +3520,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </div>
       )}
-      <Tabs defaultValue="ui" className="w-full">
+      <Tabs
+        value={lens}
+        onValueChange={(v) => setLens(v === 'config' ? 'config' : 'form')}
+        className="w-full"
+      >
         <TabsList className="mb-4">
-          <TabsTrigger value="ui">UI Controls</TabsTrigger>
-          <TabsTrigger value="raw">Raw Config</TabsTrigger>
+          <TabsTrigger value="form">Form</TabsTrigger>
+          <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ui" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3694,7 +3591,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() test semantics */}
                   <select
                     value={responderKemSize ?? 'match'}
-                    className="min-h-[44px] max-w-full rounded-md border border-border bg-background px-2"
+                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
                     onChange={(event) => {
                       const value = Number(event.target.value)
                       handleReset()
@@ -3762,7 +3659,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="raw" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="animate-fade-in mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -4011,13 +3908,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={handleReset}
-            className="px-3 py-1.5 bg-destructive/20 rounded hover:bg-destructive/30 text-sm font-bold transition-colors"
-          >
-            Reset
-          </Button>
+          <RoleButton onClick={handleReset}>{verbLabel('startOver')}</RoleButton>
         </div>
       )}
 
@@ -4295,8 +4186,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             variant="ghost"
             onClick={handleReset}
             className="p-2 border border-border rounded hover:bg-muted"
-            title="Restart Simulation"
-            aria-label="Restart Simulation"
+            title={verbLabel('startOver')}
+            aria-label={verbLabel('startOver')}
           >
             <RotateCcw size={16} />
           </Button>
@@ -4333,7 +4224,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 onChange={(e) => setRpcMode(e.target.checked)}
                 className="accent-primary"
               />
-              HSM RPC
+              Route crypto through main-thread HSM
             </label>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
@@ -4617,7 +4508,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 data-testid="vpn-start-daemon"
                 ref={startDaemonBtnRef}
               >
-                Start Daemon
+                {verbLabel('run', 'IKEv2 exchange')}
               </Button>
             </div>
           ) : (
@@ -4698,7 +4589,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="pt-4 border-t border-border space-y-3">
         <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
-          <ArrowRight size={16} /> Live Wire Capture
+          <ArrowRight size={16} /> Message sequence
         </h2>
         <p className="text-[10px] text-muted-foreground -mt-2">
           Real IKE messages routed between the two charon WASM workers. Click a packet to inspect
@@ -5200,22 +5091,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       .join('\n')}
                   </pre>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-3">
-                    <HsmKeyInspector
-                      keys={hsmKeys.filter((k) => k.slotId === 0 || k.slotId === undefined)}
-                      moduleRef={moduleRef}
-                      hSessionRef={hSessionRef}
-                      onRemoveKey={removeHsmKey}
-                      onClear={() => clearHsmKeys({ slotId: 0 })}
-                      title="Client Token (Slot 1)"
-                      attrsResolver={vpnAttrsResolver}
-                    />
-                  </div>
-                  <div className="border border-border/50 rounded-lg p-3 bg-muted/30 text-foreground">
-                    <Pkcs11LogPanel log={hsmLog.filter((e) => e.args.includes('[initiator]'))} />
-                  </div>
-                </div>
               </TabsContent>
 
               <TabsContent value="server" className="space-y-4">
@@ -5315,22 +5190,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       .map((l: string) => l.trim())
                       .join('\n')}
                   </pre>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="border rounded-lg p-3">
-                    <HsmKeyInspector
-                      keys={hsmKeys.filter((k) => k.slotId === 1)}
-                      moduleRef={moduleRef}
-                      hSessionRef={serverSessionRef}
-                      onRemoveKey={removeHsmKey}
-                      onClear={() => clearHsmKeys({ slotId: 1 })}
-                      title="Server Token (Slot 2)"
-                      attrsResolver={vpnAttrsResolver}
-                    />
-                  </div>
-                  <div className="border border-border/50 rounded-lg p-3 bg-muted/30 text-foreground">
-                    <Pkcs11LogPanel log={hsmLog.filter((e) => e.args.includes('[responder]'))} />
-                  </div>
                 </div>
               </TabsContent>
             </Tabs>
@@ -5494,8 +5353,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
                     </div>
                     <div className="text-muted-foreground">
-                      {new Date(row.createdAt).toLocaleString()} · id{' '}
-                      <code>{row.id.slice(-8)}</code>
+                      {formatDateTime(row.createdAt)} · id <code>{row.id.slice(-8)}</code>
                     </div>
                   </div>
                   <div className="flex gap-1">

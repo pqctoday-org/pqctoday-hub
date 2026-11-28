@@ -24,24 +24,15 @@ for (const width of [1280, 390]) {
     for (const [id, revision] of Object.entries(INFOGRAPHIC_IMAGE_REVISIONS)) {
       test(`${id}: versioned image, assumptions, zoom and keyboard return`, async ({ page }) => {
         await page.goto(`/learn/${id}?tab=visual`)
-        if (width < 600) {
-          const reference = page.locator('details').filter({
-            has: page.getByText('Visual reference and worked assumptions', { exact: true }),
-          })
-          await expect(reference).toBeAttached()
-          if ((await reference.getAttribute('open')) === null)
-            await reference.locator('summary').click()
-        } else if (id === 'tls-basics') {
-          await page
-            .getByText('Visual reference: TLS handshake sizes and path budget', { exact: true })
-            .click()
-        }
+        // The Visual tab is one figure at every width (4.229): the phone no longer folds the
+        // picture and its worked assumptions into a "Visual reference and worked assumptions"
+        // <details>, so the same image, assumptions and zoom are checked directly below.
         await page
-          .getByRole('heading', { name: 'In Simple Terms', exact: true })
+          .getByRole('heading', { name: 'In simple terms', exact: true })
           .scrollIntoViewIfNeeded()
-        const open = page.getByRole('button', { name: 'View infographic full size', exact: true })
+        const open = page.getByRole('button', { name: 'Open infographic full size', exact: true })
         await expect(open).toBeVisible({ timeout: 25000 })
-        const image = open.getByRole('img')
+        const image = page.locator('figure').getByRole('img')
         await expect(image).toHaveAttribute(
           'src',
           new RegExp(`pqcstd_${id}\\.png\\?v=${revision}$`)

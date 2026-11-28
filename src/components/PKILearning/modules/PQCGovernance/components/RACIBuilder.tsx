@@ -7,9 +7,14 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ExportableArtifact } from '../../../common/executive'
 import { Button } from '@/components/ui/button'
+import { Chip, PickerField, StatTiles, slugify, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { rowsToCsv } from '@/services/export/csvExport'
 import type { RACIOutput } from '../types'
+import { formatDateStamp } from '@/lib/format'
 
 type RACIValue = 'R' | 'A' | 'C' | 'I' | ''
 
@@ -34,6 +39,9 @@ const ROLES = [
   'Compliance Officer',
   'Procurement',
 ] as const
+
+/** The address of one cell: ?cell=<activity>.<role>. */
+const cellKey = (activity: string, role: string) => `${slugify(activity)}.${slugify(role)}`
 
 const RACI_CYCLE: RACIValue[] = ['', 'R', 'A', 'C', 'I']
 
@@ -84,7 +92,7 @@ function buildInitialMatrix(): MatrixState {
  *  renders THIS logic — the component's export memo delegates here. */
 export function buildRaciMarkdown(matrix: MatrixState): string {
   let md = '# PQC Migration RACI Matrix\n\n'
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n`
 
   // Header row
   md += '| Activity |'
@@ -180,6 +188,10 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
   const [resumedDraft] = useState(() => Boolean(initialMatrix))
   const { addExecutiveDocument } = useModuleStore()
   const { industry } = useExecutiveModuleData()
+  // The chosen cell is ?cell=<activity>.<role> inside the Business tool frame.
+  const routed = useToolStartFrame()
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const phone = useIsBelowMdViewport()
 
   useEffect(() => {
     if (!onOutput) return
@@ -203,6 +215,37 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
       },
     }))
   }, [])
+
+  const selectedCell =
+    ACTIVITIES.flatMap((activity) => ROLES.map((role) => ({ activity, role }))).find(
+      (c) => cellKey(c.activity, c.role) === cellParam
+    ) ?? null
+  const assignments = ACTIVITIES.reduce(
+    (n, activity) => n + ROLES.filter((role) => matrix[activity]?.[role]).length,
+    0
+  )
+  const exactlyOne =
+    ACTIVITIES.length - activitiesMissingAccountable.length - activitiesMultipleAccountable.length
+  // Default assignments are the Hub's sample until the reader changes them.
+  const matrixOrigin = seedCleared || restoredMatrix || resumedDraft ? 'Yours' : 'Sample'
+
+  const cellButton = (activity: string, role: string) => {
+    const value = matrix[activity]?.[role] || ''
+    return (
+      <Button
+        variant="ghost"
+        type="button"
+        onClick={() => {
+          handleCellChange(activity, role, cycleRACIValue(value))
+          setCellParam(cellKey(activity, role))
+        }}
+        aria-label={`${activity} \u2014 ${role}: ${value || 'empty'}. Click to cycle.`}
+        className={`w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
+      >
+        {value || '\u2014'}
+      </Button>
+    )
+  }
 
   const exportMarkdown = useMemo(() => buildRaciMarkdown(matrix), [matrix])
 
@@ -234,8 +277,21 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
 
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => {
+          setMatrix(buildSeededMatrix())
+          setSeedCleared(false)
+        }}
+      />
       {!seedCleared && (
         <PreFilledBanner
+          sources={[
+            resumedDraft
+              ? 'your workshop draft'
+              : restoredMatrix
+                ? 'your last saved RACI matrix'
+                : 'a default assignment set',
+          ]}
           summary={
             resumedDraft
               ? 'Continue editing the matrix from your workshop draft.'
@@ -260,57 +316,128 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         governance charter and ITSM/GRC system.
       </p>
 
-      {/* RACI Matrix Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[160px]"
-              >
-                Activity
-              </th>
-              {ROLES.map((role) => (
-                <th
-                  key={role}
-                  scope="col"
-                  className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[90px]"
-                >
-                  <span className="text-xs">{role}</span>
-                </th>
+      <StatTiles
+        title="Assignments"
+        tiles={[
+          {
+            id: 'assignments',
+            label: 'Assignments',
+            value: String(assignments),
+            origin: { word: matrixOrigin },
+          },
+          {
+            id: 'one-accountable',
+            label: 'Activities with one Accountable',
+            value: `${exactlyOne} of ${ACTIVITIES.length}`,
+            origin: { word: matrixOrigin },
+          },
+          {
+            id: 'missing',
+            label: 'Missing Accountable',
+            value: String(activitiesMissingAccountable.length),
+            origin: { word: matrixOrigin },
+          },
+          {
+            id: 'multiple',
+            label: 'Multiple Accountable',
+            value: String(activitiesMultipleAccountable.length),
+            origin: { word: matrixOrigin },
+          },
+        ]}
+      />
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
+          {phone ? (
+            <ul className="flex flex-col gap-3" aria-label="RACI by activity">
+              {ACTIVITIES.map((activity) => (
+                <li key={activity} className="rounded-2xl border border-border bg-card p-3">
+                  <h3 className="type-block-title">{activity}</h3>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {ROLES.map((role) => (
+                      <li key={role} className="grid grid-cols-[1fr_5rem] items-center gap-2">
+                        <span className="type-small">{role}</span>
+                        {cellButton(activity, role)}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {ACTIVITIES.map((activity) => (
-              <tr key={activity} className="hover:bg-muted/30 transition-colors">
-                <th
-                  scope="row"
-                  className="p-2 border-b border-border text-left text-foreground font-medium text-xs"
-                >
-                  {activity}
-                </th>
-                {ROLES.map((role) => {
-                  const value = matrix[activity]?.[role] || ''
-                  return (
-                    <td key={role} className="p-1 border-b border-border text-center">
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={() => handleCellChange(activity, role, cycleRACIValue(value))}
-                        aria-label={`${activity} \u2014 ${role}: ${value || 'empty'}. Click to cycle.`}
-                        className={`w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
+            </ul>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr>
+                    <th
+                      scope="col"
+                      className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[160px]"
+                    >
+                      Activity
+                    </th>
+                    {ROLES.map((role) => (
+                      <th
+                        key={role}
+                        scope="col"
+                        className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[90px]"
                       >
-                        {value || '\u2014'}
-                      </Button>
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                        <span className="text-xs">{role}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ACTIVITIES.map((activity) => (
+                    <tr key={activity} className="hover:bg-muted/30 transition-colors">
+                      <th
+                        scope="row"
+                        className="p-2 border-b border-border text-left text-foreground font-medium text-xs"
+                      >
+                        {activity}
+                      </th>
+                      {ROLES.map((role) => {
+                        return (
+                          <td key={role} className="p-1 border-b border-border text-center">
+                            {cellButton(activity, role)}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {selectedCell && (
+            <div data-cell-detail className="mt-3 rounded-2xl border border-border bg-card p-3">
+              <PickerField
+                id="raci-cell-picker"
+                label={`${selectedCell.activity} \u2014 ${selectedCell.role}`}
+                options={[
+                  { value: '', label: 'Empty' },
+                  { value: 'R', label: 'R · Responsible' },
+                  { value: 'A', label: 'A · Accountable' },
+                  { value: 'C', label: 'C · Consulted' },
+                  { value: 'I', label: 'I · Informed' },
+                ]}
+                value={matrix[selectedCell.activity]?.[selectedCell.role] || ''}
+                onChange={(v) =>
+                  handleCellChange(selectedCell.activity, selectedCell.role, v as RACIValue)
+                }
+              />
+            </div>
+          )}
+        </div>
+        <div
+          className="flex flex-wrap gap-2 lg:w-48 lg:flex-col"
+          role="group"
+          aria-label="RACI legend"
+        >
+          <Chip family="category" word="R · Responsible" />
+          <Chip family="category" word="A · Accountable" />
+          <Chip family="category" word="C · Consulted" />
+          <Chip family="category" word="I · Informed" />
+        </div>
       </div>
 
       {/* Validation Warnings */}
@@ -344,34 +471,6 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
           </div>
         </div>
       )}
-
-      {/* Legend */}
-      <div className="flex flex-wrap gap-4 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span className="inline-block w-6 h-6 rounded text-center leading-6 font-bold bg-primary/20 text-primary border border-primary/40">
-            R
-          </span>
-          <span className="text-muted-foreground">Responsible</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="inline-block w-6 h-6 rounded text-center leading-6 font-bold bg-accent/20 text-accent border border-accent/40">
-            A
-          </span>
-          <span className="text-muted-foreground">Accountable</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="inline-block w-6 h-6 rounded text-center leading-6 font-bold bg-status-warning/20 text-status-warning border border-status-warning/40">
-            C
-          </span>
-          <span className="text-muted-foreground">Consulted</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="inline-block w-6 h-6 rounded text-center leading-6 font-bold bg-muted text-muted-foreground border border-border">
-            I
-          </span>
-          <span className="text-muted-foreground">Informed</span>
-        </div>
-      </div>
 
       {/* Export */}
       <ExportableArtifact

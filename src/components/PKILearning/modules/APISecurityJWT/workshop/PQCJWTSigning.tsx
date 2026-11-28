@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
-import { PenLine, Key, CheckCircle, XCircle, Copy, Check, ShieldCheck } from 'lucide-react'
+import { PenLine, Key, CheckCircle, Copy, Check, ShieldCheck } from 'lucide-react'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import {
   bytesToHex,
@@ -110,7 +111,11 @@ export const PQCJWTSigning: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSigning, setIsSigning] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<
+    | { message: string; operation: 'generate' | 'sign' }
+    | { message: string; operation: 'verify'; backend: JwsBackend }
+    | null
+  >(null)
   const [copied, setCopied] = useState(false)
   const [showJwk, setShowJwk] = useState(false)
 
@@ -160,7 +165,7 @@ export const PQCJWTSigning: React.FC = () => {
       })
       setKeypair(kp)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError({ message: e instanceof Error ? e.message : String(e), operation: 'generate' })
     } finally {
       setIsGenerating(false)
     }
@@ -182,7 +187,7 @@ export const PQCJWTSigning: React.FC = () => {
       })
       setSignedJwt(result)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError({ message: e instanceof Error ? e.message : String(e), operation: 'sign' })
     } finally {
       setIsSigning(false)
     }
@@ -202,8 +207,12 @@ export const PQCJWTSigning: React.FC = () => {
         })
         setVerifyResult({ valid: result.valid, backend: verifyBackend })
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
-        setVerifyResult({ valid: false, backend: verifyBackend })
+        setError({
+          message: e instanceof Error ? e.message : String(e),
+          operation: 'verify',
+          backend: verifyBackend,
+        })
+        setVerifyResult(null)
       } finally {
         setIsVerifying(false)
       }
@@ -372,7 +381,7 @@ export const PQCJWTSigning: React.FC = () => {
           <div className="space-y-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-[10px] font-bold text-primary mb-1">
-                Public Key ({keypair.publicKey.length.toLocaleString()} bytes)
+                Public Key ({keypair.publicKey.length.toLocaleString()} B)
               </div>
               <code className="text-[10px] font-mono text-foreground/70 break-all">
                 {bytesToHex(keypair.publicKey).substring(0, 192)}
@@ -384,7 +393,7 @@ export const PQCJWTSigning: React.FC = () => {
                 Private Key{' '}
                 {keypair.hsmHandles
                   ? `(handle ${keypair.hsmHandles.privHandle} — sealed in SoftHSM3)`
-                  : `(${keypair.secretKey.length.toLocaleString()} bytes, in-browser)`}
+                  : `(${keypair.secretKey.length.toLocaleString()} B, in-browser)`}
               </div>
               {!keypair.hsmHandles && (
                 <code className="text-[10px] font-mono text-foreground/70 break-all">
@@ -419,8 +428,8 @@ export const PQCJWTSigning: React.FC = () => {
                       )}
                     </pre>
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      Per RFC 9964 §3, ML-DSA private keys are encoded as the 32-byte FIPS 204
-                      KeyGen seed (not the expanded secret key).
+                      Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
+                      seed (not the expanded secret key).
                       {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
                     </p>
                   </>
@@ -471,9 +480,18 @@ export const PQCJWTSigning: React.FC = () => {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg p-3 border border-destructive/50 bg-destructive/10 text-xs text-status-error">
-          {error}
-        </div>
+        <ToolOutput
+          label="JWT operation"
+          state="error"
+          error={error.message}
+          onRetry={
+            error.operation === 'verify'
+              ? () => handleVerify(error.backend)
+              : error.operation === 'sign'
+                ? handleSign
+                : handleGenerateKeypair
+          }
+        />
       )}
 
       {/* Signed JWT Output */}
@@ -539,17 +557,10 @@ export const PQCJWTSigning: React.FC = () => {
               Tamper signature
             </Button>
             {verifyResult && (
-              <span
-                className={`flex items-center gap-1 text-xs px-2 py-1 rounded border font-bold ${
-                  verifyResult.valid
-                    ? 'bg-success/20 text-success border-success/50'
-                    : 'bg-destructive/20 text-destructive border-destructive/50'
-                }`}
-              >
-                {verifyResult.valid ? <CheckCircle size={12} /> : <XCircle size={12} />}
-                {verifyResult.valid ? 'Signature valid' : 'Signature invalid'} ·{' '}
-                {verifyResult.backend}
-              </span>
+              <Verdict
+                word={verifyResult.valid ? 'Valid' : 'Invalid'}
+                detail={verifyResult.backend}
+              />
             )}
           </div>
 
@@ -585,7 +596,7 @@ export const PQCJWTSigning: React.FC = () => {
             <div className="bg-muted/50 rounded p-2 border border-border">
               <div className="text-muted-foreground">Total</div>
               <div className="font-mono font-medium text-foreground">
-                {signedJwt.token.length} chars ({(signedJwt.token.length / 1024).toFixed(1)} KB)
+                {signedJwt.token.length} chars ({(signedJwt.token.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           </div>
@@ -638,8 +649,8 @@ export const PQCJWTSigning: React.FC = () => {
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground mt-2">
-            {selectedAlg} signature is {signedJwt.signature.length.toLocaleString()} bytes vs{' '}
-            {ES256_SIG_BYTES} bytes for ES256 — a{' '}
+            {selectedAlg} signature is {signedJwt.signature.length.toLocaleString()} B vs{' '}
+            {ES256_SIG_BYTES} B for ES256 — a{' '}
             {Math.round(signedJwt.signature.length / ES256_SIG_BYTES)}× increase.
           </p>
         </div>

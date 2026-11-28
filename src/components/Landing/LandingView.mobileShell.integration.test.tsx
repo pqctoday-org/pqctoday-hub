@@ -108,7 +108,11 @@ describe('LandingView — mobile UX layer (Phase 4)', () => {
       const variants = PERSONA_JOURNEY_BOARD_VARIANTS[persona]
       expect(variants).toHaveLength(6)
       for (const v of variants) {
-        expect(await screen.findByRole('radio', { name: v.chipLabel })).toBeInTheDocument()
+        expect(
+          await screen.findByRole('radio', {
+            name: new RegExp(`^${v.chipLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( P\\d+)?$`),
+          })
+        ).toBeInTheDocument()
       }
       unmount()
       usePersonaStore.getState().setPersona(null)
@@ -141,8 +145,11 @@ describe('LandingView — mobile UX layer (Phase 4)', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     setup()
     renderApp('/')
-    expect(await screen.findByText('Backup & Restore progress')).toBeInTheDocument()
-    expect(screen.getByTestId('mobile-home-utilities')).toBeInTheDocument()
+    // The utilities are closed sections of the one board, on a phone as on a laptop.
+    expect(
+      await screen.findByRole('heading', { name: /^Backup & Restore progress/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Learning journey/ })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 })

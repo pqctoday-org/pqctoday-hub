@@ -13,15 +13,19 @@ import { libraryData } from '@/data/libraryData'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 
-vi.mock('./services', () => ({
-  useComplianceRefresh: () => ({
-    data: [],
+// Stable identities: the Products tab now holds the records table, which re-reads these on change.
+const refreshStub = vi.hoisted(() => ({
+  value: {
+    data: [] as never[],
     loading: false,
     error: null,
     lastUpdated: new Date('2026-02-17'),
     meta: null,
-    refresh: vi.fn(),
-  }),
+    refresh: () => undefined,
+  },
+}))
+vi.mock('./services', () => ({
+  useComplianceRefresh: () => refreshStub.value,
 }))
 
 vi.mock('../../utils/analytics', () => ({
@@ -64,7 +68,7 @@ function renderAt(url: string) {
   )
 }
 
-describe('For You opens the full side panel', () => {
+describe('For You opens the one record viewer', () => {
   beforeEach(() => {
     window.localStorage.clear()
     usePersonaStore.setState({
@@ -74,20 +78,19 @@ describe('For You opens the full side panel', () => {
     })
   })
 
-  const sidePanel = () => screen.queryByRole('dialog', { name: (n) => n.includes(FW.label) })
+  const sidePanel = () => screen.queryByRole('complementary', { name: (n) => n.includes(FW.label) })
 
-  it('opening pushes ?framework= and shows the same side panel as the other tabs, not the old pop-up', () => {
+  it('opening pushes ?framework= and shows the one record viewer, the same on every tab', () => {
     renderAt('/compliance?tab=foryou')
     fireEvent.click(screen.getByRole('button', { name: 'stub-open-framework' }))
     expect(urlParams().get('framework')).toBe(FW.id)
     expect(sidePanel()).not.toBeNull()
-    expect(document.getElementById('framework-popover-title')).toBeNull()
   }, 15000)
 
   it('a shared link reopens the side panel, and closing clears the param', () => {
     renderAt(`/compliance?tab=foryou&framework=${encodeURIComponent(FW.id)}`)
     expect(sidePanel()).not.toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Close detail' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(urlParams().get('framework')).toBeNull()
     expect(sidePanel()).toBeNull()
   }, 15000)
@@ -105,18 +108,21 @@ describe('Sources & Practices / Products params through the page', () => {
 
   it('?reqfw= alone opens the Sources & Practices tab; leaving the tab drops it', () => {
     renderAt(`/compliance?reqfw=${encodeURIComponent(FW.id)}`)
-    expect(screen.getByRole('tab', { name: /Sources & Practices/ })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: /Sources & practices/i })).toHaveAttribute(
       'aria-selected',
       'true'
     )
     fireEvent.click(screen.getByRole('tab', { name: /Progress/ }))
     expect(urlParams().get('reqfw')).toBeNull()
-    expect(urlParams().get('tab')).toBe('progress')
+    expect(urlParams().get('tab')).toBe('progress-landscape')
   }, 15000)
 
   it('?prod= alone opens the Products tab', () => {
     renderAt('/compliance?prod=no-such-product')
-    expect(screen.getByRole('tab', { name: /Products/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /Certified products/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('no-such-product')
   }, 15000)
 })

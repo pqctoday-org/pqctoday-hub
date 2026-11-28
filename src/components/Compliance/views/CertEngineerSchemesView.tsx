@@ -16,11 +16,10 @@
  * Stage language follows the 2026-09-26 rule: a CAVP algorithm validation is
  * the prerequisite for a FIPS 140-3 certificate, never the certificate.
  */
-import { certSchemesByExpectation, PQC_EXPECTATION } from './forYouSelection'
+import { certSchemesByExpectation } from './forYouSelection'
 import { useMemo, type FC } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, BadgeCheck, FlaskConical, Landmark } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { CardGrid, Chip, roleButtonClass, verbLabel } from '@/components/grammar'
 import { useComplianceRefresh } from '../services'
 import { ModuleCertificationStatus } from './parts/ModuleCertificationStatus'
 import type { ComplianceFramework } from '../../../data/complianceData'
@@ -28,6 +27,7 @@ import type { UserProfile } from '../../../utils/applicabilityEngine'
 import { useApplicabilityWithPaths } from '../../../hooks/useApplicabilityWithPaths'
 import { ProfileEditor } from '../../applicability/parts/ProfileEditor'
 import { ProfileSummary } from '../../applicability/parts/ProfileSummary'
+import { FrameworkList } from '../../applicability/parts/ApplicabilityList'
 import type { LibraryItem } from '../../../data/libraryData'
 import type { ThreatData } from '../../../data/threatsData'
 import type { TimelineEvent } from '../../../types/timeline'
@@ -108,6 +108,11 @@ export const CertEngineerSchemesView: FC<CertEngineerSchemesViewProps> = ({
     () => certSchemesByExpectation(frameworks.map((result) => result.item)),
     [frameworks]
   )
+  // Each scheme keeps the engine's result, so the row can say why it was listed.
+  const expectingResults = useMemo(() => {
+    const byId = new Map(frameworks.map((r) => [r.item.id, r]))
+    return expecting.flatMap((fw) => byId.get(fw.id) ?? [])
+  }, [frameworks, expecting])
 
   if (isEmpty) {
     return (
@@ -123,34 +128,24 @@ export const CertEngineerSchemesView: FC<CertEngineerSchemesViewProps> = ({
       <ProfileSummary profile={profile} editable />
       <CertRecordsSummary />
 
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="cert-readiness-heading">
-        <header className="flex flex-wrap items-center gap-2">
-          <BadgeCheck size={16} className="text-primary" />
-          <h3
-            id="cert-readiness-heading"
-            className="text-base font-semibold font-display text-heading"
-          >
-            Learn the submission evidence chain
-          </h3>
-          <span className="text-xs text-muted-foreground">
-            Guided questions — not a readiness assessment or submission tracker
-          </span>
-        </header>
-        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          {READINESS_ITEMS.map((item) => (
-            <li key={item} className="rounded-lg border border-border bg-card/30 p-2.5 text-xs">
-              <span className="font-semibold text-status-warning">Verify</span>{' '}
-              <span className="text-foreground">{item}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-muted-foreground">
+      <div className="space-y-3" data-section-id="cert-engineer-readiness">
+        <CardGrid
+          title="Learn the submission evidence chain"
+          description="Guided questions — not a readiness assessment or submission tracker"
+          columns={1}
+          cards={READINESS_ITEMS.map((item) => ({
+            id: item,
+            title: item,
+            chips: <Chip family="category" word="Verify" />,
+          }))}
+        />
+        <p className="type-small text-muted-foreground flex flex-wrap items-center gap-x-1">
           Use the current{' '}
           <a
             href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/cmvp-fips-140-3-management-manual"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline"
+            className={roleButtonClass('quiet', true)}
           >
             CMVP Management Manual
           </a>{' '}
@@ -159,94 +154,52 @@ export const CertEngineerSchemesView: FC<CertEngineerSchemesViewProps> = ({
             href="https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline"
+            className={roleButtonClass('quiet', true)}
           >
             FIPS 140-3 Implementation Guidance
           </a>
           ; do not rely on a cached checklist alone.
         </p>
-      </section>
+      </div>
 
-      <section
-        data-section-id="cert-engineer-schemes"
-        className="glass-panel p-4 space-y-3 scroll-mt-20"
-      >
-        <header className="flex items-center gap-2 flex-wrap">
-          <Landmark size={16} className="text-primary" />
-          <h3 className="text-base font-semibold font-display text-heading">
-            Certification schemes
-          </h3>
-          <span className="text-xs text-muted-foreground">
-            In-scope schemes with recorded PQC requirements or guidance, first
-          </span>
-        </header>
-        {expecting.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            No certification-body framework matched this profile. Broaden the profile or review the
-            complete Landscape without treating it as applicable by default.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {expecting.map((fw) => (
-              <li
-                key={fw.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-border bg-card/30 p-3"
-              >
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => onSelectFramework?.(fw)}
-                  className="h-auto px-0 py-0 text-sm font-semibold text-foreground hover:text-primary"
-                >
-                  {fw.label}
-                </Button>
-                <span className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                  <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-primary">
-                    {PQC_EXPECTATION[fw.pqcRequirement ?? '']}
-                  </span>
-                  {fw.deadline || 'no date recorded'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div data-section-id="cert-engineer-schemes" className="space-y-3 scroll-mt-20">
+        <FrameworkList
+          title="Certification schemes"
+          description={
+            expecting.length === 0
+              ? 'No certification-body framework matched this profile. Broaden the profile or review the complete Landscape without treating it as applicable by default.'
+              : 'In-scope schemes with recorded PQC requirements or guidance, first'
+          }
+          results={expectingResults}
+          detail="scheme"
+          emptyThing="certification schemes"
+          onSelect={onSelectFramework}
+        />
         {others.length > 0 && (
-          <p className="text-xs text-muted-foreground">
+          <p className="type-small text-muted-foreground flex flex-wrap items-center gap-x-1">
             {others.length} more certification schemes record no PQC requirement yet.{' '}
-            <Link to="/compliance?tab=compliance" className="text-primary hover:underline">
+            <Link to="/compliance?tab=compliance" className={roleButtonClass('quiet', true)}>
               See them in the Compliance Landscape
             </Link>
           </p>
         )}
-      </section>
+      </div>
 
-      <section
-        data-section-id="cert-engineer-test-links"
-        className="glass-panel p-4 space-y-3 scroll-mt-20"
-      >
-        <header className="flex items-center gap-2 flex-wrap">
-          <FlaskConical size={16} className="text-primary" />
-          <h3 className="text-base font-semibold font-display text-heading">
-            Test before you submit
-          </h3>
-        </header>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {TEST_LINKS.map(({ to, label, desc }) => (
-            <Link
-              key={to}
-              to={to}
-              className="group rounded-lg border border-border bg-card/30 p-3 hover:border-primary/40"
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground group-hover:text-primary">
-                <BadgeCheck size={14} className="text-primary" aria-hidden="true" />
-                {label}
-                <ArrowRight size={12} aria-hidden="true" />
-              </span>
-              <span className="mt-1 block text-xs text-muted-foreground leading-snug">{desc}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <CardGrid
+        title="Test before you submit"
+        dataAttrs={{ 'data-section-id': 'cert-engineer-test-links' }}
+        className="scroll-mt-20"
+        cards={TEST_LINKS.map(({ to, label, desc }) => ({
+          id: to,
+          title: label,
+          body: <p className="type-small text-muted-foreground">{desc}</p>,
+          action: {
+            label: verbLabel('open'),
+            ariaLabel: `${verbLabel('open')} ${label}`,
+            href: to,
+          },
+        }))}
+      />
     </div>
   )
 }

@@ -234,6 +234,43 @@ export function reconcileMovedContentStatus(
   return out
 }
 
+/** The sections a lesson has, by lesson id: `{ id, label }` rows as the manifests list them. */
+type SectionsOf = (moduleId: string) => readonly { id: string }[] | undefined
+
+/**
+ * Release 4.229.0 gave the Learn reader new section ids (every heading now sits inside a tracked
+ * section), so a lesson finished under the old sections has sections it never saw as separate
+ * units. Owner decision 10 (27 Nov 2026): a lesson completed before 4.229 shows every section as
+ * read; sections new in 4.229 count only for new reads, so a lesson that was only partly read
+ * keeps exactly the sections it had. Nothing is removed or reset.
+ *
+ * Run once, in the store migration that introduced the sections (idempotent anyway: it only adds
+ * ticks, and only to a lesson already `completed`). Pure; returns a new map. A lesson that is
+ * `completed` but has no sections in the manifests is left as it is.
+ */
+export function markCompletedLessonsRead(
+  modules: Modules,
+  sectionsOf: SectionsOf = (id) => MANIFEST_BY_ID[id]?.learnSections
+): Modules {
+  const out: Modules = { ...modules }
+  for (const [moduleId, entry] of Object.entries(modules)) {
+    if (!entry || entry.status !== 'completed') continue
+    const sections = sectionsOf(moduleId) ?? []
+    if (sections.length === 0) continue
+    const checks = entry.learnSectionChecks ?? {}
+    if (sections.every((sec) => checks[sec.id] === true)) continue
+    // eslint-disable-next-line security/detect-object-injection -- ids come from the persisted map's own keys
+    out[moduleId] = {
+      ...entry,
+      learnSectionChecks: {
+        ...checks,
+        ...Object.fromEntries(sections.map((sec) => [sec.id, true])),
+      },
+    }
+  }
+  return out
+}
+
 /**
  * Persisted module ids that are no longer in the catalog and aren't covered by a
  * rename — i.e. removed modules whose progress is now orphaned. Non-destructive:

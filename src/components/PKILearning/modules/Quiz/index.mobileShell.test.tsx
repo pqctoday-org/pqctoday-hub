@@ -7,6 +7,10 @@ import { QUIZ_QUESTIONS, QUIZ_CATEGORIES } from '@/data/quizData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
+/** The question on screen: the options of Check yourself are labelled with its prompt. */
+const shownQuestion = () =>
+  (screen.queryByRole('radiogroup') ?? screen.getByRole('group')).getAttribute('aria-label') ?? ''
+
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
@@ -42,7 +46,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
   it('flag off: renders the desktop QuizIntro screen (topic/mode picker)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('PQC Knowledge Quiz')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('PQC Knowledge Quiz')
     expect(screen.queryByText('Nothing to quiz here yet')).not.toBeInTheDocument()
   })
 
@@ -61,17 +65,18 @@ describe('QuizModule — mobile UX layer wiring', () => {
     expect(
       screen.getByText(new RegExp(`Question 1 of ${realQuestionTexts.size}`))
     ).toBeInTheDocument()
-    const shownHeading = screen.getByRole('heading', { level: 3 })
-    expect(realQuestionTexts.has(shownHeading.textContent ?? '')).toBe(true)
+    expect(realQuestionTexts.has(shownQuestion())).toBe(true)
   })
 
-  it('flag on with no resolvable category and no persona: shows the stated placeholder, not a broken screen', () => {
+  it('flag on with no category in the link and no checkpoint: the same setup panel and topic cards as a laptop', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('Nothing to quiz here yet')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Set up your quiz' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Add topic: / }).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Nothing to quiz here yet')).not.toBeInTheDocument()
   })
 
-  it('flag on: answering every real question correctly shows 100% PASSED on MobileQuizResults', () => {
+  it('flag on: answering every real question correctly shows 100% and Pass on MobileQuizResults', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     // Smallest real category — fewest clicks, still real data end-to-end.
     const [category, categoryQuestions] = QUIZ_CATEGORIES.map(
@@ -82,7 +87,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
     renderQuiz(`/learn/quiz?category=${category.id}`, [category.id])
 
     for (let i = 0; i < categoryQuestions.length; i++) {
-      const shown = screen.getByRole('heading', { level: 3 }).textContent ?? ''
+      const shown = shownQuestion()
       const question = byQuestionText.get(shown)!
       const correctIds = Array.isArray(question.correctAnswer)
         ? question.correctAnswer
@@ -94,12 +99,12 @@ describe('QuizModule — mobile UX layer wiring', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
       const isLast = i === categoryQuestions.length - 1
       fireEvent.click(
-        screen.getByRole('button', { name: isLast ? 'See your result' : 'Next question' })
+        screen.getByRole('button', { name: isLast ? 'See results' : 'Next question' })
       )
     }
 
     expect(screen.getByText('100%')).toBeInTheDocument()
-    expect(screen.getByText('PASSED')).toBeInTheDocument()
+    expect(screen.getByText('Pass')).toBeInTheDocument()
   })
 
   it('flag on: Exit navigates back rather than reopening the desktop intro', () => {
@@ -122,7 +127,7 @@ describe('QuizModule — mobile UX layer wiring', () => {
         </Routes>
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Exit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exit quiz' }))
     expect(screen.getByText('Prior page')).toBeInTheDocument()
   })
 })
@@ -134,16 +139,13 @@ describe('QuizModule on a phone: the page names itself in every view', () => {
     renderQuiz(`/learn/quiz?category=${QUIZ_CATEGORIES[0].id}`, [QUIZ_CATEGORIES[0].id])
     expect(screen.getByText(/Question 1 of/)).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('PQC Quiz')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Checkpoint')
   })
 
-  it('has exactly one h1 on the placeholder shown when there is nothing to quiz', () => {
+  it('has exactly one h1 on the setup page of a phone', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     renderQuiz('/learn/quiz')
-    expect(screen.getByText('Nothing to quiz here yet')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    // The dashed box has the same 16 px side gutter, so it does not touch the screen edges.
-    expect(screen.getByText('Nothing to quiz here yet').parentElement).toHaveClass('mx-4')
   })
 })
 
@@ -227,14 +229,17 @@ describe('QuizModule on a phone: the final quiz offers a length choice (owner de
   })
 })
 
-describe('QuizModule on a desktop: "Quick" is not used for a different size than on the phone', () => {
-  it('the 5-minute button is called a short run, and sets the slider to 5 minutes (7 questions)', () => {
+describe('QuizModule on a desktop: lengths are 5, 15 and 45 minutes, and "Quick" is not used for a different size than on the phone', () => {
+  it('offers 5 minutes as a length (7 questions) and has no Quick button', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     renderQuiz('/learn/quiz')
     expect(screen.queryByRole('button', { name: /Quick/i })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Short run (5 min)' }))
-    const slider = screen.getByLabelText('Quiz duration in minutes')
-    expect(slider).toHaveValue('5')
-    expect(slider).toHaveAttribute('aria-valuetext', '5 minutes, 7 questions')
+    // No role is set, so the setup opens on Time.
+    expect(
+      screen.getByRole('radiogroup', { name: 'How much time do you have?' })
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: '5 min · 7 questions' }))
+    expect(screen.getByRole('radio', { name: '5 min · 7 questions' })).toBeChecked()
+    expect(screen.getByText('7 questions from', { exact: false })).toBeInTheDocument()
   })
 })

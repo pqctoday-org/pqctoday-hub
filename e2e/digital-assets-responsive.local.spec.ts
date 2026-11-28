@@ -47,11 +47,16 @@ for (const width of [1280, 390]) {
       expect(serious, `${route} at ${width}px`).toEqual([])
     }
 
+    // The workshop opens on the Bitcoin step; the strip's Ethereum step opens from the keyboard and
+    // the chain's own first step names its action.
     await page.goto('/learn/digital-assets?tab=workshop')
-    const bitcoin = page.getByRole('button', { name: /Bitcoin.*secp256k1/ })
-    await bitcoin.focus()
-    await expect(bitcoin).toBeFocused()
-    await bitcoin.press('Enter')
     await expect(page.getByText('1. Generate Source Key', { exact: true })).toBeVisible()
+    const ethereum = page
+      .getByRole('list', { name: 'Workshop steps' })
+      .getByRole('button', { name: /Ethereum Flow/ })
+    await ethereum.focus()
+    await expect(ethereum).toBeFocused()
+    await ethereum.press('Enter')
+    await expect(page.locator('[data-workshop-step="ethereum"]')).toBeVisible()
   })
 }

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { moduleHasReferences } from '../../common/ModuleReferencesTab'
+import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -29,7 +31,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(manifest.trackOrder).toBe(9)
     expect(content.moduleId).toBe('cloud-pqc')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-18')
+    expect(content.lastEdited).toBe('2026-11-28')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
     expect(content.algorithms.length).toBe(6)
   })
@@ -55,8 +57,8 @@ describe('CloudPqc module (LM-080)', () => {
       'Visual',
       'Workshop',
       'Exercises',
-      'References',
-      'Tools & Products',
+      ...(moduleHasReferences('cloud-pqc', undefined) ? ['References'] : []),
+      ...(moduleToolItems('cloud-pqc').length > 0 ? ['Tools & Products'] : []),
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
@@ -102,7 +104,7 @@ describe('CloudPqc module (LM-080)', () => {
   it('Step 3 (EdgeTlsKmsPlanner) switches failure modes and toggles cutover sequencer gates', () => {
     render(<EdgeTlsKmsPlanner />)
 
-    expect(screen.getByText(/ClientHello \(1,682 bytes/i)).toBeInTheDocument()
+    expect(screen.getByText(/ClientHello \(1,682 B/i)).toBeInTheDocument()
 
     const byokBtn = screen.getByRole('button', { name: /RSA-Only BYOK Import Boundary/i })
     fireEvent.click(byokBtn)

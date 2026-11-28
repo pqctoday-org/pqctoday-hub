@@ -2,18 +2,11 @@
 import { BREACH_SCENARIO_READER_METHOD } from '@/utils/breachScenarioReaderMethod'
 import React, { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router'
-import {
-  TrendingUp,
-  AlertTriangle,
-  DollarSign,
-  Sliders,
-  Zap,
-  Info,
-  Percent,
-  Clock,
-  BookOpen,
-} from 'lucide-react'
+import { AlertTriangle, Sliders, Zap, Info, Clock, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
+import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
+import { formatDuration, formatMoney as formatCurrency } from '@/lib/format'
 import { resolveIndustryBreachBaseline } from '@/utils/roiMath'
 import {
   US_VS_GLOBAL_BREACH_COST_MULTIPLIER,
@@ -95,27 +88,12 @@ function formatPct(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1)
 }
 
-function formatCurrency(amount: number): string {
-  const sign = amount < 0 ? '-' : ''
-  const a = Math.abs(amount)
-  if (a >= 1_000_000_000) return `${sign}$${(a / 1_000_000_000).toFixed(1)}B`
-  if (a >= 1_000_000) return `${sign}$${(a / 1_000_000).toFixed(1)}M`
-  if (a >= 1_000) return `${sign}$${(a / 1_000).toFixed(0)}K`
-  return `${sign}$${a.toFixed(0)}`
-}
-
 const DATA_CLASS_OPTIONS: DataSensitivityClass[] = [
   'general-pii',
   'payment-card',
   'health-record',
   'ip-trade-secret',
   'state-secret',
-]
-
-const ORG_SIZE_TIER_OPTIONS: { tier: OrgSizeTier; label: string }[] = [
-  { tier: 'smb', label: 'SMB' },
-  { tier: 'average', label: 'Average org' },
-  { tier: 'fortune1000', label: 'Fortune-1000-class' },
 ]
 
 export const BreachCostModel: React.FC<BreachCostModelProps> = ({
@@ -278,366 +256,296 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
   ])
 
   const pctIncrease = costs.classicalSLE > 0 ? (costs.delta / costs.classicalSLE) * 100 : 0
+  // The three CRQC-arrival cases (GRI 2025 survey bounds), drawn as bars and listed as a table.
+  const arrivalRange = [
+    { label: 'Low', pCrqc: costs.range.low.pCrqc, loss: costs.range.low.quantumALE },
+    { label: 'Central', pCrqc: costs.range.central.pCrqc, loss: costs.range.central.quantumALE },
+    { label: 'High', pCrqc: costs.range.high.pCrqc, loss: costs.range.high.quantumALE },
+  ]
+  const arrivalMax = Math.max(1, ...arrivalRange.map((r) => r.loss))
 
   return (
     <div className="space-y-6">
-      {/* ── Scenario Inputs ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Sliders size={16} className="text-primary shrink-0" />
-          Scenario Inputs
-        </summary>
-        <div className="mt-4">
-          <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
-            <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
-            <div className="text-xs text-muted-foreground">
-              <p>
-                Industry baseline ({industry}, {region === 'us' ? 'US' : 'global'}):{' '}
-                <span className="font-mono text-foreground font-semibold">
-                  {formatBreachBaselineUSD(baseline)}
-                </span>{' '}
-                — {baselineSource.label}
-                {region === 'us' && ', adjusted using the 2025 US-to-global ratio'}
-              </p>
-              <div className="flex items-center gap-2 mt-2">
-                <span>Region:</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setRegion('global')}
-                  className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
-                    region === 'global'
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'border-border hover:text-foreground'
-                  }`}
-                >
-                  Global
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setRegion('us')}
-                  className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
-                    region === 'us'
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'border-border hover:text-foreground'
-                  }`}
-                >
-                  US ({US_VS_GLOBAL_BREACH_COST_MULTIPLIER.toFixed(1)}× global)
-                </Button>
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label
-                htmlFor="breach-severity"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Breach Severity (× industry average)
-              </label>
-              <input
-                id="breach-severity"
-                type="range"
-                min={0.25}
-                max={4}
-                step={0.25}
-                value={breachScale}
-                onChange={(e) => setBreachScale(parseFloat(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0.25×</span>
-                <span className="text-sm font-mono text-primary">{breachScale.toFixed(2)}×</span>
-                <span>4×</span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="breach-years-data"
-                className="block text-sm font-medium text-foreground mb-2"
-              >
-                Years of Stored Data (HNDL)
-              </label>
-              <input
-                id="breach-years-data"
-                type="range"
-                min={1}
-                max={25}
-                value={yearsOfData}
-                onChange={(e) => setYearsOfData(parseInt(e.target.value))}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>1 yr</span>
-                <span className="text-sm font-mono text-primary">{yearsOfData} years</span>
-                <span>25 yrs</span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="breach-annual-prob"
-                className="block text-sm font-medium text-foreground mb-2 flex items-center gap-1"
-              >
-                <Percent size={13} className="text-muted-foreground" />
-                Annual Breach Probability
-              </label>
-              <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                {ORG_SIZE_TIER_OPTIONS.map(({ tier, label }) => (
+      {/* The inputs, together: one row on a phone that opens as a sheet. */}
+      <SetupSheet
+        count={9}
+        current={`${industry} · ${formatDuration(planningHorizonYears, 'yr')} horizon`}
+      >
+        {/* ── Scenario Inputs ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Sliders size={16} className="text-primary shrink-0" />
+            Scenario Inputs
+          </summary>
+          <div className="mt-4">
+            <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
+              <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
+              <div className="text-xs text-muted-foreground">
+                <p>
+                  Industry baseline ({industry}, {region === 'us' ? 'US' : 'global'}):{' '}
+                  <span className="font-mono text-foreground font-semibold">
+                    {formatBreachBaselineUSD(baseline)}
+                  </span>{' '}
+                  — {baselineSource.label}
+                  {region === 'us' && ', adjusted using the 2025 US-to-global ratio'}
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span>Region:</span>
                   <Button
-                    key={tier}
                     type="button"
                     variant="ghost"
-                    onClick={() => selectOrgSizeTier(tier)}
+                    onClick={() => setRegion('global')}
                     className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
-                      orgSizeTier === tier
+                      region === 'global'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border hover:text-foreground'
                     }`}
                   >
-                    {label} ({ANNUAL_BREACH_PROBABILITY_PCT[tier]}%)
+                    Global
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setRegion('us')}
+                    className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
+                      region === 'us'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'border-border hover:text-foreground'
+                    }`}
+                  >
+                    US ({US_VS_GLOBAL_BREACH_COST_MULTIPLIER.toFixed(1)}× global)
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <PairedSlider
+                id="breach-severity"
+                label="Breach Severity (× industry average)"
+                min={0.25}
+                max={4}
+                step={0.25}
+                value={breachScale}
+                onChange={(n) => setBreachScale(n)}
+                suffix="×"
+                formatEnd={(v) => `${v}×`}
+              />
+              <PairedSlider
+                id="breach-years-data"
+                label="Years of Stored Data (HNDL)"
+                min={1}
+                max={25}
+                value={yearsOfData}
+                onChange={(n) => setYearsOfData(n)}
+              />
+              <div>
+                <PickerField
+                  id="breach-org-size"
+                  label="Organization size"
+                  options={ORG_SIZE_TIER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                  value={orgSizeTier}
+                  onChange={(tier) => selectOrgSizeTier(tier as OrgSizeTier)}
+                  className="mb-3"
+                />
+                {/* 0.1 steps: the IRIS tier anchors are fractional (8.7 / 9.3 / 12.8) and whole-number
+                  steps silently truncated them the moment the slider was touched. */}
+                <PairedSlider
+                  id="breach-annual-prob"
+                  label="Annual Breach Probability"
+                  min={0}
+                  max={50}
+                  step={0.1}
+                  value={annualBreachProbPct}
+                  onChange={(n) => {
+                    setAnnualBreachProbPct(n)
+                    setAnnualBreachProbabilityOrigin('learner-assumption')
+                  }}
+                  suffix="%"
+                  formatEnd={(v) => `${v}%`}
+                />
+                <p className="text-xs text-muted-foreground mt-2">
+                  Active probability origin: {probabilityRecord.originLabel}. This is a scenario
+                  input, not a finding about the fictional organization.
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Reference anchor: {probabilityRecord.referenceProbabilityPct}% ({orgSizeTier};{' '}
+                  {probabilityRecord.referenceKind === 'source-anchor'
+                    ? 'historical typical-firm source reference'
+                    : 'Hub model-derived tier mapping'}
+                  ).{' '}
+                  <a
+                    href={BREACH_PROBABILITY_SOURCE_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary underline"
+                  >
+                    IRIS 2025 {probabilityRecord.referenceFigure}
+                  </a>{' '}
+                  supports the reference context only; edited and restored inputs are not
+                  source-verified.
+                </p>
+                {probabilityWasUnrecorded && (
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Loaded inputs did not record an annual breach probability. This run started from
+                    the organization-tier default; the original value was not recovered.
+                  </p>
+                )}
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
+                  organization size (Figures 6 and 7 of the report). The tiers sit close together
+                  because IRIS 2025's finding is that they have converged: small-firm risk has more
+                  than doubled since 2008 while the largest firms' has fallen. Drag the slider to
+                  override.
+                </p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        {/* ── Data sensitivity & horizon ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Clock size={16} className="text-primary shrink-0" />
+            Data Sensitivity &amp; Planning Horizon
+          </summary>
+          <div className="mt-4 space-y-4">
+            <div>
+              <span
+                id="data-sensitivity-label"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
+                What kind of data is at HNDL risk?
+              </span>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-labelledby="data-sensitivity-label"
+              >
+                {DATA_CLASS_OPTIONS.map((key) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setDataSensitivityClass(key)}
+                    className={`h-auto text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                      dataSensitivityClass === key
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'border-border text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {DATA_SENSITIVITY_LABELS[key]}
                   </Button>
                 ))}
               </div>
-              <input
-                id="breach-annual-prob"
-                type="range"
-                min={0}
-                max={50}
-                // 0.1 steps and parseFloat: the IRIS tier anchors are fractional
-                // (8.7 / 9.3 / 12.8) and parseInt silently truncated them to
-                // integers the moment the slider was touched.
-                step={0.1}
-                value={annualBreachProbPct}
-                onChange={(e) => {
-                  setAnnualBreachProbPct(parseFloat(e.target.value))
-                  setAnnualBreachProbabilityOrigin('learner-assumption')
-                }}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                <span>0%</span>
-                <span className="text-sm font-mono text-primary">{annualBreachProbPct}%</span>
-                <span>50%</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Active probability origin: {probabilityRecord.originLabel}. This is a scenario
-                input, not a finding about the fictional organization.
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Reference anchor: {probabilityRecord.referenceProbabilityPct}% ({orgSizeTier};{' '}
-                {probabilityRecord.referenceKind === 'source-anchor'
-                  ? 'historical typical-firm source reference'
-                  : 'Hub model-derived tier mapping'}
-                ).{' '}
-                <a
-                  href={BREACH_PROBABILITY_SOURCE_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary underline"
-                >
-                  IRIS 2025 {probabilityRecord.referenceFigure}
-                </a>{' '}
-                supports the reference context only; edited and restored inputs are not
-                source-verified.
-              </p>
-              {probabilityWasUnrecorded && (
-                <p className="text-xs text-muted-foreground mt-2">
-                  Loaded inputs did not record an annual breach probability. This run started from
-                  the organization-tier default; the original value was not recovered.
-                </p>
-              )}
-              <p className="text-[10px] text-muted-foreground mt-1">
-                Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
-                organization size (Figures 6 and 7 of the report). The tiers sit close together
-                because IRIS 2025's finding is that they have converged: small-firm risk has more
-                than doubled since 2008 while the largest firms' has fallen. Drag the slider to
-                override.
+              <p className="text-[10px] text-muted-foreground mt-2">
+                Shelf life:{' '}
+                <span className="font-mono text-foreground">{shelfLifeYears} years</span> &mdash;
+                how long this data class stays damaging if later decrypted.{' '}
+                {shelfLifeHasCitation
+                  ? 'Approximates automatic-declassification schedules (e.g. US EO 13526: 25 years).'
+                  : 'Assumption — no single authoritative source; adjust to your own retention/sensitivity policy.'}
               </p>
             </div>
-          </div>
-        </div>
-      </details>
-
-      {/* ── Data sensitivity & horizon ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Clock size={16} className="text-primary shrink-0" />
-          Data Sensitivity &amp; Planning Horizon
-        </summary>
-        <div className="mt-4 space-y-4">
-          <div>
-            <span
-              id="data-sensitivity-label"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              What kind of data is at HNDL risk?
-            </span>
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-labelledby="data-sensitivity-label"
-            >
-              {DATA_CLASS_OPTIONS.map((key) => (
-                <Button
-                  key={key}
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setDataSensitivityClass(key)}
-                  className={`h-auto text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                    dataSensitivityClass === key
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'border-border text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {DATA_SENSITIVITY_LABELS[key]}
-                </Button>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              Shelf life: <span className="font-mono text-foreground">{shelfLifeYears} years</span>{' '}
-              &mdash; how long this data class stays damaging if later decrypted.{' '}
-              {shelfLifeHasCitation
-                ? 'Approximates automatic-declassification schedules (e.g. US EO 13526: 25 years).'
-                : 'Assumption — no single authoritative source; adjust to your own retention/sensitivity policy.'}
-            </p>
-          </div>
-          <div>
-            <label
-              htmlFor="planning-horizon"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              Planning Horizon
-            </label>
-            <input
+            <PairedSlider
               id="planning-horizon"
-              type="range"
+              label="Planning Horizon"
               min={5}
               max={20}
               value={planningHorizonYears}
-              onChange={(e) => setPlanningHorizonYears(parseInt(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => setPlanningHorizonYears(n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
+              hint="Also the window used to look up CRQC-arrival probability below."
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>5 yrs</span>
-              <span className="text-sm font-mono text-primary">{planningHorizonYears} years</span>
-              <span>20 yrs</span>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Also the window used to look up CRQC-arrival probability below.
-            </p>
-          </div>
-          <div>
-            <label
-              htmlFor="discount-rate"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              Discount Rate (for future losses)
-            </label>
-            <input
+            <PairedSlider
               id="discount-rate"
-              type="range"
+              label="Discount Rate (for future losses)"
               min={0}
-              max={0.12}
-              step={0.01}
-              value={discountRateAnnual}
-              onChange={(e) => setDiscountRateAnnual(parseFloat(e.target.value))}
-              className="w-full accent-primary"
+              max={12}
+              step={1}
+              value={Math.round(discountRateAnnual * 100)}
+              onChange={(n) => setDiscountRateAnnual(n / 100)}
+              suffix="%"
+              formatEnd={(v) => `${v}%`}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>0%</span>
-              <span className="text-sm font-mono text-primary">
-                {Math.round(discountRateAnnual * 100)}%
-              </span>
-              <span>12%</span>
-            </div>
           </div>
-        </div>
-      </details>
+        </details>
 
-      {/* ── Quantum Assumptions ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Zap size={16} className="text-primary shrink-0" />
-          Quantum Assumptions
-        </summary>
-        <div className="mt-4">
-          <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
-            <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
-            <p className="text-xs text-muted-foreground">
-              Two separate ingredients: (1){' '}
-              <strong className="text-foreground">harvest-now-decrypt-later</strong> amplification —
-              once a quantum computer exists, a breach exposes years of accumulated harvested data,
-              decayed by how long this data class stays sensitive; and (2) the{' '}
-              <strong className="text-foreground">probability a CRQC exists</strong> within your
-              planning horizon, from the Global Risk Institute&apos;s 2025 expert survey. The
-              headline expected-loss figure blends both — it does not assume a CRQC already exists.
-            </p>
-          </div>
-          <div className="max-w-sm">
-            <label
-              htmlFor="breach-hndl-factor"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              HNDL Exposure Factor
-            </label>
-            <input
-              id="breach-hndl-factor"
-              type="range"
-              min={5}
-              max={100}
-              step={5}
-              value={hndlFactorPct}
-              onChange={(e) => setHndlFactorPct(parseInt(e.target.value))}
-              className="w-full accent-primary"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>5%</span>
-              <span className="text-sm font-mono text-primary">{hndlFactorPct}%</span>
-              <span>100%</span>
+        {/* ── Quantum Assumptions ── */}
+        <details className="glass-panel p-4" open>
+          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
+            <Zap size={16} className="text-primary shrink-0" />
+            Quantum Assumptions
+          </summary>
+          <div className="mt-4">
+            <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
+              <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground">
+                Two separate ingredients: (1){' '}
+                <strong className="text-foreground">harvest-now-decrypt-later</strong> amplification
+                — once a quantum computer exists, a breach exposes years of accumulated harvested
+                data, decayed by how long this data class stays sensitive; and (2) the{' '}
+                <strong className="text-foreground">probability a CRQC exists</strong> within your
+                planning horizon, from the Global Risk Institute&apos;s 2025 expert survey. The
+                headline expected-loss figure blends both — it does not assume a CRQC already
+                exists.
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground mt-2 font-mono">
-              Amplification (decay-adjusted):{' '}
-              <span className="text-foreground font-bold">{costs.hndlMultiplier.toFixed(2)}×</span>{' '}
-              &middot; decay factor {costs.decayFactor.toFixed(2)}
-            </p>
+            <div className="max-w-sm">
+              <PairedSlider
+                id="breach-hndl-factor"
+                label="HNDL Exposure Factor"
+                min={5}
+                max={100}
+                step={5}
+                value={hndlFactorPct}
+                onChange={(n) => setHndlFactorPct(n)}
+                suffix="%"
+                formatEnd={(v) => `${v}%`}
+              />
+              <p className="text-xs text-muted-foreground mt-2 font-mono">
+                Amplification (decay-adjusted):{' '}
+                <span className="text-foreground font-bold">
+                  {costs.hndlMultiplier.toFixed(2)}×
+                </span>{' '}
+                &middot; decay factor {costs.decayFactor.toFixed(2)}
+              </p>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </SetupSheet>
 
       {/* ── Per-event cost comparison (SLE) ── */}
       <div>
         <p className="text-xs text-muted-foreground mb-2">
           Cost <em>if</em> a breach occurs, assuming a CRQC already exists (single-loss expectancy):
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="glass-panel p-6 text-center">
-            <DollarSign size={24} className="mx-auto text-muted-foreground mb-2" />
-            <p className="text-sm text-muted-foreground mb-1">Classical Breach</p>
-            <p className="text-3xl font-bold text-foreground">
-              {formatCurrency(costs.classicalSLE)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">{industry} average × severity</p>
-          </div>
-          <div className="glass-panel p-6 text-center border-status-error/30 border-2">
-            <AlertTriangle size={24} className="mx-auto text-status-error mb-2" />
-            <p className="text-sm text-muted-foreground mb-1">Quantum-Enabled Breach</p>
-            <p className="text-3xl font-bold text-status-error">
-              {formatCurrency(costs.quantumSLE)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              If CRQC exists — includes decayed HNDL exposure
-            </p>
-          </div>
-          <div className="glass-panel p-6 text-center">
-            <TrendingUp size={24} className="mx-auto text-status-warning mb-2" />
-            <p className="text-sm text-muted-foreground mb-1">Additional Quantum Risk</p>
-            <p className="text-3xl font-bold text-status-warning">{formatCurrency(costs.delta)}</p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {pctIncrease.toFixed(0)}% increase over classical, if CRQC exists
-            </p>
-          </div>
-        </div>
+        <StatTiles
+          title="Cost if a breach occurs"
+          tiles={[
+            {
+              id: 'classical-sle',
+              label: 'Classical Breach',
+              value: formatCurrency(costs.classicalSLE),
+              hint: `${industry} average × severity`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'quantum-sle',
+              label: 'Quantum-Enabled Breach',
+              value: formatCurrency(costs.quantumSLE),
+              hint: 'If CRQC exists — includes decayed HNDL exposure',
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'delta',
+              label: 'Additional Quantum Risk',
+              value: formatCurrency(costs.delta),
+              hint: `${pctIncrease.toFixed(0)}% increase over classical, if CRQC exists`,
+              origin: { word: 'Model' },
+            },
+          ]}
+        />
       </div>
 
       {/* ── Expected annual loss (ALE), probability-weighted ── */}
@@ -653,44 +561,61 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             quantum-conditional number above.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <p className="text-xs text-muted-foreground mb-1">Classical — annual expected loss</p>
-            <p className="text-xl font-bold text-foreground">
-              {formatCurrency(costs.classicalALE)}
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <p className="text-xs text-muted-foreground mb-1">
-              Quantum-weighted — annual expected loss
-            </p>
-            <p className="text-xl font-bold text-status-error">
-              {formatCurrency(costs.quantumALE)}
-            </p>
-          </div>
-        </div>
-        <div className="bg-muted/30 rounded-lg p-3">
-          <p className="text-[10px] text-muted-foreground mb-2">
-            Range across CRQC-arrival scenarios (GRI 2025 survey bounds) — not a single point
-            estimate:
-          </p>
-          <div className="flex items-center justify-between text-xs font-mono">
-            <span>
-              Low ({Math.round(costs.range.low.pCrqc * 100)}%):{' '}
-              <span className="text-foreground">{formatCurrency(costs.range.low.quantumALE)}</span>
-            </span>
-            <span>
-              Central ({Math.round(costs.range.central.pCrqc * 100)}%):{' '}
-              <span className="text-foreground font-bold">
-                {formatCurrency(costs.range.central.quantumALE)}
-              </span>
-            </span>
-            <span>
-              High ({Math.round(costs.range.high.pCrqc * 100)}%):{' '}
-              <span className="text-foreground">{formatCurrency(costs.range.high.quantumALE)}</span>
-            </span>
-          </div>
-        </div>
+        <StatTiles
+          title="Annual expected loss"
+          className="mb-3"
+          tiles={[
+            {
+              id: 'classical-ale',
+              label: 'Classical — annual expected loss',
+              value: formatCurrency(costs.classicalALE),
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'quantum-ale',
+              label: 'Quantum-weighted — annual expected loss',
+              value: formatCurrency(costs.quantumALE),
+              origin: { word: 'Model' },
+            },
+          ]}
+        />
+        <ChartPanel
+          title="Range across CRQC-arrival scenarios"
+          source="Range across CRQC-arrival scenarios (GRI 2025 survey bounds) — not a single point estimate."
+          table={{
+            columns: ['Scenario', 'CRQC probability', 'Annual expected loss'],
+            rows: arrivalRange.map((r) => [
+              r.label,
+              `${Math.round(r.pCrqc * 100)}%`,
+              formatCurrency(r.loss),
+            ]),
+          }}
+        >
+          <ul className="flex flex-col gap-3" aria-label="Range across CRQC-arrival scenarios">
+            {arrivalRange.map((r) => (
+              <li key={r.label} className="type-small">
+                <div className="flex justify-between gap-2 font-mono">
+                  <span>
+                    {r.label} ({Math.round(r.pCrqc * 100)}%)
+                  </span>
+                  <span
+                    className={
+                      r.label === 'Central' ? 'font-bold text-foreground' : 'text-foreground'
+                    }
+                  >
+                    {formatCurrency(r.loss)}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-muted">
+                  <div
+                    className="h-2 rounded-full bg-primary"
+                    style={{ width: `${(r.loss / arrivalMax) * 100}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ChartPanel>
         <p className="text-[10px] text-muted-foreground mt-2">
           Present value of the {planningHorizonYears}-year quantum-risk delta at{' '}
           {formatPct(discountRateAnnual * 100)}% discount:{' '}
@@ -712,33 +637,35 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
           If (data shelf life) + (migration time) exceeds the time until a CRQC exists, you are
           already too late.
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div className="flex flex-col gap-3 text-xs">
+          <StatTiles
+            title="Mosca inputs"
+            tiles={[
+              {
+                id: 'mosca-x',
+                label: 'x — shelf life',
+                value: formatDuration(shelfLifeYears, 'yr'),
+                origin: { word: 'Yours' },
+              },
+              {
+                id: 'mosca-z',
+                label: 'z — median CRQC year (consensus)',
+                value: String(Math.round(mosca.crqcYear)),
+                origin: { word: 'Catalogue' },
+              },
+            ]}
+          />
           <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-muted-foreground">x — shelf life</p>
-            <p className="font-mono text-foreground text-lg font-bold">{shelfLifeYears} yrs</p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <label htmlFor="migration-duration" className="text-muted-foreground block mb-1">
-              y — migration time
-            </label>
-            <input
+            <PairedSlider
               id="migration-duration"
-              type="range"
+              label="y — migration time"
               min={1}
               max={8}
               value={migrationDurationYears}
-              onChange={(e) => setMigrationDurationYears(parseInt(e.target.value))}
-              className="w-full accent-primary mb-1"
+              onChange={(n) => setMigrationDurationYears(n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
             />
-            <p className="font-mono text-foreground text-lg font-bold">
-              {migrationDurationYears} yrs
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-muted-foreground">z — median CRQC year (consensus)</p>
-            <p className="font-mono text-foreground text-lg font-bold">
-              {Math.round(mosca.crqcYear)}
-            </p>
           </div>
         </div>
         <div
@@ -787,10 +714,10 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             </span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
-            Sample corpus {yearsOfData}yr, shelf-life preset {shelfLifeYears}yr, decryption gap 0:
-            freshness-weighted years E ={' '}
+            Sample corpus {formatDuration(yearsOfData, 'yr')}, shelf-life preset{' '}
+            {formatDuration(shelfLifeYears, 'yr')}, decryption gap 0: freshness-weighted years E ={' '}
             <span className="text-foreground font-semibold">
-              {costs.range.central.effYears.toFixed(2)}yr
+              {formatDuration(Number(costs.range.central.effYears.toFixed(2)), 'yr')}
             </span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
@@ -806,7 +733,8 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             <span className="text-status-error font-bold">{formatCurrency(costs.quantumSLE)}</span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">
-            CRQC probability within {planningHorizonYears}yr horizon (consensus):{' '}
+            CRQC probability within {formatDuration(planningHorizonYears, 'yr')} horizon
+            (consensus):{' '}
             <span className="text-foreground font-semibold">{Math.round(costs.pCrqc * 100)}%</span>
           </p>
           <p className="text-xs font-mono text-muted-foreground">

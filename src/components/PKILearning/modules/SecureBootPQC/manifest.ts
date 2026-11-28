@@ -13,6 +13,10 @@ const manifest: ModuleManifest = {
     { id: 'firmware-signing', label: 'Firmware PQC Migration' },
     { id: 'tpm-attestation', label: 'TPM 2.0 Attestation' },
     { id: 'vendor-roadmaps', label: 'Firmware Vendor Roadmaps' },
+    {
+      id: 'supply-chain-firmware-integrity',
+      label: 'Hardware Supply Chain and Firmware Integrity at Scale',
+    },
   ],
   workshopSteps: [
     { id: 'boot-chain-analyzer', label: 'Secure Boot Chain Analyzer' },

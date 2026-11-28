@@ -23,12 +23,10 @@ afterEach(() => {
 describe('PCI listing historical capture attribution', () => {
   it('uses the recorded capture in both aliases, separately from the later subset recheck', () => {
     const view = renderReader()
-    expect(view).toHaveTextContent('Historical fixture capture: 24 September 2026.')
-    expect(view).toHaveTextContent('fixture captured 24 September 2026')
-    expect(view).toHaveTextContent(
-      'listings 4-40266 and 4-70041 were checked again on 22 October 2026'
-    )
-    expect(view).not.toHaveTextContent('30 October 2026')
+    expect(view).toHaveTextContent('Historical fixture capture: 24 Sep 2026.')
+    expect(view).toHaveTextContent('fixture captured 24 Sep 2026')
+    expect(view).toHaveTextContent('listings 4-40266 and 4-70041 were checked again on 22 Oct 2026')
+    expect(view).not.toHaveTextContent(/30 Oct(ober)? 2026/)
     expect(within(view).getByRole('link', { name: 'PCI SSC listing 4-40266' })).toHaveAttribute(
       'href',
       pciListingFixture.entries[0].sourceUrl

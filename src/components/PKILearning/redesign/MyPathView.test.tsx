@@ -6,6 +6,9 @@ import '@testing-library/jest-dom'
 import { MyPathView } from './MyPathView'
 import { useModuleStore } from '@/store/useModuleStore'
 import { PERSONAS } from '@/data/learningPersonas'
+import { useJourneyStore } from '@/store/useJourneyStore'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { resetJourneyWorld, saveTlsObjective } from '@/components/Journey/journeyTestUtils'
 
 const renderMyPath = (
   personaId: 'developer' | 'architect' | 'researcher' | 'cert-engineer' | 'executive' = 'developer'
@@ -52,16 +55,17 @@ describe('MyPathView — Essentials tier (A1)', () => {
     renderMyPath('executive')
     expect(screen.getByRole('button', { name: /^Start: / })).toBeEnabled()
     expect(screen.queryByRole('button', { name: /^Resume: / })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: /Full track/i }))
+    fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
     expect(screen.getByRole('button', { name: /^Start: / })).toBeEnabled()
   })
 
   it('defaults to the Essentials view with the capstone locked', () => {
     renderMyPath('developer')
     const count = PERSONAS.developer.essentials.length
-    expect(
-      screen.getByText(new RegExp(`Essentials — the core ${count} modules`))
-    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^Essentials/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
     expect(screen.getByText(new RegExp(`Finish the ${count} Essentials`))).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Locked/i })).toBeDisabled()
     // A locked capstone is not called a quiz the learner can take.
@@ -101,10 +105,8 @@ describe('MyPathView — Essentials tier (A1)', () => {
   it('keeps the Essentials / Full track labels apart from their times', () => {
     renderMyPath('cert-engineer')
     for (const name of [/^Essentials/, /^Full track/]) {
-      const tab = screen.getByRole('tab', { name })
-      // The button is a flex row, so the space in the text collapses: the gap has to come from the class.
-      expect(tab.className).toMatch(/(^|\s)gap-1(\s|$)/)
-      expect(tab).toHaveTextContent(/^(Essentials|Full track) \d+h/)
+      const option = screen.getByRole('radio', { name })
+      expect(option).toHaveTextContent(/^(Essentials|Full track) \d+h/)
     }
   })
 
@@ -143,8 +145,49 @@ describe('MyPathView — Essentials tier (A1)', () => {
 
   it('switches to the Full track journey via the toggle', () => {
     renderMyPath('developer')
-    expect(screen.getByText(/Essentials — the core/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('tab', { name: /Full track/i }))
-    expect(screen.getByLabelText(/curated learning journey/i)).toBeInTheDocument()
+    // Checkpoint quizzes are a closed section of the Full track only.
+    expect(screen.queryByRole('button', { name: /Checkpoint quizzes/ })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Checkpoint quizzes/ }))
+    expect(screen.getByRole('heading', { name: 'Checkpoint quizzes' })).toBeInTheDocument()
+  })
+})
+
+describe('MyPathView — the Your objectives section', () => {
+  beforeEach(() => {
+    resetJourneyWorld()
+    usePersonaStore.setState({ selectedPersona: 'architect' })
+  })
+
+  const objectivesRow = () => screen.getByRole('button', { name: /^Your objectives/ })
+
+  it('opens by itself while the learner has an active objective, and the reader can close it', () => {
+    saveTlsObjective('architect')
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('objective-workspace')).toBeInTheDocument()
+    fireEvent.click(objectivesRow())
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays closed with no active objective', () => {
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays closed when the only objective is paused', () => {
+    const id = saveTlsObjective('architect')
+    useJourneyStore.getState().pauseObjective(id)
+    renderMyPath('architect')
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('opens for a link to an objective even with none active', () => {
+    render(
+      <MemoryRouter initialEntries={['/learn?new=1']}>
+        <MyPathView personaId="architect" onOpenCatalog={() => {}} objectiveOpen />
+      </MemoryRouter>
+    )
+    expect(objectivesRow()).toHaveAttribute('aria-expanded', 'true')
   })
 })

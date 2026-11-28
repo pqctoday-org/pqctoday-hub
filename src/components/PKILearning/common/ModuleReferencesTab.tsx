@@ -1,17 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ExternalLink, BookOpen, CalendarCheck, Quote } from 'lucide-react'
-import { Link } from 'react-router'
-import { getLibraryItemsForModule } from '@/data/libraryData'
-import { LIFECYCLE_STYLES } from '@/utils/libraryLifecycle'
+import { Link, useNavigate } from 'react-router'
+import { getLibraryItemsForModule, type LibraryItem } from '@/data/libraryData'
+import { LIFECYCLE_CHIP_WORD } from '@/utils/libraryLifecycle'
 import {
   MODULE_LAST_REVIEWED,
   MODULE_LAST_EDITED,
   MODULE_CITED_STANDARDS,
 } from '@/data/moduleContentRegistry'
-import { EmptyState } from '@/components/ui/empty-state'
+import {
+  Chip,
+  EmptyState,
+  ProvenanceLine,
+  RelatedPanel,
+  type RelatedItem,
+} from '@/components/grammar'
+import { formatDate } from '@/lib/format'
+import type { KnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { MANIFEST_BY_ID } from '../manifest/registry'
 import { isInLearnPath } from '../manifest/learnPathScope'
 import { useActiveLearnPathId } from './useLearnPath'
+import { useLoadedKnowledgeReader } from './useLoadedKnowledgeReader'
 
 interface ModuleReferencesTabProps {
   moduleId: string
@@ -24,95 +32,105 @@ interface ModuleReferencesTabProps {
  * edits as reviews — 55 of 64 modules overstated their review date here, by a median
  * of 13 days and up to 148.
  *
- * A module with no review shows the updated date alone rather than a fabricated one.
- * Showing nothing where nothing is known is the point of the split.
+ * The review is the shared provenance line ("Not yet reviewed" when there is no review date);
+ * a module that was edited after its review says so on a second line. Showing nothing where
+ * nothing is known is the point of the split.
  */
-function LastReviewedNote({ moduleId }: { moduleId: string }) {
+function ReviewedNote({ moduleId }: { moduleId: string }) {
   const lastReviewed = MODULE_LAST_REVIEWED[moduleId] // eslint-disable-line security/detect-object-injection
   const lastEdited = MODULE_LAST_EDITED[moduleId] // eslint-disable-line security/detect-object-injection
   if (!lastReviewed && !lastEdited) return null
   return (
-    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-3">
-      <CalendarCheck size={13} aria-hidden="true" />
-      <span>
-        {lastReviewed ? `Content last reviewed ${lastReviewed}` : 'Not yet fact-checked'}
-        {lastEdited && lastEdited !== lastReviewed ? ` · last updated ${lastEdited}` : ''}
-      </span>
+    <div className="mb-3 flex flex-col gap-0.5">
+      <ProvenanceLine reviewed={Boolean(lastReviewed)} verified={lastReviewed} />
+      {lastEdited && lastEdited !== lastReviewed ? (
+        <p className="type-small text-muted-foreground">
+          Last updated {formatDate(lastEdited, 'day')}
+        </p>
+      ) : null}
     </div>
   )
 }
 
 /**
- * The standards this module's own content.ts cites, each linked into the
- * Library by reference id.
- *
- * Distinct from the list below it on purpose. That list is the library's view
- * — every row tagged with this module id, often dozens — and it answers "what
- * else is relevant here". This one answers "what does this module actually
- * teach from", which is a much shorter and more useful answer, and it was not
- * shown anywhere in the product before 2026-08-21.
+ * The record type of a library reference, as the knowledge file holds it (document, standard,
+ * guidance, framework, algorithm). Until the file loads, or for a reference it does not hold, the
+ * type is "document": the type chip then says the plainest true thing.
  */
-function CitedStandards({
-  moduleId,
-  onPath,
-}: {
-  moduleId: string
-  onPath: (refId: string) => boolean
-}) {
-  const raw = MODULE_CITED_STANDARDS[moduleId] // eslint-disable-line security/detect-object-injection
-  if (!raw || raw.length === 0) return null
-  // A module's content.ts can call getStandard() more than once for the same
-  // id (soc-implementation-pqc cited RFC 9846 and NIST IR 8547 twice each) —
-  // de-dup by id so a duplicate source call never renders a visible duplicate.
-  const seen = new Set<string>()
-  const cited = raw.filter((std) => {
-    if (seen.has(std.id)) return false
-    seen.add(std.id)
-    return onPath(std.id)
-  })
-  if (cited.length === 0) return null
+function libraryType(reader: KnowledgeReader | null, referenceId: string): string {
+  const hit = reader?.lookup(`/library?ref=${referenceId}`)
+  return hit?.found ? hit.record.type : 'document'
+}
+
+/** What follows a library reference's title: who issued it, what it is, where it stands. */
+function ReferenceFacts({ item }: { item: LibraryItem }) {
+  const word = LIFECYCLE_CHIP_WORD[item.lifecycleLabel]
   return (
-    <section className="mb-6">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5 mb-1">
-        <Quote size={14} aria-hidden="true" />
-        Cited in this module
-      </h3>
-      <p className="text-xs text-muted-foreground mb-3">
-        The documents this module&apos;s claims are drawn from. Each opens its Library entry.
-      </p>
-      <ul className="space-y-2 list-none">
-        {cited.map((std) => (
-          <li key={std.id} className="glass-panel p-3">
-            <Link
-              to={std.deepLink}
-              className="text-sm font-semibold text-foreground hover:text-primary transition-colors"
-            >
-              {std.title || std.id}
-            </Link>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-xs text-muted-foreground font-mono">{std.id}</span>
-              {std.organization && (
-                <span className="text-xs text-muted-foreground">{std.organization}</span>
-              )}
-              {std.type && (
-                <span className="text-xs px-1.5 py-0.5 rounded border border-border text-muted-foreground bg-muted/30">
-                  {std.type}
-                </span>
-              )}
-              {/* Status is shown deliberately: a learner should see
-                  "Planned Standard (not yet published)" next to FIPS 206 rather
-                  than infer from its absence. */}
-              {std.status && (
-                <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                  {std.status}
-                </span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      {item.authorsOrOrganization && (
+        <span className="type-small font-semibold text-muted-foreground">
+          {item.authorsOrOrganization}
+        </span>
+      )}
+      <Chip family="category" word={item.documentType} />
+      {/* The Library's lifecycle label, so a draft is never read as a final document; the raw
+          status stays as a tooltip. */}
+      <span title={item.documentStatus || undefined}>
+        {word ? (
+          <Chip family="lifecycle" word={word} />
+        ) : (
+          <Chip family="category" word={item.lifecycleLabel} />
+        )}
+      </span>
+      {item.pqcRound && <Chip family="category" word={item.pqcRound} />}
+      {item.mathFamily?.map((fam) => (
+        <Chip key={fam} family="category" word={fam} />
+      ))}
+      {/* A paid standard is still worth naming — ISO/IEC 18013-5 defines the mdoc format whether
+          or not a reader can download it — but the link goes to a shop, not a document. Say so on
+          the link itself rather than letting it read as a download. */}
+      {item.accessType === 'paid' && <Chip family="category" word="Purchase required" />}
+    </>
   )
+}
+
+/** The line under a library reference: what it is, and for a paid one that the link is a shop. */
+function ReferenceNote({ item }: { item: LibraryItem }) {
+  return (
+    <>
+      {item.accessType === 'paid' && (
+        <span className="block">
+          {item.authorsOrOrganization || 'The publisher'} sells this standard — the link above is a
+          purchase page, not a free download.
+          {item.freeSummaryUrl && (
+            <>
+              {' '}
+              <a
+                href={item.freeSummaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary-legible underline"
+              >
+                Read a free summary
+              </a>{' '}
+              (an abstract describing the standard — not the standard itself).
+            </>
+          )}
+        </span>
+      )}
+      <span className="block">{item.shortDescription}</span>
+    </>
+  )
+}
+
+/** Whether the module has any reference to list on the active path. A module without one has no References tab. */
+export function moduleHasReferences(moduleId: string, activePathId: string | undefined): boolean {
+  const manifest = MANIFEST_BY_ID[moduleId] // eslint-disable-line security/detect-object-injection
+  const refPaths = manifest?.referencePaths
+  const onPath = (refId: string) =>
+    isInLearnPath(refPaths ? { paths: refPaths[refId] } : undefined, activePathId) // eslint-disable-line security/detect-object-injection
+  const cited = (MODULE_CITED_STANDARDS[moduleId] ?? []).some((s) => onPath(s.id)) // eslint-disable-line security/detect-object-injection
+  return cited || getLibraryItemsForModule(moduleId).some((i) => onPath(i.referenceId))
 }
 
 export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
@@ -126,9 +144,19 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
   const refPaths = manifest?.referencePaths
   const onPath = (refId: string) =>
     isInLearnPath(refPaths ? { paths: refPaths[refId] } : undefined, activePathId) // eslint-disable-line security/detect-object-injection
+  const navigate = useNavigate()
+  const reader = useLoadedKnowledgeReader()
 
   const citedAll = MODULE_CITED_STANDARDS[moduleId] ?? [] // eslint-disable-line security/detect-object-injection
-  const cited = citedAll.filter((s) => onPath(s.id))
+  // A module's content.ts can call getStandard() more than once for the same id
+  // (soc-implementation-pqc cited RFC 9846 and NIST IR 8547 twice each) — de-dup by id so a
+  // duplicate source call never renders a visible duplicate.
+  const seen = new Set<string>()
+  const cited = citedAll.filter((std) => {
+    if (seen.has(std.id) || !onPath(std.id)) return false
+    seen.add(std.id)
+    return true
+  })
   // Anything already named above is not repeated here — matched against every
   // cited id, not just the visible ones, so scoping can never resurrect a
   // document in the lower list that the upper list has hidden.
@@ -137,117 +165,77 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
     (i) => !citedIds.has(i.referenceId) && onPath(i.referenceId)
   )
 
-  if (items.length === 0 && cited.length === 0) {
+  // Opening a reference goes where it says: a Hub address through the router, a document outside
+  // the Hub in its own tab (the panel does that itself).
+  const hrefOf = new Map<string, string>()
+  const citedRows: RelatedItem[] = cited.map((std) => {
+    hrefOf.set(std.id, std.deepLink)
+    return {
+      tag: std.id,
+      title: std.title || std.id,
+      type: libraryType(reader, std.id),
+      href: std.deepLink,
+      extra: (
+        <>
+          <span className="type-code text-muted-foreground">{std.id}</span>
+          {std.organization && (
+            <span className="type-small text-muted-foreground">{std.organization}</span>
+          )}
+          {std.type && <Chip family="category" word={std.type} />}
+          {/* Status is shown deliberately: a learner should see "Planned Standard (not yet
+              published)" next to FIPS 206 rather than infer from its absence. */}
+          {std.status && <Chip family="category" word={std.status} />}
+        </>
+      ),
+    }
+  })
+  const furtherRows: RelatedItem[] = items.map((item) => ({
+    tag: item.referenceId,
+    title: item.documentTitle,
+    type: libraryType(reader, item.referenceId),
+    href: item.downloadUrl,
+    external: true,
+    extra: <ReferenceFacts item={item} />,
+    note: <ReferenceNote item={item} />,
+  }))
+  const open = (tag: string) => {
+    const to = hrefOf.get(tag)
+    if (to) navigate(to)
+  }
+
+  if (furtherRows.length === 0 && citedRows.length === 0) {
     return (
       <div>
-        <LastReviewedNote moduleId={moduleId} />
-        <EmptyState
-          icon={<BookOpen size={32} />}
-          title="No references yet"
-          description="This module doesn't have linked references — the Learn tab is the place to dive in."
-        />
+        <ReviewedNote moduleId={moduleId} />
+        <EmptyState thing="references" reason="not-recorded" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
-      <LastReviewedNote moduleId={moduleId} />
-      <CitedStandards moduleId={moduleId} onPath={onPath} />
-      {items.length > 0 && (
-        <p className="text-sm text-muted-foreground mb-4">
-          {cited.length > 0 ? 'Further s' : 'S'}tandards, RFCs, and guidance documents relevant to
-          this module. All items are also available in the{' '}
-          <Link to="/library" className="text-primary hover:underline">
-            Standards Library
-          </Link>
-          .
-        </p>
+    <div className="space-y-4">
+      <ReviewedNote moduleId={moduleId} />
+      {citedRows.length > 0 && (
+        <section>
+          <RelatedPanel title="Cited in this module" items={citedRows} onOpen={open} />
+          <p className="mt-2 type-small text-muted-foreground">
+            The documents this module&apos;s claims are drawn from. Each opens its Library entry.
+          </p>
+        </section>
       )}
-      {items.map((item) => (
-        <div key={item.referenceId} className="glass-panel p-4 flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start gap-2 flex-wrap">
-              <a
-                href={item.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
-              >
-                {item.documentTitle}
-                <ExternalLink
-                  size={12}
-                  className="shrink-0 opacity-50 group-hover:opacity-100 transition-opacity"
-                />
-              </a>
-              {/* A paid standard is still worth naming — ISO/IEC 18013-5 defines
-                  the mdoc format whether or not a reader can download it — but
-                  the link above goes to a shop, not a document. Say so on the
-                  link itself rather than letting it read as a download. */}
-              {item.accessType === 'paid' && (
-                <span className="text-xs px-1.5 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 whitespace-nowrap">
-                  Purchase required
-                </span>
-              )}
-            </div>
-            {item.accessType === 'paid' && (
-              <p className="text-xs text-muted-foreground mt-1">
-                {item.authorsOrOrganization || 'The publisher'} sells this standard — the link above
-                is a purchase page, not a free download.
-                {item.freeSummaryUrl && (
-                  <>
-                    {' '}
-                    <a
-                      href={item.freeSummaryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline inline-flex items-center gap-1"
-                    >
-                      Read a free summary
-                      <ExternalLink size={10} className="shrink-0" />
-                    </a>{' '}
-                    <span className="opacity-80">
-                      (an abstract describing the standard — not the standard itself).
-                    </span>
-                  </>
-                )}
-              </p>
-            )}
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-xs text-muted-foreground font-medium">
-                {item.authorsOrOrganization}
-              </span>
-              <span className="text-xs px-1.5 py-0.5 rounded border border-border text-muted-foreground bg-muted/30">
-                {item.documentType}
-              </span>
-              {/* The Library's lifecycle label (Released, Draft, …) so a draft is
-                  never read as a final document; the raw status stays as a tooltip. */}
-              <span
-                className={`text-xs px-1.5 py-0.5 rounded ${LIFECYCLE_STYLES[item.lifecycleLabel].badge}`}
-                title={item.documentStatus || undefined}
-              >
-                {LIFECYCLE_STYLES[item.lifecycleLabel].label}
-              </span>
-              {item.pqcRound && (
-                <span className="text-xs px-1.5 py-0.5 rounded bg-info/10 text-info border border-info/20">
-                  {item.pqcRound}
-                </span>
-              )}
-              {item.mathFamily?.map((fam) => (
-                <span
-                  key={fam}
-                  className="text-xs px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20"
-                >
-                  {fam}
-                </span>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              {item.shortDescription}
-            </p>
-          </div>
-        </div>
-      ))}
+      {furtherRows.length > 0 && (
+        <section>
+          <p className="mb-3 type-body text-muted-foreground">
+            {citedRows.length > 0 ? 'Further s' : 'S'}tandards, RFCs, and guidance documents
+            relevant to this module. All items are also available in the{' '}
+            <Link to="/library" className="text-primary-legible underline">
+              Standards Library
+            </Link>
+            .
+          </p>
+          <RelatedPanel title="Further reading" items={furtherRows} onOpen={open} />
+        </section>
+      )}
     </div>
   )
 }

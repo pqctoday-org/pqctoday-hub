@@ -51,15 +51,9 @@ describe('Step13TimelinePressure', () => {
     expect(internal).toBeInTheDocument()
     fireEvent.click(internal)
     expect(useAssessmentStore.getState().timelinePressure).toBe('internal-deadline')
-    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
+    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).toBeChecked()
     // The published milestone is not marked as the chosen one.
-    expect(screen.getByRole('radio', { name: /Near published deadline/i })).toHaveAttribute(
-      'aria-checked',
-      'false'
-    )
+    expect(screen.getByRole('radio', { name: /Near published deadline/i })).not.toBeChecked()
   })
 
   it('records a published milestone and an internal target as different choices', () => {
@@ -84,14 +78,8 @@ describe('Step13TimelinePressure', () => {
     // so the reader sees a label that is true of both, not "Internal deadline".
     expect(useAssessmentStore.getState().timelinePressure).toBe('internal-deadline')
     // The reader's pick is the published deadline, so only that card is the chosen one.
-    expect(screen.getByRole('radio', { name: /Far published deadline/i })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
-    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).toHaveAttribute(
-      'aria-checked',
-      'false'
-    )
+    expect(screen.getByRole('radio', { name: /Far published deadline/i })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).not.toBeChecked()
     expect(
       screen.getByText(/our own target date, or a published deadline more than 3 years away/i)
     ).toBeInTheDocument()
@@ -102,10 +90,7 @@ describe('Step13TimelinePressure', () => {
     useAssessmentStore.getState().setCountry('Testland')
     useAssessmentStore.getState().setTimelinePressure('internal-deadline')
     render(<Step13TimelinePressure />)
-    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
+    expect(screen.getByRole('radio', { name: /Own target or distant deadline/i })).toBeChecked()
   })
 
   it('still offers the internal-target option when the country has no published milestone', () => {

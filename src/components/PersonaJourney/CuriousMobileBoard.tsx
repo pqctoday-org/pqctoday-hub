@@ -5,6 +5,7 @@ import { Search, Menu, X, Bot, Map, HelpCircle, type LucideIcon } from 'lucide-r
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Input } from '@/components/ui/input'
+import { ChoiceChips } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useCommandPaletteStore } from '@/store/useCommandPaletteStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
@@ -214,47 +215,24 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
 
       {/* ── Scrollable body: hero + HNDL card + labs-gating note ────────────── */}
       <div className="flex-1 overflow-y-auto px-5 pb-28 pt-6">
-        {/* Board option switcher. Horizontally scrollable rather than wrapped:
-            six chips wrapping at 390px would push the headline below the fold,
-            and the headline is what this board is for. */}
-        <div
-          className="-mx-5 mb-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1"
-          role="radiogroup"
-          aria-label="Choose what you want to do"
-          data-testid="board-variant-chips"
-        >
-          {variants.map((v) => {
-            const selected = v.id === active.id
-            return (
-              <Button
-                key={v.id}
-                type="button"
-                variant="ghost"
-                size="sm"
-                role="radio"
-                aria-checked={selected}
-                title={v.chipDescription}
-                data-testid={`board-variant-chip-${v.id}`}
-                onClick={() => onSelectVariant?.(v.id)}
-                className={cn(
-                  'h-auto shrink-0 snap-start rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors',
-                  selected
-                    ? 'bg-primary/10 text-primary'
-                    : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                )}
-              >
-                {v.chipLabel}
-              </Button>
-            )
-          })}
-        </div>
+        <ChoiceChips
+          className="mb-5"
+          label="Choose what you want to do"
+          testId="board-variant-chips"
+          value={active.id}
+          options={variants.map((v) => ({
+            value: v.id,
+            label: v.chipLabel,
+            title: v.chipDescription,
+            testId: `board-variant-chip-${v.id}`,
+          }))}
+          onChange={(id) => onSelectVariant?.(id)}
+        />
 
         <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
           {board.heroEyebrow}
         </p>
-        <h1 className="font-display text-heading mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">
-          {board.headline}
-        </h1>
+        <h1 className="page-title mt-3">{board.headline}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{board.sub}</p>
 
         <div className="mt-5 flex flex-col gap-3">

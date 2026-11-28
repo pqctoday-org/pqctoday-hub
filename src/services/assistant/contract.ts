@@ -93,6 +93,8 @@ export interface AssistantRow {
   kind: string
   /** The canonical tag (`LIB:FIPS 203`, `GL:ml-kem`, `LM-008`, `LM-008/s:intro`, `TOOL:tls-simulator`, `PAGE:library`). */
   tag: string
+  /** The knowledge record's type (`guidance`, `algorithm`, `module`, `page`): what the tab of the row is read from. Absent in an answer saved before this and on a role-path row. */
+  type?: string
   /** The Hub's own title for the record. */
   title: string
   /** The plain origin, without the word "Source:": "Hub glossary", "NIST standard". Records only; `null` for a lesson or page. */
@@ -180,6 +182,8 @@ export interface AssistantNameCard {
   kind: string
   title: string
   tag: string
+  /** The knowledge record's type, read from the knowledge file when the answer is built, so the card is placed on its type's tab. */
+  type?: string
   link: string
   goLink: string
   extract: string

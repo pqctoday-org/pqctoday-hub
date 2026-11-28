@@ -33,12 +33,15 @@ for (const width of [1280, 390]) {
         .getByRole('region', { name: 'Crypto Agility sample checks' })
         .locator('section')
         .filter({ has: page.getByRole('heading', { name: 'Predict a one-byte change' }) })
-      await sample.getByRole('button', { name: 'Run valid → mutate → restore sample' }).click()
-      const status = sample.getByRole('status')
-      await expect(status).toContainText('original control true')
-      await expect(status).toContainText(
-        'Altered signature accepted: false. Restored original: true.'
-      )
+      await sample.getByRole('button', { name: 'Run tamper test' }).click()
+      // The tamper test shows three rows: the original, the changed copy and the restored copy.
+      const rows = sample.getByRole('list', { name: 'Tamper test' }).getByRole('listitem')
+      await expect(rows).toHaveCount(3)
+      await expect(rows.nth(0)).toContainText('Valid')
+      await expect(rows.nth(1)).toContainText('Rejected as expected')
+      await expect(rows.nth(1)).toContainText('Changed byte 0 of the signature')
+      await expect(rows.nth(1)).toContainText('ML-DSA-65')
+      await expect(rows.nth(2)).toContainText('Valid')
     })
 
     test('secret-envelope recovery and rejection results match the downloadable object', async ({
@@ -79,13 +82,17 @@ for (const width of [1280, 390]) {
     test('policy input errors recover and changed applicability changes the decision', async ({
       page,
     }) => {
-      await page.goto('/business/tools/policy-generator')
-      const sample = page.locator('details').filter({
-        has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
-          exact: true,
-        }),
-      })
-      await sample.locator('summary').click()
+      // The practice box lives in the Learn module; the Business tool page no longer carries it.
+      await page.goto('/learn/secrets-management-pqc?tab=workshop&step=1')
+      const sample = page
+        .locator('details')
+        .filter({
+          has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
+            exact: true,
+          }),
+        })
+        .last()
+      await sample.locator('summary').first().click()
       await sample.getByLabel('Migration completion year').fill('')
       await sample.getByRole('button', { name: 'Evaluate the fictional scenario' }).click()
       await expect(sample.getByRole('alert')).toContainText('whole completion year')
@@ -166,7 +173,7 @@ for (const width of [1280, 390]) {
     await expect(status).toContainText('TC=1')
     await tcp.click()
     await expect(status).toContainText('SERVFAIL')
-    await sample.getByRole('radio', { name: '4096 bytes' }).check()
+    await sample.getByRole('radio', { name: '4096 B' }).check()
     await sample.getByRole('checkbox').uncheck()
     await udp.click()
     await expect(status).toContainText('AD=1')

@@ -36,7 +36,7 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
       id: 'signature-sizes',
       title: '1. Compare Signature Sizes Against the DNS UDP Ceiling',
       description:
-        'Step through RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44, and SLH-DSA-SHA2-128s signature sizes against DNS’s practical ~1,232-byte UDP response limit.',
+        'Step through RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44, and SLH-DSA-SHA2-128s signature sizes against DNS’s practical ~1,232 B UDP response limit.',
       badge: 'Sizes',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:

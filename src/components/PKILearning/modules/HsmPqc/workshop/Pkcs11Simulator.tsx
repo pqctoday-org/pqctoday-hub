@@ -108,7 +108,7 @@ export const runStep = async (
         `  Public Key Handle:  0x${pubHandle.toString(16).padStart(8, '0')}`,
         `  Private Key Handle: 0x${privHandle.toString(16).padStart(8, '0')}`,
         '  Algorithm:          ML-KEM-768',
-        '  Public Key Size:    1,184 bytes',
+        '  Public Key Size:    1,184 B',
         '  Token Object:       NO (session key)',
         '  Mechanism:          CKM_ML_KEM_KEY_PAIR_GEN (0x0000000f)',
         '  Parameter Set:      CKP_ML_KEM_768 (0x00000002)',
@@ -124,7 +124,7 @@ export const runStep = async (
       return [
         'CKR_OK',
         '  Attribute:    CKA_VALUE (0x00000011)',
-        `  Length:       ${pubBytes.length} bytes  ← FIPS 203 ML-KEM-768 encapsulation key`,
+        `  Length:       ${pubBytes.length} B  ← FIPS 203 ML-KEM-768 encapsulation key`,
         `  Key bytes:    ${hex} … (truncated)`,
         '  Key Type:     CKK_ML_KEM (0x00000049)',
         '  Exportable:   YES (public key)',
@@ -148,9 +148,9 @@ export const runStep = async (
         'CKR_OK',
         `  Derived Key Handle: 0x${secretHandle.toString(16).padStart(8, '0')} (CKK_GENERIC_SECRET)`,
         '  Mechanism:          CKM_ML_KEM (0x00000017)',
-        `  KEM Ciphertext:     ${ciphertextBytes.length} bytes  ← FIPS 203 ML-KEM-768 ciphertext`,
+        `  KEM Ciphertext:     ${ciphertextBytes.length} B  ← FIPS 203 ML-KEM-768 ciphertext`,
         `  CT bytes:           ${ctHex} … (truncated)`,
-        '  Shared Secret:      32 bytes (derived key object)',
+        '  Shared Secret:      32 B (derived key object)',
       ].join('\n')
     }
 
@@ -166,13 +166,13 @@ export const runStep = async (
         secret1.length === 32 && secret2.length === 32 && secret1.every((b, i) => b === secret2[i])
       if (!match)
         throw new Error(
-          'Sample ML-KEM check failed: the recovered 32-byte secret does not match the sender secret.'
+          'Sample ML-KEM check failed: the recovered 32 B secret does not match the sender secret.'
         )
       return [
         'CKR_OK',
         `  Recovered Key Handle: 0x${recovered.toString(16).padStart(8, '0')}`,
         '  Key Type:             CKK_GENERIC_SECRET → AES-256',
-        '  Key Size:             256 bits (32 bytes)',
+        '  Key Size:             256 bits (32 B)',
         `  Secrets Match:        ${match ? 'YES ✓  ← KEM correctness verified' : 'NO ✗  ← ERROR'}`,
         '  CKA_SENSITIVE:        FALSE (extractable for demo)',
         '  Mechanism:            CKM_ML_KEM (0x00000017)',
@@ -192,7 +192,7 @@ export const runStep = async (
         'CKR_OK',
         `  Public Key Handle:  0x${dPub.toString(16).padStart(8, '0')}`,
         `  Private Key Handle: 0x${dPriv.toString(16).padStart(8, '0')}`,
-        `  Signature Length:   ${sig.length} bytes  ← FIPS 204 ML-DSA-65`,
+        `  Signature Length:   ${sig.length} B  ← FIPS 204 ML-DSA-65`,
         '  Algorithm:          CKM_ML_DSA (0x0000001d)',
         '  NIST Level:         3',
         '  Calls used:         C_MessageSignInit + C_SignMessage + C_MessageSignFinal',
@@ -213,8 +213,8 @@ export const runStep = async (
         valid ? 'CKR_OK' : 'CKR_SIGNATURE_INVALID',
         `  Verification:    ${valid ? 'VALID ✓' : 'INVALID ✗'}`,
         '  Algorithm:       CKM_ML_DSA (0x0000001d)',
-        `  Public Key Size: 1,952 bytes  ← FIPS 204 ML-DSA-65 verification key`,
-        `  Signature Input: ${sig.length} bytes`,
+        `  Public Key Size: 1,952 B  ← FIPS 204 ML-DSA-65 verification key`,
+        `  Signature Input: ${sig.length} B`,
         '  Calls used:      C_MessageVerifyInit + C_VerifyMessage + C_MessageVerifyFinal',
       ].join('\n')
     }
@@ -234,11 +234,11 @@ export const runStep = async (
         'CKR_OK',
         `  EC Public Key:      0x${ecPair.pubHandle.toString(16).padStart(8, '0')} (P-256, CKM_EC_KEY_PAIR_GEN)`,
         `  EC Private Key:     0x${ecPair.privHandle.toString(16).padStart(8, '0')}`,
-        `  ML-KEM Public Key:  0x${mlkemPair2.pubHandle.toString(16).padStart(8, '0')} (1,184 bytes)`,
+        `  ML-KEM Public Key:  0x${mlkemPair2.pubHandle.toString(16).padStart(8, '0')} (1,184 B)`,
         `  ML-KEM Private Key: 0x${mlkemPair2.privHandle.toString(16).padStart(8, '0')}`,
         `  AES-256 Wrap Key:   0x${aesWrap.toString(16).padStart(8, '0')} (CKM_AES_KEY_GEN)`,
         wrapped
-          ? `  Wrapped Secret:     ${wrapped.length} bytes (CKM_AES_KEY_WRAP, 0x00002109)`
+          ? `  Wrapped Secret:     ${wrapped.length} B (CKM_AES_KEY_WRAP, 0x00002109)`
           : '  Note: Run steps 1-3 first to wrap the ML-KEM shared secret',
       ].join('\n')
     }
@@ -573,7 +573,7 @@ export const Pkcs11Simulator: React.FC = () => {
             ) : (
               <Play size={14} className="mr-1" fill="currentColor" />
             )}
-            {isStepRunning ? 'Running…' : hsm.isReady ? 'Execute (Live WASM)' : 'Execute Operation'}
+            {isStepRunning ? 'Running…' : 'Run step'}
           </Button>
         ) : (
           <div className="mb-4">

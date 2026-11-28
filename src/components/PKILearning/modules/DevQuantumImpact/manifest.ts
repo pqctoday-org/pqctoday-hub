@@ -6,9 +6,9 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "Your code doesn't call 'RSA' — it calls a library, and libraries are what quietly change under you when the underlying algorithm gets swapped. Knowing what breaks (key sizes, signature sizes, TLS handshakes) is the difference between a migration and an outage.",
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Knowledge & Skills' },
-    { id: 'how-to-act', label: 'How to Act' },
+    { id: 'why-it-matters', label: 'For the Developer / Engineer' },
+    { id: 'what-to-learn', label: 'Knowledge Domains' },
+    { id: 'how-to-act', label: 'Workshop: 4 Steps' },
   ],
   workshopSteps: [
     { id: 'why-it-matters', label: 'Why It Matters' },

@@ -19,12 +19,11 @@ import {
   BookOpen,
   Activity,
   AlertTriangle,
-  CheckCircle,
   XCircle,
   Scale,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/ui/CopyButton'
+import { PickerField, ValueCard, Verdict } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { getRandomBytes } from '@/utils/webCrypto'
@@ -37,7 +36,7 @@ import {
   SP800_90B_STARTUP_SAMPLES,
   type TestResult,
 } from '../utils/entropyTests'
-import { formatHex, binnedFrequency, xorBytes } from '../utils/outputFormatters'
+import { binnedFrequency, xorBytes } from '../utils/outputFormatters'
 import {
   combine,
   condition,
@@ -80,6 +79,7 @@ import { RbgConstructionPanel } from './RbgConstructionPanel'
 import { sourceCombiningRunManifest } from '../utils/entropyRunRecords'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import { RunRecordActions } from '@/components/shared/RunRecordActions'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 
@@ -134,22 +134,8 @@ const CLASS_ITEMS = [
   { id: 'none', label: 'None named' },
 ]
 
-/** Hex display for a labelled byte array */
-const HexDisplay: React.FC<{ label: string; data: Uint8Array }> = ({ label, data }) => (
-  <div className="space-y-1">
-    <div className="flex items-center justify-between">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <CopyButton
-        text={formatHex(data)}
-        label="Copy"
-        className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-      />
-    </div>
-    <pre className="font-mono text-sm text-foreground bg-muted/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-      {formatHex(data)}
-    </pre>
-  </div>
-)
+/** Copy the whole value of a value card (no spaces). */
+const copyHex = (value: string) => void navigator.clipboard?.writeText(value)
 
 /** One check result, with the group-appropriate wording and its limit. */
 const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: string }> = ({
@@ -164,15 +150,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
   >
     <div className="flex items-center justify-between gap-2">
       <span className="text-sm font-semibold text-foreground">{result.name}</span>
-      <span
-        className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-          result.passed
-            ? 'bg-status-success/20 text-status-success'
-            : 'bg-status-error/20 text-status-error'
-        }`}
-      >
-        {result.passed ? okLabel : badLabel}
-      </span>
+      <Verdict word={result.passed ? 'Pass' : 'Fail'} detail={result.passed ? okLabel : badLabel} />
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
@@ -195,7 +173,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
           <div
             key={i}
             className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} bytes`}
+            title={`Bin ${i}: ${count} B`}
           >
             <div
               className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
@@ -219,13 +197,9 @@ const SourceHealthPanel: React.FC<{
     <div className="flex items-center justify-between gap-2 flex-wrap">
       <p className="text-sm font-semibold text-foreground">{name}</p>
       {health.failed ? (
-        <span className="flex items-center gap-1 text-xs font-bold text-status-error">
-          <XCircle size={14} /> Failure signalled — samples excluded
-        </span>
+        <Verdict word="Fail" detail="Failure signalled — samples excluded" />
       ) : (
-        <span className="flex items-center gap-1 text-xs font-bold text-status-success">
-          <CheckCircle size={14} /> No failure signalled
-        </span>
+        <Verdict word="Pass" detail="No failure signalled" />
       )}
     </div>
     <p className="text-xs font-medium text-muted-foreground">
@@ -272,6 +246,11 @@ export const SourceCombiningDemo: React.FC = () => {
   // Raw sources
   const [conditionA, setConditionA] = useState<RawSourceCondition>('healthy')
   const [conditionB, setConditionB] = useState<RawSourceCondition>('healthy')
+  const [collectionError, setCollectionError] = useState<{
+    a: RawSourceCondition
+    b: RawSourceCondition
+    message: string
+  } | null>(null)
   const [rawA, setRawA] = useState<Uint8Array | null>(null)
   const [rawB, setRawB] = useState<Uint8Array | null>(null)
   const [onDemandA, setOnDemandA] = useState<TestResult[] | null>(null)
@@ -384,8 +363,23 @@ export const SourceCombiningDemo: React.FC = () => {
 
   const collectRaw = useCallback(
     (a: RawSourceCondition, b: RawSourceCondition) => {
-      setRawA(simulateRawSamples(a, TOTAL_SAMPLES, getRandomBytes))
-      setRawB(simulateRawSamples(b, TOTAL_SAMPLES, getRandomBytes))
+      setCollectionError(null)
+      try {
+        const nextA = simulateRawSamples(a, TOTAL_SAMPLES, getRandomBytes)
+        const nextB = simulateRawSamples(b, TOTAL_SAMPLES, getRandomBytes)
+        setRawA(nextA)
+        setRawB(nextB)
+      } catch (error) {
+        setCollectionError({
+          a,
+          b,
+          message:
+            error instanceof Error
+              ? error.message
+              : 'The browser could not collect the requested samples.',
+        })
+        return
+      }
       setCollected({ a, b, at: new Date().toISOString() })
       setOnDemandA(null)
       setOnDemandB(null)
@@ -696,14 +690,32 @@ export const SourceCombiningDemo: React.FC = () => {
           <Play size={16} className="mr-2" />
           Collect raw samples
         </Button>
+        {collectionError && (
+          <PlaygroundToolOutput
+            label="Raw source samples"
+            state="error"
+            error={collectionError.message}
+            onRetry={() => collectRaw(collectionError.a, collectionError.b)}
+          />
+        )}
         {requestA && requestB && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <HexDisplay label="Source A — request samples (64)" data={requestA} />
+              <ValueCard
+                label="Source A — request samples"
+                note="Simulated raw samples from Source A, which undergo SP 800-90B health tests before conditioning."
+                value={requestA}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={requestA} />
             </div>
             <div className="space-y-2">
-              <HexDisplay label="Source B — request samples (64)" data={requestB} />
+              <ValueCard
+                label="Source B — request samples"
+                note="Simulated raw samples from Source B, which undergo SP 800-90B health tests before conditioning."
+                value={requestB}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={requestB} />
             </div>
           </div>
@@ -846,9 +858,11 @@ export const SourceCombiningDemo: React.FC = () => {
           )}
           {combinedResult && (
             <>
-              <HexDisplay
-                label={`Assembled input (${combinedResult.length} bytes)`}
-                data={combinedResult}
+              <ValueCard
+                label="Assembled input"
+                note="Health-tested samples from Source A and Source B combined using SP 800-90C concatenation."
+                value={combinedResult}
+                onCopy={copyHex}
               />
               {includedInputs.length === 2 && (
                 <div className="rounded-lg border border-border bg-muted/30 p-3">
@@ -898,7 +912,12 @@ export const SourceCombiningDemo: React.FC = () => {
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
           {conditionedResult && (
             <>
-              <HexDisplay label="Conditioned output (32 bytes)" data={conditionedResult} />
+              <ValueCard
+                label="Conditioned output"
+                note="The assembled input after Hash_df, SHA-256, HMAC, or AES-CMAC conditioning via SoftHSMv3."
+                value={conditionedResult}
+                onCopy={copyHex}
+              />
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
@@ -930,18 +949,23 @@ export const SourceCombiningDemo: React.FC = () => {
             Step 5: Expand with HKDF — demonstration only
           </h3>
           <p className="text-xs text-muted-foreground">
-            HKDF-Expand (RFC 5869) stretches the block to 64 bytes so the diagnostics have something
-            to look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
+            HKDF-Expand (RFC 5869) stretches the block to 64 B so the diagnostics have something to
+            look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
             construction. In a real design the conditioned entropy seeds an approved DRBG — see the
             DRBG State Machine step.
           </p>
           <Button variant="outline" onClick={handleExpand} disabled={isRunning}>
             <ArrowRight size={16} className="mr-2" />
-            Expand to 64 bytes
+            Expand to 64 B
           </Button>
           {expandedResult && (
             <>
-              <HexDisplay label="Expanded output (64 bytes)" data={expandedResult} />
+              <ValueCard
+                label="Expanded output"
+                note="The output expanded from the conditioned result in the combining chain."
+                value={expandedResult}
+                onCopy={copyHex}
+              />
               <FrequencyHistogram data={expandedResult} />
               <Button
                 variant="outline"
@@ -989,19 +1013,13 @@ export const SourceCombiningDemo: React.FC = () => {
         </p>
 
         <div className="space-y-1">
-          <p className="text-xs font-medium text-foreground">Counterexamples</p>
-          <div className="flex flex-wrap gap-2">
-            {COUNTEREXAMPLES.map((cx) => (
-              <Button
-                key={cx.id}
-                size="sm"
-                variant={activeCounterexample === cx.id ? 'secondary' : 'outline'}
-                onClick={() => applyCounterexample(cx.id)}
-              >
-                {cx.label}
-              </Button>
-            ))}
-          </div>
+          <PickerField
+            id="source-counterexamples"
+            label="Counterexamples"
+            options={COUNTEREXAMPLES.map((cx) => ({ value: cx.id, label: cx.label }))}
+            value={activeCounterexample ?? ''}
+            onChange={(id) => applyCounterexample(id as CounterexampleId)}
+          />
           {activeCounterexample && (
             <p className="text-xs text-muted-foreground">
               {COUNTEREXAMPLES.find((c) => c.id === activeCounterexample)?.story}
@@ -1010,9 +1028,11 @@ export const SourceCombiningDemo: React.FC = () => {
         </div>
 
         {activeCounterexample === 'malicious-cancellation' && requestB && (
-          <HexDisplay
-            label="Attacker sets A = B: A ⊕ B (first 32 bytes)"
-            data={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
+          <ValueCard
+            onCopy={copyHex}
+            label="Attacker sets A = B: A ⊕ B (first 32 B)"
+            note="The first 32 B of A ⊕ B when an attacker sets Source A equal to Source B."
+            value={xorBytes(requestB.slice(0, 32), requestB.slice(0, 32))}
           />
         )}
 

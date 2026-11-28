@@ -60,7 +60,12 @@ test('developer persona without stored region lands on All regions (no implied r
   await expect(page.getByRole('heading', { name: /Migration timeline/i })).toBeVisible({
     timeout: 15000,
   })
-  await expect(page.getByTestId('timeline-coverage-by-region')).toBeVisible({ timeout: 10000 })
+  // The region tiles are the closed "Coverage by region" section after the list (the region
+  // filter itself is in the facet column); open it to see them.
+  await page.getByRole('button', { name: /^Coverage by region/ }).click()
+  await expect(page.getByRole('region', { name: 'Events by region' })).toBeVisible({
+    timeout: 10000,
+  })
 
   const anyActiveRegionPill = page.getByRole('button', {
     pressed: true,

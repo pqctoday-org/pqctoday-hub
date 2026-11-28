@@ -18,10 +18,10 @@ const RARITY_STYLES: Record<AchievementRarity, string> = {
 }
 
 const RARITY_LABELS: Record<AchievementRarity, string> = {
-  common: 'Achievement Unlocked',
-  uncommon: 'Achievement Unlocked',
-  rare: 'Rare Achievement',
-  epic: 'Epic Achievement',
+  common: 'Achievement unlocked',
+  uncommon: 'Achievement unlocked',
+  rare: 'Rare achievement',
+  epic: 'Epic achievement',
 }
 
 export function AchievementToast() {
@@ -92,11 +92,14 @@ export function AchievementToast() {
           // them a real defect. A transform-only motion keeps the text at full
           // contrast for its whole life; the panel leaves through the bottom
           // edge instead of dissolving.
+          // On a phone the toast sits above the bottom bar and above whatever a tool pins there
+          // (the pinned Save, or the next operation from PINNED_NEXT_ON_PHONE: 48 px at 8 px over
+          // the bar), so the pinned action stays visible and clickable while the toast shows.
           initial={{ y: 96, scale: 0.95 }}
           animate={{ y: 0, scale: 1 }}
           exit={{ y: 160, scale: 0.95 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-6 left-4 right-4 md:right-auto md:left-6 z-toast max-w-xs print:hidden`}
+          className={`${isEmbedded ? 'absolute bottom-6' : 'fixed bottom-6 max-md:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[body:has([data-pinned-save])_&]:bottom-[calc(var(--mobile-nav-height)+72px)] max-md:[body:has([data-tool-frame]_.pinned-next-on-phone)_&]:bottom-[calc(var(--mobile-nav-height)+72px)]'} left-4 right-4 md:left-auto md:right-6 z-toast max-w-xs print:hidden`}
           role="status"
           aria-live="polite"
           aria-label={`Achievement unlocked: ${achievement.title}`}
@@ -108,9 +111,7 @@ export function AchievementToast() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="uppercase mb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                  {rarityLabel}
-                </p>
+                <p className="type-eyebrow mb-0.5 text-heading">{rarityLabel}</p>
                 <p className="text-sm font-bold text-foreground">{achievement.title}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{achievement.description}</p>
               </div>

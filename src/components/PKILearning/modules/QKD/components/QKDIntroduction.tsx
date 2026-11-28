@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import { Shield, Radio, Zap, AlertTriangle, Key, Server, Globe, Satellite } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface QKDIntroductionProps {
@@ -18,7 +18,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
   return (
     <div className="space-y-6 w-full">
       {/* Section 1: What is QKD? */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="what-is-qkd">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Shield size={20} /> What is Quantum Key Distribution?
         </h2>
@@ -58,7 +58,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section 2: BB84 Protocol */}
       <section data-section-id="bb84" className="glass-panel p-6 scroll-mt-20">
@@ -129,7 +129,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 3: State of the Art */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="state-of-the-art">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Zap size={20} /> State of the Art
         </h2>
@@ -205,10 +205,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Notable milestones: Micius satellite (China, 2016), Beijing-Shanghai 2,000 km backbone
           (2017), BT/Toshiba commercial metro network (UK, 2022).
         </p>
-      </section>
+      </ReaderSection>
 
       {/* Section 4: Satellite QKD */}
-      <section className="glass-panel p-6">
+      <ReaderSection sectionId="satellite-qkd">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Satellite size={20} /> Satellite QKD
         </h2>
@@ -363,10 +363,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Explore all satellite and terrestrial deployments interactively in the Workshop tab (Part
           3: Global Deployments).
         </p>
-      </section>
+      </ReaderSection>
 
       {/* Section 5: Limitations & NIST Position */}
-      <section className="glass-panel p-6 border-l-4 border-l-warning">
+      <ReaderSection sectionId="limitations-nist-position" className="border-l-4 border-l-warning">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <AlertTriangle size={20} /> Limitations &amp; NIST Position
         </h2>
@@ -449,7 +449,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </div>
           </div>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section 6: QKD + Classical KEM */}
       <section data-section-id="integration" className="glass-panel p-6 scroll-mt-20">
@@ -587,7 +587,6 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <Radio size={18} /> Try the BB84 Simulator
         </Button>
       </div>
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="foundations" />
       <ReadingCompleteButton />
     </div>
   )

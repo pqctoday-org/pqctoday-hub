@@ -18,18 +18,21 @@ import {
 const SHOTS = process.env.E2E_SHOT_DIR
 
 /**
- * A row of an answer that opens a record on another page: the record's own detail drawer or dialog
- * must be fully visible and usable (never under the Assistant drawer), the way back must be reachable
- * with a real pointer, and returning shows the answer again. Real pointer clicks throughout.
+ * A row of an answer that opens a record on another page: the record opens in the page's record viewer
+ * (the one right-hand panel, a bottom sheet on a phone), which must be fully visible and usable (never
+ * under the Assistant drawer), the way back must be reachable with a real pointer, and returning shows
+ * the answer again. Real pointer clicks throughout.
  */
+
+/** The opened record: the shared record viewer, named after its record. */
+const recordViewer = (page: Page) => page.getByRole('complementary', { name: /^Record: / }).last()
 
 const KINDS: readonly {
   kind: string
   question: string
   open: string | RegExp
   url: RegExp
-  inlineOnWide?: string
-  /** A plain page with no dialog at either width (a lesson): only the way back is checked. */
+  /** A plain page with no record viewer at either width (a lesson): only the way back is checked. */
   plainPage?: boolean
 }[] = [
   {
@@ -47,8 +50,8 @@ const KINDS: readonly {
   {
     kind: 'Lesson',
     question: 'When is the CNSA 2.0 deadline?',
-    open: 'Go to module: PKI',
-    url: /\/learn\/pki/,
+    open: 'Go to module: Government & Defense PQC',
+    url: /\/learn\/government-defense-pqc/,
     plainPage: true,
   },
   {
@@ -68,27 +71,21 @@ const KINDS: readonly {
     question: 'who leads PQC standards',
     open: /^Go to page: Steve Stevens/,
     url: /\/leaders\?leader=/,
-    // The wide Leaders page shows the record in its own column rather than a dialog.
-    inlineOnWide: 'Steve Stevens',
   },
 ]
 
 /**
- * Where the page's open dialog is topmost: its own centre and its right edge, where the docked drawer sits. The drawer steps
- * behind a page dialog one animation frame after the dialog appears (it watches the page for dialogs), so the points are read
- * until they are all the dialog's, not once the instant it shows.
+ * Where the opened record is topmost: its own centre and its right edge, where the docked drawer sits. The drawer steps
+ * behind a record viewer that opens while it shows one animation frame after the viewer appears (it watches the page),
+ * so the points are read until they are all the record's, not once the instant it shows.
  */
-async function expectDialogOnTop(page: Page) {
+async function expectRecordOnTop(page: Page) {
   const probe = () =>
     page.evaluate(() => {
-      const modals = [
-        ...document.querySelectorAll<HTMLElement>(
-          '[aria-modal="true"]:not([data-assistant-layout])'
-        ),
-      ]
-      const modal = modals[modals.length - 1]
-      if (!modal) return { found: false, hits: [] as boolean[] }
-      const box = modal.getBoundingClientRect()
+      const viewers = [...document.querySelectorAll<HTMLElement>('[data-record-viewer]')]
+      const viewer = viewers[viewers.length - 1]
+      if (!viewer) return { found: false, hits: [] as boolean[] }
+      const box = viewer.getBoundingClientRect()
       const points: [number, number][] = [
         [box.left + box.width / 2, box.top + box.height / 2],
         [Math.min(box.right, window.innerWidth) - 40, box.top + box.height / 2],
@@ -121,7 +118,7 @@ for (const [name, viewport] of [
       await seedHub(page)
     })
 
-    for (const { kind, question, open, url, inlineOnWide, plainPage } of KINDS) {
+    for (const { kind, question, open, url, plainPage } of KINDS) {
       test(`${kind}: the opened record is fully visible and usable, and the way back restores the answer`, async ({
         page,
       }) => {
@@ -140,7 +137,7 @@ for (const [name, viewport] of [
         await expect(page).toHaveURL(url)
 
         if (plainPage) {
-          // A lesson: no dialog. The way back is offered on the page, on a phone too.
+          // A lesson: no record viewer. The way back is offered on the page, on a phone too.
           await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
             timeout: 30_000,
           })
@@ -153,38 +150,27 @@ for (const [name, viewport] of [
           return
         }
 
-        if (inlineOnWide && !isPhone(page)) {
-          // Not a dialog: the record sits in the page, beside the drawer. It must not be under it.
-          const record = page.locator('main').getByText(inlineOnWide).first()
-          await expect(record).toBeVisible({ timeout: 30_000 })
-          await record.scrollIntoViewIfNeeded()
-          const covered = await record.evaluate((el) => {
-            const r = el.getBoundingClientRect()
-            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-            return Boolean(hit?.closest('[data-assistant-layout]'))
-          })
-          expect(covered, 'the record is not under the Assistant drawer').toBe(false)
-          const back = returnControl(page)
-          await expect(back).toBeVisible()
-          const box = (await back.boundingBox())!
-          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-          await expect(page).toHaveURL(/\/learn/)
-          await expect(answerOf(drawerOf(page), question)).toBeVisible()
-          return
-        }
-
-        const dialog = page.locator('[aria-modal="true"]:not([data-assistant-layout])').last()
-        await expect(dialog).toBeVisible({ timeout: 30_000 })
+        const record = recordViewer(page)
+        await expect(record).toBeVisible({ timeout: 30_000 })
         if (SHOTS)
           await page.screenshot({
             path: `${SHOTS}/after-open-${kind.toLowerCase().replace(/ /g, '-')}-${viewport.width}.png`,
           })
-        await expectDialogOnTop(page)
+        await expectRecordOnTop(page)
 
         // The way back is reachable with a real pointer, and stays out of the record's way.
         const back = returnControl(page)
         await expect(back).toHaveCount(1)
         await expect(back).toBeVisible()
+        expect(
+          await back.evaluate((el) => {
+            const r = el.getBoundingClientRect()
+            return el.contains(
+              document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            )
+          }),
+          'nothing covers the way back'
+        ).toBe(true)
         if (isPhone(page)) {
           await expect(drawerOf(page)).toHaveCount(0)
         } else {
@@ -193,14 +179,15 @@ for (const [name, viewport] of [
         }
 
         // The record is usable: a real pointer click on its own Close control closes it.
-        const close = dialog.getByRole('button', { name: /^close/i }).first()
+        const close = record.getByRole('button', { name: /^close/i }).first()
         if ((await close.count()) > 0 && (await close.isVisible())) {
           const box = (await close.boundingBox())!
           await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-          await expect(dialog).toHaveCount(0)
+          await expect(record).toHaveCount(0)
           if (!isPhone(page)) {
             // With the record closed, the drawer is in front again and its answer is still there.
             await expect(drawerOf(page)).toBeVisible()
+            await expect(drawerOf(page)).toHaveClass(/z-panel(?!-)/)
             await expect(answerOf(drawerOf(page), question)).toBeVisible()
           }
         } else {
@@ -224,9 +211,7 @@ for (const [name, viewport] of [
         await reveal(answer, answer.getByRole('button', { name: /^Library document/ }))
       ).click()
       await expect(page).toHaveURL(/\/library\?ref=/)
-      await expect(
-        page.locator('[aria-modal="true"]:not([data-assistant-layout])').last()
-      ).toBeVisible({ timeout: 30_000 })
+      await expect(recordViewer(page)).toBeVisible({ timeout: 30_000 })
       const back = returnControl(page)
       await expect(back).toBeVisible()
       const box = (await back.boundingBox())!

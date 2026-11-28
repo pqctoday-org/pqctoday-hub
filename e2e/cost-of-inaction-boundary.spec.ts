@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 test('zero breach probability removes breach loss while retaining migration costs', async ({
   page,
@@ -27,13 +28,13 @@ test('zero breach probability removes breach loss while retaining migration cost
   await expect(page.getByText(/expected breach loss is \$0 in both scenarios/i)).toBeVisible()
 
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: '.md', exact: true }).click()
+  await chooseDownload(page, 'md')
   let markdown = ''
   for await (const chunk of await (await download).createReadStream()) markdown += chunk.toString()
   expect(markdown).toMatch(/Annual breach probability \| 0%/)
   expect(markdown).toMatch(/Probability input origin \| Learner (scenario )?assumption/i)
   expect(markdown).toMatch(/Expected breach loss \| \$0 \|/)
-  expect(markdown).toMatch(/Migrate now.*\| \$1\.0M \|/i)
+  expect(markdown).toMatch(/Migrate now.*\| \$1M \|/i)
   await page.getByRole('button', { name: /reset financial assumptions/i }).click()
   await expect(probability).toHaveValue(baseline)
   await expect(page.getByText(/expected breach loss is \$0 in both scenarios/i)).toHaveCount(0)

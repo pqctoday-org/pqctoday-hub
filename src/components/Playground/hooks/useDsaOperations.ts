@@ -122,7 +122,7 @@ export const useDsaOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: 'Sign (secp256k1)',
-            result: `Signature: ${sigBytes.length} bytes`,
+            result: `Signature: ${sigBytes.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'verify') {
@@ -168,7 +168,7 @@ export const useDsaOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: 'Sign (Ed448 OpenSSL)',
-            result: `Signature: ${sigFile.data.length} bytes`,
+            result: `Signature: ${sigFile.data.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'verify') {
@@ -221,7 +221,7 @@ export const useDsaOperations = ({
           addLog({
             keyLabel: selectedKey.name,
             operation: `Sign (${selectedKey.algorithm})`,
-            result: `Signature: ${signature.length} bytes`,
+            result: `Signature: ${signature.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'verify') {
@@ -288,7 +288,7 @@ export const useDsaOperations = ({
           addLog({
             keyLabel: key.name,
             operation: `Sign (${key.algorithm.startsWith('LMS-') ? 'LMS WASM' : isLiboqsSigAlgorithm(key.algorithm) ? 'liboqs' : 'WASM'})`,
-            result: `Signature: ${signatureBytes.length} bytes`,
+            result: `Signature: ${signatureBytes.length} B`,
             executionTime: end - start,
           })
         } else if (type === 'verify') {

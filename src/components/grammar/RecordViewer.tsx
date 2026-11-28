@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * Part H: the one record viewer (UX grammar v2.1, section 3.1, V1 to V9). One right-hand drawer
+ * for every record type; on a phone a bottom sheet of min(40dvh, 340px) with the title row and
+ * the actions pinned. It replaces the nine viewer patterns; the page lanes switch to it one by one.
+ *
+ * Enter on a focused row opens it (RecordRow, DataTable). Esc closes it and returns focus to the
+ * row that opened it. Ask Assistant replaces the viewer with the Assistant (one right panel), which
+ * shows "Back to record" (`recordReturn.ts`, `RecordReturnBar.tsx`).
+ *
+ * The viewer sits at the panel layer (`z-panel`) by default, above the top bar: a page passes no
+ * `className` for that. Its V8 slot is filled from the knowledge file's links through the shared
+ * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
+ */
+import * as React from 'react'
+import { ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { StoryRow } from '@/components/storybook'
+import { labelFor } from '@/data/recordTypes'
+import { Chip, type ChipProps } from './Chip'
+import { ProvenanceLine, type ProvenanceLineProps } from './FixedLines'
+import type { RelationTable } from './relationPhrase'
+import { HeadingLevelProvider, Heading } from './headingLevel'
+import { RelatedPanel, type RelatedItem } from './RelatedPanel'
+import { useRelatedRecords } from './relatedAdapter'
+import { useRecordReturnStore, useViewerReplaced } from './recordReturn'
+import { RoleButton } from './RoleButton'
+import { verbIcon, verbLabel } from './verbs'
+
+export interface ViewerFact {
+  /** A field key: it is shown through the label dictionary (D6), so `OrgName` reads "Issued by". */
+  key: string
+  value: string
+  /** Show the whole value, not one sentence (a "via module" note names its module and certificate number). */
+  full?: boolean
+  /** The label to show, when the key is not a field name (a fact the page works out itself). Without it the key goes through the label dictionary. */
+  label?: string
+}
+
+export interface ViewerRecord {
+  /** The tag: the single ID (V1, mono). */
+  tag: string
+  /** The record's type chip text, e.g. "Threat". */
+  typeLabel: string
+  /** V1: the status chip, if the type has one. */
+  status?: ChipProps
+  /** V1: more chips after the status chip (a freshness chip). */
+  chips?: ChipProps[]
+  /** V2: the title. Null shows the tag and, with `titleFromSummary`, the note. */
+  title: string | null
+  titleFromSummary?: boolean
+  /** V3: identity line. Fields use dictionary labels. */
+  issuedBy?: string
+  date?: string
+  /** V3: one more line under the identity line (the document's own dates, kept apart from the date the record was checked). */
+  identityNote?: string
+  /** V9: the page keeps this record (Save is a toggle: `aria-pressed`). */
+  saved?: boolean
+  /** V4: summary + the provenance line. A record that is not a reviewed record (a revision log entry) leaves the line out. */
+  summary?: string
+  provenance?: ProvenanceLineProps
+  /** V5: key facts. Long free text shows one sentence and "…". */
+  facts?: ViewerFact[]
+  /** V6: the type's own detail panel. */
+  detail?: React.ReactNode
+  /** V7: "Source & trust". */
+  sourceAndTrust?: React.ReactNode
+  /** V8: related records. Left out, the viewer reads them from the knowledge file's links by tag (the shared adapter); a page gives a list only for a record the file does not hold. */
+  related?: RelatedItem[]
+  /** V9: the page of the record, for Open. */
+  href?: string
+}
+
+export interface ViewerNavigation {
+  noun: string
+  position: number
+  total: number
+  onPrevious?: () => void
+  onNext?: () => void
+}
+
+export interface RecordViewerProps {
+  /** The open record, or null for closed. */
+  record: ViewerRecord | null
+  onClose: () => void
+  onAskAssistant: (tag: string) => void
+  onSave?: (tag: string) => void
+  /** The record is already saved: the Save action carries `aria-pressed`. */
+  saved?: boolean
+  onCopyLink: (tag: string) => void
+  onOpenRelated: (tag: string) => void
+  /** The knowledge file's `relations` section: a related record's phrase shows only for a pair with `approved: true` (D12). */
+  relations?: RelationTable
+  /** The ⋯ menu: Endorse and Flag. */
+  onEndorse?: (tag: string) => void
+  onFlag?: (tag: string) => void
+  navigation?: ViewerNavigation
+  className?: string
+}
+
+const CAP = 'min(40dvh,340px)'
+
+/** One sentence and "…" for long free text. */
+export function firstSentence(text: string): string {
+  const m = /^(.+?[.!?])(\s|$)/.exec(text.trim())
+  if (m && m[1].length < text.trim().length) return `${m[1]} …`
+  return text.trim().length > 160 ? `${text.trim().slice(0, 157).trimEnd()} …` : text.trim()
+}
+
+export function RecordViewer({
+  record,
+  onClose,
+  onAskAssistant,
+  onSave,
+  saved,
+  onCopyLink,
+  onOpenRelated,
+  relations,
+  onEndorse,
+  onFlag,
+  navigation,
+  className,
+}: RecordViewerProps) {
+  const opener = React.useRef<HTMLElement | null>(null)
+  const panel = React.useRef<HTMLElement | null>(null)
+  const [expanded, setExpanded] = React.useState(false)
+  const [menu, setMenu] = React.useState(false)
+  const tag = record?.tag ?? null
+  // Ask Assistant replaced the viewer: it steps aside while the Assistant shows, and comes back with "Back to record".
+  const replaced = useViewerReplaced(tag)
+  const own = record?.related
+  const adapted = useRelatedRecords(tag, own === undefined)
+
+  // Remember what had focus (the row) when the record opens; hand focus back on close.
+  React.useEffect(() => {
+    if (!tag) return
+    opener.current =
+      (document.querySelector(`[data-record-tag="${CSS.escape(tag)}"]`) as HTMLElement | null) ??
+      (document.activeElement as HTMLElement | null)
+    const rowToRestore = opener.current
+    return () => rowToRestore?.focus?.()
+  }, [tag])
+
+  // Focus goes into the viewer when it shows (opening, and coming back from the Assistant).
+  React.useEffect(() => {
+    if (tag && !replaced) panel.current?.focus()
+  }, [tag, replaced])
+
+  // Esc closes the viewer, and focus returns to the row. The viewer joins the app's Escape stack, so
+  // one press closes only the topmost overlay. While the Assistant replaces it, Esc belongs to the Assistant.
+  useOverlayEscape(Boolean(tag) && !replaced, onClose, { rootRef: panel })
+
+  if (!record || replaced) return null
+  const R = record
+  const icon = (k: 'open' | 'ask' | 'close' | 'copyLink' | 'save') => {
+    const I = verbIcon(k)
+    return I ? <I size={14} aria-hidden="true" /> : null
+  }
+
+  const actions = (
+    <div
+      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3"
+      data-slot="V9"
+    >
+      <RoleButton
+        dense
+        className="max-md:min-h-touch"
+        emphasis="primary"
+        onClick={() => onCopyLink(R.tag)}
+      >
+        {icon('copyLink')}
+        {verbLabel('copyLink')}
+      </RoleButton>
+      {onSave && (
+        <RoleButton
+          dense
+          className="max-md:min-h-touch"
+          aria-pressed={saved ?? R.saved}
+          onClick={() => onSave(R.tag)}
+        >
+          {icon('save')}
+          {verbLabel('save')}
+        </RoleButton>
+      )}
+      <RoleButton
+        dense
+        className="max-md:min-h-touch"
+        onClick={() => {
+          onAskAssistant(R.tag)
+          // One right panel: the Assistant takes the viewer's place and offers the way back.
+          useRecordReturnStore.getState().begin({
+            tag: R.tag,
+            title: R.title ?? R.tag,
+            path: `${window.location.pathname}${window.location.search}`,
+          })
+        }}
+      >
+        {icon('ask')}
+        {verbLabel('ask')}
+      </RoleButton>
+      {(onEndorse || onFlag) && (
+        <div className="relative">
+          <RoleButton
+            dense
+            className="max-md:min-h-touch"
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            aria-label="More actions"
+            onClick={() => setMenu((v) => !v)}
+          >
+            <MoreHorizontal size={16} aria-hidden="true" />
+          </RoleButton>
+          {menu && (
+            <div
+              role="menu"
+              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-2xl border border-border bg-popover p-1"
+            >
+              {onEndorse && (
+                <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onEndorse(R.tag)}>
+                  {verbLabel('endorse')}
+                </RoleButton>
+              )}
+              {onFlag && (
+                <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onFlag(R.tag)}>
+                  {verbLabel('flag')}
+                </RoleButton>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <aside
+      ref={panel}
+      tabIndex={-1}
+      aria-label={`Record: ${R.title ?? R.tag}`}
+      data-record-viewer
+      data-expanded={expanded || undefined}
+      style={{ ['--viewer-cap' as string]: CAP }}
+      className={cn(
+        // The board's sticker card: 2 px ink outline, 24 px corners, the flat 6 px edge underneath.
+        'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        // Desktop: a card at the right edge, 480 px wide, 12 px in from the screen.
+        'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(480px,calc(100vw-1.5rem))] md:rounded-3xl',
+        // Phone: a bottom sheet, capped, or the whole screen once expanded.
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-b-0 max-md:shadow-none',
+        expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
+        className
+      )}
+    >
+      {/* Title row never scrolls away; the actions are pinned at the bottom. */}
+      <div className="shrink-0 px-4 pb-1 pt-3.5" data-slot="title-row">
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-slot="V1">
+            <Chip family="category" word={R.typeLabel} />
+            {R.status && <Chip {...R.status} />}
+            {R.chips?.map((c) => (
+              <Chip key={`${c.family}-${c.word}`} {...c} />
+            ))}
+            <code className="type-code text-muted-foreground">{R.tag}</code>
+          </div>
+          <RoleButton
+            emphasis="quiet"
+            dense
+            className="-mt-1.5 shrink-0 px-2 max-md:min-h-touch md:hidden"
+            onClick={() => setExpanded((v) => !v)}
+            aria-pressed={expanded}
+          >
+            {verbLabel('expand')}
+          </RoleButton>
+          <RoleButton
+            emphasis="quiet"
+            dense
+            className="-mr-2 -mt-1.5 shrink-0 px-2 max-md:min-h-touch"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
+            {verbLabel('close')}
+          </RoleButton>
+        </div>
+        {navigation && (
+          <nav className="flex items-center gap-1" aria-label="Result navigation">
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-label={`Previous ${navigation.noun}`}
+              disabled={!navigation.onPrevious}
+              onClick={navigation.onPrevious}
+              className="max-md:min-h-touch max-md:min-w-touch"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </RoleButton>
+            <span className="type-small tabular-nums text-muted-foreground">
+              {navigation.position} / {navigation.total}
+            </span>
+            <RoleButton
+              emphasis="quiet"
+              dense
+              aria-label={`Next ${navigation.noun}`}
+              disabled={!navigation.onNext}
+              onClick={navigation.onNext}
+              className="max-md:min-h-touch max-md:min-w-touch"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </RoleButton>
+          </nav>
+        )}
+        <Heading level={2} className="type-section-title mt-1" data-slot="V2">
+          {R.title ?? R.tag}
+        </Heading>
+        {R.titleFromSummary && (
+          <p className="type-small text-muted-foreground">Title taken from the summary.</p>
+        )}
+        {(R.issuedBy || R.date) && (
+          <p className="type-small text-muted-foreground" data-slot="V3">
+            {R.issuedBy && (
+              <>
+                {labelFor('OrgName')} {R.issuedBy}
+              </>
+            )}
+            {R.issuedBy && R.date && ' · '}
+            {R.date && (
+              <>
+                {labelFor('issue_date')} {R.date}
+              </>
+            )}
+          </p>
+        )}
+        {R.identityNote && (
+          <p className="type-small text-muted-foreground" data-slot="V3-note">
+            {R.identityNote}
+          </p>
+        )}
+      </div>
+
+      <HeadingLevelProvider level={3}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
+          <div data-slot="V4" className="flex flex-col gap-1.5">
+            {R.summary ? <p className="type-body">{R.summary}</p> : null}
+            {R.provenance && <ProvenanceLine {...R.provenance} />}
+          </div>
+          {R.facts && R.facts.length > 0 && (
+            <dl
+              data-slot="V5"
+              className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1 text-[12.5px]"
+            >
+              {R.facts.map((f) => (
+                <React.Fragment key={f.key}>
+                  <dt className="font-bold text-muted-foreground">{f.label ?? labelFor(f.key)}</dt>
+                  <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          )}
+          {R.detail && <div data-slot="V6">{R.detail}</div>}
+          {R.sourceAndTrust && (
+            <StoryRow as="div" padding="none" className="p-3" data-slot="V7">
+              <Heading className="type-block-title">Source &amp; trust</Heading>
+              {R.sourceAndTrust}
+            </StoryRow>
+          )}
+          <div data-slot="V8">
+            <RelatedPanel
+              paged
+              items={own ?? adapted.items ?? []}
+              loading={own === undefined && adapted.items === null}
+              relations={relations ?? adapted.relations}
+              onOpen={onOpenRelated}
+            />
+          </div>
+        </div>
+      </HeadingLevelProvider>
+      {actions}
+    </aside>
+  )
+}

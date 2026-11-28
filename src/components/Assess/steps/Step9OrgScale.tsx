@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 
-import { Button } from '../../ui/button'
-
-import clsx from 'clsx'
-import { Info } from 'lucide-react'
+import { Heading, WizardOptions } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 
 import { PersonaHint } from './PersonaHint'
 
@@ -39,10 +37,8 @@ const Step9OrgScale = ({ hideHeading = false, hideHints = false }: EmbeddedStepP
     <div className="space-y-6">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            What is your organizational scale?
-          </h3>
-          <p className="text-sm text-muted-foreground">
+          <h3 className="type-block-title">What is your organizational scale?</h3>
+          <p className="type-body text-muted-foreground">
             Migration scope and team capacity directly affect timelines and effort.
           </p>
         </>
@@ -50,81 +46,32 @@ const Step9OrgScale = ({ hideHeading = false, hideHints = false }: EmbeddedStepP
 
       {!hideHints && <PersonaHint stepKey="scale" />}
 
-      <Button
-        variant="ghost"
-        aria-pressed={scaleUnknown}
-        onClick={() => setScaleUnknown(!scaleUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          scaleUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {scaleUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={scaleUnknown}
+        onToggle={setScaleUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold font-display text-heading">
-          Systems using cryptography
-        </h4>
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-          role="radiogroup"
-          aria-label="Number of systems"
-        >
-          {systemOptions.map((opt) => (
-            <Button
-              key={opt.value}
-              variant="ghost"
-              role="radio"
-              aria-checked={systemCount === opt.value}
-              onClick={() => setSystemCount(opt.value)}
-              className={clsx(
-                'h-auto p-3 border',
-                systemCount === opt.value
-                  ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                  : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground hover:bg-transparent'
-              )}
-            >
-              {opt.label}
-            </Button>
-          ))}
-        </div>
+        <Heading className="type-block-title">Systems using cryptography</Heading>
+        <WizardOptions
+          label="Number of systems"
+          columns={2}
+          options={systemOptions}
+          value={systemCount || null}
+          onChange={(v) => setSystemCount(v as Parameters<typeof setSystemCount>[0])}
+        />
       </div>
 
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold font-display text-heading">Engineering team size</h4>
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-          role="radiogroup"
-          aria-label="Team size"
-        >
-          {teamOptions.map((opt) => (
-            <Button
-              key={opt.value}
-              variant="ghost"
-              role="radio"
-              aria-checked={teamSize === opt.value}
-              onClick={() => setTeamSize(opt.value)}
-              className={clsx(
-                'h-auto p-3 border',
-                teamSize === opt.value
-                  ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                  : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground hover:bg-transparent'
-              )}
-            >
-              {opt.label}
-            </Button>
-          ))}
-        </div>
+        <Heading className="type-block-title">Engineering team size</Heading>
+        <WizardOptions
+          label="Team size"
+          columns={2}
+          options={teamOptions}
+          value={teamSize || null}
+          onChange={(v) => setTeamSize(v as Parameters<typeof setTeamSize>[0])}
+        />
       </div>
     </div>
   )

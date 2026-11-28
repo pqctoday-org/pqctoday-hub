@@ -2,17 +2,15 @@
 /**
  * Business tools catalogue shell: the start-here strip only on the unfiltered
  * view, the tool page's back button returning to the filtered catalogue it came
- * from, and the phone catalogue matching desktop (worked example, persona order).
+ * from. The phone catalogue is this same grid (BusinessToolsGrid.phone.test.tsx).
  */
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { act, render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router'
 import { BusinessToolsGrid } from './BusinessToolsGrid'
 import { BusinessToolRoute } from './BusinessToolRoute'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { businessToolsBackHref } from './lib/businessToolsBackLink'
-import { businessToolRank } from '@/data/businessToolRank'
-import { MobileBusinessToolsView } from '@/components/Mobile/screens/MobileBusinessToolsView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 
@@ -66,7 +64,9 @@ describe('back to the catalogue', () => {
     const raci = BUSINESS_TOOLS.find((t) => t.id === 'raci-builder')!
     fireEvent.click(screen.getAllByRole('link', { name: new RegExp(raci.name) })[0]!)
     expect(screen.getByTestId('url').textContent).toBe('/business/tools/raci-builder')
-    fireEvent.click(screen.getByRole('button', { name: /All Tools/ }))
+    const back = screen.getByRole('link', { name: 'Business tools' })
+    expect(back).toHaveAttribute('href', '/business/tools?audience=business&group=phase')
+    fireEvent.click(back)
     expect(screen.getByTestId('url').textContent).toBe(
       '/business/tools?audience=business&group=phase'
     )
@@ -74,7 +74,7 @@ describe('back to the catalogue', () => {
 
   it('goes to the plain catalogue for a deep link', () => {
     renderShell('/business/tools/raci-builder')
-    fireEvent.click(screen.getByRole('button', { name: /All Tools/ }))
+    fireEvent.click(screen.getByRole('link', { name: 'Business tools' }))
     expect(screen.getByTestId('url').textContent).toBe('/business/tools')
   })
 
@@ -83,45 +83,5 @@ describe('back to the catalogue', () => {
     expect(businessToolsBackHref({ fromToolsSearch: '//evil.example' })).toBe('/business/tools')
     expect(businessToolsBackHref({ fromToolsSearch: 42 })).toBe('/business/tools')
     expect(businessToolsBackHref(null)).toBe('/business/tools')
-  })
-})
-
-describe('phone catalogue parity', () => {
-  it('shows the worked example in the tool detail sheet', () => {
-    render(
-      <MemoryRouter>
-        <MobileBusinessToolsView />
-      </MemoryRouter>
-    )
-    const tool = BUSINESS_TOOLS.find((t) => t.id === 'raci-builder')!
-    expect(tool.workedExample).toBeTruthy()
-    fireEvent.click(screen.getByText(tool.name).closest('button')!)
-    const sheet = screen.getByTestId('business-tool-detail-sheet')
-    expect(within(sheet).getByText(/Worked example:/)).toBeInTheDocument()
-    expect(
-      within(sheet).getByText((c) => c.includes(tool.workedExample!.slice(0, 40)))
-    ).toBeInTheDocument()
-  })
-
-  it('orders tools by the same persona rank as the desktop grid', () => {
-    act(() => usePersonaStore.setState({ selectedPersona: 'executive' }))
-    render(
-      <MemoryRouter>
-        <MobileBusinessToolsView />
-      </MemoryRouter>
-    )
-    const sequence = getBusinessRoleSequence('executive')
-    const names = Array.from(document.querySelectorAll('article button span.font-bold')).map(
-      (el) => el.textContent
-    )
-    const ranks = names.map((name) =>
-      businessToolRank(
-        BUSINESS_TOOLS.find((t) => t.name === name)!,
-        'executive',
-        sequence
-      )
-    )
-    expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
-    expect(names[0]).toBe(BUSINESS_TOOLS.find((t) => t.id === sequence.steps[0]!.id)!.name)
   })
 })

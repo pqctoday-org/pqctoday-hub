@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
@@ -271,6 +271,68 @@ describe('the drawer header objective area', () => {
     expect(
       screen.getByRole('link', { name: /1 update affects this objective/ })
     ).toBeInTheDocument()
+  })
+
+  describe('on a phone, every control of the header that leads to a page closes the sheet', () => {
+    const original = window.matchMedia
+    const phone = () => {
+      window.matchMedia = ((query: string) => ({
+        matches: query === '(max-width: 1023px)',
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        onchange: null,
+        dispatchEvent: () => false,
+      })) as unknown as typeof window.matchMedia
+      useRightPanelStore.setState({ isOpen: true, activeTab: 'chat' })
+    }
+    afterEach(() => {
+      window.matchMedia = original
+    })
+
+    it('Go to your current step', async () => {
+      const user = userEvent.setup()
+      saveTlsObjective()
+      phone()
+      renderAt(<ObjectiveHeaderSlot />, '/playground')
+      await user.click(screen.getByRole('button', { name: 'Go to your current step' }))
+      expect(screen.getByTestId('where')).not.toHaveTextContent('/playground')
+      expect(useRightPanelStore.getState().isOpen).toBe(false)
+    })
+
+    it('the link to the updates that affect the objective', async () => {
+      const user = userEvent.setup()
+      const id = saveTlsObjective()
+      useJourneyStore.setState((s) => {
+        const o = s.objectives[id]
+        return {
+          objectives: {
+            ...s.objectives,
+            [id]: {
+              ...o,
+              steps: [
+                ...o.steps,
+                {
+                  id: `${id}-s90`,
+                  position: o.steps.length + 1,
+                  kind: 'module',
+                  resourceTag: 'LM-032',
+                  required: true,
+                  origin: { type: 'match' },
+                },
+              ],
+            },
+          },
+        }
+      })
+      phone()
+      renderAt(<ObjectiveHeaderSlot />, '/playground')
+      await user.click(screen.getByRole('link', { name: /1 update affects this objective/ }))
+      expect(screen.getByTestId('where')).toHaveTextContent('view=updates')
+      expect(useRightPanelStore.getState().isOpen).toBe(false)
+    })
   })
 
   it('shows a paused objective as Paused', () => {

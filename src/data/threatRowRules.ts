@@ -51,6 +51,7 @@ export function isRetiredThreatStatus(status: string | null | undefined): boolea
  * with no Threats-page sector of their own, which open the closest one.
  */
 export const THREAT_INDUSTRY_ALIASES: Readonly<Record<string, string>> = {
+  'Financial Services / Banking': 'Finance & Banking',
   'Critical Infrastructure': 'Critical Infrastructure / OT',
   'Energy / Critical Infrastructure': 'Critical Infrastructure / OT',
   'Critical Infrastructure / Energy': 'Critical Infrastructure / OT',

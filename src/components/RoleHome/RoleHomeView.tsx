@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import type { KeyboardEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   Briefcase,
@@ -13,6 +12,9 @@ import {
   LayoutGrid,
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
+import { CardGrid, ListPage, PageHeader, type GridCard } from '@/components/grammar'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 
 export interface RoleHomeViewProps {
   /** Fires immediately on card click — there is no further wizard step. */
@@ -119,161 +121,103 @@ function trackLine(persona: LearningPersona, track: TrackKind): string {
   return `then ${persona.essentials.length} modules · ${persona.essentialsMinutes} min`
 }
 
-interface RoleCardProps {
-  personaId: PersonaId
+/** The cards of every role, with "Show me everything" last when the page offers it. One list for the first-visit chooser and the board's Switch role section. */
+export function RoleCardGrid({
+  title,
+  hideTitle,
+  aside,
+  detailed,
+  onSelect,
+  onSkip,
+}: {
+  title: string
+  hideTitle?: boolean
+  aside?: string
+  /** Adds each role's why-now line, first win and track line (the chooser); the board's list shows the subtitle only. */
+  detailed?: boolean
   onSelect: (id: PersonaId) => void
-}
-
-/**
- * One selectable role tile. Modeled on the old Track→Role→Region→Industry
- * wizard's `SelectionCard` (clickable div + `role="button"`, not a raw
- * `<button>` — raw `<button>` is ESLint-blocked repo-wide) for visual/
- * interaction consistency with the rest of the persona-selection UI. That
- * wizard (`PersonalizationSection.tsx`) was retired 2026-08-01 once Role Home
- * (this component) + the top bar's RegionIndustryPill fully replaced it —
- * referenced here only as the historical origin of this pattern.
- */
-const RoleCard = ({ personaId, onSelect }: RoleCardProps) => {
-  const persona = PERSONAS[personaId]
-  const copy = ROLE_COPY[personaId]
-  const Icon = PERSONA_ICONS[persona.icon]
-  const accessibleName = `${persona.label} — ${persona.subtitle}`
-
-  const handleClick = () => onSelect(personaId)
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect(personaId)
+  /** Offered as one more card ("Show me everything"). */
+  onSkip?: () => void
+}) {
+  const cards: GridCard[] = ROLE_ORDER.map((id) => {
+    const persona = PERSONAS[id]
+    const copy = ROLE_COPY[id]
+    const Icon = PERSONA_ICONS[persona.icon]
+    return {
+      id,
+      title: persona.label,
+      icon: <Icon size={18} />,
+      body: detailed ? (
+        <>
+          <p className="type-small text-muted-foreground">{persona.subtitle}</p>
+          <p className="mt-2">{copy.urgency}</p>
+          <p className="type-small mt-3 font-bold text-accent-legible">{copy.firstWin}</p>
+          <p className="type-small text-muted-foreground">{trackLine(persona, copy.track)}</p>
+        </>
+      ) : (
+        <p className="type-small text-muted-foreground">{persona.subtitle}</p>
+      ),
+      action: {
+        label: 'Use this role',
+        ariaLabel: `${persona.label} — ${persona.subtitle}`,
+        onClick: () => onSelect(id),
+      },
     }
-  }
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={accessibleName}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      className="glass-panel flex h-full cursor-pointer select-none flex-col gap-3 p-5 text-left transition-all duration-200 hover:border-primary/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <div className="flex items-center gap-3">
-        <span className="rounded-full bg-chip p-2">
-          <Icon size={20} className="text-chip-foreground" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="font-display text-base font-semibold leading-tight text-heading">
-            {persona.label}
+  })
+  if (onSkip) {
+    cards.push({
+      id: 'everything',
+      title: 'Show me everything',
+      icon: <LayoutGrid size={18} />,
+      body: (
+        <>
+          <p className="type-small text-muted-foreground">No filtering</p>
+          <p className="mt-2">
+            Not sure which fits, or don't want to commit? See the full catalog, unfiltered.
           </p>
-          <p className="text-xs text-muted-foreground">{persona.subtitle}</p>
-        </div>
-      </div>
-
-      <p className="text-sm leading-relaxed text-foreground/80">{copy.urgency}</p>
-
-      <div className="mt-auto space-y-1 border-t border-border/50 pt-3">
-        <p className="text-xs font-bold text-accent-legible">{copy.firstWin}</p>
-        <p className="text-xs text-muted-foreground">{trackLine(persona, copy.track)}</p>
-      </div>
-    </div>
-  )
-}
-
-interface SkipCardProps {
-  onSkip: () => void
+          <p className="type-small mt-3 text-muted-foreground">
+            You can pick a role later from any page
+          </p>
+        </>
+      ),
+      action: { label: 'Show me everything', ariaLabel: 'Show me everything', onClick: onSkip },
+    })
+  }
+  return <CardGrid title={title} hideTitle={hideTitle} aside={aside} cards={cards} />
 }
 
 /**
- * B4 (bplus-remediation-plan-08292026.md): "Show me everything" used to sit
- * below the role cards (six at the time; seven since the 2026-09-07
- * Executive/GRC split) as a plain outline `<Button>` in its own
- * border-separated footer — a legitimate, real escape hatch (every batch of
- * the B+ audit could reach it), but visually a fraction of a persona card's
- * weight, so "just skip" read as the unfavored path even though picking a
- * persona and skipping are equally supported choices here. Same
- * `RoleCard`-shaped tile, same grid, as the 7th item — visually distinct
- * (dashed border, muted icon chip, no urgency/first-win framing since there
- * is none) rather than a smaller, separately-styled control.
- */
-const SkipCard = ({ onSkip }: SkipCardProps) => {
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSkip()
-    }
-  }
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label="Show me everything"
-      onClick={onSkip}
-      onKeyDown={handleKeyDown}
-      className="glass-panel flex h-full cursor-pointer select-none flex-col gap-3 border-dashed p-5 text-left transition-all duration-200 hover:border-primary/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-    >
-      <div className="flex items-center gap-3">
-        <span className="rounded-full bg-chip p-2">
-          <LayoutGrid size={20} className="text-chip-foreground" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="font-display text-base font-semibold leading-tight text-heading">
-            Show me everything
-          </p>
-          <p className="text-xs text-muted-foreground">No filtering</p>
-        </div>
-      </div>
-
-      <p className="text-sm leading-relaxed text-foreground/80">
-        Not sure which fits, or don't want to commit? See the full catalog, unfiltered.
-      </p>
-
-      <div className="mt-auto space-y-1 border-t border-border/50 pt-3">
-        <p className="text-xs text-muted-foreground">You can pick a role later from any page</p>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Role Home — the pre-personalization front door. Replaces the old
- * multi-step Track → Role → Region → Industry wizard's entry screen with a
- * single "Who's asking?" screen: pick a role card and commit immediately (no
- * further wizard steps — region/industry default from that persona's
- * `PERSONA_TIMELINE_REGION` / `PERSONA_THREATS_DEFAULT_INDUSTRIES` and stay
- * editable later via the top bar's region/industry pill), or skip entirely.
+ * Role Home: the pre-personalization front door, a "Who's asking?" screen. Pick a role and commit
+ * immediately (region and industry default from that persona's `PERSONA_TIMELINE_REGION` and
+ * `PERSONA_THREATS_DEFAULT_INDUSTRIES` and stay editable later from the top bar), or skip.
  *
- * Self-contained: not wired into routing/LandingView here. The caller decides
- * where this renders and what `onSelectPersona` / `onSkip` actually do.
+ * Self-contained: the caller decides where this renders and what `onSelectPersona` / `onSkip` do.
  */
 export const RoleHomeView = ({ onSelectPersona, onSkip }: RoleHomeViewProps) => {
+  const phoneGutter = usePhoneGutter()
   return (
-    <section
-      aria-labelledby="role-home-heading"
-      className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-14"
-    >
-      <p className="mb-3 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        Post-quantum cryptography, explained and provable
-      </p>
-      {/* Wave A (2026-09-18): h1 — this screen is the whole front door until a
-          role is picked, and it rendered no level-one heading. */}
-      <h1
-        id="role-home-heading"
-        className="font-display text-heading text-4xl font-extrabold leading-tight sm:text-[40px]"
-      >
-        Who's asking?
-      </h1>
-      <p className="mt-4 max-w-[520px] text-muted-foreground">
-        Pick the closest fit and we'll lead with what you need. You'll still see everything —
-        nothing gets hidden, and you can change this on any page.
-      </p>
-
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ROLE_ORDER.map((id) => (
-          <RoleCard key={id} personaId={id} onSelect={onSelectPersona} />
-        ))}
-        <SkipCard onSkip={onSkip} />
-      </div>
+    <section aria-labelledby="role-home-heading" className={cn(phoneGutter)}>
+      <ListPage
+        header={
+          <PageHeader
+            eyebrow="Post-quantum cryptography, explained and provable"
+            title="Who's asking?"
+            titleClassName="page-title"
+            summary="Pick the closest fit and we'll lead with what you need. You'll still see everything — nothing gets hidden, and you can change this on any page."
+            count={{ value: ROLE_ORDER.length, unit: 'roles' }}
+            headingId="role-home-heading"
+          />
+        }
+        main={
+          <RoleCardGrid
+            title="Roles"
+            hideTitle
+            detailed
+            onSelect={onSelectPersona}
+            onSkip={onSkip}
+          />
+        }
+      />
     </section>
   )
 }

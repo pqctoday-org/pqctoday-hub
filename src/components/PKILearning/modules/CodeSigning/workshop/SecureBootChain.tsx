@@ -50,19 +50,19 @@ const STAGE_DETAILS: Record<
   0: {
     lms: {
       detail:
-        'LMS public key (56 bytes) burned into OTP fuses or stored in TPM NVRAM. Compact size is ideal for hardware embedding where storage is extremely constrained.',
+        'LMS public key (56 B) burned into OTP fuses or stored in TPM NVRAM. Compact size is ideal for hardware embedding where storage is extremely constrained.',
       verification:
         'ROM code reads the LMS public key from fuses and verifies the first-stage bootloader signature using SP 800-208 LMS verification.',
     },
     xmss: {
       detail:
-        'XMSS public key (68 bytes: 4-byte parameter type, 32-byte root, 32-byte seed; RFC 8391) stored in secure element. Slightly larger than the 56-byte LMS public key.',
+        'XMSS public key (68 B: 4 B parameter type, 32 B root, 32 B seed; RFC 8391) stored in secure element. Slightly larger than the 56 B LMS public key.',
       verification:
         'ROM code reads the XMSS public key and verifies the bootloader signature. WOTS+ hash chain provides multi-target resistance.',
     },
     'ml-dsa': {
       detail:
-        'ML-DSA-65 public key (1,952 bytes) stored in ROM. Significantly larger than LMS/XMSS, which may be prohibitive for the most constrained embedded platforms.',
+        'ML-DSA-65 public key (1,952 B) stored in ROM. Significantly larger than LMS/XMSS, which may be prohibitive for the most constrained embedded platforms.',
       verification:
         'ROM code reads the ML-DSA public key and verifies the signature. Its security rests on lattice problems, but verification itself is ordinary polynomial arithmetic and hashing, not a lattice search. Verification keeps no state (LMS and XMSS verification keep none either); the extra cost is the larger public key and signature to store and read.',
     },
@@ -121,9 +121,9 @@ const STAGE_DETAILS: Record<
     },
     'ml-dsa': {
       detail:
-        'Device firmware signed with ML-DSA-65. The larger signature (3,309 bytes vs ~2,500 bytes for LMS/XMSS) adds minimal overhead relative to typical firmware image sizes (megabytes).',
+        'Device firmware signed with ML-DSA-65. The larger signature (3,309 B vs ~2,500 B for LMS/XMSS) adds minimal overhead relative to typical firmware image sizes (megabytes).',
       verification:
-        'ML-DSA verification is fast and keeps no state, as LMS and XMSS verification do. For a constrained verifier the differences are memory, time and ROM: a 1,952-byte public key and a 3,309-byte signature (ML-DSA-65) against roughly 56 to 68 bytes and about 2.5 KB for the hash-based schemes. The state counter is a signer-side burden, so a device that only verifies never needs one.',
+        'ML-DSA verification is fast and keeps no state, as LMS and XMSS verification do. For a constrained verifier the differences are memory, time and ROM: a 1,952 B public key and a 3,309 B signature (ML-DSA-65) against roughly 56 to 68 B and about 2.5 KB for the hash-based schemes. The state counter is a signer-side burden, so a device that only verifies never needs one.',
     },
   },
 }
@@ -528,7 +528,7 @@ export const SecureBootChain: React.FC = () => {
               <div className="text-xs">
                 <span className="text-muted-foreground font-medium">Signature Size:</span>{' '}
                 <span className="font-mono text-foreground">
-                  {activeAlgorithm.signatureSize.toLocaleString()} bytes
+                  {activeAlgorithm.signatureSize.toLocaleString()} B
                 </span>
               </div>
               {signingResult.stateIndex !== null && (
@@ -568,14 +568,14 @@ export const SecureBootChain: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-primary">Signature:</span>{' '}
-                  {activeAlgorithm.signatureSize.toLocaleString()} bytes
+                  {activeAlgorithm.signatureSize.toLocaleString()} B
                 </div>
                 <div className="ml-4 text-[10px] text-muted-foreground break-all">
                   {signingResult.signature.slice(0, 128)}...
                 </div>
                 <div>
                   <span className="text-primary">Public Key:</span>{' '}
-                  {activeAlgorithm.publicKeySize.toLocaleString()} bytes
+                  {activeAlgorithm.publicKeySize.toLocaleString()} B
                 </div>
               </div>
             </div>

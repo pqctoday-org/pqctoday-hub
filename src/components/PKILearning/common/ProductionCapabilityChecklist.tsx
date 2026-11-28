@@ -29,10 +29,10 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
       className="group mt-6 rounded-xl border border-primary/25 bg-card/80 p-4 text-sm shadow-sm"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-foreground select-none">
-        <span className="flex items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>Production Tool Capabilities &amp; Verification Checklist</span>
-          <span className="hidden sm:inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+          <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
             {spec.roleFocus}
           </span>
         </span>

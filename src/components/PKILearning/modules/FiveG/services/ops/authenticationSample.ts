@@ -81,7 +81,7 @@ function bytes(value: string, length: number, label: string): Uint8Array {
   if (value.length !== length * 2 || !/^[0-9a-fA-F]+$/.test(value))
     throw new AuthenticationSampleError(
       'input',
-      `${label} must contain exactly ${length} bytes of hexadecimal.`
+      `${label} must contain exactly ${length} B of hexadecimal.`
     )
   return new Uint8Array(value.match(/../g)!.map((b) => Number.parseInt(b, 16)))
 }

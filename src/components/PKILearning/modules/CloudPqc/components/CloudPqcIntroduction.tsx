@@ -145,10 +145,10 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
             <h3 className="text-sm font-semibold text-foreground">Middlebox ClientHello Size</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              An <code className="text-xs">X25519MLKEM768</code> key share adds ~1,216 bytes
-              (32-byte X25519 + 1,184-byte <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip>{' '}
-              public key), pushing ClientHello across two TCP segments (~1,460-byte MSS). Legacy DPI
-              proxies or WAFs can truncate or reset the handshake unless tested in canary rollouts.
+              An <code className="text-xs">X25519MLKEM768</code> key share adds ~1,216 B (32 B
+              X25519 + 1,184 B <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> public key),
+              pushing ClientHello across two TCP segments (~1,460 B MSS). Legacy DPI proxies or WAFs
+              can truncate or reset the handshake unless tested in canary rollouts.
             </p>
           </div>
         </div>
@@ -185,9 +185,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               Middle East Bahrain Regions). Important boundaries: AWS KMS import wrapping is
               RSA-only (RSA_2048, RSA_3072, or RSA_4096, or SM2 in China Regions) and cannot import
               material into ML-DSA or ML-KEM keys; AWS KMS has no KMIP endpoint;{' '}
-              <code className="text-xs">Decapsulate</code> returns the 32-byte ML-KEM shared secret
-              in plaintext to the caller; and no KMS key policy condition can require post-quantum
-              TLS (TLS group negotiation is a client setting verified via CloudTrail{' '}
+              <code className="text-xs">Decapsulate</code> returns the 32 B ML-KEM shared secret in
+              plaintext to the caller; and no KMS key policy condition can require post-quantum TLS
+              (TLS group negotiation is a client setting verified via CloudTrail{' '}
               <code className="text-xs">tlsDetails.keyExchange</code>). AWS CloudHSM documents
               ML-DSA (FIPS mode on <code className="text-xs">hsm2m.medium</code> clusters from 1
               September 2026) but documents no ML-KEM command.

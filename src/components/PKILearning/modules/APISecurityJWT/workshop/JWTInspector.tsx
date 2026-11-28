@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useRef } from 'react'
-import { Search, Copy, Check, AlertTriangle, ShieldCheck, XCircle, Loader2 } from 'lucide-react'
+import { Search, Copy, Check, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { SAMPLE_JWTS, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import { decodeJWT, verifyJWS } from '../jwtUtils'
@@ -270,13 +271,13 @@ export const JWTInspector: React.FC = () => {
                   <div className="bg-muted/50 rounded p-2 border border-border">
                     <div className="text-muted-foreground">Key Size</div>
                     <div className="font-medium text-foreground">
-                      {algorithmInfo.keyBytes.toLocaleString()} bytes
+                      {algorithmInfo.keyBytes.toLocaleString()} B
                     </div>
                   </div>
                   <div className="bg-muted/50 rounded p-2 border border-border">
                     <div className="text-muted-foreground">Signature</div>
                     <div className="font-medium text-foreground">
-                      {algorithmInfo.sigBytes?.toLocaleString() ?? 'N/A'} bytes
+                      {algorithmInfo.sigBytes?.toLocaleString() ?? 'N/A'} B
                     </div>
                   </div>
                   {algorithmInfo.nistLevel && (
@@ -299,7 +300,7 @@ export const JWTInspector: React.FC = () => {
               </div>
               <div className="text-xs text-muted-foreground mt-1">
                 <strong>Total token size:</strong> {jwtInput.length} characters (
-                {(jwtInput.length / 1024).toFixed(1)} KB)
+                {(jwtInput.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           )}
@@ -326,16 +327,7 @@ export const JWTInspector: React.FC = () => {
                 )}
               </Button>
               {katResult && (
-                <span
-                  className={`flex items-center gap-1 text-xs px-2 py-1 rounded border font-bold ${
-                    katResult.valid
-                      ? 'bg-success/20 text-success border-success/50'
-                      : 'bg-destructive/20 text-destructive border-destructive/50'
-                  }`}
-                >
-                  {katResult.valid ? <Check size={12} /> : <XCircle size={12} />}
-                  {katResult.valid ? 'Signature valid' : 'Signature invalid'} · {katResult.alg}
-                </span>
+                <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}
               {katError && <span className="text-xs text-destructive">{katError}</span>}
               <span className="text-[10px] text-muted-foreground">

@@ -63,7 +63,7 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
       'Quantum computers could forge ICC signatures, undermining the entire offline trust model',
     ],
     pqcMigrationPath:
-      'FN-DSA-512 (Falcon, FIPS 206 in development) produces compact signatures (~666 bytes, fixed padded size) that are easier to fit in constrained card NVM. ML-DSA-44 signatures are ~2,420 bytes. FIPS 206 standardization for FN-DSA is pending.',
+      'FN-DSA-512 (Falcon, FIPS 206 in development) produces compact signatures (~666 B, fixed padded size) that are easier to fit in constrained card NVM. ML-DSA-44 signatures are ~2,420 B. FIPS 206 standardization for FN-DSA is pending.',
     prevalence: 'Illustrative: ~35% of active EMV cards',
   },
   {

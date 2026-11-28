@@ -141,9 +141,9 @@ describe('libraryData', () => {
         (i) => i.referenceId === 'draft-ietf-openpgp-persistent-symmetric-keys'
       )!
       expect(item.documentStatus).toContain('Internet-Draft')
-      expect(item.downloadUrl).toContain('draft-ietf-openpgp-persistent-symmetric-keys-04')
+      expect(item.downloadUrl).toContain('draft-ietf-openpgp-persistent-symmetric-keys-05')
       expect(item.initialPublicationDate).toBe('2024-07-08')
-      expect(item.lastUpdateDate).toBe('2026-09-15')
+      expect(item.lastUpdateDate).toBe('2026-11-16')
       // the retired id stays visible as a prior entry that points at the new one
       const retired = item.priorRevisions?.find((r) => r.referenceId === 'RFC 9581')
       expect(retired?.supersededBy).toBe('draft-ietf-openpgp-persistent-symmetric-keys')

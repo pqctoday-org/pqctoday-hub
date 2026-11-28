@@ -7,7 +7,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
-import { CuriousSummaryBanner } from '../../common/CuriousSummaryBanner'
+import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import { CustodyThreatsControlsModule } from './index'
 import rawManifest from './manifest'
 import { content } from './content'
@@ -73,8 +73,8 @@ describe('CustodyThreatsControls', () => {
   })
 
   it('loads the plain-language summary for the Visual tab', () => {
-    render(<CuriousSummaryBanner moduleId="custody-threats-controls" isFullPage />)
+    render(<ModuleVisualTab moduleId="custody-threats-controls" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What This Is About').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
   })
 })

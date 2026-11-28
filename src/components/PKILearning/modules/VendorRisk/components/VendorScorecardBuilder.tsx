@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import React, { useState, useCallback, useMemo, useEffect } from 'react'
+import {
+  PairedSlider,
+  RoleButton,
+  StatTiles,
+  slugify,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolSampleSession } from '@/components/BusinessCenter/widgets/ToolSampleSession'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { softwareData } from '@/data/migrateData'
@@ -23,6 +32,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { formatDateStamp, formatScore } from '@/lib/format'
 
 const MODULE_ID = 'vendor-risk'
 
@@ -256,7 +266,7 @@ export function buildScorecardMarkdown(
   const summaryLabel =
     productCount === null ? 'Manual readiness score' : 'Portfolio average (all products)'
   md += `**${summaryLabel}: ${overallLabel(portfolioAverage)}**\n\n`
-  md += `Generated: ${new Date().toLocaleDateString()}\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n`
   if (productCount != null) {
     md += `Products assessed: ${productCount}\n`
   }
@@ -292,16 +302,38 @@ export function buildScorecardMarkdown(
   return md
 }
 
-export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOutput) => void }> = ({
+export const SCORECARD_SAMPLE_PRODUCTS = ['aws-lc', 'bouncy-castle-java']
+
+export function VendorScorecardBuilder({
   onOutput,
-}) => {
-  const myProducts = useSelectedProductIds()
+}: {
+  onOutput?: (output: ScorecardOutput) => void
+}) {
+  return (
+    <ToolSampleSession>
+      {(sample) => <VendorWorksheet sample={sample} onOutput={sample ? undefined : onOutput} />}
+    </ToolSampleSession>
+  )
+}
+
+function VendorWorksheet({
+  sample,
+  onOutput,
+}: {
+  sample: boolean
+  onOutput?: (output: ScorecardOutput) => void
+}) {
+  const selectedProducts = useSelectedProductIds()
+  const myProducts = sample ? SCORECARD_SAMPLE_PRODUCTS : selectedProducts
   const { addExecutiveDocument } = useModuleStore()
   const hasProducts = myProducts.length > 0
   const { myFrameworks, industry } = useExecutiveModuleData()
   const vendorDependency = useAssessmentStore((s) => s.vendorDependency)
   const [seedCleared, setSeedCleared] = useState(false)
-  const savedInputs = useSavedArtifactInputs<SavedScorecardInputs>('vendor-scorecard')
+  const savedInputs = useSavedArtifactInputs<SavedScorecardInputs>(
+    'vendor-scorecard',
+    sample ? 'sample' : undefined
+  )
 
   const selectedItems = useMemo(
     () => (hasProducts ? resolveProductNames(myProducts) : []),
@@ -313,7 +345,14 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   const [checkedProducts, setCheckedProducts] = useState<Record<string, Set<string>>>(() => {
     const initial: Record<string, Set<string>> = {}
     for (const d of DIMENSIONS) {
-      initial[d.id] = new Set<string>(savedInputs?.checkedProducts?.[d.id] ?? [])
+      initial[d.id] = new Set<string>(
+        savedInputs?.checkedProducts?.[d.id] ??
+          (sample && !d.autoDetect
+            ? d.id === 'crypto-agility'
+              ? ['aws-lc']
+              : SCORECARD_SAMPLE_PRODUCTS
+            : [])
+      )
     }
     return initial
   })
@@ -352,9 +391,24 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   // Which dimension is expanded — open pqc-roadmap first when the user
   // reports heavy vendor dependency (so they immediately see roadmap risk),
   // otherwise let the user pick.
-  const [expandedDim, setExpandedDim] = useState<string | null>(
-    vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null
-  )
+  // Inside the Business tool frame the open dimension is ?open=<dimension>; elsewhere the part keeps it.
+  const routed = useToolStartFrame()
+  const [openDim, setOpenDim] = useToolUrlParamOrLocal('open', undefined, routed)
+  const [dimTouched, setDimTouched] = useState(false)
+  const expandedDim =
+    DIMENSIONS.find((d) => slugify(d.id) === openDim)?.id ??
+    (!sample && !dimTouched && vendorDependency === 'heavy-vendor' ? 'pqc-roadmap' : null)
+  const setExpandedDim = (id: string | null) => {
+    setDimTouched(true)
+    setOpenDim(id === null ? null : slugify(id))
+  }
+  // The chosen vendor cell is ?cell=<vendor>.<dimension> (slugs); picking one also opens that dimension's card below.
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const pickCell = (vendor: string, dimId: string) => {
+    const key = `${slugify(vendor)}.${slugify(dimId)}`
+    setCellParam(cellParam === key ? null : key)
+    if (cellParam !== key) setExpandedDim(dimId)
+  }
 
   // Auto-initialize checked products when selectedItems change
   useEffect(() => {
@@ -431,6 +485,11 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
     [selectedItems, checkedProducts, effectiveWeight, useSlider, sliderScores]
   )
 
+  const assessedDimensions = DIMENSIONS.filter((d) => getScore(d.id) !== null).length
+  const lowestVendor = vendorScorecards
+    .filter((r) => r.overall !== null)
+    .sort((x, y) => (x.overall ?? 0) - (y.overall ?? 0))[0]
+
   // Emit scorecard output to parent whenever vendor scores change
   useEffect(() => {
     if (!onOutput) return
@@ -480,14 +539,18 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
               : `${assessedCount(d, selectedItems)}/${selectedItems.length} products assessed`
             : `${checkedProducts[d.id]?.size ?? 0}/${selectedItems.length} products`,
     }))
-    return buildScorecardMarkdown(
-      weightedTotal,
-      hasProducts ? selectedItems.length : null,
-      dimensionRows,
-      hasProducts ? vendorScorecards : [],
-      { scannerNotes, cveNotes, siemNotes, ztNotes }
+    return (
+      (sample ? 'Sample data\n\n' : '') +
+      buildScorecardMarkdown(
+        weightedTotal,
+        hasProducts ? selectedItems.length : null,
+        dimensionRows,
+        hasProducts ? vendorScorecards : [],
+        { scannerNotes, cveNotes, siemNotes, ztNotes }
+      )
     )
   }, [
+    sample,
     weightedTotal,
     getScore,
     useSlider,
@@ -509,13 +572,14 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       checkedProductsForSave[dimId] = [...keys]
     }
     addExecutiveDocument({
-      id: `vendor-scorecard-${MODULE_ID}`,
+      id: `vendor-scorecard-${MODULE_ID}${sample ? '-sample' : ''}`,
       moduleId: MODULE_ID,
       type: 'vendor-scorecard',
-      title: `Vendor PQC Readiness Scorecard (${weightedTotal === null ? 'not assessed' : `${weightedTotal}/100`})`,
+      title: `${sample ? 'Sample · ' : ''}Vendor PQC Readiness Scorecard (${weightedTotal === null ? 'not assessed' : `${weightedTotal}/100`})`,
       data: exportMarkdown,
       createdAt: Date.now(),
       inputs: {
+        ...(sample ? { __artifactScope: 'sample' } : {}),
         checkedProducts: checkedProductsForSave,
         useSlider,
         sliderScores,
@@ -527,6 +591,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
       },
     })
   }, [
+    sample,
     addExecutiveDocument,
     weightedTotal,
     exportMarkdown,
@@ -541,7 +606,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
   ])
 
   const seedSources: string[] = []
-  if (!seedCleared) {
+  if (!sample && !seedCleared) {
     if (hasProducts)
       seedSources.push(
         `${myProducts.length} product${myProducts.length !== 1 ? 's' : ''} from /migrate`
@@ -558,6 +623,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
     <div className="space-y-6">
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Vendors and dimensions seeded from ${seedSources.join(' + ')}.`}
           onClear={() => setSeedCleared(true)}
         />
@@ -605,20 +671,50 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
         )}
       </div>
 
-      {/* Overall score */}
+      {/* Overall score: one headline, with the lens and the coverage it rests on. */}
+      <StatTiles
+        title="Vendor readiness"
+        description={weightedTotal === null && !hasProducts ? 'Manual assessment' : undefined}
+        tiles={[
+          {
+            id: 'headline',
+            label: 'PQC readiness',
+            value:
+              weightedTotal === null
+                ? 'Not assessed'
+                : formatScore(
+                    weightedTotal,
+                    hasProducts ? 'Portfolio average' : 'Manual assessment',
+                    (assessedDimensions / DIMENSIONS.length) * 100
+                  ),
+            valueTestId: 'vendor-score',
+            origin: { word: hasProducts ? 'Catalogue' : 'Yours' },
+          },
+          {
+            id: 'vendors',
+            label: 'Vendors',
+            value: String(vendorScorecards.length),
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'lowest',
+            label: 'Lowest vendor',
+            value:
+              lowestVendor?.overall === null || lowestVendor === undefined
+                ? 'Not assessed'
+                : `${lowestVendor.overall} / 100`,
+            hint: lowestVendor?.vendor,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'dimensions',
+            label: 'Dimensions assessed',
+            value: `${assessedDimensions} of ${DIMENSIONS.length}`,
+            origin: { word: hasProducts ? 'Catalogue' : 'Yours' },
+          },
+        ]}
+      />
       <div className="glass-panel p-6 text-center">
-        <p className="text-sm text-muted-foreground mb-2">
-          {hasProducts
-            ? 'PQC Readiness — Portfolio average (across all products)'
-            : 'PQC Readiness — Manual assessment'}
-        </p>
-        <p
-          aria-live="polite"
-          className={`text-3xl md:text-5xl font-bold ${getScoreColor(weightedTotal)}`}
-        >
-          {weightedTotal ?? 'Not assessed'}
-        </p>
-        {weightedTotal !== null && <p className="text-sm text-muted-foreground mt-1">/100</p>}
         {vendorScorecards.length > 1 && (
           <p className="text-xs text-muted-foreground mt-2">
             This blends {vendorScorecards.length} vendors — see the per-vendor breakdown below for
@@ -692,14 +788,24 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
                     </td>
                     {DIMENSIONS.map((d) => {
                       const dimScore = v.dimScores[d.id] ?? null
+                      const picked = cellParam === `${slugify(v.vendor)}.${slugify(d.id)}`
                       return (
                         <td
                           key={d.id}
-                          className={`py-1.5 px-2 text-center ${
+                          className={`p-0.5 text-center ${
                             dimScore === null ? 'text-muted-foreground' : getScoreColor(dimScore)
                           }`}
                         >
-                          {dimScore ?? 'Not assessed'}
+                          <RoleButton
+                            emphasis={picked ? 'primary' : 'quiet'}
+                            dense
+                            aria-pressed={picked}
+                            aria-label={`${v.vendor} — ${d.label}: ${dimScore ?? 'Not assessed'}`}
+                            onClick={() => pickCell(v.vendor, d.id)}
+                            className="w-full justify-center"
+                          >
+                            {dimScore ?? 'Not assessed'}
+                          </RoleButton>
                         </td>
                       )
                     })}
@@ -708,6 +814,28 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
               </tbody>
             </table>
           </div>
+          {(() => {
+            const picked = vendorScorecards
+              .flatMap((v) => DIMENSIONS.map((d) => ({ v, d })))
+              .find(({ v, d }) => cellParam === `${slugify(v.vendor)}.${slugify(d.id)}`)
+            if (!picked) return null
+            const { v, d } = picked
+            return (
+              <div
+                data-cell-detail
+                aria-live="polite"
+                className="mt-3 rounded-2xl border border-border bg-card p-3"
+              >
+                <p className="type-small font-semibold">
+                  {v.vendor} × {d.label}
+                </p>
+                <p className="type-small">
+                  {v.dimScores[d.id] == null ? 'Not assessed' : `${v.dimScores[d.id]} / 100`} ·{' '}
+                  {v.productCount} {v.productCount === 1 ? 'product' : 'products'}
+                </p>
+              </div>
+            )
+          })()}
         </div>
       )}
 
@@ -812,24 +940,25 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
                   {isSliderMode || !hasProducts ? (
                     /* Slider mode */
                     <div className="flex flex-wrap items-center gap-3">
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        aria-label={d.label}
-                        data-workshop-target={`vendor-scorecard-score-${d.id}`}
+                      <PairedSlider
+                        id={`vendor-score-${d.id}`}
+                        label={d.label}
+                        hideLabel
+                        rangeTarget={`vendor-scorecard-score-${d.id}`}
+                        min={0}
+                        max={100}
                         value={sliderScores[d.id] ?? 0}
-                        onChange={(e) =>
+                        onChange={(n) =>
                           setSliderScores((prev) => ({
                             ...prev,
-                            [d.id]: parseInt(e.target.value),
+                            [d.id]: n,
                           }))
                         }
-                        className="min-w-24 flex-1 accent-primary"
+                        className="min-w-60 flex-1"
                       />
-                      <span className="text-sm font-medium text-foreground tabular-nums w-8 text-right">
-                        {sliderScores[d.id] ?? '—'}
-                      </span>
+                      {sliderScores[d.id] === undefined && (
+                        <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
@@ -983,7 +1112,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
           </label>
           <textarea
             id="cswp39-scanner-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Keyfactor AgileSec covering code + traffic"
             value={scannerNotes}
             onChange={(e) => setScannerNotes(e.target.value)}
@@ -998,7 +1127,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
           </label>
           <textarea
             id="cswp39-cve-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., NVD subscription + CISA KEV alerts; library-EoL tracker via Snyk"
             value={cveNotes}
             onChange={(e) => setCveNotes(e.target.value)}
@@ -1013,7 +1142,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
           </label>
           <textarea
             id="cswp39-siem-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Splunk rule alerting on TLS handshakes negotiating non-CNSA suites"
             value={siemNotes}
             onChange={(e) => setSiemNotes(e.target.value)}
@@ -1028,7 +1157,7 @@ export const VendorScorecardBuilder: React.FC<{ onOutput?: (output: ScorecardOut
           </label>
           <textarea
             id="cswp39-zt-notes"
-            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[44px]"
+            className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-touch"
             placeholder="e.g., Cloudflare Zero Trust policy denying RSA-PKCS#1 v1.5 inbound"
             value={ztNotes}
             onChange={(e) => setZtNotes(e.target.value)}

@@ -14,8 +14,11 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/code-signing?tab=workshop&step=0')
-    await page.getByRole('button', { name: 'Enable', exact: true }).click()
-    await page.getByRole('button', { name: 'Generate (Live WASM)', exact: true }).click()
+    await page.getByRole('switch', { name: 'Use the browser HSM' }).check()
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 20_000,
+    })
+    await page.getByRole('button', { name: 'Generate key pair', exact: true }).click()
     const original = 'Example release manifest v1'
     await page.getByLabel('Data to sign', { exact: true }).fill(original)
     await page.getByRole('button', { name: 'Sign and check sample' }).click()

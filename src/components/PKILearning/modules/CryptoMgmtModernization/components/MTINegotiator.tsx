@@ -1,3 +1,4 @@
+import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
@@ -347,7 +348,7 @@ function computeWatchOuts(
   // Low-bandwidth + ML-DSA-65
   if (inputs.hardwareConstraints.includes('low-bandwidth') && /ML-DSA-65/.test(sig.mti)) {
     out.push(
-      'Low-bandwidth radio link + ML-DSA-65 (3309-byte signature) may exceed your link budget - measure handshake size before committing.'
+      'Low-bandwidth radio link + ML-DSA-65 (3309 B signature) may exceed your link budget - measure handshake size before committing.'
     )
   }
 
@@ -851,7 +852,7 @@ export const MTINegotiator: React.FC = () => {
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
       const protocol = (data.protocolAudience?.protocol as string) || 'TLS 1.3'
-      const markdown = renderMTIMarkdown(data)
+      const markdown = markSampleReport(data, renderMTIMarkdown(data))
       addExecutiveDocument({
         id: `mti-negotiator-${Date.now()}`,
         moduleId: 'crypto-mgmt-modernization',
@@ -916,6 +917,7 @@ export const MTINegotiator: React.FC = () => {
 
       <ArtifactBuilder
         title="Mandatory-to-Implement Algorithm Recommendation"
+        layout="steps"
         description="Fill in the protocol / audience / constraint sections; the engine returns a per-role MTI plus alternates."
         sections={sections}
         demoFill={MTI_DEMO_FILL}

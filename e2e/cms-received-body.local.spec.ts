@@ -17,15 +17,16 @@ for (const route of routes) {
       })
       await page.goto(route)
       if (route.startsWith('/playground/')) {
+        // The workshop shows one step at a time: Step 4 is the current stage on arrival, and
+        // choosing another stage and coming back keeps focus on the stage that was chosen.
         const demos = page.getByRole('button', { name: /^Step 4 — Live HSM Demos/ })
-        await expect(demos).toHaveAttribute('aria-expanded', 'true')
-        await demos.focus()
-        await page.keyboard.press('Enter')
+        await expect(demos.locator('..')).toHaveAttribute('aria-current', 'step')
+        await expect(page.getByRole('region', { name: /^Step 4 — Live HSM Demos/ })).toBeVisible()
+        await page.getByRole('button', { name: /^Step 1 — S\/MIME Certificates/ }).click()
+        await expect(page).toHaveURL(/[?&]step=1\b/)
+        await demos.click()
         await expect(demos).toBeFocused()
-        await expect(demos).toHaveAttribute('aria-expanded', 'false')
-        await page.keyboard.press('Enter')
-        await expect(demos).toBeFocused()
-        await expect(demos).toHaveAttribute('aria-expanded', 'true')
+        await expect(demos.locator('..')).toHaveAttribute('aria-current', 'step')
         await expect(page.getByRole('region', { name: /^Step 4 — Live HSM Demos/ })).toBeVisible()
         const moduleLink = page.getByRole('link', { name: 'Open full module', exact: true })
         await expect(moduleLink).toHaveAttribute('href', '/learn/email-signing')

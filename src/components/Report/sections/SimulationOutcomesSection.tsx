@@ -13,6 +13,8 @@
  * section existed still renders (phases/readiness/clock), it just won't show
  * the grade/objectives/closure blocks until the player re-commits.
  */
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { PlayCircle, ShieldCheck, ListChecks, Award, ArrowRight, Lock } from 'lucide-react'
 import { Link } from 'react-router'
 import { CollapsibleSection } from './reportContentShared'
@@ -20,6 +22,7 @@ import { useSavedArtifactDocuments } from '@/hooks/useSavedArtifactInputs'
 import type { SimRoadmapInput } from '@/simulation/simRoadmap'
 import type { RunScoreBreakdown } from '@/simulation/runScore'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
+import { formatDateStamp } from '@/lib/format'
 
 const GRADE_TONE: Record<RunScoreBreakdown['grade'], string> = {
   A: 'bg-success/15 text-success-legible border-success/30',
@@ -30,11 +33,7 @@ const GRADE_TONE: Record<RunScoreBreakdown['grade'], string> = {
 
 function formatDate(ts: number | undefined): string {
   if (!ts) return 'an earlier date'
-  return new Date(ts).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  return formatDateStamp(ts)
 }
 
 function PhaseList({ phases }: { phases: SimRoadmapInput['phases'] }) {
@@ -106,10 +105,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             pilot/wave progress, illustrative scenario measures and an educational closure record
             here when it is recorded in the exercise.
           </p>
-          <Link
-            to="/simulation"
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
-          >
+          <Link to="/simulation" className={cn(roleButtonClass('quiet', true), 'print:hidden')}>
             <ArrowRight size={12} />
             Open the Simulation
           </Link>
@@ -223,10 +219,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           )}
 
           <div className="border-t border-border pt-2">
-            <Link
-              to="/simulation"
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
-            >
+            <Link to="/simulation" className={cn(roleButtonClass('quiet', true), 'print:hidden')}>
               <ArrowRight size={12} />
               Return to the Simulation to keep playing or re-commit
             </Link>

@@ -18,7 +18,9 @@ import {
 import { useAssessmentSnapshot } from '@/hooks/assessment/useAssessmentSnapshot'
 import { useAlgorithmTransitionsForAssessment } from '@/hooks/useAlgorithmTransitionsForAssessment'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 /**
  * Map a transition row's classical/key-size pair into a likely threat vector.
@@ -163,33 +165,15 @@ function bankRegisterEntries(): RiskEntry[] {
 }
 
 /**
- * Zero-prop wrapper around {@link RiskRegisterBuilder} for the Command Center
- * artifact drawer and the /business/tools/:id route. Entries are persisted in
- * {@link useRiskRegisterStore}. When the user has assessment data and the
- * store is empty, we seed entries derived from their reported algorithms so
- * the register opens with their context, not the generic demo defaults.
+ * The register rows the reader's own context suggests: their reported algorithms, the products
+ * they selected on /migrate and the threats they bookmarked. The register and the heatmap both
+ * seed from it.
  */
-export function RiskRegisterBuilderStandalone() {
-  const sector = useSimulationStore((s) => s.sector)
-  const sampleBank = isExecutiveBankOverview(sector)
-  const [sampleEntries, setSampleEntries] = useState(bankRegisterEntries)
-  const savedInputs = useSavedArtifactInputs<SavedRiskRegisterInputs>(
-    'risk-register',
-    RISK_REGISTER_INPUT_SCOPE
-  )
-  const savedEntries = useMemo(
-    () => (Array.isArray(savedInputs?.entries) ? savedInputs.entries : []),
-    [savedInputs]
-  )
-  const riskEntries = useRiskRegisterStore((s) => s.riskEntries)
-  const setRiskEntries = useRiskRegisterStore((s) => s.setRiskEntries)
+export function useRiskRegisterSeed() {
   const { input, result } = useAssessmentSnapshot()
   const transitions = useAlgorithmTransitionsForAssessment()
-  const { myFrameworks, myProducts, myThreats } = useExecutiveModuleData()
-
+  const { myProducts, myThreats } = useExecutiveModuleData()
   const sensitivities = useMemo(() => input?.dataSensitivity ?? [], [input?.dataSensitivity])
-  const hasFrameworkPressure = myFrameworks.length > 0
-
   const fullSeed = useMemo(() => {
     const algoRows = transitions.length
       ? buildAssessmentSeed(
@@ -210,6 +194,35 @@ export function RiskRegisterBuilderStandalone() {
     myProducts,
     myThreats,
   ])
+  return { fullSeed, transitions, sensitivities }
+}
+
+/**
+ * Zero-prop wrapper around {@link RiskRegisterBuilder} for the Command Center
+ * artifact drawer and the /business/tools/:id route. Entries are persisted in
+ * {@link useRiskRegisterStore}. When the user has assessment data and the
+ * store is empty, we seed entries derived from their reported algorithms so
+ * the register opens with their context, not the generic demo defaults.
+ */
+export function RiskRegisterBuilderStandalone() {
+  const sector = useSimulationStore((s) => s.sector)
+  const sampleBank = isExecutiveBankOverview(sector)
+  const [sampleEntries, setSampleEntries] = useState(bankRegisterEntries)
+  // The reader chose to start with an empty register: do not fill it again from their context.
+  const [startedBlank, setStartedBlank] = useState(false)
+  const savedInputs = useSavedArtifactInputs<SavedRiskRegisterInputs>(
+    'risk-register',
+    RISK_REGISTER_INPUT_SCOPE
+  )
+  const savedEntries = useMemo(
+    () => (Array.isArray(savedInputs?.entries) ? savedInputs.entries : []),
+    [savedInputs]
+  )
+  const riskEntries = useRiskRegisterStore((s) => s.riskEntries)
+  const setRiskEntries = useRiskRegisterStore((s) => s.setRiskEntries)
+  const { fullSeed, transitions } = useRiskRegisterSeed()
+  const { myFrameworks, myProducts, myThreats } = useExecutiveModuleData()
+  const hasFrameworkPressure = myFrameworks.length > 0
 
   // Derive whether the current entries originated from the assessment seeder
   // by inspecting the id prefix we set in buildAssessmentSeed.
@@ -227,13 +240,22 @@ export function RiskRegisterBuilderStandalone() {
     // Only auto-seed when the register is empty. A saved register (its last
     // Save) wins over fresh seeding; otherwise seed from context when there is
     // at least one seed row, else let RiskRegisterBuilder's own defaults run.
-    if (sampleBank || riskEntries.length > 0) return
+    if (sampleBank || startedBlank || riskEntries.length > 0) return
     if (savedEntries.length > 0) setRiskEntries(savedEntries)
     else if (fullSeed.length > 0) setRiskEntries(fullSeed)
-  }, [sampleBank, riskEntries.length, fullSeed, savedEntries, setRiskEntries])
+  }, [sampleBank, startedBlank, riskEntries.length, fullSeed, savedEntries, setRiskEntries])
 
-  const handleClear = () => {
+  const loadSample = () => {
+    setStartedBlank(false)
     setRiskEntries(DEFAULT_RISK_ENTRIES)
+  }
+  const seedFromAssessment = () => {
+    setStartedBlank(false)
+    setRiskEntries(fullSeed)
+  }
+  const startBlank = () => {
+    setStartedBlank(true)
+    setRiskEntries([])
   }
 
   const sources: string[] = []
@@ -250,29 +272,18 @@ export function RiskRegisterBuilderStandalone() {
 
   return (
     <div className="space-y-3">
+      <ToolStartBar loadSample={loadSample} seedFromAssessment={seedFromAssessment} />
       {sampleBank && (
         <p className="rounded-lg border border-primary/30 p-3 text-xs text-muted-foreground">
           {BANK_CASE_NOTE}
         </p>
       )}
       {!sampleBank && seededFromAssessment && fullSeed.length > 0 && (
-        <div
-          className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-3"
-          role="status"
-        >
-          <p className="flex-1 min-w-0 text-xs text-foreground">
-            <strong>Stored worksheet context.</strong>{' '}
-            {`${riskEntries.length} stored risk entr${riskEntries.length !== 1 ? 'ies' : 'y'}. Current available context: ${sources.join(' + ')}. Stored or edited entries may reflect earlier inputs; this is not a fresh assessment of these rows.`}
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleClear}
-            className="shrink-0 h-7 px-2 text-xs"
-          >
-            Restore sample entries
-          </Button>
-        </div>
+        <PreFilledBanner
+          sources={sources}
+          summary={`${riskEntries.length} stored risk entr${riskEntries.length !== 1 ? 'ies' : 'y'}. Current available context: ${sources.join(' + ')}. Stored or edited entries may reflect earlier inputs; this is not a fresh assessment of these rows.`}
+          onClear={startBlank}
+        />
       )}
       {!sampleBank && showingExamples && (
         <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 px-3 py-2 text-xs text-muted-foreground">
@@ -282,12 +293,9 @@ export function RiskRegisterBuilderStandalone() {
         </div>
       )}
       {!sampleBank && (
-        <details className="rounded-2xl border border-border p-3 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium text-foreground">
-            How automatic starting ratings work
-          </summary>
-          <p className="mt-2">{AUTOMATIC_RISK_RATING_SCOPE}</p>
-        </details>
+        <Expander title="How automatic starting ratings work">
+          <p className="type-small text-muted-foreground">{AUTOMATIC_RISK_RATING_SCOPE}</p>
+        </Expander>
       )}
       <RiskRegisterBuilder
         riskEntries={sampleBank ? sampleEntries : riskEntries}

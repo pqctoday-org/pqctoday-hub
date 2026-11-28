@@ -35,7 +35,7 @@ for (const width of [1280, 390]) {
           ? '/learn/digital-assets?tab=workshop&flow=hd-wallet'
           : '/playground/hd-wallet'
       )
-      await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible()
+      await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible()
       await page.getByText('Compare a published BIP 32 example', { exact: true }).press('Enter')
       const index = page.getByLabel('Non-hardened child index')
       const compare = page.getByRole('button', { name: 'Compare public keys' })

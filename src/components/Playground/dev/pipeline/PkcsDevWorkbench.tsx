@@ -889,7 +889,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
               points={[
                 `Module() resolves to the ${ENGINE_LABEL[engineMode]} build of softhsmv3, compiled to WebAssembly and running in this browser tab — not the real libsofthsmv3.so shared library the dev sandbox loads. Switch the Engine selector on this playground's other tabs to run your sequence on either build; the Engine row on the right names which one actually ran it.`,
                 `Your own token is used, on a dedicated slot labeled "${DEV_SLOT_LABEL}" — the rest of the HSM playground shares a different one, so scripts here never disturb it (and vice versa).`,
-                'One accommodation: CKA_PARAMETER_SET values from real sandbox samples arrive 8-byte-packed (native Linux convention); the shim narrows them to the 4 bytes this WASM build needs, for that one attribute only.',
+                'One accommodation: CKA_PARAMETER_SET values from real sandbox samples arrive 8-byte-packed (native Linux convention); the shim narrows them to the 4 B this WASM build needs, for that one attribute only.',
                 "finalize() is a deliberate no-op here (a real C_Finalize would tear down every other open Developer-tab session) — the real package's finalize() does call it.",
               ]}
             />
@@ -910,7 +910,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
                     className="mt-1.5 w-full font-mono text-xs bg-background border rounded px-2 py-1 outline-none"
                   />
                   <div className="font-mono text-[10.5px] text-muted-foreground mt-1">
-                    pipeline_input · {inputBytes} bytes
+                    pipeline_input · {inputBytes} B
                   </div>
                 </div>
 
@@ -1342,7 +1342,7 @@ const StepCard: React.FC<StepCardProps> = ({
               // it fine) rendered here as an unbound "— nothing compatible earlier —"
               // error, indistinguishable from an actually-missing binding.
               const hexLabel =
-                current?.bind === 'hex' ? `fixed vector · ${current.value.length / 2}B hex` : null
+                current?.bind === 'hex' ? `fixed vector · ${current.value.length / 2} B hex` : null
               const known =
                 hexLabel !== null || opts.some((o) => JSON.stringify(o.value) === currentKey)
               const select = (

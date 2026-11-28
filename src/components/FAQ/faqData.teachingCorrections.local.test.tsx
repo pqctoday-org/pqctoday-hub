@@ -15,7 +15,7 @@ function answer(question: string): string {
 }
 
 function statedBytes(text: string, label: string): number {
-  const value = text.match(new RegExp(`${label} ([\\d,]+) bytes`))?.at(1)
+  const value = text.match(new RegExp(`${label} ([\\d,]+) B`))?.at(1)
   if (!value) throw new Error(`Missing byte count: ${label}`)
   return Number(value.replaceAll(',', ''))
 }
@@ -60,11 +60,9 @@ describe('FAQ published size arithmetic', () => {
         number,
       ]
     }
-    const [mlDerSum, rsaDerSum] = pair(
-      /total ([\d,]+) bytes for ML-DSA-65 and ([\d,]+) bytes for RSA-2048/
-    )
-    const [mlBody, rsaBody] = pair(/Certificate bodies are ([\d,]+) and ([\d,]+) bytes/)
-    const [mlHandshake, rsaHandshake] = pair(/Handshake header gives ([\d,]+) and ([\d,]+) bytes/)
+    const [mlDerSum, rsaDerSum] = pair(/total ([\d,]+) B for ML-DSA-65 and ([\d,]+) B for RSA-2048/)
+    const [mlBody, rsaBody] = pair(/Certificate bodies are ([\d,]+) and ([\d,]+) B/)
+    const [mlHandshake, rsaHandshake] = pair(/Handshake header gives ([\d,]+) and ([\d,]+) B/)
     // Per-certificate DER lengths of the example's fictional chains, measured with OpenSSL 3.6.3
     // (the version of the site's browser OpenSSL) and again in the production build. The root is
     // local to the example and is not transmitted.

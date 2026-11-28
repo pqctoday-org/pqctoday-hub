@@ -65,11 +65,15 @@ const SCENARIOS: Scenario[] = [
 
 /** The module titles the desktop list view shows, top to bottom (one flat column of rows). */
 const readDesktopRows = () =>
-  Array.from(document.querySelectorAll('.divide-y > button')).map(
-    (row) => row.querySelector('span')?.textContent ?? ''
+  Array.from(document.querySelectorAll('[data-record-tag]')).map(
+    (row) => row.querySelector('p')?.textContent ?? ''
   )
 
-/** Drive the desktop Browse all view into a scenario, then switch it to the flat list view. */
+/** The button whose text (label and count run together) matches. */
+const clickButton = (text: RegExp) =>
+  fireEvent.click(screen.getAllByRole('button').find((b) => text.test(b.textContent ?? ''))!)
+
+/** Drive the All modules view into a scenario; its rows are the flat list. */
 function driveDesktop(s: Scenario) {
   render(
     <MemoryRouter initialEntries={['/learn']}>
@@ -78,20 +82,18 @@ function driveDesktop(s: Scenario) {
   )
   if (s.search)
     fireEvent.change(screen.getByLabelText('Search modules'), { target: { value: s.search } })
-  if (s.track)
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${s.track} · \\d+$`) }))
-  if (s.savedOnly) fireEvent.click(screen.getByRole('button', { name: /^Saved \(\d+\)$/ }))
+  if (s.track) clickButton(new RegExp(`^${s.track}\\d+$`))
+  if (s.savedOnly) fireEvent.click(screen.getByRole('button', { name: /^Saved/ }))
   if (s.status) {
-    fireEvent.click(screen.getByRole('button', { name: /All statuses/ }))
-    const label = BROWSE_STATUS_ITEMS.find((i) => i.id === s.status)!.label
-    fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: label }))
+    // The status tiles are the status filter: "6 completed See the list ›".
+    const label = BROWSE_STATUS_ITEMS.find((i) => i.id === s.status)!.label.toLowerCase()
+    clickButton(new RegExp(`^\\d+${label}See the list`))
   }
   if (s.sort) {
-    fireEvent.click(screen.getByRole('button', { name: /Recommended/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Sort/ }))
     const label = BROWSE_SORT_ITEMS.find((i) => i.id === s.sort)!.label
     fireEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: label }))
   }
-  fireEvent.click(screen.getByRole('button', { name: 'List view' }))
 }
 
 describe('Browse all: the shared filter gives the same list the desktop catalogue shows', () => {
@@ -115,6 +117,8 @@ describe('Browse all: the shared filter gives the same list the desktop catalogu
     })
       .flatMap((g) => g.modules)
       .map((m) => m.title)
+      // A list shows 25 at a time (with the true total and Show 25 more).
+      .slice(0, 25)
     // The desktop view loads topic keywords on the first search, so wait for its list to settle.
     await waitFor(() => expect(readDesktopRows()).toEqual(expected))
   })

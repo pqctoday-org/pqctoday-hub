@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function seed(page: import('@playwright/test').Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -39,41 +40,50 @@ for (const width of [1280, 390]) {
     await expect(page.getByRole('heading', { name: 'SLH-DSA Live Demo (FIPS 205)' })).toBeVisible({
       timeout: 30_000,
     })
-    await expect(page.getByText('Live HSM Mode Active')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
+      timeout: 60_000,
+    })
     await expectNoSeriousAxeViolations(page)
 
     const message = page.getByRole('textbox', { name: 'Message to sign' })
+    await openSetup(page)
     await message.fill('Firmware manifest approved by PQC Today')
+    await closeSetup(page)
     await page.getByRole('button', { name: '1. Generate Key Pair' }).click()
-    await expect(page.getByText(/32 bytes — extracted via C_GetAttributeValue/)).toBeVisible({
-      timeout: 30_000,
-    })
-    await page.getByRole('button', { name: '2. Sign Message' }).click()
-    await expect(page.getByText('7,856 B (7.7 KB)', { exact: true }).last()).toBeVisible({
-      timeout: 30_000,
-    })
+    // The public key and the signature are value cards: the label, the size, the value.
+    const publicKey = page.getByRole('article').filter({ hasText: 'Public key (CKA_VALUE)' })
+    await expect(publicKey.getByText('32 B', { exact: true })).toBeVisible({ timeout: 30_000 })
+    await expect(publicKey).toContainText('Extracted via C_GetAttributeValue')
+    await page.getByRole('button', { name: '2. Sign', exact: true }).click()
+    const signature = page.getByRole('article').filter({ hasText: 'SLH-DSA signature' })
+    await expect(signature.getByText('7,856 B', { exact: true })).toBeVisible({ timeout: 30_000 })
 
-    const verify = page.getByRole('button', { name: '3. Verify Signature' })
+    const verify = page.getByRole('button', { name: '3. Verify' })
+    await expect(verify).toBeEnabled()
     await verify.focus()
     await page.keyboard.press('Space')
-    await expect(page.getByText('Signature Valid', { exact: true })).toBeVisible({
+    await expect(page.locator('[data-verdict="Valid"]')).toBeVisible({
       timeout: 30_000,
     })
 
+    await openSetup(page)
     await message.fill('Firmware manifest changed after signing')
-    await expect(page.getByText('Signature Valid', { exact: true })).toHaveCount(0)
+    await closeSetup(page)
+    await expect(page.locator('[data-verdict="Valid"]')).toHaveCount(0)
     await verify.click()
-    await expect(page.getByText('Signature Invalid', { exact: true })).toBeVisible({
+    await expect(page.locator('[data-verdict="Invalid"]')).toBeVisible({
       timeout: 30_000,
     })
 
-    const log = page.getByTestId('pkcs11-log-panel')
+    // The frame's PKCS#11 panel lists the calls the lab made.
+    await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+    const log = page.locator('[data-pkcs11-panel]')
     await expect(log).toContainText('C_GenerateKeyPair')
     await expect(log).toContainText('C_Sign')
     await expect(log).toContainText('C_Verify')
     await page.getByRole('button', { name: 'Start Over' }).click()
-    await expect(page.getByText('Signature Invalid', { exact: true })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: '3. Verify Signature' })).toBeDisabled()
+    await expect(page.locator('[data-verdict="Invalid"]')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '3. Verify' })).toBeDisabled()
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
       .toBeLessThanOrEqual(1)

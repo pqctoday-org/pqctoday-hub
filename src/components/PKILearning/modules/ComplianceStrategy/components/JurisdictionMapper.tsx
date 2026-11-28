@@ -23,9 +23,11 @@ import type { ComplianceFramework } from '@/data/complianceData'
 import type { CountryData } from '@/data/timelineData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { migrateProductHref } from '@/utils/migrateLinks'
+import { productMatchesIndustry } from '@/data/industryMatch'
 
 import { JURISDICTIONS, type JurisdictionConfig } from '../data/jurisdictions'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
+import { formatDateStamp } from '@/lib/format'
 
 function getEarliestDeadline(country: CountryData): number | null {
   let earliest: number | null = null
@@ -364,7 +366,6 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
         map.set(fw.id, [])
         continue
       }
-      const fwIndustries = new Set(fw.industries.map((i) => i.toLowerCase()))
       const matching = softwareData.filter((p) => {
         const support = p.pqcSupport.toLowerCase()
         if (
@@ -373,8 +374,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
           !support.startsWith('limited')
         )
           return false
-        const pIndustries = p.targetIndustries.split(';').map((i) => i.trim().toLowerCase())
-        return pIndustries.some((pi) => fwIndustries.has(pi) || pi === 'global')
+        return fw.industries.some((fwIndustry) => productMatchesIndustry(p, fwIndustry))
       })
       map.set(fw.id, matching)
     }
@@ -383,7 +383,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
 
   const exportMarkdown = useMemo(() => {
     let md = '# Jurisdiction Compliance Map\n\n'
-    md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+    md += `Generated: ${formatDateStamp(new Date())}\n\n`
     md += `## Selected Jurisdictions\n\n`
     for (const id of selectedJurisdictions) {
       const jur = JURISDICTIONS.find((j) => j.id === id)

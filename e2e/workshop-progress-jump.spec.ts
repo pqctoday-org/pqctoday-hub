@@ -44,36 +44,57 @@ for (const moduleId of modules) {
           await button.click()
         }
       )
-      const nav = page.getByRole('navigation', { name: 'Workshop steps', exact: true })
+      const nav = page.getByRole('list', { name: 'Workshop steps', exact: true })
       const shellNext = page.locator('[data-workshop-target="learn-stepper-next"]')
       const hasSharedStepper = (await shellNext.count()) === 1
       test.skip(
         !hasSharedStepper && !custom.includes(moduleId),
         'Uses a different workshop progression interface'
       )
-      const steps = nav.getByRole('button')
+      // The strip is a numbered list: the current step is marked on its item, a finished one says (done).
+      const steps = nav.getByRole('listitem')
       const first = steps.first()
       const last = steps.last()
       const next = hasSharedStepper
         ? shellNext
-        : page.getByRole('button', { name: /Next Step/ }).last()
+        : page.getByRole('button', { name: 'Next step' }).last()
       await expect(first).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
-      await last.click()
+      await last.getByRole('button').click()
       await expect(last).toHaveAttribute('aria-current', 'step')
-      await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(0)
+      await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(0)
       if (hasSharedStepper) {
-        await expect(page.getByRole('button', { name: 'Complete Step', exact: true })).toBeVisible()
+        // A lesson step that embeds a guided flow hands the flow's steps to this one step bar: it
+        // says Next step and Skip step until the flow's last step, then Finish.
+        const finish = page.getByRole('button', { name: 'Finish', exact: true })
+        const skip = page.getByRole('button', { name: 'Skip step', exact: true })
+        for (let i = 0; i < 20; i++) {
+          await expect(finish.or(skip)).toBeVisible()
+          if (await finish.isVisible()) break
+          // The last flow step replaces Skip step with Finish; a click that lands as it does is not a failure,
+          // the assertion below is.
+          await skip.click({ timeout: 3_000 }).catch(() => {})
+        }
+        await expect(finish).toBeVisible()
       }
 
-      await first.click()
+      await first.getByRole('button').click()
+      // A lesson step that embeds a guided flow keeps the flow's own rule: Next step waits until
+      // the flow's step has run, and Skip step moves on. Walk to the flow's last step, where the
+      // lesson's Next step moves to the next lesson step and records this one.
+      const skipStep = page.getByRole('button', { name: 'Skip step', exact: true })
+      for (let i = 0; i < 20 && !(await next.isEnabled()); i++) {
+        await skipStep.click({ timeout: 3_000 }).catch(() => {})
+      }
       await next.click()
       await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
-      await expect(first).toHaveAccessibleName(/\(completed\)/)
-      await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(1)
+      await expect(first.getByRole('button')).toHaveAccessibleName(/\(done\)/)
+      await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(1)
       if (hasSharedStepper) {
         await page.reload()
-        await expect(first).toHaveAccessibleName(/\(completed\)/, { timeout: 20_000 })
-        await expect(nav.getByRole('button', { name: /\(completed\)/ })).toHaveCount(1)
+        await expect(first.getByRole('button')).toHaveAccessibleName(/\(done\)/, {
+          timeout: 20_000,
+        })
+        await expect(nav.getByRole('button', { name: /\(done\)/ })).toHaveCount(1)
       }
     })
   }

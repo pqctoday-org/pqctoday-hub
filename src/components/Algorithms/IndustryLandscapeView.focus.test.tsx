@@ -30,11 +30,11 @@ describe('IndustryLandscapeView — focus and scope note', () => {
     await waitFor(() => expect(heading).toHaveFocus())
   })
 
-  it('returns focus to the tile of the industry just left after "All industries"', async () => {
+  it('returns focus to the tile of the industry just left after the All pill', async () => {
     renderAt()
     // eslint-disable-next-line testing-library/no-node-access
     fireEvent.click(document.querySelector<HTMLElement>(`[data-industry="${industry}"]`)!)
-    fireEvent.click(await screen.findByRole('button', { name: /All industries/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^All$/ }))
     await waitFor(() =>
       // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector(`[data-industry="${industry}"]`)).toHaveFocus()

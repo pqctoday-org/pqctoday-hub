@@ -429,7 +429,7 @@ export class StrongSwanEngine {
           if (pkt.length + 24 > targetSab.byteLength) {
             this.dispatchLog({
               level: 'error',
-              text: `[ROUTE] packet ${pkt.length}B exceeds SAB capacity (${targetSab.byteLength - 24}B) — dropping`,
+              text: `[ROUTE] packet ${pkt.length} B exceeds SAB capacity (${targetSab.byteLength - 24} B) — dropping`,
             })
             break
           }

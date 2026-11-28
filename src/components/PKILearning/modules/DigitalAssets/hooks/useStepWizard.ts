@@ -2,16 +2,19 @@
 import { useState } from 'react'
 import type { Step } from '../components/StepWizard'
 import type { LogEntry } from '@/components/PKILearning/common/WorkshopOperationLog'
-import { clampStep } from '@/utils/clampStep'
+import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
 
 interface UseStepWizardProps {
   steps: Step[]
-  onBack: () => void
+  /** Leaving the flow from its first step. Omit it when the flow has nowhere to go back to. */
+  onBack?: () => void
   initialStep?: number
 }
 
-export const useStepWizard = ({ steps, onBack, initialStep = 0 }: UseStepWizardProps) => {
-  const [currentStep, setCurrentStep] = useState(() => clampStep(initialStep, steps.length))
+export const useStepWizard = ({ steps, onBack, initialStep }: UseStepWizardProps) => {
+  // On a Playground tool page the address (?step=, 1-based) opens the step it names, whatever the
+  // tool was given; in a Learn workshop the caller's step stands.
+  const [currentStep, setCurrentStep] = useSyncedToolStep(steps.length, initialStep ?? 0)
   const [isExecuting, setIsExecuting] = useState(false)
   const [output, setOutput] = useState<string | Record<string, string> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +39,7 @@ export const useStepWizard = ({ steps, onBack, initialStep = 0 }: UseStepWizardP
       // DO NOT clear output on back, user retains trace history
       setError(null)
     } else {
-      onBack()
+      onBack?.()
     }
   }
 
@@ -139,7 +142,8 @@ export const useStepWizard = ({ steps, onBack, initialStep = 0 }: UseStepWizardP
     isStepComplete,
     logEntries,
     handleNext,
-    handleBack,
+    // Undefined on a flow's first step when it has nowhere to go back to: no Back button there.
+    handleBack: currentStep > 0 || onBack ? handleBack : undefined,
     execute,
     reset,
     setOutput, // Expose setters if manual control is needed

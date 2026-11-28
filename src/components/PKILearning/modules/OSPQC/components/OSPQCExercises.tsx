@@ -60,7 +60,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'SSH',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'ML-DSA-65 host keys are 1,952 bytes public / 3,309 bytes signature — vs Ed25519 at 32 bytes / 64 bytes. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512 initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
+        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512 initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
       config: { step: 2 },
     },
     {
@@ -71,7 +71,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'Packages',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'GPG RSA-4096 signatures are 512 bytes; ML-DSA-65 signatures are 3,309 bytes — about 6.5 times larger. Package signing involves several parts that have to be upgraded together (signing server, repo metadata format, package manager client, end-user systems). This module expects package signing to trail system TLS migration for that reason; this is an illustration, not a sourced timeline.',
+        'GPG RSA-4096 signatures are 512 B; ML-DSA-65 signatures are 3,309 B — about 6.5 times larger. Package signing involves several parts that have to be upgraded together (signing server, repo metadata format, package manager client, end-user systems). This module expects package signing to trail system TLS migration for that reason; this is an illustration, not a sourced timeline.',
       config: { step: 3 },
     },
     {

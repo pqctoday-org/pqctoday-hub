@@ -11,7 +11,14 @@ import { rowsToCsv } from '@/services/export/csvExport'
 
 const SAMPLE_MIGRATION_START = 2028
 
-export function PolicyScopeExercise({ moduleId }: { moduleId?: string } = {}) {
+export function PolicyScopeExercise({
+  moduleId,
+  bare,
+}: {
+  moduleId?: string
+  /** Draw the exercise without its own disclosure (a page that wraps it in a named closed section). */
+  bare?: boolean
+} = {}) {
   const contextModuleId = useContext(LearnModuleContext)
   const resolvedModuleId = moduleId ?? contextModuleId
   const scenario = resolvedModuleId ? getModuleDecisionScenario(resolvedModuleId) : undefined
@@ -58,11 +65,8 @@ export function PolicyScopeExercise({ moduleId }: { moduleId?: string } = {}) {
     applies,
     deadlineYear: 2030,
   }
-  return (
-    <details className="glass-panel p-4 space-y-3">
-      <summary className="font-semibold cursor-pointer">
-        Practice: policy scope, algorithm use and retention risk
-      </summary>
+  const body = (
+    <>
       {scenario && !sample && (
         <div className="rounded border border-border/60 bg-muted/20 p-2.5 text-xs space-y-1">
           <p className="font-semibold text-foreground">{scenario.domainTitle}</p>
@@ -259,6 +263,15 @@ export function PolicyScopeExercise({ moduleId }: { moduleId?: string } = {}) {
           </p>
         </ExportableArtifact>
       )}
+    </>
+  )
+  if (bare) return <div className="space-y-3">{body}</div>
+  return (
+    <details className="glass-panel p-4 space-y-3">
+      <summary className="font-semibold cursor-pointer">
+        Practice: policy scope, algorithm use and retention risk
+      </summary>
+      {body}
     </details>
   )
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { CSWP39ZonePanel } from './CSWP39ZonePanel'
@@ -125,12 +125,15 @@ describe('CSWP39ZonePanel artifact order (U-2)', () => {
       (t) => t.id === ARTIFACT_TYPE_TO_TOOL_ID['policy-draft']
     )?.cswp39ZoneSubElement
     expect(subElement).toBeTruthy()
-    const heading = screen
-      .getAllByText(subElement!)
-      .find((el) => el.tagName === 'DIV' && el.className.includes('uppercase'))
-    expect(heading).toBeDefined()
-    // The group's placeholders are still listed under their sub-element heading.
-    const group = heading!.parentElement!
+    // The sub-element is an accordion header (closed until chosen, one open at a time).
+    const header = screen.getByRole('button', {
+      name: (name) => name.startsWith(`${subElement!} ·`),
+    })
+    expect(header).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(header)
+    expect(header).toHaveAttribute('aria-expanded', 'true')
+    // The group's placeholders are listed under their sub-element heading.
+    const group = document.getElementById(header.getAttribute('aria-controls')!)!
     const placeholders = within(group).getAllByText('Not created')
     expect(placeholders.length).toBeGreaterThan(0)
     // The created document is not inside that group, but precedes every placeholder.

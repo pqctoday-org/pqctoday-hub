@@ -188,7 +188,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
     },
     {
       prompt:
-        'Click Load sample baseline, then switch the lens from Executive to Architect. Why does the Overall Score change although no value changed?',
+        'Click Load sample, then switch the lens from Executive to Architect. Why does the Overall Score change although no value changed?',
       options: [
         'Each lens weights the same KPIs differently',
         'The sample values are re-randomised',
@@ -265,7 +265,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
     },
     {
       prompt:
-        'Click Load sample baseline on a fresh tracker, then switch the lens from Executive to Ops. What happens to the Overall Score?',
+        'Click Load sample on a fresh tracker, then switch the lens from Executive to Ops. What happens to the Overall Score?',
       options: [
         'It recalculates immediately because the Ops lens assigns different weights to the same sample baseline values',
         'It resets to Not yet available',
@@ -392,7 +392,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
     },
     {
       prompt:
-        'On a fresh page, click Load sample watchlist. Why does oqs-provider increment "CPE coverage gaps" and show "No vulnerability data yet"?',
+        'On a fresh page, click Load sample. Why does oqs-provider increment "CPE coverage gaps" and show "No vulnerability data yet"?',
       options: [
         'It has no NIST NVD CPE match in the xref, which means coverage is unmapped — not that the product has zero vulnerabilities',
         'It has been verified to have zero CVEs in NVD',

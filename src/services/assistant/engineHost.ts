@@ -43,6 +43,8 @@ interface Loaded {
   address: (tag: string, engineLink: string) => string
   /** The knowledge tag of the page the learner is on (given as a tag or an address), or null when the page is not a record. */
   pageTag: (page: string | null | undefined) => string | null
+  /** The knowledge record's type of a tag, or `undefined` when the tag is not a record of the knowledge file. */
+  typeOf: (tag: string) => string | undefined
   /** What the knowledge file says about a record beside an answer: its home lesson and the link of its kind. */
   about: (
     tag: string,
@@ -106,6 +108,7 @@ async function load(): Promise<Loaded> {
     chip,
     address,
     pageTag: (page) => pageTagFor(page, reader),
+    typeOf: (tag) => reader.get(tag)?.type,
     about: (tag, link) => ({
       homeLesson: homeLessonOf(reader, tag, link),
       recordLink: recordLinkOf(reader, tag),
@@ -156,6 +159,7 @@ function toRow(raw: Raw, loaded: Loaded): AssistantRow {
   return {
     kind: chip(String(raw.tag), String(raw.kind)),
     tag: String(raw.tag),
+    ...(typeof raw.type === 'string' ? { type: raw.type } : {}),
     title: String(raw.title),
     source: raw.source ?? null,
     status: raw.status ?? null,
@@ -231,6 +235,7 @@ export async function answerOnThisThread(
           kind: loaded.chip(String(c.tag), String(c.kind)),
           title: String(c.title),
           tag: String(c.tag),
+          ...(loaded.typeOf(String(c.tag)) ? { type: loaded.typeOf(String(c.tag)) } : {}),
           link: String(c.link ?? ''),
           goLink: assistantGoLink(String(c.tag)),
           extract: String(c.extract ?? ''),

@@ -21,8 +21,23 @@ const m = vi.hoisted(() => ({
   module: null as SoftHSM.SoftHSMModule | null,
   session: 7,
 }))
+// The captured CertificateVerify check is its own workshop step: the shell is stood in for by the
+// body of that step.
 vi.mock('@/components/PKILearning/common/ModuleShell', () => ({
-  ModuleShell: ({ workshop }: { workshop: ReactNode }) => <>{workshop}</>,
+  ModuleShell: ({
+    workshopParts,
+    renderWorkshopStep,
+  }: {
+    workshopParts: { id: string }[]
+    renderWorkshopStep: (index: number, key: number) => ReactNode
+  }) => (
+    <>
+      {renderWorkshopStep(
+        workshopParts.findIndex((p) => p.id === 'hsm-demo'),
+        0
+      )}
+    </>
+  ),
 }))
 vi.mock('@/store/useModuleStore', () => ({
   useModuleStore: () => ({ updateModuleProgress: vi.fn(), markStepComplete: m.complete }),

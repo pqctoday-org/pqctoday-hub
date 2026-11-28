@@ -164,7 +164,7 @@ export const HsmHashingPanel = ({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Output: {selectedAlgo.outBytes} bytes ({selectedAlgo.outBytes * 8} bits) · PKCS#11
+            Output: {selectedAlgo.outBytes} B ({selectedAlgo.outBytes * 8} bits) · PKCS#11
             mechanism:{' '}
             <span className="font-mono">0x{selectedMech.toString(16).padStart(4, '0')}</span>
           </p>
@@ -219,7 +219,7 @@ export const HsmHashingPanel = ({
                 placeholder="Enter data to hash…"
               />
               <p className="text-xs text-muted-foreground">
-                {new TextEncoder().encode(input).length} bytes
+                {new TextEncoder().encode(input).length} B
               </p>
             </>
           )}
@@ -253,7 +253,7 @@ export const HsmHashingPanel = ({
             <HsmResultRow label="Hex digest" value={hexSnippet(digest, 32)} />
             <HsmResultRow
               label="Length"
-              value={`${digest.length} bytes (${digest.length * 8} bits)`}
+              value={`${digest.length} B (${digest.length * 8} bits)`}
               mono={false}
             />
             {multiPart && matchResult !== null && (

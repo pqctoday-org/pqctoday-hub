@@ -4,7 +4,6 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface FiveGIntroductionProps {
@@ -146,7 +145,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
               <p>
                 Curve25519 elliptic curve (<InlineTooltip term="ECDH">ECDH</InlineTooltip>)
               </p>
-              <p>32-byte public keys</p>
+              <p>32 B public keys</p>
               <p>AES-128-CTR encryption</p>
               <p>HMAC-SHA-256 integrity</p>
               <p className="text-destructive font-medium pt-1">Quantum-vulnerable</p>
@@ -156,7 +155,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <div className="text-sm font-bold text-secondary mb-2">Profile B (P-256)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>NIST secp256r1 curve (ECDH)</p>
-              <p>33-byte compressed ephemeral public key (point compression is mandatory)</p>
+              <p>33 B compressed ephemeral public key (point compression is mandatory)</p>
               <p>AES-128-CTR encryption</p>
               <p>HMAC-SHA-256 integrity</p>
               <p className="text-destructive font-medium pt-1">Quantum-vulnerable</p>
@@ -166,7 +165,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <div className="text-sm font-bold text-tertiary mb-2">Profile C (ML-KEM)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>ML-KEM-768 lattice-based KEM</p>
-              <p>1,184-byte public keys</p>
+              <p>1,184 B public keys</p>
               <p>AES-256-CTR encryption</p>
               <p>HMAC-SHA3-256 integrity</p>
               <p className="text-warning font-medium pt-1">
@@ -408,13 +407,13 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           </p>
           <ul className="text-muted-foreground space-y-0.5 ml-3 list-disc">
             <li>
-              <code>Z_ecdh</code> — X25519 ECDH shared secret (32 bytes)
+              <code>Z_ecdh</code> — X25519 ECDH shared secret (32 B)
             </li>
             <li>
-              <code>Z_kem</code> — ML-KEM-768 encapsulated secret (32 bytes)
+              <code>Z_kem</code> — ML-KEM-768 encapsulated secret (32 B)
             </li>
             <li>
-              <code>Z = SHA-256(Z_ecdh ‖ Z_kem)</code> — final 32-byte shared secret
+              <code>Z = SHA-256(Z_ecdh ‖ Z_kem)</code> — final 32 B shared secret
             </li>
           </ul>
           <p className="text-muted-foreground mt-1">
@@ -438,7 +437,6 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </Button>
       </section>
 
-      <VendorCoverageNotice migrateLayer="Network" />
       <ReadingCompleteButton />
     </div>
   )

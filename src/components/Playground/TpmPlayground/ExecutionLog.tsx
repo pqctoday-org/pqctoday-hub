@@ -41,7 +41,7 @@ export function HexPanel({
       >
         <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
           {label}
-          {bytes ? ` · ${bytes.length} bytes` : ''}
+          {bytes ? ` · ${bytes.length} B` : ''}
         </span>
         <div className="flex items-center gap-2">
           <Button
@@ -156,7 +156,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
     {
       name: 'commandSize',
       type: 'UINT32',
-      value: `${reqSize} bytes`,
+      value: `${reqSize} B`,
       description: 'Total command buffer size including this header',
     },
     {

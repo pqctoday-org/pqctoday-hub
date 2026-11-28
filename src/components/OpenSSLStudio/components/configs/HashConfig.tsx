@@ -49,11 +49,11 @@ export const HashConfig: React.FC<HashConfigProps> = ({
           noContainer
         />
         <div className="text-[10px] text-muted-foreground pl-1">
-          {hashAlgo === 'sha256' && '32-byte digest (256 bits)'}
-          {hashAlgo === 'sha384' && '48-byte digest (384 bits)'}
-          {hashAlgo === 'sha512' && '64-byte digest (512 bits)'}
-          {hashAlgo === 'sha3-256' && '32 bytes (256 bits) - NIST SHA-3 Standard'}
-          {hashAlgo === 'ripemd160' && '20 bytes (160 bits) - Bitcoin Hash160'}
+          {hashAlgo === 'sha256' && '32 B digest (256 bits)'}
+          {hashAlgo === 'sha384' && '48 B digest (384 bits)'}
+          {hashAlgo === 'sha512' && '64 B digest (512 bits)'}
+          {hashAlgo === 'sha3-256' && '32 B (256 bits) - NIST SHA-3 Standard'}
+          {hashAlgo === 'ripemd160' && '20 B (160 bits) - Bitcoin Hash160'}
         </div>
       </div>
 

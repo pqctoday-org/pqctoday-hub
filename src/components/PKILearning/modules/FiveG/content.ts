@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: '5g-security',
   version: '1.0.4',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -57,7 +57,7 @@ export const content: ModuleContent = {
 
   narratives: {
     keyConcepts:
-      'SUCI concealment: encrypts the subscriber permanent identity (SUPI/IMSI) before transmission over the air interface, preventing IMSI catcher surveillance attacks that plagued 2G/3G/4G networks. Profile A (X25519): Curve25519 ECDH key agreement, 32-byte public keys, AES-128-CTR encryption, HMAC-SHA-256 integrity; quantum-vulnerable. Profile B (P-256): NIST secp256r1 ECDH, ephemeral public key sent point-compressed (33 bytes) in the scheme output, AES-128-CTR encryption, HMAC-SHA-256 integrity; quantum-vulnerable.',
+      'SUCI concealment: encrypts the subscriber permanent identity (SUPI/IMSI) before transmission over the air interface, preventing IMSI catcher surveillance attacks that plagued 2G/3G/4G networks. Profile A (X25519): Curve25519 ECDH key agreement, 32 B public keys, AES-128-CTR encryption, HMAC-SHA-256 integrity; quantum-vulnerable. Profile B (P-256): NIST secp256r1 ECDH, ephemeral public key sent point-compressed (33 B) in the scheme output, AES-128-CTR encryption, HMAC-SHA-256 integrity; quantum-vulnerable.',
     workshopSummary:
       'Part 1 -- SUCI Deconcealment: Step through the full 11-step SUCI construction and deconcealment process for Profile A (X25519), Profile B (P-256), and Profile C (ML-KEM), with real OpenSSL commands showing key generation, ECDH/KEM operations, KDF derivation, AES encryption, and HMAC computation.',
     relatedStandards:

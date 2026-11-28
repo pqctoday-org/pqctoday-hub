@@ -85,7 +85,6 @@ import { KeyConfigPanel } from './operate/KeyConfigPanel'
 import { GuidedLifecyclePanel } from './operate/GuidedLifecyclePanel'
 import type { OperateContext } from './operate/types'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { ToolExercise } from '@/components/shared/ToolExercise'
 import { OP_TEMPLATES } from '@/wasm/kmip/ttlv/opTemplates'
 
 // Counted from the operation templates and the algorithm list, so the tour's
@@ -119,7 +118,8 @@ function Term({ t }: { t: keyof typeof GLOSSARY }) {
 /** Top-level surface of the CACP playground. */
 /**
  * Six top-level tabs (design handoff design_handoff_kmip_pkcs11_playground,
- * 2026-09-02): Learn · Policy · Operate · Inspect · Dev · Migration Estate.
+ * 2026-09-02), shown as Learn · Policy · Operate · Migration estate · Developer · Inspect
+ * (Learn first, Inspect last; the tab keys in the address are unchanged).
  * The previous four planes map onto them — Agility & Workbench became
  * Operate (+ Inspect), KMIP3.0's sub-tabs were promoted to the top level.
  */
@@ -232,15 +232,15 @@ function narrate(r: OpResult): string {
     case 'Activate':
       return `Activated — the key is now ${str(s.state)} and usable.`
     case 'Sign':
-      return `Signed your message. Signature is ${Number(s.signatureLen) || 0} bytes.`
+      return `Signed your message. Signature is ${Number(s.signatureLen) || 0} B.`
     case 'SignatureVerify':
       return `Signature verification result: ${str(s.validity)}.`
     case 'Encapsulate':
-      return `Encapsulated a shared secret — ${Number(s.ciphertextLen) || 0}-byte ciphertext for the private-key holder.`
+      return `Encapsulated a shared secret — ${Number(s.ciphertextLen) || 0} B ciphertext for the private-key holder.`
     case 'Decapsulate':
       return `Decapsulated — the same shared secret is re-derived from the ciphertext.`
     case 'Encrypt':
-      return `Encrypted your message with AES-GCM — ${str(s.ciphertextHex).length / 2} bytes of ciphertext + a ${str(s.tagHex).length / 2}-byte authentication tag.`
+      return `Encrypted your message with AES-GCM — ${str(s.ciphertextHex).length / 2} B of ciphertext + a ${str(s.tagHex).length / 2} B authentication tag.`
     case 'Decrypt':
       return `Decrypted — recovered the original message.`
     case 'Query':
@@ -297,7 +297,7 @@ function whatThisMeans(r: OpResult): string | null {
 type PresetLoadOutcome = 'applied' | 'failed' | 'superseded'
 
 export function KmipPlaygroundView() {
-  const { pathname } = useLocation()
+  const { pathname, state: locationState } = useLocation()
   const role = usePersonaStore((s) => s.selectedPersona)
   const viewAccess = usePersonaStore((s) => s.viewAccess)
   const workbenchHidden = hidesWorkbench(role, viewAccess)
@@ -355,6 +355,9 @@ export function KmipPlaygroundView() {
   // the op to expand on Operate › Single Request. `?op=` deep-links it.
   const [pendingOp, setPendingOp] = useState<string | null>(() => searchParams.get('op'))
   const urlSyncReady = useRef(false)
+  // Read through a ref: a new location object must not re-run the address write.
+  const locationStateRef = useRef(locationState)
+  locationStateRef.current = locationState
   useEffect(() => {
     if (!urlSyncReady.current) {
       urlSyncReady.current = true
@@ -385,7 +388,8 @@ export function KmipPlaygroundView() {
         else next.delete('view')
         return next
       },
-      { replace: true }
+      // Keep the catalogue's return state, so "Back to tool results" survives the address write.
+      { replace: true, state: locationStateRef.current }
     )
   }, [plane, policyView, operateMode, inspectView, setSearchParams])
   // A persona switch (or a stale ?tab=dev link) can land a gated persona on
@@ -1238,7 +1242,7 @@ export function KmipPlaygroundView() {
                   variant="ghost"
                   aria-pressed={mode === m}
                   onClick={() => chooseMode(m)}
-                  className={`min-h-[44px] md:min-h-0 md:h-7 px-3 text-xs capitalize rounded-md ${
+                  className={`min-h-touch md:min-h-0 md:h-7 px-3 text-xs capitalize rounded-md ${
                     mode === m
                       ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
                       : 'text-muted-foreground'
@@ -1588,6 +1592,25 @@ export function KmipPlaygroundView() {
             ),
           },
           {
+            id: 'migration',
+            label: 'Migration estate',
+            shortLabel: 'Migration',
+            icon: ArrowRight,
+            tourId: 'kmip-tab-migration',
+            // Runs its OWN engine instance on a dedicated slot — the estate
+            // keystore is hermetic beside the workbench's slot-0 engine.
+            content: <MigrationView />,
+          },
+          {
+            id: 'dev',
+            label: 'Developer',
+            icon: Code2,
+            tourId: 'kmip-tab-dev',
+            // Engineering-workbench surface — persona-gated, NOT Expert-gated (D5).
+            hidden: devHidden,
+            content: <KmipDevTab engine={engine} />,
+          },
+          {
             id: 'inspect',
             label: 'Inspect',
             icon: Search,
@@ -1595,7 +1618,7 @@ export function KmipPlaygroundView() {
             content: (
               <>
                 <p className="mb-3 text-xs text-muted-foreground">
-                  Reads the Agility/KMIP 3.0 shared engine. Migration Estate runs its own separate
+                  Reads the Agility/KMIP 3.0 shared engine. Migration estate runs its own separate
                   engine — its keystore stays on that tab.
                 </p>
                 <Inspector
@@ -1616,25 +1639,6 @@ export function KmipPlaygroundView() {
                 />
               </>
             ),
-          },
-          {
-            id: 'dev',
-            label: 'Dev',
-            icon: Code2,
-            tourId: 'kmip-tab-dev',
-            // Engineering-workbench surface — persona-gated, NOT Expert-gated (D5).
-            hidden: devHidden,
-            content: <KmipDevTab engine={engine} />,
-          },
-          {
-            id: 'migration',
-            label: 'Migration Estate',
-            shortLabel: 'Migration',
-            icon: ArrowRight,
-            tourId: 'kmip-tab-migration',
-            // Runs its OWN engine instance on a dedicated slot — the estate
-            // keystore is hermetic beside the workbench's slot-0 engine.
-            content: <MigrationView />,
           },
         ]}
         value={plane}
@@ -1672,8 +1676,6 @@ export function KmipPlaygroundView() {
           onEnd={tour.endTour}
         />
       )}
-
-      {pathname === '/playground/cacp' && <ToolExercise toolId="cacp-kmip" />}
 
       {/* CACP guide overlay — policy language + workbench testing + KMIP 3.0
           hybrid status; content staged beside the policies so it matches the

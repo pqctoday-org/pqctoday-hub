@@ -6,10 +6,13 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "A forged signature on a software update is a supply-chain compromise at scale — code signing is one of the few PQC migrations where the attacker doesn't need to break today's crypto, just tomorrow's.",
   learnSections: [
-    { id: 'classical', label: 'Classical vs PQC Signing' },
-    { id: 'packages', label: 'Package Signing RPM/APT' },
-    { id: 'sigstore', label: 'Sigstore Keyless Signing' },
-    { id: 'secure-boot', label: 'Secure Boot Trust Chains' },
+    { id: 'why-code-signing-matters', label: 'Why Code Signing Matters' },
+    { id: 'supply-chain-risk', label: 'Supply Chain Risk & the Quantum Amplifier' },
+    { id: 'classical', label: 'Classical vs PQC Code Signing' },
+    { id: 'code-signing-certificate-chains', label: 'Code Signing Certificate Chains' },
+    { id: 'packages', label: 'Package Manager Signing' },
+    { id: 'sigstore', label: 'Sigstore & Keyless Signing' },
+    { id: 'secure-boot', label: 'Secure Boot & Firmware Signing' },
   ],
   workshopSteps: [
     { id: 'binary-signing', label: 'Binary Signing' },

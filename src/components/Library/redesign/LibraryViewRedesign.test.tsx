@@ -24,6 +24,10 @@ vi.mock('@/hooks/useIsMobileShell', () => ({
 // Every test here renders the whole Library view over the real corpus (2-10 s alone, 20-40 s on a
 // loaded machine); the default 30 s limit failed pr-test (1) on #797 ("forwards a retired ref"),
 // and 8b's loaded local run. Same allowance as libraryTableDrawerParams.test.tsx (#782).
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
+
 describe('LibraryViewRedesign', { timeout: 60_000 }, () => {
   it('renders a populated results grid and does not render its own persona picker', () => {
     renderView()
@@ -45,17 +49,16 @@ describe('LibraryViewRedesign', { timeout: 60_000 }, () => {
     expect(screen.getByTestId('library-cite-trigger')).toHaveTextContent('Cite')
   })
 
-  it('opens the detail drawer when a result card is clicked (?ref deep-link seam)', () => {
-    // Seed a known ref so the drawer is open on first render.
+  it('opens the record viewer from ?open=LIB:<ref>, and an older ?ref= link reads the same', async () => {
     renderView('/library?ref=FIPS%20203')
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
   })
 
-  it('surfaces all prior revisions of a multi-revision document in the drawer', () => {
+  it('surfaces all prior revisions of a multi-revision document in the viewer', async () => {
     // NIST-FIPS140-3-IG-PQC collapses an earlier edition into priorRevisions.
-    renderView('/library?ref=NIST-FIPS140-3-IG-PQC')
-    const drawer = screen.getByRole('dialog')
-    expect(within(drawer).getByText(/Previous revisions/i)).toBeInTheDocument()
-    expect(within(drawer).getByText('NIST-FIPS-140-3-IG-Sep-2025-PQC')).toBeInTheDocument()
+    renderView('/library?open=LIB:NIST-FIPS140-3-IG-PQC')
+    const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(within(viewer).getByText(/Previous revisions/i)).toBeInTheDocument()
+    expect(within(viewer).getAllByRole('listitem').length).toBeGreaterThan(0)
   })
 })

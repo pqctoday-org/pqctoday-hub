@@ -210,7 +210,7 @@ export async function runEcdsaSigVerAcvpSection(ctx: ClassicalSectionCtx): Promi
     for (const t of g.tests) {
       const id = `ecdsa-sigver-nist-${g.curve}-${g.hashAlg}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `ECDSA ${g.curve} (${eName})`
-      const testCase = `SigVer · NIST ECDSA sigVer tg${g.tgId}/tc${t.tcId} · ${g.curve} · ${g.hashAlg} · msg ${t.message.length / 2}B · expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
+      const testCase = `SigVer · NIST ECDSA sigVer tg${g.tgId}/tc${t.tcId} · ${g.curve} · ${g.hashAlg} · msg ${t.message.length / 2} B · expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'sigVer',
@@ -298,7 +298,7 @@ export async function runEddsaSigVerAcvpSection(ctx: ClassicalSectionCtx): Promi
     for (const t of g.tests) {
       const id = `eddsa-sigver-nist-${scheme}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `${scheme} (${eName})`
-      const testCase = `SigVer · NIST EdDSA sigVer tg${g.tgId}/tc${t.tcId} · ${scheme} (phFlag ${g.preHash ? 'true' : 'false'}) · msg ${t.message.length / 2}B · expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
+      const testCase = `SigVer · NIST EdDSA sigVer tg${g.tgId}/tc${t.tcId} · ${scheme} (phFlag ${g.preHash ? 'true' : 'false'}) · msg ${t.message.length / 2} B · expect ${t.testPassed ? 'valid' : `invalid (${t.reason})`}`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'sigVer',

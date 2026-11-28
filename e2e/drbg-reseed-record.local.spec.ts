@@ -25,7 +25,7 @@ for (const route of routes) {
         )
       })
       await page.goto(route)
-      await page.getByRole('button', { name: 'Run known-answer check', exact: true }).click()
+      await page.getByRole('button', { name: 'Run known-answer checks', exact: true }).click()
       const fixture = vectors.cases[0]
       const kat = page.getByTestId('drbg-kat-result')
       await expect(kat).toContainText('16/16 vectors matched byte for byte.')
@@ -45,12 +45,12 @@ for (const route of routes) {
         button.click()
         button.click()
       })
-      await expect(page.getByText(/Generated 32 bytes — reseed_counter now 2\./)).toHaveCount(1)
+      await expect(page.getByText(/Generated 32 B — reseed_counter now 2\./)).toHaveCount(1)
 
       for (let counter = 3; counter <= 11; counter += 1) {
         await generate.click()
         await expect(
-          page.getByText(`Generated 32 bytes — reseed_counter now ${counter}.`, { exact: false })
+          page.getByText(`Generated 32 B — reseed_counter now ${counter}.`, { exact: false })
         ).toBeVisible()
       }
       await expect(generate).toBeDisabled()

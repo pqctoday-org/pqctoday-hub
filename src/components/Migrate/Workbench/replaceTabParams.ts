@@ -3,9 +3,12 @@
  * URL state of the Migrate Replace tab's in-domain text filter and facets.
  *
  *   ?rq=<text>                          the "Filter products…" box
- *   ?facet=pqc:available,certified:linked
- *                                       population / pqc / certified / hybrid facets
+ *   ?support=available                  the support facet (the page's one facet key): Available,
+ *                                       Partial, Planned, PSK only, None or Not determined
+ *   ?facet=certified:linked             population / certified / hybrid facets
  *                                       (only non-default facets are written)
+ *
+ * An older `?facet=pqc:available` is still read; the next change writes it as ?support=.
  *
  * Deliberately NOT ?q= / ?search= / ?highlight= / ?layer= / ?cat= … — those
  * are the legacy inbound link params resolveMigrateLink() consumes (and drops
@@ -16,30 +19,58 @@ import { NO_FACETS, type ProductFacets } from './workbenchCatalog'
 
 export const REPLACE_FILTER_PARAM = 'rq'
 export const REPLACE_FACET_PARAM = 'facet'
+export const REPLACE_SUPPORT_PARAM = 'support'
+
+/** The URL slug of each PQC status facet value: the slug of the support chip's word. */
+const SUPPORT_SLUG_BY_PQC: Record<Exclude<ProductFacets['pqc'], 'all'>, string> = {
+  available: 'available',
+  partial: 'partial',
+  planned: 'planned',
+  psk: 'psk-only',
+  none: 'none',
+  unknown: 'not-determined',
+  unsupported: 'none-or-not-determined',
+}
+
+export const supportSlugOfPqc = (pqc: ProductFacets['pqc']): string | null =>
+  pqc === 'all' ? null : SUPPORT_SLUG_BY_PQC[pqc]
+
+export const pqcOfSupportSlug = (slug: string | null | undefined): ProductFacets['pqc'] =>
+  (Object.entries(SUPPORT_SLUG_BY_PQC).find(([, v]) => v === slug)?.[0] ??
+    'all') as ProductFacets['pqc']
 
 const FACET_VALUES: { [K in keyof ProductFacets]: ReadonlyArray<ProductFacets[K]> } = {
   population: ['pqc_relevant', 'migration_baseline'],
-  pqc: ['available', 'partial', 'psk', 'planned', 'none', 'unknown'],
+  pqc: ['available', 'partial', 'psk', 'planned', 'none', 'unknown', 'unsupported'],
   certified: ['linked', 'none'],
   hybrid: ['tls-default', 'kem-api', 'sig-api'],
 }
 const FACET_KEYS = Object.keys(FACET_VALUES) as (keyof ProductFacets)[]
 
-/** Facets → `?facet=` value, or null when every facet is at its default. */
+/** Facets → `?facet=` value, or null when every facet is at its default. The support facet (pqc)
+ *  has its own parameter, ?support=. */
 export function serializeFacets(facets: ProductFacets): string | null {
-  const parts = FACET_KEYS.filter((k) => facets[k] !== 'all').map((k) => `${k}:${facets[k]}`)
+  const parts = FACET_KEYS.filter((k) => k !== 'pqc' && facets[k] !== 'all').map(
+    (k) => `${k}:${facets[k]}`
+  )
   return parts.length > 0 ? parts.join(',') : null
 }
 
-/** `?facet=` → facets. Unknown keys/values are ignored (degrade to 'all'). */
-export function parseFacets(raw: string | null | undefined): ProductFacets {
+/** `?facet=` and `?support=` → facets. Unknown keys/values are ignored (degrade to 'all'). */
+export function parseFacets(
+  raw: string | null | undefined,
+  support?: string | null
+): ProductFacets {
   const facets: ProductFacets = { ...NO_FACETS }
+  if (support) facets.pqc = pqcOfSupportSlug(support)
   if (!raw) return facets
   for (const part of raw.split(',')) {
     const [key, value] = part.split(':').map((s) => s.trim())
     if (!FACET_KEYS.includes(key as keyof ProductFacets)) continue
     const k = key as keyof ProductFacets
     if (!(FACET_VALUES[k] as ReadonlyArray<string>).includes(value)) continue
+    // An older ?facet=pqc:… is read, but a ?support= beside it wins.
+    if (k === 'pqc' && support) continue
     ;(facets as unknown as Record<string, string>)[k] = value
   }
   return facets
@@ -61,5 +92,8 @@ export function writeReplaceViewState(sp: URLSearchParams, state: ReplaceViewSta
     const v = serializeFacets(state.facets)
     if (v) sp.set(REPLACE_FACET_PARAM, v)
     else sp.delete(REPLACE_FACET_PARAM)
+    const support = supportSlugOfPqc(state.facets.pqc)
+    if (support) sp.set(REPLACE_SUPPORT_PARAM, support)
+    else sp.delete(REPLACE_SUPPORT_PARAM)
   }
 }

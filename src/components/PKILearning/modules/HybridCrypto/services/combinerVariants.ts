@@ -29,7 +29,7 @@ const concat = (...parts: Uint8Array[]): Uint8Array => {
 }
 
 const require32 = (name: string, v: Uint8Array) => {
-  if (v.length !== 32) throw new Error(`${name} must be 32 bytes, got ${v.length}`)
+  if (v.length !== 32) throw new Error(`${name} must be 32 B, got ${v.length}`)
 }
 
 /** ML-KEM_ss || X25519_ss, used as-is: the naive construction. */

@@ -128,14 +128,14 @@ describe('EUDI Digital ID Integration', () => {
     // ModuleShell's STANDARD_TABS: asserted in full so a tab silently
     // appearing or disappearing fails here. This test claimed "4-tab
     // navigation" until 2026-07-31 while the module actually rendered six.
-    expect(screen.getByText('Learn')).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'Learn' })).toBeDefined()
     expect(screen.getByText('Visual')).toBeDefined()
     expect(screen.getByText('Workshop')).toBeDefined()
     expect(screen.getByText('Exercises')).toBeDefined()
     expect(screen.getByText('References')).toBeDefined()
     expect(screen.getByText('Tools & Products')).toBeDefined()
     // Learn tab is active by default — shows eIDAS 2.0 overview content
-    expect(screen.getByText(/What is eIDAS 2\.0/i)).toBeDefined()
+    expect(screen.getAllByText(/What is eIDAS 2\.0/i).length).toBeGreaterThan(0)
   })
 
   it('allows navigation between workshop steps', async () => {
@@ -149,14 +149,14 @@ describe('EUDI Digital ID Integration', () => {
       expect(screen.getAllByText(/EUDI Wallet/i).length).toBeGreaterThan(0)
     })
 
-    // Navigate to PID Issuer step (step 2 nav button)
-    fireEvent.click(screen.getAllByText('Step 2')[0])
+    // Navigate to PID Issuer step (step 2 in the step strip)
+    fireEvent.click(screen.getByRole('button', { name: /^Step 2:/ }))
     await waitFor(() => {
       expect(screen.getByText(/National Identity Authority/i)).toBeDefined()
     })
 
     // Navigate to Bank (RP) step
-    fireEvent.click(screen.getAllByText('Step 4')[0])
+    fireEvent.click(screen.getByRole('button', { name: /^Step 4:/ }))
     await waitFor(() => {
       expect(screen.getByText(/Bank \(Relying Party\)/i)).toBeDefined()
     })
@@ -168,11 +168,11 @@ describe('EUDI Digital ID Integration', () => {
     // Switch to Workshop tab first
     fireEvent.click(screen.getByText('Workshop'))
 
-    // 1. Navigate to PID Issuer step (nav label shows "Step 2")
+    // 1. Navigate to PID Issuer step (step 2 in the step strip)
     await waitFor(() => {
-      expect(screen.getAllByText('Step 2').length).toBeGreaterThan(0)
+      expect(screen.getByRole('button', { name: /^Step 2:/ })).toBeDefined()
     })
-    fireEvent.click(screen.getAllByText('Step 2')[0])
+    fireEvent.click(screen.getByRole('button', { name: /^Step 2:/ }))
     await waitFor(() => {
       expect(screen.getByText(/National Identity Authority/i)).toBeDefined()
     })
@@ -194,8 +194,8 @@ describe('EUDI Digital ID Integration', () => {
       { timeout: 6000 }
     )
 
-    // 5. Navigate to Bank (RP) step (nav label shows "Step 4")
-    fireEvent.click(screen.getAllByText('Step 4')[0])
+    // 5. Navigate to Bank (RP) step (step 4 in the step strip)
+    fireEvent.click(screen.getByRole('button', { name: /^Step 4:/ }))
     await waitFor(() => {
       expect(screen.getByText(/Bank \(Relying Party\)/i)).toBeDefined()
     })

@@ -109,7 +109,7 @@ export const LADDER_RUNGS: LadderRung[] = [
     scheme: 'CI Plus',
     order: 1,
     name: 'Authentication signatures',
-    what: 'The CICAM and the host sign their authentication messages with RSASSA-PSS. The RSA public exponent is 65537, the modulus length is 2048 bits, and the signatures are 2048 bits long. The certificate signatures use SHA-1: Table 9.1 sets the hash algorithm to SHA-1, mask generation to MGF1 using SHA-1 and the salt to 20 bytes, and Annex I describes the scheme as RSA + SHA1.',
+    what: 'The CICAM and the host sign their authentication messages with RSASSA-PSS. The RSA public exponent is 65537, the modulus length is 2048 bits, and the signatures are 2048 bits long. The certificate signatures use SHA-1: Table 9.1 sets the hash algorithm to SHA-1, mask generation to MGF1 using SHA-1 and the salt to 20 B, and Annex I describes the scheme as RSA + SHA1.',
     primitive: 'RSASSA-PSS, 2048-bit RSA, SHA-1',
     kind: 'public-key',
     nistTable: 'Table 2 (signatures)',

@@ -143,7 +143,7 @@
       "requires": [],
       "recommendedPersonas": ["architect", "researcher", "ops"],
       "intro": {
-        "whatYouWillDo": "Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Execute (Live WASM), then step through the five-step classical-vs-PQC comparison.",
+        "whatYouWillDo": "Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Run envelope encryption, then step through the five-step classical-vs-PQC comparison.",
         "workedExample": "With ML-KEM-768 and AES-KW the run generates an AES-256 DEK, encapsulates a 1088 B KEM ciphertext, wraps the DEK into 40 B and unwraps it again; the Key Integrity Verification panel shows the DEK before and after match."
       },
       "hasOutput": true,
@@ -228,7 +228,7 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher", "ops", "cert-engineer"],
       "intro": {
-        "whatYouWillDo": "Upload a firmware binary or use the sample UEFI manifest. Generate classical and PQC key pairs, sign the manifest and verify both signatures. Change the received manifest to test rejection.",
+        "whatYouWillDo": "Upload a firmware binary or use the sample UEFI manifest. Generate classical and PQC key pairs, sign the manifest and verify both signatures. Use Run tamper test to see a changed copy rejected.",
         "workedExample": "With the defaults — ML-DSA-65 against RSA-2048 with SHA-256 — both signatures come back VERIFIED and the Migration Comparison table shows the signature growing from 256 B to 3,309 B (12.9×)."
       },
       "hasOutput": true,
@@ -248,8 +248,8 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher", "cert-engineer"],
       "intro": {
-        "whatYouWillDo": "Pick one of the 12 FIPS 205 parameter sets and a pre-hash mode, then Generate Key Pair, Sign Message and Verify Signature on a real PKCS#11 v3.2 HSM emulator in the browser.",
-        "workedExample": "With the default SHA2-128s set the 32-byte public key appears, the message signs into a 7,856 B (7.7 KB) signature, Verify Signature reports Signature Valid, and the PKCS#11 call log lists every call."
+        "whatYouWillDo": "Pick one of the 12 FIPS 205 parameter sets and a pre-hash mode, then Generate key pair, Sign and Verify on a real PKCS#11 v3.2 HSM emulator in the browser.",
+        "workedExample": "With the default SHA2-128s set the 32-byte public key appears, the message signs into a 7,856 B (7.7 KB) signature, Verify reports Valid, and the PKCS#11 call log lists every call."
       },
       "hasOutput": true,
       "outputSpec": "FIPS 205 SLH-DSA signature (hex); verify step must return true under the same key pair. Signature size depends on the parameter set (7,856–49,856 bytes)."
@@ -303,7 +303,7 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher", "cert-engineer"],
       "intro": {
-        "whatYouWillDo": "Choose Concatenation, Nesting or Shared-binding model (Silithium-inspired), then Generate Key Pairs, Sign and Verify. Read the full-binding and raw-message EC/ML checks. The local model is not the published Silithium scheme, and this page does not claim strong non-separability or a security proof.",
+        "whatYouWillDo": "Choose Concatenation, Nesting or Shared-binding model (Silithium-inspired), then Generate key pair, Sign and Verify. Read the full-binding and raw-message EC/ML checks. The local model is not the published Silithium scheme, and this page does not claim strong non-separability or a security proof.",
         "workedExample": "With a valid local-model sample, both full-binding components pass while the separate raw-message checks do not. Recombination Attack retains the EC public key and original EC bytes while signing a replacement ML component with its own key: inspect the actual EC, ML and combined results."
       },
       "hasOutput": true,
@@ -389,7 +389,7 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher", "ops", "curious"],
       "intro": {
-        "whatYouWillDo": "Configure the client and server panels — cipher suites, key exchange groups, an RSA-2048 or ML-DSA identity, optional client verification — then Start Full Interaction to run a real OpenSSL TLS 1.3 handshake.",
+        "whatYouWillDo": "Configure the client and server panels — cipher suites, key exchange groups, an RSA-2048 or ML-DSA identity, optional client verification — then press Run handshake to run a real OpenSSL TLS 1.3 handshake.",
         "workedExample": "With the defaults (X25519MLKEM768 offered first, RSA-2048 certificates) the summary names the negotiated cipher and key exchange, how many KB the handshake moved, and notes that hybrid ML-KEM plus ECDH was used."
       },
       "hasOutput": true,
@@ -431,8 +431,8 @@
       "requires": ["sab", "threads", "chromium"],
       "recommendedPersonas": ["developer", "architect", "ops", "researcher"],
       "intro": {
-        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then Start Daemon and watch two strongSwan WASM workers run IKEv2.",
-        "workedExample": "Select Hybrid with ML-KEM-768 and Start Daemon: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓."
+        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.",
+        "workedExample": "Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓."
       },
       "hasOutput": true,
       "outputSpec": "IKEv2 SKEYSEED and child SA keys derived per RFC 7296 (prf+); ECDH shared secret (32 bytes hex); live C_* PKCS#11 call log with CK_RV return codes."
@@ -465,7 +465,7 @@
       "requires": ["sab", "threads", "chromium"],
       "recommendedPersonas": ["developer", "architect", "researcher"],
       "intro": {
-        "whatYouWillDo": "Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, PKCS#11 Calls and Wire tabs.",
+        "whatYouWillDo": "Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.",
         "workedExample": "With the default mlkem768-curve25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes."
       },
       "hasOutput": true,
@@ -980,7 +980,7 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher"],
       "intro": {
-        "whatYouWillDo": "Open seven sections: inspect a JWT, sign one with ML-DSA or SLH-DSA, build a composite ML-DSA-65+Ed25519 JWT, encrypt a payload as an HPKE JWE with ML-KEM-768 or the X25519 hybrid, compare token sizes, run the JOSE known-answer audit, and attack a JWT verifier in the Attack Lab.",
+        "whatYouWillDo": "Work through seven steps, one at a time: inspect a JWT, sign one with ML-DSA or SLH-DSA, build a composite ML-DSA-65+Ed25519 JWT, encrypt a payload as an HPKE JWE with ML-KEM-768 or the X25519 hybrid, compare token sizes, run the JOSE known-answer audit, and attack a JWT verifier in the Attack Lab.",
         "workedExample": "In PQC JWT Signing pick ML-DSA-65 on the @noble/post-quantum backend, Generate Keypair, sign the sample payload for Alice Engineer, then Verify (noble) reports Signature valid with the token's byte sizes."
       },
       "hasOutput": true,
@@ -1808,7 +1808,7 @@
     {
       "id": "risk-treatment-plan",
       "goodAnswer": "Each high risk maps to a treatment someone has actually agreed to fund. Accepting a risk is a valid answer — leaving it blank is not.",
-      "workedExample": "Load sample entries, click the Likelihood 4 / Impact 5 cell, choose Mitigate and write the rationale: it appears in the Treatment Summary and in the Migration Priority Order, where you can move it up or down and say why.",
+      "workedExample": "Load sample, click the Likelihood 4 / Impact 5 cell, choose Mitigate and write the rationale: it appears in the Treatment Summary and in the Migration Priority Order, where you can move it up or down and say why.",
       "name": "Risk Heatmap & Treatment Plan",
       "description": "Visualise residual risk and draft treatment strategies per risk category",
       "category": "Risk & Strategy",
@@ -1822,7 +1822,7 @@
     {
       "id": "compliance-checklist",
       "goodAnswer": "Every \"yes\" points at evidence that exists today. A checklist of intentions passes no audit.",
-      "workedExample": "Under 'Add frameworks to this checklist', pick an industry and a primary jurisdiction (or Load sample frameworks) and add the frameworks in scope: each one gets its own checklist with a deadline, a compliance owner and controls such as 'Crypto inventory mapped to this framework'. Frameworks starred on /compliance are added automatically.",
+      "workedExample": "Under 'Add frameworks to this checklist', pick an industry and a primary jurisdiction (or Load sample) and add the frameworks in scope: each one gets its own checklist with a deadline, a compliance owner and controls such as 'Crypto inventory mapped to this framework'. Frameworks starred on /compliance are added automatically.",
       "name": "Compliance Checklist",
       "description": "Per-framework PQC compliance checklist seeded from your starred frameworks and assessment",
       "category": "Compliance & Audit",
@@ -1892,7 +1892,7 @@
     {
       "id": "kpi-dashboard",
       "goodAnswer": "Three to five measures that would move if the programme stalled. Anything that stays flat either way is reporting, not measurement.",
-      "workedExample": "On a new worksheet, click Load sample baseline: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears (48/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to 37/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs 70% scored-value coverage, which is not verified evidence.",
+      "workedExample": "On a new worksheet, click Load sample: the KPIs you normally type in get fictional values labelled Hub sample baseline, so the Overall Score appears (48/100 under the Executive lens). Switch to the Architect lens and the same values re-weight to 37/100. Move a slider to replace a sample value with your own; Clear sample baseline removes only the sample values. Catalogue calculations use only products you selected in Migrate, and the combined score still needs 70% scored-value coverage, which is not verified evidence.",
       "name": "KPI Dashboard Builder",
       "description": "Build KPI dashboards for tracking PQC migration metrics and progress",
       "category": "Governance & Policy",
@@ -1989,7 +1989,7 @@
     {
       "id": "kpi-tracker",
       "goodAnswer": "A trend, not a snapshot. Two data points is a line; the value starts at the third.",
-      "workedExample": "Choose the Executive lens and click Load sample baseline: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires 70% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.",
+      "workedExample": "Choose the Executive lens and click Load sample: fictional values labelled Hub sample baseline fill the KPIs you normally enter, and the Overall Score appears. Switch to the Ops lens to see the same values re-weighted, then replace sample values with hypothetical progress of your own. Missing or unconfirmed saved values stay unassessed; the combined score requires 70% scored-value coverage. Sample notes and review labels do not verify evidence or establish readiness.",
       "name": "KPI Tracker Template",
       "description": "Track migration KPIs with configurable metrics and reporting templates",
       "category": "Migration Planning",
@@ -2188,7 +2188,7 @@
     {
       "id": "crypto-vulnerability-watch",
       "goodAnswer": "A short list you will actually read. A watch that surfaces everything gets ignored like everything else.",
-      "workedExample": "Bookmark OpenSSL on Migrate (or click Load sample watchlist) and switch off the MEDIUM and LOW chips: the tiles count products tracked, filtered CVEs, Critical + High and CPE coverage gaps, and expanding OpenSSL lists its top 20 CVEs by ID, score, date and summary.",
+      "workedExample": "Bookmark OpenSSL on Migrate (or click Load sample) and switch off the MEDIUM and LOW chips: the tiles count products tracked, filtered CVEs, Critical + High and CPE coverage gaps, and expanding OpenSSL lists its top 20 CVEs by ID, score, date and summary.",
       "name": "Crypto Vulnerability Watch",
       "description": "NIST NVD CVE digest for the products on your /migrate selection, joined via CPE — the top CVEs per product by severity from the current snapshot",
       "category": "Migration Planning",

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Deep-link PR 4 (2026-09-29): an open product row and a Roadmaps vendor
-// card each carry their own Share — the top-bar Share can hold the plan
-// token — and it copies the CLEAN item link, never the reader's filters.
+// Deep-link PR 4 (2026-09-29): an open product row carries its own Share — the top-bar Share can hold the plan
+// token — and it copies the CLEAN item link (?open=<id>, the one record key), never the reader's filters.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -26,7 +25,7 @@ async function copyVia(button: HTMLElement): Promise<string> {
 }
 
 describe('Migrate inline item Share', () => {
-  it('ProductDetail shares /migrate?product=<product_id>', async () => {
+  it('ProductDetail shares /migrate?open=<product_id>', async () => {
     const [p] = productsForDomain('tls')
     render(
       <MemoryRouter initialEntries={['/migrate?tab=replace&domain=tls&q=foo']}>
@@ -35,22 +34,23 @@ describe('Migrate inline item Share', () => {
     )
     const share = screen.getByRole('button', { name: `Share ${p.softwareName} — PQC Today` })
     expect(await copyVia(share)).toBe(
-      `${window.location.origin}/migrate?product=${encodeURIComponent(p.productId)}`
+      `${window.location.origin}/migrate?open=${encodeURIComponent(p.productId)}`
     )
   })
 
-  it('a Roadmaps vendor card shares /migrate?tab=roadmaps&vendor=<id>', async () => {
+  it('a Roadmaps vendor record copies its /go/<vendor id> address', async () => {
     const vendorId = [...roadmapByVendorId.keys()][0]
     const vendorName = roadmapByVendorId.get(vendorId)![0].vendorName
     render(
-      <MemoryRouter initialEntries={[`/migrate?tab=roadmaps&vendor=${vendorId}`]}>
+      <MemoryRouter initialEntries={[`/migrate?tab=vendor-roadmaps&open=${vendorId}`]}>
         <RoadmapsTab focusVendorId={vendorId} focusKey="k" />
       </MemoryRouter>
     )
-    const card = document.querySelector<HTMLElement>(`[data-deeplink-id="${vendorId}"]`)!
-    const share = within(card).getByRole('button', { name: `Share ${vendorName} — PQC Today` })
-    expect(await copyVia(share)).toBe(
-      `${window.location.origin}/migrate?tab=roadmaps&vendor=${encodeURIComponent(vendorId)}`
+    const viewer = screen.getByLabelText(`Record: ${vendorName}`)
+    fireEvent.click(within(viewer).getByRole('button', { name: 'Copy link' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    expect(writeText.mock.calls[0][0]).toBe(
+      `${window.location.origin}/go/${encodeURIComponent(vendorId)}`
     )
   })
 })

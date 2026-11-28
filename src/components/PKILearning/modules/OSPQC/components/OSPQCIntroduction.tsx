@@ -10,7 +10,6 @@ import {
 } from '../data/osProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface OSPQCIntroductionProps {
@@ -462,8 +461,6 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           </div>
         </div>
       </LearnSection>
-
-      <VendorCoverageNotice migrateLayer="OS" />
 
       {/* CTA */}
       <div className="text-center">

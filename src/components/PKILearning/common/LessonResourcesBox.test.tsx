@@ -153,7 +153,7 @@ describe('LessonResourcesBox: closed and open groups', () => {
     const user = userEvent.setup()
     const lessons = header('Related lessons')
     expect(lessons.className).toContain('focus-visible:outline')
-    expect(lessons.className).toContain('min-h-[44px]')
+    expect(lessons.className).toContain('min-h-touch')
     await user.tab()
     expect(document.activeElement).toBe(lessons)
     await user.keyboard('{Enter}')

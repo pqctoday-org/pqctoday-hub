@@ -84,7 +84,7 @@ const CASES: ProfileCase[] = [
 ]
 
 describe('COMPOSITE_DRAFT19_PREFIX', () => {
-  it('is exactly the 32-byte ASCII "CompositeAlgorithmSignatures2025"', () => {
+  it('is exactly the 32 B ASCII "CompositeAlgorithmSignatures2025"', () => {
     expect(Array.from(COMPOSITE_DRAFT19_PREFIX)).toEqual(
       Array.from(new TextEncoder().encode('CompositeAlgorithmSignatures2025'))
     )
@@ -130,12 +130,12 @@ describe('buildCompositeMessageRepresentative (draft-19 §2.2)', () => {
     )
   })
 
-  it('rejects a ctx longer than 255 bytes', async () => {
+  it('rejects a ctx longer than 255 B', async () => {
     const profile = COMPOSITE_PROFILE_MLDSA65_ECDSA_P256_SHA512
     const oversizedCtx = new Uint8Array(256)
     await expect(
       buildCompositeMessageRepresentative(profile, new Uint8Array(10), oversizedCtx)
-    ).rejects.toThrow(/exceeds 255 bytes/)
+    ).rejects.toThrow(/exceeds 255 B/)
   })
 })
 
@@ -368,7 +368,7 @@ describe('buildCompositeCertDraft19', () => {
         cl.sign,
         '/CN=test/O=pqctoday'
       )
-    ).rejects.toThrow(/ML-DSA signature of \d+ bytes/)
+    ).rejects.toThrow(/ML-DSA signature of \d+ B/)
   })
 
   it('produces a TBSCertificate parseable as a standalone DER blob', async () => {

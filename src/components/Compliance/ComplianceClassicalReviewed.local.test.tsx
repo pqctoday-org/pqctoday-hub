@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { ComplianceDetailPopover } from './ComplianceDetailPopover'
+import { CertificateViewerHost } from './CertificateViewerHost'
 import { fetchStaticComplianceData } from './complianceDataLoader'
-import { MobileComplianceView } from '../Mobile/screens/MobileComplianceView'
 import type { ComplianceRecord } from './types'
 vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
 vi.mock('../ui/EndorseButton', () => ({ EndorseButton: () => null }))
@@ -119,18 +118,6 @@ describe('Own-ST classical parameters through the published loader and real cons
       expect(records.find((r) => r.id === id)?.status).toBe('Active')
     }
   })
-  it('phone current filter excludes the archived initial certificate and historical filter recovers it', async () => {
-    const record = (await load()).find((r) => r.id === 'anssi-cc-2019-62')!
-    render(
-      <MemoryRouter initialEntries={['/compliance?tab=records']}>
-        <MobileComplianceView records={[record]} recordsLoaded />
-      </MemoryRouter>
-    )
-    expect(screen.getByText('No records match.')).toBeVisible()
-    expect(screen.queryByText(record.productName!)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Include historical' }))
-    expect(await screen.findByText(record.productName!)).toBeVisible()
-  })
   it.each(cases)(
     '%s preserves positive operation and configuration scope through the loader',
     async (id, value) => {
@@ -141,31 +128,22 @@ describe('Own-ST classical parameters through the published loader and real cons
       )
     }
   )
-  for (const viewport of ['desktop', 'phone'] as const) {
-    it.each(cases)(
-      `${viewport}: %s renders the full supported claim without dropping its limits`,
-      async (id, value) => {
-        const record = (await load()).find((r) => r.id === id)!
-        render(
-          <MemoryRouter initialEntries={[`/compliance?tab=records&rstatus=all&cert=${id}`]}>
-            {viewport === 'desktop' ? (
-              <ComplianceDetailPopover isOpen onClose={() => {}} record={record} />
-            ) : (
-              <MobileComplianceView records={[record]} recordsLoaded />
-            )}
-          </MemoryRouter>
-        )
-        const detail =
-          viewport === 'desktop'
-            ? screen.getByRole('dialog')
-            : screen.getByTestId('compliance-record-detail-sheet')
-        expect(within(detail).getByText(value, { exact: true })).toBeVisible()
-        expect(
-          within(detail)
-            .getAllByRole('link')
-            .some((a) => (a as HTMLAnchorElement).href === record.link)
-        ).toBe(true)
-      }
-    )
-  }
+  it.each(cases)(
+    '%s renders the full supported claim without dropping its limits',
+    async (id, value) => {
+      const record = (await load()).find((r) => r.id === id)!
+      render(
+        <MemoryRouter initialEntries={[`/compliance?tab=records&rstatus=all&cert=${id}`]}>
+          <CertificateViewerHost isOpen onClose={() => {}} record={record} />
+        </MemoryRouter>
+      )
+      const detail = screen.getByRole('complementary', { name: /^Record:/ })
+      expect(within(detail).getByText(value, { exact: true })).toBeVisible()
+      expect(
+        within(detail)
+          .getAllByRole('link')
+          .some((a) => (a as HTMLAnchorElement).href === record.link)
+      ).toBe(true)
+    }
+  )
 })

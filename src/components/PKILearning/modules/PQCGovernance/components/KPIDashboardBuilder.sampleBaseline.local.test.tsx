@@ -73,28 +73,29 @@ describe('KPIDashboardBuilder', () => {
     localStorage.clear()
     mockModuleState.artifacts.executiveDocuments = []
   })
-  const overall = () =>
-    screen.getByRole('heading', { name: /KPIs — Overall Score/ }).parentElement!.textContent ?? ''
+  // The headline tile and the coverage line under it.
+  const overall = () => screen.getByTestId('kpi-overall').textContent ?? ''
 
   it('withholds the score on a fresh worksheet and shows it once the sample baseline is loaded', () => {
     render(<KPIDashboardBuilder />)
     expect(overall()).toMatch(/Not yet available/)
     expect(overall()).toMatch(/coverage: 0%/)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
-    expect(overall()).toMatch(/Overall Score48\/100/)
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
+    expect(overall()).toMatch(/48 \/ 100 · Executive lens/)
     expect(overall()).toMatch(/coverage: 100%/)
     expect(screen.getAllByText(/Hub sample baseline value/).length).toBeGreaterThan(0)
 
-    // The same sample values re-weighted by another lens give another score.
+    // The same sample values re-weighted by another lens give another score, and a KPI that
+    // only the other lens shows (CBOM completeness) keeps its sample value instead of starting at 0.
     fireEvent.click(screen.getByTestId('persona-tab-architect'))
-    expect(overall()).toMatch(/Overall Score37\/100/)
+    expect(overall()).toMatch(/42 \/ 100 · Architect lens/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear sample baseline' }))
     expect(overall()).toMatch(/Not yet available/)
     fireEvent.click(screen.getByTestId('persona-tab-executive'))
     expect(overall()).toMatch(/Not yet available/)
-    expect(screen.getByRole('button', { name: 'Load sample baseline' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load sample' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /save/i }))
     const doc = addExecutiveDocument.mock.calls.at(-1)![0] as {
       inputs: { valueOrigins: Record<string, string> }
@@ -106,7 +107,7 @@ describe('KPIDashboardBuilder', () => {
     render(<KPIDashboardBuilder />)
     const slider = within(screen.getByTestId('kpi-dim-systems-inventoried')).getByRole('slider')
     fireEvent.change(slider, { target: { value: '90' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     expect(
       (
         within(screen.getByTestId('kpi-dim-systems-inventoried')).getByRole(
@@ -116,7 +117,7 @@ describe('KPIDashboardBuilder', () => {
     ).toBe('90')
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear sample baseline' }))
-    expect(screen.getByRole('button', { name: 'Load sample baseline' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load sample' })).toBeInTheDocument()
     expect(screen.queryByText(/Hub sample baseline value/)).not.toBeInTheDocument()
     expect(
       (
@@ -129,7 +130,7 @@ describe('KPIDashboardBuilder', () => {
 
   it('saves sample values with their own origin, not as learner entries', () => {
     render(<KPIDashboardBuilder />)
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     fireEvent.click(screen.getByRole('button', { name: /save/i }))
     const doc = addExecutiveDocument.mock.calls.at(-1)![0] as {
       data: string
@@ -162,7 +163,7 @@ describe('KPIDashboardBuilder', () => {
         ) as HTMLInputElement
       ).value
     expect(value()).toBe('80')
-    fireEvent.click(screen.getByRole('button', { name: 'Load sample baseline' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     expect(value()).toBe('80')
     fireEvent.click(screen.getByRole('button', { name: 'Clear sample baseline' }))
     expect(value()).toBe('80')

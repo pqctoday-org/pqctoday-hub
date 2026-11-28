@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -27,11 +28,14 @@ for (const width of [1280, 390]) {
       const panel = page.getByRole('region', { name: 'Verification results' })
       const verify = page.getByRole('button', { name: 'Verify', exact: true })
       for (const construction of ['Concatenation', 'Nesting']) {
-        await page
+        // The choice is held in the address, so it takes effect a moment after the click: wait
+        // for the button to show as chosen before acting on it, as a reader would.
+        const chosen = page
+          .getByRole('group', { name: 'Hybrid signature constructions' })
           .getByRole('button', { name: construction, exact: true })
-          .and(page.locator('button:not([aria-pressed])'))
-          .click()
-        await page.getByRole('button', { name: 'Generate Key Pairs', exact: true }).press('Enter')
+        await chosen.click()
+        await expect(chosen).toHaveAttribute('aria-pressed', 'true')
+        await page.getByRole('button', { name: 'Generate key pair', exact: true }).press('Enter')
         await expect(page.getByRole('button', { name: 'Sign', exact: true })).toBeEnabled()
         await page.getByRole('button', { name: 'Sign', exact: true }).press('Enter')
         await expect(verify).toBeEnabled()
@@ -39,7 +43,9 @@ for (const width of [1280, 390]) {
         await expect(panel.getByText('Both components valid', { exact: true })).toBeVisible()
 
         const verifyChoice = async (label: string) => {
+          await openSetup(page)
           await page.getByRole('radio', { name: label, exact: true }).check()
+          await closeSetup(page)
           await expect(panel).toHaveCount(0)
           await verify.press('Enter')
         }

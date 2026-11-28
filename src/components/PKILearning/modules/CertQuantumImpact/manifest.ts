@@ -6,8 +6,8 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'Post-quantum migration is a validation-engineering bottleneck before it is a deployment milestone: certification engineers must separate algorithm testing from module validation, plan around CMVP/ESV queue lead times, and verify scheme-specific evidence across FIPS 140-3, EUCC, NIAP, and PCI.',
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Why Now' },
+    { id: 'why-it-matters', label: 'The Certification Engineer’s PQC Challenge' },
+    { id: 'what-to-learn', label: 'Why Now? Validation & Policy Clocks' },
     { id: 'how-to-act', label: 'What This Module Covers' },
   ],
   workshopSteps: [

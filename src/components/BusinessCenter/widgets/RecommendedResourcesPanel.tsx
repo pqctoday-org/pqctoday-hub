@@ -7,9 +7,11 @@ import type { CSWP39StepId } from '../lib/cswp39Tier'
 
 export interface RecommendedResourcesPanelProps {
   stepId: CSWP39StepId
+  /** Only the lists: no heading and no rule above (a page that wraps it in a named closed section). */
+  bare?: boolean
 }
 
-export function RecommendedResourcesPanel({ stepId }: RecommendedResourcesPanelProps) {
+export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResourcesPanelProps) {
   // eslint-disable-next-line security/detect-object-injection
   const resources = CSWP39_RESOURCE_MAP[stepId]
   if (!resources) return null
@@ -19,10 +21,12 @@ export function RecommendedResourcesPanel({ stepId }: RecommendedResourcesPanelP
     : []
 
   return (
-    <div className="space-y-4 mt-3 pt-3 border-t border-border">
-      <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-        Recommended resources
-      </div>
+    <div className={bare ? 'space-y-4' : 'space-y-4 mt-3 pt-3 border-t border-border'}>
+      {!bare && (
+        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          Recommended resources
+        </div>
+      )}
 
       {/* In-app deep-links */}
       {resources.inApp.length > 0 && (

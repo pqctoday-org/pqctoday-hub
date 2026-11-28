@@ -88,7 +88,7 @@ export const loadEngineNode = async (repoRoot: string, id: EngineId): Promise<Lo
     builtAt: prov?.builtAt ?? null,
     artifactPath: art.wasm,
     artifactSha256: createHash('sha256').update(wasmBytes).digest('hex'),
-    artifactSha256Note: `SHA-256 of the exact ${art.wasm} bytes loaded for this run; hsmCommit/builtAt from public/wasm/wasm-provenance.json bundle "${art.bundle}".`,
+    artifactSha256Note: `SHA-256 of the exact ${art.wasm} B loaded for this run; hsmCommit/builtAt from public/wasm/wasm-provenance.json bundle "${art.bundle}".`,
   }
 
   if (id === 'cpp') {

@@ -11,6 +11,7 @@ import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useKpiPersonaView } from '@/components/PKILearning/common/executive/useKpiPersonaView'
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import type { RoadmapOutput } from '../types'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -18,6 +19,7 @@ import {
   DataDrivenScorecard,
   ExportableArtifact,
   KpiPersonaSelector,
+  KPI_PERSONA_LABELS,
 } from '@/components/PKILearning/common/executive'
 import type { KpiDefinition, KpiPersonaId } from '@/data/kpiCatalog'
 import { KPI_CATALOG, KPI_PERSONAS, buildDimensions } from '@/data/kpiCatalog'
@@ -42,6 +44,7 @@ import {
   reportingOnlyStatus,
   withoutNeverEnteredReportingScores,
 } from '@/components/PKILearning/common/executive/reportingOnlyMeasure'
+import { formatDateStamp } from '@/lib/format'
 
 const MODULE_ID = 'migration-program'
 const SURFACE = 'migration' as const
@@ -114,7 +117,7 @@ export function buildKpiTrackerMarkdown({
 }: KpiTrackerMarkdownInput): string {
   const scores = userScores
   let md = `# PQC Migration KPI Tracker — ${activePersona}\n\n`
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n`
   md +=
     'Scored-value coverage measures available worksheet values, not evidence verification or production readiness. Optional sample notes are learner supplied.\n\n'
 
@@ -215,7 +218,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
   // resetting on every visit.
   const savedInputs = useSavedArtifactInputs<SavedKpiTrackerInputs>('kpi-tracker')
 
-  const [personaOverride, setPersonaOverride] = useState<KpiPersonaId | null>(
+  const [personaOverride, setPersonaOverride] = useKpiPersonaView(
     savedInputs?.personaOverride ?? null
   )
   const activePersona: KpiPersonaId = personaOverride ?? coercePersona(globalPersona)
@@ -560,15 +563,20 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
   return (
     <div className="space-y-6">
       {savedInputs && (
-        <PreFilledBanner summary="Restored your last saved scores, weights, and start year." />
+        <PreFilledBanner
+          sources={['your last saved scores']}
+          summary="Restored your last saved scores, weights, and start year."
+        />
       )}
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Planning context: ${seedSources.join(' + ')}. Verify its scope before interpreting scores.`}
         />
       )}
       {effectiveRoadmapOutput?.earliestYear != null && (
         <PreFilledBanner
+          sources={['your roadmap']}
           summary={`Start year set to ${effectiveRoadmapOutput.earliestYear} from your roadmap (earliest milestone, ${roadmapOutput ? 'Step 1' : 'last Roadmap Builder export'}). Adjust below if needed.`}
         />
       )}
@@ -636,6 +644,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
         title="PQC Migration KPI Tracker"
         description={`Educational planning worksheet — ${activePersona} lens; values are not independently verified. Target thresholds are illustrative starting points, not NIST or regulatory criteria.`}
         minimumCoverageForOverall={OVERALL_SCORE_MIN_COVERAGE}
+        lens={`${KPI_PERSONA_LABELS[activePersona]} lens`}
         dimensions={dimensions}
         colorScale="readiness"
         onScoreChange={handleScoreSnapshot}

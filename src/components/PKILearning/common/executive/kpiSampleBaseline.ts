@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { KPI_CATALOG, type KpiSurface } from '@/data/kpiCatalog'
 import type { KpiValueOrigin } from './scorecardValueOrigin'
+import { effectiveScorecardWeight, isReadinessDimension } from './scorecardCoverage'
 
 /**
  * Fictional baseline for a sample organization part-way through its PQC
@@ -89,4 +90,35 @@ export function sampleBaselineScoreNote(
   const n = countedIds.filter((id) => origin(id) === 'sample-baseline').length
   if (n === 0) return ''
   return `_Includes ${n} fictional sample baseline value${n === 1 ? '' : 's'}; not your assessment._\n\n`
+}
+
+/**
+ * The overall score a scorecard shows once "Load sample baseline" is pressed on a new worksheet:
+ * the weighted mean of the sample values over the KPIs that have one, with the same arithmetic
+ * as the scorecard. A KPI calculated from the reader's own data keeps that score, and one with neither
+ * a sample value nor data is left out, exactly as it is on the page.
+ */
+export function sampleBaselineOverall(
+  dimensions: readonly {
+    id: string
+    weight: number
+    reportingOnly?: boolean
+    disabled?: boolean
+    valueSource?: 'manual' | 'calculated'
+    autoScore?: number
+  }[]
+): number | null {
+  let totalWeight = 0
+  let weightedSum = 0
+  for (const d of dimensions) {
+    if (!isReadinessDimension(d)) continue
+    // A manual KPI takes its sample value; a calculated one keeps the score its own data gives it.
+    const value =
+      d.valueSource === 'calculated' ? d.autoScore : (KPI_SAMPLE_BASELINE[d.id] ?? undefined)
+    if (value === undefined) continue
+    const w = effectiveScorecardWeight(d)
+    weightedSum += value * w
+    totalWeight += w
+  }
+  return totalWeight > 0 ? Math.round(weightedSum / totalWeight) : null
 }

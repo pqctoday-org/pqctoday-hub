@@ -57,7 +57,7 @@ describe('Hybrid Signature Spectrums: labels follow RFC 9955', () => {
   it('says "Shared-binding model — verification not run", not a bare "Non-Separable", after a local-model sign', async () => {
     render(<HybridSignatures />)
     fireEvent.click(screen.getByRole('button', { name: /Shared-binding model/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Generate Key Pairs/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Generate key pair/ }))
     const sign = await screen.findByRole('button', { name: /^Sign$/ })
     await vi.waitFor(() => expect(sign).toBeEnabled(), { timeout: 20000 })
     fireEvent.click(sign)

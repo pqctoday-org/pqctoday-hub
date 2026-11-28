@@ -8,7 +8,7 @@
 // every expectation recounted from the parsed rows.
 
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -130,6 +130,8 @@ describe('industries whose standards cite constructions', () => {
       if (expected.length === 0) continue
       checked += 1
       const { unmount } = renderAt(`&industry=${encodeURIComponent(ind)}`)
+      // The constructions an industry's standards cite are a closed section of the page.
+      fireEvent.click(screen.getByRole('button', { name: /Constructions in this industry/ }))
       const row = screen.getByTestId('industry-standard-constructions')
       for (const { id, count } of expected) {
         const chip = within(row).getByTestId(`construction-chip-${id}`)

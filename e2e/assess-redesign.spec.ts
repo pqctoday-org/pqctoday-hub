@@ -70,28 +70,43 @@ function injectCompleteAssessment() {
 }
 
 test.describe('Assess redesign — happy path', () => {
-  test('outcome chooser previews report sections and starts the wizard', async ({ page }) => {
-    // ?prefs=off forces the chooser even if a persona recommends a track.
+  test('track tabs preview report sections and start the full-track wizard', async ({ page }) => {
+    // 4.229.0 (owner decision 76): the chooser is gone. The page opens on step 1 of Fast track under
+    // the Fast / Full track tabs; what each track's report holds is a closed section after the step.
+    // ?prefs=off keeps a role's recommendation out of the way.
     await page.goto('/assess?prefs=off')
 
-    await expect(page.getByRole('button', { name: /start full track/i })).toBeVisible({
-      timeout: 15000,
-    })
+    const fast = page.getByRole('tab', { name: /^Fast track/ })
+    const full = page.getByRole('tab', { name: /^Full track/ })
+    await expect(fast).toBeVisible({ timeout: 15000 })
+    await expect(fast).toHaveAttribute('aria-selected', 'true')
+    await expect(full).toHaveAttribute('aria-selected', 'false')
+    await expect(page.getByRole('heading', { name: /what industry are you in/i })).toBeVisible()
+
+    // The notice line says it in one line; More shows the longer explanation.
+    await expect(page.getByText(/not a scan, audit, or compliance determination/i)).toBeVisible()
+    await page.getByRole('button', { name: 'More ›' }).click()
     await expect(page.getByText(/Educational self-assessment/i)).toBeVisible()
-    // Outcome-framed: the chooser names the report sections each track unlocks.
+
+    // Outcome-framed: the track's closed section names the report sections it fills.
     // ('Algorithm migration map' was dropped from FAST_REPORT_SECTIONS on
     // 2026-07-04 (commit 0e07d90b) -- both tracks populate it, so advertising
     // it as a track-specific unlock was misleading. Assert against the current
     // list in reportContract.ts instead.)
-    await expect(page.getByText('Key findings & threat landscape')).toBeVisible()
-    await expect(page.getByText('Risk score & verdict')).toBeVisible()
-    await expect(page.getByText('Per-domain risk breakdown')).toBeVisible()
+    const trackReport = page.locator('[data-closed-section="track-report"]')
+    await trackReport.getByRole('button', { name: /What this track gives you/ }).click()
+    await expect(trackReport).toHaveAttribute('data-open', 'true')
+    await expect(trackReport.getByText('Key findings & threat landscape')).toBeVisible()
+    await expect(trackReport.getByText('Risk score & verdict')).toBeVisible()
+    await expect(trackReport.getByText(/2 sections stay locked until the full track/)).toBeVisible()
 
-    await page.getByRole('button', { name: /start full track/i }).click()
+    // Starting the full track: its section lists the sections the extra questions unlock.
+    await full.click()
+    await expect(full).toHaveAttribute('aria-selected', 'true')
+    await expect(trackReport.getByText('Per-domain risk breakdown')).toBeVisible()
 
-    // The two-pane wizard appears with the first question.
+    // The wizard shows the first question with its assist strip.
     await expect(page.getByRole('heading', { name: /what industry are you in/i })).toBeVisible()
-    // Consolidated assist strip is present.
     await expect(page.getByRole('button', { name: /why we ask/i })).toBeVisible()
   })
 
@@ -137,13 +152,19 @@ test.describe('Assess — no auto-jump to report for a completed assessment', ()
     await page.getByRole('button', { name: /save and return/i }).click()
 
     await expect(page.getByRole('heading', { name: /review your answers/i })).toBeVisible()
-    await expect(page.getByText('Technology', { exact: true })).toBeVisible()
+    // The review table draws each answer as a table row and (for a phone) a card; the Industry
+    // row on screen now reads Technology.
+    const industryRow = page.locator('tr[data-record-tag="industry"]')
+    await expect(industryRow).toBeVisible()
+    await expect(industryRow.getByText('Technology', { exact: true })).toBeVisible()
   })
 })
 
 test('sample report states the educational limits before its findings', async ({ page }) => {
   await page.goto('/report?example=1')
+  // The one-line notice carries the limits; More opens the longer reading guide.
+  await page.getByRole('button', { name: 'More ›' }).click({ timeout: 15000 })
   await expect(page.getByText(/How to read this report/i)).toBeVisible({ timeout: 15000 })
-  await expect(page.getByText(/not a system scan/i)).toBeVisible()
+  await expect(page.getByText(/not a system scan/i).first()).toBeVisible()
   await expect(page.getByText(/fictional US bank/i)).toBeVisible()
 })

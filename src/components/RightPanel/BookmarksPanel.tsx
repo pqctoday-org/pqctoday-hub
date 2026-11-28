@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
   Bookmark,
@@ -18,9 +19,12 @@ import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useMigrateSelectionStore, useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { downloadCsv } from '@/utils/csvExport'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
+import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { WORKSHOP_TOOLS } from '../Playground/workshopRegistry'
 import { softwareData } from '@/data/migrateData'
 import { bookmarkExportData, bookmarkExportCsv } from './bookmarkExport'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useAssistantLayout } from '../Assistant/useAssistantLayout'
 
 export const BookmarksPanel = () => {
   const {
@@ -34,11 +38,20 @@ export const BookmarksPanel = () => {
     toggleMyThreat,
     myPlaygroundTools,
     toggleMyPlaygroundTool,
+    myBusinessTools,
+    toggleMyBusinessTool,
     clearAll,
   } = useBookmarkStore()
 
   const location = useLocation()
   const isEmbedded = location.pathname.startsWith('/embed')
+  const sheet = useAssistantLayout() === 'sheet'
+  // On the phone the sheet covers the page, so following a bookmark closes it; beside the page it stays.
+  const closeSheetOnFollow = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!sheet || e.button !== 0) return
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    useRightPanelStore.getState().close()
+  }
 
   const getHref = (path: string, searchParams: string = '') => {
     if (isEmbedded) {
@@ -65,7 +78,8 @@ export const BookmarksPanel = () => {
     myLearnModules.length +
     myTimelineCountries.length +
     myThreats.length +
-    myPlaygroundTools.length
+    myPlaygroundTools.length +
+    myBusinessTools.length
 
   const handleClearAll = () => {
     clearAll()
@@ -85,6 +99,7 @@ export const BookmarksPanel = () => {
     myTimelineCountries,
     myThreats,
     myPlaygroundTools,
+    myBusinessTools,
   }
   const handleExportJson = () => {
     const data = bookmarkExportData(exportSelection, getProductName)
@@ -162,6 +177,7 @@ export const BookmarksPanel = () => {
                   className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                 >
                   <Link
+                    onClick={closeSheetOnFollow}
                     to={getHref('/library', `?ref=${encodeURIComponent(refId)}`)}
                     className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                   >
@@ -199,6 +215,7 @@ export const BookmarksPanel = () => {
                     className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                   >
                     <Link
+                      onClick={closeSheetOnFollow}
                       to={getHref('/migrate', `?product=${encodeURIComponent(key)}`)}
                       className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                     >
@@ -237,6 +254,7 @@ export const BookmarksPanel = () => {
                     className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                   >
                     <Link
+                      onClick={closeSheetOnFollow}
                       to={getHref(`/learn/${encodeURIComponent(id)}`)}
                       className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                     >
@@ -273,6 +291,7 @@ export const BookmarksPanel = () => {
                   className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                 >
                   <Link
+                    onClick={closeSheetOnFollow}
                     to={getHref('/timeline', `?country=${encodeURIComponent(country)}`)}
                     className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                   >
@@ -308,6 +327,7 @@ export const BookmarksPanel = () => {
                   className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                 >
                   <Link
+                    onClick={closeSheetOnFollow}
                     to={getHref('/threats', `?id=${encodeURIComponent(id)}`)}
                     className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                   >
@@ -345,6 +365,7 @@ export const BookmarksPanel = () => {
                     className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
                   >
                     <Link
+                      onClick={closeSheetOnFollow}
                       to={getHref(`/playground/${encodeURIComponent(id)}`)}
                       className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
                     >
@@ -356,6 +377,45 @@ export const BookmarksPanel = () => {
                       size="sm"
                       className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => toggleMyPlaygroundTool(id)}
+                      aria-label={`Remove ${tool?.name ?? id} bookmark`}
+                    >
+                      <BookmarkX size={14} className="text-muted-foreground" />
+                    </Button>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Business tool bookmarks */}
+        {myBusinessTools.length > 0 && (
+          <section>
+            <h3 className="type-eyebrow flex items-center gap-2 mb-2">
+              <Wrench size={14} />
+              Business tools ({myBusinessTools.length})
+            </h3>
+            <div className="space-y-1">
+              {myBusinessTools.map((id) => {
+                const tool = BUSINESS_TOOLS.find((t) => t.id === id)
+                return (
+                  <div
+                    key={id}
+                    className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30 transition-colors group"
+                  >
+                    <Link
+                      onClick={closeSheetOnFollow}
+                      to={getHref(`/business/tools/${encodeURIComponent(id)}`)}
+                      className="flex-1 flex items-center gap-2 min-w-0 text-sm text-foreground hover:text-primary transition-colors"
+                    >
+                      <span className="truncate">{tool?.name ?? id}</span>
+                      <ExternalLink size={12} className="shrink-0 text-muted-foreground" />
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => toggleMyBusinessTool(id)}
                       aria-label={`Remove ${tool?.name ?? id} bookmark`}
                     >
                       <BookmarkX size={14} className="text-muted-foreground" />

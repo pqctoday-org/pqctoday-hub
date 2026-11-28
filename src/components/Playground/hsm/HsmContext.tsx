@@ -24,6 +24,7 @@ import {
   hsm_getAllSlots,
 } from '../../../wasm/softhsm'
 import { keyIdentity } from '../keystore/keyIdentity'
+import { formatSessionTime } from '@/lib/format'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -297,6 +298,9 @@ export interface HsmContextValue {
 
 const HsmContext = createContext<HsmContextValue | undefined>(undefined)
 
+/** The context, or undefined outside the provider (the Playground tool frame reads it this way). */
+export const useOptionalHsmContext = (): HsmContextValue | undefined => useContext(HsmContext)
+
 export const useHsmContext = (): HsmContextValue => {
   const ctx = useContext(HsmContext)
   if (!ctx) throw new Error('useHsmContext must be used within HsmProvider')
@@ -479,7 +483,7 @@ export const HsmProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (label: string) => {
       addHsmLog({
         id: Math.random(),
-        timestamp: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        timestamp: formatSessionTime(new Date()),
         fn: label,
         args: '',
         rvHex: '',

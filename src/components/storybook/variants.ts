@@ -49,12 +49,12 @@ export const storyButtonVariants = cva(
   {
     variants: {
       variant: {
-        primary: `min-h-[44px] px-6 rounded-full border-2 border-ink bg-primary text-primary-foreground ${edgeUnderButton} active:translate-y-[3px] active:shadow-none`,
+        primary: `min-h-touch px-6 rounded-full border-2 border-ink bg-primary text-primary-foreground ${edgeUnderButton} active:translate-y-[3px] active:shadow-none`,
         secondary:
-          'min-h-[44px] px-6 rounded-full border-2 border-ink bg-card text-card-foreground active:translate-y-[1px]',
+          'min-h-touch px-6 rounded-full border-2 border-ink bg-card text-card-foreground active:translate-y-[1px]',
         /** Link-like action: no border, underlined, primary text. */
         quiet:
-          'min-h-[44px] px-2 rounded-md bg-transparent text-primary-legible underline underline-offset-4 hover:text-heading',
+          'min-h-touch px-2 rounded-md bg-transparent text-primary-legible underline underline-offset-4 hover:text-heading',
       },
     },
     defaultVariants: { variant: 'primary' },
@@ -63,12 +63,12 @@ export const storyButtonVariants = cva(
 
 /** Chip: pill, chip fill. Interactive chips carry the 2px ink outline; static labels have none. */
 export const chipVariants = cva(
-  'inline-flex items-center gap-1 rounded-full bg-chip text-chip-foreground font-bold text-xs leading-none',
+  'inline-flex items-center gap-1 rounded-full font-bold text-xs leading-none',
   {
     variants: {
       interactive: {
-        true: `min-h-[32px] px-3 py-1.5 border-2 border-ink cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-heading aria-pressed:border-highlight-border`,
-        false: 'px-3 py-1.5',
+        true: `min-h-[32px] px-3.5 py-1 text-[12.5px] border-2 border-ink bg-card text-card-foreground cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
+        false: 'px-3 py-1.5 bg-chip text-chip-foreground',
       },
     },
     defaultVariants: { interactive: false },
@@ -102,7 +102,7 @@ export const eyebrowClass = 'text-[11px] font-extrabold uppercase tracking-[0.14
 /** Eyebrow pill: the eyebrow label on --ribbon with a 2px ink outline. */
 export const eyebrowPillClass = `inline-flex items-center rounded-full border-2 border-ink bg-ribbon px-3 py-1 ${eyebrowClass}`
 
-/** Input and text area: card fill, 2px ink outline; pill when single-line, 16px corners for text areas. */
+/** Input and text area: card fill, 2px ink outline; 16px corners (the boards: radius 16). */
 const fieldBase = `w-full border-2 border-ink bg-card text-card-foreground font-sans text-sm placeholder:text-muted-foreground aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`
-export const storyInputClass = `${fieldBase} min-h-[44px] rounded-full px-4`
+export const storyInputClass = `${fieldBase} min-h-touch rounded-2xl px-4`
 export const storyTextareaClass = `${fieldBase} min-h-[96px] rounded-2xl px-4 py-3`

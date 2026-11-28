@@ -296,8 +296,8 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             measured service throughput.
           </p>
           <p className="mt-2">
-            Storage uses the existing byte-size comparison and binary GiB (2^30 bytes). Bandwidth
-            uses the existing example connection assumptions, not a measured network benchmark. With
+            Storage uses the existing byte-size comparison and binary GiB (2^30 B). Bandwidth uses
+            the existing example connection assumptions, not a measured network benchmark. With
             production tools, inventory actual shards and key hierarchy, and measure caching,
             rotation and connection reuse before sizing.
           </p>

@@ -286,7 +286,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         title: 'Generate the FHE secret inside the HSM',
         engineNote: CKKS_ENGINE_MERGED,
         detail:
-          'The HSM DRBG produces a 32-byte seed, stored as a non-extractable key: it leaves only through the vendor replication capability, to an authenticated peer or an enrolled backup HSM. The FHE secret key s (a small polynomial) is derived from it inside the mechanism with an SP 800-108 KDF and never leaves the HSM.',
+          'The HSM DRBG produces a 32 B seed, stored as a non-extractable key: it leaves only through the vendor replication capability, to an authenticated peer or an enrolled backup HSM. The FHE secret key s (a small polynomial) is derived from it inside the mechanism with an SP 800-108 KDF and never leaves the HSM.',
         link: 'fhe',
       },
       {
@@ -428,7 +428,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     ],
     hsmDoes:
       'Generates the seed, derives the secret, signs the public material, decrypts under policy, backs up the seed.',
-    staysSecret: 'One 32-byte seed. Everything the cloud holds is either public or ciphertext.',
+    staysSecret: 'One 32 B seed. Everything the cloud holds is either public or ciphertext.',
     watchOut:
       'A raw decryption oracle leaks the key (IND-CPA-D). Enforce result-shape policy and noise flooding.',
   },
@@ -489,7 +489,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         deployment: true,
         title: 'Generate the TFHE client key inside the HSM',
         detail:
-          'The HSM keeps a 32-byte seed. A KDF inside the mechanism derives TFHE-rs’s 128-bit Seed from it, which expands into two binary secrets: an LWE key (918 bits) and a GLWE key (2,048 bits). That is a few hundred bytes of key bits, tens of KB as TFHE-rs stores them: an ordinary HSM-sized object.',
+          'The HSM keeps a 32 B seed. A KDF inside the mechanism derives TFHE-rs’s 128-bit Seed from it, which expands into two binary secrets: an LWE key (918 bits) and a GLWE key (2,048 bits). That is a few hundred bytes of key bits, tens of KB as TFHE-rs stores them: an ordinary HSM-sized object.',
         verdict: 'ok',
         link: 'fhe',
       },
@@ -636,7 +636,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     hsmDoes:
       'Everything key-related: seed, client key, server-key generation and signing, decryption, backup. No secret leaves except the seed, replicated only to an authenticated peer or an enrolled backup HSM.',
     staysSecret:
-      'The 32-byte seed and the few-KB client key derived from it. Only the seed is backed up; recovery rebuilds the same client key and issues a fresh server key.',
+      'The 32 B seed and the few-KB client key derived from it. Only the seed is backed up; recovery rebuilds the same client key and issues a fresh server key.',
     watchOut:
       'TFHE trades capacity for size. Wide arithmetic is slow, so check the workload fits before choosing it over CKKS. Use parameter sets with negligible failure probability.',
   },

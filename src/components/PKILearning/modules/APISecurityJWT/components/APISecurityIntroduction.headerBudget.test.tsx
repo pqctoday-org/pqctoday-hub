@@ -23,7 +23,7 @@ describe('JWT size teaching: header budget and DPoP header', () => {
   it('names the documented server defaults instead of calling one limit the default', () => {
     const text = t()
     expect(text).toContain('May exceed a configured HTTP header limit: defaults differ by server')
-    expect(text).toContain('Apache httpd 8190 bytes per header field')
+    expect(text).toContain('Apache httpd 8190 B per header field')
     expect(text).toContain('nginx 8 KB per header buffer')
     expect(text).toContain('Tomcat 8 KiB')
     expect(text).toContain('Node.js 16 KiB')

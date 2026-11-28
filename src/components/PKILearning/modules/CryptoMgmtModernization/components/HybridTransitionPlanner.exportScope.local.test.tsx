@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, it, expect } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useModuleStore } from '@/store/useModuleStore'
 import {
   HybridTransitionPlanner,
@@ -100,8 +100,8 @@ describe('Selected target and operation produce useful export recipes', () => {
     }
   )
 })
-// Each dropdown trigger is named by its field label (ArtifactBuilder passes
-// ariaLabel={field.label}); the current value is its visible text.
+// Each picker is named by its field label; the current value is its visible text (a dropdown) or
+// the pressed segment (a segmented control).
 const FIELD_OF: Record<string, string> = {
   'TLS 1.3': 'Protocol / asset',
   X25519: 'Algorithm in use today',
@@ -111,6 +111,13 @@ const FIELD_OF: Record<string, string> = {
   'Medium (config-file driven)': 'Crypto agility',
 }
 const choose = (from: string, to: string) => {
+  // Five options or fewer are a segmented control; six or more are a dropdown (the picker rule).
+  const group = screen.queryByRole('radiogroup', { name: FIELD_OF[from] })
+  if (group) {
+    expect(within(group).getByRole('radio', { name: from })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(within(group).getByRole('radio', { name: to }))
+    return
+  }
   const trigger = screen.getByRole('button', { name: FIELD_OF[from] })
   expect(trigger).toHaveTextContent(from)
   fireEvent.click(trigger)
@@ -135,7 +142,7 @@ describe('Actual planner controls, preview and saved markdown', () => {
           choose('In production - crypto-agile (modular APIs)', 'Legacy / firmware-frozen')
           choose('Medium (config-file driven)', 'None (firmware-baked, legacy)')
         }
-        fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+        fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
         expect(
           screen.getByRole('heading', { name: `Selected-target recipe: ${target} / ${purpose}` })
         ).toBeVisible()
@@ -161,7 +168,7 @@ describe('Actual trust-path gateway counterexamples', () => {
       choose('X25519', 'RSA-2048')
       choose('In production - crypto-agile (modular APIs)', 'Legacy / firmware-frozen')
       choose('Medium (config-file driven)', 'None (firmware-baked, legacy)')
-      fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
       expect(screen.getByText(/Follow the native trust-path replacement recipe/)).toBeVisible()
       expect(screen.getByText(/A TLS gateway does not reissue certificates/)).toBeVisible()
       expect(screen.queryByText(/Gateway-terminated ML-DSA-65/)).not.toBeInTheDocument()

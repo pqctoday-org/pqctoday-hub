@@ -19,6 +19,9 @@ describe('isResourceDeepLink', () => {
     ['/timeline', '?country=France'],
     ['/migrate', '?productIds=softhsm2'],
     ['/leaders', '?leader=Stavros%20Kousidis'],
+    ['/library', '?open=LIB:FIPS-203'],
+    ['/leaders', '?open=LDR:Stavros-Kousidis'],
+    ['/compliance', '?open=CMP:CNSA-2'],
     ['/navigate', '?node=std-fips-203'],
     ['/compliance', '?framework=CNSA-2'],
     ['/compliance', '?cert=5528'],
@@ -49,6 +52,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
   // every item param PR 2 added (deep-link refresh audit, 2026-10-02).
   const VIEW_PARAMS: Record<string, readonly string[]> = {
     '/library': [
+      'type',
       'purpose',
       'cat',
       'org',
@@ -63,6 +67,8 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'sector',
       'tier',
       'algo',
+      'nice',
+      'prof',
     ],
     '/patents': [
       'tab',
@@ -86,6 +92,8 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'dir',
       'preset',
       'columns',
+      'year',
+      'view',
       'from',
       'sq',
     ],
@@ -126,10 +134,15 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'deadlines',
       'gsort',
       'gdir',
+      'milestoneA',
+      'milestoneB',
+      'sort',
+      'view',
     ],
-    '/migrate': ['tab', 'rq', 'facet'],
+    '/migrate': ['tab', 'rq', 'facet', 'support'],
     '/navigate': ['type', 'sub'],
     '/leaders': [
+      'curated',
       'cat',
       'region',
       'country',
@@ -141,8 +154,11 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'layer',
       'tsort',
       'tdir',
+      'view',
     ],
     '/compliance': [
+      'list',
+      'prefs',
       'tab',
       'req',
       'rtab',
@@ -163,6 +179,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'view',
       'lsort',
       'lq',
+      'pillar',
     ],
   }
 

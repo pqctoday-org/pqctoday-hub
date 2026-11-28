@@ -18,6 +18,7 @@ import {
   WorkshopOperationLog,
   type LogEntry,
 } from '@/components/PKILearning/common/WorkshopOperationLog'
+import { formatBytes } from '@/lib/format'
 
 // Rows are tagged in the panel by where their expected value comes from. The "round trip"
 // rows only check that the engine accepts its own output; the ML-KEM encapsulation and
@@ -136,11 +137,6 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
   ].filter((col) => col.algorithms.length > 0)
 
   const maxKeySize = Math.max(...algorithms.map((a) => a.publicKeyBytes + a.privateKeyBytes), 1)
-
-  const formatBytes = (bytes: number): string => {
-    if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${bytes} B`
-  }
 
   const generateAll = async () => {
     setIsGenerating(true)
@@ -339,7 +335,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
                         <span className="font-bold text-foreground">{algo.name}</span>
                         {result.error ? (
                           <span className="text-xs px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
-                            ERROR
+                            Error
                           </span>
                         ) : (
                           <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
@@ -479,18 +475,18 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
         <p className="text-xs text-muted-foreground">
           {category === 'kem' ? (
             <>
-              <strong>Key observation:</strong> Hybrid keys (X25519MLKEM768) combine X25519 (32
-              bytes) + ML-KEM-768 (1,184 bytes) into a single key pair. The total size is roughly
-              the sum of both components. This provides quantum resistance via ML-KEM while
-              maintaining classical security through X25519 &mdash; even if one algorithm is broken,
-              the other provides protection.
+              <strong>Key observation:</strong> Hybrid keys (X25519MLKEM768) combine X25519 (32 B) +
+              ML-KEM-768 (1,184 B) into a single key pair. The total size is roughly the sum of both
+              components. This provides quantum resistance via ML-KEM while maintaining classical
+              security through X25519 &mdash; even if one algorithm is broken, the other provides
+              protection.
             </>
           ) : (
             <>
-              <strong>Key observation:</strong> ML-DSA-65 public keys (1,952 bytes) are ~30x larger
-              than ECDSA P-256 keys (65 bytes), and signatures (3,309 bytes) are ~46x larger. This
-              size increase is the main trade-off for quantum resistance. Composite signature
-              standards (RFC 10073) combine both.
+              <strong>Key observation:</strong> ML-DSA-65 public keys (1,952 B) are ~30x larger than
+              ECDSA P-256 keys (65 B), and signatures (3,309 B) are ~46x larger. This size increase
+              is the main trade-off for quantum resistance. Composite signature standards (RFC
+              10073) combine both.
             </>
           )}
         </p>

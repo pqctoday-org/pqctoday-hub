@@ -10,7 +10,7 @@ A sufficiently capable quantum computer could use Shor's algorithm against expos
 
 ## The Key Takeaway
 
-PQC algorithms such as ML-DSA and SLH-DSA are designed to resist known quantum attacks on public-key signatures. For a concrete raw-signature comparison, ML-DSA-44 is 2,420 bytes and SLH-DSA-SHA2-128s is 7,856 bytes, versus a 64-byte raw ECDSA P-256 signature: about 38× and 123× respectively. These ratios exclude certificates, container formats, and transparency proofs. Signatures may be checked at download, installation, boot, launch, or during transparency verification, so measure storage, bandwidth, and verification costs for the actual workflow.
+PQC algorithms such as ML-DSA and SLH-DSA are designed to resist known quantum attacks on public-key signatures. For a concrete raw-signature comparison, ML-DSA-44 is 2,420 B and SLH-DSA-SHA2-128s is 7,856 B, versus a 64 B raw ECDSA P-256 signature: about 38× and 123× respectively. These ratios exclude certificates, container formats, and transparency proofs. Signatures may be checked at download, installation, boot, launch, or during transparency verification, so measure storage, bandwidth, and verification costs for the actual workflow.
 
 ## What's Happening
 

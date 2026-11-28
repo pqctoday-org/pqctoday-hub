@@ -7,9 +7,12 @@ import { UpdatesMount, useUpdatesCount, MyWorkMount } from './mountPoints'
 import { renderAt, resetJourneyWorld } from './journeyTestUtils'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useMyWorkStore } from '@/store/useMyWorkStore'
+import { useUpdatesStore, EMPTY_UPDATES } from '@/store/useUpdatesStore'
+import { computeObjectiveChanges } from '@/services/journey/changes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePanelObjectives, useRoleObjectives } from '@/hooks/useJourney'
 import { buildBuiltOn, sectionsOfLesson, takeFirstTags } from '@/services/journey/curriculum'
+import retroTracked from '@/data/retroTrackedSections.json'
 import { lessonByTag } from '@/services/journey/lessons'
 import { barSteps } from '@/services/journey/stepRules'
 import type { Objective, Step } from '@/services/journey/types'
@@ -17,6 +20,10 @@ import type { Objective, Step } from '@/services/journey/types'
 const TLS = 'LM-008'
 const tls = lessonByTag(TLS)!
 const sections = sectionsOfLesson(tls.id)
+// Section ids that release 4.229.0 gave to headings the lesson already had are not reported as new.
+const retro = new Set((retroTracked.lessons as Record<string, string[]>)[tls.id] ?? [])
+const added = sections.filter((s) => !retro.has(s.id))
+const withoutNewest = (ids: string[]) => ids.filter((id) => id !== added[0].id)
 const prereqs = takeFirstTags(TLS)
 
 const step = (tag: string, n: number, extra: Partial<Step> = {}): Step => ({
@@ -57,6 +64,7 @@ const current = () => useJourneyStore.getState().objectives.o
 beforeEach(() => {
   resetJourneyWorld()
   useMyWorkStore.setState({ comments: [], outputs: [], answers: [], references: [] })
+  useUpdatesStore.setState({ ...EMPTY_UPDATES })
   usePersonaStore.setState({ selectedPersona: 'architect', experienceLevel: 'basics' })
 })
 
@@ -70,7 +78,7 @@ describe('the four kinds of change to a lesson, in words', () => {
   it('names "New section" and "New tool", links to them and can be marked seen', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
       delete o.builtOn!.lessons[TLS].tools['tls-simulator']
     })
     show()
@@ -81,9 +89,10 @@ describe('the four kinds of change to a lesson, in words', () => {
     ])
     const section = cards.find((c) => c.dataset.kind === 'new-section')!
     expect(within(section).getByText('New section')).toBeInTheDocument()
-    expect(
-      within(section).getByRole('link', { name: `Open ${sections[0].label}` })
-    ).toHaveAttribute('href', `/learn/${tls.id}?section=${sections[0].id}`)
+    expect(within(section).getByRole('link', { name: `Open ${added[0].label}` })).toHaveAttribute(
+      'href',
+      `/learn/${tls.id}?section=${added[0].id}`
+    )
     const tool = cards.find((c) => c.dataset.kind === 'new-tool')!
     expect(within(tool).getByText('New tool')).toBeInTheDocument()
     expect(within(tool).getByRole('link', { name: /^Open KMIP|^Open TLS/ })).toHaveAttribute(
@@ -123,7 +132,7 @@ describe('the four kinds of change to a lesson, in words', () => {
 
   it('shows only the changes about one step when given a step', () => {
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     show(current().steps[0].id)
     expect(screen.queryByTestId('objective-change')).toBeNull()
@@ -172,7 +181,7 @@ describe('"Curriculum changed": a lesson now lists a lesson to take first', () =
       'completed'
     )
     show()
-    expect(screen.getByText(/You completed this objective on 2 October 2026/)).toBeInTheDocument()
+    expect(screen.getByText(/You completed this objective on 2 Oct 2026/)).toBeInTheDocument()
     expect(current().state).toBe('completed')
     await user.click(screen.getByRole('button', { name: 'Add it and reopen the objective' }))
     expect(current().state).toBe('active')
@@ -190,7 +199,7 @@ describe('a retired step', () => {
     const card = screen.getByTestId('objective-change')
     expect(within(card).getByText('Retired step')).toBeInTheDocument()
     expect(
-      within(card).getByText(/IoT & OT Security was retired on 1 October 2026/)
+      within(card).getByText(/IoT & OT Security was retired on 1 Oct 2026/)
     ).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Swap in / })).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'Put this step off' })).toBeInTheDocument()
@@ -233,6 +242,165 @@ describe('a retired step', () => {
     await user.click(screen.getByRole('button', { name: /^Swap in .* and reopen$/ }))
     expect(current().state).toBe('active')
     expect(current().steps[1].resourceTag).toBe('LM-074')
+  })
+})
+
+describe('after a swap, the replacement’s own take-first lessons', () => {
+  const need = takeFirstTags('LM-074')
+
+  it('are listed in one line with an Add button each, and no Curriculum changed card appears', async () => {
+    const user = userEvent.setup()
+    seed(['LM-032'])
+    show()
+    await user.click(screen.getByRole('button', { name: /^Swap in / }))
+    expect(current().steps[0].resourceTag).toBe('LM-074')
+    // One line, naming each lesson; nothing was added by the swap.
+    const line = screen.getByTestId('swap-take-first')
+    expect(within(line).getAllByText(/^Suggested to take first: /)).toHaveLength(1)
+    for (const tag of need) {
+      const title = lessonByTag(tag)!.title
+      expect(line).toHaveTextContent(title)
+      expect(within(line).getByRole('button', { name: `Add ${title}` })).toBeInTheDocument()
+    }
+    expect(barSteps(current()).map((x) => x.resourceTag)).toEqual(['LM-074', 'o/outcome'])
+    // No extra cards, in the objective or in Updates.
+    expect(screen.queryAllByTestId('objective-change')).toHaveLength(0)
+    expect(computeObjectiveChanges(current())).toEqual([])
+  })
+
+  it('are added one by one, before the swapped-in step, only when the learner presses Add', async () => {
+    const user = userEvent.setup()
+    seed(['LM-032'])
+    show()
+    await user.click(screen.getByRole('button', { name: /^Swap in / }))
+    const first = lessonByTag(need[0])!.title
+    await user.click(screen.getByRole('button', { name: `Add ${first}` }))
+    expect(barSteps(current()).map((x) => x.resourceTag)).toEqual([need[0], 'LM-074', 'o/outcome'])
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${first} was added before ${lessonByTag('LM-074')!.title}.`
+    )
+    expect(screen.queryByRole('button', { name: `Add ${first}` })).toBeNull()
+    for (const tag of need.slice(1)) {
+      expect(
+        screen.getByRole('button', { name: `Add ${lessonByTag(tag)!.title}` })
+      ).toBeInTheDocument()
+    }
+    expect(computeObjectiveChanges(current())).toEqual([])
+    // The last one added clears the line.
+    for (const tag of need.slice(1)) {
+      await user.click(screen.getByRole('button', { name: `Add ${lessonByTag(tag)!.title}` }))
+    }
+    expect(screen.queryByTestId('swap-take-first')).toBeNull()
+    expect(barSteps(current()).map((x) => x.resourceTag)).toEqual([...need, 'LM-074', 'o/outcome'])
+  })
+
+  it('lists only the lessons the objective does not already hold, and no line when it holds them all', async () => {
+    const user = userEvent.setup()
+    seed([need[0], 'LM-032'])
+    show()
+    await user.click(screen.getByRole('button', { name: /^Swap in / }))
+    expect(screen.queryByRole('button', { name: `Add ${lessonByTag(need[0])!.title}` })).toBeNull()
+    expect(screen.getAllByRole('button', { name: /^Add / })).toHaveLength(need.length - 1)
+
+    resetJourneyWorld()
+    seed([...need, 'LM-032'])
+    // The earlier render is still mounted; show the fresh objective in a new tree.
+    document.body.innerHTML = ''
+    show()
+    await user.click(screen.getByRole('button', { name: /^Swap in / }))
+    expect(screen.queryByTestId('swap-take-first')).toBeNull()
+  })
+
+  it('shows the same line in Updates after a swap there', async () => {
+    const user = userEvent.setup()
+    seed(['LM-032'])
+    renderAt(<ObjectiveChangesList />)
+    await user.click(screen.getByRole('button', { name: /^Swap in / }))
+    expect(within(screen.getByTestId('swap-take-first')).getAllByRole('button')).toHaveLength(
+      need.length
+    )
+    expect(screen.queryAllByTestId('objective-change')).toHaveLength(0)
+  })
+})
+
+describe('a lesson revised in an objective: the card is the only notice', () => {
+  const version = tls.contentVersion ?? 1
+  function Count() {
+    return <p data-testid="count">{useUpdatesCount()}</p>
+  }
+  const engage = (v: number) =>
+    useUpdatesStore.setState({
+      engaged: {
+        [TLS]: { version: v, moduleId: tls.id, title: tls.title, takeFirst: prereqs },
+      },
+      releaseSeenAt: '2026-01-01T00:00:00.000Z',
+    })
+
+  it('"Lesson revised" counts once on the Updates tab, with no "revised" release notice beside it', async () => {
+    const user = userEvent.setup()
+    seed([...prereqs, TLS], (o) => {
+      o.builtOn!.lessons[TLS].version = 0
+    })
+    engage(version - 1)
+    useMyWorkStore.setState({
+      comments: [
+        {
+          id: 'c1',
+          tag: `${TLS}/s:${sections[0].id}`,
+          body: 'note',
+          contentVersion: version - 1,
+        } as never,
+      ],
+    })
+    renderAt(
+      <>
+        <Count />
+        <UpdatesMount />
+      </>
+    )
+    const list = screen.getByTestId('objective-changes-list')
+    expect(within(list).getByText('Lesson revised')).toBeInTheDocument()
+    expect(Number(screen.getByTestId('count').textContent)).toBe(1)
+    expect(screen.queryByTestId('update-notice')).toBeNull()
+    // Answering the card does not bring the release notice back.
+    await user.click(within(list).getByRole('button', { name: 'Mark seen' }))
+    expect(Number(screen.getByTestId('count').textContent)).toBe(0)
+    expect(screen.queryByTestId('update-notice')).toBeNull()
+  })
+
+  it('"Curriculum changed" counts once, and adding the step does not bring the release notice back', async () => {
+    const user = userEvent.setup()
+    const [first, ...others] = prereqs
+    seed([...others, TLS], (o) => {
+      o.builtOn!.prerequisites[TLS] = others
+      o.builtOn!.lessons[TLS].version = 0
+    })
+    engage(version - 1)
+    renderAt(
+      <>
+        <Count />
+        <UpdatesMount />
+      </>
+    )
+    expect(Number(screen.getByTestId('count').textContent)).toBe(1)
+    expect(screen.queryByTestId('update-notice')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Add it to my objective' }))
+    expect(current().steps.some((x) => x.resourceTag === first)).toBe(true)
+    expect(Number(screen.getByTestId('count').textContent)).toBe(0)
+  })
+
+  it('a revision no card tells about is still told by the release notice, once', () => {
+    seed([...prereqs, TLS], (o) => {
+      o.builtOn!.lessons[TLS].version = 0
+    })
+    engage(version - 1)
+    renderAt(
+      <>
+        <Count />
+        <UpdatesMount />
+      </>
+    )
+    expect(Number(screen.getByTestId('count').textContent)).toBe(1)
   })
 })
 
@@ -308,7 +476,7 @@ describe('focus after a card is answered', () => {
   it('goes to the message on an objective page', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     show()
     await user.click(screen.getByRole('button', { name: 'Mark seen' }))
@@ -319,7 +487,7 @@ describe('focus after a card is answered', () => {
   it('goes to the message in Updates too, instead of dropping to the top of the page', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     renderAt(<ObjectiveChangesList />)
     await user.click(screen.getByRole('button', { name: 'Mark seen' }))
@@ -333,7 +501,7 @@ describe('the same change in two objectives', () => {
   it('is one card and one count in Updates, and Mark seen answers it for both', async () => {
     const user = userEvent.setup()
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     const first = current()
     const second: Objective = { ...structuredClone(first), id: 'o2' }
@@ -389,7 +557,7 @@ describe('an objective made before the Hub recorded what it was built on', () =>
 describe('in Updates', () => {
   it('lists the same cards across objectives and counts them on the tab', () => {
     seed([...prereqs, TLS], (o) => {
-      o.builtOn!.lessons[TLS].sections = o.builtOn!.lessons[TLS].sections.slice(1)
+      o.builtOn!.lessons[TLS].sections = withoutNewest(o.builtOn!.lessons[TLS].sections)
     })
     function Count() {
       return <p data-testid="count">{useUpdatesCount()}</p>

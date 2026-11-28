@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, it, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { PatentDetail } from '../PatentDetail'
 import { Button } from '@/components/ui/button'
@@ -109,10 +109,14 @@ it('counts sourced filing offices and drills into exactly the same record popula
   expect(screen.getByText(/Chart and filters count the same displayed records/)).toHaveTextContent(
     'They do not count every family filing, assignee headquarters or grant status'
   )
-  fireEvent.click(screen.getByRole('button', { name: 'United States (US): 2' }))
+  // The chart's bars are buttons named by the office; the count sits beside each in the same row
+  const offices = within(screen.getByRole('region', { name: 'Records by filing office' }))
+  const barRow = (name: string) => offices.getByRole('button', { name }).closest('li')
+  expect(barRow('United States (US)')).toHaveTextContent(/^United States \(US\)2$/)
+  expect(barRow('Unassigned')).toHaveTextContent(/^Unassigned1$/)
+  fireEvent.click(offices.getByRole('button', { name: 'United States (US)' }))
   expect(filter).toHaveBeenCalledWith({ region: 'United States (US)' })
-  expect(screen.getByRole('button', { name: 'Unassigned: 1' })).toBeVisible()
-  expect(screen.queryByRole('button', { name: /Europe:/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Europe/ })).not.toBeInTheDocument()
 })
 
 it('shows the sourced application and bibliography in the shared desktop/phone detail', () => {

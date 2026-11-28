@@ -182,9 +182,11 @@ describe('envelope workshop call log: each header sits above its own calls', () 
 
   it('files every ML-KEM-path call under the header of the step that makes it', async () => {
     render(<EnvelopeEncryptionDemo />)
-    fireEvent.click(screen.getByRole('button', { name: /Execute \(Live WASM\)/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Run envelope encryption/ }))
     await waitFor(() => expect(rec.events.some((e) => e.startsWith('HEADER ── Step 6'))).toBe(true))
-    await waitFor(() => expect(screen.getByRole('button', { name: /Execute/ })).toBeEnabled())
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Run envelope encryption/ })).toBeEnabled()
+    )
 
     const sections = sectionsOfRun()
     expect(sections.length).toBeGreaterThan(6)
@@ -215,9 +217,11 @@ describe('envelope workshop call log: each header sits above its own calls', () 
   it('files every RSA-path call under the header of the step that makes it', async () => {
     render(<EnvelopeEncryptionDemo />)
     fireEvent.click(screen.getByRole('button', { name: 'RSA-2048' }))
-    fireEvent.click(screen.getByRole('button', { name: /Execute \(Live WASM\)/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Run envelope encryption/ }))
     await waitFor(() => expect(rec.events.some((e) => e.startsWith('HEADER ── Step 4'))).toBe(true))
-    await waitFor(() => expect(screen.getByRole('button', { name: /Execute/ })).toBeEnabled())
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Run envelope encryption/ })).toBeEnabled()
+    )
 
     // RSA path: 1 generate DEK, 2 generate key pair, 3 wrap, 4 unwrap
     const expected: Record<string, number> = {
@@ -245,9 +249,9 @@ describe('envelope workshop call log: each header sits above its own calls', () 
       .mockReturnValueOnce(new Uint8Array(32).fill(1))
     render(<EnvelopeEncryptionDemo />)
     fireEvent.click(screen.getByRole('button', { name: 'RSA-2048' }))
-    fireEvent.click(screen.getByRole('button', { name: /Execute \(Live WASM\)/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Run envelope encryption/ }))
     expect(await screen.findByText(/Keys differ/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Complete & Next' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled()
     expect(screen.queryByText('Stored Envelope Blobs')).not.toBeInTheDocument()
   })
 })

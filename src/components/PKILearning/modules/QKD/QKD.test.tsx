@@ -53,7 +53,7 @@ describe('QKDModule', () => {
 
   it('renders tab triggers', () => {
     renderModule()
-    expect(screen.getByText('Learn')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
     expect(screen.getByText('Workshop')).toBeInTheDocument()
     expect(screen.getByText('Exercises')).toBeInTheDocument()
     expect(screen.getByText('References')).toBeInTheDocument()

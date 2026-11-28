@@ -1805,14 +1805,11 @@
         "estMinutes": 4,
         "whyItMatters": "A 5-to-45-minute quiz with persona-tuned topics gives you a quick measure of what stuck.",
         "page": {
-          "route": "/learn/quiz",
-          "query": {
-            "category": "migration-planning,protocol-integration,kms-pqc,hsm-pqc"
-          }
+          "route": "/learn/quiz"
         },
         "tasks": [
-          "Note the duration slider and difficulty filter",
-          "See how persona-tuned topics are pre-selected",
+          "Choose a quiz time: 5, 15, or 45 minutes.",
+          "Select optional topics, or leave none selected to include every topic.",
           "Run the quiz yourself after the workshop"
         ],
         "expectedOutput": "A working knowledge of the quiz interface; you'll come back to actually take it.",
@@ -1821,25 +1818,32 @@
           {
             "tMs": 0,
             "kind": "navigate",
-            "route": "/learn/quiz",
-            "query": {
-              "category": "migration-planning,protocol-integration,kms-pqc,hsm-pqc"
-            }
+            "route": "/learn/quiz"
           },
           {
-            "tMs": 1500,
+            "tMs": 500,
             "kind": "caption",
             "text": "Test what you learned. Pick a duration, pick topics, go."
           },
           {
+            "tMs": 6300,
+            "kind": "click",
+            "selector": "[data-workshop-target=\"quiz-step-time\"]"
+          },
+          {
             "tMs": 7100,
             "kind": "spotlight",
-            "selector": "[data-workshop-target=\"quiz-duration-slider\"]"
+            "selector": "[data-workshop-target=\"quiz-time-options\"]"
           },
           {
             "tMs": 8600,
             "kind": "caption",
-            "text": "Duration slider. Five to forty-five minutes. Quiz scales the question count to match."
+            "text": "Time offers three choices: 5, 15, or 45 minutes, each with a corresponding question count."
+          },
+          {
+            "tMs": 22300,
+            "kind": "click",
+            "selector": "[data-workshop-target=\"quiz-step-difficulty\"]"
           },
           {
             "tMs": 23100,
@@ -1852,6 +1856,16 @@
             "text": "Difficulty filter. Beginner, Intermediate, Advanced. Multi-select."
           },
           {
+            "tMs": 37500,
+            "kind": "click",
+            "selector": "[data-workshop-target=\"quiz-step-topics\"]"
+          },
+          {
+            "tMs": 38300,
+            "kind": "click",
+            "selector": "[data-workshop-target=\"quiz-choose-topics\"]"
+          },
+          {
             "tMs": 39100,
             "kind": "spotlight",
             "selector": "[data-workshop-target=\"quiz-topic-grid\"]"
@@ -1859,7 +1873,7 @@
           {
             "tMs": 40600,
             "kind": "caption",
-            "text": "Topic grid. Categories pre-filtered by your persona context."
+            "text": "Topics are optional; each topic includes or removes questions from that category."
           },
           {
             "tMs": 56100,
@@ -1869,12 +1883,17 @@
           {
             "tMs": 57600,
             "kind": "caption",
-            "text": "Selected topics show a checkmark. The Start button activates once you pick at least one."
+            "text": "When no topic is selected, every topic is included."
+          },
+          {
+            "tMs": 75300,
+            "kind": "click",
+            "selector": "[data-workshop-target=\"quiz-review-topics\"]"
           },
           {
             "tMs": 76100,
             "kind": "spotlight",
-            "selector": "[data-workshop-target=\"quiz-start-category\"]"
+            "selector": "[data-workshop-target=\"quiz-start\"]"
           },
           {
             "tMs": 77600,

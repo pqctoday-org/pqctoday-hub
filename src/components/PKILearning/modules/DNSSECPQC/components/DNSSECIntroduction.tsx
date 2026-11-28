@@ -4,7 +4,6 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Shield, ArrowRight, Ruler, Globe, ListChecks, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -128,7 +127,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             </div>
           </div>
           <p>
-            An RRSIG carrying a 2,420-byte ML-DSA-44 signature dwarfs <strong>1,232 bytes</strong>
+            An RRSIG carrying a 2,420 B ML-DSA-44 signature dwarfs <strong>1,232 B</strong>
             &mdash; a common conservative UDP payload limit.{' '}
             <a
               className="text-primary underline"
@@ -138,11 +137,10 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             >
               RFC 9715
             </a>{' '}
-            recommends up to 1,400 bytes. Responses over that limit need another transport, normally
-            TCP &mdash; a real operational cost, not just a theoretical one. Signature size is one
-            of several open migration challenges alongside compatibility and downgrade protection;
-            the specification remains an individual draft rather than a working-group-adopted
-            standard.
+            recommends up to 1,400 B. Responses over that limit need another transport, normally TCP
+            &mdash; a real operational cost, not just a theoretical one. Signature size is one of
+            several open migration challenges alongside compatibility and downgrade protection; the
+            specification remains an individual draft rather than a working-group-adopted standard.
           </p>
           <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
             <div className="flex items-center gap-2 mb-1">
@@ -286,7 +284,6 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           Compare signature sizes, walk the validation chain, and track the deployment roadmap.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Network" />
       <ReadingCompleteButton />
     </div>
   )

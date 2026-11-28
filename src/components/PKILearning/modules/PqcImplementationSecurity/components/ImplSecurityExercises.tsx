@@ -76,7 +76,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
       'Verify K̄ = J(z || c) is computed unconditionally on every ML-KEM.Decaps call, not only on mismatch.',
       'Replace standard memcmp with full-length bitwise XOR/OR comparison and constant-time cmov selection between K′ and K̄.',
       'Remove distinct decapsulation-mismatch error codes or telemetry counters that reveal c != c′ to remote callers.',
-      'Confirm immediate zeroization of candidate message m′ and coins r′ before returning the 32-byte shared secret.',
+      'Confirm immediate zeroization of candidate message m′ and coins r′ before returning the 32 B shared secret.',
     ],
     evidenceToCollect:
       'ACVP ML-KEM implicit-rejection vector results, valid-vs-1-bit-tampered timing differential traces, and API error-surface review.',

@@ -3,6 +3,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MobileHomeBoard } from './MobileHomeBoard'
+import { openClosedSections } from '@/test/openClosedSections'
 import { PERSONA_JOURNEY_BOARD_VARIANTS, resolveRoleBoardVariant } from '@/data/personaConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { EXECUTIVE_DECISION_STEPS } from '@/data/executiveDecisionMode'
@@ -10,7 +11,7 @@ import { PERSONAS } from '@/data/learningPersonas'
 
 const DECISION_MODE_FLAG = 'pqc-feature-exec-decision-mode'
 
-function renderBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
+function renderClosedBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
   return render(
     <MemoryRouter>
       <MobileHomeBoard persona="executive" onOpenRoleSwitch={vi.fn()} {...props} />
@@ -18,7 +19,18 @@ function renderBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>
   )
 }
 
+// The board keeps most of its content in closed sections; the tests read them open.
+function renderBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
+  const view = renderClosedBoard(props)
+  openClosedSections()
+  return view
+}
+
 // The full board layout: every role, and executive with decision mode off.
+/** A path chip's name is its label, then its phase ("Get the mandate signed P2"). */
+const stepName = (label: string) =>
+  new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( P\\d+)?$`)
+
 describe('MobileHomeBoard — persona selected', () => {
   beforeEach(() => localStorage.setItem(DECISION_MODE_FLAG, '0'))
 
@@ -27,10 +39,10 @@ describe('MobileHomeBoard — persona selected', () => {
     const variants = PERSONA_JOURNEY_BOARD_VARIANTS.executive
     expect(variants).toHaveLength(6)
     for (const v of variants) {
-      expect(screen.getByRole('radio', { name: v.chipLabel })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: stepName(v.chipLabel) })).toBeInTheDocument()
     }
     const active = resolveRoleBoardVariant('executive', undefined)
-    expect(screen.getByRole('radio', { name: active.chipLabel })).toHaveAttribute(
+    expect(screen.getByRole('radio', { name: stepName(active.chipLabel) })).toHaveAttribute(
       'aria-checked',
       'true'
     )
@@ -49,7 +61,7 @@ describe('MobileHomeBoard — persona selected', () => {
     renderBoard({ persona: 'executive', variantId: 'mandate', onSelectVariant })
     const variants = PERSONA_JOURNEY_BOARD_VARIANTS.executive
     const other = variants.find((v) => v.id !== 'mandate')!
-    fireEvent.click(screen.getByRole('radio', { name: other.chipLabel }))
+    fireEvent.click(screen.getByRole('radio', { name: stepName(other.chipLabel) }))
     expect(onSelectVariant).toHaveBeenCalledWith(other.id)
   })
 
@@ -63,21 +75,21 @@ describe('MobileHomeBoard — persona selected', () => {
     expect(screen.getByText(board.sideCard.punchline)).toBeInTheDocument()
   })
 
-  it('supporting cards are collapsed by default and expand on tap', () => {
+  it('the supporting cards are all on the board, under their own heading, with no toggle', () => {
     renderBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
-    expect(screen.queryByText(board.gridCards[0].title)).not.toBeInTheDocument()
-    expect(screen.getByText(`Show ${board.gridCards.length}`)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(board.gridTitle) }))
-    expect(screen.getByText(board.gridCards[0].title)).toBeInTheDocument()
-    expect(screen.getByText('Hide')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { name: board.gridTitle }).length).toBeGreaterThan(0)
+    for (const card of board.gridCards) {
+      expect(screen.getByText(card.title)).toBeInTheDocument()
+    }
+    expect(screen.queryByText('Hide')).not.toBeInTheDocument()
   })
 
   it('the track strip renders real chips, each linking to a real essentials module', () => {
     renderBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
     for (const chip of board.trackChips) {
-      expect(screen.getByText(chip)).toBeInTheDocument()
+      expect(screen.getAllByText(chip).length).toBeGreaterThan(0)
     }
   })
 
@@ -92,7 +104,7 @@ describe('MobileHomeBoard — persona selected', () => {
     usePersonaStore.getState().setRegion('eu')
     usePersonaStore.getState().setIndustries(['Finance & Banking'])
     renderBoard({ persona: 'executive' })
-    expect(screen.getByText(/EU · Finance & Banking/)).toBeInTheDocument()
+    expect(screen.getAllByText(/EU · Finance & Banking/).length).toBeGreaterThan(0)
     usePersonaStore.getState().setRegion('global')
     usePersonaStore.getState().setIndustries([])
   })
@@ -133,7 +145,7 @@ describe('MobileHomeBoard — executive decision mode (on by default)', () => {
       const step = EXECUTIVE_DECISION_STEPS[variantId]
       const board = resolveRoleBoardVariant('executive', variantId).board
       expect(screen.getByText(board.headline)).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: step.nextLabel })).toBeInTheDocument()
+      expect(screen.getByTestId('exec-next-step-link')).toHaveAccessibleName(step.nextLabel)
       expect(screen.getByRole('link', { name: step.afterLabel })).toHaveAttribute(
         'href',
         step.afterHref
@@ -149,28 +161,23 @@ describe('MobileHomeBoard — executive decision mode (on by default)', () => {
       expect(within(track).getByText(chip)).toBeInTheDocument()
     }
     const fullCount = PERSONAS.executive.recommendedPath.filter((id) => id !== 'quiz').length
-    expect(within(track).getByRole('link')).toHaveTextContent(
+    expect(within(track).getByTestId('exec-full-path-link')).toHaveTextContent(
       `Full path, optional — ${fullCount} modules`
     )
   })
 
-  it('folds CTAs, proof chips, side card, cards and related links under "More"', () => {
-    renderBoard({ persona: 'executive', variantId: 'mandate' })
+  it('keeps CTAs, proof chips, side card, cards and related links in closed sections', () => {
+    renderClosedBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
-    const toggle = screen.getByRole('button', { name: /More for this question/ })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls')
     expect(screen.queryByText(board.sideCard.punchline)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: board.ctaPrimary })).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Proof points' })).not.toBeInTheDocument()
 
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    openClosedSections()
     expect(screen.getByText(board.sideCard.punchline)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: board.ctaPrimary })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Proof points' })).toBeInTheDocument()
-    expect(screen.getByText('Related on this site')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(board.gridTitle) }))
+    expect(screen.getByRole('list', { name: 'Related on this site' })).toBeInTheDocument()
     expect(screen.getByText(board.gridCards[0].title)).toBeInTheDocument()
   })
 

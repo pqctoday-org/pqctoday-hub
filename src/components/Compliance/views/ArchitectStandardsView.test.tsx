@@ -86,8 +86,8 @@ describe('ArchitectStandardsView', () => {
 
   it('groups applicable frameworks under the European Union region', () => {
     renderView()
-    expect(screen.getByText('European Union')).toBeInTheDocument()
-    expect(screen.getByText('BSI TR-02102')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'European Union' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open BSI TR-02102' })).toBeInTheDocument()
   })
 
   it('does not say the matched frameworks bind the reader or constrain the system', () => {
@@ -100,7 +100,9 @@ describe('ArchitectStandardsView', () => {
 
   it('keeps each framework its own tier instead of one blanket label', () => {
     renderView()
-    const tiers = screen.getAllByTestId('framework-tier').map((el) => el.textContent)
+    const tiers = screen
+      .getAllByRole('button', { name: /^Open / })
+      .map((row) => row.querySelector('[data-chip-family="category"]')?.textContent)
     expect(tiers).toEqual(
       expect.arrayContaining(['Binding', 'Relevant / recognized', 'Cross-border', 'Advisory'])
     )

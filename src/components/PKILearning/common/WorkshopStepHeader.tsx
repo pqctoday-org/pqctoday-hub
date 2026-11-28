@@ -6,8 +6,13 @@ import { FlagButton } from '@/components/ui/FlagButton'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MODULE_CATALOG } from '../moduleData'
-import { WorkshopStepper, type WorkshopStep } from './WorkshopStepper'
+import { StepStrip } from '@/components/grammar'
 import { WorkshopEvidenceNavigation } from './workshopEvidenceNavigation'
+
+export interface WorkshopStep {
+  id: string
+  label: string
+}
 
 interface WorkshopStepHeaderProps {
   moduleId: string
@@ -27,6 +32,8 @@ interface WorkshopStepHeaderProps {
   steps?: WorkshopStep[]
   /** IDs of already-completed steps (passed through to WorkshopStepper). */
   completedSteps?: string[]
+  /** IDs of the steps the learner skipped: the strip shows them with the skip mark. */
+  skippedSteps?: string[]
   /** Allows clicking a previous step to navigate back. */
   onStepClick?: (index: number) => void
 }
@@ -43,6 +50,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
   cswp39Step,
   steps,
   completedSteps,
+  skippedSteps,
   onStepClick,
 }) => {
   const openWorksheet = useContext(WorkshopEvidenceNavigation)
@@ -110,7 +118,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
           />
         </div>
       </div>
-      <p className="text-muted-foreground break-words">{stepDescription}</p>
+      {stepDescription && <p className="text-muted-foreground break-words">{stepDescription}</p>}
       {cswp39Step && (
         <div className="mt-1.5">
           <span className="text-[10px] bg-status-info/10 text-status-info border border-status-info/30 px-2 py-0.5 rounded font-medium">
@@ -119,11 +127,24 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
         </div>
       )}
       {totalSteps > 1 && (
-        <WorkshopStepper
+        <StepStrip
+          label="Workshop steps"
           steps={resolvedSteps}
-          currentStep={stepIndex}
-          completedSteps={resolvedCompleted}
-          onStepClick={onStepClick}
+          currentId={resolvedSteps[stepIndex]?.id ?? ''}
+          doneIds={resolvedCompleted ?? []}
+          skippedIds={skippedSteps}
+          onSelect={
+            onStepClick
+              ? (id) =>
+                  onStepClick(
+                    Math.max(
+                      0,
+                      resolvedSteps.findIndex((st) => st.id === id)
+                    )
+                  )
+              : undefined
+          }
+          wrap="md"
           className="mt-3"
         />
       )}
@@ -132,7 +153,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
           type="button"
           variant="outline"
           size="sm"
-          className="mt-3 min-h-11 scroll-mt-24"
+          className="mt-3 min-h-touch scroll-mt-24"
           aria-controls="production-evidence-worksheet"
           onClick={(event) => openWorksheet(event.currentTarget)}
         >

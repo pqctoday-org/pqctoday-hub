@@ -214,7 +214,7 @@ describe('cloud KMS key exchange simulation (real engine)', () => {
       .filter((t) => t.result === 'valid' && t.msg.length / 2 === 32)
       .slice(0, 5)
 
-    it('has AES-256 KWP vectors with a 32-byte key to check', () => {
+    it('has AES-256 KWP vectors with a 32 B key to check', () => {
       expect(kwp.length).toBeGreaterThan(0)
     })
 
@@ -641,7 +641,7 @@ describe('cloud KMS key exchange simulation (real engine)', () => {
   })
 
   describe('AWS hybrid in the application', () => {
-    it('both secrets are 32 bytes, both sides agree, ML-KEM secret goes first, KEK recomputed', () => {
+    it('both secrets are 32 B, both sides agree, ML-KEM secret goes first, KEK recomputed', () => {
       const r = runAwsHybridEstablishment(ctx, 768)
       expect(r.ecdhSecretBytes).toBe(32)
       expect(r.mlkemSecretBytes).toBe(32)

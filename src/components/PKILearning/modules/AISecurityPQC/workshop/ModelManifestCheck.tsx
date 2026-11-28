@@ -84,7 +84,7 @@ export function ModelManifestCheck() {
           <dt className="font-medium">SHA-256 in the signed manifest</dt>
           <dd className="font-mono break-all">{manifest.digest}</dd>
           <dt className="font-medium">ML-DSA-65 signature</dt>
-          <dd>{manifest.signature.length.toLocaleString()} bytes</dd>
+          <dd>{manifest.signature.length.toLocaleString()} B</dd>
         </dl>
       )}
       <div className="space-y-1">

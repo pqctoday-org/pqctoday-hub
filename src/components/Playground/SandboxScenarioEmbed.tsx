@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ExternalLink, ServerCrash, Container, Network } from 'lucide-react'
+import { Network } from 'lucide-react'
 import { buttonVariants } from '../ui/button-variants'
 import { Skeleton } from '../ui/skeleton'
-import { EmptyState } from '../ui/empty-state'
+import { Chip, EmptyState, FramePanel, ROLE_VARIANT, RoleButton } from '@/components/grammar'
 import { SANDBOX_SCENARIOS, SANDBOX_TRACKS } from '@/data/sandboxScenarios'
 import { SANDBOX_TOOL_RECORDS } from '@/data/generated/tools.generated'
 import { getSandboxProtocolRef, protocolMatrixHref } from '@/data/sandboxProtocolMapping'
@@ -44,7 +44,17 @@ interface EmbedConfigPayload {
   expiresAt?: number
 }
 
-export function SandboxScenarioEmbed({ scenarioId: scenarioIdProp }: { scenarioId?: string } = {}) {
+export function SandboxScenarioEmbed({
+  scenarioId: scenarioIdProp,
+  hideTitle = false,
+  hideUseCase = false,
+}: {
+  scenarioId?: string
+  /** The page already names the scenario in its H1 (the Playground tool frame). */
+  hideTitle?: boolean
+  /** The page already shows the scenario's text in its brief. */
+  hideUseCase?: boolean
+} = {}) {
   // Route usage reads the scenario id from the `:toolId` param; the simulation
   // mounts this headless and passes `scenarioId` directly (no /playground route).
   const { toolId } = useParams<{ toolId: string }>()
@@ -157,127 +167,123 @@ export function SandboxScenarioEmbed({ scenarioId: scenarioIdProp }: { scenarioI
   }, [targetOrigin, scenario, session])
 
   if (!scenarioId || !scenario) {
-    return (
-      <EmptyState
-        icon={<ServerCrash className="w-6 h-6" />}
-        title="Unknown sandbox scenario"
-        description={`No scenario matches id "${scenarioId ?? ''}". The scenario manifest may need regenerating.`}
-      />
-    )
+    return <EmptyState thing={`sandbox scenario "${scenarioId ?? ''}"`} reason="does-not-apply" />
   }
 
-  if (reach === 'unset') {
-    return (
-      <EmptyState
-        icon={<Container className="w-6 h-6" />}
-        title="Sandbox URL not configured"
-        description="Set VITE_SANDBOX_BASE_URL in your .env file (default http://localhost:4000) and restart the dev server."
-      />
-    )
-  }
-
-  if (reach === 'unreachable') {
-    const description = orchestratorConfigured
-      ? 'The sandbox orchestrator did not respond. Check that pqctoday-orchestrator is running (npm run dev) and VITE_SANDBOX_ORCHESTRATOR_URL is correct.'
-      : 'The Docker sandbox is a separate product and is not connected to this site. The scenarios run there, not here.'
-    return (
-      <EmptyState
-        icon={<ServerCrash className="w-6 h-6" />}
-        title="The Docker sandbox is not connected"
-        description={description}
-      />
-    )
-  }
-
-  if (!baseUrl) {
-    return (
-      <div className="relative w-full overflow-hidden rounded-lg border border-border bg-background">
-        <div className="absolute inset-0 space-y-3 p-4">
-          <Skeleton className="h-8 w-1/3" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-32 w-full" />
-        </div>
-      </div>
-    )
-  }
-
-  const embedUrl = `${baseUrl}/embed/scenarios/${encodeURIComponent(scenario.id)}`
-  const openUrl = `${baseUrl}/scenarios/${encodeURIComponent(scenario.id)}`
+  const embedUrl = baseUrl ? `${baseUrl}/embed/scenarios/${encodeURIComponent(scenario.id)}` : null
+  const openUrl = baseUrl ? `${baseUrl}/scenarios/${encodeURIComponent(scenario.id)}` : null
+  const reachable = reach === 'reachable' && openUrl !== null
+  // Why "Open in sandbox" is off: the sandbox is its own product, so a page that cannot reach it
+  // says so beside the button instead of leaving the button looking available.
+  const unavailableReason =
+    reach === 'unset'
+      ? 'Sandbox URL not configured'
+      : reach === 'unreachable'
+        ? 'The Docker sandbox is not connected'
+        : null
+  const unavailableDetail =
+    reach === 'unset'
+      ? 'Set VITE_SANDBOX_BASE_URL in your .env file (default http://localhost:4000) and restart the dev server.'
+      : reach === 'unreachable'
+        ? orchestratorConfigured
+          ? 'The sandbox orchestrator did not respond. Check that pqctoday-orchestrator is running (npm run dev) and VITE_SANDBOX_ORCHESTRATOR_URL is correct.'
+          : 'The Docker sandbox is a separate product and is not connected to this site. The scenarios run there, not here.'
+        : null
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <FramePanel
+        label="Scenario"
+        as="section"
+        dataAttrs={{ 'data-scenario-card': scenario.id }}
+        className="gap-3"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold font-display text-heading">
-              <span className="mr-2" aria-hidden="true">
-                {scenario.emoji}
-              </span>
-              {scenario.title}
-            </h2>
+          <div className="min-w-0 space-y-2">
+            {!hideTitle && <h2 className="type-block-title text-heading">{scenario.title}</h2>}
             {track && (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 {track.label} · {track.subtitle}
               </p>
             )}
-            <p className="mt-2 text-sm text-foreground/80">{scenario.useCase}</p>
+            {!hideUseCase && <p className="type-body text-foreground/80">{scenario.useCase}</p>}
             {scenario.algorithms.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <ul className="flex flex-wrap gap-1.5" aria-label="Algorithms">
                 {scenario.algorithms.map((alg) => (
-                  <span
-                    key={alg}
-                    className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                  >
-                    {alg}
-                  </span>
+                  <li key={alg}>
+                    <Chip family="category" word={alg} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
             {protocolRef && (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Related:{' '}
                 <Link
                   to={protocolMatrixHref(protocolRef)}
-                  className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline"
+                  className="inline-flex items-center gap-1 text-primary-legible underline underline-offset-2"
                 >
-                  <Network className="h-3.5 w-3.5" />
+                  <Network className="h-3.5 w-3.5" aria-hidden="true" />
                   {protocolRef.label} in the PQC Protocol Matrix
                 </Link>
               </p>
             )}
           </div>
-          <a
-            href={openUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            <ExternalLink className="w-4 h-4 mr-1.5" />
-            Open in sandbox
-          </a>
+          {reachable ? (
+            <a
+              href={openUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: ROLE_VARIANT.secondary, size: 'role' })}
+            >
+              Open in sandbox
+            </a>
+          ) : (
+            <RoleButton
+              disabled
+              aria-describedby={unavailableReason ? `sbx-reason-${scenario.id}` : undefined}
+            >
+              Open in sandbox
+            </RoleButton>
+          )}
         </div>
-      </div>
-
-      <div className="relative w-full overflow-hidden rounded-lg border border-border bg-background">
-        {!ready && (
-          <div className="absolute inset-0 space-y-3 p-4">
-            <Skeleton className="h-8 w-1/3" />
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-32 w-full" />
+        {unavailableReason && (
+          <div id={`sbx-reason-${scenario.id}`} role="status" className="type-small">
+            <p className="font-semibold">{unavailableReason}</p>
+            <p className="text-muted-foreground">{unavailableDetail}</p>
           </div>
         )}
-        <iframe
-          ref={iframeRef}
-          title={`pqctoday-sandbox scenario: ${scenario.title}`}
-          src={embedUrl}
-          data-scenario-id={scenario.id}
-          className="block w-full"
-          style={{ height }}
-          sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
-          allow="clipboard-write"
-          loading="lazy"
-        />
-      </div>
+      </FramePanel>
+
+      {!baseUrl && reach === 'checking' && (
+        <div className="space-y-3 rounded-lg border border-border bg-background p-4">
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      )}
+      {embedUrl && reach !== 'unreachable' && (
+        <div className="relative w-full overflow-hidden rounded-lg border border-border bg-background">
+          {!ready && (
+            <div className="absolute inset-0 space-y-3 p-4">
+              <Skeleton className="h-8 w-1/3" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+          )}
+          <iframe
+            ref={iframeRef}
+            title={`pqctoday-sandbox scenario: ${scenario.title}`}
+            src={embedUrl}
+            data-scenario-id={scenario.id}
+            className="block w-full"
+            style={{ height }}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"
+            allow="clipboard-write"
+            loading="lazy"
+          />
+        </div>
+      )}
     </div>
   )
 }

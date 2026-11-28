@@ -63,6 +63,11 @@ export interface UpdatesObjective {
   title: string
   state: 'active' | 'paused' | 'completed'
   steps: { tag: string; required: boolean; status: 'completed' | 'now' | 'not-started' }[]
+  /**
+   * Lessons of this objective whose revision the objective's own "Lesson revised" or "Curriculum changed" card tells
+   * (answered or not). The release notice for such a lesson is left out for this objective: one notice per revision.
+   */
+  coveredByCards?: readonly string[]
 }
 
 export interface UpdatesComment {
@@ -240,6 +245,12 @@ export function computeUpdateNotices(input: ComputeNoticesInput): UpdateNotice[]
     }
 
     if (live.version <= entry.version || isSeen(seen, tag, live.version)) continue
+    // An objective whose own card tells this revision does not get a second notice for it (the same rule as a
+    // retired step). A lesson held by several objectives keeps its one notice for the objectives with no card.
+    const uncovered = affects.filter(
+      (a) => !objectives.find((o) => o.id === a.objectiveId)?.coveredByCards?.includes(tag)
+    )
+    if (affects.length > 0 && uncovered.length === 0) continue
     const staleCommentTags = lessonComments
       .filter((c) => c.contentVersion < live.version)
       .map((c) => c.tag)
@@ -257,8 +268,8 @@ export function computeUpdateNotices(input: ComputeNoticesInput): UpdateNotice[]
       since: entry.version,
       title: live.title,
       releasedAt: latestRevisionDate(live.moduleId, revisions),
-      tier: tierOf(affects, objectives, lessonComments.length > 0),
-      affects,
+      tier: tierOf(uncovered, objectives, lessonComments.length > 0),
+      affects: uncovered,
       staleCommentTags: [...new Set(staleCommentTags)],
       newPrerequisites,
       progressKept: true,

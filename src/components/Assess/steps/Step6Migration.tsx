@@ -8,6 +8,8 @@ import { InlineTooltip } from '../../ui/InlineTooltip'
 
 import { Button } from '../../ui/button'
 
+import { WizardOptions } from '@/components/grammar'
+
 import clsx from 'clsx'
 
 import { PersonaHint } from './PersonaHint'
@@ -94,26 +96,16 @@ const Step6Migration = ({ hideHeading = false, hideHints = false }: EmbeddedStep
           Recommended for {industry || 'your industry'}. You can adjust any selection.
         </p>
       )}
-      <div className="space-y-3 transition-opacity" role="radiogroup" aria-label="Migration status">
-        {statuses.map((s) => (
-          <Button
-            key={s.value}
-            variant="ghost"
-            role="radio"
-            aria-checked={migrationStatus === s.value}
-            onClick={() => setMigrationStatus(s.value)}
-            className={clsx(
-              'w-full h-auto p-4 flex-col items-start whitespace-normal border',
-              migrationStatus === s.value
-                ? 'border-primary bg-primary/10 text-primary hover:bg-primary/10'
-                : 'border-border text-muted-foreground hover:border-primary/30 hover:bg-transparent'
-            )}
-          >
-            <span className="font-bold text-sm">{s.label}</span>
-            <p className="text-xs mt-1 opacity-80">{s.description}</p>
-          </Button>
-        ))}
-      </div>
+      <WizardOptions
+        label="Migration status"
+        options={statuses.map((st) => ({
+          value: st.value,
+          label: st.label,
+          description: st.description,
+        }))}
+        value={migrationStatus || null}
+        onChange={(v) => setMigrationStatus(v as Parameters<typeof setMigrationStatus>[0])}
+      />
     </div>
   )
 }

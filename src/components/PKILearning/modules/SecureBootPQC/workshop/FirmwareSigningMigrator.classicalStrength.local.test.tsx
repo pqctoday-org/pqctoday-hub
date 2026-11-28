@@ -83,9 +83,9 @@ afterEach(() => {
 function comparison(bits: number) {
   const row = screen.getByRole('row', { name: /^Classical key estimate \/ PQC category/ })
   const cells = within(row).getAllByRole('cell')
-  expect(cells[1]).toHaveTextContent(`~${bits}-bit key estimate`)
-  expect(cells[2]).toHaveTextContent('NIST Level 3')
-  expect(cells[3]).toHaveTextContent('Different measures')
+  expect(cells[0]).toHaveTextContent(`~${bits}-bit key estimate`)
+  expect(cells[1]).toHaveTextContent('NIST Level 3')
+  expect(cells[2]).toHaveTextContent('Different measures')
   expect(screen.getByText(/The complete signature scheme also depends/)).toHaveTextContent(
     'selected hash and implementation'
   )

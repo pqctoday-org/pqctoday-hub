@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
+import '@testing-library/jest-dom'
 import { AssessStepRail } from './AssessStepRail'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { RENDER_ORDER_FULL, RENDER_ORDER_QUICK } from './assessFlowModel'
 import type { AssessFlow } from './useAssessFlow'
-
-// The report contract is swapped for a fixture with a different number of locked
-// sections. The rail's fast-track note must follow it, not carry its own list.
-vi.mock('./reportContract', () => ({
-  FAST_REPORT_SECTIONS: ['Summary'],
-  FULL_LOCKED_SECTIONS: ['Alpha view', 'Beta view', 'Gamma view'],
-  FAST_LOCKED_COUNT: 3,
-}))
 
 const flow = {
   renderOrder: RENDER_ORDER_QUICK,
@@ -31,27 +24,6 @@ const flow = {
   renderIndexOf: (key: string) => RENDER_ORDER_QUICK.findIndex((k) => k === key),
 } as unknown as AssessFlow
 
-describe('AssessStepRail fast-track note', () => {
-  it('names the locked sections and the extra-question count from the shared contracts', () => {
-    render(<AssessStepRail flow={flow} mode="quick" onSwitchToFull={vi.fn()} />)
-    const extra = RENDER_ORDER_FULL.length - RENDER_ORDER_QUICK.length
-    const note = screen.getByText(/to unlock/i)
-    expect(note).toHaveTextContent(`Answer the ${extra} extra full-track questions`)
-    expect(note).toHaveTextContent('alpha view, beta view, and gamma view')
-  })
-
-  it('does not name sections the report keeps open on both tracks', () => {
-    render(<AssessStepRail flow={flow} mode="quick" onSwitchToFull={vi.fn()} />)
-    const note = screen.getByText(/to unlock/i)
-    expect(note).not.toHaveTextContent(/algorithm map|dated roadmap|trending/i)
-  })
-
-  it('shows no fast-track note on the full track', () => {
-    render(<AssessStepRail flow={flow} mode="comprehensive" onSwitchToFull={vi.fn()} />)
-    expect(screen.queryByText(/to unlock/i)).not.toBeInTheDocument()
-  })
-})
-
 describe('AssessStepRail after Edit Answers', () => {
   beforeEach(() => useAssessmentStore.getState().reset())
 
@@ -67,16 +39,14 @@ describe('AssessStepRail after Edit Answers', () => {
     }) as unknown as AssessFlow
 
   it('leaves every step clickable when the flow reports them all reachable', () => {
-    render(<AssessStepRail flow={fullFlow(12)} mode="comprehensive" onSwitchToFull={vi.fn()} />)
-    const steps = screen
-      .getAllByRole('button', { name: /^\d+\s*\S/ })
-      .filter((b) => b.closest('li'))
+    render(<AssessStepRail flow={fullFlow(12)} />)
+    const steps = screen.getAllByRole('button').filter((b) => b.closest('li'))
     expect(steps).toHaveLength(13)
     steps.forEach((b) => expect(b).toBeEnabled())
   })
 
   it('locks the steps beyond the furthest reached on a fresh start', () => {
-    render(<AssessStepRail flow={fullFlow(0)} mode="comprehensive" onSwitchToFull={vi.fn()} />)
+    render(<AssessStepRail flow={fullFlow(0)} />)
     const steps = screen.getAllByRole('button').filter((b) => b.closest('li'))
     expect(steps[0]).toBeEnabled()
     expect(steps[1]).toBeDisabled()
@@ -86,8 +56,11 @@ describe('AssessStepRail after Edit Answers', () => {
     act(() => {
       useAssessmentStore.getState().toggleCompliance('nist')
     })
-    render(<AssessStepRail flow={fullFlow(0)} mode="comprehensive" onSwitchToFull={vi.fn()} />)
+    render(<AssessStepRail flow={fullFlow(0)} />)
     // No required step is valid here, so the one answered step is the optional one.
-    expect(screen.getByText('1 of 13 answered')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Assessment progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '1'
+    )
   })
 })

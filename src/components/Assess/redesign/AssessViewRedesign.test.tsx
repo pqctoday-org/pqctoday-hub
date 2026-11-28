@@ -80,48 +80,50 @@ describe('AssessViewRedesign fast to full upgrade (?mode=comprehensive)', () => 
   })
 })
 
-describe('AssessViewRedesign leaving the wizard with a persona selected', () => {
-  it('Back on the first step reaches the track chooser', async () => {
-    const user = userEvent.setup()
+describe('AssessViewRedesign opens on step 1 under the Fast / Full tabs (decision 76)', () => {
+  it('opens on step 1 of Fast track, with no Back on the first step', async () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess')
-    // The persona's recommended track starts straight in the wizard.
     await screen.findByRole('heading', { name: /what industry are you in/i })
-
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
-    expect(useAssessmentStore.getState().assessmentMode).toBeNull()
+    expect(screen.getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.queryByRole('button', { name: /^‹ Back/i })).not.toBeInTheDocument()
+    expect(screen.getAllByText('Step 1 of 6').length).toBeGreaterThan(0)
   })
 
-  it('Back also reaches the chooser when the wizard was entered with ?mode=', async () => {
-    const user = userEvent.setup()
+  it('?mode=comprehensive opens the Full track tab', async () => {
     act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess?mode=comprehensive')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /^Full track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
-  it('picking a track from the chooser starts that track again', async () => {
+  it('picking the other tab starts that track', async () => {
     const user = userEvent.setup()
-    act(() => usePersonaStore.setState({ selectedPersona: 'grc' }))
     renderAt('/assess')
     await screen.findByRole('heading', { name: /what industry are you in/i })
-    await user.click(screen.getByRole('button', { name: /^Back/i }))
-    await user.click(await screen.findByRole('button', { name: /start fast track/i }))
-    expect(await screen.findByRole('heading', { name: /what industry are you in/i })).toBeVisible()
-    expect(useAssessmentStore.getState().assessmentMode).toBe('quick')
+    await user.click(screen.getByRole('tab', { name: /^Full track/ }))
+    expect(screen.getAllByText('Step 1 of 13').length).toBeGreaterThan(0)
+    expect(useAssessmentStore.getState().assessmentMode).toBe('comprehensive')
   })
 
-  it('Retake from the done screen reaches the chooser', async () => {
+  it('Retake from the done screen starts again on step 1', async () => {
     const user = userEvent.setup()
     act(() => usePersonaStore.setState({ selectedPersona: 'executive' }))
     finishFastTrack()
     renderAt('/assess?screen=done')
 
     await user.click(await screen.findByRole('button', { name: /retake/i }))
-    expect(await screen.findByRole('button', { name: /start fast track/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /what industry are you in/i })).toBeVisible()
+    expect(screen.getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 })
 
@@ -139,6 +141,57 @@ describe('AssessViewRedesign resume banner', () => {
       await screen.findByText(/You left off at step 9 of 13 \(Migration status\)/)
     ).toBeInTheDocument()
     // and the wizard beneath it agrees
-    expect(screen.getAllByText('Step 9 / 13').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Step 9 of 13').length).toBeGreaterThan(0)
+  })
+})
+
+describe('AssessViewRedesign fits one screen (decision 25)', () => {
+  const title = () => screen.getByRole('heading', { level: 1, name: /PQC Risk Assessment/i })
+  const SUMMARY = /Explore how self-reported inputs can shape PQC priorities/i
+
+  it('keeps the full header and a closed one-line sample-estate section on the first question', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await screen.findByRole('heading', { name: /what industry are you in/i })
+    expect(title()).toBeInTheDocument()
+    expect(screen.getByText(SUMMARY)).toBeInTheDocument()
+
+    const offer = screen.getByRole('button', { name: /no estate of your own to describe/i })
+    expect(offer).toHaveAttribute('aria-expanded', 'false')
+    await user.click(offer)
+    expect(offer).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Mid-size retail bank' })).toBeVisible()
+  })
+
+  it('shrinks the header to its title line from the second question on', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await user.click(await screen.findByRole('radio', { name: /Finance & Banking/i }))
+    await user.click(screen.getByRole('button', { name: /^Continue/i }))
+    await screen.findByRole('heading', { name: /which jurisdiction/i })
+
+    expect(title()).toBeInTheDocument()
+    expect(screen.queryByText(SUMMARY)).not.toBeInTheDocument()
+    expect(screen.queryByText(/For you,/)).not.toBeInTheDocument()
+    // the sample-estate offer goes once an answer exists
+    expect(
+      screen.queryByRole('button', { name: /no estate of your own to describe/i })
+    ).not.toBeInTheDocument()
+    // the step strip and the track control stay
+    expect(screen.getByRole('list', { name: 'Assessment steps' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /full track/i })).toBeInTheDocument()
+  })
+
+  it('"Why we ask" is a closed toggle that opens its line and closes again from the keyboard', async () => {
+    const user = userEvent.setup()
+    renderAt('/assess?mode=comprehensive')
+    await screen.findByRole('heading', { name: /what industry are you in/i })
+    const toggle = screen.getByRole('button', { name: 'Why we ask' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await user.keyboard(' ')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })

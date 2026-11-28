@@ -388,7 +388,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Max Payload</span>
                     <span className="font-mono text-foreground">
-                      {selectedBusProfile.maxPayloadBytes} bytes
+                      {selectedBusProfile.maxPayloadBytes} B
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -421,7 +421,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
               {(() => {
                 const secBus = BUS_PROFILES.find((b) => b.id === selectedZoneConfig.secondaryBus)
                 return secBus
-                  ? ` (${secBus.maxPayloadBytes} bytes payload, PQC feasibility: ${secBus.pqcFeasibility})`
+                  ? ` (${secBus.maxPayloadBytes} B payload, PQC feasibility: ${secBus.pqcFeasibility})`
                   : ''
               })()}
             </div>

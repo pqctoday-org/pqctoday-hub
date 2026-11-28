@@ -74,7 +74,7 @@ describe('StoryButton', () => {
       'border-2',
       'border-ink',
       'bg-primary',
-      'min-h-[44px]',
+      'min-h-touch',
       'shadow-[0_4px_0_hsl(var(--edge))]',
     ])
       expect(b.className).toContain(cls)
@@ -192,7 +192,7 @@ describe('Eyebrow', () => {
 })
 
 describe('StoryInput and StoryTextarea', () => {
-  it('draw an outlined card-fill field: pill when single-line, 16px corners for the text area', () => {
+  it('draw an outlined card-fill field with 16px corners', () => {
     render(
       <>
         <StoryInput aria-label="Ask" />
@@ -207,7 +207,8 @@ describe('StoryInput and StoryTextarea', () => {
       expect(el.className).toContain('bg-card')
       expect(el.className).toContain('focus-visible:outline-3')
     }
-    expect(i.className).toContain('rounded-full')
+    // The boards' fields have 16px corners, single-line and text area alike (blocks lane, decision 35).
+    expect(i.className).toContain('rounded-2xl')
     expect(t.className).toContain('rounded-2xl')
   })
 
@@ -243,7 +244,7 @@ describe('StepBar', () => {
     const onSelect = vi.fn()
     render(<StepBar steps={steps} currentId="a" onSelect={onSelect} />)
     const check = screen.getByRole('button', { name: /Check/ })
-    expect(check.className).toContain('min-h-[44px]')
+    expect(check.className).toContain('min-h-touch')
     fireEvent.click(check)
     expect(onSelect).toHaveBeenCalledWith('c')
   })

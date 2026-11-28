@@ -60,7 +60,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     await page.getByRole('button', { name: 'Generate Keypair' }).click()
 
     // Public key panel renders with > 1000 bytes (ML-DSA-65 pk = 1952 bytes)
-    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ bytes\)/)
+    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ B\)/)
     await expect(pubKeyPanel).toBeVisible({ timeout: 25_000 })
     const pkText = (await pubKeyPanel.textContent()) ?? ''
     const pkBytes = parseInt(pkText.replace(/[^\d]/g, ''), 10)
@@ -72,7 +72,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     // Token surfaces with real signature — should be > 4500 chars (3309-byte sig → ~4412 b64url)
     const signedHeader = page.getByText(/^Signed JWT$/)
     await expect(signedHeader).toBeVisible({ timeout: 25_000 })
-    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KB\)$/).first()
+    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KiB\)$/).first()
     await expect(totalCell).toBeVisible()
     const totalText = (await totalCell.textContent()) ?? ''
     const totalChars = parseInt(totalText.split(' ')[0].replace(/,/g, ''), 10)
@@ -80,12 +80,16 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     // Verify via noble — real crypto must produce a valid signature
     await page.getByRole('button', { name: 'Verify (noble)' }).click()
-    await expect(page.getByText(/Signature valid · noble/)).toBeVisible({ timeout: 25_000 })
+    await expect(page.locator('[data-verdict="Valid"]').filter({ hasText: 'noble' })).toBeVisible({
+      timeout: 25_000,
+    })
 
     // Tamper the signature — real verify must reject
     await page.getByRole('button', { name: /Tamper signature/ }).click()
     await page.getByRole('button', { name: 'Verify (noble)' }).click()
-    await expect(page.getByText(/Signature invalid · noble/)).toBeVisible({ timeout: 25_000 })
+    await expect(page.locator('[data-verdict="Invalid"]').filter({ hasText: 'noble' })).toBeVisible(
+      { timeout: 25_000 }
+    )
   })
 
   // The SoftHSM backend had never been covered end-to-end: a 2026-08-02 audit
@@ -109,7 +113,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     // Same ML-DSA-65 public-key size as the noble path — the HSM must produce
     // a spec-conformant 1952-byte key, not a placeholder.
-    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ bytes\)/)
+    const pubKeyPanel = page.getByText(/Public Key \([0-9,]+ B\)/)
     await expect(pubKeyPanel).toBeVisible({ timeout: 40_000 })
     const pkText = (await pubKeyPanel.textContent()) ?? ''
     expect(parseInt(pkText.replace(/[^\d]/g, ''), 10)).toBe(1952)
@@ -119,7 +123,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     // A real ML-DSA-65 signature is 3309 bytes → the whole token clears 4500
     // chars. A stubbed/empty signature would not.
-    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KB\)$/).first()
+    const totalCell = page.getByText(/^[0-9,]+ chars \([0-9.]+ KiB\)$/).first()
     await expect(totalCell).toBeVisible()
     const totalText = (await totalCell.textContent()) ?? ''
     expect(parseInt(totalText.split(' ')[0].replace(/,/g, ''), 10)).toBeGreaterThan(4500)
@@ -128,7 +132,9 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     // independent pure-JS implementation. That is what proves the bytes are
     // genuine ML-DSA and not merely well-sized.
     await page.getByRole('button', { name: 'Verify (noble)' }).click()
-    await expect(page.getByText(/Signature valid · noble/)).toBeVisible({ timeout: 40_000 })
+    await expect(page.locator('[data-verdict="Valid"]').filter({ hasText: 'noble' })).toBeVisible({
+      timeout: 40_000,
+    })
   })
 
   test('JWTInspector verifies the IETF KAT JWS for ML-DSA-65 (byte-exact draft vector)', async ({
@@ -147,7 +153,9 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     await verifyKat.click()
 
     // Real verify must accept the IETF draft's official JWS bytes
-    await expect(page.getByText(/Signature valid · ML-DSA-65/)).toBeVisible({ timeout: 25_000 })
+    await expect(
+      page.locator('[data-verdict="Valid"]').filter({ hasText: 'ML-DSA-65' })
+    ).toBeVisible({ timeout: 25_000 })
   })
 
   test('JWEEncryption performs a real HPKE (ML-KEM-768) JWE encrypt → decrypt roundtrip', async ({
@@ -263,7 +271,7 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     await expect(page.getByText(/Signature verifies under the pinned ML-DSA-65 key/)).toBeVisible({
       timeout: 40_000,
     })
-    await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible()
+    await expect(page.locator('[data-verdict="Valid"]').first()).toBeVisible()
 
     // alg "none": the naive verifier skips the signature, the strict one stops at alg.
     await page.getByRole('button', { name: '"alg": "none"' }).click()
@@ -342,8 +350,10 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     // 12 vectors: 3 RFC 9964 ML-DSA JOSE KATs + the 7 published composite examples
     // of draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 + the 2 published HPKE JWE
     // examples of draft-ietf-jose-hpke-pq-pqt-02 Appendix A
-    await expect(page.getByText(/12 passed/)).toBeVisible({ timeout: 60_000 })
-    await expect(page.getByText(/0 failed/).first()).toBeVisible()
+    await expect(page.getByTestId('kat-pass-count')).toHaveText('12 of 12 passed', {
+      timeout: 60_000,
+    })
+    await expect(page.getByTestId('kat-fail-count')).toHaveCount(0)
   })
 
   test('Standards Compliance Suite passes all framing checks', async ({ page }) => {
@@ -356,8 +366,10 @@ test.describe('API Security & JWT workshop — real crypto', () => {
     await page.getByRole('button', { name: /Run framing self-checks/ }).click()
 
     // All 14 checks must pass — looking for the summary text
-    await expect(page.getByText(/passed/).first()).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByTestId('kat-pass-count').first()).toHaveText(/^(\d+) of \1 passed$/, {
+      timeout: 60_000,
+    })
     // 0 failures
-    await expect(page.getByText(/0 failed/)).toBeVisible()
+    await expect(page.getByTestId('kat-fail-count')).toHaveCount(0)
   })
 })

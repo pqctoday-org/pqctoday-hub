@@ -8,7 +8,7 @@ export const DEV_QUANTUM_EXERCISES: DevExercise[] = [
   {
     title: 'Scenario: JWT Signature Migration',
     prompt:
-      'Your API uses ECDSA P-256 (64-byte raw signature) for JWT signing, with tokens stored in cookies and URL parameters. ML-DSA-65 signatures are 3,309 bytes (4,412 base64url chars before header/payload). Evaluate cookie 4 KiB limits, URL length caps, and API gateway header limits, and decide which tokens must move to opaque reference tokens or Authorization headers. Use the Token Size Analyzer and workshop checklists to plan verification in your own stack.',
+      'Your API uses ECDSA P-256 (64 B raw signature) for JWT signing, with tokens stored in cookies and URL parameters. ML-DSA-65 signatures are 3,309 B (4,412 base64url chars before header/payload). Evaluate cookie 4 KiB limits, URL length caps, and API gateway header limits, and decide which tokens must move to opaque reference tokens or Authorization headers. Use the Token Size Analyzer and workshop checklists to plan verification in your own stack.',
   },
   {
     title: 'Scenario: Crypto Library Upgrade',

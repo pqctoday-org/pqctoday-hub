@@ -26,18 +26,20 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/playground/envelope-encrypt')
-    const run = page.getByRole('button', { name: 'Execute (Live WASM)', exact: true })
+    const run = page.getByRole('button', { name: 'Run envelope encryption', exact: true })
     await expect(run).toBeVisible({ timeout: 20_000 })
     await expectNoSeriousAxeViolations(page)
     await run.focus()
     await page.keyboard.press('Space')
-    await expect(page.getByText('✓ Byte-identical', { exact: true })).toBeVisible({
+    await expect(
+      page.locator('[data-verdict="Match"]').filter({ hasText: 'Byte-identical' })
+    ).toBeVisible({
       timeout: 30_000,
     })
     await expect(
       page.getByRole('heading', { name: 'Stored Envelope Blobs', exact: true })
     ).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Complete & Next', exact: true })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Next step', exact: true }).first()).toBeEnabled()
     await expectNoSeriousAxeViolations(page)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))

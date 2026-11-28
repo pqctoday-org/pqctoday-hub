@@ -18,6 +18,18 @@ import { test, expect } from '@playwright/test'
  * specs, including full-page axe scans, running concurrently), not from
  * anything wrong with this page's data or logic.
  */
+/**
+ * Since 4.229 the role's own view is the closed section after the "Standards to read first" list
+ * (owner decision 115: everything beyond the first screen sits in a named closed section). Open it
+ * from its row, the way a reader does, before asserting what it holds.
+ */
+async function openRoleView(page: import('@playwright/test').Page, title: RegExp) {
+  const row = page.getByRole('button', { name: title })
+  await expect(row).toBeVisible({ timeout: 25_000 })
+  await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 test.beforeEach(async ({ page }) => {
   // 1. Suppress WhatsNew alertdialog so it doesn't intercept clicks.
   // 2. Pre-set persona to executive so the For-You tab dispatches into
@@ -49,6 +61,7 @@ test('AU exec workshop deep-link renders ExecutiveTimelineView', async ({ page }
   await page.goto(
     '/compliance?tab=foryou&country=Australia&ind=' + encodeURIComponent('Government & Defense')
   )
+  await openRoleView(page, /^Executive \/ Business Leader view/)
 
   // The education-only export is the view's stable anchor. Both mobile and
   // desktop containers can render, so use the visible desktop instance.
@@ -125,6 +138,7 @@ test('the architect persona gets the architect For You view, not the exec one', 
   await page.goto(
     '/compliance?tab=foryou&country=Australia&ind=' + encodeURIComponent('Government & Defense')
   )
+  await openRoleView(page, /^Security Architect view/)
 
   // The architect view's own section, not the generic panel's.
   await expect(
@@ -147,6 +161,8 @@ test('a visitor with no persona gets the generic ApplicabilityPanel', async ({ p
   await page.goto(
     '/compliance?tab=foryou&country=Australia&ind=' + encodeURIComponent('Government & Defense')
   )
+  // With no role the section is the generic "Your view".
+  await openRoleView(page, /^Your view/)
 
   await expect(
     page

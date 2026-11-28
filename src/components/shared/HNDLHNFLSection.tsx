@@ -299,7 +299,7 @@ export function HNDLHNFLSection({
         ? 'Data at risk until (HNDL, estimated)'
         : 'Data at risk until (HNDL)',
       type: hndl.isAtRisk ? 'risk' : 'safe',
-      badge: hndl.isAtRisk ? `+${yearsBeyond}yr beyond anchor` : 'not beyond planning anchor',
+      badge: hndl.isAtRisk ? `+${yearsBeyond} yr beyond anchor` : 'not beyond planning anchor',
     })
   }
   if (hnfl) {
@@ -313,7 +313,7 @@ export function HNDLHNFLSection({
       type: !hnfl.hasSigningAlgorithms ? 'baseline' : hnfl.isAtRisk ? 'risk' : 'safe',
       badge:
         yearsBeyond > 0
-          ? `+${yearsBeyond}yr beyond anchor${hnfl.hasSigningAlgorithms ? '' : '; no vulnerable signing selection'}`
+          ? `+${yearsBeyond} yr beyond anchor${hnfl.hasSigningAlgorithms ? '' : '; no vulnerable signing selection'}`
           : 'not beyond planning anchor',
     })
   }

@@ -4,7 +4,7 @@ function Field({ name, field }: { name: string; field: EncodedField }) {
   return (
     <details className="rounded border border-border p-2">
       <summary className="break-words">
-        {name}: offset {field.offset}, {field.length} bytes (end {field.offset + field.length},
+        {name}: offset {field.offset}, {field.length} B (end {field.offset + field.length},
         exclusive)
       </summary>
       <pre className="mt-1 whitespace-pre-wrap break-all text-[10px]">{field.hex}</pre>
@@ -15,8 +15,7 @@ function Signature({ signature, level }: { signature: DecodedLmsSignature; level
   return (
     <section aria-label={`LMS signature level ${level}`} className="space-y-2">
       <h5 className="font-bold">
-        LMS signature level {level} — {signature.bytes.length} bytes at offset{' '}
-        {signature.bytes.offset}
+        LMS signature level {level} — {signature.bytes.length} B at offset {signature.bytes.offset}
       </h5>
       <p>
         Leaf index q: {signature.q}; LMS type: {signature.lms.id} ({signature.lms.name}); LMOTS
@@ -27,7 +26,7 @@ function Signature({ signature, level }: { signature: DecodedLmsSignature; level
       <Field name="LMOTS signature (type + C + y)" field={signature.lmots.bytes} />
       <Field name="C randomizer" field={signature.lmots.C} />
       <Field
-        name={`LMOTS y payload (${signature.lmots.type.p} × ${signature.lmots.type.n} bytes)`}
+        name={`LMOTS y payload (${signature.lmots.type.p} × ${signature.lmots.type.n} B)`}
         field={signature.lmots.payload}
       />
       <details>
@@ -40,7 +39,7 @@ function Signature({ signature, level }: { signature: DecodedLmsSignature; level
       </details>
       <Field name="LMS type (u32 big-endian)" field={signature.typeField} />
       <Field
-        name={`Authentication path (${signature.lms.h} × ${signature.lms.m} bytes)`}
+        name={`Authentication path (${signature.lms.h} × ${signature.lms.m} B)`}
         field={signature.authPathBytes}
       />
       <details>
@@ -63,7 +62,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
       <h4 className="font-bold">Decoded HSS signature structure</h4>
       <p>
         Nspk (signed child public keys): {decoded.nspk}. Encoded hierarchy levels: {decoded.levels}.
-        Parsed {decoded.totalBytes} bytes with no remainder.
+        Parsed {decoded.totalBytes} B with no remainder.
       </p>
       <Field name="HSS Nspk (u32 big-endian)" field={decoded.prefix} />
       <p className="text-muted-foreground">
@@ -77,7 +76,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
           <Signature signature={signature} level={i} />
           <section aria-label={`Signed child public key ${i + 1}`} className="space-y-2">
             <h5 className="font-bold">
-              Signed child public key {i + 1} — {publicKey.bytes.length} bytes at offset{' '}
+              Signed child public key {i + 1} — {publicKey.bytes.length} B at offset{' '}
               {publicKey.bytes.offset}
             </h5>
             <p>

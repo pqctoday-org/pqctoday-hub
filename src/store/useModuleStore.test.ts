@@ -104,7 +104,7 @@ describe('useModuleStore', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test mock
     const customProgress = { version: '2.0.0', preferences: { theme: 'light' } } as any
     useModuleStore.getState().loadProgress(customProgress)
-    expect(useModuleStore.getState().version).toBe('19.0.0') // migrated to current
+    expect(useModuleStore.getState().version).toBe('20.0.0') // migrated to current
     expect(useModuleStore.getState().preferences.theme).toBe('light') // value preserved
   })
 
@@ -131,7 +131,7 @@ describe('useModuleStore', () => {
     expect(mods['kms-pqc']).toBeDefined()
     expect(mods['kms-pqc'].timeSpent).toBe(42)
     expect(mods['hsm-pqc']).toBeDefined()
-    expect(useModuleStore.getState().version).toBe('19.0.0')
+    expect(useModuleStore.getState().version).toBe('20.0.0')
   })
 
   it('resets a specific module', () => {
@@ -156,7 +156,7 @@ describe('useModuleStore', () => {
     const migrate = (useModuleStore.persist.getOptions() as any).migrate
     const v0State = { timestamp: 123 }
     const migrated = migrate(v0State, 0)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.artifacts).toBeDefined()
     expect(migrated.artifacts.executiveDocuments).toEqual([])
     expect(migrated.sessionTracking).toBeDefined()
@@ -202,7 +202,7 @@ describe('useModuleStore', () => {
         }),
         18
       )
-      expect(migrated.version).toBe('19.0.0')
+      expect(migrated.version).toBe('20.0.0')
       const cc = migrated.modules['confidential-computing']
       expect(cc.completedSteps).toEqual([TEE_STEPS[0]])
       expect(cc.learnSectionChecks).toEqual({ 'tee-fundamentals': true })
@@ -390,7 +390,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [], executiveDocuments: [] },
     }
     const migrated = migrate(v17State, 17)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.modules['iot-ot-pqc']).toBeUndefined()
     expect(migrated.modules['energy-utilities-pqc']).toBeUndefined()
     expect(migrated.modules['iot-pqc'].completedSteps).toEqual(['firmware-signing'])
@@ -416,7 +416,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [], executiveDocuments: [] },
     }
     const migrated = migrate(v16State, 16)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.modules['fips-pci-certification']).toBeUndefined()
     expect(migrated.modules['fips-140-3-certification'].completedSteps).toEqual([
       'fips-level-planner',
@@ -433,7 +433,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [] },
     }
     const migrated = migrate(v1State, 1)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.modules['mod-1'].timeSpent).toBe(2)
     expect(migrated.sessionTracking).toBeDefined()
     expect(migrated.quizMastery).toBeDefined()
@@ -445,7 +445,7 @@ describe('useModuleStore', () => {
     const migrate = (useModuleStore.persist.getOptions() as any).migrate
     const v3State = { version: '3.0.0', artifacts: { keys: [], certificates: [], csrs: [] } }
     const migrated = migrate(v3State, 3)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.quizMastery).toEqual({ correctQuestionIds: [] })
     expect(migrated.artifacts.executiveDocuments).toEqual([])
   })
@@ -459,7 +459,7 @@ describe('useModuleStore', () => {
       quizMastery: { correctQuestionIds: ['q1'] },
     }
     const migrated = migrate(v4State, 4)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     expect(migrated.artifacts.executiveDocuments).toEqual([])
     expect(migrated.quizMastery.correctQuestionIds).toEqual(['q1'])
   })
@@ -483,7 +483,7 @@ describe('useModuleStore', () => {
       quizMastery: { correctQuestionIds: ['q1'] },
     }
     const migrated = migrate(v5State, 5)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     // key-management should be removed
     expect(migrated.modules['key-management']).toBeUndefined()
     // kms-pqc should inherit status, timeSpent, quizScores but reset completedSteps
@@ -519,7 +519,7 @@ describe('useModuleStore', () => {
       kpiHistory: { riskScore: [] },
     }
     const migrated = migrate(v11State, 11)
-    expect(migrated.version).toBe('19.0.0')
+    expect(migrated.version).toBe('20.0.0')
     const ids = migrated.artifacts.executiveDocuments.map((d: { id: string }) => d.id)
     expect(ids).toEqual(['a', 'c'])
     // Records without prior `inputs` stay undefined; records with `inputs` retain them.
@@ -614,6 +614,32 @@ describe('useModuleStore', () => {
     useModuleStore.getState().deleteExecutiveDocument('nonexistent')
     const docs = useModuleStore.getState().artifacts.executiveDocuments ?? []
     expect(docs).toHaveLength(1)
+  })
+
+  it('updates a sample independently of the reader’s own document', () => {
+    const save = useModuleStore.getState().addExecutiveDocument
+    const personal = {
+      id: 'reader',
+      moduleId: 'vendor-risk',
+      type: 'vendor-scorecard' as const,
+      title: 'Reader scorecard',
+      data: 'Reader data',
+      createdAt: 1000,
+    }
+    const sample = {
+      ...personal,
+      id: 'sample',
+      data: 'Sample data',
+      inputs: { __artifactScope: 'sample' },
+    }
+    save(personal)
+    save(sample)
+    save({ ...sample, data: 'Updated sample' })
+    const docs = useModuleStore.getState().artifacts.executiveDocuments ?? []
+    expect(docs.map(({ id, data }) => [id, data])).toEqual([
+      ['reader', 'Reader data'],
+      ['sample', 'Updated sample'],
+    ])
   })
 
   it('replaces existing document with same moduleId+type instead of appending', () => {

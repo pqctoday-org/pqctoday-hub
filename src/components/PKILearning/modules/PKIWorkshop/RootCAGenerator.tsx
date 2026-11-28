@@ -40,6 +40,7 @@ import {
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
 import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
+import { formatSessionTime } from '@/lib/format'
 
 // Import profile documentation
 const profileDocs = import.meta.glob('../../../../data/x509_profiles/*_Overview.md', {
@@ -336,14 +337,14 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
               family: algoFamily,
               role: 'public',
               label: `${algo.name} Root Public`,
-              generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+              generatedAt: formatSessionTime(new Date()),
             })
             hsm.registerKey(M, hSession, {
               handle: handles.privHandle,
               family: algoFamily,
               role: 'private',
               label: `${algo.name} Root Private`,
-              generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+              generatedAt: formatSessionTime(new Date()),
             })
 
             setOutput(
@@ -351,7 +352,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
                 prev +
                 `\n[PKCS#11] ${algo.name} key pair generated in SoftHSM3 WASM:\n` +
                 `  C_GenerateKeyPair(${mechLabel})\n` +
-                `  pubHandle=0x${handles.pubHandle.toString(16).padStart(8, '0')} · ${pubKeyBytes.length} bytes (CKA_VALUE)\n` +
+                `  pubHandle=0x${handles.pubHandle.toString(16).padStart(8, '0')} · ${pubKeyBytes.length} B (CKA_VALUE)\n` +
                 `  privHandle=0x${handles.privHandle.toString(16).padStart(8, '0')} · CKA_EXTRACTABLE=FALSE\n`
             )
           }
@@ -755,7 +756,7 @@ x509_extensions = v3_ca
                 prev +
                 `\n[PKCS#11] CA certificate signing demonstrated via SoftHSM3:\n` +
                 `  SignInit(${mechLabel})\n` +
-                `  Sign("${cn}") → ${sigBytes.length} bytes\n` +
+                `  Sign("${cn}") → ${sigBytes.length} B\n` +
                 `  (In production: signs the DER-encoded TBSCertificate bytes)\n`
             )
           } catch {
@@ -802,7 +803,7 @@ x509_extensions = v3_ca
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
-              ROOT CA KEY
+              Root CA key
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Generate strong keypair • Select algorithm • Long-term security
@@ -877,7 +878,7 @@ x509_extensions = v3_ca
             <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
-              SELECT PROFILE
+              Select profile
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
               Load CA template • Apply policies • Set constraints
@@ -946,7 +947,7 @@ x509_extensions = v3_ca
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
-            BUILD CERTIFICATE
+            Build certificate
           </h3>
           <p className="text-xs text-muted-foreground mt-1 ml-8">
             Define Subject DN • Add Extensions • Configure Root CA
@@ -969,7 +970,7 @@ x509_extensions = v3_ca
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
-              SELF-SIGN ROOT CA
+              Self-sign root CA
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-8">
               Create self-signed cert • Set validity period • Establish trust anchor

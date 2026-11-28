@@ -10,19 +10,20 @@ import { TIMELINE_REGION_LABELS } from './timelineRegions'
 import { REGION_JURISDICTION_NAMES } from '@/data/jurisdictionsData'
 
 describe('TIMELINE_REGION_LABELS', () => {
-  it('offers americas, eu, mena, apac and global', () => {
+  it('offers americas, eu, mena, apac, africa and global', () => {
     expect(Object.keys(TIMELINE_REGION_LABELS)).toEqual([
       'americas',
       'eu',
       'mena',
       'apac',
+      'africa',
       'global',
     ])
   })
 
-  it('has one entry for every region the site defines (the jurisdiction regions plus global)', () => {
+  it('has one entry for every region the site defines (the jurisdiction regions plus Africa and global)', () => {
     expect(new Set(Object.keys(TIMELINE_REGION_LABELS))).toEqual(
-      new Set([...Object.keys(REGION_JURISDICTION_NAMES), 'global'])
+      new Set([...Object.keys(REGION_JURISDICTION_NAMES), 'africa', 'global'])
     )
   })
 

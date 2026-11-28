@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  ChevronRight,
-  ChevronLeft,
-  Play,
-  CheckCircle,
-  AlertCircle,
-  Info,
-  Sparkles,
-} from 'lucide-react'
+import { CheckCircle, AlertCircle, Info, Sparkles } from 'lucide-react'
 import { OutputFormatter } from './OutputFormatter'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { Button } from '@/components/ui/button'
-import { CodeBlock } from '@/components/ui/code-block'
-import { PhaseProgress } from './PhaseProgress'
+import {
+  CodeSection,
+  EmptyState,
+  FieldTable,
+  RoleButton,
+  StepStrip,
+  WizardFooter,
+  verbLabel,
+} from '@/components/grammar'
 import { PlainEnglishRail } from './PlainEnglishRail'
+import { useLessonFlowBar } from '@/components/PKILearning/common/lessonStepBar'
 
 export interface Step {
   id: string
@@ -27,6 +27,8 @@ export interface Step {
     label: string
     value: string | React.ReactNode
     description: string | React.ReactNode
+    /** The field's type, for a protocol field; the table gains a Type column when any row has one. */
+    type?: string
   }[]
   diagram?: React.ReactNode
   customControls?: React.ReactNode
@@ -42,9 +44,22 @@ interface StepWizardProps {
   steps: Step[]
   currentStepIndex: number
   onNext: () => void
-  onBack: () => void
+  onBack?: () => void
+  /**
+   * Skip step: go on without running this one. Always available; the step shows as skipped in the
+   * strip until it is run. Left out, Skip step uses `onNext`, which a flow that gates Next on the
+   * step having run must not do: it passes `onSkip` too.
+   */
+  onSkip?: () => void
   onComplete?: () => void
+  /** What the last step's button says; default "Finish". */
   completeLabel?: string
+  /**
+   * Inside a lesson the lesson's bar replaces this footer's Back, Skip step and Next step, and the
+   * last step's own button with it. A flow whose last button does something the bar cannot (it opens
+   * the next variant of the flow) sets this so that button stays.
+   */
+  keepCompleteInLesson?: boolean
   onExecute: () => Promise<void>
   isExecuting: boolean
   /** Additional disabled condition for Execute (e.g. HSM not ready). */
@@ -68,8 +83,10 @@ export const StepWizard: React.FC<StepWizardProps> = ({
   currentStepIndex,
   onNext,
   onBack,
+  onSkip,
   onComplete,
   completeLabel,
+  keepCompleteInLesson = false,
   onExecute,
   isExecuting,
   output,
@@ -86,6 +103,10 @@ export const StepWizard: React.FC<StepWizardProps> = ({
   const outputRef = useRef<HTMLDivElement>(null)
   const [activeTabOverride, setActiveTabOverride] = React.useState<string | null>(null)
   const [explainerOpen, setExplainerOpen] = useState(false)
+  // The strip's marks: a step that has run shows a tick, a step the learner skipped shows the skip
+  // mark until it has run.
+  const [doneIds, setDoneIds] = useState<string[]>([])
+  const [skippedIds, setSkippedIds] = useState<string[]>([])
 
   // Reset override tracking if step changes
   useEffect(() => {
@@ -109,40 +130,53 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         : Object.keys(output)[0]
       : null)
 
+  const last = currentStepIndex === steps.length - 1
+  const skipStep = () => {
+    if (isExecuting || last || !step) return
+    setSkippedIds((prev) => (prev.includes(step.id) ? prev : [...prev, step.id]))
+    setDoneIds((prev) => prev.filter((id) => id !== step.id))
+    ;(onSkip ?? onNext)()
+  }
+  // Inside a lesson the lesson's step bar steps through this flow (Back, Skip step, Next step), so
+  // this footer keeps only the run button; on a Playground page the flow keeps its own bar.
+  const inLesson = useLessonFlowBar({
+    step: currentStepIndex,
+    total: steps.length,
+    nextDisabled: !isStepComplete || isExecuting,
+    onBack: () => {
+      if (!isExecuting) onBack?.()
+    },
+    onSkip: skipStep,
+    onNext,
+  })
+
   if (!step) return null
 
-  const hasPhases = steps.some((s) => s.phase)
+  // A step that has just run: ticked, and no longer skipped. (Derived from what the caller says
+  // about the current step; set while rendering, which React allows for this component's own state.)
+  if (isStepComplete && !doneIds.includes(step.id)) {
+    setDoneIds((prev) => [...prev, step.id])
+    setSkippedIds((prev) => prev.filter((id) => id !== step.id))
+  }
+  const phaseLabel = (phase?: string) =>
+    phase ? (phaseLabels?.[phase] ?? phase.charAt(0).toUpperCase() + phase.slice(1)) : undefined
 
   return (
     <div className="w-full h-full flex flex-col">
       {/* Main Step Content - Full Width */}
       <div className="glass-panel border border-border rounded-xl p-4 sm:p-5 mb-4 flex flex-col">
-        {hasPhases ? (
-          <div className="mb-4">
-            <PhaseProgress
-              steps={steps}
-              currentStepIndex={currentStepIndex}
-              phaseLabels={phaseLabels}
-            />
-          </div>
-        ) : (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <span className="text-xs font-mono text-primary">
-              STEP {currentStepIndex + 1} OF {steps.length}
-            </span>
-            <div className="flex gap-1">
-              {steps.map((_, idx) => (
-                <div
-                  key={idx}
-                  className={`h-1.5 w-6 rounded-full transition-colors ${
-                    idx <= currentStepIndex ? 'bg-primary' : 'bg-muted'
-                  }`}
-                  {...(idx === currentStepIndex ? { 'aria-current': 'step' as const } : {})}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <StepStrip
+          label="Steps"
+          steps={steps.map((st) => ({
+            id: st.id,
+            label: st.title.replace(/^\d+\.\s*/, ''),
+            detail: phaseLabel(st.phase),
+          }))}
+          currentId={step.id}
+          doneIds={doneIds}
+          skippedIds={skippedIds}
+          className="mb-4"
+        />
 
         {step.isClimax && (
           <div
@@ -165,133 +199,45 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         {/* Optional diagram */}
         {step.diagram && <div className="mb-4">{step.diagram}</div>}
 
-        {step.explanationTable ? (
-          <div className="mb-4">
-            {/* Mobile: card layout */}
-            <div className="sm:hidden space-y-2">
-              {step.explanationTable.map((row, i) => (
-                <div
-                  key={i}
-                  className="rounded-md border border-border p-2 space-y-0.5 bg-muted/10"
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-primary">{row.label}</span>
-                    <span className="font-mono text-[10px] text-foreground/80 break-all">
-                      {row.value}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
-                    {row.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop: table layout */}
-            <div className="hidden sm:block overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-muted/30 text-muted-foreground">
-                  <tr>
-                    <th className="p-2 sm:p-3 font-medium w-[25%]">Field</th>
-                    <th className="p-2 sm:p-3 font-medium w-[40%]">Value</th>
-                    <th className="p-2 sm:p-3 font-medium w-[35%]">Description</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {step.explanationTable.map((row, i) => (
-                    <tr key={i} className="hover:bg-muted/20 transition-colors">
-                      <td className="p-2 sm:p-3 font-mono text-primary text-xs sm:text-sm break-words">
-                        {row.label}
-                      </td>
-                      <td className="p-2 sm:p-3 font-mono text-foreground/80 text-xs sm:text-sm break-all">
-                        {row.value}
-                      </td>
-                      <td className="p-2 sm:p-3 text-muted-foreground text-xs sm:text-sm">
-                        {row.description}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ) : (
-          <CodeBlock
-            code={step.code}
-            language={step.language}
-            className="mb-4 mt-0 text-xs sm:text-sm"
+        {step.explanationTable && (
+          <FieldTable
+            title="Step fields"
+            className="mb-4"
+            rows={step.explanationTable.map((row) => ({
+              field: row.label,
+              value: row.value,
+              meaning: row.description,
+              type: row.type,
+            }))}
           />
         )}
+        <CodeSection code={step.code} language={step.language} className="mb-4" />
 
         {/* Custom Controls (if any) */}
         {step.customControls}
 
-        <div className="mt-auto flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6 border-t border-border">
-          <Button
-            variant="outline"
-            onClick={onBack}
-            disabled={isExecuting}
-            aria-label="Go to previous step"
-            className="min-h-[44px] min-w-[44px] gap-2"
-          >
-            <ChevronLeft size={16} />
-            <span className="hidden sm:inline">Back</span>
-          </Button>
-
-          {!isStepComplete ? (
-            <>
-              <Button
-                variant="default"
-                onClick={onExecute}
-                disabled={isExecuting}
-                className="flex-1 min-h-[44px] gap-2"
-              >
-                {isExecuting ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                    Executing...
-                  </>
-                ) : (
-                  <>
-                    <Play size={16} />
-                    {step.actionLabel || 'Execute Command'}
-                  </>
-                )}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={onNext}
-                disabled={currentStepIndex === steps.length - 1 || isExecuting || !isStepComplete}
-                title={
-                  !isStepComplete ? 'Execute this step first before advancing' : 'Skip to next step'
-                }
-                aria-label="Skip to next step"
-                className="min-h-[44px] min-w-[44px] gap-2"
-              >
-                <span className="hidden sm:inline">Skip</span>
-                <ChevronRight size={16} />
-              </Button>
-            </>
-          ) : currentStepIndex === steps.length - 1 ? (
-            <Button
-              variant="ghost"
-              onClick={onComplete || onBack}
-              className="flex-1 min-h-[44px] gap-2 bg-success text-success-foreground hover:bg-success/90 hover:text-success-foreground"
-            >
-              <CheckCircle size={16} />
-              {completeLabel || 'Completed'}
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              onClick={onNext}
-              className="flex-1 min-h-[44px] gap-2 bg-success text-success-foreground hover:bg-success/90 hover:text-success-foreground"
-            >
-              Next Step
-              <ChevronRight size={16} />
-            </Button>
-          )}
-        </div>
+        <WizardFooter
+          className="mt-auto border-t border-border pt-6"
+          step={currentStepIndex + 1}
+          total={steps.length}
+          backOnFirst
+          runOnly={inLesson}
+          onBack={isExecuting ? undefined : onBack}
+          onSkip={skipStep}
+          onRunStep={!isStepComplete ? onExecute : undefined}
+          runLabel={step.actionLabel ?? verbLabel('runStep')}
+          running={isExecuting}
+          hideNext={!isStepComplete}
+          onNext={last ? (onComplete ?? onBack ?? onNext) : onNext}
+          finishLabel={completeLabel}
+        />
+        {inLesson && keepCompleteInLesson && last && isStepComplete && (
+          <div className="mt-2 flex">
+            <RoleButton emphasis="secondary" onClick={onComplete ?? onBack}>
+              {completeLabel ?? verbLabel('finish')}
+            </RoleButton>
+          </div>
+        )}
       </div>
 
       {/* Terminal Output + optional Plain-English Rail (stacks <lg, side-by-side ≥lg) */}
@@ -299,7 +245,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         <div className="bg-muted/30 border border-border rounded-xl overflow-hidden max-h-[350px] flex flex-col flex-1 min-w-0">
           <div className="bg-muted/20 border-b border-border">
             <div className="p-3 flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">TERMINAL OUTPUT</span>
+              <span className="text-xs text-muted-foreground">Operation log</span>
               <div className="flex items-center gap-2">
                 {isStepComplete && <CheckCircle size={14} className="text-success" />}
                 {output && (
@@ -382,8 +328,12 @@ export const StepWizard: React.FC<StepWizardProps> = ({
                 />
               )
             ) : (
-              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                Click Execute to run this step.
+              <div className="h-full flex flex-col items-center justify-center gap-1 text-sm">
+                <EmptyState thing="output" reason="not-recorded" />
+                <p className="type-small" data-first-verb>
+                  <span className="type-eyebrow">{verbLabel('next')}</span>{' '}
+                  {step.actionLabel ?? verbLabel('runStep')}
+                </p>
               </div>
             )}
 

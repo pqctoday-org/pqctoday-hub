@@ -93,7 +93,9 @@ describe('ComplianceView deep links', () => {
     expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(/Old Module/)
     expect(urlParams().get('rstatus')).toBe('all')
     expect(urlParams().get('cert')).toBe('hist-1')
-    expect(screen.getByTestId('compliance-table')).toHaveTextContent('selected: hist-1')
+    expect(screen.getByRole('table').querySelector('[aria-current="true"]')).toHaveTextContent(
+      'hist-1'
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(urlParams().get('rstatus')).toBeNull()
@@ -129,15 +131,44 @@ describe('ComplianceView deep links', () => {
     expect(urlParams().get('framework')).toBeNull()
   }, 15000)
 
-  it('opens the drawer for a known framework and keeps ?framework= in the URL', () => {
+  it('opens the record viewer for a known framework and keeps ?framework= in the URL', () => {
     const fw = complianceFrameworks[0]
     renderAt(`/compliance?framework=${encodeURIComponent(fw.id)}`)
     expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(urlParams().get('framework')).toBe(fw.id)
     // Closing replaces the param away.
-    fireEvent.click(screen.getAllByRole('button', { name: /^Close/ })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(urlParams().get('framework')).toBeNull()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+  }, 15000)
+
+  it('?open=CMP:<id> opens the framework in the record viewer, and closing removes ?open=', () => {
+    const fw = complianceFrameworks[0]
+    renderAt(`/compliance?open=${encodeURIComponent(`CMP:${fw.id}`)}`)
+    expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(urlParams().get('open')).toBeNull()
+    expect(urlParams().get('framework')).toBeNull()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+  }, 15000)
+
+  it('?open=CERT:<type>-<id> opens that certificate and is written as the page ?cert=', () => {
+    renderAt('/compliance?open=CERT:Common-Criteria-cc-1')
+    expect(urlParams().get('open')).toBeNull()
+    expect(urlParams().get('cert')).toBe('cc-1')
+    expect(screen.getByRole('table').querySelector('[aria-current="true"]')).toHaveTextContent(
+      'cc-1'
+    )
+    expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
+  }, 15000)
+
+  it('?open=CERT: with no such record says so, like an unknown ?cert=', () => {
+    renderAt('/compliance?open=CERT:ACVP-NOPE')
+    expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(/ACVP-NOPE/)
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    expect(urlParams().get('cert')).toBeNull()
+    expect(urlParams().get('open')).toBeNull()
   }, 15000)
 })

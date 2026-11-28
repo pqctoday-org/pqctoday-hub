@@ -54,16 +54,16 @@ describe('revision scope and recoverable loading', () => {
         <GlobalRevisionsFeed domainFilter="library" pageSize={1} />
       </MemoryRouter>
     )
-    expect(await screen.findAllByText('Fictional second library revision')).toHaveLength(2)
+    expect(await screen.findAllByText('Fictional second library revision')).toHaveLength(3)
     expect(screen.queryByText('Fictional tool revision')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Load more/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
     expect(screen.getAllByText('Fictional library revision')[0]).toBeInTheDocument()
     view.rerender(
       <MemoryRouter>
         <GlobalRevisionsFeed domainFilter="tool" pageSize={1} />
       </MemoryRouter>
     )
-    expect(await screen.findAllByText('Fictional second tool revision')).toHaveLength(2)
+    expect(await screen.findAllByText('Fictional second tool revision')).toHaveLength(3)
     expect(screen.queryByText('Fictional tool revision')).not.toBeInTheDocument()
     expect(screen.queryByText('Fictional library revision')).not.toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -72,7 +72,7 @@ describe('revision scope and recoverable loading', () => {
         <GlobalRevisionsFeed domainFilter="tool" entityFilter={library.scope_summary} />
       </MemoryRouter>
     )
-    expect(await screen.findByText('No revision records match this scope.')).toBeInTheDocument()
+    expect(await screen.findByText('No revision records match these filters.')).toBeInTheDocument()
   })
   it('distinguishes HTTP failure from empty history and retries once for all mounted consumers', async () => {
     vi.mocked(fetch)
@@ -94,18 +94,20 @@ describe('revision scope and recoverable loading', () => {
         <Peer />
       </MemoryRouter>
     )
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Revision history could not be loaded.'
-    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t load revision history.')
+    expect(screen.getByText('Revision history could not be loaded.')).toBeInTheDocument()
     expect(screen.getByLabelText('Peer revision count')).toHaveTextContent('unavailable')
-    expect(screen.queryByText('No revision records.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No revision records yet.')).not.toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Retry revision history' }))
-    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(3)
     expect(screen.queryByText(tool.scope_summary)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Peer revision count')).toHaveTextContent('2')
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(screen.getByText(/Recorded reviewer: Sample Reviewer/)).toBeInTheDocument()
+    // The row holds a one-word status; the full sentence is in the record viewer (decision 111).
+    const row = screen.getAllByRole('row').find((r) => r.getAttribute('data-record-tag'))!
+    fireEvent.keyDown(row, { key: 'Enter' })
+    expect(await screen.findByText(/Recorded reviewer: Sample Reviewer/)).toBeInTheDocument()
   })
   it('keeps a successful empty feed distinct from a thrown network failure', async () => {
     vi.mocked(fetch)
@@ -118,9 +120,9 @@ describe('revision scope and recoverable loading', () => {
       </MemoryRouter>
     )
     await screen.findByRole('alert')
-    expect(screen.queryByText('No revision records.')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Retry revision history' }))
-    expect(await screen.findByText('No revision records.')).toBeInTheDocument()
+    expect(screen.queryByText('No revision records yet.')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('No revision records yet.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(fetch).toHaveBeenCalledTimes(2)
   })
@@ -151,10 +153,28 @@ describe('revision scope and recoverable loading', () => {
     await act(async () => {
       resolve(ok([library]))
     })
-    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(2)
+    expect(await screen.findAllByText(library.scope_summary)).toHaveLength(3)
     expect(
       JSON.parse(screen.getByLabelText('Recorded revision data').textContent ?? 'null')
     ).toEqual([library])
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  it('opens a revision in the record viewer on Enter and closes it on Escape, returning focus to the row', async () => {
+    vi.mocked(fetch).mockResolvedValue(ok([library]))
+    const { GlobalRevisionsFeed } = await import('./GlobalRevisionsFeed')
+    render(
+      <MemoryRouter>
+        <GlobalRevisionsFeed />
+      </MemoryRouter>
+    )
+    const rows = await screen.findAllByRole('row')
+    const row = rows.find((r) => r.getAttribute('data-record-tag'))!
+    row.focus()
+    fireEvent.keyDown(row, { key: 'Enter' })
+    const viewer = await screen.findByLabelText(/^Record: /)
+    expect(viewer).toHaveTextContent('Source & trust')
+    expect(viewer).not.toHaveTextContent('Not yet reviewed')
+    fireEvent.keyDown(viewer, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByLabelText(/^Record: /)).not.toBeInTheDocument())
   })
 })

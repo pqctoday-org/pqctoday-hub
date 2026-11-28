@@ -78,8 +78,8 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
         'For the second authentication block with ML-DSA-65 the raw rows add up to ' +
-        `${SECOND_BLOCK_SUM.publicKeyBytes.toLocaleString('en-US')} bytes of public keys and ` +
-        `${SECOND_BLOCK_SUM.signatureBytes.toLocaleString('en-US')} bytes of signatures (raw sizes from the registry, nothing else counted). The sentence for the unchangeable verifier reads: ` +
+        `${SECOND_BLOCK_SUM.publicKeyBytes.toLocaleString('en-US')} B of public keys and ` +
+        `${SECOND_BLOCK_SUM.signatureBytes.toLocaleString('en-US')} B of signatures (raw sizes from the registry, nothing else counted). The sentence for the unchangeable verifier reads: ` +
         claimText('SC-5.1'),
       config: { step: 2 },
     },

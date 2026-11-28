@@ -19,6 +19,7 @@ import {
   buildTaxonomy,
 } from './derive'
 import golden from './__golden__/legacyMaps.golden.json'
+import readerSections4229 from './__golden__/readerSections4229.json'
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {
@@ -337,6 +338,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'custody-governance': 1,
       'ai-crypto-attacks': 5,
       'pqc-algorithms': 3,
+      'tls-basics': 5,
+      // 2026-11-27: the MLS workshop is one step per tool (the two tools that sat below the
+      // visualizer became steps after the earlier two, whose numbers are unchanged).
+      'mls-group-messaging': 4,
     }))
   it('LEARN_SECTIONS', () => {
     const cbom = golden.LEARN_SECTIONS['cbom']
@@ -346,8 +351,8 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
     expect(pkiEnrollment.find((s) => s.id === 'pqc-enrollment')?.label).toBe(
       'PQC Enrollment Drafts'
     )
-    expect(buildLearnSections(MANIFESTS)).toEqual(
-      withSectionAdditions({
+    expect(buildLearnSections(MANIFESTS)).toEqual({
+      ...withSectionAdditions({
         ...golden.LEARN_SECTIONS,
         cbom: [
           ...cbom.slice(0, cbomDiscoveryIdx + 1),
@@ -444,8 +449,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
             label: 'Implementation considerations',
           },
         ],
-      })
-    )
+      }),
+      // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
+      // own id, and a section is named by its first heading. These are the whole lists for those lessons.
+      ...readerSections4229,
+    })
   })
   it('WORKSHOP_STEPS', () => {
     // Keep the historical cut-over snapshot intact. These two reviewed labels
@@ -528,6 +536,16 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'ml-kem-round-trip', label: 'ML-KEM Round Trip' },
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
         { id: 'size-comparator', label: 'Size Comparator' },
+      ],
+      // 2026-11-26: the downgrade scenario became the last step (earlier step numbers unchanged).
+      'tls-basics': [
+        ...golden.WORKSHOP_STEPS['tls-basics'],
+        { id: 'downgrade', label: 'Quantum Downgrade Attack' },
+      ],
+      'mls-group-messaging': [
+        ...golden.WORKSHOP_STEPS['mls-group-messaging'],
+        { id: 'crypto-operations', label: 'Live MLS crypto primitives' },
+        { id: 'reinitialization', label: 'Check a proposed group reinitialization' },
       ],
     }
     expect(buildWorkshopSteps(MANIFESTS)).toEqual(expected)

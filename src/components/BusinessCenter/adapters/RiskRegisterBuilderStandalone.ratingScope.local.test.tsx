@@ -164,17 +164,15 @@ describe('automatic risk rating interpretation', () => {
     useRiskRegisterStore.setState({ riskEntries: [old] })
     context.myProducts = [{ softwareName: 'Current unrelated product' }]
     render(<RiskRegisterBuilderStandalone />)
-    expect(screen.getByRole('status')).toHaveTextContent('1 stored risk entry')
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Current available context: 1 reported algorithm + 1 product'
-    )
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Stored or edited entries may reflect earlier inputs'
-    )
+    // The stored-entries line is the seeded-from line's details, closed until asked for.
+    fireEvent.click(screen.getByRole('button', { name: /Details/ }))
+    const details = screen.getByText(/1 stored risk entry/)
+    expect(details).toHaveTextContent('Current available context: 1 reported algorithm + 1 product')
+    expect(details).toHaveTextContent('Stored or edited entries may reflect earlier inputs')
     expect(screen.queryByText('Pre-filled from your assessment.')).not.toBeInTheDocument()
     expect(useRiskRegisterStore.getState().riskEntries).toEqual([old])
     expect(buildRiskRegisterMarkdown([old])).toContain('| 2 | 2 | 4 | Pending assignment |')
-    fireEvent.click(screen.getByRole('button', { name: 'Restore sample entries' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Load sample' }))
     expect(useRiskRegisterStore.getState().riskEntries).toEqual(DEFAULT_RISK_ENTRIES)
   })
   it('preserves the executive bank branch without attaching current-input seed attribution', () => {

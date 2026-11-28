@@ -1,0 +1,622 @@
+{
+  "src/components/Algorithms/AlgorithmsView.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/BusinessCenter/tools/InfraModernizationPlanner.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/OpenSSLStudio/LogsTab.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/OpenSSLStudio/learn/opensslLessons.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/moduleData.ts": {
+    "undefined": {
+      "developer error message": 1
+    }
+  },
+  "src/components/PKILearning/modules/AISecurityPQC/data/aiModelData.ts": {
+    "byteCount": {
+      "not bytes: model parameter count": 5
+    }
+  },
+  "src/components/PKILearning/modules/AISecurityPQC/data/scaleEncryptionData.ts": {
+    "byteCount": {
+      "not bytes: model parameter count": 1
+    }
+  },
+  "src/components/PKILearning/modules/AISecurityPQC/workshop/ScaleEncryptionPlanner.tsx": {
+    "byteCount": {
+      "not bytes: model parameter count": 1
+    }
+  },
+  "src/components/PKILearning/modules/APISecurityJWT/components/APISecurityExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/APISecurityJWT/components/APISecurityIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 4
+    }
+  },
+  "src/components/PKILearning/modules/APISecurityJWT/constants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/APISecurityJWT/workshop/JWEEncryption.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/AerospacePQC/workshop/SatelliteLinkBudgetCalculator.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/AutomotivePQC/components/AutomotivePQCIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/AutomotivePQC/data/sensorFusionData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/AutomotivePQC/workshop/SensorDataIntegritySimulator.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CcEuccCertification/data/ccEuData.ts": {
+    "slashDate": {
+      "quotation from a source document": 1
+    }
+  },
+  "src/components/PKILearning/modules/CloudPqc/data/cloudPqcData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CodeSigning/components/CodeSigningIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CodeSigning/workshop/PackageSigning.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CodeSigning/workshop/SecureBootChain.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 6
+    }
+  },
+  "src/components/PKILearning/modules/ConfidentialComputing/data/attestationData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 4
+    }
+  },
+  "src/components/PKILearning/modules/ConfidentialComputing/workshop/TEEHSMTrustedChannel.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/CryptoDevAPIs/components/CryptoDevAPIsExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CryptoDevAPIs/data/agilityPatternsData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CryptoDevAPIs/data/codeExamplesData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CryptoDevAPIs/data/migrationData.ts": {
+    "bytes": {
+      "code listing": 3
+    }
+  },
+  "src/components/PKILearning/modules/CryptoMgmtModernization/components/CryptoApiRefactorAudit.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CryptoMgmtModernization/components/MTINegotiator.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/CustodyPqcMigration/components/CustodyPqcIntroduction.tsx": {
+    "byteCount": {
+      "not bytes: step or section label": 1
+    }
+  },
+  "src/components/PKILearning/modules/CustodyPqcMigration/manifest.ts": {
+    "byteCount": {
+      "not bytes: step or section label": 1
+    }
+  },
+  "src/components/PKILearning/modules/DevQuantumImpact/stackMigrationDiffs.ts": {
+    "bytes": {
+      "code listing": 4
+    }
+  },
+  "src/components/PKILearning/modules/DigitalAssets/ArchitectureOverview.tsx": {
+    "bytes": {
+      "code listing": 1
+    }
+  },
+  "src/components/PKILearning/modules/DigitalAssets/flows/BitcoinFlow.tsx": {
+    "bytes": {
+      "code listing": 2
+    }
+  },
+  "src/components/PKILearning/modules/DigitalAssets/flows/HDWalletFlow.tsx": {
+    "undefined": {
+      "code listing": 1
+    }
+  },
+  "src/components/PKILearning/modules/DigitalAssets/flows/SolanaFlow.tsx": {
+    "bytes": {
+      "code listing": 2
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/components/EMVPaymentExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/components/EMVPaymentIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/data/cardCryptoData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/data/networkVolumeComparison.ts": {
+    "byteCount": {
+      "not bytes: money or count in billions": 1
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/data/posCryptoData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/data/transactionFlowData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 4
+    }
+  },
+  "src/components/PKILearning/modules/EMVPaymentPQC/workshop/POSCryptoAnalyzer.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/EmailSigning/components/EmailSigningIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/EmailSigning/data/emailSigningConstants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/components/PKILearning/modules/Entropy/components/EntropyIntroduction.tsx": {
+    "byteCount": {
+      "not bytes: standard part number (SP 800-90B)": 1
+    }
+  },
+  "src/components/PKILearning/modules/Entropy/manifest.ts": {
+    "byteCount": {
+      "not bytes: standard part number (SP 800-90B)": 1
+    }
+  },
+  "src/components/PKILearning/modules/Entropy/workshop/DrbgArchitectureDemo.tsx": {
+    "byteCount": {
+      "not bytes: standard part number (SP 800-90B)": 1
+    }
+  },
+  "src/components/PKILearning/modules/Fips1403Certification/data/fipsData.ts": {
+    "slashDate": {
+      "quotation from a source document": 6
+    }
+  },
+  "src/components/PKILearning/modules/FiveG/constants.ts": {
+    "bytes": {
+      "code listing": 10
+    },
+    "byteCount": {
+      "code listing": 1
+    }
+  },
+  "src/components/PKILearning/modules/HealthcarePQC/components/HealthcarePQCExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HealthcarePQC/components/HealthcarePQCIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/HealthcarePQC/data/healthcareConstants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/components/PKILearning/modules/HealthcarePQC/workshop/DeviceSafetySimulator.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/components/FheExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/components/FheSections.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/data/fheData.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/data/fheHsmCosts.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 41
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/data/fheHsmFlows.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 8
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/data/fheHsmStepIO.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 7
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/data/fheKeyLifecycleFlows.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/workshop/FheConceptsWorkshop.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HomomorphicEncryption/workshop/FheHsmFlows.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HsmPqc/data/hsmVendorData.ts": {
+    "bytes": {
+      "code listing": 3
+    }
+  },
+  "src/components/PKILearning/modules/HybridCrypto/components/HybridCryptoIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HybridCrypto/components/HybridRisksAndPositions.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/HybridCrypto/workshop/HybridEncryptionDemo.tsx": {
+    "bytes": {
+      "code listing": 1
+    },
+    "undefined": {
+      "code listing": 1
+    }
+  },
+  "src/components/PKILearning/modules/IoTPQC/components/IoTPQCExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/IoTPQC/constants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/KmsPqc/components/KmsPqcIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/NetworkSecurityPQC/components/NetworkSecurityExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/NetworkSecurityPQC/components/NetworkSecurityIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/NetworkSecurityPQC/data/networkConstants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/NetworkSecurityPQC/workshop/NGFWCipherAnalyzer.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/NetworkSecurityPQC/workshop/TLSInspectionLab.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 7
+    }
+  },
+  "src/components/PKILearning/modules/OSPQC/components/OSPQCExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/OSPQC/workshop/SSHHostKeyMigrator.tsx": {
+    "bytes": {
+      "code listing": 1
+    }
+  },
+  "src/components/PKILearning/modules/OpsQuantumImpact/data.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/PKIWorkshop/components/PKIExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/PKIWorkshop/components/PKIIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/PKIWorkshop/content.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 4
+    }
+  },
+  "src/components/PKILearning/modules/PQCCandidates/data/kemHistory.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/PQCHardwareAcceleration/workshop/PlatformExplorer.tsx": {
+    "byteCount": {
+      "not bytes: step or section label": 1
+    }
+  },
+  "src/components/PKILearning/modules/PQCTestingValidation/components/PQCTestingExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/PQCTestingValidation/components/PQCTestingIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 7
+    }
+  },
+  "src/components/PKILearning/modules/PQCTestingValidation/workshop/PerformanceBenchmarkDesigner.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/PlatformEngPQC/components/PlatformEngExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/SLHDSAModule/components/SLHDSAIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/components/SecureBootIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/data/secureBootConstants.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/workshop/FirmwareSigningMigrator.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/workshop/SecureBootChainAnalyzer.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/components/StatefulSigsExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/components/StatefulSigsIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 7
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/content.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/data/statefulSigsConstants.ts": {
+    "byteCount": {
+      "not bytes: money or count in billions": 1
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/workshop/SLHDSALiveDemo.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/workshop/StateManagementVisualizer.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/StatefulSignatures/workshop/StatefulSignaturesDemo.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/TLSBasics/TLSClientPanel.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/TLSBasics/TLSServerPanel.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/TLSBasics/components/TLSIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates.ts": {
+    "byteCount": {
+      "encoded data (base64 certificate)": 1
+    }
+  },
+  "src/components/PKILearning/modules/VPNSSHModule/components/VPNSSHExercises.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/Playground/TpmPlayground/learn/tpmLessons.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    },
+    "bytes": {
+      "quotation from a source document": 1
+    }
+  },
+  "src/components/Playground/kmip/kmip3/learnLessons.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/Playground/kmip/kmip3/quiz.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/Playground/tabs/KemOpsTab.tsx": {
+    "byteCount": {
+      "not bytes: step or section label": 2
+    }
+  },
+  "src/components/Playground/workshopRegistry.tsx": {
+    "bytes": {
+      "tool registry (changing it needs a tool version bump)": 12
+    },
+    "KB": {
+      "tool registry (changing it needs a tool version bump)": 2
+    }
+  },
+  "src/components/Simulation/autorun/derivedFinancialDocs.ts": {
+    "byteCount": {
+      "not bytes: money or count in billions": 1
+    }
+  },
+  "src/data/moduleCapabilityChecklists.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/data/moduleDecisionScenarios.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/data/playgroundCapabilityChecklists.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
+    }
+  },
+  "src/data/pqcProtocolMatrix.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 6
+    },
+    "bytes": {
+      "quotation from a source document": 2
+    }
+  },
+  "src/data/sandboxScenarios.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/data/stepExercises.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/data/toolExercises.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/seo/routeMeta.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/services/export/pptxExport.ts": {
+    "byteCount": {
+      "not bytes: colour code": 1
+    }
+  },
+  "src/wasm/pqcCryptoBridge.ts": {
+    "byteCount": {
+      "file pinned by a hash test (console log lines)": 7
+    }
+  }
+}

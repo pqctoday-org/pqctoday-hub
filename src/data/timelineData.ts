@@ -884,6 +884,32 @@ export const GANTT_PHASE_TYPES: Phase[] = [
   'Research',
   'Deadline',
 ]
+/**
+ * The timeline page's lanes (owner decision 16): the ten phases fold into eight lanes. Testing and
+ * Proof of concept share one lane, and Regulation joins Policy. An event keeps its own phase (shown
+ * in its details); only the lane it sits in is shared.
+ */
+export interface TimelineLaneSpec {
+  /** The lane's id: its first phase. */
+  id: Phase
+  /** The lane's name: the phases it holds, joined. */
+  label: string
+  phases: readonly Phase[]
+}
+export const TIMELINE_PHASE_LANES: readonly TimelineLaneSpec[] = [
+  { id: 'Discovery', label: 'Discovery', phases: ['Discovery'] },
+  { id: 'Testing', label: 'Testing and proof of concept', phases: ['Testing', 'POC'] },
+  { id: 'Migration', label: 'Migration', phases: ['Migration'] },
+  { id: 'Standardization', label: 'Standardization', phases: ['Standardization'] },
+  { id: 'Guidance', label: 'Guidance', phases: ['Guidance'] },
+  { id: 'Policy', label: 'Policy and regulation', phases: ['Policy', 'Regulation'] },
+  { id: 'Research', label: 'Research', phases: ['Research'] },
+  { id: 'Deadline', label: 'Deadline', phases: ['Deadline'] },
+]
+/** The lane an event of this phase sits in. */
+export function timelineLaneOfPhase(phase: string): TimelineLaneSpec | undefined {
+  return TIMELINE_PHASE_LANES.find((l) => (l.phases as readonly string[]).includes(phase))
+}
 export const GANTT_EVENT_TYPES: EventType[] = ['Phase', 'Milestone']
 export const GANTT_VIEW_PARAM_KEYS = ['phase', 'deadlines', 'etype', 'gsort', 'gdir'] as const
 

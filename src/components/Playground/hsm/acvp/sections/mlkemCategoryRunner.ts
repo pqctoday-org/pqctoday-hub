@@ -24,6 +24,7 @@ import type { AcvpCaseMeta, MldsaAcvpSectionCtx } from './mldsaAcvp'
 import { runMlkemAcvpSection } from './mlkemAcvp'
 import { runMlkemKeyCheckDepthSection } from './mlkemKeyCheckDepth'
 import { runOptionalInputSection } from './optionalInputAcvp'
+import { formatSessionTime } from '@/lib/format'
 
 export interface MlkemCategoryRunnerCtx extends MldsaAcvpSectionCtx {
   engineId: HsmKey['engine']
@@ -75,7 +76,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
     }
     addLog(`[${eName}] Testing ${algo} Decapsulate KAT...`)
     addLog(
-      `  ACVP SK: ${test.sk.slice(0, 32)}… | CT[${test.ct.length / 2}B]: ${test.ct.slice(0, 32)}…`
+      `  ACVP SK: ${test.sk.slice(0, 32)}… | CT[${test.ct.length / 2} B]: ${test.ct.slice(0, 32)}…`
     )
     addLog(`  ACVP Expected SS: ${test.ss}`)
 
@@ -112,7 +113,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
           caseMeta: caseMeta7,
           referenceUrl,
           status: 'pass',
-          details: `SS[${recoveredSs.length}B]: ${ssHex} · ${lineage7}`,
+          details: `SS[${recoveredSs.length} B]: ${ssHex} · ${lineage7}`,
         })
         addLog(`[${eName}] [id:${id7}] ${algo} Decapsulate: PASS | SS: ${ssHex}`)
       } else {
@@ -134,7 +135,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
         addLog(`[DISCREPANCY] [${eName}] [id:${id7}] ${algo} Decapsulate: SS mismatch`)
         addHsmLog({
           id: Date.now(),
-          timestamp: new Date().toLocaleTimeString(),
+          timestamp: formatSessionTime(new Date()),
           fn: `[${eName}] C_DecapsulateKey(${algo})`,
           args: 'ACVP KAT Validation — SS MISMATCH',
           rvHex: '0x00000000',
@@ -157,7 +158,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
       addLog(`[DISCREPANCY] [${eName}] [id:${id7}] ${algo} Error: ${errorMessage}`)
       addHsmLog({
         id: Date.now(),
-        timestamp: new Date().toLocaleTimeString(),
+        timestamp: formatSessionTime(new Date()),
         fn: `[${eName}] C_DecapsulateKey(${algo})`,
         args: 'ACVP KAT Validation',
         rvHex: '0x00000005',
@@ -250,7 +251,7 @@ export async function runMlkemCategory(ctx: MlkemCategoryRunnerCtx): Promise<voi
           testCase: 'Encap+Decap Round-Trip',
           referenceUrl,
           status: 'pass',
-          details: `SS[${encapSs.length}B]: ${ssHex} | ct=${ciphertextBytes.length}B`,
+          details: `SS[${encapSs.length} B]: ${ssHex} | ct=${ciphertextBytes.length} B`,
         })
         addLog(`[${eName}] [id:${id8}] ${kemAlgo} Round-Trip: PASS | SS: ${ssHex}`)
       } else {

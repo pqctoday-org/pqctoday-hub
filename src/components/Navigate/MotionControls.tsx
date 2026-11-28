@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Compass, Pause, Play, Rocket, SkipBack, SkipForward } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FacetPill, RoleButton } from '@/components/grammar'
 
 export type MotionMode = 'off' | 'spin' | 'tour'
 
@@ -65,37 +65,30 @@ export function MotionControls({
           aria-label="Camera motion mode"
           className="inline-flex flex-wrap items-center gap-1.5"
         >
-          {MODE_OPTIONS.map(({ mode: m, label, icon: Icon }) => (
-            <Button
+          {MODE_OPTIONS.map(({ mode: m, label }) => (
+            <FacetPill
               key={m}
-              variant={mode === m ? 'secondary' : 'outline'}
-              size="sm"
-              onClick={() => onModeChange(m)}
-              className="h-auto gap-1.5 rounded-full px-2.5 py-1 text-xs"
-              aria-pressed={mode === m}
-            >
-              <Icon className="h-3 w-3" aria-hidden="true" />
-              {label}
-            </Button>
+              label={label}
+              pressed={mode === m}
+              onToggle={() => onModeChange(m)}
+            />
           ))}
         </div>
         {mode === 'tour' && tourProgress && (
           <span className="inline-flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon"
+            <RoleButton
+              dense
               onClick={() => onStepTour(-1)}
-              className="h-6 w-6 rounded-full"
               aria-label="Previous tour stop"
               title="Previous stop"
             >
               <SkipBack className="h-3 w-3" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
+            </RoleButton>
+            <RoleButton
+              emphasis="primary"
+              dense
               onClick={tourPaused ? onResumeTour : onPauseTour}
-              className="h-auto gap-1.5 rounded-full px-2.5 py-1 text-xs"
+              className="gap-1.5"
             >
               {tourPaused ? (
                 <Play className="h-3 w-3" aria-hidden="true" />
@@ -103,17 +96,15 @@ export function MotionControls({
                 <Pause className="h-3 w-3" aria-hidden="true" />
               )}
               {tourPaused ? 'Resume' : 'Pause'}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
+            </RoleButton>
+            <RoleButton
+              dense
               onClick={() => onStepTour(1)}
-              className="h-6 w-6 rounded-full"
               aria-label="Next tour stop"
               title="Next stop"
             >
               <SkipForward className="h-3 w-3" aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </span>
         )}
       </div>

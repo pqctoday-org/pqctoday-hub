@@ -271,7 +271,7 @@ function decapsVerdict(
     if (r.rv !== CKR_OK) return refusedWith(t.result, o, r.rv, listed)
     const k = valueOf(M, h, r.handle)
     const diffs = [...pre]
-    if (t.K) diffs.push({ what: `K[${k.length}B]`, diff: firstDiff(k, hexToBytes(t.K)) })
+    if (t.K) diffs.push({ what: `K[${k.length} B]`, diff: firstDiff(k, hexToBytes(t.K)) })
     return completed(t.result, o, diffs, t.comment || flagsOf(t))
   } finally {
     destroy(M, h, r.handle)
@@ -372,8 +372,8 @@ export async function runWycheproofMlkemSection(ctx: MldsaAcvpSectionCtx): Promi
                   t.result,
                   o,
                   [
-                    { what: `ek[${ek.length}B]`, diff: firstDiff(ek, hexToBytes(t.ek)) },
-                    { what: `dk[${dk.length}B]`, diff: firstDiff(dk, hexToBytes(t.dk)) },
+                    { what: `ek[${ek.length} B]`, diff: firstDiff(ek, hexToBytes(t.ek)) },
+                    { what: `dk[${dk.length} B]`, diff: firstDiff(dk, hexToBytes(t.dk)) },
                   ],
                   t.comment || flagsOf(t)
                 )
@@ -396,7 +396,7 @@ export async function runWycheproofMlkemSection(ctx: MldsaAcvpSectionCtx): Promi
           const id = `wyc-mlkem${v}decaps-tg${gi + 1}-tc${t.tcId}-${eName}`
           const testCase =
             `Decapsulate (key from CKA_SEED) · Wycheproof mlkem_${v}_test tg${gi + 1}/tc${t.tcId} · ` +
-            `c ${nB(t.c)}B (${CT_LEN[v]}B expected) · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+            `c ${nB(t.c)} B (${CT_LEN[v]} B expected) · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
             ((t.seed?.length ?? 0) !== 128
               ? 'refused at C_GenerateKeyPair with CKR_ATTRIBUTE_VALUE_INVALID (wrong seed length)'
               : expectText(
@@ -464,7 +464,7 @@ export async function runWycheproofMlkemSection(ctx: MldsaAcvpSectionCtx): Promi
           const id = `wyc-mlkem${v}semidecaps-tg${gi + 1}-tc${t.tcId}-${eName}`
           const testCase =
             `Decapsulate (dk via C_CreateObject) · Wycheproof mlkem_${v}_semi_expanded_decaps_test tg${gi + 1}/tc${t.tcId} · ` +
-            `dk ${nB(t.dk)}B · c ${nB(t.c)}B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+            `dk ${nB(t.dk)} B · c ${nB(t.c)} B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
             ((t.flags ?? []).includes('IncorrectCiphertextLength')
               ? 'refused by C_DecapsulateKey with a ciphertext-specific code (wrong ciphertext length)'
               : expectText(
@@ -529,7 +529,7 @@ export async function runWycheproofMlkemSection(ctx: MldsaAcvpSectionCtx): Promi
                   if (!read.accepted) return refused(t.result, read.observed)
                   const k = valueOf(M, h, op)
                   const diffs = t.K
-                    ? [{ what: `K[${k.length}B]`, diff: firstDiff(k, hexToBytes(t.K)) }]
+                    ? [{ what: `K[${k.length} B]`, diff: firstDiff(k, hexToBytes(t.K)) }]
                     : []
                   return completed(t.result, read.observed, diffs, t.comment || flagsOf(t))
                 } finally {
@@ -553,7 +553,7 @@ export async function runWycheproofMlkemSection(ctx: MldsaAcvpSectionCtx): Promi
           const id = `wyc-mlkem${v}encaps-tg${gi + 1}-tc${t.tcId}-${eName}`
           const testCase =
             `Encapsulate (ek via C_CreateObject) · Wycheproof mlkem_${v}_encaps_test tg${gi + 1}/tc${t.tcId} · ` +
-            `ek ${nB(t.ek)}B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+            `ek ${nB(t.ek)} B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
             'refused at C_CreateObject with CKR_ATTRIBUTE_VALUE_INVALID'
           const meta = metaOf(P, gi, t, 'encapsulation', 'encapsulation', {
             encapsulationKeyBytes: nB(t.ek),
@@ -737,7 +737,7 @@ function dsaRefusals(t: DsaTest, step: DsaStep): readonly string[] {
 function dsaRefusalText(t: DsaTest, op: 'verify' | 'signnoseed' | 'signseed'): string {
   const flags = t.flags ?? []
   if (flags.includes('InvalidContext'))
-    return `refused at ${op === 'verify' ? 'C_VerifyInit' : 'C_SignInit'} with CKR_MECHANISM_PARAM_INVALID (context over 255 bytes)`
+    return `refused at ${op === 'verify' ? 'C_VerifyInit' : 'C_SignInit'} with CKR_MECHANISM_PARAM_INVALID (context over 255 B)`
   if (op === 'verify')
     return flags.includes('IncorrectPublicKeyLength')
       ? 'refused at C_CreateObject with CKR_ATTRIBUTE_VALUE_INVALID, or by C_Verify with CKR_SIGNATURE_INVALID or CKR_SIGNATURE_LEN_RANGE'
@@ -776,7 +776,7 @@ function signVerdict(
   return completed(
     t.result,
     o,
-    [...pre, { what: `sig[${s.sig.length}B]`, diff: firstDiff(s.sig, hexToBytes(t.sig)) }],
+    [...pre, { what: `sig[${s.sig.length} B]`, diff: firstDiff(s.sig, hexToBytes(t.sig)) }],
     t.comment || flagsOf(t)
   )
 }
@@ -839,8 +839,8 @@ export async function runWycheproofMldsaSection(ctx: MldsaAcvpSectionCtx): Promi
     })
     const shape = (t: DsaTest) =>
       isInternal(t)
-        ? `external µ (vendor 0x403c) · µ ${nB(t.mu)}B`
-        : `pure · msg ${nB(t.msg)}B · ctx ${t.ctx === undefined ? 'none' : `${nB(t.ctx)}B`}`
+        ? `external µ (vendor 0x403c) · µ ${nB(t.mu)} B`
+        : `pure · msg ${nB(t.msg)} B · ctx ${t.ctx === undefined ? 'none' : `${nB(t.ctx)} B`}`
 
     // 1. verify
     {
@@ -852,7 +852,7 @@ export async function runWycheproofMldsaSection(ctx: MldsaAcvpSectionCtx): Promi
           const id = `wyc-mldsa${v}verify-tg${gi + 1}-tc${t.tcId}-${eName}`
           const testCase =
             `Verify · Wycheproof mldsa_${v}_verify_test tg${gi + 1}/tc${t.tcId} · ${shape(t)} · ` +
-            `pk ${nB(g.publicKey)}B · sig ${nB(t.sig)}B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
+            `pk ${nB(g.publicKey)} B · sig ${nB(t.sig)} B · flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
             (t.result === 'valid' ? 'CKR_OK' : dsaRefusalText(t, 'verify'))
           const meta = metaOf(P, gi, t, 'sigVer', 'sigVer')
           if (whyDsa) {
@@ -919,8 +919,8 @@ export async function runWycheproofMldsaSection(ctx: MldsaAcvpSectionCtx): Promi
           const id = `wyc-mldsa${v}${kind}-tg${gi + 1}-tc${t.tcId}-${eName}`
           const keyText =
             kind === 'signnoseed'
-              ? `sk ${nB(g.privateKey)}B via C_CreateObject`
-              : `seed ${nB(g.privateSeed)}B via CKA_SEED`
+              ? `sk ${nB(g.privateKey)} B via C_CreateObject`
+              : `seed ${nB(g.privateSeed)} B via CKA_SEED`
           const testCase =
             `Sign deterministic · Wycheproof ${upstreamName} tg${gi + 1}/tc${t.tcId} · ${keyText} · ${shape(t)} · ` +
             `flags ${flagsOf(t)} · ${t.comment || 'no comment'} · expect ` +
@@ -971,7 +971,7 @@ export async function runWycheproofMldsaSection(ctx: MldsaAcvpSectionCtx): Promi
                 // refused above — signing anyway is reported by signVerdict.
                 const pre =
                   typeof g.publicKey === 'string'
-                    ? [{ what: `pk[${pk.length}B]`, diff: firstDiff(pk, hexToBytes(g.publicKey)) }]
+                    ? [{ what: `pk[${pk.length} B]`, diff: firstDiff(pk, hexToBytes(g.publicKey)) }]
                     : []
                 return signVerdict(
                   M,
@@ -979,7 +979,7 @@ export async function runWycheproofMldsaSection(ctx: MldsaAcvpSectionCtx): Promi
                   pair.priv,
                   t,
                   pre,
-                  `C_GenerateKeyPair(CKA_SEED ${nB(g.privateSeed)}B) → CKR_OK; `
+                  `C_GenerateKeyPair(CKA_SEED ${nB(g.privateSeed)} B) → CKR_OK; `
                 )
               } finally {
                 destroy(M, h, pair.pub)

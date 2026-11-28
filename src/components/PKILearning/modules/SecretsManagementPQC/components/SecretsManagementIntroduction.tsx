@@ -4,7 +4,6 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Key, Shield, RefreshCw, Cloud, Terminal, ArrowRight, Lock } from 'lucide-react'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 // Local CollapsibleSection replaced by the shared anchored LearnSection (2026-07-30).
@@ -601,8 +600,6 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           </div>
         </div>
       </LearnSection>
-
-      <VendorCoverageNotice migrateLayer="Security Stack" migrateDomain="kms" />
 
       {/* CTA */}
       <div className="text-center">

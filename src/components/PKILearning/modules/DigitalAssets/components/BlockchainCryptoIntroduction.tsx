@@ -82,8 +82,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             </div>
             <p className="text-xs text-muted-foreground">
               Used by Bitcoin and Ethereum. Defined in SEC 2 (Certicom, 2010). 128-bit security
-              level. Public keys are 33 bytes (compressed) or 65 bytes (uncompressed). Signatures
-              use <InfoTooltip term="ecdsa" />; Bitcoin Taproot (P2TR) spends use Schnorr signatures
+              level. Public keys are 33 B (compressed) or 65 B (uncompressed). Signatures use{' '}
+              <InfoTooltip term="ecdsa" />; Bitcoin Taproot (P2TR) spends use Schnorr signatures
               (BIP-340) on the same curve.
             </p>
           </div>
@@ -92,8 +92,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               <InfoTooltip term="ed25519" />
             </div>
             <p className="text-xs text-muted-foreground">
-              Used by Solana. Defined in RFC 8032. Twisted Edwards curve with 128-bit security.
-              32-byte public keys. Signatures use <InfoTooltip term="eddsa" />, which derives each
+              Used by Solana. Defined in RFC 8032. Twisted Edwards curve with 128-bit security. 32 B
+              public keys. Signatures use <InfoTooltip term="eddsa" />, which derives each
               signature&apos;s nonce by hashing a secret part of the key together with the message,
               so signing needs no random number generator.
             </p>
@@ -135,24 +135,23 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div>
             <span className="text-accent font-bold">Ethereum</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (uncompressed, 64B) &rarr; <InfoTooltip term="keccak256" /> &rarr; Last 20
-              bytes &rarr; <InfoTooltip term="eip55" /> &rarr;{' '}
-              <code className="text-accent">0x...</code>
+              PubKey (uncompressed, 64 B) &rarr; <InfoTooltip term="keccak256" /> &rarr; Last 20 B
+              &rarr; <InfoTooltip term="eip55" /> &rarr; <code className="text-accent">0x...</code>
             </span>
           </div>
           <div>
             <span className="text-success font-bold">Solana</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (32B) &rarr; <InfoTooltip term="base58" /> encoding &rarr; Address = public key
-              itself
+              PubKey (32 B) &rarr; <InfoTooltip term="base58" /> encoding &rarr; Address = public
+              key itself
             </span>
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
-          Bitcoin uses a double-hash (SHA-256 then RIPEMD-160) to produce a 20-byte hash before
+          Bitcoin uses a double-hash (SHA-256 then RIPEMD-160) to produce a 20 B hash before
           encoding. Ethereum uses Keccak-256 (note: this is the original Keccak submission, not the
-          NIST SHA3-256 standard — they differ in padding). Solana is the simplest: the 32-byte
-          Ed25519 public key is directly Base58-encoded as the address.
+          NIST SHA3-256 standard — they differ in padding). Solana is the simplest: the 32 B Ed25519
+          public key is directly Base58-encoded as the address.
         </p>
       </section>
 

@@ -16,7 +16,6 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { CODE_SIGNING_ALGORITHMS, PACKAGE_MANAGERS, SIGSTORE_STEPS } from '../constants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface CodeSigningIntroductionProps {
@@ -33,7 +32,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: Why Code Signing Matters */}
-      <section className="glass-panel p-6">
+      <section data-section-id="why-code-signing-matters" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
@@ -89,7 +88,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
       </section>
 
       {/* Section 2: Supply Chain Risk & the Quantum Amplifier */}
-      <section className="glass-panel p-6">
+      <section data-section-id="supply-chain-risk" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <Boxes size={24} className="text-secondary" />
@@ -328,18 +327,21 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               ))}
             </div>
             <p className="text-[10px] text-muted-foreground mt-2">
-              Raw signature sizes vary by algorithm: ML-DSA-44 is 2,420 bytes and SLH-DSA-SHA2-128s
-              is 7,856 bytes, about 38&ndash;123 times a 64-byte raw ECDSA P-256 signature. These
-              ratios exclude certificates, artifact framing, and transparency proofs. Signatures may
-              be checked at download, install, boot, launch, or log verification; benchmark the
-              actual workflow instead of assuming verification happens once.
+              Raw signature sizes vary by algorithm: ML-DSA-44 is 2,420 B and SLH-DSA-SHA2-128s is
+              7,856 B, about 38&ndash;123 times a 64 B raw ECDSA P-256 signature. These ratios
+              exclude certificates, artifact framing, and transparency proofs. Signatures may be
+              checked at download, install, boot, launch, or log verification; benchmark the actual
+              workflow instead of assuming verification happens once.
             </p>
           </div>
         </div>
       </section>
 
       {/* Section 4: Code Signing Certificate Chains */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="code-signing-certificate-chains"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Link2 size={24} className="text-primary" />
@@ -652,11 +654,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 Why Stateful (LMS) for Firmware?
               </div>
               <p className="text-xs text-muted-foreground">
-                Compact signatures (2,512 B, about 2.5 KB) and tiny public keys (56 bytes), per RFC
-                8554 &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms).
-                CNSA 2.0 compliant. Security derives solely from hash functions (minimal
-                cryptographic assumptions). Trade-off: the signer must manage a monotonic state
-                counter, typically in an HSM; verification keeps no state.
+                Compact signatures (2,512 B, about 2.5 KB) and tiny public keys (56 B), per RFC 8554
+                &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms). CNSA
+                2.0 compliant. Security derives solely from hash functions (minimal cryptographic
+                assumptions). Trade-off: the signer must manage a monotonic state counter, typically
+                in an HSM; verification keeps no state.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-success/20">
@@ -700,7 +702,6 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           secure boot trust chains.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Libraries" migrateDomain="codesign" />
       <ReadingCompleteButton />
     </div>
   )

@@ -35,9 +35,9 @@ describe('StatefulSignatures: LMS public-key size', () => {
     expect(sectionText('xmss')).toContain('Small public key')
     const item = screen.getByText(/Small public key/)
     expect(flat(item.textContent ?? '')).toContain(
-      `Small public key: 24 bytes plus the hash output length – ${sha256_192} bytes for the SHA-256/192 sets, ${sha256} bytes for the SHA-256 sets`
+      `Small public key: 24 B plus the hash output length – ${sha256_192} B for the SHA-256/192 sets, ${sha256} B for the SHA-256 sets`
     )
-    expect(item.textContent).not.toMatch(/key: 56 bytes$/)
+    expect(item.textContent).not.toMatch(/key: 56 B$/)
   })
 
   it('the exercise says the key size changes with the hash output length, not with H and W', () => {
@@ -47,15 +47,15 @@ describe('StatefulSignatures: LMS public-key size', () => {
       </MemoryRouter>
     )
     expect(flat(document.body.textContent ?? '')).toContain(
-      `stays the same size as you change H and W (${sha256} bytes for these SHA-256 sets); it changes only with the hash output length`
+      `stays the same size as you change H and W (${sha256} B for these SHA-256 sets); it changes only with the hash output length`
     )
     expect(screen.queryByText(/regardless of parameters/)).not.toBeInTheDocument()
   })
 
   it('the rag-summary gives both sizes too', () => {
     expect(flat(ragSummary)).toContain(
-      `public keys of 24 bytes plus the hash output length (${sha256_192} bytes for the SHA-256/192 sets, ${sha256} bytes for the SHA-256 sets)`
+      `public keys of 24 B plus the hash output length (${sha256_192} B for the SHA-256/192 sets, ${sha256} B for the SHA-256 sets)`
     )
-    expect(flat(ragSummary)).not.toContain('56-byte public keys')
+    expect(flat(ragSummary)).not.toContain('56 B public keys')
   })
 })

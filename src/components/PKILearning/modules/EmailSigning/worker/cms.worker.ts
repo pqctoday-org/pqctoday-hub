@@ -1145,7 +1145,7 @@ function probeSofthsmTokenDir(M: OpenSSLModule, tag: string): void {
       const p = `${dir}/${n}`
       try {
         const data = M.FS.readFile(p) as Uint8Array
-        entries.push(`${p} (${data.byteLength}B)`)
+        entries.push(`${p} (${data.byteLength} B)`)
       } catch {
         walk(p)
       }
@@ -3278,7 +3278,7 @@ async function cmsMkCert(
             .join(' ')
 
           console.error(
-            `[obj-probe] ${tokenDir}/${obj} bytes=${data.byteLength} labels-found=${JSON.stringify(found)}\n  head256: ${head}`
+            `[obj-probe] ${tokenDir}/${obj} B=${data.byteLength} labels-found=${JSON.stringify(found)}\n  head256: ${head}`
           )
         }
       }

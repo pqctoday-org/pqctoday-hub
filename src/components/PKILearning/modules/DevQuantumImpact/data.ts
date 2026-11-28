@@ -30,19 +30,19 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
       id: 'key-size-impact',
       title: 'Larger Keys & Signatures Break Assumptions',
       description:
-        'ML-KEM public (encapsulation) keys are 800-1568 bytes (vs 32 bytes for an X25519 public value). ML-DSA signatures are 2420-4627 bytes (vs 64 bytes for an ECDSA P-256 signature in the JWT format).',
+        'ML-KEM public (encapsulation) keys are 800-1568 B (vs 32 B for an X25519 public value). ML-DSA signatures are 2420-4627 B (vs 64 B for an ECDSA P-256 signature in the JWT format).',
       severity: 'critical',
       timeframe: 'Immediate design impact',
       exampleScenario:
-        'Fictional worked sizing example: a configured gateway allows an 8 KiB (8,192-byte) HTTP/1 Authorization header line. Use the JWT workshop’s header {"alg":"ML-DSA-65","typ":"JWT"} and payload {"sub":"1234567890", "name":"Alice Engineer", "iat":1735689600, "exp":1735776000, "iss":"https://auth.example.com", "aud":"https://api.example.com", "roles":["developer", "admin"]}. Compact JSON serialization followed by unpadded base64url gives 42 header characters and 231 payload characters. A 3,309-byte signature occupies 4,412 characters, so the compact layout is 42 + 231 + 4,412 + 2 = 4,687 ASCII characters, including both dots. Adding the 22-byte "Authorization: Bearer " prefix and two-byte CRLF gives 4,711 bytes, below this sample limit. The same payload with {"alg":"ES256","typ":"JWT"} and a 64-byte signature gives 36 + 231 + 86 + 2 = 355 compact characters, or 379 header-line bytes. These are size placeholders, not signed or verified tokens. Adding a notes claim containing 3,000 ASCII x characters increases the ML-DSA-65 header line to 8,726 bytes, above the same limit; UTF-8 claims must also be encoded before counting. This example excludes other headers and cookies and does not establish aggregate request limits, HTTP/2 compression or actual acceptance. Verify the intended JOSE profile and library support, serialize representative tokens and test the configured gateway, cookie or URL limits.',
+        'Fictional worked sizing example: a configured gateway allows an 8 KiB (8,192 B) HTTP/1 Authorization header line. Use the JWT workshop’s header {"alg":"ML-DSA-65","typ":"JWT"} and payload {"sub":"1234567890", "name":"Alice Engineer", "iat":1735689600, "exp":1735776000, "iss":"https://auth.example.com", "aud":"https://api.example.com", "roles":["developer", "admin"]}. Compact JSON serialization followed by unpadded base64url gives 42 header characters and 231 payload characters. A 3,309 B signature occupies 4,412 characters, so the compact layout is 42 + 231 + 4,412 + 2 = 4,687 ASCII characters, including both dots. Adding the 22 B "Authorization: Bearer " prefix and two-byte CRLF gives 4,711 B, below this sample limit. The same payload with {"alg":"ES256","typ":"JWT"} and a 64 B signature gives 36 + 231 + 86 + 2 = 355 compact characters, or 379 header-line bytes. These are size placeholders, not signed or verified tokens. Adding a notes claim containing 3,000 ASCII x characters increases the ML-DSA-65 header line to 8,726 B, above the same limit; UTF-8 claims must also be encoded before counting. This example excludes other headers and cookies and does not establish aggregate request limits, HTTP/2 compression or actual acceptance. Verify the intended JOSE profile and library support, serialize representative tokens and test the configured gateway, cookie or URL limits.',
     },
     {
       id: 'tls-handshake',
       title: 'TLS Handshake Size Increase',
-      description: `PQC key exchange and certificates make the TLS handshake larger. In one measured capture the seven handshake messages total ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} bytes (${MEASURED_HANDSHAKE_FACTS.classical.label}), ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} bytes (${MEASURED_HANDSHAKE_FACTS.hybrid.label}) and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} bytes (${MEASURED_HANDSHAKE_FACTS.pqc.label}). Some networks and middleboxes may not handle the larger messages.`,
+      description: `PQC key exchange and certificates make the TLS handshake larger. In one measured capture the seven handshake messages total ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B (${MEASURED_HANDSHAKE_FACTS.classical.label}), ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} B (${MEASURED_HANDSHAKE_FACTS.hybrid.label}) and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} B (${MEASURED_HANDSHAKE_FACTS.pqc.label}). Some networks and middleboxes may not handle the larger messages.`,
       severity: 'high',
       timeframe: '2025-2028',
-      exampleScenario: `Fictional example: your mobile app connects through a corporate proxy configured to fragment or drop TLS ClientHello messages larger than 1,200 bytes. In the capture the classical ClientHello is ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} bytes, while the hybrid one is ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes)} bytes and the ML-KEM-768 one is ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.clientHelloBytes)} bytes, so both would exceed that limit. ${measuredHandshakeScopeSentence()} Test your own proxies and networks to find which limits apply.`,
+      exampleScenario: `Fictional example: your mobile app connects through a corporate proxy configured to fragment or drop TLS ClientHello messages larger than 1,200 B. In the capture the classical ClientHello is ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B, while the hybrid one is ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes)} B and the ML-KEM-768 one is ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.clientHelloBytes)} B, so both would exceed that limit. ${measuredHandshakeScopeSentence()} Test your own proxies and networks to find which limits apply.`,
     },
     {
       id: 'code-signing',
@@ -71,7 +71,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
         'Existing test suites do not cover PQC algorithm behavior, performance characteristics, or failure modes.',
       severity: 'medium',
       timeframe: '2025-2028',
-      exampleScenario: `Fictional example: your load tests were written against classical TLS handshakes and assert sizes, buffer limits and timeouts that fit them. A post-quantum handshake carries more bytes (${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} bytes classical against ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} hybrid and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} for ML-KEM-768 with ML-DSA-65 in the capture) and runs different operations, so those assertions can fail. This lesson did not measure handshake time; measure it on your own stack under representative load.`,
+      exampleScenario: `Fictional example: your load tests were written against classical TLS handshakes and assert sizes, buffer limits and timeouts that fit them. A post-quantum handshake carries more bytes (${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B classical against ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} hybrid and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} for ML-KEM-768 with ML-DSA-65 in the capture) and runs different operations, so those assertions can fail. This lesson did not measure handshake time; measure it on your own stack under representative load.`,
     },
   ],
 
@@ -108,7 +108,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
     },
     {
       id: 'long-lived',
-      label: 'My application stores or transmits data with >5yr confidentiality needs',
+      label: 'My application stores or transmits data with >5 yr confidentiality needs',
       weight: 10,
     },
     {

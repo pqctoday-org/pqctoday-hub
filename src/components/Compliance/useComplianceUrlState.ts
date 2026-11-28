@@ -8,9 +8,10 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import type { PersonaId } from '@/data/learningPersonas'
 import { defaultTabForPersona } from './obligations/roleLens'
 import type { RegionBloc, DeadlinePhase } from '@/data/complianceData'
-import type { FrameworkSortOption } from './ComplianceLandscape'
+import type { FrameworkSortOption } from './landscapeModel'
 import type { SortColumn, SortDirection } from './ComplianceTable'
 import type { RecordScope } from './recordSemantics'
+import { resolveOpenParam } from './openParam'
 import type { ViewMode } from '@/components/Library/ViewToggle'
 
 // ── Section type ────────────────────────────────────────────────────────
@@ -88,7 +89,8 @@ export type Cswp39Params = Partial<Record<Cswp39ParamKey, string | null>>
  */
 export function impliedTabFor(params: URLSearchParams): MobileSection | null {
   if (params.get('reqfw')) return 'requirements'
-  if (params.get('prod')) return 'products'
+  if (resolveOpenParam(params.get('open'))?.kind === 'product' || params.get('prod'))
+    return 'products'
   if (CSWP39_PARAM_KEYS.some((k) => params.get(k))) return 'cswp39'
   return null
 }
@@ -104,10 +106,89 @@ const LEGACY_TAB_ALIASES = new Map<string, MobileSection>([
   ['frameworks', 'standards'],
 ])
 
-/** `?tab=` as a real tab — legacy aliases mapped, unknown values → null. */
-export function normalizeTab(raw: string | null): MobileSection | null {
+/**
+ * The tab keys are the slug of the visible tab label (handoff 3.2). The page has six tabs (decision
+ * 70): Rules & standards, Sources & practices, Certified products, Progress & landscape, For you
+ * and CSWP.39 agility. The old keys (`obligations`, `requirements`, `progress`, `products`,
+ * `standards`, `records`, `cswp39`, `foryou` and the pillar names) keep working as aliases:
+ * `normalizeTab` reads both, `urlTabFor` writes only the slug.
+ */
+const SLUG_TO_SECTION = new Map<string, MobileSection>([
+  ['rules-standards', 'obligations'],
+  ['sources-practices', 'requirements'],
+  ['for-you', 'foryou'],
+  ['cswp-39-agility', 'cswp39'],
+])
+
+/** `?list=certificates` on the Certified products tab: the certificate register instead of the products. */
+export const CERTIFICATES_LIST = 'certificates'
+
+/**
+ * `?tab=` as a real tab — slugs and old keys mapped, unknown values → null. `landscape` is the
+ * Landscape view; `pillar` (`certify` / `comply`, else standardize) says which of its three views.
+ * `progress-landscape` opens the progress view unless `pillar` names a Landscape view;
+ * `certified-products` opens the products unless `list` is `certificates` (an old `?tab=records`
+ * link opens the certificates).
+ */
+export function normalizeTab(
+  raw: string | null,
+  pillar?: string | null,
+  list?: string | null
+): MobileSection | null {
   if (!raw) return null
-  return LEGACY_TAB_ALIASES.get(raw) ?? parseTabFromHash(raw)
+  const byPillar = (): MobileSection =>
+    pillar === 'certify'
+      ? 'certification'
+      : pillar === 'comply'
+        ? 'compliance'
+        : pillar === 'standardize'
+          ? 'standards'
+          : 'progress'
+  if (raw === 'landscape')
+    return pillar === 'certify' ? 'certification' : pillar === 'comply' ? 'compliance' : 'standards'
+  if (raw === 'progress-landscape') return byPillar()
+  if (raw === 'certified-products') return list === CERTIFICATES_LIST ? 'records' : 'products'
+  return SLUG_TO_SECTION.get(raw) ?? LEGACY_TAB_ALIASES.get(raw) ?? parseTabFromHash(raw)
+}
+
+/**
+ * The tab key the address carries for a section: the slug of its visible tab. Products and the
+ * certificate register sit in Certified products; the progress view and the three Landscape views
+ * in Progress & landscape.
+ */
+export function urlTabFor(tab: MobileSection): string {
+  switch (tab) {
+    case 'obligations':
+      return 'rules-standards'
+    case 'requirements':
+      return 'sources-practices'
+    case 'products':
+    case 'records':
+      return 'certified-products'
+    case 'progress':
+    case 'standards':
+    case 'technical':
+    case 'certification':
+    case 'compliance':
+      return 'progress-landscape'
+    case 'cswp39':
+      return 'cswp-39-agility'
+    case 'foryou':
+      return 'for-you'
+    default:
+      return tab
+  }
+}
+
+/** The `?pillar=` value of a Landscape view (the progress view has none); null otherwise. */
+export function pillarParamFor(tab: MobileSection): string | null {
+  return tab === 'certification'
+    ? 'certify'
+    : tab === 'compliance'
+      ? 'comply'
+      : tab === 'standards' || tab === 'technical'
+        ? 'standardize'
+        : null
 }
 
 const LANDSCAPE_SORTS: readonly FrameworkSortOption[] = ['name', 'deadline', 'finish']
@@ -189,6 +270,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     : personaRegion
 
   const certParam = searchParams.get('cert') ?? undefined
+  // `?open=<tag>` names one record by its type: a framework, a certificate or a product.
+  const openRaw = searchParams.get('open')
+  const openTarget = useMemo(() => resolveOpenParam(openRaw), [openRaw])
+  /** The certificate tag `?open=` names; the page turns it into `?cert=<record id>` once the records have loaded. */
+  const openCertTag = openTarget?.kind === 'certificate' ? openTarget.tag : undefined
   const evref = searchParams.get('evref') ?? undefined
 
   // The industry/region compliance hint used to pick the opening tab. The
@@ -200,14 +286,23 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // ── Tab state ──────────────────────────────────────────────────────────
 
   const [activeTab, setActiveTab] = useState<MobileSection>(() => {
-    const tab = normalizeTab(searchParams.get('tab'))
+    const tab = normalizeTab(
+      searchParams.get('tab'),
+      searchParams.get('pillar'),
+      searchParams.get('list')
+    )
     if (tab) return tab
     const hashTab = typeof window !== 'undefined' ? parseTabFromHash(window.location.hash) : null
     if (hashTab) return hashTab
     // Supersedes two earlier defaults: the developer persona's jump to Product
     // Records, and the industry/region hint that picked a Landscape pillar.
     // Both were compensating for the register not existing.
-    return defaultTabFor(certParam, selectedPersona, evref, impliedTabFor(searchParams))
+    return defaultTabFor(
+      certParam ?? openCertTag,
+      selectedPersona,
+      evref,
+      impliedTabFor(searchParams)
+    )
   })
   // Which filter family the URL's shared legacy names (`q`, `sort`) belong to
   // on this first render — see the `lq` / `lsort` note below.
@@ -250,7 +345,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // initializer and never written, so a second framework link while already on
   // /compliance did nothing, closing the drawer left the param behind, and
   // opening one from the page never produced a shareable URL.
-  const frameworkParam = searchParams.get('framework')
+  const frameworkParam =
+    searchParams.get('framework') ?? (openTarget?.kind === 'framework' ? openTarget.id : null)
   /** Open a framework's drawer — a new history entry, like any resource open. */
   const openFrameworkParam = useCallback(
     (id: string) => {
@@ -258,6 +354,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
         (prev) => {
           const next = new URLSearchParams(prev)
           next.set('framework', id)
+          if (resolveOpenParam(next.get('open'))?.kind === 'framework') next.delete('open')
           return next
         },
         { replace: false }
@@ -271,6 +368,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
       (prev) => {
         const next = new URLSearchParams(prev)
         next.delete('framework')
+        if (resolveOpenParam(next.get('open'))?.kind === 'framework') next.delete('open')
         return next
       },
       { replace: true }
@@ -298,7 +396,9 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
   // `?framework=`, so a second link on the same mounted route is honoured.
   // `syncFiltersToUrl` drops each one when the tab it belongs to is left.
   const reqfwParam = searchParams.get('reqfw')
-  const prodParam = searchParams.get('prod')
+  // The open product is `?open=` (the URL contract's record key); the old `?prod=` still opens it.
+  const prodParam =
+    (openTarget?.kind === 'product' ? openTarget.id : null) ?? searchParams.get('prod')
   const cswpView = searchParams.get('cswpview')
   const cswpStep = searchParams.get('step')
   const cswpTier = searchParams.get('mtier')
@@ -317,7 +417,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          next.set('tab', tab)
+          next.set('tab', urlTabFor(tab))
           for (const [key, value] of Object.entries(patch)) {
             if (value === null) next.delete(key)
             else next.set(key, value)
@@ -334,11 +434,11 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     [setTabParams]
   )
   const openProdParam = useCallback(
-    (id: string) => setTabParams('products', { prod: id }, false),
+    (id: string) => setTabParams('products', { open: id, prod: null }, false),
     [setTabParams]
   )
   const clearProdParam = useCallback(
-    () => setTabParams('products', { prod: null }, true),
+    () => setTabParams('products', { open: null, prod: null }, true),
     [setTabParams]
   )
   const setCswp39Params = useCallback(
@@ -504,12 +604,23 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
           // bounced every Landscape / Standardize-pillar selection — and every
           // change to its filters — back off the tab. Old links without `tab`
           // still resolve through defaultTabFor().
-          next.set('tab', tab)
+          next.set('tab', urlTabFor(tab))
+          next.delete('pillar')
+          const pillarParam = pillarParamFor(tab)
+          if (pillarParam) next.set('pillar', pillarParam)
+          // The certificate register is a view of Certified products, named by `?list=`.
+          next.delete('list')
+          if (tab === 'records') next.set('list', CERTIFICATES_LIST)
 
           // Item params scoped to one tab go when that tab is left — the
           // component that read them unmounts and its state resets.
           if (tab !== 'requirements') next.delete('reqfw')
-          if (tab !== 'products') next.delete('prod')
+          if (tab !== 'products' && tab !== 'records') {
+            next.delete('prod')
+            // A framework or certificate named by `?open=` is not scoped to a tab.
+            if (resolveOpenParam(next.get('open'))?.kind === 'product') next.delete('open')
+          }
+          // The CSWP.39 explorer is its own tab (decision 70): its params go when the tab is left.
           if (tab !== 'cswp39') for (const key of CSWP39_PARAM_KEYS) next.delete(key)
 
           for (const key of [
@@ -629,8 +740,8 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
 
   useEffect(() => {
     const tab =
-      normalizeTab(searchParams.get('tab')) ??
-      defaultTabFor(certParam, selectedPersona, evref, impliedTabFor(searchParams))
+      normalizeTab(searchParams.get('tab'), searchParams.get('pillar'), searchParams.get('list')) ??
+      defaultTabFor(certParam ?? openCertTag, selectedPersona, evref, impliedTabFor(searchParams))
     setActiveTab((prev) => (prev !== tab ? tab : prev))
 
     if (isLandscapeTab(tab) || tab === 'foryou') {
@@ -690,7 +801,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     // `certParam` is derived from `searchParams` in the same render, so it can
     // never be stale here — it is listed to keep exhaustive-deps quiet rather
     // than to change when this runs.
-  }, [searchParams, selectedIndustries, certParam, evref, selectedPersona])
+  }, [searchParams, selectedIndustries, certParam, openCertTag, evref, selectedPersona])
 
   // ── Debounced search callbacks ─────────────────────────────────────────
 
@@ -874,6 +985,7 @@ export function useComplianceUrlState(simEmbed = false, initialTab?: string, ini
     searchParams,
     setSearchParams,
     certParam,
+    openCertTag,
     evref,
     // Tab state
     activeTab,

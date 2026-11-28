@@ -21,26 +21,31 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    await expect(page.getByText('Live HSM Mode Active', { exact: true })).toBeVisible({
+    await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 20_000,
     })
-    await page.getByRole('button', { name: 'Fetch QKD Key', exact: true }).click()
-    const input = page
-      .getByText('QKD Secret (32 bytes)', { exact: true })
-      .locator('..')
-      .locator('code')
+    await page.getByRole('button', { name: /^1\. Fetch QKD key$/ }).click()
+    const input = page.getByText('QKD Secret (32 B)', { exact: true }).locator('..').locator('code')
     const secret = await input.innerText()
     expect(secret).toMatch(/^[\da-f]{64}$/)
-    await page.getByRole('button', { name: 'Import into HSM', exact: true }).click()
-    await page.getByRole('button', { name: 'Attempt Sample HSM Derivation', exact: true }).click()
+    await page.getByRole('button', { name: /^2\. Import into HSM$/ }).click()
+    await page.getByRole('button', { name: /^3\. Attempt sample HSM derivation$/ }).click()
 
-    const original = page.getByRole('region', { name: 'Original context', exact: true })
-    const repeated = page.getByRole('region', { name: 'Repeated context', exact: true })
-    const changed = page.getByRole('region', { name: 'Changed context', exact: true })
-    await expect(changed).toBeVisible()
-    const [sessionId, baseline] = await original.locator('code').allInnerTexts()
-    const repeatedKey = await repeated.locator('code').innerText()
-    const [changedSessionId, differentKey] = await changed.locator('code').allInnerTexts()
+    // The output draws each derived value as a card (four-byte words); read it back as plain hex.
+    const card = async (name: string) =>
+      (
+        await page
+          .getByRole('article')
+          .filter({ has: page.getByRole('heading', { name, exact: true }) })
+          .locator('[data-value]')
+          .innerText()
+      ).replace(/\s+/g, '')
+    await expect(page.getByText('Changed context', { exact: true }).first()).toBeVisible()
+    const sessionId = await card('Session ID (KDF context)')
+    const baseline = await card('Output')
+    const repeatedKey = await card('Repeated context')
+    const changedSessionId = await card('Changed context · Session ID')
+    const differentKey = await card('Changed context · Output')
 
     function expected(context: string) {
       return createHmac('sha256', Buffer.from(secret, 'hex'))
@@ -78,10 +83,10 @@ test('software illustration labels its random output and omits the derivation co
     )
   })
   await page.goto('/playground/kdf-derivation')
-  await page.getByRole('button', { name: 'Fetch QKD Key', exact: true }).click()
-  await page.getByRole('button', { name: 'Import into HSM', exact: true }).click()
-  await page.getByRole('button', { name: 'Show Illustrative Random Output', exact: true }).click()
+  await page.getByRole('button', { name: /^1\. Fetch QKD key$/ }).click()
+  await page.getByRole('button', { name: /^2\. Import into HSM$/ }).click()
+  await page.getByRole('button', { name: /^3\. Show illustrative random output$/ }).click()
   await expect(page.getByText('Illustrative random output — no KDF executed.')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Repeated context' })).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Changed context' })).toHaveCount(0)
+  await expect(page.getByText('Repeated context', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Changed context', { exact: true })).toHaveCount(0)
 })

@@ -6,8 +6,8 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "Without a policy naming owners, deadlines, and exceptions, migration stalls as everyone's job and no one's.",
   learnSections: [
-    { id: 'model', label: 'Governance & RACI' },
-    { id: 'policy', label: 'Escalation & KPIs' },
+    { id: 'model', label: 'Why PQC Governance Matters' },
+    { id: 'policy', label: 'Governance Models' },
     { id: 'kpi', label: 'Resources & Workshop' },
   ],
   workshopSteps: [

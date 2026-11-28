@@ -1,5 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
+
+/**
+ * A checklist group can sit in a closed accordion item (the checklist tools) or on a later step
+ * (the guided planners): open items and visit steps until the named group is on the page.
+ */
+async function revealGroup(page: Page, label: string) {
+  const group = page.getByRole('group', { name: label, exact: true }).first()
+  const shown = () =>
+    group
+      .waitFor({ state: 'visible', timeout: 1500 })
+      .then(() => true)
+      .catch(() => false)
+  if (await shown()) return
+  const accordion = page.locator(
+    'main :is(h2, h3, h4) > button[aria-expanded="false"][aria-controls]'
+  )
+  for (let i = 0; i < (await accordion.count()); i++) {
+    await accordion.nth(i).click()
+    if (await shown()) return
+  }
+  const steps = page.locator('ol[data-block="12"] button')
+  for (let i = 0; i < (await steps.count()); i++) {
+    await steps.nth(i).click()
+    if (await shown()) return
+  }
+}
 
 const tools = [
   ['compliance-checklist', 'Controls'],
@@ -28,6 +55,7 @@ for (const [tool, label] of tools) {
       if (tool === 'compliance-checklist') {
         await page.getByRole('button', { name: 'Load sample frameworks', exact: true }).click()
       }
+      await revealGroup(page, label)
       const group = page.getByRole('group', { name: label, exact: true }).first()
       await expect(group).toBeVisible()
       const checkbox = group.getByRole('checkbox').first()

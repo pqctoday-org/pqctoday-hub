@@ -34,7 +34,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Immediate design impact',
       exampleScenario:
-        "Your IoT architecture uses mutual TLS with certificate chains. In a published comparison of two-certificate HTTPS chains (IETF C509 draft, Figure 4), an ECDSA chain takes 1,644 bytes and an ML-DSA-65 chain 11,862 bytes, about seven times larger. In this module's illustration, growth of that size can exceed the memory budget on constrained devices.",
+        "Your IoT architecture uses mutual TLS with certificate chains. In a published comparison of two-certificate HTTPS chains (IETF C509 draft, Figure 4), an ECDSA chain takes 1,644 B and an ML-DSA-65 chain 11,862 B, about seven times larger. In this module's illustration, growth of that size can exceed the memory budget on constrained devices.",
     },
     {
       id: 'hybrid-architecture',
@@ -63,7 +63,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
         'PQC operations have different performance profiles. Latency budgets, throughput models, and resource planning all need updating.',
       severity: 'medium',
       timeframe: '2025-2028',
-      exampleScenario: `Fictional planning example: an API gateway must handle 50,000 full TLS handshakes per second. Suppose an isolated benchmark finds that the selected ML-KEM key-generation operation takes 3x as long as its classical comparison. This alone does not establish a threefold increase in gateway compute capacity. Establish which operations the gateway actually performs, profile their share of the full TLS workload, and measure CPU use, handshake throughput and latency on the chosen hardware and software under representative load, including session resumption, before sizing capacity. Measured sizes for the byte side of that budget: ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} bytes for the seven handshake messages with ${MEASURED_HANDSHAKE_FACTS.classical.label}, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} with ${MEASURED_HANDSHAKE_FACTS.hybrid.label} (the RSA certificate message stays ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.certificateMessageBytes)} bytes, so the hybrid group only enlarges key exchange) and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} with ${MEASURED_HANDSHAKE_FACTS.pqc.label} (certificate message ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.certificateMessageBytes)} bytes). ${measuredHandshakeScopeSentence()}`,
+      exampleScenario: `Fictional planning example: an API gateway must handle 50,000 full TLS handshakes per second. Suppose an isolated benchmark finds that the selected ML-KEM key-generation operation takes 3x as long as its classical comparison. This alone does not establish a threefold increase in gateway compute capacity. Establish which operations the gateway actually performs, profile their share of the full TLS workload, and measure CPU use, handshake throughput and latency on the chosen hardware and software under representative load, including session resumption, before sizing capacity. Measured sizes for the byte side of that budget: ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B for the seven handshake messages with ${MEASURED_HANDSHAKE_FACTS.classical.label}, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} with ${MEASURED_HANDSHAKE_FACTS.hybrid.label} (the RSA certificate message stays ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.certificateMessageBytes)} B, so the hybrid group only enlarges key exchange) and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} with ${MEASURED_HANDSHAKE_FACTS.pqc.label} (certificate message ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.certificateMessageBytes)} B). ${measuredHandshakeScopeSentence()}`,
     },
     {
       id: 'crypto-agility-gap',
@@ -308,7 +308,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       id: 'qw-cert-size',
       label: 'Calculate your PQC certificate chain size',
       description:
-        'Multiply your chain depth by the 1952-byte public key plus the 3309-byte signature of each ML-DSA-65 cert. Does it fit your budget?',
+        'Multiply your chain depth by the 1952 B public key plus the 3309 B signature of each ML-DSA-65 cert. Does it fit your budget?',
     },
   ],
 

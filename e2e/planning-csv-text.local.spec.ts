@@ -2,12 +2,14 @@
 import { text } from 'node:stream/consumers'
 import Papa from 'papaparse'
 import { expect, test } from './fixtures/blockAnalytics'
+import { backToEdit, reveal } from './helpers/reveal'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const samples = [
   ['migration-verification', 'Evidence in dossier', 'label', null],
   ['compliance-checklist', 'Compliance owner', 'label', 'Load sample frameworks'],
   ['audit-checklist', 'Product / asset', 'placeholder', '+ Add evidence row'],
-  ['compliance-timeline', 'Milestone', 'label', 'Load sample US + EU timeline'],
+  ['compliance-timeline', 'Milestone', 'label', 'Load sample'],
 ] as const
 
 for (const [tool, field, fieldKind, setup] of samples) {
@@ -35,6 +37,8 @@ for (const [tool, field, fieldKind, setup] of samples) {
           : page.getByPlaceholder(field, { exact: true })
       ).first()
       const authored = '=1+1, "sample"'
+      // A checklist opens one group at a time: open the one that holds the field.
+      await reveal(page, input)
       await input.fill(authored)
       if (tool === 'compliance-timeline') {
         await page.getByRole('button', { name: 'Add', exact: true }).click()
@@ -48,7 +52,7 @@ for (const [tool, field, fieldKind, setup] of samples) {
       }
       const [file] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: '.csv', exact: true }).last().click(),
+        chooseDownload(page, 'csv', { last: true }),
       ])
       const csv = await text(await file.createReadStream())
       await testInfo.attach('sample.csv', { body: csv, contentType: 'text/csv' })
@@ -60,6 +64,9 @@ for (const [tool, field, fieldKind, setup] of samples) {
 
       if (tool !== 'compliance-timeline') {
         await page.reload()
+        // The Preview lens is in the address: return to the form, and to the group that holds the field.
+        await backToEdit(page)
+        await reveal(page, input)
         await expect(input).toHaveValue(authored)
       }
     })

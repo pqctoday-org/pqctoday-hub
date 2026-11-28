@@ -104,7 +104,7 @@ export async function initEmbeddingRuntime(): Promise<void> {
     const expectedBytes = meta.chunkCount * meta.dimensions * elemBytes
     if (vectorsBuf.byteLength !== expectedBytes) {
       throw new Error(
-        `embeddings.bin size mismatch: expected ${expectedBytes} bytes ` +
+        `embeddings.bin size mismatch: expected ${expectedBytes} B ` +
           `(${meta.chunkCount} × ${meta.dimensions} × ${elemBytes}), got ${vectorsBuf.byteLength}`
       )
     }

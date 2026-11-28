@@ -37,8 +37,10 @@ describe('OPENSSL_CATEGORIES', () => {
 
   it('include every category the workbench toolbar has a button for', () => {
     const buttons = [
-      ...read('./components/WorkbenchToolbar.tsx').matchAll(/handleCategoryChange\('([a-z0-9]+)'/g),
-    ].map((m) => m[1])
+      ...read('./components/WorkbenchToolbar.tsx').matchAll(/^\s*\{ value: '([a-z0-9]+)'/gm),
+    ]
+      .map((m) => m[1])
+      .filter((id) => id !== 'logs') // the Operation Logs chip opens a tab, not a category
     expect(buttons.length).toBeGreaterThan(10)
     expect(buttons.filter((id) => !(OPENSSL_CATEGORIES as readonly string[]).includes(id))).toEqual(
       []

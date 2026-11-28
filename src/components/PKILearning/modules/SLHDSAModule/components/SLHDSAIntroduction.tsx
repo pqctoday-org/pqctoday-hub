@@ -3,6 +3,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 
@@ -107,13 +108,13 @@ const Step1Overview: React.FC = () => (
         </p>
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        The tradeoff: SLH-DSA signatures are significantly larger (7,856 to 49,856 bytes, FIPS 205
-        Table 2, against about 0.8 to 9 KB for LMS across the SP 800-208 parameter sets, by the RFC
-        8554 byte layout) and signing is slower due to the hypertree traversal. Whether the
-        stateless design is worth that cost depends on the deployment: a signing key that is used
-        from several places, or restored from a backup, makes a leaf counter hard to keep safe. The
-        three lists below are planning heuristics drawn from the sizes and speeds above, not
-        requirements of FIPS 205 or of any policy.
+        The tradeoff: SLH-DSA signatures are significantly larger (7,856 to 49,856 B, FIPS 205 Table
+        2, against about 0.8 to 9 KB for LMS across the SP 800-208 parameter sets, by the RFC 8554
+        byte layout) and signing is slower due to the hypertree traversal. Whether the stateless
+        design is worth that cost depends on the deployment: a signing key that is used from several
+        places, or restored from a backup, makes a leaf counter hard to keep safe. The three lists
+        below are planning heuristics drawn from the sizes and speeds above, not requirements of
+        FIPS 205 or of any policy.
       </p>
     </section>
 
@@ -181,7 +182,7 @@ const Step2Internals: React.FC = () => (
       </h2>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SLH-DSA stacks three primitives. Understanding them explains why signatures are large, why
-        some parameter sets are slow, and what&apos;s actually inside a 7,856-byte signature.
+        some parameter sets are slow, and what&apos;s actually inside a 7,856 B signature.
       </p>
     </section>
 
@@ -510,323 +511,335 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
   onNavigateToWorkshop,
 }) => (
   <div className="space-y-8 w-full">
-    <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">
-        Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)
-      </h2>
-      <div className="grid sm:grid-cols-2 gap-4 text-sm">
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground">Pure SLH-DSA (CKM_SLH_DSA)</div>
-          <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>Hashes the raw message M internally</li>
-            <li>Context strings (§10.2.1) are supported</li>
-            <li>Deterministic mode (§10) is supported</li>
-            <li>Best for most applications</li>
-          </ul>
+    <ReaderSubsection subsectionId="advanced-1">
+      <section className="glass-panel p-6 space-y-4">
+        <h2 className="text-xl font-bold text-foreground">
+          Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)
+        </h2>
+        <div className="grid sm:grid-cols-2 gap-4 text-sm">
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground">Pure SLH-DSA (CKM_SLH_DSA)</div>
+            <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>Hashes the raw message M internally</li>
+              <li>Context strings (§10.2.1) are supported</li>
+              <li>Deterministic mode (§10) is supported</li>
+              <li>Best for most applications</li>
+            </ul>
+          </div>
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground">HashSLH-DSA (CKM_HASH_SLH_DSA_*)</div>
+            <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>Pre-hashes M with an external hash function before signing</li>
+              <li>
+                Pre-hash examples (§10.2.2): SHA-256, SHA-512, SHAKE128 and SHAKE256. SHA-256 and
+                SHAKE128 are appropriate only for category 1 parameter sets.
+              </li>
+              <li>Context strings (0–255 B) are supported, identically to pure SLH-DSA</li>
+              <li>Use when the protocol mandates pre-hashing (e.g. legacy interop)</li>
+            </ul>
+          </div>
         </div>
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground">HashSLH-DSA (CKM_HASH_SLH_DSA_*)</div>
-          <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>Pre-hashes M with an external hash function before signing</li>
-            <li>
-              Pre-hash examples (§10.2.2): SHA-256, SHA-512, SHAKE128 and SHAKE256. SHA-256 and
-              SHAKE128 are appropriate only for category 1 parameter sets.
-            </li>
-            <li>Context strings (0–255 bytes) are supported, identically to pure SLH-DSA</li>
-            <li>Use when the protocol mandates pre-hashing (e.g. legacy interop)</li>
-          </ul>
+        <div className="bg-muted/40 rounded-lg px-3 py-2 text-xs text-muted-foreground">
+          <strong className="text-foreground">HashSLH-DSA message construction (§10.2.2):</strong>{' '}
+          M&apos; = <span className="font-mono">0x01 ‖ len(ctx) ‖ ctx ‖ OID_DER ‖ H(M)</span>. The
+          OID identifies the pre-hash algorithm; example DER encodings appear in Algorithm 23.
         </div>
-      </div>
-      <div className="bg-muted/40 rounded-lg px-3 py-2 text-xs text-muted-foreground">
-        <strong className="text-foreground">HashSLH-DSA message construction (§10.2.2):</strong>{' '}
-        M&apos; = <span className="font-mono">0x01 ‖ len(ctx) ‖ ctx ‖ OID_DER ‖ H(M)</span>. The OID
-        identifies the pre-hash algorithm; example DER encodings appear in Algorithm 23.
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
-    <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">Context Strings — FIPS 205 §§10.2–10.3</h2>
-      <p className="text-xs text-muted-foreground leading-relaxed">
-        The live demo provides separate signing and verification contexts for pure and pre-hash
-        modes. Leave both empty for zero bytes, or use the same label in both fields. Change only
-        the verification context to test rejection. A space is not empty. An engine error does not
-        demonstrate correct rejection; it means the test did not complete successfully.
-      </p>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        A context string is an optional 0–255 byte value passed at sign and verify time. It binds
-        the signature to a{' '}
-        <strong className="text-foreground">specific protocol or application context</strong>,
-        preventing cross-context signature replay attacks.
-      </p>
-      <div className="bg-muted/40 rounded-lg p-4 text-xs space-y-2 text-muted-foreground">
-        <p>
-          <strong className="text-foreground">Example:</strong> A CA signs both OCSP responses and
-          firmware blobs with the same key. By using context{' '}
-          <span className="font-mono">"ca:ocsp"</span> for one and{' '}
-          <span className="font-mono">"ca:firmware"</span> for the other, a valid OCSP signature
-          cannot be repurposed as a firmware signature — verification returns{' '}
-          <span className="font-mono">CKR_SIGNATURE_INVALID</span>.
+    <ReaderSubsection subsectionId="advanced-2">
+      <section className="glass-panel p-6 space-y-4">
+        <h2 className="text-xl font-bold text-foreground">
+          Context Strings — FIPS 205 §§10.2–10.3
+        </h2>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          The live demo provides separate signing and verification contexts for pure and pre-hash
+          modes. Leave both empty for zero bytes, or use the same label in both fields. Change only
+          the verification context to test rejection. A space is not empty. An engine error does not
+          demonstrate correct rejection; it means the test did not complete successfully.
         </p>
-      </div>
-      <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
-        <li>Supported in both pure SLH-DSA and HashSLH-DSA (Algorithm 23 takes ctx)</li>
-        <li>Context must be supplied identically at both sign and verify time</li>
-        <li>Empty context (0 bytes) is the default — most applications use this</li>
-        <li>
-          PKCS#11 v3.2: passed via{' '}
-          <span className="font-mono">CK_SIGN_ADDITIONAL_CONTEXT.pContext</span>
-        </li>
-      </ul>
-    </section>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          A context string is an optional 0–255 byte value passed at sign and verify time. It binds
+          the signature to a{' '}
+          <strong className="text-foreground">specific protocol or application context</strong>,
+          preventing cross-context signature replay attacks.
+        </p>
+        <div className="bg-muted/40 rounded-lg p-4 text-xs space-y-2 text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Example:</strong> A CA signs both OCSP responses and
+            firmware blobs with the same key. By using context{' '}
+            <span className="font-mono">"ca:ocsp"</span> for one and{' '}
+            <span className="font-mono">"ca:firmware"</span> for the other, a valid OCSP signature
+            cannot be repurposed as a firmware signature — verification returns{' '}
+            <span className="font-mono">CKR_SIGNATURE_INVALID</span>.
+          </p>
+        </div>
+        <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
+          <li>Supported in both pure SLH-DSA and HashSLH-DSA (Algorithm 23 takes ctx)</li>
+          <li>Context must be supplied identically at both sign and verify time</li>
+          <li>Empty context (0 B) is the default — most applications use this</li>
+          <li>
+            PKCS#11 v3.2: passed via{' '}
+            <span className="font-mono">CK_SIGN_ADDITIONAL_CONTEXT.pContext</span>
+          </li>
+        </ul>
+      </section>
+    </ReaderSubsection>
 
-    <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">
-        Why can two signatures of the same message differ?
-      </h2>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        SLH-DSA offers two signing modes:
-      </p>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        <strong>Deterministic:</strong> signing the same message with the same key, context and
-        settings produces the same signature.
-      </p>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        <strong>Hedged:</strong> signing adds fresh randomness, so repeating the operation normally
-        produces a different signature. Both signatures should still verify.
-      </p>
-      <h3 className="font-semibold text-foreground">What should you learn from the test?</h3>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        Sign the same inputs twice and compare the results. Identical signatures are expected in
-        deterministic mode; different signatures are normally expected in hedged mode.
-      </p>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        This demonstrates the difference between signing modes. It does not prove that the random
-        generator is good or that the implementation resists attacks.
-      </p>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        Deterministic signing does not need fresh randomness for each signature, but generating the
-        key still requires randomness.
-      </p>
-      <p className="text-xs text-muted-foreground leading-relaxed">
-        Technical note: in deterministic SLH-DSA, opt_rand uses PK.seed, a public value belonging to
-        the key, not zeros. See{' '}
-        <a className="text-primary underline" href="https://doi.org/10.6028/NIST.FIPS.205">
-          FIPS 205 §9.2
-        </a>
-        . In the existing demo, select a signing mode and use “Sign twice and compare” to inspect
-        both signatures and their verification results with identical inputs.
-      </p>
-      <p className="text-xs text-muted-foreground leading-relaxed">
-        PKCS#11 v3.2: set{' '}
-        <span className="font-mono">hedgeVariant = CKH_DETERMINISTIC_REQUIRED</span> in the{' '}
-        <span className="font-mono">CK_SIGN_ADDITIONAL_CONTEXT</span> parameter.
-      </p>
-    </section>
-
-    <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">What the lab tests</h2>
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        A validated SLH-DSA module is checked in three separate ways, and none of them replaces
-        another: algorithm tests, the module&apos;s own self-tests, and the certificate path. A
-        fourth question, whether the algorithm may be used at all, is answered by CNSA 2.0 for
-        national security systems.
-      </p>
-      <div className="space-y-4 text-xs text-muted-foreground">
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground text-sm">
-            1. Algorithm tests (ACVP, draft of 2 October 2026)
-          </div>
-          <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>
-              SLH-DSA has three ACVP modes: keyGen, sigGen and sigVer, all against FIPS 205. Each
-              has one test type, AFT (Algorithm Functional Test).
-            </li>
-            <li>
-              keyGen: the implementation generates a key pair from the provided seed and key values
-              (SK.seed, SK.prf and PK.seed). The server provides at least 10 tests for each
-              combination of capabilities. sigGen: it generates a valid signature from the provided
-              private key, message, context (external interface) and randomness (non-deterministic
-              signing), with at least 13 tests for each combination.
-            </li>
-            <li>
-              sigVer: the server makes its tests by modifying a valid signature: a modified message,
-              modified signature R, SIGFORS or SIGHT parts, a signature that is too long or too
-              short, plus the valid case. The workshop&apos;s NIST sigVer panel replays a few
-              published cases of this kind.
-            </li>
-            <li>
-              Not tested by ACVP, in the specification&apos;s words: &ldquo;that fresh seed values
-              are used for fresh invocations of key generation, that approved deterministic random
-              bit generators (DRBGs) are used with the correct security strengths, that sensitive
-              data is destroyed, that key validation is performed, and that floating point
-              arithmetic is not used.&rdquo;
-            </li>
-          </ul>
-        </div>
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground text-sm">
-            What a vendor registers: the ACVP capability options
-          </div>
-          <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>
-              <span className="font-mono">parameterSets</span>: any of the 12 names, from
-              SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f.
-            </li>
-            <li>
-              <span className="font-mono">signatureInterfaces</span>: &ldquo;internal&rdquo;,
-              &ldquo;external&rdquo;, or both.
-            </li>
-            <li>
-              <span className="font-mono">preHash</span>: &ldquo;pure&rdquo;, &ldquo;preHash&rdquo;
-              (described as &ldquo;Whether SLH-DSA or HashSLH-DSA are supported&rdquo;).{' '}
-              <span className="font-mono">hashAlgs</span> is used if preHash.
-            </li>
-            <li>
-              <span className="font-mono">deterministic</span> (sigGen only): &ldquo;A value of
-              &lsquo;true&rsquo; indicates that deterministic signature generation is supported and
-              a value of &lsquo;false&rsquo; indicates that non-deterministic signature generation
-              is supported.&rdquo; sigVer has signatureInterfaces and preHash but no deterministic
-              field.
-            </li>
-            <li>
-              <span className="font-mono">messageLength</span> (8 to 65536 bits, step 8) and{' '}
-              <span className="font-mono">contextLength</span> (0 to 2040, step 8) as ranges.
-            </li>
-          </ul>
-        </div>
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground text-sm">
-            2. Module self-tests (FIPS 140-3 IG 10.3.A, item 16)
-          </div>
-          <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>
-              For each of signature generation, signature verification and key generation that the
-              module implements, IG 10.3.A requires a cryptographic algorithm self-test (CAST), run
-              before the algorithm&apos;s first use in the approved mode. The signature generation
-              CAST is a known-answer test: fixed values go in and the output is compared with a
-              pre-computed signature (SIG). The verification CAST checks that a known signature
-              verifies (returns true). The key generation CAST uses fixed SK.seed, SK.prf and
-              PK.seed and compares the private key; the public key need not be compared, &ldquo;as
-              the private key contains a copy of the public key&rdquo;.
-            </li>
-            <li>
-              Pure and pre-hash (Notes 27 and 28): if both are implemented and &ldquo;they both
-              share the same underlying cryptographic implementations, a CAST on either one of them
-              is sufficient to meet the CAST requirements for both&rdquo;. This holds for signature
-              generation and, separately, for verification.
-            </li>
-            <li>
-              Hash families (Note 29): a module that supports both SHA2 and SHAKE parameter sets in
-              the approved mode must run the CASTs on at least two parameter sets, one SHA2 and one
-              SHAKE. A module with only one family needs at least one. It is recommended, but not
-              required, to test at least one &ldquo;s&rdquo; and one &ldquo;f&rdquo; set if both are
-              implemented.
-            </li>
-            <li>
-              Tree height (Note 30): the CASTs need only exercise the smallest parameter set (lowest
-              height trees) the module supports.
-            </li>
-            <li>
-              Pairwise consistency test: for FIPS 205 keys it &ldquo;may be limited to confirming
-              the same key identifier (I in the case of LMS, SEED in the case of XMSS and PK.SEED
-              for SLH-DSA) is shared by the resulting public and private key following
-              generation&rdquo;.
-            </li>
-          </ul>
-        </div>
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
-          <div className="font-semibold text-foreground text-sm">
-            3. The certificate path, and 4. CNSA 2.0 status
-          </div>
-          <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
-            <li>
-              NIST&apos;s CAVP page: &ldquo;Cryptographic algorithm validation is a prerequisite of
-              cryptographic module validation.&rdquo; But &ldquo;a product or implementation does
-              not meet the FIPS 140 module validation requirements by simply implementing an
-              Approved security function and acquiring validations for each of the implemented
-              algorithms.&rdquo;
-            </li>
-            <li>
-              ACVTS testing &ldquo;is entirely black-box. The implementation is never provided to
-              NIST or the CAVP in order to receive a validation certificate&rdquo;, and CAVP
-              &ldquo;is not responsible for running those test vectors through the
-              implementation&rdquo;. The CASTs above are a FIPS 140-3 module requirement set by CMVP
-              guidance (IG 10.3.A), separate from the ACVP tests.
-            </li>
-            <li>
-              CNSA 2.0 (NSA FAQ, version 2.2, October 2026): &ldquo;While SLH-DSA is hash-based, it
-              is not part of CNSA and is not approved for any use in NSS.&rdquo; The CNSA 2.0
-              algorithm table lists ML-DSA-87 for digital signatures and LMS and XMSS (NIST SP
-              800-208) for signing firmware and software. See the stateful signatures module for how
-              those are validated.
-            </li>
-          </ul>
-        </div>
-      </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">
-        Sources:{' '}
-        <Link
-          to="/library?ref=ACVP-SLH-DSA-JSON-Specification"
-          className="text-primary hover:underline"
-        >
-          NIST ACVP draft specification for SLH-DSA
-        </Link>{' '}
-        (2 October 2026);{' '}
-        <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
-          CMVP Implementation Guidance for FIPS PUB 140-3
-        </Link>
-        , IG 10.3.A (document updated 19 August 2026); NIST CAVP overview;{' '}
-        <Link to="/library?ref=NSA%20CNSA%202.0%20FAQ" className="text-primary hover:underline">
-          NSA CNSA 2.0 FAQ
-        </Link>{' '}
-        version 2.2. Guidance and test coverage change, so check the current versions. How labs run
-        these steps:{' '}
-        <Link to="/learn/fips-140-3-certification" className="text-primary hover:underline">
-          FIPS 140-3 Certification
-        </Link>{' '}
-        and{' '}
-        <Link to="/learn/acvp-lab-workflow" className="text-primary hover:underline">
-          ACVP Lab Workflow
-        </Link>
-        ; the stateful hash-based schemes:{' '}
-        <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
-          Stateful Hash Signatures
-        </Link>
-        .
-      </p>
-    </section>
-
-    <section className="glass-panel p-6 space-y-3">
-      <h3 className="font-bold text-foreground">Further Reading</h3>
-      <div className="space-y-2">
-        {[
-          {
-            label: 'FIPS 205 & SLH-DSA',
-            url: 'https://csrc.nist.gov/pubs/fips/205/final',
-            desc: 'Full specification: §3–11 cover the primitives, parameter sets, signing, and HashSLH-DSA',
-          },
-          {
-            label: 'SPHINCS+ Round 3',
-            url: 'https://sphincs.org/data/sphincs+-r3.1-specification.pdf',
-            desc: 'Original SPHINCS+ paper with detailed security analysis and parameter justification',
-          },
-        ].map((link) => (
-          <a
-            key={link.url}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
-          >
-            <ExternalLink size={16} className="text-primary shrink-0" />
-            <div>
-              <div className="text-sm font-medium text-foreground">{link.label}</div>
-              <div className="text-xs text-muted-foreground">{link.desc}</div>
-            </div>
+    <ReaderSubsection subsectionId="advanced-3">
+      <section className="glass-panel p-6 space-y-4">
+        <h2 className="text-xl font-bold text-foreground">
+          Why can two signatures of the same message differ?
+        </h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          SLH-DSA offers two signing modes:
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          <strong>Deterministic:</strong> signing the same message with the same key, context and
+          settings produces the same signature.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          <strong>Hedged:</strong> signing adds fresh randomness, so repeating the operation
+          normally produces a different signature. Both signatures should still verify.
+        </p>
+        <h3 className="font-semibold text-foreground">What should you learn from the test?</h3>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Sign the same inputs twice and compare the results. Identical signatures are expected in
+          deterministic mode; different signatures are normally expected in hedged mode.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          This demonstrates the difference between signing modes. It does not prove that the random
+          generator is good or that the implementation resists attacks.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Deterministic signing does not need fresh randomness for each signature, but generating
+          the key still requires randomness.
+        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Technical note: in deterministic SLH-DSA, opt_rand uses PK.seed, a public value belonging
+          to the key, not zeros. See{' '}
+          <a className="text-primary underline" href="https://doi.org/10.6028/NIST.FIPS.205">
+            FIPS 205 §9.2
           </a>
-        ))}
-      </div>
-    </section>
+          . In the existing demo, select a signing mode and use “Sign twice and compare” to inspect
+          both signatures and their verification results with identical inputs.
+        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          PKCS#11 v3.2: set{' '}
+          <span className="font-mono">hedgeVariant = CKH_DETERMINISTIC_REQUIRED</span> in the{' '}
+          <span className="font-mono">CK_SIGN_ADDITIONAL_CONTEXT</span> parameter.
+        </p>
+      </section>
+    </ReaderSubsection>
+
+    <ReaderSubsection subsectionId="advanced-4">
+      <section className="glass-panel p-6 space-y-4">
+        <h2 className="text-xl font-bold text-foreground">What the lab tests</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          A validated SLH-DSA module is checked in three separate ways, and none of them replaces
+          another: algorithm tests, the module&apos;s own self-tests, and the certificate path. A
+          fourth question, whether the algorithm may be used at all, is answered by CNSA 2.0 for
+          national security systems.
+        </p>
+        <div className="space-y-4 text-xs text-muted-foreground">
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground text-sm">
+              1. Algorithm tests (ACVP, draft of 2 October 2026)
+            </div>
+            <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>
+                SLH-DSA has three ACVP modes: keyGen, sigGen and sigVer, all against FIPS 205. Each
+                has one test type, AFT (Algorithm Functional Test).
+              </li>
+              <li>
+                keyGen: the implementation generates a key pair from the provided seed and key
+                values (SK.seed, SK.prf and PK.seed). The server provides at least 10 tests for each
+                combination of capabilities. sigGen: it generates a valid signature from the
+                provided private key, message, context (external interface) and randomness
+                (non-deterministic signing), with at least 13 tests for each combination.
+              </li>
+              <li>
+                sigVer: the server makes its tests by modifying a valid signature: a modified
+                message, modified signature R, SIGFORS or SIGHT parts, a signature that is too long
+                or too short, plus the valid case. The workshop&apos;s NIST sigVer panel replays a
+                few published cases of this kind.
+              </li>
+              <li>
+                Not tested by ACVP, in the specification&apos;s words: &ldquo;that fresh seed values
+                are used for fresh invocations of key generation, that approved deterministic random
+                bit generators (DRBGs) are used with the correct security strengths, that sensitive
+                data is destroyed, that key validation is performed, and that floating point
+                arithmetic is not used.&rdquo;
+              </li>
+            </ul>
+          </div>
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground text-sm">
+              What a vendor registers: the ACVP capability options
+            </div>
+            <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>
+                <span className="font-mono">parameterSets</span>: any of the 12 names, from
+                SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f.
+              </li>
+              <li>
+                <span className="font-mono">signatureInterfaces</span>: &ldquo;internal&rdquo;,
+                &ldquo;external&rdquo;, or both.
+              </li>
+              <li>
+                <span className="font-mono">preHash</span>: &ldquo;pure&rdquo;,
+                &ldquo;preHash&rdquo; (described as &ldquo;Whether SLH-DSA or HashSLH-DSA are
+                supported&rdquo;). <span className="font-mono">hashAlgs</span> is used if preHash.
+              </li>
+              <li>
+                <span className="font-mono">deterministic</span> (sigGen only): &ldquo;A value of
+                &lsquo;true&rsquo; indicates that deterministic signature generation is supported
+                and a value of &lsquo;false&rsquo; indicates that non-deterministic signature
+                generation is supported.&rdquo; sigVer has signatureInterfaces and preHash but no
+                deterministic field.
+              </li>
+              <li>
+                <span className="font-mono">messageLength</span> (8 to 65536 bits, step 8) and{' '}
+                <span className="font-mono">contextLength</span> (0 to 2040, step 8) as ranges.
+              </li>
+            </ul>
+          </div>
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground text-sm">
+              2. Module self-tests (FIPS 140-3 IG 10.3.A, item 16)
+            </div>
+            <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>
+                For each of signature generation, signature verification and key generation that the
+                module implements, IG 10.3.A requires a cryptographic algorithm self-test (CAST),
+                run before the algorithm&apos;s first use in the approved mode. The signature
+                generation CAST is a known-answer test: fixed values go in and the output is
+                compared with a pre-computed signature (SIG). The verification CAST checks that a
+                known signature verifies (returns true). The key generation CAST uses fixed SK.seed,
+                SK.prf and PK.seed and compares the private key; the public key need not be
+                compared, &ldquo;as the private key contains a copy of the public key&rdquo;.
+              </li>
+              <li>
+                Pure and pre-hash (Notes 27 and 28): if both are implemented and &ldquo;they both
+                share the same underlying cryptographic implementations, a CAST on either one of
+                them is sufficient to meet the CAST requirements for both&rdquo;. This holds for
+                signature generation and, separately, for verification.
+              </li>
+              <li>
+                Hash families (Note 29): a module that supports both SHA2 and SHAKE parameter sets
+                in the approved mode must run the CASTs on at least two parameter sets, one SHA2 and
+                one SHAKE. A module with only one family needs at least one. It is recommended, but
+                not required, to test at least one &ldquo;s&rdquo; and one &ldquo;f&rdquo; set if
+                both are implemented.
+              </li>
+              <li>
+                Tree height (Note 30): the CASTs need only exercise the smallest parameter set
+                (lowest height trees) the module supports.
+              </li>
+              <li>
+                Pairwise consistency test: for FIPS 205 keys it &ldquo;may be limited to confirming
+                the same key identifier (I in the case of LMS, SEED in the case of XMSS and PK.SEED
+                for SLH-DSA) is shared by the resulting public and private key following
+                generation&rdquo;.
+              </li>
+            </ul>
+          </div>
+          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-foreground text-sm">
+              3. The certificate path, and 4. CNSA 2.0 status
+            </div>
+            <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>
+                NIST&apos;s CAVP page: &ldquo;Cryptographic algorithm validation is a prerequisite
+                of cryptographic module validation.&rdquo; But &ldquo;a product or implementation
+                does not meet the FIPS 140 module validation requirements by simply implementing an
+                Approved security function and acquiring validations for each of the implemented
+                algorithms.&rdquo;
+              </li>
+              <li>
+                ACVTS testing &ldquo;is entirely black-box. The implementation is never provided to
+                NIST or the CAVP in order to receive a validation certificate&rdquo;, and CAVP
+                &ldquo;is not responsible for running those test vectors through the
+                implementation&rdquo;. The CASTs above are a FIPS 140-3 module requirement set by
+                CMVP guidance (IG 10.3.A), separate from the ACVP tests.
+              </li>
+              <li>
+                CNSA 2.0 (NSA FAQ, version 2.2, October 2026): &ldquo;While SLH-DSA is hash-based,
+                it is not part of CNSA and is not approved for any use in NSS.&rdquo; The CNSA 2.0
+                algorithm table lists ML-DSA-87 for digital signatures and LMS and XMSS (NIST SP
+                800-208) for signing firmware and software. See the stateful signatures module for
+                how those are validated.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Sources:{' '}
+          <Link
+            to="/library?ref=ACVP-SLH-DSA-JSON-Specification"
+            className="text-primary hover:underline"
+          >
+            NIST ACVP draft specification for SLH-DSA
+          </Link>{' '}
+          (2 October 2026);{' '}
+          <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
+            CMVP Implementation Guidance for FIPS PUB 140-3
+          </Link>
+          , IG 10.3.A (document updated 19 August 2026); NIST CAVP overview;{' '}
+          <Link to="/library?ref=NSA%20CNSA%202.0%20FAQ" className="text-primary hover:underline">
+            NSA CNSA 2.0 FAQ
+          </Link>{' '}
+          version 2.2. Guidance and test coverage change, so check the current versions. How labs
+          run these steps:{' '}
+          <Link to="/learn/fips-140-3-certification" className="text-primary hover:underline">
+            FIPS 140-3 Certification
+          </Link>{' '}
+          and{' '}
+          <Link to="/learn/acvp-lab-workflow" className="text-primary hover:underline">
+            ACVP Lab Workflow
+          </Link>
+          ; the stateful hash-based schemes:{' '}
+          <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
+            Stateful Hash Signatures
+          </Link>
+          .
+        </p>
+      </section>
+    </ReaderSubsection>
+
+    <ReaderSubsection subsectionId="advanced-5">
+      <section className="glass-panel p-6 space-y-3">
+        <h3 className="font-bold text-foreground">Further Reading</h3>
+        <div className="space-y-2">
+          {[
+            {
+              label: 'FIPS 205 & SLH-DSA',
+              url: 'https://csrc.nist.gov/pubs/fips/205/final',
+              desc: 'Full specification: §3–11 cover the primitives, parameter sets, signing, and HashSLH-DSA',
+            },
+            {
+              label: 'SPHINCS+ Round 3',
+              url: 'https://sphincs.org/data/sphincs+-r3.1-specification.pdf',
+              desc: 'Original SPHINCS+ paper with detailed security analysis and parameter justification',
+            },
+          ].map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
+            >
+              <ExternalLink size={16} className="text-primary shrink-0" />
+              <div>
+                <div className="text-sm font-medium text-foreground">{link.label}</div>
+                <div className="text-xs text-muted-foreground">{link.desc}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </ReaderSubsection>
 
     <div className="text-center">
       <Button
@@ -866,6 +879,7 @@ export const SLHDSAIntroduction: React.FC<SLHDSAIntroductionProps> = ({ onNaviga
       id: 'advanced',
       label: 'HashSLH-DSA Modes',
       content: <Step4Advanced onNavigateToWorkshop={onNavigateToWorkshop} />,
+      steps: 'auto' as const,
     },
   ]
 

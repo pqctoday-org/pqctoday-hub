@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { BLANK_DOWNLOADS, RecordExportBar } from '@/components/grammar'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { Grid3X3 } from 'lucide-react'
@@ -7,6 +8,8 @@ import { RiskHeatmapGenerator } from '@/components/PKILearning/modules/PQCRiskMa
 import { useRiskRegisterStore, DEFAULT_RISK_ENTRIES } from '@/store/useRiskRegisterStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { useRiskRegisterSeed } from './RiskRegisterBuilderStandalone'
 import { isExecutiveBankOverview } from '@/components/Simulation/autorun/autoRunFill'
 import { bankRiskEntries, BANK_CASE_NOTE } from '@/components/Simulation/autorun/executiveBankCase'
 import { useSimulationStore } from '@/store/useSimulationStore'
@@ -27,6 +30,8 @@ export function RiskHeatmapGeneratorStandalone() {
   const riskEntries = useRiskRegisterStore((s) => s.riskEntries)
   const setRiskEntries = useRiskRegisterStore((s) => s.setRiskEntries)
   const navigate = useNavigate()
+  const { fullSeed } = useRiskRegisterSeed()
+  const seedFromAssessment = () => setRiskEntries(fullSeed)
   const { myFrameworks, myProducts, myThreats } = useExecutiveModuleData()
   const seededFromAssessment =
     riskEntries.length > 0 && riskEntries[0]?.id?.startsWith('assess-risk-')
@@ -59,6 +64,7 @@ export function RiskHeatmapGeneratorStandalone() {
   if (riskEntries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+        <ToolStartBar seedFromAssessment={seedFromAssessment} />
         <div className="text-muted-foreground">
           <Grid3X3 size={32} />
         </div>
@@ -79,14 +85,18 @@ export function RiskHeatmapGeneratorStandalone() {
             Load sample entries
           </Button>
         </div>
+        {/* Blank: the record bar is there, and waits for something to keep. */}
+        <RecordExportBar disabled className="justify-center" downloads={BLANK_DOWNLOADS} />
       </div>
     )
   }
 
   return (
     <div className="space-y-3">
+      <ToolStartBar seedFromAssessment={seedFromAssessment} />
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={['your Risk Register']}
           summary={`Heatmap reflects ${riskEntries.length} risk entr${riskEntries.length !== 1 ? 'ies' : 'y'} from your Risk Register${sources.length ? ` (seeded from ${sources.join(' + ')})` : ''}.`}
           onClear={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
         />

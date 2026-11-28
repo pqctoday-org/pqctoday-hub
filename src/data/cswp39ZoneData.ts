@@ -3,7 +3,7 @@
  * Canonical CSWP.39 Fig 3 — Crypto Agility Strategic Plan zone model.
  *
  * Shared data for:
- *   - The Command Center primary nav (`<CommandCenterStrategicPlan>` + `<CSWP39ZonePanel>`)
+ *   - The Command Center primary nav (the zone strip + `<CSWP39ZonePanel>`)
  *   - The CryptoMgmtModernization learn-module visual (`<CryptoAgilityProcessDiagram>`)
  *
  * Both consumers MUST use these constants — never inline a different zone list.

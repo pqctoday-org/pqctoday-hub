@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+/* eslint-disable testing-library/no-container, testing-library/prefer-screen-queries -- the lanes are marked by data attributes, and the region group is scoped with within() */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { TimelineView } from './TimelineView'
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
-import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
+import { TimelineView } from './TimelineView'
+import { checkFirstScreen } from '@/components/grammar'
+import { timelineData } from '../../data/timelineData'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
 
 vi.mock('@/services/search/useSemanticSearch', async () => {
   const actual = await vi.importActual<typeof useSemanticSearchModule>(
@@ -15,235 +20,158 @@ vi.mock('@/services/search/useSemanticSearch', async () => {
     useSemanticSearch: vi.fn(() => ({ hits: [], mode: 'idle' as const, loading: false })),
   }
 })
-
-// Mock react-router — component uses useSearchParams for deep linking.
-// Stable reference prevents useEffect([searchParams]) from firing on every render.
-const mockSearchParams = new URLSearchParams()
-const mockSetSearchParams = vi.fn()
-vi.mock('react-router', () => ({
-  useSearchParams: () => [mockSearchParams, mockSetSearchParams],
+vi.mock('@/services/knowledge/knowledgeReader', () => ({
+  loadKnowledgeReader: () => new Promise(() => {}),
 }))
 
-// Mock the child components
-vi.mock('./SimpleGanttChart', () => ({
-  SimpleGanttChart: ({
-    data,
-    selectedCountry,
-    countryItems,
-  }: {
-    data: unknown[]
-    selectedCountry: string
-    countryItems: unknown[]
-  }) => (
-    <div data-testid="simple-gantt-chart">
-      <div>Gantt Chart</div>
-      <div>Selected: {selectedCountry}</div>
-      <div>Countries: {countryItems.length}</div>
-      <div>Data rows: {data.length}</div>
-    </div>
-  ),
-}))
+function Probe() {
+  const loc = useLocation()
+  return <div data-testid="location-search">{loc.search}</div>
+}
+const renderAt = (search = '') =>
+  render(
+    <MemoryRouter initialEntries={[`/timeline${search}`]}>
+      <TimelineView />
+      <Probe />
+    </MemoryRouter>
+  )
 
-vi.mock('./MobileTimelineList', () => ({
-  MobileTimelineList: ({ data }: { data: unknown[] }) => (
-    <div data-testid="mobile-timeline-list">
-      <div>Mobile Timeline</div>
-      <div>Data rows: {data.length}</div>
-    </div>
-  ),
-}))
-
-vi.mock('./GanttLegend', () => ({
-  GanttLegend: () => <div data-testid="gantt-legend">Legend</div>,
-}))
+const TOTAL = timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events)).length
 
 describe('TimelineView', () => {
-  describe('Desktop viewport', () => {
-    beforeEach(() => {
-      global.innerWidth = 1024
-      global.innerHeight = 768
-      window.dispatchEvent(new Event('resize'))
-    })
-
-    it('renders the main heading', () => {
-      render(<TimelineView />)
-      expect(screen.getByText('Global Migration Timeline')).toBeInTheDocument()
-    })
-
-    it('renders the description on desktop', () => {
-      render(<TimelineView />)
-      expect(
-        screen.getAllByText(/Compare published post-quantum migration milestones/)[0]
-      ).toBeInTheDocument()
-    })
-
-    it('registers metadata information with the page-actions store (page-action-strip rollout, 2026-08-01)', () => {
-      // dataSource moved off PageHeader into usePageActionsStore — it now
-      // renders in MainLayout's top bar via PageActionStrip, not in
-      // TimelineView's own tree, so this checks the store registration
-      // directly rather than DOM text that no longer exists here.
-      render(<TimelineView />)
-      expect(usePageActionsStore.getState().current?.dataSource).toMatch(/Updated:/)
-    })
-
-    it('renders the Gantt chart on desktop', () => {
-      render(<TimelineView />)
-      expect(screen.getByTestId('simple-gantt-chart')).toBeInTheDocument()
-      expect(screen.getByText('Gantt Chart')).toBeInTheDocument()
-    })
-
-    it('does not render mobile timeline list on desktop', () => {
-      render(<TimelineView />)
-      // Mobile list should not be visible on desktop
-      const mobileList = screen.queryByTestId('mobile-timeline-list')
-      expect(mobileList).toBeInTheDocument() // exists in DOM
-    })
-
-    it('renders the legend', () => {
-      render(<TimelineView />)
-      expect(screen.getByTestId('gantt-legend')).toBeInTheDocument()
-    })
-
-    it('passes correct data to Gantt chart', () => {
-      render(<TimelineView />)
-      const ganttChart = screen.getByTestId('simple-gantt-chart')
-      expect(ganttChart).toHaveTextContent(/Data rows:/)
-      expect(ganttChart).toHaveTextContent(/Countries:/)
-    })
-
-    it('initializes with "All" countries selected', () => {
-      render(<TimelineView />)
-      const ganttChart = screen.getByTestId('simple-gantt-chart')
-      expect(ganttChart).toHaveTextContent('Selected: All')
-    })
+  beforeEach(() => {
+    usePersonaStore.getState().setRegion(null)
+    usePersonaStore.setState({ selectedPersona: null })
   })
 
-  describe('Mobile viewport', () => {
-    beforeEach(() => {
-      global.innerWidth = 375
-      global.innerHeight = 667
-      window.dispatchEvent(new Event('resize'))
-    })
-
-    it('renders the main heading on mobile', () => {
-      render(<TimelineView />)
-      expect(screen.getByText('Global Migration Timeline')).toBeInTheDocument()
-    })
-
-    it('hides description on mobile', () => {
-      render(<TimelineView />)
-      const descriptions = screen.getAllByText(
-        /Compare published post-quantum migration milestones/
-      )
-      // Both mobile (md:hidden) and desktop (hidden md:block) versions exist in DOM
-      expect(descriptions.length).toBeGreaterThan(0)
-    })
-
-    it('renders mobile timeline list on mobile', () => {
-      render(<TimelineView />)
-      expect(screen.getByTestId('mobile-timeline-list')).toBeInTheDocument()
-      expect(screen.getByText('Mobile Timeline')).toBeInTheDocument()
-    })
-
-    it('renders Gantt chart container on mobile (hidden via CSS)', () => {
-      render(<TimelineView />)
-      // Gantt chart exists in DOM but hidden with 'hidden md:block'
-      expect(screen.getByTestId('simple-gantt-chart')).toBeInTheDocument()
-    })
-
-    it('renders the legend on mobile', () => {
-      render(<TimelineView />)
-      expect(screen.getByTestId('gantt-legend')).toBeInTheDocument()
-    })
-
-    it('passes correct data to mobile timeline list', () => {
-      render(<TimelineView />)
-      const mobileList = screen.getByTestId('mobile-timeline-list')
-      expect(mobileList).toHaveTextContent(/Data rows:/)
-    })
+  it('has one H1 and states the count of events it shows', () => {
+    renderAt()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Global Migration Timeline')
+    expect(screen.getByText(`${TOTAL.toLocaleString('en-GB')} records`)).toBeInTheDocument()
   })
 
-  describe('Data handling', () => {
-    it('transforms timeline data to Gantt format', () => {
-      render(<TimelineView />)
-      const ganttChart = screen.getByTestId('simple-gantt-chart')
-      // Verify data is being passed
-      expect(ganttChart).toHaveTextContent(/Data rows:/)
-    })
+  const regionGroup = () =>
+    within(
+      screen
+        .getByRole('group', { name: 'Filter the timeline' })
+        .querySelector('[data-facet-group="region"]') as HTMLElement
+    )
 
-    it('generates country items from timeline data', () => {
-      render(<TimelineView />)
-      const ganttChart = screen.getByTestId('simple-gantt-chart')
-      // Verify country items are generated
-      expect(ganttChart).toHaveTextContent(/Countries:/)
-    })
+  it('the regions of the facet column add up to the events shown', () => {
+    renderAt()
+    const region = screen
+      .getByRole('group', { name: 'Filter the timeline' })
+      .querySelector('[data-facet-group="region"]') as HTMLElement
+    const sum = Array.from(region.querySelectorAll('[data-facet-item]'))
+      .filter((li) => li.getAttribute('data-facet-item') !== 'All')
+      .reduce((n, li) => n + Number(li.querySelector('[data-facet-count]')?.textContent ?? 0), 0)
+    expect(sum).toBe(TOTAL)
   })
 
-  describe('Responsive behavior', () => {
-    it('shows desktop view elements with proper classes', () => {
-      global.innerWidth = 1024
-      render(<TimelineView />)
-
-      const desktopContainer = screen.getByTestId('desktop-view-container')
-      expect(desktopContainer).toHaveClass('hidden', 'md:flex')
-    })
-
-    it('shows mobile view elements with proper classes', () => {
-      global.innerWidth = 375
-      render(<TimelineView />)
-
-      const mobileContainer = screen.getByTestId('mobile-view-container')
-      expect(mobileContainer).toHaveClass('md:hidden')
-    })
+  it('has an Africa region with its detail, and no leftover region', () => {
+    renderAt()
+    const region = regionGroup()
+    expect(region.getByRole('button', { name: /Africa/ })).toBeInTheDocument()
+    expect(region.queryByText('Other places')).not.toBeInTheDocument()
+    expect(region.getAllByText(/with migration records/).length).toBeGreaterThan(0)
   })
 
-  describe('Layout structure', () => {
-    it('renders with proper container classes', () => {
-      render(<TimelineView />)
-      const mainDiv = screen.getByTestId('timeline-view-root')
-      // Full-width — shell (MainLayout) provides the max-w-7xl constraint; no inner cap
-      expect(mainDiv).toBeInTheDocument()
-    })
-
-    it('renders header section with proper spacing', () => {
-      render(<TimelineView />)
-      const headerSection = screen.getByTestId('timeline-header')
-      expect(headerSection).toHaveClass('text-center')
-    })
-
-    it('renders legend in separate section', () => {
-      render(<TimelineView />)
-      const legendContainer = screen.getByTestId('timeline-legend-container')
-      expect(legendContainer).toHaveClass('mt-8')
-    })
+  it('a region is a toggle that writes ?region=', () => {
+    renderAt()
+    fireEvent.click(regionGroup().getByRole('button', { name: /^EU/ }))
+    expect(
+      new URLSearchParams(screen.getByTestId('location-search').textContent ?? '').get('region')
+    ).toBe('eu')
   })
 
-  describe('Phase 3 — semantic search supplement', () => {
-    it('invokes the semantic-search hook with the timeline collection', () => {
-      vi.mocked(useSemanticSearchModule.useSemanticSearch).mockReturnValue({
-        hits: [],
-        mode: 'idle',
-        loading: false,
-      })
-      render(<TimelineView />)
-      const calls = vi.mocked(useSemanticSearchModule.useSemanticSearch).mock.calls
-      expect(calls[0][0]).toBe('timeline')
-    })
+  it('has no separate By region tile row: the first screen goes from At a glance to the chart', () => {
+    renderAt()
+    expect(screen.queryByRole('region', { name: 'By region' })).not.toBeInTheDocument()
+  })
 
-    it('passes the current query into the hook as the user types', () => {
-      vi.mocked(useSemanticSearchModule.useSemanticSearch).mockReturnValue({
-        hits: [],
-        mode: 'idle',
-        loading: false,
-      })
-      render(<TimelineView />)
-      const inputs = screen.getAllByRole('textbox')
-      // Find the search input by placeholder if present, else use first textbox.
-      const searchInput = inputs[0]
-      fireEvent.change(searchInput, { target: { value: 'asia-pacific mandates' } })
-      const calls = vi.mocked(useSemanticSearchModule.useSemanticSearch).mock.calls
-      const lastCall = calls[calls.length - 1]
-      expect(lastCall[1]).toBe('asia-pacific mandates')
-    })
+  it('shows the lanes by phase and the Milestone / Phase facet', () => {
+    renderAt()
+    expect(screen.getByRole('heading', { name: 'Countries' })).toBeInTheDocument()
+    const filter = within(screen.getByRole('group', { name: 'Filter' }))
+    expect(filter.getByRole('button', { name: /^Milestone/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
+    fireEvent.click(filter.getByRole('button', { name: /^Phase/ }))
+    expect(
+      new URLSearchParams(screen.getByTestId('location-search').textContent ?? '').get('kind')
+    ).toBe('phase')
+  })
+
+  it('shows 8 phase lanes and every active event once', () => {
+    const { container } = renderAt('?view=phases')
+    const rows = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-dated-chart] [data-dated-row]')
+    )
+    expect(rows.map((r) => r.getAttribute('data-dated-row'))).toEqual([
+      'lane:Discovery',
+      'lane:Testing',
+      'lane:Migration',
+      'lane:Standardization',
+      'lane:Guidance',
+      'lane:Policy',
+      'lane:Research',
+      'lane:Deadline',
+    ])
+    const drawn = container.querySelectorAll(
+      '[data-dated-chart] [data-mark], [data-dated-chart] [data-bar]'
+    )
+    expect(drawn.length).toBe(TOTAL)
+  })
+
+  it('a search that matches nothing shows the empty state with Clear filters', () => {
+    renderAt('?q=zzzz-no-such-record')
+    expect(screen.getAllByText(/No timeline records match these filters/).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Clear filters' }).length).toBeGreaterThan(0)
+  })
+
+  it('registers the data source with the page-actions store', () => {
+    renderAt()
+    const actions = usePageActionsStore.getState().current
+    expect(actions?.title).toBe('Global Migration Timeline')
+    expect(actions?.dataSource).toMatch(/timeline/i)
+  })
+
+  it('runs the semantic search over the timeline collection with the typed query', () => {
+    renderAt('?q=hybrid')
+    expect(useSemanticSearchModule.useSemanticSearch).toHaveBeenCalledWith(
+      'timeline',
+      'hybrid',
+      expect.anything()
+    )
+  })
+
+  it('is the LIST shape: the first screen holds only the grammar parts, in order', () => {
+    const { container } = renderAt()
+    const root = container.querySelector('[data-page-shape="list"]') as HTMLElement
+    expect(root).not.toBeNull()
+    expect(checkFirstScreen(root, 'list')).toEqual([])
+    const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
+      e.getAttribute('data-shape-slot')
+    )
+    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main', 'sections'])
+    expect(screen.getByText(/have a recorded migration or standardization phase/)).toBeVisible()
+  })
+
+  it('keeps everything else in closed sections: Compare is closed, and opens from ?milestoneA=', () => {
+    renderAt()
+    expect(screen.getByRole('button', { name: /Compare published milestones/ })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
+  })
+
+  it('has one filter row: the lens, the kind pills and the search share it', () => {
+    const { container } = renderAt()
+    const slot = container.querySelector('[data-shape-slot="filters"]') as HTMLElement
+    expect(slot.querySelectorAll('[data-page-part="E"]')).toHaveLength(1)
+    expect(within(slot).getByRole('button', { name: /^Milestone/ })).toBeInTheDocument()
+    expect(within(slot).getByRole('searchbox', { name: 'Search timeline' })).toBeInTheDocument()
   })
 })

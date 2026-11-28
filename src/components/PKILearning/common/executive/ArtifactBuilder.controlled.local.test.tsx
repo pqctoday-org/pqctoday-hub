@@ -76,14 +76,14 @@ describe('ArtifactBuilder opt-in controlled draft', () => {
     expect(save.mock.lastCall![0]).toEqual({
       sample: { topics: ['a'], notes: 'Edited, "sample"\nnote' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
     expect(screen.queryByLabelText('Sample note')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear topics' }))
     expect(screen.queryByLabelText('Sample note')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Edit' }))
     expect(screen.getByRole('checkbox', { name: 'Sample A' })).not.toBeChecked()
     expect(screen.getByLabelText('Sample note')).toHaveValue('Edited, "sample"\nnote')
-    fireEvent.click(screen.getByRole('button', { name: 'Saved · edited since' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(save.mock.lastCall![0]).toEqual({
       sample: { topics: [], notes: 'Edited, "sample"\nnote' },
     })
@@ -110,7 +110,7 @@ describe('ArtifactBuilder opt-in controlled draft', () => {
     expect(screen.getByRole('checkbox', { name: 'Sample A' })).toBeChecked()
     expect(screen.getByLabelText('Sample note')).toHaveValue('Default note')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(save).toHaveBeenCalledTimes(1)
     expect(save.mock.lastCall![0]).toEqual({ sample: { topics: ['a'], notes: 'Default note' } })
   })

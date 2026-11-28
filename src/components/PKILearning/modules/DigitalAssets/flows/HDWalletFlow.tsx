@@ -192,7 +192,7 @@ const KeyDerivationTree: React.FC<KeyDerivationTreeProps> = ({ leaves }) => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 interface HDWalletFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
@@ -211,12 +211,12 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           'Generate 256-bit entropy and convert it to a 24-word BIP39 mnemonic phrase. The mnemonic is the human-readable backup of your wallet — lose it and your funds are gone forever.',
         code: `// 1. Generate Entropy (OpenSSL / SoftHSM3)\n${DIGITAL_ASSETS_CONSTANTS.COMMANDS.COMMON.GEN_ENTROPY}\n\n// 2. Convert to Mnemonic (JS)\nconst mnemonic = bip39.entropyToMnemonic(entropy, wordlist);\nconsole.log(mnemonic);`,
         language: 'javascript',
-        actionLabel: 'Generate Mnemonic',
+        actionLabel: 'Generate mnemonic',
         diagram: <HDWalletFlowDiagram />,
         explanationTable: [
           {
             label: 'Entropy size',
-            value: '256 bits (32 bytes)',
+            value: '256 bits (32 B)',
             description: 'More entropy → more words (256 bits → 24 words). 128 bits → 12 words.',
           },
           {
@@ -252,7 +252,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           'Stretch the mnemonic into a 512-bit binary seed using PBKDF2-HMAC-SHA512. This seed is the root of the entire HD wallet tree.',
         code: `// PBKDF2 Derivation\nconst seed = bip39.mnemonicToSeedSync(mnemonic);\n// PBKDF2-HMAC-SHA512, 2048 iterations, salt = "mnemonic"`,
         language: 'javascript',
-        actionLabel: 'Derive Seed',
+        actionLabel: 'Derive seed',
         explanationTable: [
           {
             label: 'Algorithm',
@@ -279,7 +279,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           },
           {
             label: 'Output',
-            value: '512 bits (64 bytes)',
+            value: '512 bits (64 B)',
             description:
               'The seed. From this single value the entire tree of keys for Bitcoin, Ethereum, Solana and thousands of other coins is deterministically derived.',
           },
@@ -291,7 +291,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         description: HARDENED_DERIVATION.description,
         code: `// BIP32 child key derivation\n// Hardened (i' = i + 2³¹): uses parent PRIVATE key\nHMAC-SHA512(key=chainCode, data=0x00 || privKey || i+0x80000000)\n// → child private key + child chain code\n\n// Non-Hardened (i): uses parent PUBLIC key\nHMAC-SHA512(key=chainCode, data=pubKey || i)\n// → child private key + child chain code\n// WARNING: If child privKey leaks → parent privKey recoverable!\n\n// Ed25519 (SLIP-0010): HARDENED ONLY\n// Non-hardened derivation is undefined → CKR_MECHANISM_PARAM_INVALID`,
         language: 'javascript',
-        actionLabel: 'Demonstrate Derivation',
+        actionLabel: 'Demonstrate derivation',
       },
       {
         id: 'derive',
@@ -300,7 +300,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           'Derive keys and addresses for Bitcoin, Ethereum, and Solana from the seed using BIP44 paths. Bitcoin and Ethereum use secp256k1 (BIP32); Solana uses Ed25519 (SLIP-0010, hardened-only).',
         code: `// Bitcoin (BIP32 / secp256k1)\nconst btcKey = HDKey.fromMasterSeed(seed).derive("${DIGITAL_ASSETS_CONSTANTS.DERIVATION_PATHS.BITCOIN}");\n\n// Ethereum (BIP32 / secp256k1, same master)\nconst ethKey = HDKey.fromMasterSeed(seed).derive("${DIGITAL_ASSETS_CONSTANTS.DERIVATION_PATHS.ETHEREUM}");\n\n// Solana (SLIP-0010 / Ed25519, all-hardened)\nconst solKey = deriveSLIP0010(seed, "${DIGITAL_ASSETS_CONSTANTS.DERIVATION_PATHS.SOLANA}");`,
         language: 'javascript',
-        actionLabel: 'Derive Accounts',
+        actionLabel: 'Derive accounts',
         diagram:
           derivedLeaves.length > 0 ? (
             <KeyDerivationTree leaves={derivedLeaves} />
@@ -315,7 +315,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           "Assess which parts of the HD wallet stack are vulnerable to Shor's algorithm and which symmetric primitives remain quantum-safe.",
         code: '',
         language: 'javascript',
-        actionLabel: 'Show Assessment',
+        actionLabel: 'Show assessment',
         explanationTable: [
           {
             label: 'secp256k1 (BTC / ETH)',
@@ -418,7 +418,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       }
       setSeed(newSeed)
 
-      result = `Seed (${seedSource}):\n${bytesToHex(newSeed)}\n\nLength: ${newSeed.length} bytes`
+      result = `Seed (${seedSource}):\n${bytesToHex(newSeed)}\n\nLength: ${newSeed.length} B`
     } else if (step.id === 'hardened') {
       if (!seed) throw new Error('Seed not found — complete Step 2 first')
 
@@ -754,6 +754,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         error={wizard.error}
         isStepComplete={wizard.isStepComplete}
         onNext={gatedHandleNext}
+        onSkip={wizard.handleNext}
         onBack={wizard.handleBack}
         onComplete={onComplete ?? onBack}
       />
@@ -818,7 +819,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         />
       )}
 
-      <p className="text-[11px] text-muted-foreground/70 text-center pt-4">
+      <p className="text-[11px] text-muted-foreground text-center pt-4">
         Educational browser sandbox — mnemonics, seeds, and derived keys generated here are not for
         production wallets or real funds.
       </p>

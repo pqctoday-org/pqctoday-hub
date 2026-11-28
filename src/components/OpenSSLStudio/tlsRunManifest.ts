@@ -3,7 +3,7 @@ import type { TLSConfig, TLSRunRecord } from '@/store/tls-learning.store'
 import { buildRunManifest, type RunManifest } from '@/services/runManifest'
 
 /** Must equal the tls-simulator entry's `version` in workshopRegistry (pinned by a test). */
-export const TLS_SIMULATOR_VERSION = '1.0.4'
+export const TLS_SIMULATOR_VERSION = '1.0.5'
 
 /** What a TLS simulator run does not show. Shown in the saved record verbatim. */
 export const TLS_RUN_LIMITATIONS = [
@@ -71,7 +71,7 @@ export function tlsRunManifest(i: TlsRunManifestInput, site?: RunManifest['site'
         },
         {
           id: 'size',
-          actual: `${run.handshakeBytes} bytes handshake, ${run.appDataBytes} bytes application data, ${run.totalBytes} bytes total, ${run.roundTrips ?? 1} round trip(s)${run.hrrDetected ? ', HelloRetryRequest' : ''}`,
+          actual: `${run.handshakeBytes} B handshake, ${run.appDataBytes} B application data, ${run.totalBytes} B total, ${run.roundTrips ?? 1} round trip(s)${run.hrrDetected ? ', HelloRetryRequest' : ''}`,
           pass: run.success,
         },
       ],

@@ -55,6 +55,7 @@ import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { HsmReadyGuard, HsmResultRow, toHex, hexSnippet } from '../shared'
 import { downloadCsv } from '@/utils/csvExport'
 import { ProtectedBackupPanel } from './ProtectedBackupPanel'
+import { formatSessionTime } from '@/lib/format'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -123,7 +124,7 @@ const MECH_INFO: MechInfo[] = [
     rfcRef: 'RFC 3394',
     fips140Level: 'FIPS 140-3 L1–L4',
     description:
-      'Deterministic AES-based key wrap with a 64-bit semi-fixed header. Key being wrapped must be a multiple of 8 bytes. Adds 8 bytes of overhead. No padding — target key must be 16, 24, or 32 bytes.',
+      'Deterministic AES-based key wrap with a 64-bit semi-fixed header. Key being wrapped must be a multiple of 8 B. Adds 8 B of overhead. No padding — target key must be 16, 24, or 32 B.',
     keyConstraints:
       'Target must be 8-byte-aligned (128/192/256-bit AES keys). Wrapping key: AES-128/192/256.',
     aws: {
@@ -141,7 +142,7 @@ const MECH_INFO: MechInfo[] = [
     rfcRef: 'RFC 5649',
     fips140Level: 'FIPS 140-3 L1–L4',
     description:
-      'Extension of AES-KW that supports wrapping keys of any length using a 4-byte constant + 4-byte length field as a header. Adds 8 bytes. Preferred over AES-KW when key length is not a multiple of 8 bytes.',
+      'Extension of AES-KW that supports wrapping keys of any length using a 4 B constant + 4 B length field as a header. Adds 8 B. Preferred over AES-KW when key length is not a multiple of 8 B.',
     keyConstraints: 'Target key: any length (padded internally). Wrapping key: AES-128/192/256.',
     aws: {
       supported: true,
@@ -163,9 +164,9 @@ const MECH_INFO: MechInfo[] = [
     nistRef: 'NIST SP 800-38D (2007)',
     fips140Level: 'FIPS 140-3 L1–L4',
     description:
-      'Authenticated encryption mode. When used for key wrapping, the ciphertext includes a 128-bit authentication tag. The 12-byte IV must be unique per wrapping operation — never reuse an IV with the same key. Provides both confidentiality and integrity.',
+      'Authenticated encryption mode. When used for key wrapping, the ciphertext includes a 128-bit authentication tag. The 12 B IV must be unique per wrapping operation — never reuse an IV with the same key. Provides both confidentiality and integrity.',
     keyConstraints:
-      'IV must be exactly 12 bytes (96 bits). Tag is 128 bits. Wrapping key: AES-128/192/256.',
+      'IV must be exactly 12 B (96 bits). Tag is 128 bits. Wrapping key: AES-128/192/256.',
     aws: {
       supported: true,
       note: 'CKM_AES_GCM supported on CloudHSM Client SDK 5. IV management is caller responsibility.',
@@ -210,7 +211,7 @@ const MECH_INFO: MechInfo[] = [
     nistRef: 'NIST SP 800-227 (2025) + FIPS 203 (2024) + SP 800-38F',
     fips140Level: 'FIPS 140-3 (ML-KEM approved 2024)',
     description:
-      'True hybrid key wrapping combining classical ECDH (P-256) and ML-KEM via HKDF-SHA-256 combiner per NIST SP 800-227. ECDH provides classical security guarantee; ML-KEM provides quantum resistance. The combined shared secret (classical_ss || pqc_ss = 64 bytes) is processed through HKDF to derive an AES-256 KEK. The X25519 variant uses this same HKDF combiner; it is a generic hybrid, distinct from X-Wing. No single PKCS#11 composite mechanism exists — implemented as 6 separate PKCS#11 calls.',
+      'True hybrid key wrapping combining classical ECDH (P-256) and ML-KEM via HKDF-SHA-256 combiner per NIST SP 800-227. ECDH provides classical security guarantee; ML-KEM provides quantum resistance. The combined shared secret (classical_ss || pqc_ss = 64 B) is processed through HKDF to derive an AES-256 KEK. The X25519 variant uses this same HKDF combiner; it is a generic hybrid, distinct from X-Wing. No single PKCS#11 composite mechanism exists — implemented as 6 separate PKCS#11 calls.',
     keyConstraints:
       'P-256 + ML-KEM-768 (NIST L3) or ML-KEM-1024 (L5). HKDF info="hybrid-wrap-kek". Output: 3 blobs (ephemeral pubkey + ML-KEM ciphertext + wrapped key).',
     aws: {
@@ -342,7 +343,7 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
                 agreement)
               </li>
               <li>
-                <strong>Combine</strong> — Concatenate classical_ss || pqc_ss (64 bytes)
+                <strong>Combine</strong> — Concatenate classical_ss || pqc_ss (64 B)
               </li>
               <li>
                 <strong>Derive</strong> — HKDF-SHA-256 derives an AES-256 KEK from the combined
@@ -785,7 +786,7 @@ export const KeyWrapPanel = ({
         role: 'secret',
         label: `AES-${unwrapTargetBits} (unwrapped)`,
         variant: String(unwrapTargetBits),
-        generatedAt: new Date().toLocaleTimeString([], { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       addLogEntry({
         mode: wrapMode,
@@ -833,7 +834,7 @@ export const KeyWrapPanel = ({
         role: 'secret',
         label: `AES-${unwrapTargetBits} (unwrapped)`,
         variant: String(unwrapTargetBits),
-        generatedAt: new Date().toLocaleTimeString([], { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       addLogEntry({
         mode: 'indirect',
@@ -903,7 +904,7 @@ export const KeyWrapPanel = ({
         role: 'secret',
         label: `AES-${unwrapTargetBits} (unwrapped)`,
         variant: String(unwrapTargetBits),
-        generatedAt: new Date().toLocaleTimeString([], { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       addLogEntry({
         mode: 'pqc',
@@ -1038,7 +1039,7 @@ export const KeyWrapPanel = ({
       const { pubHandle, privHandle } = hsm_generateRSAWrapKeyPair(M, hSession, rsaKeyBits)
       setRsaPubHandle(pubHandle)
       setRsaPrivHandle(privHandle)
-      const ts = new Date().toLocaleTimeString([], { hour12: false })
+      const ts = formatSessionTime(new Date())
       registerKey(M, hSession, {
         handle: pubHandle,
         family: 'rsa',
@@ -1061,7 +1062,7 @@ export const KeyWrapPanel = ({
     withLoading('gen-hybrid', async () => {
       const M = moduleRef.current!
       const hSession = hSessionRef.current
-      const ts = new Date().toLocaleTimeString([], { hour12: false })
+      const ts = formatSessionTime(new Date())
 
       // ML-KEM pair
       const { pubHandle: mkPub, privHandle: mkPriv } = hsm_generateMLKEMKeyPair(
@@ -1616,7 +1617,7 @@ export const KeyWrapPanel = ({
                     className={`text-[10px] font-mono ${!isValidHex(pastedWrappedHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                   >
                     {isValidHex(pastedWrappedHex)
-                      ? `${hexByteLen(pastedWrappedHex)}B`
+                      ? `${hexByteLen(pastedWrappedHex)} B`
                       : 'invalid hex'}
                   </span>
                 )}
@@ -1643,7 +1644,7 @@ export const KeyWrapPanel = ({
                     <span
                       className={`text-[10px] font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                     >
-                      {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)}B` : 'invalid hex'}
+                      {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)} B` : 'invalid hex'}
                     </span>
                   )}
                 </div>
@@ -1668,7 +1669,7 @@ export const KeyWrapPanel = ({
                       <span
                         className={`text-[10px] font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                       >
-                        {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)}B` : 'invalid hex'}
+                        {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)} B` : 'invalid hex'}
                       </span>
                     )}
                   </div>
@@ -1694,7 +1695,7 @@ export const KeyWrapPanel = ({
                         className={`text-[10px] font-mono ${!isValidHex(pastedAux2Hex) ? 'text-status-error' : 'text-muted-foreground'}`}
                       >
                         {isValidHex(pastedAux2Hex)
-                          ? `${hexByteLen(pastedAux2Hex)}B`
+                          ? `${hexByteLen(pastedAux2Hex)} B`
                           : 'invalid hex'}
                       </span>
                     )}
@@ -1714,7 +1715,7 @@ export const KeyWrapPanel = ({
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <label htmlFor="unwrap-gcm-iv-hex" className="text-xs text-muted-foreground">
-                    GCM IV (hex, 12 bytes)
+                    GCM IV (hex, 12 B)
                   </label>
                   {pastedIvHex && (
                     <span
@@ -1728,7 +1729,7 @@ export const KeyWrapPanel = ({
                   id="unwrap-gcm-iv-hex"
                   value={pastedIvHex}
                   onChange={(e) => setPastedIvHex(e.target.value)}
-                  placeholder="24-char hex (12 bytes)…"
+                  placeholder="24-char hex (12 B)…"
                   className={`w-full h-10 text-xs font-mono bg-muted border rounded px-3 py-2 resize-none text-foreground/80 placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary ${pastedIvHex && hexByteLen(pastedIvHex) !== 12 ? 'border-status-error' : 'border-input'}`}
                 />
               </div>

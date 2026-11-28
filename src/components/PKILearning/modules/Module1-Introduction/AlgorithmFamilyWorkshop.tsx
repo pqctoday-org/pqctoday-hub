@@ -331,7 +331,7 @@ const LatticeVisualization: React.FC<{ onInteract: () => void }> = ({ onInteract
         <Button
           variant="ghost"
           onClick={handleAddNoise}
-          className="flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg border border-border hover:bg-muted transition-colors text-sm text-foreground"
+          className="flex items-center gap-2 px-4 py-2 min-h-touch rounded-lg border border-border hover:bg-muted transition-colors text-sm text-foreground"
         >
           <RefreshCw size={14} />
           Randomize Target
@@ -729,7 +729,7 @@ const CodeBasedVisualization: React.FC<{ onInteract: () => void }> = ({ onIntera
             <Button
               variant="gradient"
               onClick={handleEncode}
-              className="px-4 py-2 min-h-[44px] font-bold rounded-lg transition-colors text-sm"
+              className="px-4 py-2 min-h-touch font-bold rounded-lg transition-colors text-sm"
             >
               Encode with Redundancy
             </Button>

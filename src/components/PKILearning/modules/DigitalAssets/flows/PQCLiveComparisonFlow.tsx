@@ -34,7 +34,7 @@ const COMPARISON_LIVE_OPERATIONS = [
 ]
 
 interface PQCLiveComparisonFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
@@ -281,7 +281,7 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.BITCOIN.EXTRACT_PUB(filenames.ecPriv, filena
 ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.GEN_KEY(filenames.mlPriv)}
 ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.EXTRACT_PUB(filenames.mlPriv, filenames.mlPub)}`,
       language: 'bash' as const,
-      actionLabel: 'Generate Both Keypairs',
+      actionLabel: 'Generate both key pairs',
       customControls: (
         <ComparisonPanel classical={classical} pqc={pqc} showSigs={false} showVerified={false} />
       ),
@@ -300,7 +300,7 @@ openssl pkeyutl -sign -inkey ${filenames.ecPriv} -in ${filenames.msg} -out ${fil
 # Quantum-Safe — ML-DSA-65 (raw message natively, no pre-hash needed)
 ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.SIGN(filenames.mlPriv, filenames.msg, filenames.mlSig)}`,
       language: 'bash' as const,
-      actionLabel: 'Sign with Both Algorithms',
+      actionLabel: 'Sign with both algorithms',
       customControls: (
         <div>
           <ComparisonPanel classical={classical} pqc={pqc} showSigs={true} showVerified={false} />
@@ -323,7 +323,7 @@ openssl pkeyutl -verify -pubin -inkey ${filenames.ecPub} -in ${filenames.msg} -s
 # Verify ML-DSA-65 signature
 ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.msg, filenames.mlSig)}`,
       language: 'bash' as const,
-      actionLabel: 'Verify Both Signatures',
+      actionLabel: 'Verify both signatures',
       customControls: (
         <div className="space-y-4">
           <ComparisonPanel classical={classical} pqc={pqc} showSigs={true} showVerified={true} />
@@ -601,8 +601,8 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
               const ratio = Math.round(mlSig.length / ecSig.length)
               return (
                 `Message: "${DEMO_MESSAGE}"\n\n` +
-                `[PKCS#11] ECDSA P-256 C_Sign(CKM_ECDSA_SHA256): ${ecSig.length} bytes\n` +
-                `[PKCS#11] ML-DSA-65 C_SignMessage:             ${mlSig.length} bytes\n` +
+                `[PKCS#11] ECDSA P-256 C_Sign(CKM_ECDSA_SHA256): ${ecSig.length} B\n` +
+                `[PKCS#11] ML-DSA-65 C_SignMessage:             ${mlSig.length} B\n` +
                 `\nSize ratio: ~${ratio}× larger for ML-DSA-65`
               )
             }
@@ -742,10 +742,10 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
             }))
 
             return (
-              `secp256k1 private key: ${ecPrivFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `secp256k1 public key:  ${ecPubFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `ML-DSA-65 private key: ${mlPrivFile?.data.length ?? '?'} bytes (PEM)\n` +
-              `ML-DSA-65 public key:  ${mlPubFile?.data.length ?? '?'} bytes (PEM)\n` +
+              `secp256k1 private key: ${ecPrivFile?.data.length ?? '?'} B (PEM)\n` +
+              `secp256k1 public key:  ${ecPubFile?.data.length ?? '?'} B (PEM)\n` +
+              `ML-DSA-65 private key: ${mlPrivFile?.data.length ?? '?'} B (PEM)\n` +
+              `ML-DSA-65 public key:  ${mlPubFile?.data.length ?? '?'} B (PEM)\n` +
               `\nKey-generation calls returned; measurements describe only the file outputs present in this sample.`
             )
           }
@@ -809,8 +809,8 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
 
             return (
               `Message: "${DEMO_MESSAGE}"\n\n` +
-              `secp256k1 signature: ${ecSigFile?.data.length ?? '?'} bytes\n` +
-              `ML-DSA-65 signature: ${mlSigFile?.data.length ?? '?'} bytes\n` +
+              `secp256k1 signature: ${ecSigFile?.data.length ?? '?'} B\n` +
+              `ML-DSA-65 signature: ${mlSigFile?.data.length ?? '?'} B\n` +
               `\nSize ratio: ~${ratio}× larger for ML-DSA-65`
             )
           }
@@ -924,7 +924,7 @@ ${DIGITAL_ASSETS_CONSTANTS.COMMANDS.ML_DSA_65.VERIFY(filenames.mlPub, filenames.
             log={hsm.log}
             onClear={hsm.clearLog}
             title="PKCS#11 Call Log — PQC vs Classical"
-            emptyMessage="Click 'Generate Both Keypairs' to see live PKCS#11 operations."
+            emptyMessage="Click 'Generate both key pairs' to see live PKCS#11 operations."
             filterFns={COMPARISON_LIVE_OPERATIONS}
           />
           {hsm.keys.length > 0 && (

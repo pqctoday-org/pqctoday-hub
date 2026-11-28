@@ -109,7 +109,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
         CKM_ECDSA,
         true
       )
-      hsm.addStepLog(`Signed 32-byte digest with CKM_ECDSA (${payload.kind})`)
+      hsm.addStepLog(`Signed 32 B digest with CKM_ECDSA (${payload.kind})`)
       setSignResult({
         attempted: true,
         signed: true,
@@ -136,7 +136,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
         hsm={hsm}
         operations={[
           'C_GenerateKeyPair (secp256k1)',
-          'C_Sign (CKM_ECDSA raw 32-byte digest)',
+          'C_Sign (CKM_ECDSA raw 32 B digest)',
           'C_Verify (CKM_ECDSA)',
         ]}
       />
@@ -144,7 +144,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
       <ScopeTransparencyBanner
         realOps={[
           'Real PKCS#11 C_GenerateKeyPair (secp256k1, CKA_EXTRACTABLE=false) inside SoftHSMv3 WASM',
-          'Real PKCS#11 C_Sign / C_Verify with raw CKM_ECDSA over 32-byte SHA-256 payload digest',
+          'Real PKCS#11 C_Sign / C_Verify with raw CKM_ECDSA over 32 B SHA-256 payload digest',
         ]}
         simulatedOps={[
           'Browser frontend UI spoofing and calldata parsing / policy evaluation in page JavaScript',
@@ -219,7 +219,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
               [
                 {
                   id: 'blind',
-                  label: 'Blind sign (HSM receives raw 32B hash only)',
+                  label: 'Blind sign (HSM receives raw 32 B hash only)',
                 },
                 {
                   id: 'parse-only',
@@ -307,7 +307,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
           </p>
           {signResult.sigHex ? (
             <p className="text-xs font-mono text-muted-foreground break-all">
-              CKM_ECDSA Signature (64B r||s): {signResult.sigHex} (C_Verify:{' '}
+              CKM_ECDSA Signature (64 B r||s): {signResult.sigHex} (C_Verify:{' '}
               {signResult.verified ? (
                 <span className="text-status-success font-semibold">VALID</span>
               ) : (

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -153,5 +153,55 @@ describe('the docked drawer and a dialog the page opens', () => {
     expect(watched.mock.calls.every(([enabled]) => enabled === false)).toBe(true)
     expect(sheet).toHaveClass('z-dialog')
     dialog.remove()
+  })
+})
+
+describe('the docked drawer and the record viewer', () => {
+  const addViewer = () => {
+    const viewer = document.createElement('aside')
+    viewer.setAttribute('data-record-viewer', '')
+    viewer.setAttribute('aria-label', 'Record: CNSA 2.0')
+    document.body.appendChild(viewer)
+    return viewer
+  }
+
+  it('steps behind a viewer that opens while it shows (a record opened from an answer) and comes back when it closes', async () => {
+    mount()
+    const region = screen.getByRole('region', { name: 'Assistant' })
+    expect(region).toHaveClass('z-panel')
+
+    const viewer = addViewer()
+    await waitFor(() => expect(region).toHaveClass('z-panel-behind'))
+
+    viewer.remove()
+    await waitFor(() => expect(region).toHaveClass('z-panel'))
+    expect(region).not.toHaveClass('z-panel-behind')
+  })
+
+  it('stays in front of a viewer that was already open when the drawer opened, and steps behind the next one', async () => {
+    useRightPanelStore.setState({ isOpen: false })
+    const first = addViewer()
+    mount()
+    act(() => useRightPanelStore.setState({ isOpen: true, activeTab: 'chat' }))
+    const region = screen.getByRole('region', { name: 'Assistant' })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(region).toHaveClass('z-panel')
+    expect(region).not.toHaveClass('z-panel-behind')
+
+    // the learner closes that record and opens another one beside the drawer: the newer one is in front
+    first.remove()
+    const second = addViewer()
+    await waitFor(() => expect(region).toHaveClass('z-panel-behind'))
+    second.remove()
+  })
+
+  it('does not watch for viewers in the phone sheet', async () => {
+    layout.value = 'sheet'
+    mount()
+    const sheet = screen.getByRole('dialog', { name: 'Assistant' })
+    const viewer = addViewer()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(sheet).toHaveClass('z-dialog')
+    viewer.remove()
   })
 })

@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { Wrench, Check, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
 import { downloadEngineeringPlan } from '@/services/engineeringPlanBuilder'
 import { softwareData } from '@/data/migrateData'
@@ -62,13 +62,9 @@ export const EngineeringPlanExport: React.FC<Props> = ({ result }) => {
   }
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
+    <RoleButton
       onClick={handleClick}
       disabled={status === 'busy'}
-      className="gap-1.5"
       aria-label="Download engineering migration plan ZIP"
     >
       {status === 'busy' ? (
@@ -83,6 +79,6 @@ export const EngineeringPlanExport: React.FC<Props> = ({ result }) => {
         : status === 'done'
           ? 'Downloaded'
           : 'Engineering migration plan (ZIP)'}
-    </Button>
+    </RoleButton>
   )
 }

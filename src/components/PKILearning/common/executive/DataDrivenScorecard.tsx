@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -13,6 +14,7 @@ import {
 } from './scorecardCoverage'
 import {
   currentKpiValueOrigin,
+  kpiOriginChipWord,
   kpiValueOriginLabel,
   type KpiValueSource,
   type KpiValueOrigin,
@@ -27,6 +29,7 @@ import {
   reportingOnlyStatus,
   withoutNeverEnteredReportingScores,
 } from './reportingOnlyMeasure'
+import { formatDateStamp, formatScore } from '@/lib/format'
 
 export interface ScorecardDimension {
   id: string
@@ -102,6 +105,8 @@ interface DataDrivenScorecardProps {
   onValueOriginsChange?: (origins: Record<string, KpiValueOrigin>) => void
   /** Hide the composite until this share of the weight of the KPIs that can be scored has evidence. */
   minimumCoverageForOverall?: number
+  /** The lens the headline score reads under ("Executive lens"). Default: the scorecard's title. */
+  lens?: string
   /** Structured evidence fields shared by screen, saved artifacts and exports. */
   observations?: Record<string, ScorecardObservation>
   onObservationChange?: (dimensionId: string, observation: ScorecardObservation) => void
@@ -147,6 +152,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
   initialValueOrigins,
   onValueOriginsChange,
   minimumCoverageForOverall = 0,
+  lens,
   observations = {},
   onObservationChange,
 }) => {
@@ -157,7 +163,10 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
     withoutNeverEnteredReportingScores(dimensions, initialScores, initialValueOrigins)
   )
   const [scores, setScores] = useState<Record<string, number>>(() => {
-    const initial: Record<string, number> = {}
+    // Values saved for a KPI the current lens does not show stay with the worksheet, so switching
+    // the lens brings them back (the sample baseline fills every lens, and a KPI that appears
+    // after a switch must not start from 0 while its origin still says "sample").
+    const initial: Record<string, number> = { ...loadedSavedScores }
     for (const d of dimensions) {
       if (!d.reportingOnly || loadedSavedScores?.[d.id] !== undefined) {
         initial[d.id] = loadedSavedScores?.[d.id] ?? d.autoScore ?? 0
@@ -408,7 +417,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
         return d ? valueOrigin(d) : undefined
       }
     )
-    md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+    md += `Generated: ${formatDateStamp(new Date())}\n\n`
     md +=
       'Scored-value coverage is value availability, not evidence verification or production readiness. Sample notes and review labels are learner supplied.\n\n'
     const hasTargets = includeTargetsInExport && dimensions.some((d) => d.target !== undefined)
@@ -518,33 +527,32 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Overall score */}
-      <div className="glass-panel p-6 text-center">
-        {/* Semantic heading, not just styled text — kpi-tracker and
-            kpi-dashboard were the only on-page structure their pages had at
-            all before this (no h1/h2/h3), a real screen-reader nav gap. */}
-        <h2 className="text-sm font-normal text-muted-foreground mb-2">{title} — Overall Score</h2>
-        {overallAvailable ? (
-          <>
-            <p
-              className={`text-3xl md:text-5xl font-bold ${getScoreColor(weightedTotal, colorScale)}`}
-            >
-              {weightedTotal}
-            </p>
-            <p className="text-sm text-muted-foreground mt-1">/100</p>
-          </>
-        ) : (
-          <p className="text-xl md:text-2xl font-bold text-muted-foreground">Not yet available</p>
-        )}
-        <p className="text-sm text-muted-foreground mt-2">
+      {/* Overall score: one headline tile, with the lens and the coverage it rests on. */}
+      <div className="flex flex-col gap-3" data-testid="kpi-overall">
+        <StatTiles
+          title={`${title} — Overall Score`}
+          className="[&_ul]:grid-cols-1"
+          tiles={[
+            {
+              id: 'overall',
+              label: 'Overall score',
+              value: overallAvailable
+                ? formatScore(weightedTotal, lens ?? title, Math.round(scoredValueCoverage * 100))
+                : 'Not yet available',
+              valueTestId: 'kpi-overall-score',
+              origin: { word: overallAvailable ? 'Model' : 'Needs data ›' },
+            },
+          ]}
+        />
+        <p className="text-sm text-muted-foreground">
           Scored-value coverage: {Math.round(scoredValueCoverage * 100)}% of the weight of the KPIs
           that can be scored. This is value availability, not evidence verification or production
           readiness.
           {!overallAvailable && ` — enter sample values before interpreting a combined score.`}
         </p>
-        {description && <p className="text-sm text-muted-foreground mt-3">{description}</p>}
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
         {allowWeightEditing && Math.abs(intendedWeight - 1) > 0.01 && (
-          <p className="text-xs text-status-warning mt-2">
+          <p className="text-xs text-status-warning">
             Configured weights sum to {(intendedWeight * 100).toFixed(0)}% — overall score
             auto-normalises.
           </p>
@@ -568,14 +576,17 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
               {dimensions.map((d) => (
                 <div key={`w-${d.id}`} className="flex items-center gap-3 text-xs">
                   <span className="w-48 truncate text-muted-foreground">{d.label}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
+                  <PairedSlider
+                    id={`kpi-weight-${d.id}`}
+                    label={`${d.label} weight`}
+                    hideLabel
+                    min={0}
+                    max={100}
                     value={Math.round(effectiveWeight(d) * 100)}
-                    onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value, 10) / 100)}
-                    className="flex-1 accent-primary"
+                    onChange={(n) => handleWeightChange(d.id, n / 100)}
+                    suffix="%"
                     disabled={d.disabled || d.reportingOnly}
+                    className="min-w-0 flex-1"
                   />
                   <span className="w-12 text-right font-mono">
                     {d.reportingOnly
@@ -643,7 +654,10 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     {d.label}
                   </p>
                   <p className="text-xs text-muted-foreground">{d.description}</p>
-                  <p className="text-[11px] text-muted-foreground mt-1">Origin: {originLabel(d)}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <OriginChip word={kpiOriginChipWord(valueOrigin(d), d.disabled)} />
+                    <span>Origin: {originLabel(d)}</span>
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {pending ? (
@@ -732,14 +746,15 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     />
                   )}
                   {d.userOverride !== false && (
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
+                    <PairedSlider
+                      id={`kpi-score-${d.id}`}
+                      label={`${d.label} score`}
+                      hideLabel
+                      min={0}
+                      max={100}
                       value={score}
-                      onChange={(e) => handleScoreChange(d.id, parseInt(e.target.value))}
-                      className="w-24 accent-primary"
-                      aria-label={`${d.label} score`}
+                      onChange={(n) => handleScoreChange(d.id, n)}
+                      className="w-64 shrink-0"
                     />
                   )}
                 </div>

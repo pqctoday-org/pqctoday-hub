@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
-import React, { useId, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
-import { ExternalLink, ChevronDown, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ExternalLink } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { JWTInspector } from './workshop/JWTInspector'
 import { PQCJWTSigning } from './workshop/PQCJWTSigning'
@@ -12,9 +11,9 @@ import { JWEEncryption } from './workshop/JWEEncryption'
 import { TokenSizeAnalyzer } from './workshop/TokenSizeAnalyzer'
 import { JOSEProtocolMatrixAudit } from './workshop/JOSEProtocolMatrixAudit'
 import { JWTAttackLab } from './workshop/JWTAttackLab'
-import { clampStep } from '@/utils/clampStep'
+import { StepSections, type SectionSpec } from '@/components/Playground/toolFrame/StepSections'
 
-const SECTIONS = [
+const SECTIONS: Omit<SectionSpec, 'render'>[] = [
   {
     id: 'jwt-inspector',
     title: 'Step 1 — JWT Inspector',
@@ -57,27 +56,20 @@ const SECTIONS = [
   },
 ]
 
+const DEMOS: Record<string, () => React.ReactNode> = {
+  'jwt-inspector': () => <JWTInspector />,
+  'pqc-signing': () => <PQCJWTSigning />,
+  'hybrid-jwt': () => <HybridJWT />,
+  'jwe-encryption': () => <JWEEncryption />,
+  'token-size': () => <TokenSizeAnalyzer />,
+  'matrix-audit': () => <JOSEProtocolMatrixAudit />,
+  'attack-lab': () => <JWTAttackLab />,
+}
+
 export const APISecurityJWTPlayground: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
-  const namespace = useId()
-  // A ?step=N link opens just that section; without one the usual sections open.
-  const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
-    initialStep === undefined
-      ? {
-          'jwt-inspector': false,
-          'pqc-signing': !readAlgorithmLaunch('api-security-jwt'),
-          'hybrid-jwt': !readAlgorithmLaunch('api-security-jwt'),
-          'jwe-encryption': true,
-          'token-size': false,
-          'matrix-audit': false,
-          'attack-lab': false,
-        }
-      : Object.fromEntries(
-          SECTIONS.map((s, i) => [s.id, i === clampStep(initialStep, SECTIONS.length)])
-        )
-  )
-
-  const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
-
+  // A link that names an algorithm (X-Wing) opens on the encryption stage; otherwise the tool
+  // opens on the first stage. ?step=<n> opens any stage and is kept in the address.
+  const launched = Boolean(readAlgorithmLaunch('api-security-jwt'))
   return (
     <div className="space-y-4">
       <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-foreground/80">
@@ -94,45 +86,12 @@ export const APISecurityJWTPlayground: React.FC<{ initialStep?: number }> = ({ i
         </Link>
       </div>
 
-      <div className="space-y-3">
-        {SECTIONS.map(({ id, title, description }) => (
-          <div key={id} className="rounded-lg border border-border bg-card">
-            <Button
-              variant="ghost"
-              id={`${namespace}-${id}-trigger`}
-              aria-expanded={Boolean(expanded[id])}
-              aria-controls={`${namespace}-${id}-panel`}
-              onClick={() => toggle(id)}
-              className="flex w-full items-center justify-start gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors rounded-lg h-auto whitespace-normal"
-            >
-              {expanded[id] ? (
-                <ChevronDown size={16} className="shrink-0 text-primary" />
-              ) : (
-                <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
-              )}
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">{title}</p>
-                <p className="text-xs text-muted-foreground">{description}</p>
-              </div>
-            </Button>
-            <div
-              id={`${namespace}-${id}-panel`}
-              role="region"
-              aria-labelledby={`${namespace}-${id}-trigger`}
-              hidden={!expanded[id]}
-              className="border-t border-border px-4 pb-4 pt-3"
-            >
-              {expanded[id] && id === 'jwt-inspector' && <JWTInspector />}
-              {expanded[id] && id === 'pqc-signing' && <PQCJWTSigning />}
-              {expanded[id] && id === 'hybrid-jwt' && <HybridJWT />}
-              {expanded[id] && id === 'jwe-encryption' && <JWEEncryption />}
-              {expanded[id] && id === 'token-size' && <TokenSizeAnalyzer />}
-              {expanded[id] && id === 'matrix-audit' && <JOSEProtocolMatrixAudit />}
-              {expanded[id] && id === 'attack-lab' && <JWTAttackLab />}
-            </div>
-          </div>
-        ))}
-      </div>
+      <StepSections
+        label="API security workshop steps"
+        sections={SECTIONS.map((s) => ({ ...s, render: DEMOS[s.id] }))}
+        defaultId={launched ? 'jwe-encryption' : 'jwt-inspector'}
+        initialStep={initialStep}
+      />
 
       <div className="pt-2 border-t border-border">
         <Link

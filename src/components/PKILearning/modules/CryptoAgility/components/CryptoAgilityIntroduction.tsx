@@ -20,7 +20,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: What is Crypto Agility? */}
-      <section className="glass-panel p-6">
+      <section data-section-id="what-is-crypto-agility" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Repeat size={24} className="text-primary" />
@@ -251,7 +251,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
       </section>
 
       {/* Section 5: Industry Examples */}
-      <section className="glass-panel p-6">
+      <section data-section-id="industry-case-studies" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
@@ -264,8 +264,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             <p className="text-xs text-muted-foreground">
               Deployed hybrid PQC key agreement (X25519Kyber768, later{' '}
               <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip>) across its
-              network. The combined client key share is 1,216 bytes versus 32 bytes for X25519
-              alone. Chrome reported about a 4% TLS handshake slowdown in its deployment testing.
+              network. The combined client key share is 1,216 B versus 32 B for X25519 alone. Chrome
+              reported about a 4% TLS handshake slowdown in its deployment testing.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

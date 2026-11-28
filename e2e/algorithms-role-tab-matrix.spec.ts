@@ -66,7 +66,7 @@ for (const role of ROLES) {
         }`,
       })
       const trigger = page.locator(`[data-workshop-target="tab-${tab}"]`)
-      await expect(trigger).toHaveAttribute('data-state', 'active', { timeout: 20_000 })
+      await expect(trigger).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
       await expect(
         page.locator(
           `[data-workshop-target="section-algorithm-${tab === 'support' ? 'protocol-support' : tab === 'landscape' ? 'industry-landscape' : tab}"]`
@@ -123,8 +123,9 @@ test('phone Detailed Comparison supports a bounded three-pick comparison without
     .getByRole('button', { name: /Compare side-by-side/ })
     .last()
     .click()
-  await expect(page.getByText(/Swipe across up to (3|three) picks/)).toBeVisible()
-  await expect(page.locator('article')).toHaveCount(2)
+  // The comparison is one block of at most three columns: the fixed baseline and the two picks.
+  await expect(page.getByRole('heading', { name: /Comparing 2 Algorithms/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(2)
 
   const overflow = await page.evaluate(
     () => document.body.scrollWidth - document.documentElement.clientWidth
@@ -140,11 +141,21 @@ for (const width of [320, 390]) {
     await seedRole(page, 'cert-engineer')
 
     await page.goto('/algorithms?tab=landscape')
-    await expect(page.getByRole('heading', { name: 'Industry use cases' })).toBeVisible({
-      timeout: 20_000,
-    })
-    await page.locator('button[data-industry]').first().click()
-    await expect(page.getByRole('button', { name: /All industries/ })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Industry Landscape' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+      { timeout: 20_000 }
+    )
+    const industryCard = page.locator('button[data-industry]').first()
+    const industry = (await industryCard.getAttribute('data-industry')) ?? ''
+    expect(industry).not.toBe('')
+    await industryCard.click()
+    // The industry opens in place: its own "In this industry" tiles and its use cases, with the
+    // industry held in the address (the way back to every industry is the Filters sheet's All).
+    await expect(page.getByRole('region', { name: /^In this industry/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: industry, exact: true })).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('industry')).toBe(industry)
+    await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible()
     const coverageLayout = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth
       return {
@@ -172,12 +183,10 @@ for (const width of [320, 390]) {
     ).toBeLessThanOrEqual(1)
 
     await page.goto('/algorithms?tab=validation&section=attacks')
-    await expect(
-      page.getByText(
-        /These records describe attacks demonstrated against particular implementations/
-      )
-    ).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByText('Reviewed sources').first()).toBeVisible()
+    await expect(page.getByText('Implementation Attack Evidence')).toBeVisible({
+      timeout: 20_000,
+    })
+    await expect(page.getByText('Mitigation considerations').first()).toBeVisible()
     const matrixLayout = await page.evaluate(() => {
       const viewportWidth = document.documentElement.clientWidth
       return {

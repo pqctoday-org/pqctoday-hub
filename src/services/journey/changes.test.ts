@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   computeObjectiveChanges,
   groupChanges,
+  lessonsCoveredByCards,
+  takeFirstOnSwap,
   CHANGE_LABEL,
   type ObjectiveChange,
 } from './changes'
 import { buildBuiltOn, sectionsOfLesson, takeFirstTags } from './curriculum'
 import { lessonByTag } from './lessons'
+import retroTracked from '@/data/retroTrackedSections.json'
 import type { BuiltOn, Objective, Step } from './types'
 
 // TLS Basics (LM-008): takes pqc-101 and pqc-algorithms first, has sections, a Playground tool with a
@@ -16,6 +19,9 @@ const TLS = 'LM-008'
 const BUSINESS = 'LM-036'
 const tls = lessonByTag(TLS)!
 const sections = sectionsOfLesson(tls.id)
+// Section ids that release 4.229.0 gave to headings the lesson already had: not new text.
+const retro = new Set((retroTracked.lessons as Record<string, string[]>)[tls.id] ?? [])
+const added = sections.filter((s) => !retro.has(s.id))
 
 const step = (tag: string, n: number, extra: Partial<Step> = {}): Step => ({
   id: `o-s${n}`,
@@ -62,15 +68,23 @@ describe('an objective that is up to date', () => {
 describe('a new section', () => {
   it('is reported for a section the lesson now has and the objective was built without', () => {
     const o = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(1)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => id !== added[0].id)
     })
     const [c, ...rest] = computeObjectiveChanges(o)
     expect(rest).toEqual([])
     expect(c.kind).toBe('new-section')
     expect(CHANGE_LABEL[c.kind]).toBe('New section')
-    expect(c.subject).toBe(sections[0].label)
-    expect(c.href).toBe(`/learn/${tls.id}?section=${sections[0].id}`)
+    expect(c.subject).toBe(added[0].label)
+    expect(c.href).toBe(`/learn/${tls.id}?section=${added[0].id}`)
     expect(c.stepId).toBe(o.steps.find((s) => s.resourceTag === TLS)!.id)
+  })
+
+  it('is not reported for a section id that gave an existing heading its own address (4.229.0)', () => {
+    expect(retro.size).toBeGreaterThan(0)
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => !retro.has(id))
+    })
+    expect(computeObjectiveChanges(o)).toEqual([])
   })
 })
 
@@ -227,7 +241,9 @@ describe('a retired step', () => {
 describe('answering a change', () => {
   it('hides it once acknowledged, and only that one', () => {
     const o = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(2)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter(
+        (id) => id !== added[0].id && id !== added[1].id
+      )
       b.lessons[TLS].tools['tls-simulator'] = '0.9.0'
     })
     const all = computeObjectiveChanges(o)
@@ -248,12 +264,13 @@ describe('an objective with no record of what it was built on', () => {
 describe('the same change in several objectives', () => {
   const two = () => {
     const a = objective(withPrereqs, (b) => {
-      b.lessons[TLS].sections = b.lessons[TLS].sections.slice(1)
+      b.lessons[TLS].sections = b.lessons[TLS].sections.filter((id) => id !== added[0].id)
     })
     const b = {
       ...objective(
         withPrereqs,
-        (x) => (x.lessons[TLS].sections = x.lessons[TLS].sections.slice(1))
+        (x) =>
+          (x.lessons[TLS].sections = x.lessons[TLS].sections.filter((id) => id !== added[0].id))
       ),
       id: 'o2',
     }
@@ -276,5 +293,75 @@ describe('the same change in several objectives', () => {
     }
     const groups = groupChanges([mk('o'), mk('o2')].flatMap((o) => computeObjectiveChanges(o)))
     expect(groups.map((g) => g.objectiveIds)).toEqual([['o'], ['o2']])
+  })
+})
+
+describe('the lessons the objective’s own cards tell about (one notice per revision)', () => {
+  const sectionTag = `${TLS}/s:${sections[0].id}`
+  const version = tls.contentVersion ?? 1
+
+  it('covers a lesson with a waiting "Lesson revised" card, and a lesson with a waiting "Curriculum changed" card', () => {
+    const revised = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    expect(
+      lessonsCoveredByCards(revised, [{ tag: sectionTag, contentVersion: version - 1 }])
+    ).toEqual([TLS])
+    const [, ...others] = takeFirstTags(TLS)
+    const needs = objective([...others, TLS], (b) => {
+      b.prerequisites[TLS] = others
+    })
+    expect(lessonsCoveredByCards(needs)).toEqual([TLS])
+  })
+
+  it('does not cover a revised lesson the cards say nothing about', () => {
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    expect(computeObjectiveChanges(o)).toEqual([])
+    expect(lessonsCoveredByCards(o)).toEqual([])
+  })
+
+  it('keeps the lesson covered after the learner answers the card, so the other notice does not come back', () => {
+    const comments = [{ tag: sectionTag, contentVersion: version - 1 }]
+    const o = objective(withPrereqs, (b) => {
+      b.lessons[TLS].version = 0
+    })
+    const [card] = computeObjectiveChanges(o, comments)
+    const answered = { ...o, acknowledged: [card.id] }
+    expect(computeObjectiveChanges(answered, comments)).toEqual([])
+    expect(lessonsCoveredByCards(answered, comments)).toEqual([TLS])
+    // Also when the comment is gone and only the record of the answer remains.
+    expect(lessonsCoveredByCards(answered, [])).toEqual([TLS])
+  })
+
+  it('keeps the lesson covered after the learner added the new required step', () => {
+    const [first, ...others] = takeFirstTags(TLS)
+    const o = objective([...others, TLS], (b) => {
+      b.prerequisites[TLS] = others
+    })
+    const [card] = computeObjectiveChanges(o)
+    expect(card.addTag).toBe(first)
+    // What the store does when the learner presses Add and the card is answered.
+    const added = {
+      ...o,
+      steps: [...o.steps, step(first, 20)],
+      acknowledged: [card.id],
+    }
+    expect(computeObjectiveChanges(added)).toEqual([])
+    expect(lessonsCoveredByCards(added)).toEqual([TLS])
+  })
+})
+
+describe('the take-first lessons of a swapped-in lesson', () => {
+  it('lists those the objective does not hold, by title, and none it holds', () => {
+    const need = takeFirstTags('LM-074')
+    expect(need.length).toBeGreaterThanOrEqual(2)
+    const none = objective(['LM-032'])
+    expect(takeFirstOnSwap(none, 'LM-074').map((l) => l.tag)).toEqual(need)
+    expect(takeFirstOnSwap(none, 'LM-074')[0].title).toBe(lessonByTag(need[0])!.title)
+    const holdsOne = objective([need[0], 'LM-032'])
+    expect(takeFirstOnSwap(holdsOne, 'LM-074').map((l) => l.tag)).toEqual(need.slice(1))
+    expect(takeFirstOnSwap(objective([...need, 'LM-032']), 'LM-074')).toEqual([])
   })
 })

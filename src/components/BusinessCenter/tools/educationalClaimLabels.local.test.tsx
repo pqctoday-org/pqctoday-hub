@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Button } from '@/components/ui/button'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { KmipProtocolExplorer } from '@/components/PKILearning/modules/KmsPqc/workshop/KmipProtocolExplorer'
@@ -117,7 +117,9 @@ describe('educational selections do not establish performed checks', () => {
   })
   it('preserves a preselected TLS topic in exported and saved sample inputs without verification', () => {
     render(<InfraModernizationPlanner />)
-    expect(screen.getByRole('button', { name: 'TLS 1.3' })).toHaveAttribute('aria-pressed', 'true')
+    // The planner groups its inputs as an accordion; the protocol topics are in the Network group.
+    fireEvent.click(screen.getByRole('button', { name: /^Network & Middleboxes/ }))
+    expect(screen.getByRole('switch', { name: 'TLS 1.3' })).toBeChecked()
     expect(screen.getByTestId('export-content')).toHaveTextContent(
       'Selected protocol planning topics: - TLS 1.3'
     )
@@ -129,16 +131,16 @@ describe('educational selections do not establish performed checks', () => {
     const doc = saved.mock.calls[0][0]
     expect(doc.inputs.protocols['TLS 1.3']).toBe(true)
     expect(doc.data).toContain('This tool executes no handshakes')
-    fireEvent.click(screen.getByRole('button', { name: 'TLS 1.3' }))
+    fireEvent.click(screen.getByRole('switch', { name: 'TLS 1.3' }))
     expect(screen.getByTestId('export-content')).toHaveTextContent('No protocol topics selected.')
   })
   it('allows skipping straight to the last Merkle page but claims only self-marked review', () => {
     render(<MerkleWorkshopSteps initialStep={4} />)
-    fireEvent.click(screen.getByRole('button', { name: /Complete/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     expect(screen.getByText('Workshop review marked complete')).toBeInTheDocument()
     expect(screen.getByText(/Navigation and this button do not establish/)).toBeInTheDocument()
     expect(screen.queryByText(/You have built a Merkle tree/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     fireEvent.click(screen.getByRole('button', { name: 'Yes, reset' }))
     expect(screen.queryByText('Workshop review marked complete')).not.toBeInTheDocument()
   })
@@ -148,6 +150,8 @@ describe('educational selections do not establish performed checks', () => {
         <SponsorView />
       </MemoryRouter>
     )
+    const enterprise = screen.getByRole('heading', { name: 'Enterprises' }).closest('li')!
+    fireEvent.click(within(enterprise).getByRole('button', { name: /Read more/ }))
     expect(
       screen.getByText('Illustrative assessment report with sample planning inputs')
     ).toBeInTheDocument()

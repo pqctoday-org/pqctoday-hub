@@ -548,11 +548,11 @@ export const PROBE_KINDS: readonly ProbeKind[] = [
     applies: (op) => s(op).output,
     expected: () => 'CKR_BUFFER_TOO_SMALL',
     title: (op) =>
-      `${s(op).call} into a 1-byte buffer → CKR_BUFFER_TOO_SMALL, required length returned, operation still active`,
+      `${s(op).call} into a 1 B buffer → CKR_BUFFER_TOO_SMALL, required length returned, operation still active`,
     steps: (op) =>
       s(op).style === 'single'
-        ? `${s(op).call} with a NULL output buffer → CKR_OK and length L ≥ 1; ${s(op).call} with a 1-byte buffer → CKR_BUFFER_TOO_SMALL and *pul…Len ≥ 2`
-        : `${s(op).init} → CKR_OK; ${s(op).call} with a NULL output buffer → CKR_OK and length L ≥ 1; ${s(op).call} with a 1-byte buffer → CKR_BUFFER_TOO_SMALL and *pul…Len ≥ 2; ${s(op).call} with an L-byte buffer → CKR_OK (the operation stayed active)`,
+        ? `${s(op).call} with a NULL output buffer → CKR_OK and length L ≥ 1; ${s(op).call} with a 1 B buffer → CKR_BUFFER_TOO_SMALL and *pul…Len ≥ 2`
+        : `${s(op).init} → CKR_OK; ${s(op).call} with a NULL output buffer → CKR_OK and length L ≥ 1; ${s(op).call} with a 1 B buffer → CKR_BUFFER_TOO_SMALL and *pul…Len ≥ 2; ${s(op).call} with an L-byte buffer → CKR_OK (the operation stayed active)`,
     citation: (op) =>
       `PKCS #11 v3.2 §5.2 (variable-length output convention: NULL buffer → CKR_OK + length; buffer too small → CKR_BUFFER_TOO_SMALL and the length needed)${s(op).style === 'single' ? '' : `, ${s(op).callSection} (CKR_BUFFER_TOO_SMALL does not terminate the operation)`}`,
     whyNotCovered: WHY_PARAM,
@@ -569,7 +569,7 @@ export const PROBE_KINDS: readonly ProbeKind[] = [
       !(r.param === 'ecdh1' && (op === 'encapsulate' || op === 'decapsulate')),
     expected: () => 'CKR_MECHANISM_PARAM_INVALID',
     title: (op) =>
-      `${s(op).init ?? s(op).call} with a 1-byte mechanism parameter → CKR_MECHANISM_PARAM_INVALID`,
+      `${s(op).init ?? s(op).call} with a 1 B mechanism parameter → CKR_MECHANISM_PARAM_INVALID`,
     steps: (op) =>
       `valid key; the mechanism's required parameter replaced by a single byte (ulParameterLen = 1); ${s(op).init ?? s(op).call} → CKR_MECHANISM_PARAM_INVALID`,
     citation: (op) =>
@@ -1108,7 +1108,7 @@ export const V33_DRAFT_ERROR_PATHS: readonly V33ErrorPathCase[] = [
     expected: 'CKR_DATA_LEN_RANGE',
     draft: 'draft-fixes-refusal',
     draftCitation:
-      'comp_sig.md: the mechanism "MUST require PH(M)" to be the set’s hash length (64 bytes for a SHA512 set); no code named',
+      'comp_sig.md: the mechanism "MUST require PH(M)" to be the set’s hash length (64 B for a SHA512 set); no code named',
     engineCitation: 'native/composite_sig.rs message_representative (engine commit 48967aee)',
     convention:
       'v3.2 §5.1.6 CKR_DATA_LEN_RANGE, "the plaintext input data to a cryptographic operation has a bad length", listed for C_Sign and C_Verify',

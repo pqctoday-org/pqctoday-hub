@@ -7,49 +7,52 @@
  * module they were on (59 of 65 module ids are quiz categories). Nothing
  * renders for a module with no category or no questions.
  */
-import { Link } from 'react-router'
-import { GraduationCap, ArrowRight } from 'lucide-react'
+import { CardGrid } from '@/components/grammar'
 import { quizCategories } from '@/data/quizDataLoader'
 import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
-import { cn } from '@/lib/utils'
 
 interface UnderstandingCheckCardProps {
   moduleId: string
   moduleTitle: string
   className?: string
+  /** The card sits in a closed section that names it. */
+  hideTitle?: boolean
+}
+
+/** How many questions the lesson's quiz category holds, or 0 when it has none. */
+export function understandingCheckCount(moduleId: string): number {
+  const cat = quizCategories.find((c) => c.id === resolveModuleQuizCategory(moduleId))
+  return cat?.questionCount ?? 0
 }
 
 export function UnderstandingCheckCard({
   moduleId,
   moduleTitle,
   className,
+  hideTitle,
 }: UnderstandingCheckCardProps) {
   const quizCategory = resolveModuleQuizCategory(moduleId)
-  const cat = quizCategories.find((c) => c.id === quizCategory)
-  if (!cat || cat.questionCount === 0) return null
+  const count = understandingCheckCount(moduleId)
+  if (count === 0) return null
   return (
-    <section
-      aria-label="Check your understanding"
-      data-testid="understanding-check"
-      className={cn('glass-panel p-4 sm:p-5', className)}
-    >
-      <div className="flex items-center gap-2">
-        <GraduationCap size={18} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 className="text-sm font-semibold font-display text-heading">
-          Check your understanding
-        </h2>
-      </div>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        {cat.questionCount} {cat.questionCount === 1 ? 'question' : 'questions'} on {moduleTitle},
-        each with its answer and the reason.
-      </p>
-      <Link
-        to={`/learn/quiz?category=${quizCategory}`}
-        className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-      >
-        Take the quiz
-        <ArrowRight size={14} aria-hidden="true" />
-      </Link>
-    </section>
+    <div data-testid="understanding-check" className={className}>
+      <CardGrid
+        title="Check your understanding"
+        hideTitle={hideTitle}
+        cards={[
+          {
+            id: 'quiz',
+            title: 'Check your understanding',
+            body: (
+              <span className="type-small text-muted-foreground">
+                {count} {count === 1 ? 'question' : 'questions'} on {moduleTitle}, each with its
+                answer and the reason.
+              </span>
+            ),
+            action: { label: 'Take the quiz', href: `/learn/quiz?category=${quizCategory}` },
+          },
+        ]}
+      />
+    </div>
   )
 }

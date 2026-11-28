@@ -45,6 +45,9 @@ vi.mock('@/utils/katRunner', async (original) => ({
 import { SuciFlow } from './SuciFlow'
 const section = () =>
   screen.getByRole('region', { name: 'Profile B fixed-vector exercise instructions' })
+// One panel, one button; the published comparison and the algorithm tests are counted apart.
+const published = async () =>
+  within(section()).findByRole('region', { name: 'Official Profile B fixed-vector comparison' })
 const steps = ['3-ecdh', '4-kdf', '5-encrypt', '6-mac', '7-e2e']
 function result(spec: KatTestSpec, status = 'pass') {
   return {
@@ -71,26 +74,23 @@ beforeEach(() => {
   controlled.register.mockReset()
 })
 describe('SUCI separate functional wizard and fixed published comparison', () => {
-  it('runs all five actual configured reference kinds and leaves unrelated algorithm cases separate', async () => {
+  it('runs all five actual configured reference kinds and counts unrelated algorithm cases apart from them', async () => {
     render(<SuciFlow onBack={vi.fn()} initialProfile="B" />)
-    fireEvent.click(within(section()).getByRole('button', { name: 'Run standard KATs' }))
-    await within(section()).findByText('5 passed')
-    expect(controlled.run.mock.calls.map(([s]) => s.kind.step)).toEqual(steps)
+    fireEvent.click(within(section()).getByRole('button', { name: 'Run known-answer checks' }))
+    await within(await published()).findByText('5 of 5 passed')
+    expect(controlled.run.mock.calls.slice(0, 5).map(([s]) => s.kind.step)).toEqual(steps)
     expect(within(section()).getByTestId('kat-run-status')).toHaveTextContent(
-      '5 of 5 checks passed'
+      'Official Profile B fixed-vector comparison: 5 of 5 checks passed.'
     )
-    const other = screen.getByText('5G PQC Known Answer Tests')
-    // The panel has no region of its own; its enclosing card is the accessible heading's container.
-    // eslint-disable-next-line testing-library/no-node-access
-    const panel = other.closest('.glass-panel') as HTMLElement
-    fireEvent.click(within(panel).getByRole('button', { name: 'Run known-answer checks' }))
-    await within(panel).findByText('4 passed')
+    await within(section()).findByText(/^4 of [45] passed$/)
     expect(controlled.run.mock.calls.slice(5).map(([s]) => [s.id, s.kind])).toEqual([
       ['5g-suci-encap', { type: 'mlkem-encap-roundtrip', variant: 768 }],
       ['5g-gnb-decap', { type: 'mlkem-decap', variant: 768 }],
       ['5g-nas-sigver', { type: 'mldsa-sigver', variant: 65 }],
       ['5g-suci-ecdh-b', { type: 'ecdh-derive', curve: 'P-256' }],
     ])
+    // The five published checks are never pooled with the algorithm cases.
+    expect(within(section()).queryByText('9 of 9 passed')).not.toBeInTheDocument()
     expect(controlled.generate).not.toHaveBeenCalled()
   })
   it.each(['fail', 'error', 'skip'])(
@@ -105,16 +105,16 @@ describe('SUCI separate functional wizard and fixed published comparison', () =>
         )
       )
       render(<SuciFlow onBack={vi.fn()} initialProfile="B" />)
-      const run = within(section()).getByRole('button', { name: 'Run standard KATs' })
+      const run = within(section()).getByRole('button', { name: 'Run known-answer checks' })
       fireEvent.click(run)
-      await within(section()).findByText('4 passed')
-      expect(within(section()).queryByText('5 passed')).not.toBeInTheDocument()
+      await within(await published()).findByText(/^4 of [45] passed$/)
+      expect(within(await published()).queryByText('5 of 5 passed')).not.toBeInTheDocument()
       expect(within(section()).getByTestId('kat-run-status')).toHaveTextContent(
         status === 'skip' ? '1 not tested' : status === 'error' ? '1 could not run' : '1 failed'
       )
       controlled.run.mockImplementation((spec: KatTestSpec) => Promise.resolve(result(spec)))
       fireEvent.click(run)
-      await within(section()).findByText('5 passed')
+      await within(await published()).findByText('5 of 5 passed')
     }
   )
   it('keeps fixed inputs separate from editable SUPI/profile and random key operations never gain a GSMA/KAT result', async () => {
@@ -122,7 +122,7 @@ describe('SUCI separate functional wizard and fixed published comparison', () =>
     fireEvent.change(screen.getByPlaceholderText('310260123456789'), {
       target: { value: '310260987654321' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Execute Step' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Run step' }))
     await screen.findByRole('button', { name: /SoftHSM3 output/ })
     expect(controlled.generate).toHaveBeenCalledWith('B', 'hybrid')
     expect(controlled.pair).toHaveBeenCalledWith(
@@ -138,9 +138,9 @@ describe('SUCI separate functional wizard and fixed published comparison', () =>
     ).not.toBeInTheDocument()
     expect(screen.queryByText(/matches GSMA Reference precisely/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByTestId('profile-a-btn'))
-    fireEvent.click(within(section()).getByRole('button', { name: 'Run standard KATs' }))
-    await within(section()).findByText('5 passed')
-    expect(controlled.run.mock.calls.map(([s]) => s.kind.step)).toEqual(steps)
+    fireEvent.click(within(section()).getByRole('button', { name: 'Run known-answer checks' }))
+    await within(await published()).findByText('5 of 5 passed')
+    expect(controlled.run.mock.calls.slice(0, 5).map(([s]) => s.kind.step)).toEqual(steps)
     expect(within(section()).getByText(/MCC\|MNC 274012, MSIN 001002086/)).toBeInTheDocument()
   })
 })

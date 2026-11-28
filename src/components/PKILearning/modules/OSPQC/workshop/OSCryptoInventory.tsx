@@ -3,7 +3,6 @@ import React, { useState, useMemo } from 'react'
 import { AlertTriangle, CheckCircle, Clock, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { EDUCATION_NOTICE } from '@/data/educationNotice'
 import { migrateLayerHref } from '@/utils/migrateLinks'
 import rawManifest from '../manifest'
@@ -220,7 +219,6 @@ export const OSCryptoInventory: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <VendorCoverageNotice migrateLayer="OS" className="mb-2" />
       <OsTlsPolicyEvidence />
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

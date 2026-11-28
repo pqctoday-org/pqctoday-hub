@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const { route, width } of [
   { route: '/business/tools/vendor-scorecard', width: 1280 },
@@ -20,10 +21,8 @@ for (const { route, width } of [
       )
     })
     await page.goto(route)
-    const score = page
-      .getByText('PQC Readiness — Manual assessment', { exact: true })
-      .locator('..')
-      .locator('[aria-live="polite"]')
+    // The headline is one stat tile: "<score> / 100 · <lens> · <coverage>", or Not assessed.
+    const score = page.getByTestId('vendor-score')
     const algorithm = page.getByRole('button', { name: /^PQC Algorithm Support Catalogue entry/ })
     const fips = page.getByRole('button', { name: /^FIPS 140-3 Validation Product entry/ })
     const zero = page.getByRole('button', { name: 'Record zero', exact: true })
@@ -33,15 +32,17 @@ for (const { route, width } of [
       await algorithm.click()
     }
     await zero.click()
-    await expect(score).toHaveText('0')
+    await expect(score).toHaveText(/^0 \/ 100 · Manual assessment/)
 
     await fips.click()
     await page.getByRole('slider', { name: 'FIPS 140-3 Validation' }).press('End')
-    await expect(score).toHaveText(String(Math.round((100 * 20) / (25 + 20))))
+    await expect(score).toHaveText(
+      new RegExp(`^${Math.round((100 * 20) / (25 + 20))} / 100 · Manual assessment`)
+    )
 
     async function download() {
       const pending = page.waitForEvent('download')
-      await page.getByRole('button', { name: '.md', exact: true }).click()
+      await chooseDownload(page, 'md')
       let markdown = ''
       for await (const chunk of await (await pending).createReadStream())
         markdown += chunk.toString()
@@ -52,13 +53,13 @@ for (const { route, width } of [
     expect(measured).toContain('| PQC Algorithm Support | 0/100 | 25% | Manual |')
     expect(measured).toContain('| Published PQC Roadmap | Not assessed | 15% (not counted) |')
     await page.reload()
-    await expect(score).toHaveText('44')
+    await expect(score).toHaveText(/^44 \/ 100 · Manual assessment/)
 
     if (!(await page.getByRole('slider', { name: 'PQC Algorithm Support' }).count())) {
       await algorithm.click()
     }
     await clear.click()
-    await expect(score).toHaveText('100')
+    await expect(score).toHaveText(/^100 \/ 100 · Manual assessment/)
     expect(await download()).toContain('| PQC Algorithm Support | Not assessed |')
 
     await fips.click()
@@ -99,7 +100,7 @@ test('the Supply Chain Matrix keeps an unassessed vendor out of the low-readines
     await page.getByRole('button', { name: new RegExp(`^${label}`) }).click()
     await page.getByRole('spinbutton', { name: `Weight for ${label} (%)`, exact: true }).fill('0')
   }
-  const steps = page.getByRole('navigation', { name: 'Workshop steps' })
+  const steps = page.getByRole('list', { name: 'Workshop steps', exact: true })
   await steps.getByRole('button', { name: /Supply Chain Matrix/ }).click()
   const matrix = page.getByRole('table').filter({ hasText: 'Readiness Score' })
   await expect(matrix.getByRole('cell', { name: 'Not assessed', exact: true })).toBeVisible()

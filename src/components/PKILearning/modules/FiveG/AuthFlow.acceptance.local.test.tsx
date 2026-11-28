@@ -164,13 +164,13 @@ beforeEach(() => {
 async function run() {
   fireEvent.click(screen.getByRole('button', { name: 'Run sample activity' }))
   await waitFor(() =>
-    expect(screen.queryByRole('button', { name: 'Executing...' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Running…' })).not.toBeInTheDocument()
   )
 }
 async function advanceTo(index: number) {
   for (let i = 0; i < index; i++) {
     await run()
-    fireEvent.click(screen.getByRole('button', { name: 'Next Step' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
   }
 }
 const accepted = () => screen.queryByText(/^Local sample authentication accepted/)
@@ -199,11 +199,11 @@ it('shows MAC and response failures without completion, restores genuine values,
   await run()
   expect(screen.getByText('mac: AUTN MAC check failed')).toBeVisible()
   expect(within(ue()).getByText(FIRST)).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Next Step' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
   expect(screen.getByLabelText('Received network RES* (editable hex)')).toHaveValue('')
   fireEvent.click(screen.getByRole('button', { name: 'Restore authentic AUTN' }))
   await run()
-  fireEvent.click(screen.getByRole('button', { name: 'Next Step' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
   fireEvent.change(screen.getByLabelText('Received network RES* (editable hex)'), {
     target: { value: 'bb'.repeat(16) },
   })
@@ -212,7 +212,7 @@ it('shows MAC and response failures without completion, restores genuine values,
   expect(accepted()).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Restore genuine UE response' }))
   await run()
-  fireEvent.click(screen.getByRole('button', { name: 'Next Step' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
   await run()
   expect(accepted()).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'Replay last accepted challenge' }))
@@ -234,10 +234,12 @@ it('keeps an engine failure incomplete and permits a genuine retry', async () =>
   render(<AuthFlow onBack={vi.fn()} />)
   await run()
   expect(screen.getByText('operation: Provider unavailable')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
+  // Skip step is always on; Next step stays hidden until the step has run.
+  expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
   expect(accepted()).not.toBeInTheDocument()
   await run()
-  expect(screen.getByRole('button', { name: 'Next Step' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled()
 })
 
 it('does not treat a resolved output string as a passing stage when its typed receipt is false', async () => {
@@ -245,7 +247,9 @@ it('does not treat a resolved output string as a passing stage when its typed re
   render(<AuthFlow onBack={vi.fn()} />)
   await run()
   expect(screen.getByText('The current sample activity did not complete')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
+  // Skip step is always on; Next step stays hidden until the step has run.
+  expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
   expect(accepted()).not.toBeInTheDocument()
 })
 
@@ -262,8 +266,8 @@ it('holds the immediate busy lock through an input change and suppresses the lat
   fireEvent.change(screen.getByLabelText('Challenge network SQN (hex)'), {
     target: { value: NEXT },
   })
-  expect(screen.getByRole('button', { name: 'Executing...' })).toBeDisabled()
-  fireEvent.click(screen.getByRole('button', { name: 'Executing...' }))
+  expect(screen.getByRole('button', { name: 'Running…' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Running…' }))
   expect(context.execute).toHaveBeenCalledTimes(1)
   const old = initial()
   old.stageComplete.retrieve_creds = true
@@ -273,7 +277,9 @@ it('holds the immediate busy lock through an input change and suppresses the lat
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Run sample activity' })).toBeEnabled()
   )
-  expect(screen.getByRole('button', { name: 'Skip to next step' })).toBeDisabled()
+  // Skip step is always on; Next step stays hidden until the step has run.
+  expect(screen.queryByRole('button', { name: 'Next step' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Skip step' })).toBeEnabled()
   expect(screen.queryByText('LATE RECEIPT')).not.toBeInTheDocument()
   expect(screen.getByLabelText('Challenge network SQN (hex)')).toHaveValue(NEXT)
 })

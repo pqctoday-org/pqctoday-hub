@@ -243,10 +243,10 @@ export const Agent2AgentProtocol: React.FC = () => {
               <tr className="border-b border-border/50">
                 <td className="p-3 text-foreground">Handshake Size</td>
                 <td className="text-center p-3 font-mono">
-                  {(CLASSICAL_METRICS.handshakeBytes / 1024).toFixed(1)} KB
+                  {(CLASSICAL_METRICS.handshakeBytes / 1024).toFixed(1)} KiB
                 </td>
                 <td className="text-center p-3 font-mono">
-                  {(metrics.handshakeBytes / 1024).toFixed(1)} KB
+                  {(metrics.handshakeBytes / 1024).toFixed(1)} KiB
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -347,10 +347,10 @@ export const Agent2AgentProtocol: React.FC = () => {
                 <div className="mt-2 text-xs space-y-1">
                   <p className="text-muted-foreground">
                     Classical:{' '}
-                    <span className="text-foreground">{classicalBW.toFixed(1)} KB/s</span>
+                    <span className="text-foreground">{classicalBW.toFixed(1)} KiB/s</span>
                   </p>
                   <p className="text-muted-foreground">
-                    PQC: <span className="text-primary">{pqcBW.toFixed(1)} KB/s</span>
+                    PQC: <span className="text-primary">{pqcBW.toFixed(1)} KiB/s</span>
                   </p>
                   <p className="text-status-warning font-medium">+{overheadPct.toFixed(0)}%</p>
                 </div>

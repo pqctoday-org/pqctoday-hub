@@ -81,7 +81,7 @@ export function RemediationCheck({ questionId }: { questionId: string }) {
           <Button
             key={option}
             type="button"
-            className="h-auto min-h-11 w-full justify-start whitespace-normal text-left"
+            className="h-auto min-h-touch w-full justify-start whitespace-normal text-left"
             variant="outline"
             aria-pressed={selected === index}
             onClick={() => setSelected(index)}

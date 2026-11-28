@@ -18,11 +18,63 @@ import {
   threatIndustrySlug,
 } from '@/data/threatRowRules'
 
-/** The threat id a URL asks to open: `?id=`, else the legacy `?threat=` alias
- *  that Endorse/Flag links carried until 2026-09-23 (links already shared
- *  keep working). */
+/** The threat id a URL asks to open: `?open=` (the URL contract's one record key), else the old
+ *  `?id=` and the older `?threat=` that Endorse/Flag links carried until 2026-09-23 (links already
+ *  shared keep working; the page rewrites them to `?open=` on arrival). */
 export function threatIdParam(params: URLSearchParams): string | null {
-  return params.get('id') || params.get('threat') || null
+  return params.get('open') || params.get('id') || params.get('threat') || null
+}
+
+/** `?severity=` slug of a criticality value: "Critical" is `critical`, "Medium-High" is `medium-high`. */
+export const severitySlug = (criticality: string): string =>
+  criticality.trim().toLowerCase().replace(/\s+/g, '-')
+
+/**
+ * The At a glance tile that counts Medium and Low together: a quick view of the less urgent records.
+ * It is a choice of the severity filter (`?severity=medium-or-low`), not a level a record has.
+ */
+export const MEDIUM_OR_LOW = 'Medium or Low'
+
+/** Whether a record of this criticality is in the severity choice (`All`, one level, or Medium or Low). */
+export function criticalityMatches(selected: string, criticality: string): boolean {
+  if (selected === 'All') return true
+  if (selected === MEDIUM_OR_LOW) return criticality === 'Medium' || criticality === 'Low'
+  return criticality === selected
+}
+
+/**
+ * The criticality a `?severity=` slug names, or null when the value is not one the page has.
+ * Old links carry the criticality itself (`?criticality=High`); both spellings resolve here.
+ */
+export function severityFromParam(raw: string | null, present: readonly string[]): string | null {
+  if (!raw) return null
+  const slug = severitySlug(raw)
+  if (slug === severitySlug(MEDIUM_OR_LOW))
+    return present.some((c) => c === 'Medium' || c === 'Low') ? MEDIUM_OR_LOW : null
+  return present.find((c) => severitySlug(c) === slug) ?? null
+}
+
+/**
+ * The same query with the old record and severity keys rewritten to the URL contract's: `?id=` and
+ * `?threat=` become `?open=`, `?criticality=` becomes `?severity=` (its slug). Anything else is kept.
+ * `levels` are the criticality levels the page knows, so an unknown old value is dropped, not carried.
+ */
+export function canonicalThreatParams(
+  params: URLSearchParams,
+  levels: readonly string[]
+): URLSearchParams {
+  const next = new URLSearchParams(params)
+  const id = threatIdParam(params)
+  next.delete('id')
+  next.delete('threat')
+  if (id) next.set('open', id)
+  if (next.has('criticality')) {
+    const level = severityFromParam(next.get('severity') ?? next.get('criticality'), levels)
+    next.delete('criticality')
+    if (level) next.set('severity', severitySlug(level))
+    else next.delete('severity')
+  }
+  return next
 }
 
 /** Old-label slug → current label, e.g. `energy-critical-infrastructure` →
@@ -89,14 +141,15 @@ export function threatClassParam(params: URLSearchParams): ThreatClass | null {
 export const THREATS_VIEW_MODES = ['cards', 'table'] as const
 export type ThreatsViewMode = (typeof THREATS_VIEW_MODES)[number]
 
-/** `?mode=` → the list layout. Anything else — absent, or a link to the removed
- *  Industry Stack view (`?mode=stack`) — falls back to Table rather than
- *  rendering nothing. */
-export function threatsViewModeParam(params: URLSearchParams): ThreatsViewMode {
-  const v = params.get('mode')
-  return (THREATS_VIEW_MODES as readonly string[]).includes(v ?? '')
-    ? (v as ThreatsViewMode)
-    : 'table'
+/** A saved mode wins over the viewport default. The removed Industry Stack view opens Table. */
+export function threatsViewModeParam(
+  params: URLSearchParams,
+  fallback: ThreatsViewMode = 'table'
+): ThreatsViewMode {
+  const value = params.get('mode')
+  if (value === 'table' || value === 'stack') return 'table'
+  if (value === 'cards') return 'cards'
+  return fallback
 }
 
 /** Queries this short are matched at word starts, not anywhere (UX-16). */
@@ -164,8 +217,7 @@ export function resolveProtocolParam(
   )
 }
 
-/** The slug in an industry section's anchor id (`industry-<slug>`), exactly as
- *  ThreatsTable / ThreatsCardGrid / the Industries TOC build it. */
+/** The slug in an industry anchor (`#industry-<slug>`). */
 export function industryAnchorSlug(industry: string): string {
   return industry.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 }
@@ -209,6 +261,7 @@ export function threatDetailTabParam(params: URLSearchParams): ThreatDetailTab {
 
 /** Parameters that make a /threats URL a link to specific content. */
 const DEEP_LINK_PARAMS = [
+  'open',
   'id',
   'threat',
   'industry',
@@ -216,6 +269,7 @@ const DEEP_LINK_PARAMS = [
   'class',
   'protocol',
   'type',
+  'severity',
   'criticality',
   'tier',
   'view',

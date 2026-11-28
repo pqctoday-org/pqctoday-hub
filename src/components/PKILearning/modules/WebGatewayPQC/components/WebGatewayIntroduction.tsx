@@ -25,7 +25,6 @@ import {
   GATEWAY_FIGURES_NOTE,
 } from '../data/gatewayData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { TERMINATION_POINT_SECTION } from '../data/terminationPointSection'
@@ -494,8 +493,6 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           </p>
         </div>
       </section>
-
-      <VendorCoverageNotice migrateLayer="Network" migrateDomain="tls" />
 
       <SourcedSectionPanel section={TERMINATION_POINT_SECTION} />
 

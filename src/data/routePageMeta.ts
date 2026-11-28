@@ -48,6 +48,7 @@ export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
   '/business/tools': 'business-center',
   '/learn': 'learn',
   '/navigate': 'navigate',
+  '/changelog': 'changelog',
 }
 
 /**

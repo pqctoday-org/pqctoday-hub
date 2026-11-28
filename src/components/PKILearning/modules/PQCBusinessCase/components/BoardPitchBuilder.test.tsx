@@ -265,7 +265,7 @@ describe('BoardPitchBuilder — cross-tool output chaining', () => {
       },
     ]
     renderPitch()
-    expect(screen.getByText(/Saved Cost of Inaction scenario/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Saved Cost of Inaction scenario/i).length).toBeGreaterThan(0)
   })
 })
 
@@ -299,7 +299,7 @@ describe('BoardPitchBuilder — proposal-specific sources', () => {
     view.unmount()
     renderPitch()
     expect(screen.getByLabelText('Sources and assumptions used')).toHaveValue(basis)
-    fireEvent.click(screen.getByRole('button', { name: /^Preview$/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /^Preview$/ }))
     expect(screen.getByText(basis)).toBeInTheDocument()
     expect(screen.queryByText(/Breach cost baselines/)).not.toBeInTheDocument()
   })

@@ -252,7 +252,7 @@ export const MLDSASignVerify = () => {
             <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1 text-sm">
               <p className="text-xs text-muted-foreground">Signing returned</p>
               <p className="text-foreground">
-                Signature: {signed.signature.length} bytes (
+                Signature: {signed.signature.length} B (
                 {signed.deterministic ? 'deterministic' : 'hedged'})
               </p>
               <p className="font-mono text-xs break-all text-foreground">

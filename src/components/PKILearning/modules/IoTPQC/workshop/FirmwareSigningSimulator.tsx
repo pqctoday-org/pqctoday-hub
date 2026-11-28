@@ -529,7 +529,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
         </div>
         <p className="text-[10px] text-muted-foreground mt-2">
           LMS is not the fastest verifier: FN-DSA-512, ECDSA and the speed-optimised ML-DSA-44 and
-          ML-DSA-65 all verify in fewer cycles. LMS&apos;s strengths are the 60-byte key, hash-only
+          ML-DSA-65 all verify in fewer cycles. LMS&apos;s strengths are the 60 B key, hash-only
           security assumptions and a tiny verifier stack.
         </p>
       </div>

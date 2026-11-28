@@ -440,7 +440,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(annualOpex)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Total Cost ({horizon}yr)</td>
+                <td className="py-1 pr-4 font-medium">Total Cost ({horizon} yr)</td>
                 <td>{formatUSD(computed.totalCost ?? computed.migrationCost)}</td>
               </tr>
               <tr>
@@ -452,7 +452,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(computed.complianceSavings)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Cost of Inaction ({horizon}yr)</td>
+                <td className="py-1 pr-4 font-medium">Cost of Inaction ({horizon} yr)</td>
                 <td>{formatUSD(computed.costOfInaction ?? 0)}</td>
               </tr>
               <tr>
@@ -604,7 +604,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
         <div className="glass-panel p-4 text-center">
           <DollarSign size={16} className="text-muted-foreground mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Total Cost ({horizon}yr)</p>
+          <p className="text-xs text-muted-foreground">Total Cost ({horizon} yr)</p>
           <p className="text-lg font-bold text-foreground">
             {formatUSD(computed.totalCost ?? computed.migrationCost)}
           </p>
@@ -630,7 +630,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
-          <p className="text-xs text-muted-foreground">Net ROI ({horizon}yr)</p>
+          <p className="text-xs text-muted-foreground">Net ROI ({horizon} yr)</p>
           <p className="text-lg font-bold" style={{ color: roiColor }}>
             {formatPercent(computed.netRoiPercent)}
           </p>
@@ -639,7 +639,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
           <Clock size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Payback</p>
           <p className="text-lg font-bold text-foreground">
-            {isFinite(computed.paybackMonths) ? `${Math.ceil(computed.paybackMonths)}mo` : 'N/A'}
+            {isFinite(computed.paybackMonths) ? `${Math.ceil(computed.paybackMonths)} mo` : 'N/A'}
           </p>
         </div>
       </div>

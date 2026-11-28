@@ -37,8 +37,7 @@ afterEach(() => vi.useRealTimers())
 const box = (name: string) =>
   screen.getByRole('checkbox', { name: new RegExp(`^Review topic: ${name}`) })
 const clear = () => screen.getByRole('button', { name: 'Clear untouched topic suggestions' })
-const saveNow = () =>
-  fireEvent.click(screen.getByRole('button', { name: /^Save$|^Saved(?: · edited since)?$/ }))
+const saveNow = () => fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
 type SavedAuditDocument = Omit<ExecutiveDocument, 'inputs'> & {
   inputs: {
     checklistData: ArtifactFormData
@@ -70,7 +69,7 @@ describe('Audit clear prefill preserves learner draft ownership', () => {
     })
     saveNow()
     const before = latest()
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
     const action = clear()
     action.focus()
     fireEvent.click(action)
@@ -83,7 +82,7 @@ describe('Audit clear prefill preserves learner draft ownership', () => {
         selector: '[role="status"]',
       })
     ).toHaveTextContent('4 untouched topic suggestions cleared')
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Edit' }))
     expect(box('All systems cataloged')).toBeChecked()
     expect(box('PQC policy published')).toBeChecked()
     expect(box('Vendors assessed')).not.toBeChecked()

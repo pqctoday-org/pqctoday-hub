@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The scanners behind grammarGuards.test.ts: the build checks that keep the grammar to one copy of
+ * each piece (owner principle, 26 Nov): no hard-coded colours or heading sizes, one record viewer,
+ * and no duplicated code inside the grammar.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import ts from 'typescript'
+
+export const SRC_ROOT = path.resolve(__dirname, '../..')
+export const GRAMMAR_DIR = __dirname
+
+/** Every .ts and .tsx file under a folder, tests and stories excluded unless asked for. */
+export function sourceFiles(dir: string, { tests = false } = {}): string[] {
+  const out: string[] = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === 'generated') continue
+      out.push(...sourceFiles(full, { tests }))
+    } else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+      const isTest = /\.(test|local\.test)\.(ts|tsx)$/.test(entry.name)
+      const isStory = /Stories\.tsx$/.test(entry.name)
+      if (tests || (!isTest && !isStory)) out.push(full)
+    }
+  }
+  return out.sort()
+}
+
+const rel = (file: string) => path.relative(SRC_ROOT, file).split(path.sep).join('/')
+
+// --- (a) hard-coded colours and heading sizes ------------------------------------------------
+
+const PALETTE =
+  'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone'
+const COLOUR_RULES: RegExp[] = [
+  /(^|[^&\w])#[0-9a-fA-F]{6}\b/, // #RRGGBB (not an HTML entity or an anchor)
+  /(^|['"`\s[(,:])#[0-9a-fA-F]{3}\b(?![\w-])/, // #RGB
+  /\brgba?\(/,
+  /\bhsla?\((?!\s*var\()/,
+  new RegExp(
+    `\\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|decoration|divide|shadow)-(?:${PALETTE})-\\d{2,3}\\b`
+  ),
+  /\b(?:bg|text|border|fill|stroke)-(?:white|black)\b/,
+]
+
+export interface Finding {
+  file: string
+  line: number
+  text: string
+}
+
+/** Lines of non-comment source with a hard-coded colour. */
+export function colourFindings(file: string): Finding[] {
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  const out: Finding[] = []
+  let inBlock = false
+  lines.forEach((raw, i) => {
+    let line = raw
+    if (inBlock) {
+      const end = line.indexOf('*/')
+      if (end < 0) return
+      inBlock = false
+      line = line.slice(end + 2)
+    }
+    line = line.replace(/\/\*.*?\*\//g, '')
+    const start = line.indexOf('/*')
+    if (start >= 0) {
+      inBlock = true
+      line = line.slice(0, start)
+    }
+    line = line.replace(/\/\/.*$/, (m) => (/['"`]/.test(line.slice(0, line.indexOf(m))) ? m : ''))
+    if (COLOUR_RULES.some((re) => re.test(line)))
+      out.push({ file: rel(file), line: i + 1, text: raw.trim().slice(0, 120) })
+  })
+  return out
+}
+
+const HEADING_SIZE = /\btext-(?:xs|sm|base|lg|xl|[2-9]xl|\[\d+(?:\.\d+)?(?:px|rem|em)\])/
+/** h1 to h3 elements that set their own size (a class or a font-size style) instead of a grammar type style. */
+export function headingSizeFindings(file: string): Finding[] {
+  const text = fs.readFileSync(file, 'utf8')
+  if (!file.endsWith('.tsx')) return []
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(sf)
+      if (/^h[1-3]$/.test(tag)) {
+        for (const attr of node.attributes.properties) {
+          if (!ts.isJsxAttribute(attr)) continue
+          const name = attr.name.getText(sf)
+          const value = attr.initializer?.getText(sf) ?? ''
+          if (
+            (name === 'className' && HEADING_SIZE.test(value)) ||
+            (name === 'style' && /fontSize/.test(value))
+          ) {
+            const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+            out.push({
+              file: rel(file),
+              line: line + 1,
+              text: `<${tag} ${name}=${value.slice(0, 80)}>`,
+            })
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+// --- (b) one record viewer -------------------------------------------------------------------
+
+const VIEWER_NAME = /(RecordViewer|RecordDrawer|RecordDetailDrawer|RecordDetailPanel)$/
+
+/** Exported component names that look like a record viewer, as "file:Name". */
+export function recordViewerExports(files: string[]): string[] {
+  const out: string[] = []
+  for (const file of files) {
+    if (!file.endsWith('.tsx')) continue
+    const text = fs.readFileSync(file, 'utf8')
+    for (const m of text.matchAll(/export\s+(?:default\s+)?(?:function|const|class)\s+([A-Z]\w*)/g))
+      if (VIEWER_NAME.test(m[1])) out.push(`${rel(file)}:${m[1]}`)
+  }
+  return out.sort()
+}
+
+// --- (c) duplicate code inside the grammar ---------------------------------------------------
+
+export interface Duplicate {
+  a: string
+  b: string
+  lines: number
+}
+
+/**
+ * Finds runs of `window` or more consecutive meaningful lines (imports, comments, blank and
+ * bracket-only lines dropped, whitespace collapsed) that appear in two places. Short on purpose:
+ * it catches a component copied into another file, not a shared idiom.
+ */
+export function duplicateWindows(files: string[], window = 7, minChars = 160): Duplicate[] {
+  type Line = { text: string; file: string; line: number }
+  const per: Line[][] = files.map((file) => {
+    const out: Line[] = []
+    let inBlock = false
+    fs.readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((raw, i) => {
+        let t = raw.trim()
+        if (inBlock) {
+          if (t.includes('*/')) inBlock = false
+          return
+        }
+        if (t.startsWith('/*')) {
+          if (!t.includes('*/')) inBlock = true
+          return
+        }
+        if (!t || t.startsWith('//') || t.startsWith('import ') || /^[)}\]>/,;\s]+$/.test(t)) return
+        t = t.replace(/\s+/g, ' ')
+        out.push({ text: t, file: rel(file), line: i + 1 })
+      })
+    return out
+  })
+  const seen = new Map<string, { file: string; line: number; index: number }>()
+  const found = new Map<string, Duplicate>()
+  per.forEach((lines) => {
+    for (let i = 0; i + window <= lines.length; i++) {
+      const slice = lines.slice(i, i + window)
+      const key = slice.map((l) => l.text).join('\n')
+      if (key.length < minChars) continue
+      const prev = seen.get(key)
+      if (!prev) {
+        seen.set(key, { file: slice[0].file, line: slice[0].line, index: i })
+        continue
+      }
+      // The same file only counts when the two runs do not overlap.
+      if (prev.file === slice[0].file && Math.abs(slice[0].line - prev.line) < window) continue
+      const id = `${prev.file}:${prev.line}|${slice[0].file}:${slice[0].line}`
+      found.set(id, {
+        a: `${prev.file}:${prev.line}`,
+        b: `${slice[0].file}:${slice[0].line}`,
+        lines: window,
+      })
+    }
+  })
+  return [...found.values()]
+}

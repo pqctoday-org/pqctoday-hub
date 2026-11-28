@@ -130,7 +130,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
           variant="ghost"
           size="sm"
           onClick={onExpandAll}
-          className="min-h-[44px] md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
+          className="min-h-touch md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
         >
           <ChevronsUpDown className="h-3 w-3 mr-1" />
           Expand
@@ -140,7 +140,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
           variant="ghost"
           size="sm"
           onClick={onCollapseAll}
-          className="min-h-[44px] md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
+          className="min-h-touch md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
         >
           <ChevronsDownUp className="h-3 w-3 mr-1" />
           Collapse

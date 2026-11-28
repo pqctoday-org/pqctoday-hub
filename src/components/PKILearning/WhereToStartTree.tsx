@@ -12,10 +12,10 @@
  * Fully keyboard-accessible: the disclosure is a native `<details>`/`<summary>`
  * and every branch/target is a shared-UI-kit `<Button>`.
  */
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Compass, ArrowRight, ArrowLeft, Map } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronRight } from 'lucide-react'
+import { AccordionGroup, Heading, RoleButton } from '@/components/grammar'
 import {
   START_BRANCHES,
   crosswalkRows,
@@ -26,123 +26,133 @@ import {
 
 interface WhereToStartTreeProps {
   /**
-   * Render open by default and with a stronger "start here" emphasis. Used for
-   * the cold-start hero on `/learn` when no persona is selected, so a first-time
-   * learner sees the router immediately instead of a collapsed disclosure below
-   * the fold. Still fully collapsible (onToggle keeps the state in sync).
+   * Render open by default. Used for a link that asked for the guided view (?mode=guided) and for
+   * the cold-start page with no role, so a first-time learner sees the router at once instead of
+   * a closed row. Still fully collapsible.
    */
   defaultOpen?: boolean
 }
 
-export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen = false }) => {
+const ITEM_ID = 'where-to-start'
+
+/** The title of the "Where do I start?" row, for the accordion item and for a page's closed section. */
+export const WHERE_TO_START_TITLE =
+  'Where do I start? Find the right first module for where you are'
+
+/**
+ * The router itself (the six statements, then the first module and the crosswalk): no frame of its own.
+ * Focus follows the reader: choosing a statement moves focus to the answer's heading, and "Back to
+ * all paths" returns it to the statement just chosen.
+ */
+export const WhereToStartContent: React.FC = () => {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<StartBranch | null>(null)
-  const [open, setOpen] = useState(defaultOpen)
-
   const rows = selected ? crosswalkRows(selected.phase) : []
+  const answerHeading = useRef<HTMLHeadingElement>(null)
+  const choiceButtons = useRef(new Map<string, HTMLButtonElement>())
+  const lastChosen = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (selected) answerHeading.current?.focus()
+    else if (lastChosen.current) choiceButtons.current.get(lastChosen.current)?.focus()
+  }, [selected])
 
   return (
-    <details
-      open={open}
-      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
-      className={`glass-panel rounded-xl group ${
-        defaultOpen ? 'border-2 border-primary/40 shadow-sm' : 'border border-primary/20'
-      }`}
-    >
-      <summary className="flex items-center gap-2 cursor-pointer list-none p-4 select-none">
-        <Compass size={16} className="text-primary shrink-0" />
-        <span className="text-sm font-semibold text-foreground">
-          {defaultOpen ? 'New here? Start with the right module' : 'Where do I start?'}
-        </span>
-        <span className="text-xs text-muted-foreground hidden sm:inline">
-          — find the right first module for where you are
-        </span>
-        <ArrowRight
-          size={14}
-          className="ml-auto text-muted-foreground transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        />
-      </summary>
-
-      <div className="p-4 pt-0 space-y-4">
-        {selected === null ? (
-          <>
-            <p className="text-xs text-muted-foreground">
-              Pick the statement that best describes your program today:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {START_BRANCHES.map((b) => (
-                <Button
-                  key={b.id}
-                  variant="ghost"
-                  onClick={() => setSelected(b)}
-                  className="group/branch h-auto text-left rounded-lg border border-border bg-card/60 hover:border-primary/40 hover:bg-card transition-colors px-3 py-2.5 flex items-start justify-between gap-2 w-full max-md:whitespace-normal"
-                >
-                  <span className="text-sm font-medium text-foreground leading-snug">
-                    {b.question}
-                  </span>
-                  <ArrowRight
-                    size={14}
-                    className="text-muted-foreground group-hover/branch:text-primary shrink-0 mt-0.5 transition-colors"
-                  />
-                </Button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="space-y-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(null)}
-              className="flex items-center gap-1.5 text-xs text-muted-foreground h-auto py-1 px-2"
-            >
-              <ArrowLeft size={12} />
-              Back to all paths
-            </Button>
-
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
-              <div className="text-sm font-semibold text-foreground">{selected.question}</div>
-              <p className="text-xs text-muted-foreground">{selected.rationale}</p>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  {phaseHeading(selected.phase)}
-                </span>
-                <Button
-                  variant="gradient"
-                  size="sm"
-                  onClick={() => navigate(selected.to)}
-                  className="flex items-center gap-1.5"
-                >
-                  {selected.cta}
-                  <ArrowRight size={14} />
-                </Button>
-              </div>
-            </div>
-
-            {rows.length > 0 && (
-              <div className="rounded-lg border border-border bg-muted/40 p-3">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <Map size={13} className="text-primary" />
-                  <span className="text-xs font-semibold text-foreground">
-                    This phase in other frameworks
-                  </span>
-                </div>
-                <dl className="space-y-1.5">
-                  {rows.map((row) => (
-                    <div key={row.key} className="grid grid-cols-[7rem,1fr] gap-2 text-xs">
-                      <dt className="font-medium text-muted-foreground">{row.label}</dt>
-                      <dd className="text-foreground/80">{row.text}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
+    <div className="flex flex-col gap-3" data-testid="where-to-start">
+      {selected === null ? (
+        <>
+          <p className="type-small text-muted-foreground">
+            Pick the statement that best describes your program today:
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {START_BRANCHES.map((b) => (
+              <RoleButton
+                key={b.id}
+                ref={(el: HTMLButtonElement | null) => {
+                  if (el) choiceButtons.current.set(b.id, el)
+                  else choiceButtons.current.delete(b.id)
+                }}
+                emphasis="secondary"
+                onClick={() => {
+                  lastChosen.current = b.id
+                  setSelected(b)
+                }}
+                className="h-auto w-full justify-between gap-2 whitespace-normal py-2 text-left"
+              >
+                <span>{b.question}</span>
+                <ChevronRight size={16} strokeWidth={3} aria-hidden="true" className="shrink-0" />
+              </RoleButton>
+            ))}
           </div>
-        )}
+        </>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <RoleButton
+            emphasis="quiet"
+            dense
+            onClick={() => setSelected(null)}
+            className="self-start"
+          >
+            ‹ Back to all paths
+          </RoleButton>
+          <div className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-card p-3">
+            <Heading
+              ref={answerHeading}
+              tabIndex={-1}
+              className="type-body font-semibold focus:outline-none"
+            >
+              {selected.question}
+            </Heading>
+            <p className="type-small text-muted-foreground">{selected.rationale}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="type-eyebrow">{phaseHeading(selected.phase)}</span>
+              <RoleButton emphasis="primary" onClick={() => navigate(selected.to)}>
+                {selected.cta}
+              </RoleButton>
+            </div>
+          </div>
+          {rows.length > 0 && (
+            <div className="rounded-2xl border-2 border-border bg-card p-3">
+              <p className="type-small mb-2 font-semibold">This phase in other frameworks</p>
+              <dl className="flex flex-col gap-1.5">
+                {rows.map((row) => (
+                  <div key={row.key} className="grid grid-cols-[7rem_1fr] gap-2 type-small">
+                    <dt className="font-semibold text-muted-foreground">{row.label}</dt>
+                    <dd>{row.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      )}
+      <p className="type-small text-muted-foreground">{routingSourceNote()}</p>
+    </div>
+  )
+}
 
-        <p className="text-[11px] text-muted-foreground">{routingSourceNote()}</p>
-      </div>
-    </details>
+export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen = false }) => {
+  const [openId, setOpenId] = useState<string | null>(defaultOpen ? ITEM_ID : null)
+  // A link that asks for the guided view while this page is open opens the card.
+  const [seenOpen, setSeenOpen] = useState(defaultOpen)
+  if (seenOpen !== defaultOpen) {
+    setSeenOpen(defaultOpen)
+    if (defaultOpen) setOpenId(ITEM_ID)
+  }
+
+  return (
+    <AccordionGroup
+      title="Where do I start?"
+      hideTitle
+      openId={openId}
+      onOpenChange={setOpenId}
+      items={[
+        {
+          id: ITEM_ID,
+          title: WHERE_TO_START_TITLE,
+          content: <WhereToStartContent />,
+        },
+      ]}
+    />
   )
 }

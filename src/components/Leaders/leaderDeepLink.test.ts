@@ -190,11 +190,11 @@ describe('planLeaderDeepLink', () => {
     const p = plan('leader=Ana+Lee&cat=Research&region=eu')
     expect(p).toMatchObject({ kind: 'found', widened: [], nextParams: null })
   })
-  it('reveals a stub by writing all=1 in the same params (the %20 regression)', () => {
-    const p = plan('leader=Aaron%20Voisine')
+  it('reveals a stub hidden by ?curated=1 by clearing it in the same params (the %20 regression)', () => {
+    const p = plan('leader=Aaron%20Voisine&curated=1')
     expect(p?.kind).toBe('found')
     if (p?.kind !== 'found') return
-    expect(p.nextParams?.get('all')).toBe('1')
+    expect(p.nextParams?.get('curated')).toBeNull()
     expect(p.nextParams?.get('leader')).toBe('Aaron Voisine')
   })
   it('clears only the excluding filters and keeps the rest', () => {

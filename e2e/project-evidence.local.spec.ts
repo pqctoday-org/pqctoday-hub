@@ -68,23 +68,33 @@ for (const width of [1280, 390]) {
     await expect(once).toBeChecked()
     const checkout = tiers.getByRole('link', { name: 'Contribute once as Supporter on GitHub' })
     await expect(checkout).toHaveAttribute('href', 'https://github.com/sponsors/pqctoday-org')
-    await expect(checkout.locator('..')).toContainText('$25')
+    await expect(checkout.locator('xpath=ancestor::li[1]')).toContainText('$25')
     await once.press('ArrowLeft')
     await expect(monthly).toBeChecked()
     await expect(
-      tiers.getByRole('link', { name: 'Sponsor monthly as Supporter on GitHub' }).locator('..')
+      tiers
+        .getByRole('link', { name: 'Sponsor monthly as Supporter on GitHub' })
+        .locator('xpath=ancestor::li[1]')
     ).toContainText('$5')
 
     await page.getByRole('link', { name: 'Read the full policy' }).press('Enter')
     await expect(page).toHaveURL(
-      /\/editorial-independence#editorial-independence-what-sponsorship-buys$/
+      /\/editorial-independence#1-what-sponsorship-buys-and-what-it-does-not$/
     )
-    const benefits = page.locator('#editorial-independence-what-sponsorship-buys')
+    const benefits = page.locator('[id="1-what-sponsorship-buys-and-what-it-does-not"]')
     await expect(benefits).toBeFocused()
     await expect(benefits).toContainText('Sponsorship buys recognition.')
     await expect(benefits).toContainText('Sponsorship does not affect ordering')
-    await page.getByRole('link', { name: 'Requests to modify content', exact: true }).press('Enter')
-    const corrections = page.locator('#editorial-independence-requests-to-modify')
+    if (width < 768)
+      await page
+        .getByRole('navigation', { name: 'Contents' })
+        .locator('details')
+        .evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await page
+      .getByRole('navigation', { name: 'Contents' })
+      .getByRole('link', { name: '4. Requests to modify content', exact: true })
+      .press('Enter')
+    const corrections = page.locator('[id="4-requests-to-modify-content"]')
     await expect(corrections).toBeFocused()
     await expect(corrections).toContainText('primary-source evidence')
     await expect(corrections.getByRole('link', { name: 'Data Suggestion issue' })).toHaveAttribute(
@@ -99,16 +109,21 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/about')
     await page.getByRole('link', { name: 'Terms of service', exact: true }).first().press('Enter')
-    const contents = page.getByRole('navigation', { name: 'Table of contents' })
-    await contents.getByRole('link', { name: 'License', exact: true }).press('Enter')
-    const license = page.locator('#terms-license')
+    const contents = page.getByRole('navigation', { name: 'Contents' })
+    // On a phone the contents are a sheet: open it first.
+    if (width < 768)
+      await contents.locator('details').evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await contents.getByRole('link', { name: '2. License', exact: true }).press('Enter')
+    const license = page.locator('[id="2-license"]')
     await expect(license).toBeFocused()
     await expect(license.getByRole('link', { name: 'LICENSE file' })).toHaveAttribute(
       'href',
       'https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE'
     )
-    await contents.getByRole('link', { name: 'Privacy and Analytics' }).press('Enter')
-    const privacy = page.locator('#terms-privacy-analytics')
+    if (width < 768)
+      await contents.locator('details').evaluate((el: HTMLDetailsElement) => (el.open = true))
+    await contents.getByRole('link', { name: '10. Privacy and Analytics' }).press('Enter')
+    const privacy = page.locator('[id="10-privacy-and-analytics"]')
     await expect(privacy).toBeFocused()
     await expect(privacy).toContainText(/Google Analytics/)
     await page.reload()

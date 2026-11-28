@@ -55,7 +55,7 @@ function SizeBudget({
         <input
           type="text"
           inputMode="numeric"
-          className="mt-1 block min-h-11 w-full max-w-64 rounded-md border border-border bg-background px-3"
+          className="mt-1 block min-h-touch w-full max-w-64 rounded-md border border-border bg-background px-3"
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
@@ -64,8 +64,8 @@ function SizeBudget({
         {input && !hasBudget && 'Enter a whole number of bytes.'}
         {hasBudget &&
           (remainder < 0
-            ? `The raw ${reference.output} exceeds the buffer by ${-remainder} ${remainder === -1 ? 'byte' : 'bytes'}.`
-            : `The raw ${reference.output} fits. ${remainder} ${remainder === 1 ? 'byte remains' : 'bytes remain'}.`)}
+            ? `The raw ${reference.output} exceeds the buffer by ${-remainder} B.`
+            : `The raw ${reference.output} fits. ${remainder} B ${remainder === 1 ? 'remains' : 'remain'}.`)}
       </p>
       <a
         className="text-sm text-primary underline"

@@ -9,6 +9,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { PickerField, SetupSheet, StatTiles, SwitchField } from '@/components/grammar'
 import {
   ROLE_CROSSWALK,
   INSTANCES_PER_PRODUCT_ESTIMATE,
@@ -23,9 +25,11 @@ import {
   allocationMarkdown,
   assessTeamAllocation,
   editTeamAllocation,
+  fteText,
   seedTeamAllocation,
   type TeamSizingContext,
 } from '@/utils/teamSizingModel'
+import { formatDateStamp } from '@/lib/format'
 
 const SOURCING_OPTIONS = ['build', 'borrow', 'buy'] as const
 type Sourcing = (typeof SOURCING_OPTIONS)[number]
@@ -85,26 +89,43 @@ export function buildMarkdown(state: PlanState): string {
     `Reference: ${FRAMEWORK_NAME} §5, ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
   ].join('\n')
 }
-export const SkillsTeamPlan: React.FC = () => {
+export const SkillsTeamPlan: React.FC<{
+  initialModelInput?: string
+  initialChoices?: Record<string, string>
+}> = ({ initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((state) => state.addExecutiveDocument)
-  const saved = useSavedArtifactInputs<PlanState>('skills-team-plan')
+  const storedInputs = useSavedArtifactInputs<PlanState>('skills-team-plan')
+  const saved = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
   const { myProducts } = useExecutiveModuleData()
   const seedInstances = myProducts.length
     ? String(myProducts.length * INSTANCES_PER_PRODUCT_ESTIMATE)
     : ''
   const [state, setState] = useState<PlanState>(() => {
     const initial = {
-      estateInstances: saved?.estateInstances ?? seedInstances,
-      sizingPhase: saved?.sizingPhase ?? 'early',
-      otInScope: saved?.otInScope ?? false,
+      estateInstances:
+        initialChoices?.estateInstances ??
+        initialModelInput ??
+        saved?.estateInstances ??
+        seedInstances,
+      sizingPhase:
+        initialChoices?.sizingPhase === 'production'
+          ? 'production'
+          : (saved?.sizingPhase ?? 'early'),
+      otInScope: initialChoices ? initialChoices.otInScope === 'true' : (saved?.otInScope ?? false),
       sourcing: { ...DEFAULT_SOURCING, ...saved?.sourcing },
     } satisfies PlanState
+    for (const role of ROLE_ORDER) {
+      const source = initialChoices?.[role]
+      if (source === 'build' || source === 'borrow' || source === 'buy')
+        initial.sourcing[role] = source
+    }
+    const context = contextFor(initial)
+    const draft =
+      saved?.allocationDraft === undefined ? seedTeamAllocation(context) : saved.allocationDraft
+    const managerFte = initialChoices?.managerFte
     return {
       ...initial,
-      allocationDraft:
-        saved?.allocationDraft === undefined
-          ? seedTeamAllocation(contextFor(initial))
-          : saved.allocationDraft,
+      allocationDraft: managerFte ? editTeamAllocation(context, draft, 'qrpm', managerFte) : draft,
     }
   })
   const [seedDismissed, setSeedDismissed] = useState(false)
@@ -123,7 +144,7 @@ export const SkillsTeamPlan: React.FC = () => {
       id: `skills-team-plan-${Date.now()}`,
       moduleId: 'pqc-governance',
       type: 'skills-team-plan',
-      title: `Skills & Team Plan — ${new Date().toLocaleDateString()}`,
+      title: `Skills & Team Plan — ${formatDateStamp(new Date())}`,
       data: value.markdown,
       inputs: { ...value.state },
       createdAt: Date.now(),
@@ -136,11 +157,23 @@ export const SkillsTeamPlan: React.FC = () => {
     })
     setNotice('Sample allocations reset for changed inputs.')
   }
+  const startWith = (estateInstances: string) => {
+    setSeedDismissed(estateInstances === '')
+    updateContext({ estateInstances })
+  }
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        loadSample={() => startWith('2400')}
+        seedFromAssessment={() => {
+          setSeedDismissed(false)
+          updateContext({ estateInstances: seedInstances })
+        }}
+      />
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
-          summary={`Estate size seeded from ${myProducts.length} product${myProducts.length === 1 ? '' : 's'} in your /migrate selection. This is an editable instance-count assumption.`}
+          sources={['your /migrate selection']}
+          summary="Seed from my assessment fills the estate instance-count assumption from your Migrate selection."
           onClear={() => {
             setSeedDismissed(true)
             updateContext({ estateInstances: '' })
@@ -155,57 +188,83 @@ export const SkillsTeamPlan: React.FC = () => {
         </p>
       </header>
       <section className="glass-panel p-4 space-y-3">
-        <label htmlFor="skills-estate-instances" className="block text-sm font-semibold">
-          Estate-size estimate
-        </label>
-        <p className="text-xs text-muted-foreground">
-          Use one consistent CBOM instance-count definition; do not add unlike counts of endpoints,
-          HSMs and suppliers.
-        </p>
-        <Input
-          id="skills-estate-instances"
-          type="number"
-          min="1"
-          step="1"
-          value={state.estateInstances}
-          onChange={(event) => updateContext({ estateInstances: event.target.value })}
-        />
-        <div role="radiogroup" aria-label="Program stage" className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={state.sizingPhase === 'early' ? 'secondary' : 'outline'}
-            role="radio"
-            aria-checked={state.sizingPhase === 'early'}
-            onClick={() => updateContext({ sizingPhase: 'early' })}
-          >
-            Year 1–2 (1:{FTE_PER_CRYPTO_INSTANCES})
-          </Button>
-          <Button
-            type="button"
-            variant={state.sizingPhase === 'production' ? 'secondary' : 'outline'}
-            role="radio"
-            aria-checked={state.sizingPhase === 'production'}
-            onClick={() => updateContext({ sizingPhase: 'production' })}
-          >
-            Production rollout (1:{FTE_PER_CRYPTO_INSTANCES_PRODUCTION})
-          </Button>
-        </div>
-        <Button
-          type="button"
-          variant={context.otInScope ? 'secondary' : 'outline'}
-          role="switch"
-          aria-label="OT in scope"
-          aria-checked={context.otInScope}
-          onClick={() => updateContext({ otInScope: !context.otInScope })}
+        <SetupSheet
+          count={3}
+          current={`${state.estateInstances ? `${state.estateInstances} instances` : 'Not recorded'} · ${state.sizingPhase === 'early' ? 'Year 1–2' : 'Production rollout'}`}
         >
-          {context.otInScope ? 'OT included in delivery pool' : 'No OT systems'}
-        </Button>
+          <label htmlFor="skills-estate-instances" className="block text-sm font-semibold">
+            Estate-size estimate
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Use one consistent CBOM instance-count definition; do not add unlike counts of
+            endpoints, HSMs and suppliers.
+          </p>
+          <Input
+            id="skills-estate-instances"
+            type="number"
+            min="1"
+            step="1"
+            value={state.estateInstances}
+            onChange={(event) => updateContext({ estateInstances: event.target.value })}
+          />
+          <PickerField
+            id="skills-program-stage"
+            label="Program stage"
+            options={[
+              { value: 'early', label: `Year 1–2 (1:${FTE_PER_CRYPTO_INSTANCES})` },
+              {
+                value: 'production',
+                label: `Production rollout (1:${FTE_PER_CRYPTO_INSTANCES_PRODUCTION})`,
+              },
+            ]}
+            value={state.sizingPhase}
+            onChange={(v) => updateContext({ sizingPhase: v as 'early' | 'production' })}
+          />
+          <SwitchField
+            id="skills-ot-in-scope"
+            label="OT in scope"
+            checked={context.otInScope}
+            onChange={(checked) => updateContext({ otInScope: checked })}
+          />
+        </SetupSheet>
         {notice && (
           <p role="status" className="text-sm">
             {notice}
           </p>
         )}
       </section>
+      {assessment.status === 'ready' && (
+        <StatTiles
+          title="Team size"
+          tiles={[
+            {
+              id: 'delivery',
+              label: 'Delivery',
+              value: `${fteText(assessment.delivery)} FTE`,
+              hint: `Ratio reference ${fteText(assessment.reference)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'coordination',
+              label: 'Coordination',
+              value: `${fteText(assessment.coordination)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'total',
+              label: 'Programme total',
+              value: `${fteText(assessment.total)} FTE`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'difference',
+              label: 'Delivery against the ratio',
+              value: `${assessment.delivery >= assessment.reference ? '+' : '−'}${fteText(Math.abs(assessment.delivery - assessment.reference))} FTE`,
+              origin: { word: 'Model' },
+            },
+          ]}
+        />
+      )}
       <TeamAllocationEditor
         context={context}
         draft={state.allocationDraft}
@@ -293,7 +352,12 @@ export const SkillsTeamPlan: React.FC = () => {
           .
         </p>
       </section>
-      {assessment.status === 'ready' ? (
+      {/* The export bar is always there; until the inputs are valid its buttons are disabled. */}
+      <fieldset
+        aria-label="Skills and team plan actions"
+        disabled={assessment.status !== 'ready'}
+        className="min-w-0"
+      >
         <ExportableArtifact
           title="Skills & Team Plan — Export"
           exportData={markdown}
@@ -308,12 +372,12 @@ export const SkillsTeamPlan: React.FC = () => {
           onExport={handleExport}
         >
           <p className="text-sm">
-            Save or export the current role allocations, total and sourcing choices.
+            {assessment.status === 'ready'
+              ? 'Save or export the current role allocations, total and sourcing choices.'
+              : 'Correct the inputs to enable saving and export.'}
           </p>
         </ExportableArtifact>
-      ) : (
-        <p className="text-sm">Correct the inputs to enable saving and export.</p>
-      )}
+      </fieldset>
     </div>
   )
 }

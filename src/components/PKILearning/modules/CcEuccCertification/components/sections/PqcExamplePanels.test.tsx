@@ -214,12 +214,12 @@ describe('the text of the panels', () => {
     renderToday()
     const text = pageText()
     for (const figure of [
-      'encapsulation key 1184 bytes and decapsulation key 2400 bytes',
-      'private key 4032 bytes',
+      'encapsulation key 1184 B and decapsulation key 2400 B',
+      'private key 4032 B',
       'FIPS 203, Section 7.1 (Algorithm 19, ML-KEM.KeyGen)',
       'FIPS 204, Section 5.2 (Algorithm 2, ML-DSA.Sign)',
       'at least 192 bits of security strength for ML-KEM-768',
-      'fresh 32-byte random value',
+      'fresh 32 B random value',
       '(version 1.2, 15 October 2025)',
       'until 31 December 2027',
       '20 to 24 points is High',
@@ -281,9 +281,7 @@ describe('the text of the panels', () => {
       within(st()).getAllByTestId('module-analysis')[0]
     )
     expect(
-      within(listItem('For ML-DSA-65 the private key is 4032 bytes.')).queryByTestId(
-        'module-analysis'
-      )
+      within(listItem('For ML-DSA-65 the private key is 4032 B.')).queryByTestId('module-analysis')
     ).not.toBeInTheDocument()
     expect(
       within(

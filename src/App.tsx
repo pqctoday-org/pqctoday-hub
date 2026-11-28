@@ -14,11 +14,29 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { ListPageLoading } from './components/grammar/ListPageLoading'
+import { BusinessToolsRouteState } from './components/BusinessCenter/BusinessToolsRouteState'
+import {
+  SimulationRouteBoundary,
+  SimulationRouteLoading,
+} from './components/Simulation/SimulationRouteLoading'
+import { TRACK_INFO } from './components/Assess/redesign/assessFlowModel'
+import { LearningActivityBoundary } from './components/PKILearning/LearningActivityBoundary'
+import { ReadingRouteLoading } from './components/ReadingRouteLoading'
+import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
+import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
 import { EmbedNavigationGuard } from './embed/EmbedNavigationGuard'
+import {
+  AlgorithmsRouteLoading,
+  TimelineRouteLoading,
+  CommunityRouteLoading,
+  PatentsRouteLoading,
+  ThreatsRouteLoading,
+} from './components/CatalogueRouteLoading'
 import { LibraryViewSkeleton } from './components/Library/redesign/LibraryViewSkeleton'
 import { MigrationWorkbenchSkeleton } from './components/Migrate/Workbench/MigrationWorkbenchSkeleton'
 
@@ -30,6 +48,10 @@ const P11ShimGate = import.meta.env.DEV
   : null
 const KmipShimGate = import.meta.env.DEV
   ? lazyWithRetry(() => import('./dev-gate/KmipShimGate'))
+  : null
+// The grammar's consistency sheet: every shared part in every variant (development only).
+const GrammarGallery = import.meta.env.DEV
+  ? lazyWithRetry(() => import('./dev-gate/GrammarGallery'))
   : null
 
 // Lazy load route components with automatic retry on chunk fetch failures
@@ -64,24 +86,25 @@ const PlaygroundWorkshop = lazyWithRetry(() =>
     default: module.PlaygroundWorkshop,
   }))
 )
+// The four full playgrounds, each drawn in the shared tool frame (header, brief, record bar).
 const PlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/PlaygroundView').then((module) => ({
-    default: module.PlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.InteractivePage,
   }))
 )
 const HsmPlayground = lazyWithRetry(() =>
-  import('./components/Playground/HsmPlayground').then((module) => ({
-    default: module.HsmPlayground,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.HsmPage,
   }))
 )
 const KmipPlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/kmip/KmipPlaygroundView').then((module) => ({
-    default: module.KmipPlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.KmipPage,
   }))
 )
 const DockerPlaygroundView = lazyWithRetry(() =>
-  import('./components/Playground/DockerPlaygroundView').then((module) => ({
-    default: module.DockerPlaygroundView,
+  import('./components/Playground/toolFrame/FullPlaygroundRoutes').then((module) => ({
+    default: module.DockerPage,
   }))
 )
 const PlaygroundToolRoute = lazyWithRetry(() =>
@@ -268,7 +291,9 @@ function App() {
         path="timeline"
         element={
           <ErrorBoundary>
-            <TimelineView />
+            <Suspense fallback={<TimelineRouteLoading />}>
+              <TimelineView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -276,7 +301,9 @@ function App() {
         path="algorithms"
         element={
           <ErrorBoundary>
-            <AlgorithmsView />
+            <Suspense fallback={<AlgorithmsRouteLoading />}>
+              <AlgorithmsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -295,9 +322,9 @@ function App() {
       <Route
         path="learn/*"
         element={
-          <ErrorBoundary>
+          <LearnRouteBoundary>
             <PKILearningView />
-          </ErrorBoundary>
+          </LearnRouteBoundary>
         }
       />
       <Route
@@ -318,6 +345,7 @@ function App() {
       </Route>
       {P11ShimGate && <Route path="dev-gate/p11-shim" element={<P11ShimGate />} />}
       {KmipShimGate && <Route path="dev-gate/kmip-shim" element={<KmipShimGate />} />}
+      {GrammarGallery && <Route path="dev-gate/grammar" element={<GrammarGallery />} />}
       <Route
         path="openssl"
         element={
@@ -330,7 +358,9 @@ function App() {
         path="threats"
         element={
           <ErrorBoundary>
-            <ThreatsDashboard />
+            <Suspense fallback={<ThreatsRouteLoading />}>
+              <ThreatsDashboard />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -338,7 +368,9 @@ function App() {
         path="leaders"
         element={
           <ErrorBoundary>
-            <LeadersGrid />
+            <Suspense fallback={<CommunityRouteLoading />}>
+              <LeadersGrid />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -346,7 +378,20 @@ function App() {
         path="compliance"
         element={
           <ErrorBoundary>
-            <ComplianceView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Compliance"
+                  title="Standardization, Certification & Compliance"
+                  summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+                  filters={['Industry', 'Geography']}
+                  sections={[{ title: 'Compliance records' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <ComplianceView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -354,7 +399,20 @@ function App() {
         path="changelog"
         element={
           <ErrorBoundary>
-            <ChangelogView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Changelog"
+                  title="Changelog"
+                  summary="Release notes and changes by date."
+                  filters={['Role', 'Search changelog entries']}
+                  sections={[{ title: 'Releases' }]}
+                  showTiles={false}
+                />
+              }
+            >
+              <ChangelogView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -377,23 +435,46 @@ function App() {
         path="about"
         element={
           <ErrorBoundary>
-            <AboutView />
+            <Suspense fallback={<ReadingRouteLoading page="about" />}>
+              <AboutView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
       <Route
         path="assess"
         element={
-          <ErrorBoundary>
+          <LearningActivityBoundary
+            activity="assessment"
+            title="PQC Risk Assessment"
+            summary="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
+            count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
+          >
             <AssessViewRedesign />
-          </ErrorBoundary>
+          </LearningActivityBoundary>
         }
       />
       <Route
         path="report"
         element={
           <ErrorBoundary>
-            <ReportView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Report"
+                  title="PQC Assessment Report"
+                  summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+                  filters={['Filters']}
+                  sections={[
+                    { title: 'Do this first' },
+                    { title: 'CSWP.39 view of this report' },
+                    { title: 'Prioritised backlog' },
+                  ]}
+                />
+              }
+            >
+              <ReportView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -405,15 +486,47 @@ function App() {
           </ErrorBoundary>
         }
       >
-        <Route index element={<BusinessCenterView />} />
-        <Route path="tools" element={<BusinessToolsGrid />} />
+        <Route
+          index
+          element={
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Planning"
+                  title="Command Center"
+                  summary="Your PQC readiness command center."
+                  filters={['Filters']}
+                  showTiles={false}
+                  sections={[
+                    { title: 'CSWP.39 crypto-agility plan' },
+                    { title: 'Architecture pack' },
+                  ]}
+                />
+              }
+            >
+              <BusinessCenterView />
+            </Suspense>
+          }
+        />
+        <Route
+          path="tools"
+          element={
+            <ErrorBoundary fallback={(retry) => <BusinessToolsRouteState onRetry={retry} />}>
+              <Suspense fallback={<BusinessToolsRouteState />}>
+                <BusinessToolsGrid />
+              </Suspense>
+            </ErrorBoundary>
+          }
+        />
         <Route path="tools/:toolId" element={<BusinessToolRoute />} />
       </Route>
       <Route
         path="faq"
         element={
           <ErrorBoundary>
-            <FAQPage />
+            <Suspense fallback={<ReadingRouteLoading page="faq" />}>
+              <FAQPage />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -421,7 +534,9 @@ function App() {
         path="terms"
         element={
           <ErrorBoundary>
-            <TermsView />
+            <Suspense fallback={<ReadingRouteLoading page="terms" />}>
+              <TermsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -429,7 +544,9 @@ function App() {
         path="editorial-independence"
         element={
           <ErrorBoundary>
-            <EditorialIndependenceView />
+            <Suspense fallback={<ReadingRouteLoading page="editorial" />}>
+              <EditorialIndependenceView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -445,7 +562,9 @@ function App() {
         path="explore"
         element={
           <ErrorBoundary>
-            <ExploreView />
+            <Suspense fallback={<ExploreRouteLoading />}>
+              <ExploreView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -453,7 +572,9 @@ function App() {
         path="patents"
         element={
           <ErrorBoundary>
-            <PatentsViewRedesign />
+            <Suspense fallback={<PatentsRouteLoading />}>
+              <PatentsViewRedesign />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -477,7 +598,20 @@ function App() {
         path="revisions"
         element={
           <ErrorBoundary>
-            <RevisionsView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Revisions"
+                  title="Content Revisions"
+                  summary="This feed shows recorded changes to Hub content and data."
+                  filters={['Role', 'Search revisions']}
+                  sections={[{ title: 'Revision log' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <RevisionsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -525,9 +659,11 @@ function App() {
           <Route
             path="/simulation"
             element={
-              <ErrorBoundary>
-                <SimulationView />
-              </ErrorBoundary>
+              <SimulationRouteBoundary>
+                <Suspense fallback={<SimulationRouteLoading />}>
+                  <SimulationView />
+                </Suspense>
+              </SimulationRouteBoundary>
             }
           />
 

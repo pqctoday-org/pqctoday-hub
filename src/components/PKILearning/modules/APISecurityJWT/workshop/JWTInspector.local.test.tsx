@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { JWTInspector } from './JWTInspector'
 import { verifyJWS } from '../jwtUtils'
 vi.mock('../jwtUtils', async (importOriginal) => ({
@@ -17,11 +17,13 @@ describe('JWT verification result identity', () => {
   it('clears a previous result after manual edits', async () => {
     vi.mocked(verifyJWS).mockResolvedValue({ valid: true } as Awaited<ReturnType<typeof verifyJWS>>)
     start()
-    await screen.findByText(/Signature valid/)
+    await waitFor(() =>
+      expect(document.querySelector('[data-verdict="Valid"]')).toBeInTheDocument()
+    )
     fireEvent.change(screen.getByLabelText('JWT Token'), {
       target: { value: 'changed.token.bytes' },
     })
-    expect(screen.queryByText(/Signature valid/)).not.toBeInTheDocument()
+    expect(document.querySelector('[data-verdict="Valid"]')).not.toBeInTheDocument()
   })
   it('does not restore a stale result when an old verification finishes after editing', async () => {
     let finish!: (value: Awaited<ReturnType<typeof verifyJWS>>) => void
@@ -36,6 +38,6 @@ describe('JWT verification result identity', () => {
       target: { value: 'changed.token.bytes' },
     })
     await act(async () => finish({ valid: true } as Awaited<ReturnType<typeof verifyJWS>>))
-    expect(screen.queryByText(/Signature valid/)).not.toBeInTheDocument()
+    expect(document.querySelector('[data-verdict="Valid"]')).not.toBeInTheDocument()
   })
 })

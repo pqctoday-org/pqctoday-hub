@@ -1,20 +1,35 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { evidenceStrength, type ThreatItem } from '@/data/threatsData'
 import { criticalityRank } from '@/data/threatRowRules'
-import type { SortDirection, SortField } from './ThreatsTable'
+
+// Ordering of the evidence field: since ruling R2 (2026-09-24) it is lineage only — source
+// confirmed, claims the cited document states, trusted-source id (see `evidenceStrength`).
+export type SortField = 'industry' | 'threatId' | 'criticality' | 'evidence'
+export type SortDirection = 'asc' | 'desc'
 
 const SORT_FIELDS: readonly SortField[] = ['industry', 'threatId', 'criticality', 'evidence']
 
-/** `?sort=` → a known sort field, else the default (industry). */
+/** The page's own order: most urgent first (severity), as the list is read (owner decision 54). */
+export const DEFAULT_SORT: { field: SortField; dir: SortDirection } = {
+  field: 'criticality',
+  dir: 'desc',
+}
+
+/** `?sort=` → a known sort field, else the default (severity). */
 export function threatSortFieldParam(value: string | null): SortField {
   return (SORT_FIELDS as readonly string[]).includes(value ?? '')
     ? (value as SortField)
-    : 'industry'
+    : DEFAULT_SORT.field
 }
 
-/** `?dir=` → asc unless it says desc. */
-export function threatSortDirParam(value: string | null): SortDirection {
-  return value === 'desc' ? 'desc' : 'asc'
+/**
+ * `?dir=` → asc unless it says desc. With neither `?sort=` nor `?dir=` the list is in the default
+ * order (severity, most urgent first); a link that names a sort keeps its older meaning (asc).
+ */
+export function threatSortDirParam(value: string | null, sortValue?: string | null): SortDirection {
+  if (value === 'desc') return 'desc'
+  if (value === 'asc') return 'asc'
+  return sortValue ? 'asc' : DEFAULT_SORT.dir
 }
 
 /**
@@ -50,5 +65,6 @@ export function compareThreats(
   }
   if (valA < valB) return dir === 'asc' ? -1 : 1
   if (valA > valB) return dir === 'asc' ? 1 : -1
-  return 0
+  // Equal rank (the same severity): the ID, so the order never depends on how the file is laid out.
+  return a.threatId.localeCompare(b.threatId)
 }

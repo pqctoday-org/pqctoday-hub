@@ -7,7 +7,7 @@ import { PillarDisclaimer } from '@/components/BusinessCenter/widgets/PillarDisc
 
 // This learn-module visual previously inlined `ZONE_DETAILS` and `ZONE_STYLES`.
 // Both moved to `src/data/cswp39ZoneData.ts` so the Command Center primary nav
-// (`<CommandCenterStrategicPlan>`) and this visual stay in lockstep.
+// (the Command Center zone strip) and this visual stay in lockstep.
 const ZONE_DETAILS = CSWP39_ZONE_DETAILS
 const ZONE_STYLES = CSWP39_ZONE_STYLES
 

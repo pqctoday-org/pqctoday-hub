@@ -130,9 +130,15 @@ export interface SoftwareItem {
   latestVersion: string
   releaseDate: string
   fipsValidated: string
+  /** The FIPS status word from the `fips_status` column; undefined until the column is filled. */
+  fipsStatus?: import('../data/fipsStatus').FipsStatus
+  /** "via module: <module> (CMVP #n)": the certified module the product runs on; absent for most products. */
+  fipsStatusNote?: string
   pqcMigrationPriority: string
   primaryPlatforms: string
   targetIndustries: string
+  /** The industries from the `industries` column (the Hub's industry list); undefined until the column is filled. */
+  industries?: string[]
   authoritativeSource: string
   repositoryUrl: string
   productBrief: string

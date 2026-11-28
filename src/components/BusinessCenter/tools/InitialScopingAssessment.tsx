@@ -21,7 +21,11 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
+import { formatDateStamp } from '@/lib/format'
 
 const MAX_SYSTEMS = 20
 const MAX_VENDORS = 10
@@ -57,6 +61,7 @@ export interface ScopingState {
   estateInstances: string
   estate: EstateBreakdown
   seeded: boolean
+  sample?: boolean
 }
 
 const emptyEstate = (): EstateBreakdown => ({
@@ -101,6 +106,42 @@ export function normalizeState(s: unknown): ScopingState | null {
     estateInstances: typeof o.estateInstances === 'string' ? o.estateInstances : '',
     estate: { ...emptyEstate(), ...(o.estate ?? {}) },
     seeded: !!o.seeded,
+    ...(o.sample === true ? { sample: true } : {}),
+  }
+}
+
+export function initialScopingSample(): ScopingState {
+  return {
+    systems: [
+      {
+        name: 'Customer-facing TLS gateway',
+        priority: 'A',
+        ownership: 'Vendor',
+        notes: 'External TLS; RSA-2048 / ECDHE',
+      },
+      {
+        name: 'Core transaction database',
+        priority: 'B',
+        ownership: 'Internal',
+        notes: 'Long-lived secrecy data (>10 yr)',
+      },
+      {
+        name: 'Identity & access management',
+        priority: 'A',
+        ownership: 'Vendor',
+        notes: 'Trust anchor; ECDSA P-256',
+      },
+    ],
+    vendors: ['OpenSSL', 'Microsoft', 'F5'],
+    estateInstances: '2400',
+    estate: {
+      tlsEndpoints: '1200',
+      certificates: '800',
+      vpnTunnels: '150',
+      hsmKeys: '200',
+      codeSigningPipelines: '50',
+    },
+    seeded: false,
   }
 }
 
@@ -136,7 +177,8 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
   lines.push('# Initial Scoping Assessment')
   lines.push('')
   lines.push('*Phase 0 — Executive Mandate (Activity 0.5). Rapid first-cut estate boundary.*')
-  if (industry) {
+  if (s.sample) lines.push('Sample data')
+  if (industry && !s.sample) {
     lines.push('')
     lines.push(`Industry context: ${industry}`)
   }
@@ -373,7 +415,7 @@ function RowList({
 export const InitialScopingAssessment: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ScopingState>('initial-scoping')
-  const { myProducts, industry, totalProducts } = useExecutiveModuleData()
+  const { myProducts, industry } = useExecutiveModuleData()
 
   const seedSystems = useMemo<ScopedSystem[]>(
     () =>
@@ -426,12 +468,17 @@ export const InitialScopingAssessment: React.FC = () => {
     }))
   const removeSystem = (i: number) =>
     setState((prev) => ({ ...prev, systems: prev.systems.filter((_, idx) => idx !== i) }))
-  const addSystem = () =>
+  // The open row is ?open=<position>: the table lists the systems, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(state.systems.map((_, i) => String(i + 1)))
+  const addSystem = () => {
+    if (state.systems.length >= MAX_SYSTEMS) return
     setState((prev) =>
       prev.systems.length < MAX_SYSTEMS
         ? { ...prev, systems: [...prev.systems, emptySystem()] }
         : prev
     )
+    setOpen(String(state.systems.length + 1))
+  }
   const setEstate = (patch: Partial<EstateBreakdown>) =>
     setState((prev) => ({ ...prev, estate: { ...prev.estate, ...patch } }))
 
@@ -442,13 +489,71 @@ export const InitialScopingAssessment: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      {state.sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() =>
+            setState({
+              systems: [emptySystem()],
+              vendors: [''],
+              estateInstances: '',
+              estate: emptyEstate(),
+              seeded: false,
+            })
+          }
+        />
+      )}
+      <ToolStartBar
+        loadSample={() => setState({ ...initialScopingSample(), sample: true })}
+        seedFromAssessment={() =>
+          setState({
+            systems: seedSystems.length > 0 ? seedSystems : [emptySystem()],
+            vendors: seedVendors.length > 0 ? seedVendors : [''],
+            estateInstances: seedInstances,
+            estate: emptyEstate(),
+            seeded: seedSystems.length > 0 || seedVendors.length > 0,
+          })
+        }
+      />
+      <StatTiles
+        title="Scope summary"
+        tiles={[
+          {
+            id: 'systems',
+            label: 'Systems named',
+            value: String(state.systems.filter((x) => x.name.trim()).length),
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'prioritised',
+            label: 'Systems with a priority',
+            value: String(state.systems.filter((x) => x.priority !== '—').length),
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'vendors',
+            label: 'Vendors named',
+            value: String(state.vendors.filter((v) => v.trim()).length),
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'instances',
+            label: 'Instances in scope',
+            value: state.estateInstances.trim() || 'Not recorded',
+            origin: state.seeded
+              ? { word: 'Seeded', from: 'your selection' }
+              : { word: state.sample ? 'Sample' : 'Yours' },
+          },
+        ]}
+      />
       {state.seeded && sources.length > 0 && (
         <PreFilledBanner
-          summary={`Scope seeded from ${sources.join(' + ')}${
-            totalProducts
-              ? ` (the catalogue lists ${totalProducts} products; that is not your estate)`
-              : ''
-          }.`}
+          sources={sources}
+          summary="Seed from my assessment fills systems, vendors, and instance count from your Migrate selection and industry context."
           onClear={() =>
             setState({
               systems: [emptySystem()],
@@ -484,9 +589,45 @@ export const InitialScopingAssessment: React.FC = () => {
             {state.systems.length} / {MAX_SYSTEMS}
           </span>
         </div>
+        {state.systems.length > 0 && (
+          <DataTable
+            title="System list"
+            hideTitle
+            caption="System list"
+            rows={state.systems.map((sys, i) => ({ sys, n: String(i + 1) }))}
+            getTag={({ n }) => n}
+            onOpen={(n) => setOpen(n)}
+            openTag={open}
+            columns={[
+              {
+                key: 'name',
+                header: 'System',
+                phone: 'title',
+                render: ({ sys, n }) => sys.name || `System ${n}`,
+              },
+              {
+                key: 'priority',
+                header: 'Priority',
+                phone: 'meta',
+                render: ({ sys }) => sys.priority,
+              },
+              {
+                key: 'ownership',
+                header: 'Owner',
+                phone: 'meta',
+                render: ({ sys }) => sys.ownership,
+              },
+            ]}
+          />
+        )}
         <div className="space-y-2">
           {state.systems.map((sys, i) => (
-            <div key={i} className="rounded border border-border p-2 space-y-1.5">
+            <div
+              key={i}
+              data-register-row={String(i + 1)}
+              aria-current={open === String(i + 1) ? 'true' : undefined}
+              className={`rounded border border-border p-2 space-y-1.5 ${open === String(i + 1) ? 'ring-2 ring-highlight-border' : ''}`}
+            >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
                   {i + 1}.
@@ -575,16 +716,9 @@ export const InitialScopingAssessment: React.FC = () => {
             </div>
           ))}
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={addSystem}
-          disabled={state.systems.length >= MAX_SYSTEMS}
-          className="h-7"
-        >
-          + Add
-        </Button>
+        <RoleButton onClick={addSystem} disabled={state.systems.length >= MAX_SYSTEMS}>
+          {verbLabel('add', 'system')}
+        </RoleButton>
         <p className="text-[11px] text-muted-foreground">
           Triage the top 20 by <strong>priority tier</strong> (A = internet-exposed + long-lived
           secrecy/trust; B = internal Tier-1; C = everything else) and <strong>owner</strong>. The
@@ -717,7 +851,7 @@ export const InitialScopingAssessment: React.FC = () => {
             id: `initial-scoping-${Date.now()}`,
             moduleId: 'pqc-governance',
             type: 'initial-scoping',
-            title: `Initial Scoping Assessment — ${new Date().toLocaleDateString()}`,
+            title: `Initial Scoping Assessment — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: state,
             createdAt: Date.now(),

@@ -81,6 +81,10 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'deadlines',
     'gsort',
     'gdir',
+    'milestoneA',
+    'milestoneB',
+    'sort',
+    'view',
   ],
   '/algorithms': [
     'tab',
@@ -119,6 +123,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'usecase',
   ],
   '/library': [
+    'open',
+    'type',
     'ref',
     'purpose',
     'cat',
@@ -134,6 +140,8 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sector',
     'tier',
     'algo',
+    'nice',
+    'prof',
   ],
   '/threats': [
     'id',
@@ -151,6 +159,10 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'threattab',
     'type',
     'cross',
+    'open',
+    'severity',
+    'nice',
+    'prof',
   ],
   '/leaders': [
     'leader',
@@ -161,10 +173,10 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'q',
     'sort',
     'mode',
-    'all',
+    'curated',
     'layer',
-    'tsort',
-    'tdir',
+    'open',
+    'view',
   ],
   '/compliance': [
     'tab',
@@ -196,8 +208,23 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'dossier',
     'lsort',
     'lq',
+    'open',
+    'pillar',
+    'list',
+    'prefs',
   ],
-  '/migrate': ['tab', 'product', 'productIds', 'domain', 'vendor', 'open', 'share', 'rq', 'facet'],
+  '/migrate': [
+    'tab',
+    'product',
+    'productIds',
+    'domain',
+    'vendor',
+    'open',
+    'share',
+    'rq',
+    'facet',
+    'support',
+  ],
   '/patents': [
     'patent',
     'tab',
@@ -221,8 +248,9 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'filingYear',
     'sort',
     'dir',
-    'preset',
-    'columns',
+    'open',
+    'year',
+    'view',
     'from',
     'sq',
   ],
@@ -277,7 +305,7 @@ describe('deep-link grammar per-route key sets', () => {
       '/migrate?industry=Finance',
       '/timeline?evref=FIPS-203',
       '/library?ind=Finance',
-      '/leaders?view=table',
+      '/leaders?tsort=name',
       '/compliance?page=2',
     ]
     for (const url of dead) expect(validateDeepLink(url), url).not.toBeNull()
@@ -356,26 +384,12 @@ describe('deep-link grammar ↔ page source guard', () => {
 // ── Reverse guard: every URL param a page reads is in its grammar ──────────
 // The forward guard above cannot see a page that starts reading a NEW param:
 // the grammar would silently strip it from every Assistant link (and the
-// phone role picker would never learn about it). This scans the desktop page
-// AND its phone screen for direct URLSearchParams reads —
+// phone role picker would never learn about it). This scans the page
+// for direct URLSearchParams reads —
 // `<x>.get('k')`, `.getAll('k')`, `.has('k')` on a params-like receiver — and
 // requires each key to be in the grammar or listed below with a reason.
 // Heuristic by design (reads through helper functions are not seen), but it
 // catches the common case: a component calling searchParams.get('new-key').
-const PHONE_SCREENS: Record<string, readonly string[]> = {
-  '/timeline': ['src/components/Mobile/screens/MobileTimelineView.tsx'],
-  '/algorithms': [
-    'src/components/Mobile/screens/MobileAlgorithmsView.tsx',
-    'src/components/Mobile/screens/MobileProtocolMatrixView.tsx',
-  ],
-  '/library': ['src/components/Mobile/screens/MobileLibraryView.tsx'],
-  '/threats': ['src/components/Mobile/screens/MobileThreatsView.tsx'],
-  '/leaders': ['src/components/Mobile/screens/MobileCommunityView.tsx'],
-  '/compliance': ['src/components/Mobile/screens/MobileComplianceView.tsx'],
-  '/migrate': ['src/components/Mobile/screens/MobileMigrateView.tsx'],
-  '/patents': ['src/components/Mobile/screens/MobilePatentsView.tsx'],
-}
-
 /** Params a page reads on purpose but the Assistant must never emit. */
 const READ_BUT_NOT_EMITTED: Record<string, readonly string[]> = {
   // Set by in-app search results to clear every filter once; not a share param.
@@ -391,9 +405,7 @@ const URL_READ =
 
 describe('deep-link grammar ↔ page reads (reverse guard)', () => {
   it.each(Object.keys(PAGE_SOURCES))('every param %s reads is in its grammar', (route) => {
-    const src = [...PAGE_SOURCES[route], ...(PHONE_SCREENS[route] ?? [])]
-      .map(collectSource)
-      .join('\n')
+    const src = PAGE_SOURCES[route].map(collectSource).join('\n')
     const allowed = new Set([
       ...keysFor(route),
       ...GLOBAL_QUERY_KEYS,
@@ -406,9 +418,7 @@ describe('deep-link grammar ↔ page reads (reverse guard)', () => {
 
   it('every listed exception is still read (no rotted entries)', () => {
     for (const [route, keys] of Object.entries(READ_BUT_NOT_EMITTED)) {
-      const src = [...PAGE_SOURCES[route], ...(PHONE_SCREENS[route] ?? [])]
-        .map(collectSource)
-        .join('\n')
+      const src = PAGE_SOURCES[route].map(collectSource).join('\n')
       const read = new Set([...src.matchAll(URL_READ)].map((m) => m[1]))
       for (const k of keys) expect(read.has(k), `${route} ${k}`).toBe(true)
     }

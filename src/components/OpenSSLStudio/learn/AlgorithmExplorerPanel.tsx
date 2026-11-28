@@ -12,7 +12,7 @@
 // gets a real functional probe (genpkey through it) before its algorithms
 // are shown as usable — see algorithmListParser.ts's provider-honesty
 // section and openssl-studio-phase3-algorithm-explorer-plan-07242026.md.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Search,
   ChevronDown,
@@ -24,6 +24,14 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { Button } from '../../ui/button'
+import {
+  BlockFrame,
+  Expander,
+  FramePanel,
+  FramePanels,
+  OutputPane,
+  RoleButton,
+} from '@/components/grammar'
 import { Input } from '../../ui/input'
 import { FilterDropdown } from '../../common/FilterDropdown'
 import { Term } from '../../Playground/learnkit/Term'
@@ -225,7 +233,10 @@ export function AlgorithmExplorerPanel({
   retryLoad,
   runCommand,
   hsmKeygen,
+  filesPanel,
 }: {
+  /** The Files row of the side panel (the engine's file manager); the Studio passes it. */
+  filesPanel?: ReactNode
   isReady: boolean
   loadError?: string | null
   retryLoad?: () => void
@@ -329,137 +340,136 @@ export function AlgorithmExplorerPanel({
   })).filter((g) => g.entries.length > 0)
 
   return (
-    <div className="flex items-start gap-4">
-      <div className="min-w-0 flex-1 space-y-4">
-        <div className="glass-panel p-4 space-y-4">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <div className="flex items-center gap-2">
-                <Database size={16} className="text-accent" />
-                <h3 className="font-semibold text-foreground text-sm">Algorithm Explorer</h3>
+    <BlockFrame title="Algorithm explorer" aside="controls · run · output stay together">
+      <FramePanels
+        main={
+          <FramePanel label="Query" className="gap-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <p className="type-small text-muted-foreground mt-0.5 font-mono">
+                  openssl list -providers / -public-key-algorithms / -kem-algorithms / …
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-                openssl list -providers / -public-key-algorithms / -kem-algorithms / …
-              </p>
+              {loadError ? (
+                <RoleButton onClick={retryLoad}>
+                  <AlertTriangle size={13} className="mr-1.5" aria-hidden="true" />
+                  Retry loading
+                  <RotateCcw size={12} className="ml-1.5" aria-hidden="true" />
+                </RoleButton>
+              ) : (
+                <RoleButton emphasis="primary" onClick={handleQuery} disabled={!isReady || loading}>
+                  {loading ? (
+                    <>
+                      <span className="animate-spin mr-1.5">⟳</span>
+                      Querying…
+                    </>
+                  ) : (
+                    <>
+                      <Database size={13} className="mr-1.5" />
+                      Query this build
+                    </>
+                  )}
+                </RoleButton>
+              )}
             </div>
+
             {loadError ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={retryLoad}
-                title={loadError}
-                className="border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20"
-              >
-                <AlertTriangle size={13} className="mr-1.5" />
-                WASM failed to load
-                <RotateCcw size={12} className="ml-1.5" />
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleQuery}
-                disabled={!isReady || loading}
-              >
-                {loading ? (
-                  <>
-                    <span className="animate-spin mr-1.5">⟳</span>
-                    Querying…
-                  </>
-                ) : (
-                  <>
-                    <Database size={13} className="mr-1.5" />
-                    Query this build
-                  </>
-                )}
-              </Button>
-            )}
-          </div>
-
-          {loadError ? (
-            <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>
-                The OpenSSL WASM engine failed to load, so this build can&apos;t be queried.
-                <span className="block text-destructive mt-0.5">{loadError}</span>
-                Click &ldquo;WASM failed to load&rdquo; above to retry, or reload the page.
-              </span>
-            </p>
-          ) : (
-            !isReady && (
-              <p className="text-xs text-muted-foreground">
-                Waiting for the OpenSSL WASM engine to initialize — click{' '}
-                <strong>Query this build</strong> once it&apos;s ready.
-              </p>
-            )
-          )}
-          {error && (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {error}
-            </p>
-          )}
-
-          {queried && providers.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                Providers — self-reported vs. actually verified
-              </p>
-              {providers.map((p) => (
-                <ProviderRow key={p.key} provider={p} probe={probes[p.key]} />
-              ))}
-            </div>
-          )}
-
-          {queried && entries.length > 0 && (
-            <>
-              <div className="flex items-center gap-2 flex-wrap">
-                <FilterDropdown
-                  items={FAMILY_FILTER_ITEMS}
-                  selectedId={familyFilter}
-                  onSelect={(id: string) => setFamilyFilter(id)}
-                  defaultLabel="All families"
-                  noContainer
-                />
-                <div className="relative flex-1 min-w-[140px]">
-                  <Search
-                    size={12}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-                  />
-                  <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search algorithms…"
-                    className="pl-7 h-8 text-xs"
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground font-mono shrink-0">
-                  {filtered.length}/{entries.length} algorithms
+              <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  The OpenSSL WASM engine failed to load, so this build can&apos;t be queried. Press
+                  &ldquo;Retry loading&rdquo; above, or reload the page.
                 </span>
-              </div>
+              </p>
+            ) : (
+              !isReady && (
+                <p className="text-xs text-muted-foreground">
+                  Waiting for the OpenSSL WASM engine to initialize — click{' '}
+                  <strong>Query this build</strong> once it&apos;s ready.
+                </p>
+              )
+            )}
+            {error && (
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {error}
+              </p>
+            )}
 
+            {!queried && !error && !loadError && (
+              <OutputPane emptyLine="Nothing is listed until you press Query this build. It asks this exact binary which providers and algorithms it reports, and shows which providers are self-reported and which are verified." />
+            )}
+
+            {queried && providers.length > 0 && (
               <div className="space-y-2">
-                {groups.length === 0 ? (
-                  <p className="text-xs text-muted-foreground text-center py-4">
-                    No algorithms match your filter.
-                  </p>
-                ) : (
-                  groups.map(({ family, entries: familyEntries }) => (
-                    <FamilyGroup
-                      key={family}
-                      family={family}
-                      entries={familyEntries}
-                      expanded={expanded.has(family)}
-                      onToggle={() => toggleFamily(family)}
-                    />
-                  ))
-                )}
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  Providers — self-reported vs. actually verified
+                </p>
+                {providers.map((p) => (
+                  <ProviderRow key={p.key} provider={p} probe={probes[p.key]} />
+                ))}
               </div>
-            </>
-          )}
-        </div>
-      </div>
-      <GlossaryRail />
-    </div>
+            )}
+
+            {queried && entries.length > 0 && (
+              <>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <FilterDropdown
+                    items={FAMILY_FILTER_ITEMS}
+                    selectedId={familyFilter}
+                    onSelect={(id: string) => setFamilyFilter(id)}
+                    defaultLabel="All families"
+                    noContainer
+                  />
+                  <div className="relative flex-1 min-w-[140px]">
+                    <Search
+                      size={12}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+                    />
+                    <Input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search algorithms…"
+                      className="pl-7 h-8 text-xs"
+                    />
+                  </div>
+                  <span className="text-xs text-muted-foreground font-mono shrink-0">
+                    {filtered.length}/{entries.length} algorithms
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {groups.length === 0 ? (
+                    <p className="text-xs text-muted-foreground text-center py-4">
+                      No algorithms match your filter.
+                    </p>
+                  ) : (
+                    groups.map(({ family, entries: familyEntries }) => (
+                      <FamilyGroup
+                        key={family}
+                        family={family}
+                        entries={familyEntries}
+                        expanded={expanded.has(family)}
+                        onToggle={() => toggleFamily(family)}
+                      />
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+          </FramePanel>
+        }
+        end={
+          <FramePanel label="Side panel">
+            <GlossaryRail
+              variant="panel"
+              extraSections={
+                filesPanel ? <Expander title="Files">{filesPanel}</Expander> : undefined
+              }
+            />
+          </FramePanel>
+        }
+      />
+    </BlockFrame>
   )
 }
 

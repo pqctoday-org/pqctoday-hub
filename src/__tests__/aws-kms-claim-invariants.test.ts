@@ -137,7 +137,7 @@ const VERBATIM: Array<[string, string, string]> = [
   ],
   [
     'AWS-KMS-API-Decapsulate',
-    'AWS KMS Decapsulate returns the 32-byte ML-KEM shared secret in plaintext to the calling application.',
+    'AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
     'src/components/PKILearning/modules/DatabaseEncryptionPQC/data/databaseConstants.ts',
   ],
   [

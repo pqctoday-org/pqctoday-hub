@@ -14,6 +14,7 @@
  * should be exercised annually as a tabletop so it is ready to pull off the shelf.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { formatDateStamp } from '@/lib/format'
 
 /** Common acceleration triggers offered as toggle chips — the three trigger
  *  types named by framework Activity 4.7. */
@@ -130,49 +132,56 @@ export function buildMarkdown(s: ProfileState): string {
   return lines.join('\n')
 }
 
+function blankProfile(): ProfileState {
+  return {
+    triggers: {
+      'CRQC milestone announced': true,
+      'Regulatory deadline pulled forward': false,
+      'Cryptanalytic event against a deployed algorithm': false,
+      'Active HNDL campaign detected': false,
+      'Vendor critical-path slip': false,
+    },
+    otherTrigger: '',
+    compressedSequence: '',
+    deadlineDays: '',
+    prerequisiteDays: '',
+    rolloutDays: '',
+    riskAcceptances: '',
+    resourceRequest: '',
+    activationAuthority: '',
+  }
+}
+
+/** The Hub's fictional sample: a contingency package (framework Phase 4 activity 4.7). */
+function sampleProfile(base: ProfileState): ProfileState {
+  return {
+    ...base,
+    triggers: {
+      ...base.triggers,
+      'CRQC milestone announced': true,
+      'Regulatory deadline pulled forward': true,
+      'Active HNDL campaign detected': true,
+    },
+    deadlineDays: '90',
+    prerequisiteDays: '40',
+    rolloutDays: '30',
+    compressedSequence:
+      'Collapse Phases 4–6: run discovery, risk scoring and Tier-1 pilots in parallel; pre-approve hybrid (X25519MLKEM768 / RFC 10024) for all internet-facing TLS; defer long-tail / OT to a contained track.',
+    riskAcceptances:
+      'Pre-approved: temporary classical fallback for non-Tier-1 systems during transition; vendor roadmap commitments accepted for up to two quarters; residual risk re-reviewed quarterly.',
+    resourceRequest:
+      'Emergency budget uplift (~30% of Year 1) for surge cryptographic-engineering contractors and expedited HSM firmware procurement.',
+    activationAuthority: 'Executive Sponsor (CISO), on SteerCo recommendation.',
+  }
+}
+
 export const AcceleratedExecutionProfile: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ProfileState>('accelerated-execution-profile')
   const [state, setState] = useState<ProfileState>(() => {
-    const base: ProfileState = {
-      triggers: {
-        'CRQC milestone announced': true,
-        'Regulatory deadline pulled forward': false,
-        'Cryptanalytic event against a deployed algorithm': false,
-        'Active HNDL campaign detected': false,
-        'Vendor critical-path slip': false,
-      },
-      otherTrigger: '',
-      compressedSequence: '',
-      deadlineDays: '',
-      prerequisiteDays: '',
-      rolloutDays: '',
-      riskAcceptances: '',
-      resourceRequest: '',
-      activationAuthority: '',
-    }
+    const base = blankProfile()
     // Auto-run demo fill — framework Phase 4 activity 4.7 contingency package.
-    if (isAutoRunFillActive()) {
-      return {
-        ...base,
-        triggers: {
-          ...base.triggers,
-          'CRQC milestone announced': true,
-          'Regulatory deadline pulled forward': true,
-          'Active HNDL campaign detected': true,
-        },
-        deadlineDays: '90',
-        prerequisiteDays: '40',
-        rolloutDays: '30',
-        compressedSequence:
-          'Collapse Phases 4–6: run discovery, risk scoring and Tier-1 pilots in parallel; pre-approve hybrid (X25519MLKEM768 / RFC 10024) for all internet-facing TLS; defer long-tail / OT to a contained track.',
-        riskAcceptances:
-          'Pre-approved: temporary classical fallback for non-Tier-1 systems during transition; vendor roadmap commitments accepted for up to two quarters; residual risk re-reviewed quarterly.',
-        resourceRequest:
-          'Emergency budget uplift (~30% of Year 1) for surge cryptographic-engineering contractors and expedited HSM firmware procurement.',
-        activationAuthority: 'Executive Sponsor (CISO), on SteerCo recommendation.',
-      }
-    }
+    if (isAutoRunFillActive()) return sampleProfile(base)
     // Restore the user's last-saved profile so it round-trips across visits.
     if (savedInputs) {
       return {
@@ -200,6 +209,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={() => setState(sampleProfile(blankProfile()))} />
       <header className="flex items-start gap-3">
         <Zap size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -404,7 +414,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
             id: `accelerated-execution-profile-${Date.now()}`,
             moduleId: 'migration-program',
             type: 'accelerated-execution-profile',
-            title: `Accelerated Execution Profile — ${new Date().toLocaleDateString()}`,
+            title: `Accelerated Execution Profile — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: {
               ...state,

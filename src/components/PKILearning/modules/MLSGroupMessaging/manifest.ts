@@ -6,12 +6,20 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "MLS's TreeKEM provides forward secrecy and, conditionally, post-compromise security (once a committed fresh leaf key replaces the compromised one) for groups from two to thousands, and the draft PQ MLS cipher suites (draft-ietf-mls-pq-ciphersuites-07) have been sent to the IESG with a request for publication.",
   learnSections: [
+    { id: 'group-messaging-at-scale', label: 'Group messaging at scale, with PQC custody' },
+    { id: 'what-is-mls', label: 'What MLS solves' },
     { id: 'mls-overview', label: 'TreeKEM & HPKE (RFC 9420)' },
+    { id: 'key-schedule', label: 'Key schedule — from group secret to keys' },
     { id: 'pq-mls', label: 'PQ Ciphersuites & Crypto' },
+    { id: 'provider-architecture', label: 'How our HSM provider plugs into OpenMLS' },
+    { id: 'pq-roadmap', label: 'The road to PQ MLS' },
+    { id: 'ciphersuites-at-a-glance', label: 'Ciphersuites at a glance' },
   ],
   workshopSteps: [
     { id: 'treekem', label: 'TreeKEM Ratchet Tree Visualizer' },
     { id: 'provider-arch', label: 'OpenMLS ↔ PKCS#11 Provider Architecture' },
+    { id: 'crypto-operations', label: 'Live MLS crypto primitives' },
+    { id: 'reinitialization', label: 'Check a proposed group reinitialization' },
   ],
   startHere: {
     step: 'treekem',

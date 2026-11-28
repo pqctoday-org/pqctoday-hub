@@ -132,7 +132,10 @@ function FocusedObjective() {
       {nowView && now && !here && objective.state === 'active' ? (
         <StoryButton
           variant="quiet"
-          onClick={() => navigate(nowView.to, { state: { journeyOrigin: 'journey' } })}
+          onClick={() => {
+            followed()
+            navigate(nowView.to, { state: { journeyOrigin: 'journey' } })
+          }}
         >
           Go to your current step
         </StoryButton>
@@ -145,10 +148,12 @@ function FocusedObjective() {
 /** "1 update affects this objective ›", counted by the same function as the Updates tab. */
 function UpdateLink({ objectiveId }: { objectiveId: string }) {
   const n = useUpdateCounts().forObjective(objectiveId)
+  const followed = useCloseSheetOnFollow()
   if (n === 0) return null
   return (
     <Link
       to={journeyHref({ view: 'updates' })}
+      onClick={followed}
       className="block text-xs font-semibold text-primary-legible underline underline-offset-4"
     >
       {n} {n === 1 ? 'update affects' : 'updates affect'} this objective ›

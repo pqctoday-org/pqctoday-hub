@@ -232,4 +232,27 @@ describe('FilterDropdown', () => {
     expect(new Set(refs).size).toBe(refs.length)
     for (const id of refs) expect(document.getElementById(id ?? '')).not.toBeNull()
   })
+  it('opens and selects a filter without submitting the surrounding form', () => {
+    const submit = vi.fn()
+    const select = vi.fn()
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit()
+        }}
+      >
+        <FilterDropdown
+          label="Industry"
+          selectedId=""
+          onSelect={select}
+          items={[{ id: 'health', label: 'Healthcare' }]}
+        />
+      </form>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Industry/ }))
+    fireEvent.click(screen.getByRole('option', { name: 'Healthcare' }))
+    expect(select).toHaveBeenCalledWith('health')
+    expect(submit).not.toHaveBeenCalled()
+  })
 })

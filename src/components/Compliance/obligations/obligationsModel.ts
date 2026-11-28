@@ -18,7 +18,7 @@
  *     band — 23 global standards for an EU finance profile, against 12
  *     mandatory — can be collapsed without being hidden.
  */
-import type { ComplianceFramework } from '@/data/complianceData'
+import { complianceFrameworks, type ComplianceFramework } from '@/data/complianceData'
 import { maturityByRefId } from '@/data/maturityGovernanceData'
 import {
   applicableFrameworks,
@@ -41,6 +41,11 @@ export interface ObligationRow {
   requirementSources: string[]
   /** Stated milestones, ascending. Empty for `ongoing` rows — see below. */
   milestones: { year: number; label: string }[]
+  /**
+   * False for a row of the unscoped register (no country and no sector chosen): the row is listed,
+   * but the engine has not classified it for anyone, so `tier` and `reason` carry no reading.
+   */
+  scoped: boolean
 }
 
 export interface ObligationGroup {
@@ -103,6 +108,32 @@ export function buildObligations(
       requirementCount: count,
       requirementSources: sources,
       milestones: milestonesFor(result.item),
+      scoped: true,
+    }
+  })
+}
+
+/**
+ * The register as the page lists it (decision 69: list all, the lens narrows). With a country or a
+ * sector chosen it is the applicability engine's rows, by tier; with neither it is every active
+ * framework, unclassified (`scoped` false), so the list is never empty for a reader who has not
+ * set a scope.
+ */
+export function buildRegister(
+  profile: UserProfile,
+  frameworks: ComplianceFramework[] = complianceFrameworks
+): ObligationRow[] {
+  if (profile.country || profile.industry) return buildObligations(profile, frameworks)
+  return frameworks.map((framework) => {
+    const { count, sources } = resolveRequirements(framework)
+    return {
+      framework,
+      tier: 'informational',
+      reason: '',
+      requirementCount: count,
+      requirementSources: sources,
+      milestones: milestonesFor(framework),
+      scoped: false,
     }
   })
 }

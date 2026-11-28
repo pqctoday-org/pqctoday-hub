@@ -586,7 +586,7 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
       138: {
         expected: CLASSICAL_KEX_SIZES.X25519.publicKeyBytes, // 32
         source: 'WireGuard White Paper §5.4.2 / RFC 7748 (X25519)',
-        encodingScope: 'WireGuard Noise IK 32-byte X25519 ephemeral public key',
+        encodingScope: 'WireGuard Noise IK 32 B X25519 ephemeral public key',
       },
       139: {
         expected: 0,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload, choosePicker } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the refactor audit enforces the selected provider policy at ${width}px`, async ({
@@ -21,8 +22,7 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/crypto-api-refactor-audit')
 
     const choose = async (control: string, option: string | RegExp) => {
-      await page.getByRole('button', { name: control, exact: true }).click()
-      await page.getByRole('option', { name: option }).click()
+      await choosePicker(page, control, option)
     }
     const chooseEvidence = (option: string) => choose('Alternate provider evidence', option)
     const choosePolicy = (option: string | RegExp) => choose('Runtime fallback policy', option)
@@ -47,7 +47,7 @@ for (const width of [1280, 390]) {
     await verifyPreview(denial)
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
+      chooseDownload(page, 'md'),
     ])
     const markdown = await text(await download.createReadStream())
     expect(markdown).toContain('ML-DSA-65 signing in the approved boundary')

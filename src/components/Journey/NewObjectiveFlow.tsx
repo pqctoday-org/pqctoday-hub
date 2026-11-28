@@ -220,14 +220,25 @@ export function NewObjectiveFlow({ onCreated, onCancel, initialGoal = '' }: NewO
               {preview.state === 'gap' ? (
                 <div className="space-y-2 text-sm">
                   <p>The Hub does not cover this goal well enough to build a full objective.</p>
-                  <p>
-                    <span className="font-bold text-heading">Mapped topics: </span>
-                    {preview.mapped.length ? preview.mapped.map(titleOf).join(', ') : 'none'}
-                  </p>
-                  <p>
-                    <span className="font-bold text-heading">Not covered: </span>
-                    {preview.notCovered.length ? preview.notCovered.join(', ') : 'none'}
-                  </p>
+                  {preview.mapped.length === 0 && preview.notCovered.length === 0 ? (
+                    // The Hub teaches what the goal names, in too many lessons for any one to stand for it.
+                    <p>
+                      The Hub teaches this in several lessons, but none is specific enough to build
+                      a path from. Add a few words about what you want to do with it and preview
+                      again.
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        <span className="font-bold text-heading">Mapped topics: </span>
+                        {preview.mapped.length ? preview.mapped.map(titleOf).join(', ') : 'none'}
+                      </p>
+                      <p>
+                        <span className="font-bold text-heading">Not covered: </span>
+                        {preview.notCovered.length ? preview.notCovered.join(', ') : 'none'}
+                      </p>
+                    </>
+                  )}
                 </div>
               ) : null}
 

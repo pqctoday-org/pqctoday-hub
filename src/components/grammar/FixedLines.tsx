@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The fixed lines of the UX grammar (handoff 2.5): provenance line, notice line, empty state,
+ * expander and data-source line. Each has one form; a page never writes its own.
+ */
+import * as React from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
+import { cn } from '@/lib/utils'
+import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
+import { RoleButton } from './RoleButton'
+import { verbLabel } from './verbs'
+
+/* ---------------------------------------------------------------- Provenance line */
+
+export interface ProvenanceLineProps {
+  /** A person at PQC Today has reviewed the record. */
+  reviewed: boolean
+  /** The text was drafted before review. The line then reads "Reviewed by PQC Today"
+   *  and does not say how the draft was made (owner decision). */
+  draftedByAi?: boolean
+  /** When the record was last verified. Without it the line reads "Not yet reviewed" (unless `dateless`). */
+  verified?: DateInput | null
+  /** A text reviewed as a whole, with no date kept for it: the line reads "✓ Reviewed by PQC Today"
+   *  (or "✓ Reviewed") without "verified <date>". A `verified` date, when given, still shows. */
+  dateless?: boolean
+  /** Where the record comes from. */
+  sourceHref?: string
+  className?: string
+}
+
+/** "✓ Reviewed · verified 11 Aug 2026 · Source ›"; drafted text: "✓ Reviewed by PQC Today · verified …" */
+export function provenanceText(
+  p: Pick<ProvenanceLineProps, 'reviewed' | 'draftedByAi' | 'verified' | 'dateless'>
+): string {
+  if (!p.reviewed) return 'Not yet reviewed'
+  const lead = p.draftedByAi ? '✓ Reviewed by PQC Today' : '✓ Reviewed'
+  if (p.verified === null || p.verified === undefined) {
+    return p.dateless ? lead : 'Not yet reviewed'
+  }
+  return [lead, `verified ${formatDate(p.verified, 'day')}`].join(' · ')
+}
+
+export function ProvenanceLine({ className, sourceHref, ...p }: ProvenanceLineProps) {
+  return (
+    <p data-fixed-line="provenance" className={cn('type-small text-muted-foreground', className)}>
+      {provenanceText(p)}
+      {sourceHref && (
+        <>
+          {' · '}
+          <a href={sourceHref} className="underline underline-offset-2 text-primary-legible">
+            {verbLabel('source')}
+          </a>
+        </>
+      )}
+    </p>
+  )
+}
+
+/* ---------------------------------------------------------------- Notice line (part B) */
+
+export interface NoticeLineProps {
+  /** What the content could be mistaken for: "legal advice", "a certification". Left out when `text` is given. */
+  notA?: string
+  /** A page's own one-line notice, in place of the fixed "About this content" sentence (a page that is not educational content: an outside-your-path note). */
+  text?: React.ReactNode
+  /** The word of the control after the line (default "More ›"). */
+  moreLabel?: string
+  /** Opens the longer explanation. */
+  onMore?: () => void
+  moreHref?: string
+  /**
+   * The longer explanation, kept in the page: More › opens it under the band and closes it again.
+   * A page with a banner of its own (the Algorithms and Compliance banners) folds its text here, so
+   * nothing is lost and the first screen stays one slim line.
+   */
+  more?: React.ReactNode
+  /** The folded explanation is open on arrival. */
+  defaultOpen?: boolean
+  /** What this page's content is, in a few words, before the "not": "a fast-track report from 6 of 13 answers". */
+  about?: string
+  /** One action after the line ("Start assessment"); a Hub address is a link. */
+  action?: { label: string; href?: string; onClick?: () => void }
+  /** With `onMore`: whether what More opens is showing now (written as `aria-expanded` on More). */
+  expanded?: boolean
+  className?: string
+  /** More controls after the line (for example two quiet buttons). */
+  actions?: React.ReactNode
+}
+
+function NoticeActionLink({
+  href,
+  onClick,
+  children,
+}: {
+  href: string
+  onClick?: () => void
+  children: React.ReactNode
+}) {
+  const inRouter = useInRouterContext()
+  const cls = 'ml-2 underline underline-offset-2 font-semibold text-primary-legible'
+  return inRouter && /^\//.test(href) ? (
+    <Link to={href} onClick={onClick} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} onClick={onClick} className={cls}>
+      {children}
+    </a>
+  )
+}
+
+const MORE_CLASS =
+  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+
+/**
+ * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
+ * it could be mistaken for]." and More ›, in a pill with the 2 px ink outline. More › is a link
+ * (`moreHref`), a callback (`onMore`) or the opener of a folded explanation (`more`).
+ * `text` replaces the fixed sentence, `moreLabel` renames More ›, `actions` adds controls after the
+ * line (a page's own notices use these; the band's look stays the same).
+ */
+export function NoticeLine({
+  notA,
+  text,
+  moreLabel,
+  onMore,
+  moreHref,
+  more,
+  defaultOpen = false,
+  about,
+  action,
+  className,
+  actions,
+  expanded,
+}: NoticeLineProps) {
+  const [open, setOpen] = React.useState(defaultOpen)
+  const foldId = React.useId()
+  const label = moreLabel ?? 'More ›'
+  return (
+    <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
+      <div className="flex min-h-[32px] items-center gap-2 rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]">
+        <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
+          ⓘ
+        </span>
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
+          {text ?? (
+            <>
+              About this content: educational — {about ? `${about}, ` : ''}not {notA}.
+            </>
+          )}
+        </p>
+        {moreHref ? (
+          <a href={moreHref} className={cn(MORE_CLASS, 'inline-flex items-center')}>
+            {label}
+          </a>
+        ) : onMore || more ? (
+          // eslint-disable-next-line no-restricted-syntax -- a slim band holds a text control, which Button's 36 px pill cannot be
+          <button
+            type="button"
+            className={MORE_CLASS}
+            aria-expanded={expanded ?? (more ? open : undefined)}
+            aria-controls={more ? foldId : undefined}
+            onClick={() => {
+              if (more) setOpen((v) => !v)
+              onMore?.()
+            }}
+          >
+            {label}
+          </button>
+        ) : null}
+        {action &&
+          (action.href ? (
+            <NoticeActionLink href={action.href} onClick={action.onClick}>
+              {action.label}
+            </NoticeActionLink>
+          ) : (
+            // eslint-disable-next-line no-restricted-syntax -- a slim band holds a text control, which Button's 36 px pill cannot be
+            <button type="button" className={MORE_CLASS} onClick={action.onClick}>
+              {action.label}
+            </button>
+          ))}
+        {actions}
+      </div>
+      {more && (
+        <div
+          id={foldId}
+          hidden={!open}
+          data-notice-more
+          className="rounded-2xl border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
+        >
+          {more}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- Empty state */
+
+/** Why a thing is missing: not recorded, not reviewed, or it does not apply. */
+export type EmptyReason = 'not-recorded' | 'not-reviewed' | 'does-not-apply'
+
+const EMPTY_REASON_TEXT: Record<EmptyReason, string> = {
+  'not-recorded': 'Nothing has been recorded for this yet.',
+  'not-reviewed': 'It has not been reviewed yet, so it is not shown.',
+  'does-not-apply': 'It does not apply here.',
+}
+
+export interface EmptyStateProps {
+  /** What is missing, plural or singular: "linked records", "threats". */
+  thing: string
+  reason: EmptyReason
+  /** One action: Clear filters, Suggest a record, Add <thing>. */
+  action?: { label: string; onClick: () => void }
+  className?: string
+}
+
+/** "No [thing] yet." + one line on why + one action: the board's dashed tile, on one row. */
+export function EmptyState({ thing, reason, action, className }: EmptyStateProps) {
+  return (
+    <div
+      data-fixed-line="empty"
+      className={cn(
+        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5',
+        className
+      )}
+    >
+      <p className="type-body font-bold">No {thing} yet.</p>
+      <p className="type-body text-muted-foreground">{EMPTY_REASON_TEXT[reason]}</p>
+      {action && (
+        <RoleButton emphasis="quiet" onClick={action.onClick}>
+          {action.label}
+        </RoleButton>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- Expander */
+
+export interface ExpanderProps {
+  title: React.ReactNode
+  children: React.ReactNode
+  /** Closed by default; open by default only in the Learn reader. */
+  defaultOpen?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /**
+   * One small inline link ("Why we ask ▸") under a question instead of the full-width row: the
+   * text opens under it. Still 44 px to touch on a phone.
+   */
+  compact?: boolean
+  className?: string
+}
+
+/** A chevron-down on the right and the whole row clickable (`compact`: one inline "Title ▸" link). */
+export function Expander({
+  title,
+  children,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+  compact,
+  className,
+}: ExpanderProps) {
+  const [inner, setInner] = React.useState(defaultOpen)
+  const isOpen = open ?? inner
+  const id = React.useId()
+  const toggle = () => {
+    const next = !isOpen
+    if (open === undefined) setInner(next)
+    onOpenChange?.(next)
+  }
+  if (compact)
+    return (
+      <div data-fixed-line="expander" data-compact className={cn('flex flex-col gap-1', className)}>
+        {/* eslint-disable-next-line no-restricted-syntax -- an inline text control */}
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={id}
+          onClick={toggle}
+          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch"
+        >
+          {title}
+          <span
+            aria-hidden="true"
+            className={cn(
+              'inline-block transition-transform motion-reduce:transition-none',
+              isOpen && 'rotate-90'
+            )}
+          >
+            ▸
+          </span>
+        </button>
+        <div id={id} hidden={!isOpen} className="type-small text-fg2">
+          {children}
+        </div>
+      </div>
+    )
+  return (
+    <div data-fixed-line="expander" className={cn('border-b border-border', className)}>
+      {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control, which Button's pill shape cannot be */}
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        onClick={toggle}
+        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          size={18}
+          aria-hidden="true"
+          className={cn(
+            'shrink-0 transition-transform motion-reduce:transition-none',
+            isOpen && 'rotate-180'
+          )}
+        />
+      </button>
+      <div id={id} hidden={!isOpen} className="pb-3">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- Data source line */
+
+export interface DataSourceLineProps {
+  name: string
+  updated: DateInput | null | undefined
+  className?: string
+}
+
+/** "Data source: <name> · updated 22 Nov 2026" */
+export function DataSourceLine({ name, updated, className }: DataSourceLineProps) {
+  return (
+    <p data-fixed-line="data-source" className={cn('type-small text-muted-foreground', className)}>
+      Data source: {formatDataSourceLine(name, updated)}
+    </p>
+  )
+}

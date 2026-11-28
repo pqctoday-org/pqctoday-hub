@@ -267,7 +267,7 @@ export const HpkeWorkshop: React.FC = () => {
                   ? `const mlkem = hsm_generateMLKEMKeyPair(M, s, ${info.kind === 'hybrid' ? info.pqVariant : 768})\nconst ec = hsm_generateECKeyPair(M, s, '${ecCurveOf(kemId)}', false)\nconst ekH = concat(ekPQ, ekT)  // PQ-component-first`
                   : `const { pubHandle, privHandle } = hsm_generateECKeyPair(\n  M, s, '${ecCurveOf(kemId)}', false\n)`,
         language: 'javascript',
-        actionLabel: 'Generate Recipient Keypair',
+        actionLabel: 'Generate recipient key pair',
         explanationTable: [
           {
             label: 'Mechanism',
@@ -307,7 +307,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `// No sender static key: ML-KEM has no Auth interface (draft-ietf-hpke-pq)\nconst psk = crypto.getRandomValues(new Uint8Array(32))`
               : `const skS = hsm_generateECKeyPair(M, s, '${ecCurveOf(kemId)}', false)\nconst psk = crypto.getRandomValues(new Uint8Array(32))`,
         language: 'javascript',
-        actionLabel: 'Provision Sender Key + PSK',
+        actionLabel: 'Provision sender key and PSK',
         explanationTable: [
           {
             label: 'Used by this mode?',
@@ -355,7 +355,7 @@ export const HpkeWorkshop: React.FC = () => {
             ? [
                 {
                   label: 'enc length',
-                  value: `${info.Nenc} bytes`,
+                  value: `${info.Nenc} B`,
                   description: isHybrid
                     ? 'concat(ct_PQ, ct_T) — PQ first'
                     : info.kind === 'pq'
@@ -371,7 +371,7 @@ export const HpkeWorkshop: React.FC = () => {
             : [
                 {
                   label: 'enc length',
-                  value: `${info.Nenc} bytes`,
+                  value: `${info.Nenc} B`,
                   description: isHybrid
                     ? 'concat(ct_PQ, ct_T) — PQ first'
                     : info.kind === 'pq'
@@ -380,7 +380,7 @@ export const HpkeWorkshop: React.FC = () => {
                 },
                 {
                   label: 'shared_secret length',
-                  value: `${info.Nsecret} bytes`,
+                  value: `${info.Nsecret} B`,
                   description:
                     engineMode === 'v33'
                       ? 'SHA3-256(concat(ss_PQ, ss_T, ct_T, ek_T, Label)), computed inside the token: the same value the v3.2 chain produces for this suite'
@@ -411,7 +411,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `const ctx = keyScheduleSecure(hctx, mode, kemId, kdfId, aeadId, sharedSecretHandle, info, psk, pskId)\nconst { ct } = sealHandle(hctx, ctx.keyHandle, aeadId, ctx.baseNonce, 0, aad, pt)`
               : `const ctx = keySchedule(hctx, mode, kemId, kdfId, aeadId, sharedSecret, info, psk, pskId)\nconst { ct } = seal(hctx, ctx.keyBytes, aeadId, ctx.baseNonce, 0, aad, pt)`,
         language: 'javascript',
-        actionLabel: engineMode === 'candidate' ? 'Seal' : 'Derive Keys & Seal',
+        actionLabel: engineMode === 'candidate' ? 'Seal' : 'Derive keys and seal',
         explanationTable: [
           {
             label: 'AEAD',
@@ -488,7 +488,7 @@ export const HpkeWorkshop: React.FC = () => {
               ? `const ctx2 = keyScheduleSecure(hctx, mode, kemId, kdfId, aeadId, recipientSharedSecretHandle, info, psk, pskId)\nconst pt = openHandle(hctx, ctx2.keyHandle, aeadId, ctx2.baseNonce, 0, aad, ct)`
               : `const ctx2 = keySchedule(hctx, mode, kemId, kdfId, aeadId, sharedSecret, info, psk, pskId)\nconst pt = open(hctx, ctx2.keyBytes, aeadId, ctx2.baseNonce, 0, aad, ct)`,
         language: 'javascript',
-        actionLabel: engineMode === 'candidate' ? 'Open' : 'Derive Keys & Open',
+        actionLabel: engineMode === 'candidate' ? 'Open' : 'Derive keys and open',
         explanationTable: [
           {
             label: 'Expected plaintext',
@@ -633,7 +633,7 @@ export const HpkeWorkshop: React.FC = () => {
           hsm.addStepLog(
             'Step 1 — Recipient composite KEM keypair (CKM_COMP_KEM_KEY_PAIR_GEN, v3.3 draft)'
           )
-          return `Mechanism: CKM_COMP_KEM_KEY_PAIR_GEN (PKCS#11 v3.3 draft)\npubHandle: #${kp.pubHandle}\nprivHandle: #${kp.privHandle}\n\nek_H = ek_PQ ‖ ek_T = ${ekH.length} bytes, already in the order HPKE-PQ sends it. One call; the caller never assembles it.`
+          return `Mechanism: CKM_COMP_KEM_KEY_PAIR_GEN (PKCS#11 v3.3 draft)\npubHandle: #${kp.pubHandle}\nprivHandle: #${kp.privHandle}\n\nek_H = ek_PQ ‖ ek_T = ${ekH.length} B, already in the order HPKE-PQ sends it. One call; the caller never assembles it.`
         }
         if (info.kind === 'pq') {
           const mlkem = hsm_generateMLKEMKeyPair(
@@ -702,7 +702,7 @@ export const HpkeWorkshop: React.FC = () => {
             generatedAt: new Date().toISOString(),
           })
           hsm.addStepLog('Step 1 — Recipient hybrid keypair (ML-KEM + EC)')
-          return `ek_PQ (${ekPQBytes.length} B):\n${toHex(ekPQBytes).slice(0, 64)}...\n\nek_T (${ekTBytes.length} B):\n${toHex(ekTBytes)}\n\nek_H = concat(ek_PQ, ek_T) = ${ekH.length} bytes`
+          return `ek_PQ (${ekPQBytes.length} B):\n${toHex(ekPQBytes).slice(0, 64)}...\n\nek_T (${ekTBytes.length} B):\n${toHex(ekTBytes)}\n\nek_H = concat(ek_PQ, ek_T) = ${ekH.length} B`
         }
         const curve = ecCurveOf(kemId)
         const kp = hsm_generateECKeyPair(M, hSession, curve, false, 'HPKE recipient')

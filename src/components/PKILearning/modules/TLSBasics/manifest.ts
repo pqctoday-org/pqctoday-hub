@@ -5,27 +5,27 @@ const manifest: ModuleManifest = {
   id: 'tls-basics',
   whyThisMatters:
     "TLS protects nearly all web traffic; the 1.3 handshake is the prerequisite for every hybrid-PQC rollout you'll plan.",
-  // The legacy bespoke 'downgrade' tab is folded into the standard `visual` slot
-  // (P3.1) so the tab *values* are catalog-standard; the label keeps its name.
-  tabs: [
-    { value: 'learn', label: 'Learn' },
-    { value: 'workshop', label: 'Workshop' },
-    { value: 'visual', label: 'Downgrade Attack' },
-    { value: 'exercises', label: 'Exercises' },
-    { value: 'references', label: 'References' },
-    { value: 'tools', label: 'Tools & Products' },
-  ],
+  // Standard six tabs in the standard order. The quantum downgrade scenario that used to
+  // sit in a renamed Visual tab is the last Workshop step; `?tab=downgrade-attack` still
+  // opens it (see MODULE_TAB_ALIASES).
   learnSections: [
-    { id: 'handshake', label: 'TLS 1.3 Handshake' },
-    { id: 'certificates', label: 'PQC Certificate Chains' },
-    { id: 'ciphers', label: 'Cipher Suites' },
-    { id: 'pqc-tls', label: 'PQC in TLS & Hybrid Modes' },
+    { id: 'before-you-start', label: 'Before You Start', optional: true },
+    { id: 'what-is-tls-13', label: 'What is TLS 1.3?' },
+    { id: 'handshake', label: 'The TLS 1.3 Handshake' },
+    { id: 'ciphers', label: 'Cipher Suites Explained' },
+    { id: 'key-exchange', label: 'Key Exchange: Classical, PQC, and Hybrid' },
+    { id: 'key-schedule', label: 'Key Schedule (HKDF)' },
+    { id: 'hello-retry-request', label: 'HelloRetryRequest (HRR)' },
+    { id: 'pqc-tls', label: 'Post-Quantum Cryptography in TLS' },
+    { id: 'certificates', label: 'Scaling PQC for HTTPS' },
+    { id: 'encrypted-client-hello', label: 'Encrypted Client Hello (ECH)' },
   ],
   workshopSteps: [
     { id: 'simulate', label: 'TLS Handshake Simulation' },
     { id: 'config', label: 'Configure TLS Parameters' },
     { id: 'comparison', label: 'Cipher Suite Comparison' },
     { id: 'hsm-demo', label: 'HSM-Backed TLS Server' },
+    { id: 'downgrade', label: 'Quantum Downgrade Attack' },
   ],
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {

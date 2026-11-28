@@ -8,23 +8,20 @@
  * label that the old five-bucket vocabulary could not express.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { libraryData, type LibraryItem, type PriorRevision } from '@/data/libraryData'
 import { LIFECYCLE_LABELS, type LifecycleLabel } from '@/utils/libraryLifecycle'
 import { lifecycleLabel, lifecyclePillClass } from './redesign/libraryPills'
-import { LibraryDocumentCard } from './redesign/LibraryDocumentCard'
-import { LibraryDetailDrawer } from './redesign/LibraryDetailDrawer'
-import { LibraryDetailPopover } from './LibraryDetailPopover'
-import { LibraryTreeTable } from './LibraryTreeTable'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: mockUseIsMobileShell }))
-
-const noop = () => undefined
 
 /** A document that carries `label`, with nothing else that could say a label too. */
 function docWith(label: LifecycleLabel, overrides: Partial<LibraryItem> = {}): LibraryItem {
@@ -53,11 +50,6 @@ function priorWith(label: LifecycleLabel): PriorRevision {
   }
 }
 
-/** The words the old vocabulary used that a reader must no longer see as a label. */
-const OLD_ONLY = /^(Published|Proposed|Superseded)$/
-
-const LABELS_THE_OLD_VOCABULARY_LACKED: LifecycleLabel[] = ['Historical', 'Research Paper', 'Misc']
-
 describe('the pill helpers', () => {
   it('give every label its own word and a badge', () => {
     for (const label of LIFECYCLE_LABELS) {
@@ -67,92 +59,34 @@ describe('the pill helpers', () => {
   })
 })
 
-describe('Library card', () => {
-  it.each(LIFECYCLE_LABELS)('shows %s', (label) => {
-    render(
-      <LibraryDocumentCard
-        item={docWith(label)}
-        bookmarked={false}
-        onToggleBookmark={noop}
-        onOpen={noop}
-      />
-    )
-    expect(screen.getByText(label)).toBeInTheDocument()
-    expect(screen.queryByText(OLD_ONLY)).toBeNull()
-  })
-})
-
-describe('Library detail drawer', () => {
-  function openDrawer(item: LibraryItem) {
-    render(
-      <MemoryRouter initialEntries={['/library?ref=x']}>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-        />
-      </MemoryRouter>
-    )
-    return screen.getByRole('dialog')
-  }
-
-  it.each(LIFECYCLE_LABELS)('shows %s in its header', (label) => {
-    const drawer = openDrawer(docWith(label))
-    expect(within(drawer).getAllByText(label).length).toBeGreaterThan(0)
-    expect(within(drawer).queryByText(OLD_ONLY)).toBeNull()
+describe('Library record viewer', () => {
+  it.each(LIFECYCLE_LABELS)('shows %s in its status row', async (label) => {
+    const { viewer } = await openLibraryViewer(docWith(label))
+    expect(
+      within(viewer).getAllByText(
+        label === 'Released' ? 'Final' : label === 'Historical' ? 'Superseded' : label
+      ).length
+    ).toBeGreaterThan(0)
+    expect(within(viewer).queryByText(/^(Published|Proposed)$/)).toBeNull()
   })
 
-  it("shows the current record's own label, and the label of each older revision", () => {
-    const drawer = openDrawer(
+  it("shows the current record's own label, and the label of each older revision", async () => {
+    const { viewer } = await openLibraryViewer(
       docWith('Draft', {
         priorRevisions: [priorWith('Released'), priorWith('Misc'), priorWith('Research Paper')],
       })
     )
-    // The header keeps Draft; Released appears only on the older revision's own row.
-    expect(within(drawer).getAllByText('Draft').length).toBeGreaterThan(0)
-    expect(within(drawer).getAllByText('Released')).toHaveLength(1)
-    const misc = within(drawer).getByText('Older edition Misc').closest('div')?.parentElement
-    expect(misc).not.toBeNull()
-    expect(within(misc as HTMLElement).getByText('Misc')).toBeInTheDocument()
-    const paper = within(drawer)
-      .getByText('Older edition Research Paper')
-      .closest('div')?.parentElement
-    expect(within(paper as HTMLElement).getByText('Research Paper')).toBeInTheDocument()
-  })
-})
-
-describe('Library detail pop-up', () => {
-  it.each(LABELS_THE_OLD_VOCABULARY_LACKED)('shows %s on an older revision', (label) => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailPopover
-          isOpen
-          onClose={noop}
-          item={docWith('Released', { priorRevisions: [priorWith(label)] })}
-        />
-      </MemoryRouter>
-    )
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText(label)).toBeInTheDocument()
-    expect(within(dialog).queryByText(OLD_ONLY)).toBeNull()
-  })
-})
-
-describe('Library table', () => {
-  it("shows each document's own label in its Status column", () => {
-    const items = LIFECYCLE_LABELS.map((label) => docWith(label))
-    render(
-      <MemoryRouter>
-        <LibraryTreeTable data={items} onOpen={noop} />
-      </MemoryRouter>
-    )
-    const table = screen.getByRole('table')
-    for (const label of LIFECYCLE_LABELS) {
-      const row = within(table).getByText(`Test document ${label}`).closest('tr')
-      expect(row, label).not.toBeNull()
-      expect(within(row as HTMLElement).getByText(label)).toBeInTheDocument()
+    // The status row keeps Draft; each older revision shows its own label on its own row.
+    expect(
+      within(viewer.querySelector('[data-slot="V1"]') as HTMLElement).getByText('Draft')
+    ).toBeVisible()
+    for (const [title, word] of [
+      ['Older edition Released', 'Final'],
+      ['Older edition Misc', 'Misc'],
+      ['Older edition Research Paper', 'Research Paper'],
+    ]) {
+      const row = within(viewer).getByText(title).closest('li') as HTMLElement
+      expect(within(row).getByText(word)).toBeInTheDocument()
     }
-    expect(within(table).queryByText(OLD_ONLY)).toBeNull()
   })
 })

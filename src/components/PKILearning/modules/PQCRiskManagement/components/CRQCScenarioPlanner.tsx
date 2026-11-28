@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
-import { Clock, AlertTriangle, ShieldAlert, ShieldCheck, Calendar, TrendingUp } from 'lucide-react'
+import { Clock, ShieldAlert, Calendar } from 'lucide-react'
 import { medianCrqcYear } from '@/utils/crqcProbability'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { ExportableArtifact } from '../../../common/executive'
@@ -14,6 +16,7 @@ import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useThreatsData } from '@/hooks/useThreatsData'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
 import { CNSA_2_0_BY_CLASS, EO_14412, NIST_DEPRECATION } from '@/data/regulatoryTimelines'
+import { formatDateStamp } from '@/lib/format'
 
 interface AlgorithmImpact {
   name: string
@@ -204,6 +207,7 @@ function deadlineStatus(d: ComplianceDeadline, crqcYear: number, currentYear: nu
 }
 
 interface CRQCScenarioPlannerProps {
+  initialModelInput?: string
   onCrqcYearChange?: (year: number) => void
 }
 
@@ -241,7 +245,7 @@ export function buildCrqcScenarioMarkdown({
   md += `**CRQC Planning Year (Scenario):** ${crqcYear}\n`
   md += `**Years Remaining:** ${yearsRemaining}\n`
   md += `**Scenario interval band (worksheet heuristic):** ${urgencyLevel.toUpperCase()}\n`
-  md += `**Generated:** ${new Date().toLocaleDateString()}\n\n`
+  md += `**Generated:** ${formatDateStamp(new Date())}\n\n`
 
   md += '## Algorithm rows modeled as vulnerable in this scenario\n\n'
   md += '| Algorithm | Replacement | Notes |\n'
@@ -302,7 +306,10 @@ export function buildCrqcScenarioMarkdown({
   return md
 }
 
-export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqcYearChange }) => {
+export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
+  initialModelInput,
+  onCrqcYearChange,
+}) => {
   const { migrationDeadlineYear, industry, country, hndlRiskWindow } = useExecutiveModuleData()
   // Default to the GRI 2025 survey's median CRQC arrival — the same curve the
   // Breach Scenario Simulator and Cost of Inaction Analyzer use.
@@ -317,10 +324,13 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
   const defaultCrqcYear = Math.round(medianCrqcYear('consensus'))
   // Restore the user's last-saved slider position (if any) ahead of the
   // computed default — the read-back half of persisting `inputs` on export.
-  const savedInputs = useSavedArtifactInputs<{ crqcYear?: number; excludedDeadlines?: string[] }>(
+  const storedInputs = useSavedArtifactInputs<{ crqcYear?: number; excludedDeadlines?: string[] }>(
     'crqc-scenario'
   )
-  const [crqcYear, setCrqcYear] = useState(savedInputs?.crqcYear ?? defaultCrqcYear)
+  const savedInputs = initialModelInput === undefined ? storedInputs : undefined
+  const [crqcYear, setCrqcYear] = useState(
+    initialModelInput ? Number(initialModelInput) : (savedInputs?.crqcYear ?? defaultCrqcYear)
+  )
   // Which policy/guidance reference dates the learner selected as relevant
   // to their systems. Stored as the unticked set so every date starts selected.
   const [excludedDeadlines, setExcludedDeadlines] = useState<string[]>(() =>
@@ -447,8 +457,16 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
+      <ToolStartBar
+        loadSample={() => {
+          setCrqcYear(Math.round(medianCrqcYear('consensus')))
+          setExcludedDeadlines([])
+        }}
+        seedFromAssessment={() => setSeedCleared(false)}
+      />
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Scenario seeded from ${seedSources.join(' + ')}.`}
           onClear={() => {
             setCrqcYear(Math.round(medianCrqcYear('consensus')))
@@ -530,16 +548,16 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
             <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
-          <input
-            id="crqc-year"
-            type="range"
-            min={2028}
-            max={2045}
-            value={crqcYear}
-            onChange={(e) => setCrqcYear(Number(e.target.value))}
-            className="w-full accent-primary"
-            aria-label="CRQC planning year (scenario)"
-          />
+          <SetupSheet count={1} current={String(crqcYear)}>
+            <PairedSlider
+              id="crqc-year"
+              label="CRQC planning year (scenario)"
+              min={2028}
+              max={2045}
+              value={crqcYear}
+              onChange={(n) => setCrqcYear(n)}
+            />
+          </SetupSheet>
           <div className="flex items-center justify-center gap-2">
             <span className={`text-sm font-medium ${urgencyColor}`}>
               {yearsRemaining} years until selected scenario year
@@ -575,58 +593,40 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({ onCrqc
         )}
       </div>
 
-      {/* Impact Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`glass-panel p-4 border ${urgencyBgColor}`}>
-          <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle size={16} className="text-status-error" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Modeled vulnerable algorithm rows
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{affectedAlgorithms.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            asymmetric algorithms vulnerable to Shor&apos;s
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck size={16} className="text-status-success" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Outside the modeled Shor break
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{otherAlgorithms.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            symmetric, hash and post-quantum entries
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar size={16} className="text-status-warning" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Reference dates before scenario
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{datesBeforeScenario.length}</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            included reference dates ({tickedCount} of {COMPLIANCE_DEADLINES.length}) before the
-            assumed CRQC year, each with its own scope
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <TrendingUp size={16} className="text-primary" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Retention overlap examples
-            </span>
-          </div>
-          <div className="text-2xl font-bold text-foreground">{retentionOverlapExamples} / 7</div>
-          <p className="text-xs text-muted-foreground mt-1">
-            date overlap only; assess HNDL conditions separately
-          </p>
-        </div>
-      </div>
+      {/* Impact summary: every number says where it came from. */}
+      <StatTiles
+        title="Impact summary"
+        tiles={[
+          {
+            id: 'vulnerable-rows',
+            label: 'Modeled vulnerable algorithm rows',
+            value: String(affectedAlgorithms.length),
+            hint: "asymmetric algorithms vulnerable to Shor's",
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'outside-shor',
+            label: 'Outside the modeled Shor break',
+            value: String(otherAlgorithms.length),
+            hint: 'symmetric, hash and post-quantum entries',
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'dates-before',
+            label: 'Reference dates before scenario',
+            value: String(datesBeforeScenario.length),
+            hint: `included reference dates (${tickedCount} of ${COMPLIANCE_DEADLINES.length}) before the assumed CRQC year, each with its own scope`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'retention-overlap',
+            label: 'Retention overlap examples',
+            value: `${retentionOverlapExamples} / 7`,
+            hint: 'date overlap only; assess HNDL conditions separately',
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
       <details className="glass-panel p-4">
         <summary className="cursor-pointer text-sm font-semibold text-foreground">

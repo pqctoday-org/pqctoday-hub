@@ -23,9 +23,7 @@ export function ReleaseNotesSection() {
             <FileText className="w-5 h-5 md:w-6 md:h-6" />
           </div>
           <div>
-            <h2 className="text-base md:text-xl font-semibold font-display text-heading">
-              Release Notes
-            </h2>
+            <h2 className="type-section-title text-heading">Release Notes</h2>
             <p className="text-xs md:text-sm text-muted-foreground">
               What&apos;s new in v{version} — features, fixes, and improvements
             </p>

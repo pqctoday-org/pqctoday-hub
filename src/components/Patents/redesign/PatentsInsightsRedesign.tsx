@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * PatentsInsightsRedesign — the prioritised Insights tab. Recomposes the existing
- * chart primitives (lifted/exported from PatentsInsights) into a clear hierarchy:
- * a filing-year hero, four landscape donuts (the shape questions), four
- * leaderboards (the rankings that matter), and the long-tail breakdowns collapsed
- * behind one "More breakdowns" disclosure. Every chart click filters AND (via the
- * orchestrator's onFilter) switches to Explore.
+ * The Patents Insights tab, composed from the UX grammar (owner decision 57): two charts up front,
+ * the filing years and the top assignees (block 5, each with its table form and a source line), and
+ * every other breakdown in one closed "More breakdowns" section after them. Every bar is a button
+ * that filters the Explore tab.
  */
-import { useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { PatentsFilingYearChart } from '@/components/Patents/PatentsFilingYearChart'
+import { useMemo } from 'react'
 import {
-  BarChart,
-  DonutChart,
-  PieCard,
   countBy,
   countByList,
   filingJurisdictionLabel,
@@ -22,12 +14,16 @@ import {
 } from '@/components/Patents/PatentsInsights'
 import type { PatentItem, InsightsFilter } from '@/types/PatentTypes'
 import { pqcCountingLabel, pqcCountingName } from '@/data/patentFilters'
+import { patentsMetadata } from '@/data/patentsData'
+import { formatDataSourceLine } from '@/lib/format'
+import { ChartPanel } from '@/components/grammar'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { buildFlagUrl } from '@/utils/endorsement'
 
 interface Props {
   patents: PatentItem[]
   onFilter: (filter: InsightsFilter) => void
-  /** Currently active filing-year drill (from the URL), so the chart can
-   * highlight the selected bar and clicking it again can clear it. */
+  /** The filing year applied as a filter, so the chart can highlight it. */
   selectedYear?: number | null
 }
 
@@ -46,194 +42,232 @@ const RELEVANCE_LABEL_TO_ID: Record<string, string> = {
   None: 'none',
 }
 
-// Keyed by filingJurisdictionLabel's output — the labels this chart groups by.
-const REGION_COLORS: Record<string, string> = {
-  'United States (US)': 'hsl(var(--primary))',
-  'European Patent Office (EP)': 'hsl(var(--secondary))',
-  'PCT international publication (WO)': 'hsl(var(--warning))',
-  'Canada (CA)': 'hsl(var(--info))',
-  Unassigned: 'hsl(var(--muted-foreground))',
-}
+type Row = { label: string; value: number }
 
-const PALETTE = [
-  'hsl(var(--primary))',
-  'hsl(var(--secondary))',
-  'hsl(var(--warning))',
-  'hsl(var(--info))',
-  'hsl(var(--success))',
-  'hsl(var(--destructive))',
-  'hsl(var(--muted-foreground))',
-]
+const sourceLine = (n: number) =>
+  `Data source: ${
+    patentsMetadata
+      ? formatDataSourceLine(patentsMetadata.filename, patentsMetadata.lastUpdate)
+      : 'patents file'
+  } · ${n.toLocaleString('en-GB')} patents`
 
-const maxOf = (rows: { value: number }[]) => rows.reduce((m, r) => Math.max(m, r.value), 0)
+// The same definition the page's PQC scope uses.
+const isPqc = (p: PatentItem) =>
+  p.pqcAlgorithms.length > 0 ||
+  p.cryptoAgilityMode === 'pqc_only' ||
+  p.cryptoAgilityMode === 'hybrid'
 
-function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="glass-panel rounded-2xl p-3">
-      <h3 className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-        {title}
-      </h3>
-      {children}
-    </div>
-  )
-}
-
-function DonutCard({
+function Breakdown({
   title,
-  segments,
-  onClick,
-}: {
-  title: string
-  segments: { label: string; value: number; color: string }[]
-  onClick?: (label: string) => void
-}) {
-  const total = segments.reduce((s, x) => s + x.value, 0)
-  return (
-    <ChartCard title={title}>
-      <div className="flex items-center gap-3">
-        <DonutChart segments={segments} onClickSegment={onClick} hideLegend />
-        <ul className="min-w-0 flex-1 space-y-0.5">
-          {segments
-            .filter((s) => s.value > 0)
-            .map((s) => {
-              const pct = total ? Math.round((s.value / total) * 100) : 0
-              const row = (
-                <span className="flex items-center gap-1.5 text-[11.5px]">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${s.color}`} aria-hidden="true" />
-                  <span className="truncate text-muted-foreground">{s.label}</span>
-                  <span className="ml-auto shrink-0 font-mono text-muted-foreground">
-                    {s.value} · {pct}%
-                  </span>
-                </span>
-              )
-              return onClick ? (
-                <li key={s.label}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onClick(s.label)}
-                    className="h-auto w-full justify-start p-0.5 font-normal hover:bg-muted/40"
-                  >
-                    {row}
-                  </Button>
-                </li>
-              ) : (
-                <li key={s.label} className="p-0.5">
-                  {row}
-                </li>
-              )
-            })}
-        </ul>
-      </div>
-    </ChartCard>
-  )
-}
-
-function Leaderboard({
-  title,
+  description,
   rows,
-  colorClass,
-  onClick,
-  labelTransform,
+  total,
+  onSelect,
+  labelTransform = (l: string) => l,
 }: {
   title: string
-  rows: { label: string; value: number }[]
-  colorClass?: string
-  /** Omitted when the Explore filter has no param for this field — rows then
-   *  render as plain bars instead of dead buttons. */
-  onClick?: (label: string) => void
+  description?: string
+  rows: Row[]
+  total: number
+  onSelect?: (label: string) => void
   labelTransform?: (l: string) => string
 }) {
+  const shown = rows.map((r) => ({ label: labelTransform(r.label), value: r.value, raw: r.label }))
   return (
-    <ChartCard title={title}>
-      <BarChart
-        data={rows.slice(0, 8)}
-        maxValue={maxOf(rows)}
-        total={rows.reduce((s, r) => s + r.value, 0)}
-        colorClass={colorClass}
-        onClickItem={onClick}
-        maxItems={8}
-        labelTransform={labelTransform}
-      />
-    </ChartCard>
+    <ChartPanel
+      title={title}
+      description={description}
+      bars={shown.slice(0, 12).map(({ label, value }) => ({ label, value }))}
+      table={{ columns: [title, 'Patents'], rows: shown.map((r) => [r.label, r.value]) }}
+      source={sourceLine(total)}
+      status={rows.length === 0 ? 'empty' : 'ready'}
+      emptyThing="values"
+      onSelectBar={
+        onSelect
+          ? (label) => onSelect(shown.find((s) => s.label === label)?.raw ?? label)
+          : undefined
+      }
+    />
   )
 }
 
-export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null }: Props) {
-  const [moreOpen, setMoreOpen] = useState(false)
+function FilingYearChart({ patents, onFilter, selectedYear = null }: Props) {
+  const total = patents.length
+  const yearRows = useMemo(() => {
+    const byYear = new Map<number, { pqc: number; classical: number }>()
+    let counted = 0
+    for (const p of patents) {
+      if (!Number.isInteger(p.filingYear) || p.filingYear <= 0) continue
+      counted += 1
+      const cur = byYear.get(p.filingYear) ?? { pqc: 0, classical: 0 }
+      if (isPqc(p)) cur.pqc += 1
+      else cur.classical += 1
+      byYear.set(p.filingYear, cur)
+    }
+    const years = [...byYear.keys()]
+    const rows: { year: number; pqc: number; classical: number }[] = []
+    if (years.length > 0)
+      for (let y = Math.min(...years); y <= Math.max(...years); y++)
+        rows.push({ year: y, ...(byYear.get(y) ?? { pqc: 0, classical: 0 }) })
+    return { rows, counted, excluded: patents.length - counted }
+  }, [patents])
+  const hasClassical = yearRows.rows.some((r) => r.classical > 0)
+  const first = yearRows.rows[0]?.year
+  const last = yearRows.rows[yearRows.rows.length - 1]?.year
+  const filingBars = yearRows.rows.map(({ year, pqc, classical }) => ({
+    label: String(year),
+    value: pqc + classical,
+  }))
+  const peakCount = Math.max(0, ...filingBars.map(({ value }) => value))
+  const peakYears = new Intl.ListFormat('en-GB').format(
+    filingBars.filter(({ value }) => value === peakCount).map(({ label }) => label)
+  )
 
-  const agility = useMemo(
-    () => [
-      {
-        label: 'Classical only',
-        value: patents.filter((p) => p.cryptoAgilityMode === 'classical_only').length,
-        color: 'bg-status-error',
-      },
-      {
-        label: 'Hybrid',
-        value: patents.filter((p) => p.cryptoAgilityMode === 'hybrid').length,
-        color: 'bg-status-warning',
-      },
-      {
-        label: 'PQC only',
-        value: patents.filter((p) => p.cryptoAgilityMode === 'pqc_only').length,
-        color: 'bg-status-success',
-      },
-      {
-        label: 'Negotiated',
-        value: patents.filter((p) => p.cryptoAgilityMode === 'negotiated').length,
-        color: 'bg-primary',
-      },
-      {
-        label: 'Unclear',
-        value: patents.filter((p) => p.cryptoAgilityMode === 'unclear').length,
-        color: 'bg-muted-foreground',
-      },
-    ],
+  return (
+    <ChartPanel
+      title="Patents by filing year"
+      hideTitle={false}
+      aside={first === last ? first?.toString() : `${first}–${last}`}
+      layout="columns"
+      bars={filingBars}
+      table={
+        hasClassical
+          ? {
+              columns: ['Filing year', 'PQC patents', 'Classical patents', 'Patents'],
+              rows: yearRows.rows.map((r) => [r.year, r.pqc, r.classical, r.pqc + r.classical]),
+            }
+          : {
+              columns: ['Filing year', 'Patents'],
+              rows: yearRows.rows.map((r) => [r.year, r.pqc + r.classical]),
+            }
+      }
+      note={
+        <>
+          {peakCount > 0 && (
+            <>
+              {yearRows.counted.toLocaleString('en-GB')} catalogue record
+              {yearRows.counted === 1 ? '' : 's'} with filing year. The largest single-year count is{' '}
+              {peakCount.toLocaleString('en-GB')} ({peakYears}
+              ).{' '}
+            </>
+          )}
+          {yearRows.excluded > 0 && (
+            <>
+              {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
+              {yearRows.excluded === 1 ? ' has' : 's have'} no usable filing year and{' '}
+              {yearRows.excluded === 1 ? 'is' : 'are'} excluded from the chart.{' '}
+            </>
+          )}
+          Selected catalogue records only; not a census of patent filings.
+        </>
+      }
+      source={sourceLine(total)}
+      selectedBar={selectedYear ? String(selectedYear) : null}
+      onSelectBar={(label) => onFilter({ filingYear: selectedYear === +label ? undefined : label })}
+      status={yearRows.rows.length === 0 ? 'empty' : 'ready'}
+      emptyThing="patents"
+    />
+  )
+}
+
+function AssigneesChart({ patents, onFilter }: Props) {
+  const total = patents.length
+  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
+  return (
+    <ChartPanel
+      title="Top assignees"
+      hideTitle={false}
+      aside={`${assignees.length.toLocaleString('en-GB')} organisations`}
+      layout="columns"
+      bars={assignees.slice(0, 8).map(({ label, value }) => ({ label, value }))}
+      table={{
+        columns: ['Assignee', 'Patents', 'Share of patents'],
+        rows: assignees.map((a) => [
+          a.label,
+          a.value,
+          `${total ? Math.round((a.value / total) * 100) : 0}%`,
+        ]),
+      }}
+      note={
+        assignees[0] ? (
+          <>
+            Top assignee: {assignees[0].label}, {assignees[0].value.toLocaleString('en-GB')}
+          </>
+        ) : undefined
+      }
+      source={sourceLine(total)}
+      onSelectBar={(label) => onFilter({ assignee: label })}
+      status={assignees.length === 0 ? 'empty' : 'ready'}
+      emptyThing="assignees"
+    />
+  )
+}
+
+function chartReportUrl(title: string) {
+  return buildFlagUrl({
+    category: 'patent-endorsement',
+    title: `Flag: ${title}`,
+    resourceType: 'Patents Page',
+    resourceId: 'PQC Patents',
+    resourceDetails: `The ${title} chart could not load.`,
+    pageUrl: '/patents',
+  })
+}
+
+/** Each chart recovers independently so the other breakdown stays available. */
+export function PatentsInsightsCharts(props: Props) {
+  return (
+    <>
+      <ChartBlockBoundary
+        title="Patents by filing year"
+        errorThing="patents by filing year"
+        reportUrl={chartReportUrl('Patents by filing year')}
+      >
+        <FilingYearChart {...props} />
+      </ChartBlockBoundary>
+      <ChartBlockBoundary
+        title="Top assignees"
+        errorThing="top assignees"
+        reportUrl={chartReportUrl('Top assignees')}
+      >
+        <AssigneesChart {...props} />
+      </ChartBlockBoundary>
+    </>
+  )
+}
+
+/** Every other breakdown, in live's compact grid: the content of the closed "More breakdowns" section. */
+export function PatentsMoreBreakdowns({ patents, onFilter }: Props) {
+  const total = patents.length
+  const count = (key: (p: PatentItem) => boolean) => patents.filter(key).length
+  const agility = useMemo<Row[]>(
+    () =>
+      Object.keys(AGILITY_LABEL_TO_ID)
+        .map((label) => ({
+          label,
+          value: count((p) => p.cryptoAgilityMode === AGILITY_LABEL_TO_ID[label]),
+        }))
+        .filter((r) => r.value > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [patents]
   )
-  const relevance = useMemo(
-    () => [
-      {
-        label: 'Core invention',
-        value: patents.filter((p) => p.quantumRelevance === 'core_invention').length,
-        color: 'bg-primary',
-      },
-      {
-        label: 'Dependent claim',
-        value: patents.filter((p) => p.quantumRelevance === 'dependent_claim_only').length,
-        color: 'bg-status-warning',
-      },
-      {
-        label: 'Background only',
-        value: patents.filter((p) => p.quantumRelevance === 'background_only').length,
-        color: 'bg-muted-foreground',
-      },
-      {
-        label: 'None',
-        value: patents.filter((p) => p.quantumRelevance === 'none').length,
-        color: 'bg-border',
-      },
-    ],
+  const relevance = useMemo<Row[]>(
+    () =>
+      Object.keys(RELEVANCE_LABEL_TO_ID)
+        .map((label) => ({
+          label,
+          value: count((p) => p.quantumRelevance === RELEVANCE_LABEL_TO_ID[label]),
+        }))
+        .filter((r) => r.value > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [patents]
   )
   const regionRows = useMemo(() => countBy(patents, (p) => filingJurisdictionLabel(p)), [patents])
   const quantumTech = useMemo(
     () =>
-      countByList(patents, (p) => p.quantumTechnology)
-        .filter((r) => r.label && r.label !== 'none')
-        .slice(0, 8),
+      countByList(patents, (p) => p.quantumTechnology).filter((r) => r.label && r.label !== 'none'),
     [patents]
   )
-  const quantumTechColors = useMemo(
-    () => Object.fromEntries(quantumTech.map((r, i) => [r.label, PALETTE[i % PALETTE.length]])),
-    [quantumTech]
-  )
-
-  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
-  // Counted under the FIPS name, so a filing that says Kyber and one that
-  // says ML-KEM land on one bar, and the bar's click (?pqc=ML-KEM, which
-  // matches both names) opens exactly the patents it counts.
   const pqcAlgos = useMemo(
     () => countByList(patents, (p) => Array.from(new Set(p.pqcAlgorithms.map(pqcCountingName)))),
     [patents]
@@ -243,7 +277,6 @@ export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null
     [patents]
   )
   const domains = useMemo(() => countByList(patents, (p) => p.applicationDomain), [patents])
-
   const protocols = useMemo(() => countByList(patents, (p) => p.protocols), [patents])
   const threats = useMemo(() => countByList(patents, (p) => p.threatModel), [patents])
   const standards = useMemo(() => countByList(patents, (p) => p.standardsReferenced), [patents])
@@ -256,141 +289,103 @@ export function PatentsInsightsRedesign({ patents, onFilter, selectedYear = null
     () => countByList(patents, (p) => p.nistRoundStatus.map((n) => n.status)),
     [patents]
   )
+  const unscore = (l: string) => l.replace(/_/g, ' ')
 
   return (
-    <div className="space-y-4">
-      {/* Filing-year hero */}
-      <div className="glass-panel rounded-2xl p-3">
-        <h3 className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-          Filing activity over time
-        </h3>
-        <PatentsFilingYearChart
-          patents={patents}
-          selectedYear={selectedYear}
-          onYearClick={(year) => onFilter({ filingYear: year != null ? String(year) : undefined })}
-        />
-      </div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Breakdown
+        title="Crypto agility"
+        rows={agility}
+        total={total}
+        onSelect={(l) => onFilter({ agility: AGILITY_LABEL_TO_ID[l] ?? l })}
+      />
+      <Breakdown
+        title="Quantum relevance in claims"
+        rows={relevance}
+        total={total}
+        onSelect={(l) => onFilter({ quantumRelevance: RELEVANCE_LABEL_TO_ID[l] ?? l })}
+      />
+      <Breakdown
+        title="Records by filing office"
+        description="Chart and filters count the same displayed records by their sourced publication/application office. They do not count every family filing, assignee headquarters or grant status."
+        rows={regionRows}
+        total={total}
+        onSelect={(l) => onFilter({ region: l })}
+      />
+      <Breakdown
+        title="Quantum hardware"
+        rows={quantumTech}
+        total={total}
+        onSelect={(l) => onFilter({ quantumTech: l })}
+      />
+      <Breakdown
+        title="PQC algorithm coverage"
+        rows={pqcAlgos}
+        total={total}
+        onSelect={(l) => onFilter({ pqc: l })}
+        labelTransform={pqcCountingLabel}
+      />
+      <Breakdown
+        title="Classical algorithms replaced"
+        rows={classicalAlgos}
+        total={total}
+        onSelect={(l) => onFilter({ classicalAlgorithm: l })}
+      />
+      <Breakdown
+        title="Application domains"
+        rows={domains}
+        total={total}
+        onSelect={(l) => onFilter({ domain: l })}
+      />
+      <Breakdown
+        title="Protocol coverage"
+        rows={protocols}
+        total={total}
+        onSelect={(l) => onFilter({ protocol: l })}
+      />
+      <Breakdown
+        title="Threat models"
+        rows={threats}
+        total={total}
+        onSelect={(l) => onFilter({ threatModel: l })}
+      />
+      <Breakdown
+        title="Standards referenced"
+        rows={standards}
+        total={total}
+        onSelect={(l) => onFilter({ standard: l })}
+      />
+      <Breakdown
+        title="Hardware components"
+        rows={hardware}
+        total={total}
+        onSelect={(l) => onFilter({ hardwareComponent: l })}
+        labelTransform={unscore}
+      />
+      <Breakdown
+        title="Migration strategy"
+        rows={strategies}
+        total={total}
+        onSelect={(l) => onFilter({ migrationStrategy: l })}
+        labelTransform={unscore}
+      />
+      <Breakdown
+        title="NIST round status"
+        rows={nistStatus}
+        total={total}
+        onSelect={(l) => onFilter({ nistStatus: l })}
+        labelTransform={(l: string) => NIST_STATUS_LABELS[l] ?? l}
+      />
+    </div>
+  )
+}
 
-      {/* Four landscape donuts */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <DonutCard
-          title="Crypto agility"
-          segments={agility}
-          onClick={(l) => onFilter({ agility: AGILITY_LABEL_TO_ID[l] ?? l })}
-        />
-        <DonutCard
-          title="Quantum relevance in claims"
-          segments={relevance}
-          // eslint-disable-next-line security/detect-object-injection
-          onClick={(l) => onFilter({ quantumRelevance: RELEVANCE_LABEL_TO_ID[l] ?? l })}
-        />
-        <PieCard
-          title="Records by filing office"
-          data={regionRows}
-          colorMap={REGION_COLORS}
-          onFilter={(l) => onFilter({ region: l })}
-        />
-        <PieCard
-          title="Quantum hardware"
-          data={quantumTech}
-          colorMap={quantumTechColors}
-          onFilter={(l) => onFilter({ quantumTech: l })}
-        />
-      </div>
-
-      {/* Four leaderboards */}
-      <div className="grid gap-3 lg:grid-cols-2">
-        <Leaderboard
-          title="Top assignees"
-          rows={assignees}
-          onClick={(l) => onFilter({ assignee: l })}
-        />
-        <Leaderboard
-          title="PQC algorithm coverage"
-          rows={pqcAlgos}
-          colorClass="bg-success"
-          onClick={(l) => onFilter({ pqc: l })}
-          labelTransform={pqcCountingLabel}
-        />
-        <Leaderboard
-          title="Classical algorithms replaced"
-          rows={classicalAlgos}
-          colorClass="bg-destructive"
-          onClick={(l) => onFilter({ classicalAlgorithm: l })}
-        />
-        <Leaderboard
-          title="Application domains"
-          rows={domains}
-          onClick={(l) => onFilter({ domain: l })}
-        />
-      </div>
-
-      {/* More breakdowns disclosure */}
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setMoreOpen((o) => !o)}
-          aria-expanded={moreOpen}
-          className="flex h-auto w-full items-center justify-center gap-1.5 py-2 text-[13px]"
-        >
-          {moreOpen ? 'Hide' : 'More'} breakdowns
-          <ChevronDown
-            size={14}
-            className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`}
-            aria-hidden="true"
-          />
-        </Button>
-        {moreOpen && (
-          <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            <Leaderboard
-              title="Protocol coverage"
-              rows={protocols}
-              onClick={(l) => onFilter({ protocol: l })}
-            />
-            <Leaderboard
-              title="Threat models"
-              rows={threats}
-              onClick={(l) => onFilter({ threatModel: l })}
-            />
-            <Leaderboard
-              title="Standards referenced"
-              rows={standards}
-              onClick={(l) => onFilter({ standard: l })}
-            />
-            <Leaderboard
-              title="Hardware components"
-              rows={hardware}
-              onClick={(l) => onFilter({ hardwareComponent: l })}
-              labelTransform={(l) => l.replace(/_/g, ' ')}
-            />
-            <Leaderboard
-              title="Migration strategy"
-              rows={strategies}
-              onClick={(l) => onFilter({ migrationStrategy: l })}
-              labelTransform={(l) => l.replace(/_/g, ' ')}
-            />
-            <Leaderboard
-              title="NIST round status"
-              rows={nistStatus}
-              onClick={(l) => onFilter({ nistStatus: l })}
-              labelTransform={(l) => NIST_STATUS_LABELS[l] ?? l}
-            />
-          </div>
-        )}
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        Chart and filters count the same displayed records by their sourced publication/application
-        office. They do not count every family filing, assignee headquarters or grant status. EP
-        identifies the European Patent Office; WO identifies a PCT international publication, not a
-        country. Records without established bibliography remain Unassigned.
-      </p>
-
-      <p className="pt-2 text-center text-[11px] text-muted-foreground">
-        Patent data sourced from USPTO. For research and education — not legal, IP, or
-        freedom-to-operate (FTO) advice.
-      </p>
+/** The whole Insights content in one piece: the charts, then the other breakdowns. */
+export function PatentsInsightsRedesign(props: Props) {
+  return (
+    <div className="flex flex-col gap-6">
+      <PatentsInsightsCharts {...props} />
+      <PatentsMoreBreakdowns {...props} />
     </div>
   )
 }

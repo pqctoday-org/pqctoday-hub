@@ -6,10 +6,10 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'A Key Risk Indicator that never reaches the board is just a spreadsheet — cascading KRIs from operational to governance level is what turns a SOC finding into an organizational decision.',
   learnSections: [
-    { id: 'cascade', label: 'GRC & KRI Cascade' },
-    { id: 'appetite', label: 'Risk & Regulatory' },
-    { id: 'handoff', label: 'GRC-SOC Handoff' },
-    { id: 'assurance', label: 'Audit & Crisis Comms' },
+    { id: 'cascade', label: 'Why Quantum Risk Breaks the ERM Playbook' },
+    { id: 'appetite', label: 'Risk Appetite & Tolerance' },
+    { id: 'handoff', label: 'The GRC-SOC Handoff' },
+    { id: 'assurance', label: 'Audit, Assurance & Insurance' },
     { id: 'resources', label: 'Resources & Workshop' },
   ],
   workshopSteps: [

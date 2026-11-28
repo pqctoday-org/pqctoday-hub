@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/button'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import type { ArtifactFieldEdit, ArtifactFormData } from '../../../common/executive/ArtifactBuilder'
 import { clearAuditPrefill, editAuditDraft, initializeAuditPrefill } from './auditPrefillOwnership'
+import { formatDateStamp } from '@/lib/format'
 
 interface ChecklistItem {
   value: string
@@ -394,7 +396,7 @@ export function renderAuditPreview(
   let md = '# PQC Audit Planning Topics\n\n'
   md +=
     'Hub-authored educational template. References are related reading, not proof that every field is a source-mandated control.\n\n'
-  md += `Generated: ${new Date().toLocaleDateString()}\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n`
   if (industry) md += `Industry: ${industry}\n`
   if (country) md += `Country: ${country}\n`
   md +=
@@ -695,13 +697,20 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
 
   return (
     <div className="space-y-6">
+      {/* The topics the assessment suggests, selected again from the start. */}
+      <ToolStartBar
+        seedFromAssessment={() => setDraft(initializeAuditPrefill(sections, undefined))}
+      />
       {(seedSources.length > 0 ||
         draft.prefillOwnership.untouchedInserted.length > 0 ||
         draft.prefillOwnership.inheritedOriginUnknown ||
         draft.prefillOwnership.cleared) && (
         <div className="space-y-2">
           {seedSources.length > 0 && draft.prefillOwnership.untouchedInserted.length > 0 && (
-            <PreFilledBanner summary={`Planning context: ${seedSources.join(' + ')}.`} />
+            <PreFilledBanner
+              sources={seedSources}
+              summary={`Planning context: ${seedSources.join(' + ')}.`}
+            />
           )}
           <Button
             type="button"
@@ -757,6 +766,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
 
       {selectedJurisdictions && selectedJurisdictions.length > 0 && (
         <PreFilledBanner
+          sources={selectedJurisdictions}
           summary={`Planning context: ${selectedJurisdictions.join(', ')}. These planning topics apply across jurisdictions; review jurisdiction-specific obligations in the Compliance Timeline or /compliance.`}
         />
       )}
@@ -771,6 +781,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <AuditSampleScopeExercise />
       <ArtifactBuilder
         title="PQC Audit Planning Topics"
+        layout="groups"
         description="Use this Hub-authored educational template to select sample planning topics. A selection records inclusion, not completed controls or audit readiness. References are related reading, not proof that every field is a source-mandated control. Identify what to evaluate with your own tools."
         sections={sections}
         onExport={handleExport}

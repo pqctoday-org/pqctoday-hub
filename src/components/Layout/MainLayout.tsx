@@ -12,7 +12,7 @@ import {
   Clock,
   Search,
   UserCog,
-  Bot,
+  MessageCircle,
   Bookmark,
   BookOpen,
   BookOpenText,
@@ -132,6 +132,7 @@ import {
   ALWAYS_VISIBLE_PATHS,
   isPersonaVisiblePath,
   NAV_PATH_LABELS,
+  roleLinkTo,
   PERSONA_TIMELINE_REGION,
   PERSONA_THREATS_DEFAULT_INDUSTRIES,
 } from '../../data/personaConfig'
@@ -283,6 +284,7 @@ const RailRow: React.FC<RailRowProps> = ({
   onNavigate,
 }) => {
   const Icon = icon ?? iconFor(path)
+  const persona = usePersonaStore((s) => s.selectedPersona)
   const isMore = variant === 'more'
   const treatmentClass = isMore
     ? active
@@ -303,7 +305,7 @@ const RailRow: React.FC<RailRowProps> = ({
   // manual handling: NavLink sets it automatically when active.
   return (
     <NavLink
-      to={path}
+      to={roleLinkTo(path, persona)}
       end={path === '/'}
       onClick={onNavigate}
       title={title ?? label}
@@ -1018,7 +1020,7 @@ export const MainLayout = () => {
                 variant="ghost"
                 type="button"
                 onClick={() => setAirplaneMode(!airplaneMode)}
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-[44px] min-w-[44px]"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch"
                 aria-label={
                   airplaneMode ? 'Airplane Mode on — tap to go online' : 'Toggle Airplane Mode'
                 }
@@ -1079,7 +1081,7 @@ export const MainLayout = () => {
                       topBarDensity === 3 ? 'flex-wrap ml-auto' : 'shrink-0 flex-nowrap'
                     )}
                   >
-                    <DrawerToggleButton tab="chat" icon={Bot} />
+                    <DrawerToggleButton tab="chat" icon={MessageCircle} />
                     <ShareButton
                       title={
                         pageActions?.shareTitle ??
@@ -1160,13 +1162,13 @@ export const MainLayout = () => {
                     return (
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         aria-label={`${label} view`}
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost', size: 'sm' }),
-                            'flex-1 flex-col items-center justify-center gap-0 px-2 min-h-[44px]',
+                            'flex-1 flex-col items-center justify-center gap-0 px-2 min-h-touch',
                             isActive
                               ? 'bg-primary/10 text-foreground border border-primary/20'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1195,8 +1197,8 @@ export const MainLayout = () => {
                         title={`More pages (${mobileSheetAllPaths.length})`}
                         className={
                           isMoreActive
-                            ? 'relative bg-primary/10 text-foreground border border-primary/20 px-1 min-h-[44px] flex-col items-center gap-0'
-                            : 'relative text-muted-foreground hover:text-foreground px-1 min-h-[44px] flex-col items-center gap-0'
+                            ? 'relative bg-primary/10 text-foreground border border-primary/20 px-1 min-h-touch flex-col items-center gap-0'
+                            : 'relative text-muted-foreground hover:text-foreground px-1 min-h-touch flex-col items-center gap-0'
                         }
                       >
                         <span className="relative">
@@ -1269,7 +1271,7 @@ export const MainLayout = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="min-h-[44px] min-w-[44px] p-0"
+                  className="min-h-touch min-w-touch p-0"
                   onClick={() => setMoreMenuOpen(false)}
                   aria-label="Close menu"
                 >
@@ -1288,14 +1290,14 @@ export const MainLayout = () => {
                       // button-in-link fix as RailRow/mobile nav row above.
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         onClick={() => setMoreMenuOpen(false)}
                         aria-label={`${labelFor(path)} view`}
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-[44px] justify-start gap-2',
+                            'w-full min-h-touch justify-start gap-2',
                             isActive
                               ? 'bg-primary/10 text-foreground border border-primary/20'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1324,14 +1326,14 @@ export const MainLayout = () => {
                       // button-in-link fix as the other rail/mobile spots.
                       <NavLink
                         key={path}
-                        to={path}
+                        to={roleLinkTo(path, selectedPersona)}
                         end={path === '/'}
                         onClick={() => setMoreMenuOpen(false)}
                         aria-label={`${labelFor(path)} view`}
                         className={({ isActive }) =>
                           cn(
                             buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-[44px] justify-start gap-2 text-xs',
+                            'w-full min-h-touch justify-start gap-2 text-xs',
                             isActive
                               ? 'text-foreground'
                               : 'text-muted-foreground hover:text-foreground'
@@ -1414,7 +1416,7 @@ export const MainLayout = () => {
                   }}
                   className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
                 >
-                  <Bot size={18} aria-hidden="true" />
+                  <MessageCircle size={18} aria-hidden="true" />
                   Assistant
                 </Button>
 

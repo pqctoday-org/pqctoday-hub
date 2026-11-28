@@ -109,12 +109,12 @@ describe('direct answer', () => {
 })
 
 describe('resources only', () => {
-  it('uses the note as the answer line, names the closest source and opens on Top 5', () => {
+  it('uses the note as the answer line, names the closest source and opens on the best-matching category tab', () => {
     show(conceptMlKem as RenderableAnswer)
     expect(screen.getByText(/No direct answer: resources only\./)).toBeInTheDocument()
     expect(screen.queryByText('Here is what the Hub holds on this.')).toBeNull()
     expect(screen.getByText('Closest: Glossary term: ML-KEM (GL:ml-kem)')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Top 5, 5 resources')
+    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Glossary, 1 resource')
   })
 
   it('draws the date answer with several matches as resources only, DORA first', () => {
@@ -210,7 +210,7 @@ describe('the resource shown', () => {
 })
 
 describe('name lookup', () => {
-  it('draws the record card in the header and puts the record in Top 5', () => {
+  it('draws the record card in the header and opens on its category tab', () => {
     show(nameCardMlKem as RenderableAnswer)
     expect(screen.getByText('One Hub record matches that name.')).toBeInTheDocument()
     const card = screen.getByRole('group', { name: 'ML-KEM (FIPS 203)' })
@@ -219,6 +219,9 @@ describe('name lookup', () => {
     expect(within(card).getByText(/Try it in TLS simulator/)).toBeInTheDocument()
     expect(screen.getByText(/^Matched by name: one Hub record, shown above\./)).toBeInTheDocument()
     expect(screen.queryByText(/^(From|Closest):/)).toBeNull()
+    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName(
+      'Algorithms, 1 resource'
+    )
     expect(screen.getByRole('tabpanel')).toHaveAttribute('data-tag', 'ALG:ML-KEM')
   })
 
@@ -308,7 +311,7 @@ describe('folded card', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveAttribute('aria-controls')
     expect(button).toHaveTextContent('When is the CNSA 2.0 deadline?')
-    expect(button).toHaveTextContent('3 resources · Learn, Compliance, Library')
+    expect(button).toHaveTextContent('3 resources · Compliance, Learn, Library')
     expect(screen.queryByRole('tablist')).toBeNull()
     await user.click(button)
     expect(onOpen).toHaveBeenCalledOnce()
@@ -478,6 +481,50 @@ describe('Save answer', () => {
       'aria-disabled',
       'true'
     )
+  })
+})
+
+describe('Archive and Delete controls', () => {
+  it('offers Archive and Delete on open and folded cards, and preserves the response with an alert if Archive fails', async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    const onArchiveFail = vi.fn(() => false)
+    const { rerender } = render(
+      <ResponseCard
+        turn={turnOf(directAnswerCnsa as RenderableAnswer)}
+        open
+        onOpen={vi.fn()}
+        nav={undefined}
+        onNav={vi.fn()}
+        onAction={vi.fn()}
+        onRemove={onRemove}
+        onArchive={onArchiveFail}
+      />
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })
+    )
+    expect(onArchiveFail).toHaveBeenCalledOnce()
+    expect(screen.getByRole('alert')).toHaveTextContent(/not saved/i)
+    await user.click(screen.getByRole('button', { name: 'Delete: When is the CNSA 2.0 deadline?' }))
+    expect(onRemove).toHaveBeenCalledOnce()
+
+    rerender(
+      <ResponseCard
+        turn={turnOf(notHeld as RenderableAnswer)}
+        open
+        onOpen={vi.fn()}
+        nav={undefined}
+        onNav={vi.fn()}
+        onAction={vi.fn()}
+        onRemove={onRemove}
+        onArchive={vi.fn(() => true)}
+      />
+    )
+    expect(screen.queryByRole('button', { name: /^Archive:/ })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Delete: What is the airspeed of a swallow?' })
+    ).toBeInTheDocument()
   })
 })
 

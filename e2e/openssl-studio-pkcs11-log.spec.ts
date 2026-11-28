@@ -7,8 +7,9 @@
 // trace. This spec pins the fix: generating a key in the HSM token must
 // produce genuine PKCS#11 rows with real CK_RV outcomes.
 //
-// It deliberately asserts against the SHARED Pkcs11LogPanel's rendering, so
-// it also catches a regression where the panel is wired but never populated.
+// It deliberately asserts against the tool frame's PKCS#11 panel (the one place
+// the calls are listed, `?panel=calls`), so it also catches a regression where
+// the Studio's trace is never handed to the frame.
 import { test, expect, type Page } from '@playwright/test'
 
 const ROUTE = '/playground/openssl-studio'
@@ -36,8 +37,12 @@ test.describe('OpenSSL Studio — PKCS#11 call log', () => {
     // The Studio opens on the Learn tab — the workbench is a sibling tab.
     await page.getByRole('tab', { name: 'Workbench', exact: true }).first().click()
 
-    // openssl.wasm + pkcs11-provider registration is slow on a cold worker.
-    await page.getByRole('button', { name: 'PKCS#11 (HSM)' }).click({ timeout: 60_000 })
+    // openssl.wasm + pkcs11-provider registration is slow on a cold worker. The operations are one
+    // choice group ("Operation"); PKCS#11 (HSM) is one of its choices.
+    await page
+      .getByRole('radiogroup', { name: 'Operation' })
+      .getByRole('radio', { name: 'PKCS#11 (HSM)' })
+      .click({ timeout: 60_000 })
 
     await page
       .getByRole('button', { name: /Generate Key in HSM Token/i })
@@ -46,24 +51,21 @@ test.describe('OpenSSL Studio — PKCS#11 call log', () => {
     // Token provisioning + ML-DSA keygen inside the WASM engine.
     await expect(page.getByText(/pkcs11:object=/i).first()).toBeVisible({ timeout: 120_000 })
 
-    // Output pane toggle: "Terminal" | "Log" — LogsTab (which hosts the
-    // PKCS#11 panel) is the latter.
-    await page.getByRole('button', { name: 'Log', exact: true }).click()
-
-    const panel = page.getByText(/PKCS#11 Call Log/i).first()
-    await expect(panel).toBeVisible()
-    await panel.click() // starts collapsed
+    // The frame's PKCS#11 panel lists the Studio's trace. Open it on its Calls tab.
+    await page.getByRole('button', { name: 'Show PKCS#11 calls' }).click()
+    const panel = page.locator('[data-pkcs11-panel]')
+    await expect(panel.getByRole('tab', { name: 'Calls' })).toBeVisible()
 
     // Real lifecycle calls, not narration. C_GenerateKeyPair is the one that
     // proves a crypto operation — not merely session bookkeeping — was traced.
-    await expect(page.getByText('C_GenerateKeyPair').first()).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText('C_OpenSession').first()).toBeVisible()
-    await expect(page.getByText('C_Login').first()).toBeVisible()
+    await expect(panel.getByText('C_GenerateKeyPair').first()).toBeVisible({ timeout: 30_000 })
+    await expect(panel.getByText('C_OpenSession').first()).toBeVisible()
+    await expect(panel.getByText('C_Login').first()).toBeVisible()
 
     // Outcomes must come from the engine's actual return value. If keygen had
     // failed, CKR_OK would be absent here rather than the row being hidden —
     // which is the whole point of showing the trace.
-    await expect(page.getByText('CKR_OK').first()).toBeVisible()
+    await expect(panel.getByText('CKR_OK').first()).toBeVisible()
   })
 
   // The Studio's key list was previously just React state it populated when it
@@ -72,7 +74,10 @@ test.describe('OpenSSL Studio — PKCS#11 call log', () => {
   test('Token Inventory reads real objects back out of the token', async ({ page }) => {
     await openStudio(page)
     await page.getByRole('tab', { name: 'Workbench', exact: true }).first().click()
-    await page.getByRole('button', { name: 'PKCS#11 (HSM)' }).click({ timeout: 60_000 })
+    await page
+      .getByRole('radiogroup', { name: 'Operation' })
+      .getByRole('radio', { name: 'PKCS#11 (HSM)' })
+      .click({ timeout: 60_000 })
 
     await page
       .getByRole('button', { name: /Generate Key in HSM Token/i })

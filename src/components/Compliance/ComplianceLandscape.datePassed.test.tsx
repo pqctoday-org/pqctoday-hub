@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { ComplianceLandscape, DeadlineTimeline } from './ComplianceLandscape'
+import { ComplianceLandscape } from './ComplianceLandscape'
 import { complianceFrameworks } from '@/data/complianceData'
 import { deadlineUrgency } from '@/utils/deadlineUrgency'
 
@@ -21,12 +21,6 @@ const renderLandscape = () =>
   )
 
 describe('ComplianceLandscape past dates', () => {
-  it('labels the timeline legend "Date passed", not "Overdue"', () => {
-    render(<DeadlineTimeline frameworks={[]} />)
-    expect(screen.getByText('Date passed')).toBeInTheDocument()
-    expect(screen.queryByText('Overdue')).not.toBeInTheDocument()
-  })
-
   it('never writes "Overdue" next to a record whose year has passed', () => {
     const passed = complianceFrameworks.filter((f) => deadlineUrgency(f.deadline) === 'overdue')
     expect(passed.length).toBeGreaterThan(0)

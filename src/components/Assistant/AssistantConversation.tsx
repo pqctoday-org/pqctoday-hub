@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import { Trash2 } from 'lucide-react'
 import { StoryButton } from '@/components/storybook'
 import { useChatStore } from '@/store/useChatStore'
-import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
+import { useAssistantSessionStore, type AssistantTurn } from '@/store/useAssistantSessionStore'
 import { useAssistantReturnStore } from '@/store/useAssistantReturnStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { saveAnswer } from '@/services/assistant/drawerSaves'
 import { AssistantInput } from './AssistantInput'
 import { RecordViewer } from './RecordViewer'
 import { ResponseCard } from './ResponseCard'
+import { rowTagsOf, sourceTagOf } from './answerRules'
 import { buildResourceTabs } from './resourceTabs'
 import { isGlossaryTag, termLessonsFor, type TermLesson } from '@/services/assistant/termLessons'
 import { useGlossaryDrawerStore } from '@/store/useGlossaryDrawerStore'
@@ -41,6 +44,9 @@ export function AssistantConversation() {
   const setOpenTurn = useAssistantSessionStore((s) => s.setOpenTurn)
   const cardNav = useAssistantSessionStore((s) => s.cardNav)
   const setCardNav = useAssistantSessionStore((s) => s.setCardNav)
+  const removeTurn = useAssistantSessionStore((s) => s.removeTurn)
+  const clearTurns = useAssistantSessionStore((s) => s.clearTurns)
+  const [statusNotice, setStatusNotice] = useState('')
 
   const pendingQuestion = useChatStore((s) => s.pendingQuestion)
   const setPendingQuestion = useChatStore((s) => s.setPendingQuestion)
@@ -88,10 +94,9 @@ export function AssistantConversation() {
   const latestDone = latest?.status === 'done' ? latest : null
   // One card is open; a missing or removed one falls back to the newest.
   const openId = turns.some((t) => t.id === openTurnId) ? openTurnId : (latest?.id ?? null)
-  // A polite live region: the text changes when a new answer is ready, focus does not move.
-  const announcement = latestDone
-    ? COPY.answerReady(buildResourceTabs(latestDone.answer).total)
-    : ''
+  // A polite live region: the text changes when a new answer is ready or a response is archived/removed.
+  const announcement =
+    statusNotice || (latestDone ? COPY.answerReady(buildResourceTabs(latestDone.answer).total) : '')
 
   // Bring the open card to the top of the list, so its answer reads from the first line. It runs
   // when the open card changes and again when the newest answer arrives (the loading line is too
@@ -148,12 +153,58 @@ export function AssistantConversation() {
 
   const send = useCallback(
     (question: string) => {
+      setStatusNotice('')
       setOpened(null)
       void ask(question, getContext())
       inputRef.current?.focus()
     },
     [ask, getContext, setOpened]
   )
+
+  const focusAfterRemove = useCallback(() => {
+    requestAnimationFrame(() => {
+      const state = useAssistantSessionStore.getState()
+      const nextId = state.openTurnId ?? state.turns[state.turns.length - 1]?.id ?? null
+      const card = nextId ? cardRefs.current[nextId] : null
+      const focusable = card?.querySelector<HTMLElement>('button:not([disabled]), a[href]')
+      ;(focusable ?? inputRef.current)?.focus()
+    })
+  }, [])
+
+  const onDeleteTurn = useCallback(
+    (id: string) => {
+      removeTurn(id)
+      setStatusNotice(COPY.deleted)
+      focusAfterRemove()
+    },
+    [removeTurn, focusAfterRemove]
+  )
+
+  const onArchiveTurn = useCallback(
+    (turn: AssistantTurn): boolean => {
+      if (turn.status !== 'done') return false
+      const answer = turn.answer
+      const res = saveAnswer({
+        question: answer.question,
+        answerText: answer.answerText,
+        note: answer.note,
+        sourceTag: sourceTagOf(answer),
+        rowTags: rowTagsOf(answer),
+      })
+      if (!res.ok) return false
+      removeTurn(turn.id)
+      setStatusNotice(COPY.archived)
+      focusAfterRemove()
+      return true
+    },
+    [removeTurn, focusAfterRemove]
+  )
+
+  const onClearChat = useCallback(() => {
+    clearTurns()
+    setStatusNotice(COPY.chatCleared)
+    requestAnimationFrame(() => inputRef.current?.focus())
+  }, [clearTurns])
 
   const edit = useCallback(
     (question: string) => {
@@ -268,12 +319,27 @@ export function AssistantConversation() {
               onNav={(nav) => setCardNav(t.id, nav)}
               sheet={sheet}
               onAction={(r) => onAction(r, t.question)}
+              onRemove={() => onDeleteTurn(t.id)}
+              onArchive={() => onArchiveTurn(t)}
             />
             {t.id === openId && !failedQuestion && t.status === 'done' && (
               <Suggestions suggestions={suggestions} onAsk={send} onEdit={edit} compact />
             )}
           </div>
         ))}
+
+        {turns.length >= 2 && (
+          <div className="flex justify-end">
+            <StoryButton
+              variant="quiet"
+              onClick={onClearChat}
+              className="min-h-[36px] gap-1.5 px-2.5 text-xs"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              {COPY.clearChat}
+            </StoryButton>
+          </div>
+        )}
 
         {failedQuestion && (
           <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">

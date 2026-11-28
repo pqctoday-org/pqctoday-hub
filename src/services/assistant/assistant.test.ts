@@ -196,14 +196,13 @@ describe('the Assistant answers from the Hub knowledge files', () => {
     }
   })
 
-  it('a role path row is the one place a path appears, and it opens by its short link', () => {
+  it('omits generic role path overview cards and redundant Hub curriculum source labels from Learn answers', () => {
     const a = got.get('golden-6-hybrid-certificates')!
-    const path = a.groups[0].rows[1]
-    expect(path.kind).toBe('Role path')
-    expect(path.goLink).toBe('/go/PATH:architect')
-    // the path is a record of the core now: the row opens where the record says
-    expect(path.link).toBe(reader.get('PATH:architect')?.link)
-    expect(path.link).toBe('/learn?view=journey&role=architect')
+    expect(a.groups[0].name).toBe('Learn')
+    for (const r of allRows(a)) {
+      expect(r.tag.startsWith('PATH:')).toBe(false)
+      expect(r.source).not.toBe('Hub curriculum')
+    }
   })
 })
 
@@ -228,6 +227,19 @@ describe('lessons under their own name, plain matches, and questions nothing is 
           .filter((r) => r.tag.startsWith('KAT:') || /\bstep_\d+_/.test(r.title))
           .map((r) => r.title)
       ).toEqual([])
+    }
+  })
+
+  it('answers a question that is a word every object has (constructor, toString) like any other unknown word, not as a failed load', async () => {
+    for (const q of [
+      'constructor',
+      'toString',
+      'valueOf',
+      'hasOwnProperty',
+      'What is a constructor?',
+    ]) {
+      const a = await answer(q)
+      expect(a.state, q).not.toBe('data-not-loaded')
     }
   })
 

@@ -44,7 +44,7 @@ const DIGITAL_ASSETS_KAT_SPECS: KatTestSpec[] = [
 ]
 
 interface PQCMigrationFlowProps {
-  onBack: () => void
+  onBack?: () => void
   onComplete?: () => void
 }
 
@@ -242,7 +242,7 @@ const BitcoinP2QRH: React.FC = () => (
           <div>
             <p className="text-sm font-medium text-foreground">Commit to a script tree</p>
             <p className="text-xs text-muted-foreground">
-              Build a script tree as in Taproot (BIP-341). The output commits to the 32-byte Merkle
+              Build a script tree as in Taproot (BIP-341). The output commits to the 32 B Merkle
               root of that tree and, unlike Taproot, to no internal public key.
             </p>
           </div>
@@ -333,7 +333,7 @@ const BitcoinP2QRH: React.FC = () => (
           </li>
           <li className="flex items-start gap-1.5">
             <span className="text-status-warning mt-0.5">~</span> Witness is always larger than a
-            Taproot key-path spend (135 vs 66 bytes in the BIP&apos;s depth-1 example)
+            Taproot key-path spend (135 vs 66 B in the BIP&apos;s depth-1 example)
           </li>
         </ul>
       </div>
@@ -607,10 +607,10 @@ const SolanaHardProblem: React.FC = () => (
       <h4 className="font-semibold text-foreground mb-2">The Core Problem: Address = Public Key</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         In Bitcoin and Ethereum, addresses are derived from public keys via hash functions. The hash
-        hides the public key until a transaction is signed. In Solana, the 32-byte Ed25519 public
-        key is Base58-encoded and used directly as the account address. From the moment an account
-        is created, its public key is permanently visible on-chain — there is no hash layer to
-        provide partial protection.
+        hides the public key until a transaction is signed. In Solana, the 32 B Ed25519 public key
+        is Base58-encoded and used directly as the account address. From the moment an account is
+        created, its public key is permanently visible on-chain — there is no hash layer to provide
+        partial protection.
       </p>
     </div>
 
@@ -804,6 +804,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
                 <Button
                   variant="ghost"
                   onClick={() => setCurrentPart(idx)}
+                  aria-label={part.shortTitle}
                   className={`flex flex-col items-center gap-1 group ${
                     idx === currentPart
                       ? 'text-primary'

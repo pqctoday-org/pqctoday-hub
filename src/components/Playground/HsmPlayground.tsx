@@ -18,7 +18,6 @@ import {
   Wrench,
   Search,
   KeyRound,
-  ScrollText,
   Crosshair,
 } from 'lucide-react'
 import clsx from 'clsx'
@@ -35,7 +34,6 @@ import { KeyWrapPanel } from './hsm/symmetric/KeyWrapPanel'
 import { HsmTestMethodologyModal } from './hsm/HsmTestMethodologyModal'
 import { TokenSetupPanel } from './components/TokenSetupPanel'
 import { HsmKeyTable } from './keystore/HsmKeyTable'
-import { Pkcs11LogPanel } from '../shared/Pkcs11LogPanel'
 import { HsmSignCombinedPanel } from './tabs/SignVerifyTab'
 import { HsmLearnView } from './hsm/learn/HsmLearnView'
 import { isLearnTrack, type LearnTrack } from './hsm/learn/learnTracks'
@@ -69,6 +67,7 @@ import { isRailId, type RailId } from './hsm/railIds'
 import type { Pkcs11LessonStep } from './hsm/learn/pkcs11Lessons'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import { EducationNotice } from '@/components/shared/EducationNotice'
+import { formatSessionTime } from '@/lib/format'
 
 /**
  * Four modes (design handoff design_handoff_kmip_pkcs11_playground,
@@ -82,7 +81,7 @@ export type HsmTab = 'learn' | 'operate' | 'build' | 'inspect'
 export type { RailId } from './hsm/railIds'
 
 /** Inspect's sub-views. Ids are the `?itab=` URL values. */
-export type InspectView = 'mechanisms' | 'log' | 'keys'
+export type InspectView = 'mechanisms' | 'keys'
 
 export interface HsmLocation {
   tab: HsmTab
@@ -126,8 +125,9 @@ const LEGACY_TABS: Record<string, HsmLocation> = {
   key_agree: { tab: 'operate', rail: 'agree' },
   key_derive: { tab: 'operate', rail: 'kdf' },
   mechanisms: { tab: 'inspect', itab: 'mechanisms' },
-  logs: { tab: 'inspect', itab: 'log' },
-  log: { tab: 'inspect', itab: 'log' },
+  // The call log is the frame's PKCS#11 panel now; old links land on Inspect.
+  logs: { tab: 'inspect' },
+  log: { tab: 'inspect' },
   developer: { tab: 'build' },
   acvp: { tab: 'build', dtab: 'acvp' },
   conformance: { tab: 'build', dtab: 'conformance' },
@@ -135,8 +135,7 @@ const LEGACY_TABS: Record<string, HsmLocation> = {
 
 const isHsmTab = (v: string | null): v is HsmTab =>
   v === 'learn' || v === 'operate' || v === 'build' || v === 'inspect'
-const isInspectView = (v: string | null): v is InspectView =>
-  v === 'mechanisms' || v === 'log' || v === 'keys'
+const isInspectView = (v: string | null): v is InspectView => v === 'mechanisms' || v === 'keys'
 
 /** Pre-rename deep links (`?dtab=pipeline`) still resolve. */
 const normalizeDevSubTab = (raw: string | null): TestSuite | null =>
@@ -224,7 +223,6 @@ export const HsmPlayground = () => {
     hSessionRef,
     registerKey,
     hsmLog,
-    clearHsmLog,
     hsmKeys,
     setLogOrigin,
   } = useHsmContext()
@@ -286,11 +284,7 @@ export const HsmPlayground = () => {
     const M = moduleRef.current
     const hSession = hSessionRef.current
     const engineLabel: 'cpp' | 'rust' = (engine ?? engineMode) === 'rust' ? 'rust' : 'cpp'
-    const ts = new Date().toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
+    const ts = formatSessionTime(new Date())
     switch (target) {
       case 'sign': {
         const variant: 44 | 65 | 87 = algo === 'ML-DSA-44' ? 44 : algo === 'ML-DSA-87' ? 87 : 65
@@ -473,14 +467,6 @@ export const HsmPlayground = () => {
     else setLogOrigin('learn', 'Learn')
   }, [activeTab, rail, devSubTab, setLogOrigin])
 
-  // Inspect › Log origin filter (All · Operate · Build · Learn · Setup).
-  type OriginFilter = 'all' | 'operate' | 'build' | 'learn' | 'setup'
-  const [originFilter, setOriginFilter] = useState<OriginFilter>('all')
-  const filteredLog =
-    originFilter === 'all'
-      ? hsmLog
-      : hsmLog.filter((e) => (e.origin ?? 'setup').split(':')[0] === originFilter)
-
   const handleTabChange = (tab: HsmTab) => {
     setActiveTab(tab)
     setAlgoParam(undefined)
@@ -615,7 +601,17 @@ export const HsmPlayground = () => {
       calls={callCount}
       callsLabel="PKCS#11 calls"
       keys={hsmKeys.length}
-      onOpen={() => goTo({ tab: 'inspect', itab: 'log' })}
+      onOpen={() =>
+        // The frame's PKCS#11 panel is the one place the calls and keys are listed.
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev)
+            next.set('panel', 'calls')
+            return next
+          },
+          { replace: true, preventScrollReset: true }
+        )
+      }
       tourId="pkcs-inspect-chip"
     />
   )
@@ -769,53 +765,16 @@ export const HsmPlayground = () => {
             <TabsTrigger value="mechanisms" className="gap-1.5" data-tour="pkcs-insp-mechanisms">
               <Layers size={14} aria-hidden="true" /> Mechanisms
             </TabsTrigger>
-            <TabsTrigger value="log" className="gap-1.5" data-tour="pkcs-insp-log">
-              <ScrollText size={14} aria-hidden="true" /> Log
-            </TabsTrigger>
             <TabsTrigger value="keys" className="gap-1.5" data-tour="pkcs-insp-keys">
               <KeyRound size={14} aria-hidden="true" /> Keys
             </TabsTrigger>
           </TabsList>
           <p className="text-xs text-muted-foreground mt-2">
-            One log and one key inventory, fed by every Operate and Build surface — no separate
+            Mechanisms and the key inventory, fed by every Operate and Build surface — no separate
             copies inside each panel.
           </p>
           <TabsContent value="mechanisms">
             <HsmMechanismPanel />
-          </TabsContent>
-          <TabsContent value="log">
-            <div
-              className="flex flex-wrap items-center gap-1 mb-2"
-              role="group"
-              aria-label="Filter log by origin"
-            >
-              {(
-                [
-                  ['all', 'All'],
-                  ['operate', 'Operate'],
-                  ['build', 'Build'],
-                  ['learn', 'Learn'],
-                  ['setup', 'Setup'],
-                ] as const
-              ).map(([id, label]) => (
-                <Button
-                  key={id}
-                  variant="ghost"
-                  size="sm"
-                  aria-pressed={originFilter === id}
-                  onClick={() => setOriginFilter(id)}
-                  className={clsx(
-                    'h-7 rounded-md px-2.5 text-[11px]',
-                    originFilter === id
-                      ? 'bg-primary/15 text-primary'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <Pkcs11LogPanel log={filteredLog} onClear={clearHsmLog} defaultOpen={true} />
           </TabsContent>
           <TabsContent value="keys">
             <HsmKeyTable />
@@ -897,7 +856,7 @@ export const HsmPlayground = () => {
                   <label
                     key={mode}
                     title={phase === 'idle' ? undefined : ENGINE_LOCKED_HINT}
-                    className={`flex items-center gap-1 sm:gap-1.5 text-xs min-h-[44px] md:min-h-[36px] ${phase === 'idle' ? 'cursor-pointer hover:text-primary' : 'opacity-60 cursor-not-allowed'}`}
+                    className={`flex items-center gap-1 sm:gap-1.5 text-xs min-h-touch md:min-h-[36px] ${phase === 'idle' ? 'cursor-pointer hover:text-primary' : 'opacity-60 cursor-not-allowed'}`}
                   >
                     <input
                       type="radio"

@@ -64,7 +64,7 @@ const TLS_ALGORITHMS: TLSAlgorithm[] = [
     chainSizeKB: 11.9,
     inspectionFriendly: false,
     inspectionNotes:
-      'A pure ML-DSA-65 certificate holds a 1,952-byte public key and a 3,309-byte signature (FIPS 204), so inspecting one means handling an ML-DSA key and signature of these sizes. Test each inspection device with PQC-sized certificates before relying on it; the Applied Quantum framework advises testing every middlebox on every production network path.',
+      'A pure ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS 204), so inspecting one means handling an ML-DSA key and signature of these sizes. Test each inspection device with PQC-sized certificates before relying on it; the Applied Quantum framework advises testing every middlebox on every production network path.',
   },
   {
     id: 'hybrid-mldsa87',
@@ -74,7 +74,7 @@ const TLS_ALGORITHMS: TLSAlgorithm[] = [
     chainSizeKB: 14.4,
     inspectionFriendly: false,
     inspectionNotes:
-      'Uses ML-DSA-87, the largest ML-DSA parameter set. FIPS 204 lists a 2,592-byte public key and a 4,627-byte signature, about 7.2 KB per certificate, so a chain of two such certificates is at least about 14.4 KB and may exceed inspection buffers and parsing limits. This lab suggests pass-through with logging rather than active inspection for chains this large.',
+      'Uses ML-DSA-87, the largest ML-DSA parameter set. FIPS 204 lists a 2,592 B public key and a 4,627 B signature, about 7.2 KB per certificate, so a chain of two such certificates is at least about 14.4 KB and may exceed inspection buffers and parsing limits. This lab suggests pass-through with logging rather than active inspection for chains this large.',
   },
 ]
 
@@ -361,8 +361,8 @@ export const TLSInspectionLab: React.FC = () => {
         <p className="text-[10px] text-muted-foreground mt-2">
           ML-DSA certificate sizes are minimums: the public key plus signature from FIPS 204 Table 2
           (hybrid rows also carry classical parts). Chain sizes are two-certificate examples: RSA,
-          ECDSA and ML-DSA-65 from an IETF C509 draft (2,656, 1,651 and 11,869 bytes), and ML-DSA-87
-          as two times its certificate minimum. No handshake time is simulated or measured here.
+          ECDSA and ML-DSA-65 from an IETF C509 draft (2,656, 1,651 and 11,869 B), and ML-DSA-87 as
+          two times its certificate minimum. No handshake time is simulated or measured here.
         </p>
         <p
           className="text-[10px] text-muted-foreground mt-2"

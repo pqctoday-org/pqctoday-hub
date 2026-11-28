@@ -5,6 +5,7 @@ import { FileText, Eye, Pencil, Trash2, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Input } from '@/components/ui/input'
+import { Chip } from '@/components/grammar'
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { TOOL_LABELS_BY_ARTIFACT_TYPE, getCswp39RefForArtifactType } from './businessToolsRegistry'
@@ -14,15 +15,7 @@ import { ApprovalStatusControl } from './widgets/ApprovalStatusControl'
 
 export { TYPE_LABELS } from '@/data/artifactLabels'
 import { TYPE_LABELS } from '@/data/artifactLabels'
-
-const PILLAR_COLORS: Record<string, string> = {
-  risk: 'bg-destructive/10 text-destructive',
-  compliance: 'bg-status-warning/10 text-status-warning',
-  governance: 'bg-primary/10 text-primary',
-  vendor: 'bg-accent/10 text-accent',
-  inventory: 'bg-pillar-inventory/10 text-pillar-inventory',
-  architecture: 'bg-pillar-architecture/10 text-pillar-architecture',
-}
+import { formatDateStamp } from '@/lib/format'
 
 export interface ArtifactCardProps {
   document: ExecutiveDocument
@@ -33,14 +26,7 @@ export interface ArtifactCardProps {
   onRename?: (id: string, newTitle: string) => void
 }
 
-export function ArtifactCard({
-  document,
-  pillar,
-  onView,
-  onEdit,
-  onDelete,
-  onRename,
-}: ArtifactCardProps) {
+export function ArtifactCard({ document, onView, onEdit, onDelete, onRename }: ArtifactCardProps) {
   const [isRenaming, setIsRenaming] = useState(false)
   const [renameValue, setRenameValue] = useState(document.title)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -58,24 +44,11 @@ export function ArtifactCard({
   }
 
   const typeLabel = TYPE_LABELS[document.type] ?? document.type
-  const badgeColor = pillar
-    ? (PILLAR_COLORS[pillar] ?? 'bg-muted text-muted-foreground')
-    : 'bg-muted text-muted-foreground'
   const cswp39Ref = getCswp39RefForArtifactType(document.type)
-  const createdDate = new Date(document.createdAt).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  const createdDate = formatDateStamp(document.createdAt)
   const updatedTs = document.updatedAt ?? document.createdAt
   const wasEdited = updatedTs > document.createdAt
-  const updatedDate = wasEdited
-    ? new Date(updatedTs).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : null
+  const updatedDate = wasEdited ? formatDateStamp(updatedTs) : null
   const revisionCount = document.revisions?.length ?? 0
 
   return (
@@ -112,9 +85,7 @@ export function ArtifactCard({
               {document.title}
             </Button>
           )}
-          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${badgeColor}`}>
-            {typeLabel}
-          </span>
+          <Chip family="category" word={typeLabel} className="shrink-0" />
           {cswp39Ref && (
             <Cswp39SectionBadge
               sectionRef={cswp39Ref.sectionRef}
@@ -125,20 +96,14 @@ export function ArtifactCard({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-muted-foreground">{createdDate}</span>
           {updatedDate && (
-            <span
-              className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
-              title={`Last updated ${updatedDate}`}
-            >
-              Updated {updatedDate}
-            </span>
+            <Chip family="freshness" word="Updated" title={`Last updated ${updatedDate}`} />
           )}
           {revisionCount > 0 && (
-            <span
-              className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+            <Chip
+              family="category"
+              word={`Revisions: ${revisionCount}`}
               title={`${revisionCount} revision${revisionCount !== 1 ? 's' : ''} recorded`}
-            >
-              Revisions: {revisionCount}
-            </span>
+            />
           )}
           <ApprovalStatusControl
             status={document.approvalStatus ?? 'draft'}
@@ -151,7 +116,7 @@ export function ArtifactCard({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
           onClick={() => onView(document)}
           data-workshop-target={`business-artifact-${document.type}-view`}
           aria-label="View artifact"
@@ -161,7 +126,7 @@ export function ArtifactCard({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
           onClick={() => onEdit(document)}
         >
           <Pencil size={14} />
@@ -169,7 +134,7 @@ export function ArtifactCard({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-11 max-md:w-11 text-destructive hover:text-destructive"
+          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch text-destructive hover:text-destructive"
           onClick={() => onDelete(document)}
         >
           <Trash2 size={14} />
@@ -186,7 +151,6 @@ export function ArtifactCard({
  *  persona does not show, carries the note and opens the drawer). */
 export function ArtifactPlaceholder({
   type,
-  pillar,
   onCreate,
   suggestion,
 }: {
@@ -198,9 +162,6 @@ export function ArtifactPlaceholder({
 }) {
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const typeLabel = TYPE_LABELS[type] ?? type
-  const badgeColor = pillar
-    ? (PILLAR_COLORS[pillar] ?? 'bg-muted text-muted-foreground')
-    : 'bg-muted text-muted-foreground'
   const producer = artifactProducerFor(type)
   const href = producer ? producerHref(producer, selectedPersona) : null
   const description = producer
@@ -220,16 +181,15 @@ export function ArtifactPlaceholder({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm text-muted-foreground">{typeLabel}</span>
-          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${badgeColor}`}>
-            Not created
-          </span>
+          <Chip family="category" word="Not created" className="shrink-0" />
           {suggestion && (
-            <span
-              className="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-primary/15 text-primary border border-primary/30"
+            <Chip
+              family="origin"
+              word="Seeded"
+              from="your assessment"
               title={suggestion.reason}
-            >
-              Suggested by your assessment
-            </span>
+              className="shrink-0"
+            />
           )}
           {cswp39Ref && (
             <Cswp39SectionBadge

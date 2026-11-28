@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo } from 'react'
-import { Button } from '@/components/ui/button'
+import { DeltaTable, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
+import { formatBytes, formatRatio } from '@/lib/format'
+import { CalculatorNumberInput } from '@/components/Playground/common/CalculatorNumberInput'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useRegisterToolDownloads } from '@/components/Playground/toolFrame/toolSession'
 import { SaveToOperationsPack } from '@/components/BusinessCenter/operationsPack/SaveToOperationsPack'
 import { certCapacityPlanMarkdown } from '@/services/opsArtifacts'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
@@ -23,13 +27,16 @@ const fields: { key: keyof CertCapacityInputs; label: string; min: number; max: 
   },
 ]
 
+const DEFAULT_INPUTS: CertCapacityInputs = {
+  certCount: 1_000_000,
+  renewalDays: 90,
+  handshakesPerSec: 1000,
+  templateBytes: 512,
+}
+
 export function CertCapacityCalculator() {
-  const [inputs, setInputs] = useState<CertCapacityInputs>({
-    certCount: 1_000_000,
-    renewalDays: 90,
-    handshakesPerSec: 1000,
-    templateBytes: 512,
-  })
+  const [inputs, setInputs] = useState<CertCapacityInputs>(DEFAULT_INPUTS)
+  const [resetVersion, setResetVersion] = useState(0)
   const rows = useMemo(() => computeCertificateCapacity(inputs), [inputs])
   const plan = {
     ...inputs,
@@ -60,6 +67,10 @@ export function CertCapacityCalculator() {
       csvFilename('cert-capacity')
     )
 
+  const framed = useRegisterToolDownloads([
+    { id: 'estimate-csv', label: 'Download estimate (CSV)', onSelect: exportCsv },
+  ])
+
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
@@ -78,77 +89,73 @@ export function CertCapacityCalculator() {
           because its public-key and signature sizes differ.
         </p>
       </div>
-      <div className="glass-panel p-4 grid gap-4 md:grid-cols-2">
-        {fields.map((f) => (
-          <label key={f.key} className="text-sm space-y-1">
-            <span className="block">{f.label}</span>
-            <input
-              type="number"
+      <SetupSheet
+        count={fields.length}
+        current={`${format(inputs.certCount)} certificates`}
+        className="glass-panel p-4"
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          {fields.map((f) => (
+            <CalculatorNumberInput
+              key={`${f.key}-${resetVersion}`}
+              label={f.label}
               min={f.min}
               max={f.max}
-              step={1}
+              integer
               value={inputs[f.key]}
-              onChange={(e) => {
-                if (e.target.value === '') return
-                const v = Number(e.target.value)
-                if (Number.isInteger(v) && v >= f.min && v <= f.max) {
-                  setInputs((prev) => ({ ...prev, [f.key]: v }))
-                }
-              }}
-              className="w-full rounded border border-border bg-background p-2"
+              onChange={(value) => setInputs((previous) => ({ ...previous, [f.key]: value }))}
             />
-          </label>
-        ))}
-      </div>
+          ))}
+        </div>
+        <RoleButton
+          onClick={() => {
+            setInputs(DEFAULT_INPUTS)
+            setResetVersion((version) => version + 1)
+          }}
+          className="self-start"
+        >
+          {verbLabel('resetInputs')}
+        </RoleButton>
+      </SetupSheet>
       <p className="text-sm text-muted-foreground">
         The overhead allowance excludes the encoded public key and signature. Resumed connections
         are excluded from the full-handshake input. Annual storage models leaf issuance in steady
         state; initial issuance, CA renewals, backups and retained historical archives are
         additional.
       </p>
-      <div className="overflow-x-auto glass-panel p-4">
-        <table className="w-full text-sm">
-          <caption className="text-left font-semibold pb-3">
-            Estimated size and storage — rounded for display only
-          </caption>
-          <thead>
-            <tr>
-              {[
-                'Chain algorithm',
-                'Certificate (B)',
-                'Sent chain (B)',
-                'Certificate-related payload (KiB/full handshake)',
-                'Payload rate (MiB/s)',
-                'Annual leaf issuance (MiB)',
-              ].map((h) => (
-                <th key={h} scope="col" className="text-left p-2">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.algorithm} className="border-t border-border">
-                <th scope="row" className="text-left p-2">
-                  {r.algorithm}
-                </th>
-                {[
-                  r.certificateBytes,
-                  r.chainBytes,
-                  r.payloadKiB,
-                  r.aggregateMiBPerSec,
-                  r.storageMiB,
-                ].map((n, i) => (
-                  <td key={i} className="p-2 font-mono">
-                    {format(n)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <p className="type-small text-muted-foreground">
+        Estimated size and storage — rounded for display only.
+      </p>
+      <PlaygroundToolOutput
+        state="done"
+        label="Certificate estimates"
+        tables={
+          <DeltaTable
+            caption="Certificate size and storage by chain algorithm"
+            rowHeader="Chain algorithm"
+            columns={[
+              'Certificate',
+              'Sent chain',
+              'Certificate-related payload (KiB/full handshake)',
+              'Payload rate (MiB/s)',
+              'Annual leaf issuance (MiB)',
+            ]}
+            rows={rows.map((r, i) => ({
+              id: r.algorithm,
+              label: r.algorithm,
+              cells: [
+                formatBytes(r.certificateBytes),
+                formatBytes(r.chainBytes),
+                format(r.payloadKiB),
+                format(r.aggregateMiBPerSec),
+                format(r.storageMiB),
+              ],
+              delta: i === 0 ? undefined : formatRatio(r.chainBytes, rows[0].chainBytes),
+            }))}
+            deltaHeader="Sent chain vs first row"
+          />
+        }
+      />
       <div className="glass-panel p-4 space-y-2 text-sm">
         <h3 className="font-semibold">How to read these estimates</h3>
         <p>
@@ -178,13 +185,13 @@ export function CertCapacityCalculator() {
             ))}
           </ul>
           <p className="mt-2">
-            ECDSA DER signatures vary in length; this example uses a 72-byte upper bound. The
-            template allowance is illustrative, not a measured certificate size.
+            ECDSA DER signatures vary in length; this example uses a 72 B upper bound. The template
+            allowance is illustrative, not a measured certificate size.
           </p>
         </details>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={exportCsv}>Export educational estimate (CSV)</Button>
+        {!framed && <RoleButton onClick={exportCsv}>Download estimate (CSV)</RoleButton>}
         <SaveToOperationsPack
           build={() => ({
             type: 'cert-capacity-plan' as const,

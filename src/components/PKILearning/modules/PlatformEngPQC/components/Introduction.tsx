@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import {
   ShieldX,
@@ -19,7 +20,6 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
 import { INTEGRATION_DELIVERY_SECTION } from '../data/integrationDeliverySection'
@@ -241,7 +241,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-status-error/10 rounded p-3 border border-status-error/20 space-y-1 text-xs text-muted-foreground">
                 <div>Signing key: ECDSA P-256</div>
                 <div>
-                  Signature size: <span className="font-mono text-foreground">64 bytes</span>
+                  Signature size: <span className="font-mono text-foreground">64 B</span>
                 </div>
                 <div>OCI format: COSE Sign1 / JWS</div>
                 <div className="text-status-error font-medium">
@@ -254,7 +254,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-status-success/10 rounded p-3 border border-status-success/20 space-y-1 text-xs text-muted-foreground">
                 <div>Signing key: ML-DSA-65 (FIPS 204)</div>
                 <div>
-                  Signature size: <span className="font-mono text-foreground">3,309 bytes</span>
+                  Signature size: <span className="font-mono text-foreground">3,309 B</span>
                 </div>
                 <div>OCI format: COSE Sign1 (PQC profile)</div>
                 <div className="text-status-success font-medium">
@@ -594,8 +594,6 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </CollapsibleSection>
       </div>
 
-      <VendorCoverageNotice migrateLayer="Libraries" />
-
       {/* Section 8: Secure software delivery during the PQC transition */}
       <div data-section-id="secure-software-delivery" className="scroll-mt-20">
         <CollapsibleSection
@@ -616,7 +614,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </div>
 
       {/* ── Workshop CTA ────────────────────────────────────────────────── */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground">Ready to audit your platform crypto?</h3>
@@ -629,7 +627,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Open Workshop <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
 
       <ReadingCompleteButton />
     </div>

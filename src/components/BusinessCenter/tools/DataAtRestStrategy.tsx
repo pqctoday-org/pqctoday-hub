@@ -19,6 +19,9 @@
  * store so it can be carried into the CBOM, like the other Phase-5 tools.
  */
 import React, { useMemo, useState } from 'react'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { Database } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StandardRef } from '@/components/common/StandardRef'
@@ -28,6 +31,7 @@ import { ExportableArtifact } from '@/components/PKILearning/common/executive/Ex
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { formatDateStamp } from '@/lib/format'
 
 /** The five data-at-rest remediation strategies offered per store. Bulk data
  *  stays AES-256 in every case; PQC applies at the key-wrap (KEK) layer. */
@@ -219,20 +223,33 @@ export const DataAtRestStrategy: React.FC = () => {
     return { stores: SEED_STORES.map((row) => ({ ...row })) }
   })
 
+  // The rows are the Hub's starter stores until the reader adds, removes or renames one.
+  const isStarterSample =
+    state.stores.length === SEED_STORES.length &&
+    state.stores.every((row, i) => row.name === SEED_STORES[i]?.name)
+
+  const loadSample = () => setState({ stores: SEED_STORES.map((row) => ({ ...row })) })
+
   const setStore = (id: string, patch: Partial<StoreRow>) =>
     setState((prev) => ({
       ...prev,
       stores: prev.stores.map((row) => (row.id === id ? { ...row, ...patch } : row)),
     }))
 
-  const addStore = () =>
+  // The open row is ?open=<store id>: the table lists the stores, and opening one moves to its editor.
+  const { open, setOpen } = useRegisterOpen(state.stores.map((row) => row.id))
+
+  const addStore = () => {
+    const id = newId()
     setState((prev) => ({
       ...prev,
       stores: [
         ...prev.stores,
-        { id: newId(), name: '', strategy: 'Accept & monitor', sensitivity: 'Medium', note: '' },
+        { id, name: '', strategy: 'Accept & monitor', sensitivity: 'Medium', note: '' },
       ],
     }))
+    setOpen(id)
+  }
 
   const removeStore = (id: string) =>
     setState((prev) => ({
@@ -246,6 +263,36 @@ export const DataAtRestStrategy: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar loadSample={loadSample} />
+      <StatTiles
+        title="Data stores"
+        tiles={[
+          {
+            id: 'stores',
+            label: 'Data stores',
+            value: String(state.stores.length),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
+          },
+          {
+            id: 'strategies',
+            label: 'With a strategy chosen',
+            value: String(state.stores.filter((r) => r.strategy).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'exposure',
+            label: 'With key exposure recorded',
+            value: String(state.stores.filter((r) => r.keyExposure).length),
+            origin: { word: 'Yours' },
+          },
+          {
+            id: 'notes',
+            label: 'With a note',
+            value: String(state.stores.filter((r) => r.note.trim()).length),
+            origin: { word: 'Yours' },
+          },
+        ]}
+      />
       <header className="flex items-start gap-3">
         <Database size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -279,13 +326,48 @@ export const DataAtRestStrategy: React.FC = () => {
           either with retirement of the old keys.
         </p>
 
+        {state.stores.length > 0 && (
+          <DataTable
+            title="Data store list"
+            hideTitle
+            caption="Data store list"
+            rows={state.stores}
+            getTag={(row) => row.id}
+            onOpen={(id) => setOpen(id)}
+            openTag={open}
+            columns={[
+              {
+                key: 'name',
+                header: 'Data store',
+                phone: 'title',
+                render: (row) => row.name || 'New data store',
+              },
+              { key: 'strategy', header: 'Strategy', phone: 'meta', render: (row) => row.strategy },
+              {
+                key: 'sensitivity',
+                header: 'Sensitivity',
+                phone: 'meta',
+                render: (row) => row.sensitivity,
+              },
+              {
+                key: 'keyExposure',
+                header: 'Key exposure',
+                phone: 'status',
+                render: (row) => (row.keyExposure ? KEY_EXPOSURE_OPTIONS[row.keyExposure] : ''),
+              },
+            ]}
+          />
+        )}
+
         <div className="space-y-4">
           {state.stores.map((row) => (
             <div
               key={row.id}
               role="group"
               aria-label={row.name || 'New data store'}
-              className="glass-panel glass-panel-row p-3 space-y-3"
+              data-register-row={row.id}
+              aria-current={open === row.id ? 'true' : undefined}
+              className={`glass-panel glass-panel-row p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="block">
@@ -420,15 +502,7 @@ export const DataAtRestStrategy: React.FC = () => {
           ))}
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={addStore}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
-        >
-          + Add data store
-        </Button>
+        <RoleButton onClick={addStore}>{verbLabel('add', 'data store')}</RoleButton>
       </section>
 
       <ExportableArtifact
@@ -446,7 +520,7 @@ export const DataAtRestStrategy: React.FC = () => {
             id: `data-at-rest-strategy-${Date.now()}`,
             moduleId: 'database-encryption-pqc',
             type: 'data-at-rest-strategy',
-            title: `Data-at-Rest Strategy — ${new Date().toLocaleDateString()}`,
+            title: `Data-at-Rest Strategy — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: {
               ...state,
@@ -457,8 +531,8 @@ export const DataAtRestStrategy: React.FC = () => {
         }}
       >
         <p className="text-sm text-muted-foreground">
-          Save this strategy to your Command Center, or export as markdown / PDF / Word. Record the
-          chosen strategy per store in the CBOM (Applied Quantum Phase 5 Activity 5.6).
+          Save this strategy to your Command Center, or export as Markdown, PDF, Word or CSV. Record
+          the chosen strategy per store in the CBOM (Applied Quantum Phase 5 Activity 5.6).
         </p>
       </ExportableArtifact>
     </div>

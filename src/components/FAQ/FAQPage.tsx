@@ -1,19 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useMemo, useEffect, useId, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { HelpCircle, ChevronDown, ChevronRight, Search, ExternalLink, Sparkles } from 'lucide-react'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { useState, useMemo, useEffect, type ReactNode } from 'react'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { ExternalLink } from 'lucide-react'
 import { FAQ_DATA, personaLeadItems, type FAQCategory, type FAQItem } from './faqData'
 import { PERSONAS } from '@/data/learningPersonas'
-import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button-variants'
-import { Input } from '@/components/ui/input'
 import { logFaqSearch, logFaqExpand } from '@/utils/analytics'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import type { PersonaId } from '@/data/learningPersonas'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
+import { cn } from '@/lib/utils'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { matchesAllWords } from '@/utils/searchMatch'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
+import {
+  AccordionGroup,
+  Chip,
+  FilterRow,
+  NoticeLine,
+  PageHeader,
+  ReadingPage,
+  RoleButton,
+  slugify,
+  useGrammarUrl,
+  verbLabel,
+} from '@/components/grammar'
 
 /** Answers that quote a CRQC year or a qubit count; each carries the open-estimates notice. */
 export const FAQ_ESTIMATE_QUESTIONS: readonly string[] = [
@@ -22,129 +34,62 @@ export const FAQ_ESTIMATE_QUESTIONS: readonly string[] = [
   'What is the difference between physical and logical qubits?',
 ]
 
-function FAQAccordionItem({
-  item,
-  recommended,
-  openDirectly = false,
-}: {
-  item: FAQItem
-  recommended: boolean
-  openDirectly?: boolean
-}) {
-  const [open, setOpen] = useState(openDirectly)
-  const answerId = useId()
-  const buttonRef = useRef<HTMLButtonElement>(null)
+/** The question's address: the slug of its words (?q=<slug>, handoff 3.2). */
+export const faqSlug = (item: FAQItem): string => slugify(item.question)
 
-  useEffect(() => {
-    if (openDirectly) buttonRef.current?.focus()
-  }, [openDirectly])
+const ALL_ITEMS: FAQItem[] = FAQ_DATA.flatMap((category) => category.items)
 
+/** The body of one answer: the answer, the open-estimates notice, its links, and Copy link. */
+function FAQAnswer({ item, onCopyLink }: { item: FAQItem; onCopyLink: () => void }) {
   return (
-    <div className="border-b border-border last:border-b-0">
-      <Button
-        ref={buttonRef}
-        variant="ghost"
-        className={`flex h-auto w-full items-start gap-3 whitespace-normal py-4 min-h-[44px] text-left transition-colors hover:text-accent ${recommended ? 'bg-primary/5' : ''}`}
-        onClick={() => {
-          if (!open) logFaqExpand(item.question)
-          setOpen((o) => !o)
-        }}
-        aria-expanded={open}
-        aria-controls={answerId}
+    <div className="pl-1">
+      <p className="type-body text-muted-foreground">{item.answer}</p>
+      {FAQ_ESTIMATE_QUESTIONS.includes(item.question) && (
+        <UnresolvedEstimatesNotice detail="faq" className="mt-3" />
+      )}
+      <Link
+        to={item.deepLink}
+        className="mt-2 inline-flex min-h-touch items-center gap-1 type-body font-semibold text-primary-legible hover:underline"
       >
-        {open ? (
-          <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-        ) : (
-          <ChevronRight
-            className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-        )}
-        <span className="min-w-0 flex-1 font-medium text-foreground">{item.question}</span>
-        {recommended && (
-          <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-            <Sparkles size={9} aria-hidden="true" />
-            For you
-          </span>
-        )}
-      </Button>
-      <div id={answerId} hidden={!open} className="pb-4 pl-7">
-        {open && (
-          <>
-            <p className="text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
-            {FAQ_ESTIMATE_QUESTIONS.includes(item.question) && (
-              <UnresolvedEstimatesNotice detail="faq" className="mt-3" />
-            )}
-            <Link
-              to={item.deepLink}
-              className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
-            >
-              {item.deepLinkLabel ?? 'Learn more'}
-            </Link>
-            {item.sources && (
-              <ul className="mt-2 space-y-1 text-sm">
-                {item.sources.map((source) => (
-                  <li key={source.href}>
-                    <a
-                      href={source.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-primary underline"
-                    >
-                      {source.label}
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {item.id && !openDirectly && (
-              <Link
-                to={`/faq?answer=${item.id}`}
-                className="mt-3 block text-sm text-primary underline"
+        {item.deepLinkLabel ?? 'Learn more'}
+      </Link>
+      {item.sources && (
+        <ul className="mt-2 space-y-1 type-body">
+          {item.sources.map((source) => (
+            <li key={source.href}>
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-touch items-center gap-1 text-primary-legible underline"
               >
-                Open this answer on its own
-              </Link>
-            )}
-          </>
-        )}
+                {source.label}
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <RoleButton emphasis="quiet" onClick={onCopyLink}>
+          {verbLabel('copyLink')}
+        </RoleButton>
+        <AskAssistantButton variant="text" question={item.question} />
       </div>
     </div>
   )
 }
 
-function FAQCategorySection({
-  category,
-  activePersona,
-}: {
-  category: FAQCategory
-  activePersona: PersonaId | null
-}) {
-  // "Float, don't filter" (same pattern as /explore's tile sort): a persona-matching
-  // Q&A rises to the top of its category and gets a light highlight, but nothing is
-  // hidden — the FAQ's un-gated, see-everything nature is part of why it works.
-  const orderedItems = useMemo(() => {
-    if (!activePersona) return category.items
-    return [...category.items].sort(
-      (a, b) => Number(b.persona === activePersona) - Number(a.persona === activePersona)
-    )
-  }, [category.items, activePersona])
-
-  return (
-    <section className="glass-panel p-6" id={category.id}>
-      <h2 className="mb-4 text-lg font-semibold font-display text-heading">{category.title}</h2>
-      <div>
-        {orderedItems.map((item) => (
-          <FAQAccordionItem
-            key={item.question}
-            item={item}
-            recommended={item.persona === activePersona}
-          />
-        ))}
-      </div>
-    </section>
+/** A persona-matching question rises to the top of its category and says so; nothing is hidden. */
+const questionTitle = (item: FAQItem, recommended: boolean): ReactNode =>
+  recommended ? (
+    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <span className="min-w-0">{item.question}</span>
+      <Chip family="category" word="For you" />
+    </span>
+  ) : (
+    item.question
   )
-}
 
 /** Build FAQPage JSON-LD from the FAQ data for structured data injection */
 function buildFAQPageSchema(data: FAQCategory[]) {
@@ -166,24 +111,73 @@ function buildFAQPageSchema(data: FAQCategory[]) {
   }
 }
 
+function copyQuestionLink(slug: string) {
+  const url = `${window.location.origin}/faq?q=${encodeURIComponent(slug)}`
+  void navigator.clipboard?.writeText(url).catch(() => undefined)
+}
+
 export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
-  const Heading = inDrawer ? 'h2' : 'h1'
   const [params, setParams] = useSearchParams()
-  const searchRef = useRef<HTMLInputElement>(null)
-  const [drawerSearch, setDrawerSearch] = useState('')
-  const routeSearch = useUrlBackedText(inDrawer ? '' : (params.get('q') ?? ''), (next) => {
+  const phoneGutter = usePhoneGutter(inDrawer)
+  const forYou = usePersonaForYou('/faq')
+  const url = useGrammarUrl('category')
+  // In the drawer the page is not an address: its choices stay in the drawer.
+  const [drawer, setDrawer] = useState<{
+    q: string | null
+    category: string | null
+    search: string
+  }>({ q: null, category: null, search: '' })
+
+  const questionParam = inDrawer ? drawer.q : url.question
+  const category = inDrawer ? drawer.category : url.facet
+  const openItem = questionParam
+    ? ALL_ITEMS.find((item) => faqSlug(item) === questionParam)
+    : undefined
+  // ?q= used to hold the search text; text that is not a question's address still searches.
+  const legacySearch = !inDrawer && questionParam && !openItem ? questionParam : ''
+
+  // The old address held the search text in ?q=; move it to ?search= so the question can use ?q=.
+  useEffect(() => {
+    if (!legacySearch) return
     setParams(
       (prev) => {
         const updated = new URLSearchParams(prev)
-        if (next) updated.set('q', next)
-        else updated.delete('q')
+        if (!updated.get('search')) updated.set('search', legacySearch)
+        updated.delete('q')
         return updated
       },
       { replace: true }
     )
-  })
-  const search = inDrawer ? drawerSearch : routeSearch.text
-  const setSearch = inDrawer ? setDrawerSearch : routeSearch.update
+  }, [legacySearch, setParams])
+
+  const routeSearch = useUrlBackedText(
+    inDrawer ? '' : (params.get('search') ?? legacySearch),
+    (next) => {
+      setParams(
+        (prev) => {
+          const updated = new URLSearchParams(prev)
+          if (next) updated.set('search', next)
+          else updated.delete('search')
+          updated.delete('q')
+          return updated
+        },
+        { replace: true }
+      )
+    }
+  )
+  const search = inDrawer ? drawer.search : routeSearch.text
+  const setSearch = inDrawer
+    ? (next: string) => setDrawer((d) => ({ ...d, search: next }))
+    : routeSearch.update
+  const setQuestion = (slug: string | null) => {
+    if (inDrawer) setDrawer((d) => ({ ...d, q: slug }))
+    else url.change({ kind: 'question', slug })
+  }
+  const setCategory = (value: string | null) => {
+    if (inDrawer) setDrawer((d) => ({ ...d, category: value }))
+    else url.setFacet(value)
+  }
+
   const { selectedPersona } = usePersonaStore()
   // Hidden while searching: a lead block pinned above filtered results would
   // show three questions that do not match the query, which reads as a bug.
@@ -199,158 +193,175 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
   }, [search])
 
   const filteredData = useMemo(() => {
-    if (!search.trim()) return FAQ_DATA
-    return FAQ_DATA.map((cat) => ({
-      ...cat,
-      items: cat.items.filter((item) => matchesAllWords([item.question, item.answer], search)),
-    })).filter((cat) => cat.items.length > 0)
-  }, [search])
+    const searched = !search.trim()
+      ? FAQ_DATA
+      : FAQ_DATA.map((cat) => ({
+          ...cat,
+          items: cat.items.filter((item) => matchesAllWords([item.question, item.answer], search)),
+        })).filter((cat) => cat.items.length > 0)
+    return category ? searched.filter((cat) => cat.id === category) : searched
+  }, [search, category])
 
   const answerKey = inDrawer ? null : params.get('answer')
-  const directAnswer = answerKey
-    ? FAQ_DATA.flatMap((category) => category.items).find((item) => item.id === answerKey)
-    : undefined
+  const directAnswer = answerKey ? ALL_ITEMS.find((item) => item.id === answerKey) : undefined
 
-  const totalQuestions = FAQ_DATA.reduce((sum, cat) => sum + cat.items.length, 0)
+  const totalQuestions = ALL_ITEMS.length
   const schema = useMemo(() => buildFAQPageSchema(FAQ_DATA), [])
 
-  if (directAnswer) {
-    return (
-      <div className="mx-auto max-w-4xl space-y-5 px-4 py-8">
-        <h1 className="font-display text-heading text-2xl font-bold">
-          PQC Frequently Asked Questions
-        </h1>
-        <Link to="/faq" className="text-sm text-primary underline">
-          All questions
-        </Link>
-        <section className="glass-panel p-4 sm:p-6">
-          <FAQAccordionItem
-            key={directAnswer.id}
-            item={directAnswer}
-            recommended={false}
-            openDirectly
-          />
-        </section>
-      </div>
+  // A question reached by its address opens and takes focus, so a shared link lands on it.
+  const openSlug = openItem ? faqSlug(openItem) : null
+  useEffect(() => {
+    if (!openSlug || inDrawer) return
+    const button = document.querySelector<HTMLButtonElement>(
+      '[data-faq-category] button[aria-expanded="true"]'
     )
+    button?.scrollIntoView?.({ block: 'center' })
+    button?.focus({ preventScroll: true })
+  }, [openSlug, inDrawer])
+
+  // The old single-answer address is an alias of ?q=.
+  if (directAnswer) {
+    return <Navigate to={`/faq?q=${faqSlug(directAnswer)}`} replace />
   }
 
+  const onOpenChange = (item: FAQItem | undefined) => {
+    if (item) logFaqExpand(item.question)
+  }
+
+  const clearFilters = () => {
+    setSearch('')
+    setCategory(null)
+  }
+  const activeFilter = [
+    search.trim() ? `Search: “${search.trim()}”` : null,
+    category ? `Category: ${FAQ_DATA.find((c) => c.id === category)?.title}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      {/* JSON-LD structured data — always use full FAQ_DATA, not filtered */}
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <HelpCircle className="h-7 w-7 text-accent" aria-hidden="true" />
-          <Heading className="text-heading text-2xl font-bold sm:text-3xl">
-            PQC Frequently Asked Questions
-          </Heading>
-        </div>
-        <p className="text-muted-foreground">
-          {totalQuestions} answers about post-quantum cryptography — algorithms, NIST standards,
-          migration timelines, compliance, 8 role learning paths, interactive labs, and governance
-          tools.
-        </p>
-      </div>
-
-      <PersonaPageNote route="/faq" />
-
-      {answerKey && (
-        <p role="status">
-          This answer link could not be found. Browse or search the questions below.
-        </p>
-      )}
-
-      {/* Search */}
-      <div className="relative">
-        <Search
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
+    <ReadingPage
+      className={cn('gap-5', inDrawer ? 'px-4 py-8' : phoneGutter)}
+      header={
+        <PageHeader
+          eyebrow={inDrawer ? undefined : 'FAQ'}
+          title="PQC Frequently Asked Questions"
+          titleClassName={inDrawer ? 'type-section-title text-heading' : 'page-title'}
+          headingLevel={inDrawer ? 2 : 1}
+          summary={`Answers about post-quantum cryptography — algorithms, NIST standards, migration timelines, compliance, ${Object.keys(PERSONAS).length} role learning paths, interactive labs, and governance tools.`}
+          count={{ value: totalQuestions, unit: 'questions' }}
+          forYou={inDrawer ? undefined : forYou}
         />
-        <Input
-          ref={searchRef}
-          type="search"
-          className="pl-10"
-          aria-label="Search questions"
-          placeholder="Search questions..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      }
+      notice={
+        <>
+          <NoticeLine
+            text="Have a question not listed here? Ask the PQC Assistant for real-time answers."
+            action={{ label: 'Learn about the PQC Assistant', href: '/about' }}
+          />
+          {answerKey && (
+            <div data-notice>
+              <p role="status" className="type-body">
+                This answer link could not be found. Browse or search the questions below.
+              </p>
+            </div>
+          )}
+        </>
+      }
+      body={
+        <div className="flex flex-col gap-5">
+          {/* JSON-LD structured data — always use full FAQ_DATA, not filtered */}
+          <script type="application/ld+json">{JSON.stringify(schema)}</script>
 
-      {/* B+ remediation 4.1 (2026-08-10): lead with this role's own three
+          {/* B+ remediation 4.1 (2026-08-10): lead with this role's own three
           questions. Below this block the page is unchanged — the same twelve
           categories, in the same order, still floating persona-matched items
           within each. This is a reordering of what exists, not a second FAQ:
           every question here is resolved out of FAQ_DATA by exact match, and a
           test fails the build if one stops resolving. */}
-      {leadItems.length > 0 && selectedPersona && (
-        <section className="glass-panel p-6" aria-labelledby="faq-lead-heading">
-          <h2
-            id="faq-lead-heading"
-            className="mb-1 text-lg font-semibold font-display text-heading"
-          >
-            Start here as {PERSONAS[selectedPersona].label}
-          </h2>
-          <p className="mb-4 text-sm text-muted-foreground">
-            The three questions this role asks first. Everything below is the full list.
-          </p>
-          <div className="space-y-2">
-            {leadItems.map((item) => (
-              <FAQAccordionItem key={item.question} item={item} recommended />
-            ))}
-          </div>
-        </section>
-      )}
+          {leadItems.length > 0 && selectedPersona && (
+            <section data-faq-lead>
+              <ChartBlockBoundary
+                title={`Start here as ${PERSONAS[selectedPersona].label}`}
+                errorThing={`questions for ${PERSONAS[selectedPersona].label}`}
+                reportUrl="https://github.com/pqctoday-org/pqctoday-hub/issues/new?template=bug_report.yml"
+              >
+                <AccordionGroup
+                  title={`Start here as ${PERSONAS[selectedPersona].label}`}
+                  description="The three questions this role asks first. Everything below is the full list."
+                  aside={`${leadItems.length} questions shown`}
+                  mountClosed={false}
+                  items={leadItems.map((item) => ({
+                    id: faqSlug(item),
+                    title: questionTitle(item, true),
+                    content: (
+                      <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />
+                    ),
+                  }))}
+                />
+              </ChartBlockBoundary>
+            </section>
+          )}
 
-      {filteredData.length > 0 && (
-        <nav className="flex flex-wrap gap-2" aria-label="FAQ categories">
-          {filteredData.map((cat) => (
-            <a
-              key={cat.id}
-              href={`#${cat.id}`}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              {cat.title}
-            </a>
-          ))}
-        </nav>
-      )}
+          {/* One row of topic chips with their counts, then the search (decision 108). */}
+          <FilterRow
+            facetKey="category"
+            scroll
+            facets={FAQ_DATA.map((cat) => ({
+              slug: cat.id,
+              label: cat.title,
+              count: cat.items.length,
+            }))}
+            value={category}
+            onFacetChange={setCategory}
+            search={{ value: search, onChange: setSearch, label: 'Search questions' }}
+          />
 
-      {/* FAQ sections */}
-      {filteredData.length > 0 ? (
-        filteredData.map((cat) => (
-          <FAQCategorySection key={cat.id} category={cat} activePersona={selectedPersona} />
-        ))
-      ) : (
-        <div className="glass-panel p-8 text-center">
-          <p role="status" className="text-muted-foreground">
-            No questions match &ldquo;{search}&rdquo;.
-          </p>
-          <Button
-            variant="outline"
-            className="mt-3"
-            onClick={() => {
-              setSearch('')
-              searchRef.current?.focus()
-            }}
-          >
-            Clear search
-          </Button>
+          {filteredData.length > 0 ? (
+            filteredData.map((cat) => {
+              // "Float, don't filter" (same pattern as /explore's tile sort): a persona-matching
+              // Q&A rises to the top of its category and gets a chip, but nothing is hidden.
+              const ordered = selectedPersona
+                ? [...cat.items].sort(
+                    (a, b) =>
+                      Number(b.persona === selectedPersona) - Number(a.persona === selectedPersona)
+                  )
+                : cat.items
+              const inThisCategory = openItem ? cat.items.includes(openItem) : false
+              return (
+                <section key={cat.id} id={cat.id} data-faq-category>
+                  <AccordionGroup
+                    title={cat.title}
+                    aside={`${ordered.length} questions shown`}
+                    mountClosed={false}
+                    openId={inThisCategory ? openSlug : null}
+                    onOpenChange={(id) => {
+                      setQuestion(id)
+                      onOpenChange(id ? ordered.find((item) => faqSlug(item) === id) : undefined)
+                    }}
+                    items={ordered.map((item) => ({
+                      id: faqSlug(item),
+                      title: questionTitle(item, item.persona === selectedPersona),
+                      content: (
+                        <FAQAnswer item={item} onCopyLink={() => copyQuestionLink(faqSlug(item))} />
+                      ),
+                    }))}
+                  />
+                </section>
+              )
+            })
+          ) : (
+            <AccordionGroup
+              title="Questions"
+              items={[]}
+              status="empty"
+              emptyThing="questions"
+              activeFilter={activeFilter}
+              onClearFilters={clearFilters}
+            />
+          )}
         </div>
-      )}
-
-      {/* CTA */}
-      <div className="glass-panel p-6 text-center">
-        <p className="mb-3 text-muted-foreground">
-          Have a question not listed here? Ask the PQC Assistant for real-time answers.
-        </p>
-        <Link to="/about" className={buttonVariants({ variant: 'gradient' })}>
-          Learn about the PQC Assistant
-        </Link>
-      </div>
-    </div>
+      }
+    />
   )
 }

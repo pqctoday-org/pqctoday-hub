@@ -6,7 +6,6 @@ import { ContentInfo, EncapsulatedContent, SignedData, id_signedData } from '@pe
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   PenLine,
   ShieldCheck,
   Key as KeyIcon,
@@ -14,9 +13,9 @@ import {
   RefreshCw,
   Lock,
 } from 'lucide-react'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -167,7 +166,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
       setResult((prev) => ({ ...prev, certPem: c.certPem }))
       op.done()
 
-      op = beginOp(`Signing payload (${payload.length} bytes) with CMS…`)
+      op = beginOp(`Signing payload (${payload.length} B) with CMS…`)
       setStage('sign')
       const s = await svc.sign({
         keyId: KEY_ID,
@@ -177,7 +176,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
         alg,
       })
       setResult((prev) => ({ ...prev, signedP7m: s.signedP7m }))
-      op.done(`Signed payload — ${s.signedP7m.length} bytes (.p7m)`)
+      op.done(`Signed payload — ${s.signedP7m.length} B (.p7m)`)
 
       op = beginOp('Verifying CMS signature…')
       setStage('verify')
@@ -399,7 +398,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               {resultInputs.useHsm ? 'HSM' : 'software'} mode with the previous payload.
             </p>
           )}
-        {error && <ErrorAlert message={error} onRetry={run} />}
+        {error && <ToolOutput label="Email signature" state="error" error={error} onRetry={run} />}
       </div>
 
       {(stage !== 'idle' || result.keyPem) && (
@@ -472,7 +471,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             running={stage === 'sign'}
           >
             {result.signedP7m ? <KVRow label="Encoding" value="DER (binary)" /> : null}
-            {result.signedP7m ? <KVRow label="Size" value={`${sizes.sigBytes} bytes`} /> : null}
+            {result.signedP7m ? <KVRow label="Size" value={`${sizes.sigBytes} B`} /> : null}
             {result.signedP7m && compositeProfile && (
               <>
                 <KVRow label="Composite OID" value={compositeProfile.oid} />
@@ -489,7 +488,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             {result.signedP7m && (
               <details className="mt-2">
                 <summary className="cursor-pointer text-[11px] text-primary">
-                  First 96 bytes (hex)
+                  First 96 B (hex)
                 </summary>
                 <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {hexDump(result.signedP7m.slice(0, 96))}
@@ -516,7 +515,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                     a.click()
                     URL.revokeObjectURL(url)
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
                   aria-label="Download signed.p7m"
                 >
                   <Lock size={13} className="text-muted-foreground" />
@@ -549,17 +548,16 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
           >
             {result.verifyOk === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  {compositeProfile
-                    ? 'Both signature components verified'
-                    : 'Signature verifies against signer cert'}
-                </div>
-                <p>{trustScope}</p>
-                <KVRow
-                  label="Payload"
-                  value={`${result.verifyPayload?.length ?? 0} bytes recovered`}
+                <Verdict
+                  word="Valid"
+                  detail={
+                    compositeProfile
+                      ? 'Both signature components verified'
+                      : 'Signature verifies against signer cert'
+                  }
                 />
+                <p>{trustScope}</p>
+                <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-primary">
@@ -574,10 +572,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             )}
             {result.verifyOk === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  Signature did NOT verify
-                </div>
+                <Verdict word="Invalid" detail="Signature did NOT verify" />
                 {result.verifyStderr && (
                   <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                     {result.verifyStderr}

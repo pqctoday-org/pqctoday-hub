@@ -96,7 +96,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
         </p>
         <p className="mt-2">
           TLS 1.3 Certificate body: empty request context, leaf then intermediate, empty per-entry
-          extensions. The separate Handshake message adds its 4-byte header. No TLS records, key
+          extensions. The separate Handshake message adds its 4 B header. No TLS records, key
           exchange, CertificateVerify, compression, connection or server acceptance is measured.
           Sample private keys are not displayed, downloaded or added to your artifact store.
         </p>
@@ -107,7 +107,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
-          className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+          className="h-auto min-h-touch max-w-full whitespace-normal text-left"
           disabled={busy || disabled}
           onClick={generate}
         >
@@ -115,7 +115,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
         </Button>
         {busy && (
           <Button
-            className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+            className="h-auto min-h-touch max-w-full whitespace-normal text-left"
             variant="outline"
             onClick={cancel}
           >
@@ -198,7 +198,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
                   return (
                     <div key={cert.role} className="flex flex-wrap gap-2">
                       <Button
-                        className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+                        className="h-auto min-h-touch max-w-full whitespace-normal text-left"
                         variant="outline"
                         disabled={disabled}
                         onClick={() => onInspect(cert, name + '.pem')}
@@ -206,7 +206,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
                         Inspect {result.algorithm} {cert.role}
                       </Button>
                       <Button
-                        className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+                        className="h-auto min-h-touch max-w-full whitespace-normal text-left"
                         variant="outline"
                         onClick={() => download(cert.der, name + '.der')}
                       >
@@ -218,7 +218,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+                  className="h-auto min-h-touch max-w-full whitespace-normal text-left"
                   variant="outline"
                   onClick={() =>
                     download(
@@ -230,7 +230,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
                   Download {result.algorithm} Certificate body
                 </Button>
                 <Button
-                  className="h-auto min-h-[44px] max-w-full whitespace-normal text-left"
+                  className="h-auto min-h-touch max-w-full whitespace-normal text-left"
                   variant="outline"
                   onClick={() =>
                     download(

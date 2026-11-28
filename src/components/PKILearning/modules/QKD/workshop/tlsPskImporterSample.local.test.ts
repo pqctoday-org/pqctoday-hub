@@ -135,9 +135,9 @@ describe('selected RFC9258 TLS1.3/SHA256 importer mechanics with explicit sample
     expect(() => serializeSampleImportedIdentity(new Uint8Array(1), new Uint8Array(65527))).toThrow(
       /size bound/
     )
-    expect(() => sampleDerivedPskLabel(new Uint8Array(31))).toThrow(/32 bytes/)
+    expect(() => sampleDerivedPskLabel(new Uint8Array(31))).toThrow(/32 B/)
     await expect(deriveTlsImporterSample(new Uint8Array(31), identity, context)).rejects.toThrow(
-      /32 bytes/
+      /32 B/
     )
   })
   it('snapshots all inputs before asynchronous native crypto and propagates operational errors', async () => {

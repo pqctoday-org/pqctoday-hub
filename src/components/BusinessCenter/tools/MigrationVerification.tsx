@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { EvidenceChip } from '@/components/grammar'
 import { isExecutiveBankOverview } from '@/components/Simulation/autorun/autoRunFill'
 import { useSimulationStore } from '@/store/useSimulationStore'
 import { plannedVerificationSample } from '@/components/Simulation/autorun/plannedVerification'
@@ -30,6 +31,8 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import { useModuleStore } from '@/store/useModuleStore'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import {
   FRAMEWORK_AUTHOR,
   FRAMEWORK_LICENSE,
@@ -37,6 +40,7 @@ import {
   FRAMEWORK_URL,
   FRAMEWORK_VERSION,
 } from '@/data/frameworkPhases'
+import { formatDateStamp } from '@/lib/format'
 
 type EvidenceField =
   | 'observedNegotiation'
@@ -305,6 +309,7 @@ function isVerifyState(x: unknown): x is VerifyState {
 export const MigrationVerification: React.FC = () => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
+  const { myProducts } = useExecutiveModuleData()
 
   // Restore the user's last saved verification record (round-trip via `inputs`).
   const restored = useMemo<VerifyState | null>(() => {
@@ -435,6 +440,30 @@ export const MigrationVerification: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <ToolStartBar
+        loadSample={() =>
+          setState({
+            records: SEED_STATE.records.map((r) => ({ ...r, evidence: emptyEvidence() })),
+            decommissions: SEED_STATE.decommissions.map((d) => ({ ...d })),
+            closure: { ...SEED_STATE.closure, bauOwners: { ...SEED_STATE.closure.bauOwners } },
+          })
+        }
+        seedNote="Seed from my assessment creates one verification record per selected Migrate product, at most 8, with empty evidence."
+        // One verification record for each product the reader selected on Migrate.
+        seedFromAssessment={() =>
+          setState((prev) => ({
+            ...prev,
+            records:
+              myProducts.length > 0
+                ? myProducts.slice(0, 8).map((p) => ({
+                    id: newId(),
+                    system: p.softwareName,
+                    evidence: emptyEvidence(),
+                  }))
+                : prev.records,
+          }))
+        }
+      />
       <header className="flex items-start gap-3">
         <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -517,6 +546,8 @@ export const MigrationVerification: React.FC = () => {
                   >
                     {evidenceStatus(r)}
                   </span>
+                  {/* What the reader has recorded for this system, in the evidence words. */}
+                  <EvidenceChip word={done ? 'Recorded' : 'Unknown'} />
                   <Button
                     type="button"
                     variant="ghost"
@@ -803,7 +834,7 @@ export const MigrationVerification: React.FC = () => {
             id: `migration-verification-${Date.now()}`,
             moduleId: 'migration-program',
             type: 'migration-verification',
-            title: `Migration Verification & Closure — ${new Date().toLocaleDateString()}`,
+            title: `Migration Verification & Closure — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: state,
             createdAt: Date.now(),

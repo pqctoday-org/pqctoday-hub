@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 /**
  * One Escape press closes only the TOPMOST overlay.
@@ -133,7 +133,9 @@ export function useOverlayEscape(
   })
   const idRef = useRef<number | null>(null)
 
-  useEffect(() => {
+  // Registered in a layout effect, before the browser paints the overlay: an Escape pressed as soon
+  // as the overlay shows must close it, not reach the page before a passive effect has run.
+  useLayoutEffect(() => {
     if (!active) return
     const id = ++nextId
     idRef.current = id

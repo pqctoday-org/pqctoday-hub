@@ -2,66 +2,42 @@
 import React, { useMemo } from 'react'
 import { useVpnPacketStore, type VpnPacket } from '@/store/useVpnPacketStore'
 import { EXCHANGE_TYPE } from '@/utils/isakmp'
+import { formatBytes } from '@/lib/format'
+import { Chip, EmptyState, TimelineLanes, type TimelineLane } from '@/components/grammar'
 
 interface VpnWireVisualizationProps {
-  /** When true, the responder rail shows "Tunnel Established". */
+  /** When true, the sequence says the tunnel is established. */
   tunnelEstablished: boolean
-  /** Active MTU; packets with bytes.length > mtu render as fragmented or dropped. */
+  /** Active MTU; packets with bytes.length > mtu are fragmented or dropped. */
   mtu: number
-  /** When false, oversized packets render as dropped instead of fragmented. */
+  /** When false, oversized packets are dropped instead of fragmented. */
   fragmentationEnabled: boolean
 }
 
-const RAIL_X_INIT = 80
-const RAIL_X_RESP = 420
-const RAIL_TOP = 60
-const ROW_HEIGHT = 56
-const BUBBLE_RADIUS_MIN = 8
-const BUBBLE_RADIUS_MAX = 28
+const INITIATOR_IP = '192.168.0.1'
 
-const bubbleRadius = (size: number): number => {
-  if (size <= 0) return BUBBLE_RADIUS_MIN
-  // log scale: 100 bytes → ~10, 1000 → ~14, 5000 → ~22
-  const scaled = Math.log10(size) * 6
-  return Math.max(BUBBLE_RADIUS_MIN, Math.min(BUBBLE_RADIUS_MAX, scaled))
-}
-
-interface BubbleStatus {
-  color: string
-  status: 'ok' | 'fragmented' | 'dropped'
-  label: string
-}
-
-const classifyPacket = (
-  packet: VpnPacket,
-  mtu: number,
-  fragmentationEnabled: boolean
-): BubbleStatus => {
+/** The packet's own name on the wire, as the capture labels it. */
+const classifyPacket = (packet: VpnPacket, mtu: number, fragmentationEnabled: boolean): string => {
   const exchangeType = packet.header?.exchangeType ?? 0
   const oversized = packet.bytes.length > mtu
   if (oversized && exchangeType === EXCHANGE_TYPE.IKE_SA_INIT) {
     // RFC 7383 cannot fragment IKE_SA_INIT (no SK payload yet) — an
     // over-MTU SA_INIT survives only via IP-layer fragmentation.
-    return { color: 'fill-warning', status: 'fragmented', label: 'IP-FRAG' }
+    return 'IP-fragmented'
   }
-  if (oversized && !fragmentationEnabled) {
-    return { color: 'fill-destructive', status: 'dropped', label: 'DROPPED' }
-  }
-  if (oversized) {
-    return { color: 'fill-warning', status: 'fragmented', label: 'FRAG' }
-  }
-  if (exchangeType === EXCHANGE_TYPE.IKE_SA_INIT) {
-    return { color: 'fill-primary', status: 'ok', label: 'SA_INIT' }
-  }
-  if (exchangeType === EXCHANGE_TYPE.IKE_INTERMEDIATE) {
-    return { color: 'fill-accent', status: 'ok', label: 'INT' }
-  }
-  if (exchangeType === EXCHANGE_TYPE.IKE_AUTH) {
-    return { color: 'fill-success', status: 'ok', label: 'AUTH' }
-  }
-  return { color: 'fill-muted-foreground', status: 'ok', label: packet.header?.exchangeName ?? '?' }
+  if (oversized && !fragmentationEnabled) return 'Dropped'
+  if (oversized) return 'Fragmented'
+  if (exchangeType === EXCHANGE_TYPE.IKE_SA_INIT) return 'SA_INIT'
+  if (exchangeType === EXCHANGE_TYPE.IKE_INTERMEDIATE) return 'INT'
+  if (exchangeType === EXCHANGE_TYPE.IKE_AUTH) return 'AUTH'
+  return packet.header?.exchangeName ?? '?'
 }
 
+/**
+ * The IKEv2 capture as a message sequence (block 8, the same part the TLS simulator uses): one
+ * lane for the initiator, one for the responder, each packet numbered in order with its size.
+ * Selecting a packet opens it in the packet inspector.
+ */
 export const VpnWireVisualization: React.FC<VpnWireVisualizationProps> = ({
   tunnelEstablished,
   mtu,
@@ -76,213 +52,49 @@ export const VpnWireVisualization: React.FC<VpnWireVisualizationProps> = ({
     [packets]
   )
 
-  const svgHeight = Math.max(280, RAIL_TOP + (packets.length + 1) * ROW_HEIGHT + 40)
+  const lanes: TimelineLane[] = (['initiator', 'responder'] as const).map((party) => ({
+    id: party,
+    label: party === 'initiator' ? 'Initiator' : 'Responder',
+    items: packets.flatMap((packet, idx) =>
+      (packet.srcIp === INITIATOR_IP) === (party === 'initiator')
+        ? [
+            {
+              id: String(idx),
+              label: classifyPacket(packet, mtu, fragmentationEnabled),
+              date: null,
+              tag: String(idx),
+              seq: idx + 1,
+              chips: <Chip family="category" word={formatBytes(packet.bytes.length)} />,
+            },
+          ]
+        : []
+    ),
+  }))
 
   return (
-    <div className="glass-panel p-4 flex flex-col gap-3" data-testid="vpn-wire-viz">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gradient">The Wire</h3>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>
-            Bytes in flight:{' '}
-            <span className="font-mono text-foreground">{totalBytesInFlight.toLocaleString()}</span>
-          </span>
-          <span>
-            Packets: <span className="font-mono text-foreground">{packets.length}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* a11y (WS14, 2026-08-21): this wrapper can scroll, and the SVG
-          inside is `role="img"`, never focusable. Verified 2026-08-21: axe does
-          NOT currently flag it — the `w-full` SVG does not actually overflow, so
-          `scrollable-region-focusable` never matches. Defensive hardening, not a
-          violation removed: the rule would fire the moment the content widened.
-          `tabIndex={0}` + `role="region"` + its own label make the diagram
-          scrollable by keyboard alone and announce it as a landmark. */}
-      <div
-        className="relative overflow-auto rounded-lg border border-border bg-card/40"
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making a scrollable region focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as ui/ScrollFadeContainer.tsx). Applied defensively here — see the comment above for why the rule does not currently match.
-        tabIndex={0}
-        role="region"
-        aria-label="IKEv2 packet sequence diagram"
-        data-testid="vpn-wire-scroll"
-      >
-        <svg
-          width={500}
-          height={svgHeight}
-          viewBox={`0 0 500 ${svgHeight}`}
-          className="block w-full"
-          role="img"
-          aria-label="IKEv2 packet sequence diagram"
-        >
-          {/* Rails */}
-          <line
-            x1={RAIL_X_INIT}
-            y1={RAIL_TOP - 20}
-            x2={RAIL_X_INIT}
-            y2={svgHeight - 20}
-            className="stroke-border"
-            strokeWidth={2}
-            strokeDasharray="3,3"
-          />
-          <line
-            x1={RAIL_X_RESP}
-            y1={RAIL_TOP - 20}
-            x2={RAIL_X_RESP}
-            y2={svgHeight - 20}
-            className="stroke-border"
-            strokeWidth={2}
-            strokeDasharray="3,3"
-          />
-
-          {/* Rail labels */}
-          <text
-            x={RAIL_X_INIT}
-            y={RAIL_TOP - 32}
-            textAnchor="middle"
-            className="fill-foreground text-xs font-semibold"
-          >
-            Initiator
-          </text>
-          <text
-            x={RAIL_X_INIT}
-            y={RAIL_TOP - 18}
-            textAnchor="middle"
-            className="fill-muted-foreground text-[10px] font-mono"
-          >
-            192.168.0.1
-          </text>
-          <text
-            x={RAIL_X_RESP}
-            y={RAIL_TOP - 32}
-            textAnchor="middle"
-            className="fill-foreground text-xs font-semibold"
-          >
-            Responder
-          </text>
-          <text
-            x={RAIL_X_RESP}
-            y={RAIL_TOP - 18}
-            textAnchor="middle"
-            className="fill-muted-foreground text-[10px] font-mono"
-          >
-            192.168.0.2
-          </text>
-
-          {/* Tunnel established indicator */}
-          {tunnelEstablished && (
-            <line
-              x1={RAIL_X_INIT}
-              y1={svgHeight - 25}
-              x2={RAIL_X_RESP}
-              y2={svgHeight - 25}
-              className="stroke-success"
-              strokeWidth={4}
-              strokeLinecap="round"
-            />
-          )}
-
-          {packets.map((packet, idx) => {
-            const status = classifyPacket(packet, mtu, fragmentationEnabled)
-            const y = RAIL_TOP + idx * ROW_HEIGHT
-            const fromInit = packet.srcIp === '192.168.0.1'
-            const x1 = fromInit ? RAIL_X_INIT : RAIL_X_RESP
-            const x2 = fromInit ? RAIL_X_RESP : RAIL_X_INIT
-            const radius = bubbleRadius(packet.bytes.length)
-            const isSelected = idx === selectedIndex
-            return (
-              <g
-                key={packet.seq}
-                onClick={() => selectPacket(idx)}
-                style={{ cursor: 'pointer' }}
-                aria-label={`Packet ${packet.seq}: ${status.label} ${packet.bytes.length} bytes`}
-              >
-                {/* arrow line */}
-                <line
-                  x1={x1}
-                  y1={y}
-                  x2={x2}
-                  y2={y}
-                  className={status.status === 'dropped' ? 'stroke-destructive' : 'stroke-border'}
-                  strokeWidth={isSelected ? 2 : 1}
-                  markerEnd="url(#arrow)"
-                  strokeDasharray={status.status === 'dropped' ? '6,4' : undefined}
-                />
-                {/* bubble at midpoint */}
-                <circle
-                  cx={(x1 + x2) / 2}
-                  cy={y}
-                  r={radius}
-                  className={status.color}
-                  opacity={isSelected ? 1 : 0.85}
-                  stroke={isSelected ? 'currentColor' : 'none'}
-                  strokeWidth={2}
-                />
-                {/* label */}
-                <text
-                  x={(x1 + x2) / 2}
-                  y={y + 4}
-                  textAnchor="middle"
-                  className="fill-card text-[10px] font-bold pointer-events-none"
-                >
-                  {status.label}
-                </text>
-                {/* size readout */}
-                <text
-                  x={(x1 + x2) / 2}
-                  y={y + radius + 14}
-                  textAnchor="middle"
-                  className="fill-muted-foreground text-[10px] font-mono pointer-events-none"
-                >
-                  {packet.bytes.length.toLocaleString()} B
-                </text>
-                {/* fragment slicing visual */}
-                {status.status === 'fragmented' && (
-                  <g>
-                    {[0, 1, 2].map((i) => (
-                      <circle
-                        key={i}
-                        cx={(x1 + x2) / 2 + (i - 1) * 14}
-                        cy={y - radius - 8}
-                        r={4}
-                        className="fill-warning"
-                        opacity={0.7}
-                      />
-                    ))}
-                  </g>
-                )}
-              </g>
-            )
-          })}
-
-          {/* arrowhead marker */}
-          <defs>
-            <marker
-              id="arrow"
-              viewBox="0 0 10 10"
-              refX={9}
-              refY={5}
-              markerWidth={6}
-              markerHeight={6}
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" className="fill-muted-foreground" />
-            </marker>
-          </defs>
-
-          {packets.length === 0 && (
-            <text
-              x={250}
-              y={svgHeight / 2}
-              textAnchor="middle"
-              className="fill-muted-foreground text-sm"
-            >
-              No packets yet — click "Establish IKEv2 Tunnel" to begin.
-            </text>
-          )}
-        </svg>
-      </div>
+    <div className="flex flex-col gap-2" data-testid="vpn-wire-viz">
+      {packets.length === 0 ? (
+        <EmptyState thing="messages" reason="not-recorded" />
+      ) : (
+        <TimelineLanes
+          sequence
+          title="Message sequence"
+          lanes={lanes}
+          emptyThing="messages"
+          selectedId={selectedIndex >= 0 ? String(selectedIndex) : undefined}
+          onOpen={(tag) => selectPacket(Number(tag))}
+        />
+      )}
+      <p className="type-small flex flex-wrap items-center gap-2 text-muted-foreground">
+        <span>
+          In flight:{' '}
+          <span className="type-code text-foreground">{formatBytes(totalBytesInFlight)}</span>
+        </span>
+        <span>
+          Packets: <span className="type-code text-foreground">{packets.length}</span>
+        </span>
+        {tunnelEstablished && <Chip family="category" word="Tunnel established" />}
+      </p>
     </div>
   )
 }

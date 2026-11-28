@@ -28,7 +28,7 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
       <Button
         variant="ghost"
         onClick={() => setIsOpen(true)}
-        className={`flex items-center gap-2 px-4 py-2 w-full justify-between rounded-lg border transition-colors min-h-[44px] ${
+        className={`flex items-center gap-2 px-4 py-2 w-full justify-between rounded-lg border transition-colors min-h-touch ${
           activeFilterCount > 0
             ? 'bg-primary/10 text-primary border-primary/30'
             : 'bg-muted/30 text-foreground border-border hover:bg-muted/50'

@@ -71,8 +71,8 @@ beforeEach(() => {
 })
 async function reachEphemeral(user: ReturnType<typeof userEvent.setup>) {
   for (let i = 0; i < 3; i++) {
-    await user.click(screen.getByRole('button', { name: 'Execute Step' }))
-    await user.click(await screen.findByRole('button', { name: 'Next Step' }))
+    await user.click(screen.getByRole('button', { name: 'Run step' }))
+    await user.click(await screen.findByRole('button', { name: 'Next step' }))
   }
   await screen.findByRole('heading', { name: /^4\. Generate Ephemeral Key/ })
 }
@@ -119,8 +119,8 @@ describe('SUCI fresh-sender versus later-static-recipient compromise teaching', 
         'software comparison also retains sample private-key bytes in the browser'
       )
 
-      await user.click(screen.getByRole('button', { name: 'Execute Step' }))
-      await screen.findByRole('button', { name: 'Next Step' })
+      await user.click(screen.getByRole('button', { name: 'Run step' }))
+      await screen.findByRole('button', { name: 'Next step' })
       // Actual service output; generateEphemeralKey/EphemeralOps were not mocked.
       expect(await screen.findByText(/Ephemeral(?: ECC)? Key Pair Ready\./)).toBeInTheDocument()
       expect(

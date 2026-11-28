@@ -184,7 +184,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
             privHandle,
             'hello post-quantum world'
           )
-          return { detail: `RSA-3072 signature: ${sig.length} bytes.` }
+          return { detail: `RSA-3072 signature: ${sig.length} B.` }
         },
       },
       {
@@ -198,7 +198,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
           const rsaBytes = Number((results[0]?.detail.match(/(\d+) bytes/) ?? [])[1])
           const factor = (sig.length / rsaBytes).toFixed(1)
           return {
-            detail: `ML-DSA-65 signature: ${sig.length} bytes — ${factor}x larger than the RSA-3072 signature above. Same call shape, same message, real size delta.`,
+            detail: `ML-DSA-65 signature: ${sig.length} B — ${factor}x larger than the RSA-3072 signature above. Same call shape, same message, real size delta.`,
           }
         },
       },
@@ -271,7 +271,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
           // identical secret — production code has no reason to ever do this.
           const secretBytes = hsm_extractKeyValue(M, hsm.hSessionRef.current, secretHandle)
           return {
-            detail: `ciphertext=${ciphertextBytes.length} bytes, secretHandle=${secretHandle}, secret=${toHex(secretBytes)}, ct=${toHex(ciphertextBytes)}`,
+            detail: `ciphertext=${ciphertextBytes.length} B, secretHandle=${secretHandle}, secret=${toHex(secretBytes)}, ct=${toHex(ciphertextBytes)}`,
           }
         },
       },
@@ -380,7 +380,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
             'hello post-quantum world'
           )
           return {
-            detail: `${sig.length}-byte signature — tiny 32-byte public key, large signature: the hash-based trade-off.`,
+            detail: `${sig.length} B signature — tiny 32 B public key, large signature: the hash-based trade-off.`,
           }
         },
       },
@@ -427,7 +427,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
       },
     ],
     notes: [
-      'SLH-DSA has 12 parameter sets; each is designed for relatively small signatures (names ending in s) or relatively fast signing (names ending in f). This lesson uses SLH-DSA-SHA2-128s: a 32-byte public key and a 7,856-byte signature. SLH-DSA-SHA2-128f also has a 32-byte public key, but its signature is 17,088 bytes (FIPS 205, Table 2).',
+      'SLH-DSA has 12 parameter sets; each is designed for relatively small signatures (names ending in s) or relatively fast signing (names ending in f). This lesson uses SLH-DSA-SHA2-128s: a 32 B public key and a 7,856 B signature. SLH-DSA-SHA2-128f also has a 32 B public key, but its signature is 17,088 B (FIPS 205, Table 2).',
       'Because it rests only on hash-function security, SLH-DSA is the fallback of choice if a future attack ever weakens confidence in lattice assumptions.',
     ],
     whyItMatters:
@@ -564,7 +564,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
             new Uint8Array(0)
           )
           return {
-            detail: `wrapped=${wrapped.length} bytes iv=${toHex(iv)} wrappedHex=${toHex(wrapped)}`,
+            detail: `wrapped=${wrapped.length} B iv=${toHex(iv)} wrappedHex=${toHex(wrapped)}`,
           }
         },
       },
@@ -724,7 +724,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
             plaintext,
             'gcm'
           )
-          return { detail: `Encrypted successfully with CKM_AES_GCM: ${ciphertext.length} bytes.` }
+          return { detail: `Encrypted successfully with CKM_AES_GCM: ${ciphertext.length} B.` }
         },
       },
       {
@@ -882,7 +882,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
           const { pubHandle, privHandle } = hsm_generateRSAKeyPair(M, hsm.hSessionRef.current, 2048)
           const sig = hsm_rsaSign(M, hsm.hSessionRef.current, privHandle, 'firmware-release-v1')
           return {
-            detail: `legacyPub=${pubHandle} legacyPriv=${privHandle} — signed the sample release text, ${sig.length}-byte signature.`,
+            detail: `legacyPub=${pubHandle} legacyPriv=${privHandle} — signed the sample release text, ${sig.length} B signature.`,
           }
         },
       },
@@ -895,7 +895,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
           const { pubHandle, privHandle } = hsm_generateMLDSAKeyPair(M, hsm.hSessionRef.current, 65)
           const sig = hsm_sign(M, hsm.hSessionRef.current, privHandle, 'firmware-release-v1')
           return {
-            detail: `successorPub=${pubHandle} successorPriv=${privHandle} — same sample artifact, ${sig.length}-byte ML-DSA signature. Both local key pairs remain available; this step does not verify either signature.`,
+            detail: `successorPub=${pubHandle} successorPriv=${privHandle} — same sample artifact, ${sig.length} B ML-DSA signature. Both local key pairs remain available; this step does not verify either signature.`,
           }
         },
       },
@@ -1030,7 +1030,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
           const targetHandle = Number((results[0]?.detail.match(/target=(\d+)/) ?? [])[1])
           const trustedHandle = Number((results[3]?.detail.match(/trusted=(\d+)/) ?? [])[1])
           const wrapped = hsm_aesWrapKey(M, hsm.hSessionRef.current, trustedHandle, targetHandle)
-          return { detail: `Wrapped ${wrapped.length} bytes — the policy is satisfied now.` }
+          return { detail: `Wrapped ${wrapped.length} B — the policy is satisfied now.` }
         },
       },
       {

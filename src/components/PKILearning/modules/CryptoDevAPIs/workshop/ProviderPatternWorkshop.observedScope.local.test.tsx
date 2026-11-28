@@ -50,7 +50,7 @@ it('keeps actual generation/list arguments and labels only the selected example 
     'C_GetMechanismInfo'
   )
   expect(screen.getByText(/It does not execute C_GetMechanismInfo/)).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run session demo' }))
   expect(await screen.findByText(/returned 5 IDs/)).toBeVisible()
   expect(sample.keygen).toHaveBeenCalledWith(sample.module, 7, 65)
   expect(sample.list).toHaveBeenCalledWith(sample.module, 3)
@@ -67,7 +67,7 @@ it('keeps actual generation/list arguments and labels only the selected example 
 it('does not interpret an empty helper result as proof of no provider support', async () => {
   sample.list.mockReturnValue([])
   render(<ProviderPatternWorkshop />)
-  fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run session demo' }))
   expect(await screen.findByText(/returned 0 IDs/)).toHaveTextContent(
     'does not establish no support'
   )
@@ -80,7 +80,7 @@ it('does not interpret an empty helper result as proof of no provider support', 
 it('does not call a filtered-out returned mechanism unsupported', async () => {
   sample.list.mockReturnValue([0x403b])
   render(<ProviderPatternWorkshop />)
-  fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run session demo' }))
   expect(await screen.findByText(/returned 1 IDs/)).toBeVisible()
   expect(screen.getByText(/six-ID subset, not complete capability/)).toHaveTextContent(
     'none returned from this subset'
@@ -93,7 +93,7 @@ it('preserves an actual thrown sample-operation error instead of reporting a lis
     throw new Error('fictional operation failed')
   })
   render(<ProviderPatternWorkshop />)
-  fireEvent.click(screen.getByRole('button', { name: 'Execute (Live WASM)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Run session demo' }))
   expect(await screen.findByText('fictional operation failed')).toBeVisible()
   expect(sample.list).not.toHaveBeenCalled()
   expect(screen.queryByText(/C_GetMechanismList helper\(slot/)).not.toBeInTheDocument()
@@ -113,7 +113,7 @@ it('distinguishes shared business intent from API-specific migration requirement
   expect(
     screen.getByText('Direct class instantiation — no provider registration needed')
   ).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Execute (Live WASM)' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Run session demo' })).toBeEnabled()
   expect(sample.keygen).not.toHaveBeenCalled()
   expect(sample.list).not.toHaveBeenCalled()
 })

@@ -51,7 +51,8 @@ test.describe('TLS 1.3 Simulator — Phase 1', () => {
   test('learn/tls-basics renders Workshop tab and the hybrid-first default group is visible', async ({
     page,
   }) => {
-    await page.goto('/learn/tls-basics?tab=workshop')
+    // The key exchange groups are in the server panel, on the workshop's second step.
+    await page.goto('/learn/tls-basics?tab=workshop&step=1')
 
     // Wait for the page heading to render
     await expect(page.getByRole('heading', { name: /tls 1\.3 basics/i })).toBeVisible({

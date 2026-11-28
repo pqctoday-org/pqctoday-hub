@@ -16,6 +16,15 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ExportableArtifact } from '../../../common/executive'
 import type { ExternalDeadline } from '../../../common/executive'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import {
+  TimelineLanes,
+  slugify,
+  useToolUrlParamOrLocal,
+  type LaneItem,
+  type TimelineLane,
+} from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import type { SimRoadmapInput } from '@/simulation/simRoadmap'
 import {
   FRAMEWORK_PHASES,
@@ -37,6 +46,7 @@ import {
   type RoadmapMilestone,
 } from './roadmapTracks'
 import type { RoadmapOutput } from '../types'
+import { formatDateStamp } from '@/lib/format'
 
 /** How the timeline data classifies a milestone's force. */
 export type MilestoneStatus =
@@ -105,7 +115,7 @@ export function buildRoadmapMarkdown(
 ): string {
   const labelById = new Map(currentMilestones.map((m) => [m.id, m.label]))
   let md = '# PQC Migration Roadmap (Two-Track)\n\n'
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n`
   md += `_Built on the ${FRAMEWORK_NAME} ${FRAMEWORK_VERSION} — ${FRAMEWORK_AUTHOR} (${FRAMEWORK_LICENSE}). ${FRAMEWORK_URL}_\n\n`
 
   if (selectedDeadlines.length > 0) {
@@ -479,11 +489,16 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
   // Deadline browser: search text + country filter, grouped by source so 80+ entries
   // stay scannable instead of one giant unsorted wrap of chips.
   const [deadlineSearch, setDeadlineSearch] = useState('')
-  const [deadlineCountryFilter, setDeadlineCountryFilter] = useState('')
+  // The country filter of the external deadlines is ?lens=<source> inside the Business tool frame.
+  const routed = useToolStartFrame()
+  const [lensParam, setLensParam] = useToolUrlParamOrLocal('lens', undefined, routed)
   const deadlineCountries = useMemo(
     () => [...new Set(externalDeadlines.map((d) => d.source))].sort(),
     [externalDeadlines]
   )
+  const deadlineCountryFilter = deadlineCountries.find((c) => slugify(c) === lensParam) ?? ''
+  const setDeadlineCountryFilter = (source: string) =>
+    setLensParam(source === '' ? null : slugify(source))
   const deadlineGroups = useMemo(() => {
     const query = deadlineSearch.trim().toLowerCase()
     const filtered = externalDeadlines.filter((d) => {
@@ -503,6 +518,35 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
     }
     return [...bySource.entries()].sort(([a], [b]) => a.localeCompare(b))
   }, [externalDeadlines, deadlineSearch, deadlineCountryFilter])
+
+  // The roadmap as lanes: one per framework phase that holds a milestone, then the deadlines the
+  // planner selected (the year each one's data states). The country filter above narrows the deadlines.
+  const phaseLanes = useMemo<TimelineLane[]>(() => {
+    const lanes: TimelineLane[] = PHASE_ORDER.map((phaseId) => {
+      const items: LaneItem[] = currentMilestones
+        .filter((m) => m.phaseId === phaseId)
+        .map((m) => ({ id: m.id, label: m.label, date: String(m.year) }))
+      const phase = FRAMEWORK_PHASES[phaseId]
+      const name = phase.number === null ? phase.name : `P${phase.number} · ${phase.name}`
+      return { id: phaseId, label: `${name} (${items.length})`, items }
+    }).filter((lane) => lane.items.length > 0)
+    const chosen = selectedDeadlines.filter(
+      (d) => !deadlineCountryFilter || d.source === deadlineCountryFilter
+    )
+    if (chosen.length > 0) {
+      lanes.push({
+        id: 'deadlines',
+        label: `Deadlines you selected (${chosen.length})`,
+        items: chosen.map((d) => ({
+          id: deadlineKey(d),
+          label: `${d.source}: ${d.label}`,
+          date: String(d.year),
+        })),
+      })
+    }
+    return lanes
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deadlineKey is a pure helper of its argument
+  }, [currentMilestones, selectedDeadlines, deadlineCountryFilter])
 
   // CSWP.39 §4.6 — Mitigation gateway rows for assets where direct migration is blocked.
   // Same union as myProductIdsBookmarked above — a gateway product chosen via the
@@ -567,8 +611,20 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
 
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => {
+          setCurrentMilestones(DEFAULT_MILESTONES)
+          setSeededFrom(null)
+        }}
+        seedFromAssessment={() => {
+          if (assessmentMilestones.length === 0) return
+          setCurrentMilestones(assessmentMilestones)
+          setSeededFrom('assessment')
+        }}
+      />
       {seededFrom === 'saved' && (
         <PreFilledBanner
+          sources={['your last saved roadmap']}
           summary={`Restored ${savedMilestones.length} milestone${savedMilestones.length !== 1 ? 's' : ''} from your last saved roadmap — edit and re-export to update it.`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)
@@ -578,6 +634,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       )}
       {seededFrom === 'sim' && (
         <PreFilledBanner
+          sources={['your latest Simulation run']}
           summary={`${simRoadmapMilestones.length} milestone${simRoadmapMilestones.length !== 1 ? 's' : ''} seeded from your latest Simulation run — refine the draft here.`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)
@@ -587,6 +644,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       )}
       {seededFrom === 'assessment' && (
         <PreFilledBanner
+          sources={['your assessment']}
           summary={`${assessmentMilestones.length} milestone${assessmentMilestones.length !== 1 ? 's' : ''} from your reported algorithms, split into Track A (key-exchange) and Track B (signatures) and anchored on the deprecation dates in NIST IR 8547 (final, October 2026).`}
           onClear={() => {
             setCurrentMilestones(DEFAULT_MILESTONES)
@@ -735,6 +793,8 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
           )}
         </div>
       )}
+
+      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} />}
 
       <div ref={sampleTimelineRef} data-testid="roadmap-timeline">
         <TwoTrackRoadmapTimeline

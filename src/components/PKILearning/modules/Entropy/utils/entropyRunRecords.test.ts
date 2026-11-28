@@ -74,7 +74,7 @@ describe('DRBG run record (real pinned NIST vectors)', () => {
     const first = (katFile as unknown as KatVectorFile).cases[0]
     const digest = createHash('sha256').update(Buffer.from(first.returnedBits, 'hex')).digest('hex')
     const c = m.cases.find((x) => x.id === first.id)!
-    expect(c.expected).toBe(`sha256:${digest} (${first.returnedBitsLen / 8} bytes)`)
+    expect(c.expected).toBe(`sha256:${digest} (${first.returnedBitsLen / 8} B)`)
     expect(c.actual).toBe(c.expected)
     // The upstream sources and their file digests travel with the record.
     const sources = m.inputs.upstreamSources as Array<{ id: string; files: { sha256: string }[] }>

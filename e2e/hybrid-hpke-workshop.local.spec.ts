@@ -36,12 +36,12 @@ const GROUP_PROPOSAL = /PQCToday proposal — CKM_HPKE/
 const GROUP_V33 = /PKCS#11 v3\.3 draft — CKM_COMP_KEM/
 
 const STEPS = [
-  'Generate Recipient Keypair',
-  'Provision Sender Key + PSK',
+  'Generate recipient key pair',
+  'Provision sender key and PSK',
   'Encapsulate',
-  /^(Derive Keys & Seal|Seal)$/,
+  /^(Derive keys and seal|Seal)$/,
   'Decapsulate',
-  /^(Derive Keys & Open|Open)$/,
+  /^(Derive keys and open|Open)$/,
 ] as const
 
 /** Open the module's workshop and its HPKE step, the way a learner does. */
@@ -68,7 +68,7 @@ async function prepare(page: Page): Promise<void> {
 
 /** Live HSM mode persists across visits, so Enable is only clicked if shown. */
 async function enableHsm(page: Page, engine?: 'Rust' | 'C++'): Promise<void> {
-  const active = page.getByText('Live HSM Mode Active')
+  const active = page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)
   const enable = page.getByRole('button', { name: 'Enable', exact: true })
   await expect(active.or(enable).first()).toBeVisible({ timeout: 60_000 })
   if (engine && (await enable.isVisible())) {
@@ -97,7 +97,7 @@ async function runAllSteps(page: Page): Promise<string> {
     const action = page.getByRole('button', { name: STEPS[i], exact: typeof STEPS[i] === 'string' })
     await action.first().click()
     if (i < STEPS.length - 1) {
-      const next = page.getByRole('button', { name: 'Next Step', exact: true })
+      const next = page.getByRole('button', { name: 'Next step', exact: true })
       await expect(next).toBeEnabled({ timeout: 90_000 })
       await next.click()
     } else {
@@ -244,13 +244,13 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await openHpke(page)
     await enableHsm(page, 'Rust')
     await page.getByRole('button', { name: GROUP_V33 }).click()
-    await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
-    await page.getByRole('button', { name: 'Next Step', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
+    await page.getByRole('button', { name: 'Generate recipient key pair' }).click()
+    await page.getByRole('button', { name: 'Next step', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toBeVisible()
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
     // the sequence changed to the v3.2 one and the run starts again at step 1
     await expect(page.getByText('Its encapsulation key IS pkR').first()).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Generate Recipient Keypair' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Generate recipient key pair' })).toBeVisible()
     await expect(page.getByText('CKK_COMP_KEM keypair')).toHaveCount(0)
   })
 
@@ -259,13 +259,13 @@ test.describe('HPKE workshop — three sequences in a real browser', () => {
     await openHpke(page)
     await enableHsm(page, 'Rust')
     await chooseKem(page, 'ML-KEM-768 (PQ only)')
-    await page.getByRole('button', { name: 'Generate Recipient Keypair' }).click()
-    await page.getByRole('button', { name: 'Next Step', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toBeVisible()
+    await page.getByRole('button', { name: 'Generate recipient key pair' }).click()
+    await page.getByRole('button', { name: 'Next step', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toBeVisible()
     await chooseKem(page, 'MLKEM768-X25519 (PQ-hybrid)')
     // back at step 1: the keypair has to be made again for the new KEM
-    await expect(page.getByRole('button', { name: 'Generate Recipient Keypair' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Provision Sender Key + PSK' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Generate recipient key pair' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Provision sender key and PSK' })).toHaveCount(0)
   })
 })
 
@@ -313,10 +313,11 @@ test.describe('accessibility of the two screens this work changed', () => {
     await runAllSteps(page)
     await assertNoSeriousViolations(page, 'HPKE step after a v3.3 draft run')
     // The last click leaves the pointer where the step button was, so the
-    // Completed button that replaces it is often hovered. Check that state on
-    // purpose: its label must stay readable on the green background.
-    await page.getByRole('button', { name: 'Completed', exact: true }).hover()
-    await assertNoSeriousViolations(page, 'HPKE step, Completed button hovered')
+    // primary button that replaces it is often hovered. In a lesson that is the
+    // lesson's Next step (the flow's steps joined its bar). Check that state on
+    // purpose: its label must stay readable on the primary fill.
+    await page.getByRole('button', { name: 'Next step', exact: true }).hover()
+    await assertNoSeriousViolations(page, 'HPKE step, Next step button hovered')
   })
 
   test('composite certificate screen: no serious or critical violations', async ({ page }) => {

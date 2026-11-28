@@ -123,7 +123,8 @@ describe('Source Combining run record', () => {
       </MemoryRouter>
     )
     expect(screen.queryByTestId('source-combining-run-record-download')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Stuck source, detected' }))
+    fireEvent.click(screen.getByRole('button', { name: /Counterexamples/ }))
+    fireEvent.click(screen.getByRole('option', { name: 'Stuck source, detected' }))
     await screen.findByTestId('construction-verdict')
     fireEvent.click(screen.getByTestId('source-combining-run-record-download'))
     const { name, json } = await lastDownloadJson()

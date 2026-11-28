@@ -164,11 +164,18 @@ for (const viewport of [DESKTOP, MOBILE]) {
         await seedPersona(page, persona)
         await page.goto('/learn?mode=mypath')
         // The exact count is the persona's essentials list, checked by the unit tests
-        // (MyPathView.test, MobileMyPathView.test); here: the role shows its own count.
-        const line = page.getByText(/Essentials.*the core \d+ modules/i).first()
+        // (MyPathView.test); here: the role shows its own count (the capstone card of Next
+        // steps: "Finish the N Essentials to unlock the capstone") and its own duration (the
+        // Essentials choice of the Path depth switch: "Essentials 4h 30m").
+        const line = page.getByText(/^Finish the \d+ Essentials to unlock the capstone/).first()
         await expect(line).toBeVisible({ timeout: 15000 })
-        const count = Number((await line.innerText()).match(/the core (\d+) modules/i)?.[1])
+        const count = Number((await line.innerText()).match(/Finish the (\d+) Essentials/)?.[1])
         expect(count).toBeGreaterThan(0)
+        await expect(
+          page
+            .getByRole('radiogroup', { name: 'Path depth' })
+            .getByRole('radio', { name: /^Essentials/ })
+        ).toHaveText(/^Essentials \d+(h|m)/)
       })
     }
 
@@ -203,11 +210,8 @@ for (const viewport of [DESKTOP, MOBILE]) {
       lastToolName,
     } of SEQUENCES) {
       if (isMobile) {
-        // MobileBusinessToolsView deliberately omits the desktop "Start here"
-        // chip sequence (distilled to search + category only — see the
-        // component's own doc comment); "complete tool access" on mobile
-        // means the shared-config tool ids still resolve via the real,
-        // unmodified per-tool route. One tool, one fresh page per test — two
+        // On a phone the shared-config tool ids are checked straight against the real
+        // per-tool route (the catalogue grid is the same one the desktop shows). One tool, one fresh page per test — two
         // sequential client-side goto()s in the same test proved unreliable
         // here (a second rapid navigation intermittently landed back on the
         // role picker, reproducible only in that two-navigation shape and
@@ -232,32 +236,44 @@ for (const viewport of [DESKTOP, MOBILE]) {
       test(`primary tools — ${persona} gets its own start sequence`, async ({ page }) => {
         await seedPersona(page, persona)
         await page.goto('/business/tools')
-        // Anchor on the numbered chip's exact accessible name ("1 Charter"),
-        // not a loose substring — the same tool also appears as a full-name
-        // grid card below (e.g. "Program Charter NIST CSWP.39"), which a bare
-        // /Charter/ regex also matches, causing a strict-mode ambiguity.
-        await expect(
-          page.getByRole('link', { name: new RegExp(`^\\d+\\s+${firstLabel}$`) })
-        ).toBeVisible({ timeout: 15000 })
-        await expect(
-          page.getByRole('link', { name: new RegExp(`^\\d+\\s+${lastLabel}$`) })
-        ).toBeVisible()
+        // The start sequence is the At a glance tiles under the "New here?" line: one tile per
+        // step, in order, each "<n> <step> <tool> Open tool ›". The persona's first and last
+        // steps must be the first and last tiles; the same tool also appears as a full-name
+        // card below ("Program Charter"), so the lookup stays inside At a glance. Each tile is
+        // a link to its tool, so it also works with "open in new tab" and shows its address.
+        const strip = page.getByRole('region', { name: /^At a glance/ })
+        await expect(strip).toBeVisible({ timeout: 15000 })
+        await expect(strip).toContainText('New here?')
+        const steps = strip.getByRole('listitem')
+        const first = steps.first().getByRole('link')
+        await expect(first).toHaveAccessibleName(
+          new RegExp(`^1 ${firstLabel} ${firstToolName}.* Open tool`)
+        )
+        await expect(first).toHaveAttribute('href', `/business/tools/${firstId}`)
+        const last = steps.last().getByRole('link')
+        await expect(last).toHaveAccessibleName(
+          new RegExp(`^\\d+ ${lastLabel} ${lastToolName}.* Open tool`)
+        )
+        await expect(last).toHaveAttribute('href', `/business/tools/${lastId}`)
+        // The first step opens its own tool.
+        await first.click()
+        await expect(page).toHaveURL(new RegExp(`/business/tools/${firstId}(?:[?#]|$)`))
       })
     }
 
     test('GRC reaches the obligations register via the recommended deep link', async ({ page }) => {
       await seedPersona(page, 'grc')
       await page.goto('/compliance?tab=obligations')
-      if (isMobile) {
-        await expect(
-          page.getByRole('button', { name: 'Rules & Standards', exact: true })
-        ).toBeVisible({ timeout: 15000 })
-      } else {
-        await expect(page.getByRole('tab', { name: 'Rules & Standards' })).toBeVisible({
-          timeout: 15000,
-        })
-        await expect(page.getByRole('heading', { name: 'Rules & Standards' })).toBeVisible()
-      }
+      // The phone shows the same tab bar and heading as a wide screen: the old ?tab=obligations
+      // link opens the Rules & standards tab and its list of rules and standards.
+      await expect(
+        page.getByRole('tab', { name: 'Rules & standards', exact: true })
+      ).toHaveAttribute('aria-selected', 'true', { timeout: 15000 })
+      const register = page.getByRole('region', { name: 'Rules and standards' })
+      await expect(register.getByRole('heading', { name: 'Rules and standards' })).toBeVisible({
+        timeout: 30000,
+      })
+      await expect(register.getByRole('button', { name: /^Open / }).first()).toBeVisible()
     })
 
     test('shared/example report renders under the viewer\'s own persona, not "No Report Yet"', async ({
@@ -328,18 +344,20 @@ test.describe('Executive/GRC split — quiz-taking', () => {
     }) => {
       await seedPersona(page, persona)
       await page.goto('/learn/quiz')
-      await page.waitForSelector('[data-action="start-quiz-timed"]')
-      await page.click('[data-action="start-quiz-timed"]')
+      await page.getByRole('button', { name: 'Continue' }).waitFor()
+      while ((await page.getByRole('button', { name: 'Start', exact: true }).count()) === 0) {
+        await page.getByRole('button', { name: 'Continue' }).click()
+      }
+      await page.getByRole('button', { name: 'Start', exact: true }).click()
 
       // Real interaction: the first question's own answer options, not a
       // mock. The randomly-drawn first question can be single-answer
-      // (role="radio") or multi-select (plain buttons, no radio role —
-      // QuestionCard.tsx) — scope to the shared "Answer options" group
+      // (a radio) or multi-select (a check box) — scope to the Check yourself card
       // rather than assuming one shape, so this doesn't flake on the draw.
-      const options = page.locator('[aria-label="Answer options"] button')
+      const options = page.getByLabel('Check yourself').locator('input')
       await expect(options.first()).toBeVisible({ timeout: 15000 })
-      await options.first().click()
-      await page.getByRole('button', { name: 'Check Answer' }).click()
+      await options.first().check()
+      await page.getByRole('button', { name: 'Check answer' }).click()
 
       // Fast-finish via the app's own e2e hook rather than clicking through
       // a randomized-length pool — see gamification.spec.ts for precedent.
@@ -414,10 +432,14 @@ test.describe('Executive/GRC split — backup export/import round trip', () => {
     }) => {
       await exportAndReimport(page, persona)
       // restoreSnapshot() reloads the page itself (LandingView's onchange
-      // handler) — wait for that reload before reading the restored state.
-      await page.waitForTimeout(1000)
-      const state = await readPersonaState(page)
-      expect(state?.selectedPersona).toBe(persona)
+      // handler). A read that the reload interrupts is tried again, until the
+      // reloaded page holds the restored state.
+      await expect
+        .poll(
+          async () => (await readPersonaState(page).catch(() => null))?.selectedPersona ?? null,
+          { timeout: 15000 }
+        )
+        .toBe(persona)
     })
   }
 })

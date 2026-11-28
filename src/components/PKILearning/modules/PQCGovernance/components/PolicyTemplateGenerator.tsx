@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {
+  markSampleReport,
+  GENERAL_POLICY_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
@@ -15,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { FileText, KeyRound, Building2, CalendarClock } from 'lucide-react'
 import type { RACIOutput, PolicyOutput } from '../types'
 import type { ExecutiveDocument } from '@/services/storage/types'
+import { formatDateStamp } from '@/lib/format'
 
 export type PolicyType =
   'crypto-algorithm' | 'key-management' | 'vendor-requirements' | 'migration-timeline'
@@ -625,7 +630,7 @@ export function renderPolicyPreview(
   if (jurisdiction) md += `**Jurisdiction:** ${jurisdiction}\n\n`
   if (industry) md += `**Industry:** ${industry}\n\n`
   md += `**Applicable Frameworks:** ${frameworks.length > 0 ? frameworks.join(', ') : 'None selected'}\n\n`
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n---\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n---\n\n`
 
   const sectionKeys = Object.keys(data).filter((k) => k !== 'general')
   for (const sectionId of sectionKeys) {
@@ -912,8 +917,10 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
 
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
-      const markdown =
+      const markdown = markSampleReport(
+        data,
         renderPolicyPreview(activePolicyType, data) + renderRuleDraft(activeRuleDraft)
+      )
       const policyLabel = POLICY_TYPES.find((p) => p.id === activePolicyType)?.label || 'Policy'
 
       const previousDraft = asRecord(savedDrafts.byType[activePolicyType]) ?? {}
@@ -974,7 +981,10 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
   return (
     <div className="space-y-6">
       {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Policy fields seeded from ${seedSources.join(' + ')}.`} />
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Policy fields seeded from ${seedSources.join(' + ')}.`}
+        />
       )}
       <p className="text-sm text-muted-foreground">
         Select a policy type, fill in the template fields, and export a customized educational PQC
@@ -1031,6 +1041,8 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
 
       {/* ArtifactBuilder */}
       <ArtifactBuilder
+        hasDocumentSeed={seedSources.length > 0}
+        sampleFill={GENERAL_POLICY_SAMPLE}
         key={activePolicyType}
         saveRevision={JSON.stringify(activeRuleDraft)}
         title={POLICY_TYPES.find((p) => p.id === activePolicyType)?.label || 'Policy'}

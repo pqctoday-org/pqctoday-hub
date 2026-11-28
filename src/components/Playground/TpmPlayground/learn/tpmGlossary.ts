@@ -62,7 +62,7 @@ export const TAG_GLOSSARY: Record<string, TagGlossaryEntry> = {
   },
   TPM2_SignDigest: {
     hex: '0x000001A6',
-    def: 'Part 3 §20.7, NEW in v1.85 — one-shot ML-DSA signing. With allowExternalMu the digest parameter carries the 64-byte external µ (FIPS 204 Algorithm 7); PQC signing got a NEW command rather than extending TPM2_Sign.',
+    def: 'Part 3 §20.7, NEW in v1.85 — one-shot ML-DSA signing. With allowExternalMu the digest parameter carries the 64 B external µ (FIPS 204 Algorithm 7); PQC signing got a NEW command rather than extending TPM2_Sign.',
   },
   TPM2_VerifyDigestSignature: {
     hex: '0x000001A5',
@@ -271,7 +271,7 @@ export const TERMS: GlossaryTerm[] = [
     id: 'external-mu',
     label: 'External µ (Mu)',
     cat: 'pqc',
-    def: 'FIPS 204 Algorithm 7: µ = H(tr ‖ message) can be computed OUTSIDE the TPM and handed to TPM2_SignDigest when the key sets allowExternalMu — the 64-byte digest parameter in the T4 lesson. Errata §2.5 limits what the resulting verify ticket can be used for.',
+    def: 'FIPS 204 Algorithm 7: µ = H(tr ‖ message) can be computed OUTSIDE the TPM and handed to TPM2_SignDigest when the key sets allowExternalMu — the 64 B digest parameter in the T4 lesson. Errata §2.5 limits what the resulting verify ticket can be used for.',
   },
   {
     id: 'implicit-rejection',

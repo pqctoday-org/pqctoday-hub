@@ -6,6 +6,7 @@ import './styles/index.css'
 import AppRoot from './AppRoot'
 import { initGA, logEmbedSession, logEmbedError } from './utils/analytics'
 import { runLegacyChatCleanup } from './utils/legacyChatCleanup'
+import { applyStartupTheme } from './hooks/useTheme'
 import { registerSW } from 'virtual:pwa-register'
 import { installPreloadErrorReload } from './utils/updateReload'
 import type { VendorTheme } from './embed/vendorPolicy'
@@ -331,5 +332,7 @@ if (platform === 'capacitor') {
 } else if (platform === 'iframe') {
   bootIframeEmbed().then(mountApp).catch(handleEmbedError)
 } else {
+  // The web app: the reader's theme is on the page before the first paint (embeds set theirs above).
+  applyStartupTheme()
   mountApp()
 }

@@ -108,7 +108,7 @@ describe('handshake figures in the TLS, gateway, network and operations lessons'
     for (const t of TRAFFIC_TYPES) expect(t).not.toHaveProperty('latencyImpact')
     const ex = OPS_QUANTUM_EXERCISES.find((e) => e.prompt.includes('handshake alerts'))!
     for (const n of ['2,233', '4,499', '16,944']) expect(ex.prompt).toContain(n)
-    expect(JSON.stringify(OPS_GUIDE_DATA)).toContain('1,178 bytes more in the ClientHello')
+    expect(JSON.stringify(OPS_GUIDE_DATA)).toContain('1,178 B more in the ClientHello')
   })
 
   it('no source text in the four modules states a millisecond latency or an approximate handshake size', () => {

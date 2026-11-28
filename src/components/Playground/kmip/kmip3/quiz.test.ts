@@ -72,7 +72,7 @@ describe('hybrid lesson quiz', () => {
     const text = rightText(combiner!)
     expect(text).toMatch(/concatenat/i)
     expect(text).toMatch(/no KDF/i)
-    expect(text).toContain(`${facts.secret} bytes`)
+    expect(text).toContain(`${facts.secret} B`)
   })
 
   it('separates the raw hybrid secret from the key schedule of the protocol that consumes it', () => {

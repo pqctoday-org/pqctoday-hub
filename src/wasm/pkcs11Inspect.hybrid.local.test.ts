@@ -66,9 +66,9 @@ describe('Inspect drawer on the real engine — hybrid mechanisms', () => {
     expect(get('kdfId')).toBe('HKDF-SHA256 (0x0001)')
     expect(get('aeadId')).toBe('AES-256-GCM (0x0002)')
     expect(get('mode')).toBe('Base (0x0000)')
-    expect(get('info')).toBe('3 bytes  [010203]')
+    expect(get('info')).toBe('3 B  [010203]')
     // X-Wing ciphertext: ML-KEM-768 1088 B ‖ X25519 32 B (draft-connolly-cfrg-xwing-kem).
-    expect(row(last, '*pulCiphertextLen')?.value).toBe('1120 bytes')
+    expect(row(last, '*pulCiphertextLen')?.value).toBe('1120 B')
   })
 
   it('multi-part composite ML-DSA: C_SignFinal and C_VerifyFinal split the signature', () => {

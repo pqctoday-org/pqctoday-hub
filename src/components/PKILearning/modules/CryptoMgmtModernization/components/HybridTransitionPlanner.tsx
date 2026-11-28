@@ -8,6 +8,10 @@
  * from inventory + constraint inputs, and emits an editable migration plan
  * markdown document grounded in NIST CSWP 39 §3.2.4 and Fig.1.
  */
+import {
+  markSampleReport,
+  HYBRID_TRANSITION_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import React, { useCallback, useMemo } from 'react'
 import { GitBranch, ShieldCheck, ArrowRight } from 'lucide-react'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
@@ -143,7 +147,7 @@ function suggestSigPair(
 function watchOutsForTarget(targetState: TargetState, bandwidthBudget: string): string[] {
   const base: Record<TargetState, string[]> = {
     'hybrid-traditional+PQC': [
-      'Handshake size grows: ML-KEM-768 public key is 1184 bytes, ciphertext 1088 bytes; ML-DSA-65 signature is 3309 bytes.',
+      'Handshake size grows: ML-KEM-768 public key is 1184 B, ciphertext 1088 B; ML-DSA-65 signature is 3309 B.',
       'Plan a second transition when the traditional half is disallowed (CSWP-39 §3.2.4).',
       'Downgrade-attack risk if cipher-suite negotiation is not integrity-protected.',
     ],
@@ -770,7 +774,7 @@ export const HybridTransitionPlanner: React.FC = () => {
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
       const protocol = (data.inventory?.protocol as string) || 'TLS 1.3'
-      const markdown = renderHybridTransitionMarkdown(data)
+      const markdown = markSampleReport(data, renderHybridTransitionMarkdown(data))
       addExecutiveDocument({
         id: `hybrid-transition-${Date.now()}`,
         moduleId: 'crypto-mgmt-modernization',
@@ -833,7 +837,9 @@ export const HybridTransitionPlanner: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        sampleFill={HYBRID_TRANSITION_SAMPLE}
         title="Hybrid Algorithm Transition Plan"
+        layout="steps"
         description="Fill in the inventory and constraint sections, then preview the recommended pathway."
         sections={sections}
         initialData={savedFormData}

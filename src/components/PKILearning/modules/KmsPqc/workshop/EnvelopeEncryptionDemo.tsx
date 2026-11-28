@@ -2,17 +2,16 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import {
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  CheckCircle,
-  Circle,
-  Lock,
-  Info,
-  Loader2,
-} from 'lucide-react'
+import { ChevronDown, CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DeltaTable, Expander, StepStrip, Verdict, WizardFooter } from '@/components/grammar'
+import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
+import { useLessonFlowBar } from '@/components/PKILearning/common/lessonStepBar'
+import { formatRatio } from '@/lib/format'
+import {
+  useSyncedToolParam,
+  useSyncedToolStep,
+} from '@/components/Playground/toolFrame/toolAddress'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ENVELOPE_ENCRYPTION_STEPS, type EnvelopeEncryptionStep } from '../data/kmsConstants'
 import {
@@ -66,11 +65,18 @@ import {
   WorkshopOperationLog,
   type LogEntry,
 } from '@/components/PKILearning/common/WorkshopOperationLog'
-import { clampStep } from '@/utils/clampStep'
+import { formatSessionTime } from '@/lib/format'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type KekAlgorithm = 'ml-kem-512' | 'ml-kem-768' | 'ml-kem-1024' | 'rsa-2048' | 'rsa-4096'
+const KEK_ALGORITHMS: readonly KekAlgorithm[] = [
+  'ml-kem-512',
+  'ml-kem-768',
+  'ml-kem-1024',
+  'rsa-2048',
+  'rsa-4096',
+]
 type WrapMechanism = 'aes-kw' | 'aes-kwp' | 'aes-gcm'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -279,7 +285,7 @@ export function runPublishedKwpVectors(
             id: v.id,
             description: v.description,
             pass: true,
-            details: `wrap reproduces the published ${v.wrappedHex.length / 2}-byte ciphertext; unwrap recovers the published ${v.keyHex.length / 2}-byte key data`,
+            details: `wrap reproduces the published ${v.wrappedHex.length / 2} B ciphertext; unwrap recovers the published ${v.keyHex.length / 2} B key data`,
           }
         : {
             id: v.id,
@@ -320,7 +326,7 @@ const fmtKcv = (kcv: Uint8Array | null | undefined): string =>
         .join(' ')
     : '—'
 
-const ts = () => new Date().toLocaleTimeString()
+const ts = () => formatSessionTime(new Date())
 
 /** Outcome of comparing the DEK before wrapping with the DEK recovered after unwrapping. */
 export interface DekComparison {
@@ -356,7 +362,7 @@ export function describeDekComparison(c: DekComparison): string {
   const kcv =
     c.kcvMatch === null
       ? 'KCV not returned'
-      : `KCV ${c.kcvBefore} / ${c.kcvAfter} ${c.kcvMatch ? 'same' : 'different'} (3-byte diagnostic only)`
+      : `KCV ${c.kcvBefore} / ${c.kcvAfter} ${c.kcvMatch ? 'same' : 'different'} (3 B diagnostic only)`
   return c.fullMatch
     ? `DEK round-trip: ✓ recovered DEK is byte-identical to the original; ${kcv}`
     : `DEK round-trip: ✗ recovered DEK differs from the original; ${kcv}`
@@ -496,18 +502,26 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     []
   )
 
-  const [currentStep, setCurrentStep] = useState(() =>
-    clampStep(initialStep, ENVELOPE_ENCRYPTION_STEPS.length)
+  const [currentStep, setCurrentStep] = useSyncedToolStep(
+    ENVELOPE_ENCRYPTION_STEPS.length,
+    initialStep
   )
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
   const [executedSteps, setExecutedSteps] = useState<Set<number>>(new Set())
+  const { skipped: skippedSteps, skip } = useSkippedSteps(
+    ENVELOPE_ENCRYPTION_STEPS.filter((_, i) => completedSteps.has(i)).map((s) => s.id)
+  )
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
   const [flowDiagramOpen, setFlowDiagramOpen] = useState(!isMobile)
   const [artifactTableOpen, setArtifactTableOpen] = useState(!isMobile)
 
   // Configuration
-  const [kekAlgo, setKekAlgo] = useState<KekAlgorithm>('ml-kem-768')
+  const [kekAlgo, setKekAlgo] = useSyncedToolParam<KekAlgorithm>(
+    'alg',
+    KEK_ALGORITHMS,
+    'ml-kem-768'
+  )
   const [wrapMech, setWrapMech] = useState<WrapMechanism>('aes-kw')
 
   // Live HSM mode
@@ -979,6 +993,21 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       setCurrentStep(currentStep + 1)
     }
   }
+  const skipCurrentStep = () => {
+    if (step) skip(step.id)
+    setCurrentStep(Math.min(ENVELOPE_ENCRYPTION_STEPS.length - 1, currentStep + 1))
+  }
+  // Inside a lesson the lesson's step bar steps through these steps (one Back, Skip step and
+  // Next step on the page); on its Playground page the flow keeps its own bar below.
+  const inLesson = useLessonFlowBar({
+    step: currentStep,
+    total: ENVELOPE_ENCRYPTION_STEPS.length,
+    nextDisabled: !executedSteps.has(currentStep),
+    onBack: () => setCurrentStep(Math.max(0, currentStep - 1)),
+    onSkip: skipCurrentStep,
+    onNext: markComplete,
+    onLast: markComplete,
+  })
 
   // Artifact size table values — computed dynamically from the selected KEK algorithm
   const ML_KEM_SIZES: Record<string, { pk: number; ct: number }> = {
@@ -1003,11 +1032,20 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   const classicalTotalSizes = [
     `${classicalPkBytes} B`,
     `${classicalPkBytes} B`,
-    'N/A',
+    'Not applicable',
     `${classicalPkBytes} B`,
     '32 B',
   ]
   const pqcTotalSizes = [pqcPkStr, pqcCtStr, '32 B', totalPqcStr, '32 B']
+  // The same sizes as numbers, for the Δ column (the classical flow has no derive step).
+  const classicalTotalBytes = [classicalPkBytes, classicalPkBytes, null, classicalPkBytes, 32]
+  const pqcTotalBytes = [
+    pqcRefSizes.pk,
+    pqcRefSizes.ct + 32,
+    32,
+    pqcRefSizes.ct + wrapOverheadBytes,
+    32,
+  ]
 
   // Step 1 comparison multiplier for the info note
   const step1ComparisonNote = (() => {
@@ -1028,23 +1066,23 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     {
       classicalDescription: `Generate RSA-${rsaBits} key pair. Public key is used by clients to wrap DEKs.`,
       classicalArtifact: `RSA-${rsaBits} Public Key`,
-      classicalSize: `${rsaBits / 8} bytes`,
+      classicalSize: `${rsaBits / 8} B`,
       pqcDescription: isRSA
         ? `Generate RSA-${rsaBits} key pair. Public key is used by clients to wrap DEKs.`
         : `Generate ${kekAlgo.toUpperCase()} key pair. Public encapsulation key is distributed to clients.`,
       pqcArtifact: isRSA
         ? `RSA-${rsaBits} Public Key`
         : `${kekAlgo.toUpperCase()} Encapsulation Key`,
-      pqcSize: isRSA ? `${rsaBits / 8} bytes` : `${pqcRefSizes.pk.toLocaleString()} bytes`,
+      pqcSize: isRSA ? `${rsaBits / 8} B` : `${pqcRefSizes.pk.toLocaleString()} B`,
     },
     // Step 2 — Encapsulate / Wrap
     {
       pqcArtifact: isRSA
         ? 'RSA-OAEP Ciphertext (wrapped DEK)'
-        : `${kekAlgo.toUpperCase()} Ciphertext + 32-byte Shared Secret`,
+        : `${kekAlgo.toUpperCase()} Ciphertext + 32 B Shared Secret`,
       pqcSize: isRSA
-        ? `${rsaBits / 8} bytes ciphertext`
-        : `${pqcRefSizes.ct.toLocaleString()} bytes ciphertext + 32 bytes ss`,
+        ? `${rsaBits / 8} B ciphertext`
+        : `${pqcRefSizes.ct.toLocaleString()} B ciphertext + 32 B ss`,
     },
     // Step 3 — Derive Wrapping Key (no variant-sensitive fields)
     {},
@@ -1052,22 +1090,22 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
     {
       pqcDescription: isRSA
         ? '(DEK is already wrapped in step 2 via RSA-OAEP)'
-        : `Use ${mechLabel} (${mechStd}) to wrap the 32-byte DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.`,
+        : `Use ${mechLabel} (${mechStd}) to wrap the 32 B DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.`,
       pqcArtifact: isRSA
         ? 'Wrapped DEK (from step 2)'
-        : `${mechLabel} Wrapped DEK (${wrapOverheadBytes} bytes)`,
+        : `${mechLabel} Wrapped DEK (${wrapOverheadBytes} B)`,
       pqcSize: isRSA
         ? rsaBits === 2048
-          ? `${rsaBits / 8} bytes ciphertext; ${hke1TotalBytes(1)} bytes as a complete HKE1 envelope`
-          : `${rsaBits / 8} bytes ciphertext only`
+          ? `${rsaBits / 8} B ciphertext; ${hke1TotalBytes(1)} B as a complete HKE1 envelope`
+          : `${rsaBits / 8} B ciphertext only`
         : hke1Covers
-          ? `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} bytes of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} bytes as a complete HKE1 envelope`
-          : `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} bytes of data fields only`,
+          ? `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} B of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} B as a complete HKE1 envelope`
+          : `${pqcRefSizes.ct.toLocaleString()} + ${wrapOverheadBytes} = ${pqcRefSizes.ct + wrapOverheadBytes} B of data fields only`,
     },
     // Step 5 — Decapsulate / Unwrap
     {
       pqcDescription: isRSA
-        ? 'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32-byte DEK directly.'
+        ? 'Server uses RSA-OAEP private key to decrypt the ciphertext → recovers the 32 B DEK directly.'
         : `Server runs ML-KEM.Decaps(dk, ct) → shared secret → HKDF → wrapping key → ${mechLabel} unwrap → DEK. Multi-step but all happens server-side.`,
     },
   ]
@@ -1200,7 +1238,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   {progressLabel ?? 'Running…'}
                 </>
               ) : (
-                'Execute (Live WASM)'
+                'Run envelope encryption'
               )}
             </Button>
           </div>
@@ -1213,56 +1251,6 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               <WorkshopOperationLog entries={liveLines} />
               <p className="text-[10px] text-muted-foreground pl-1">
                 Real output from SoftHSM3 WASM · PKCS#11 v3.2
-              </p>
-            </div>
-          )}
-
-          {/* ── Recovered DEK check panel ───────────────────────────────────────── */}
-          {kcvResult && (
-            <div
-              className={`rounded-lg p-3 border text-xs ${
-                kcvResult.comparison.fullMatch
-                  ? 'bg-status-success/5 border-status-success/30'
-                  : 'bg-status-error/5 border-status-error/30'
-              }`}
-            >
-              <p className="font-semibold mb-2 text-foreground">Recovered DEK check</p>
-              <div className="font-mono space-y-0.5">
-                <div className="flex items-center gap-3">
-                  <span className="text-muted-foreground w-52 shrink-0">
-                    Full key comparison (32 B):
-                  </span>
-                  {kcvResult.comparison.fullMatch ? (
-                    <span className="text-status-success font-bold">✓ Byte-identical</span>
-                  ) : (
-                    <span className="text-status-error font-bold">✗ Keys differ</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-muted-foreground w-52 shrink-0">
-                    3-byte KCV, before / after:
-                  </span>
-                  <span className="text-foreground tracking-widest">
-                    {kcvResult.comparison.kcvBefore} / {kcvResult.comparison.kcvAfter}
-                  </span>
-                  {kcvResult.comparison.kcvMatch === null ? (
-                    <span className="text-muted-foreground ml-1">not returned</span>
-                  ) : kcvResult.comparison.kcvMatch ? (
-                    <span className="text-foreground font-bold ml-1">Same KCV</span>
-                  ) : (
-                    <span className="text-status-error font-bold ml-1">Different KCV</span>
-                  )}
-                </div>
-              </div>
-              <p className="text-[10px] text-muted-foreground mt-1.5">
-                CKA_CHECK_VALUE for an AES key is the first 3 bytes of AES-ECB(key, 0x00…) (PKCS#11
-                v3.2, AES secret key objects). It is a short fingerprint for cross-checking a key
-                between systems, and PKCS#11 notes that two different keys can have the same value,
-                so a matching KCV is a diagnostic, not proof of identical keys. The full comparison
-                is possible here only because this demo&apos;s DEK is extractable; a production DEK
-                would not be.
-                {kcvResult.path === 'ml-kem' &&
-                  ' A successful AES-KW, AES-KWP or AES-GCM unwrap has already passed that algorithm’s own integrity check (the key-wrap integrity value or the GCM tag); the comparisons above are separate cross-checks.'}
               </p>
             </div>
           )}
@@ -1310,55 +1298,75 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               )}
             </div>
           )}
+
+          {/* ── Recovered DEK check: the verdict rows come after the value cards ── */}
+          {kcvResult && (
+            <div
+              className={`rounded-lg p-3 border text-xs ${
+                kcvResult.comparison.fullMatch
+                  ? 'bg-status-success/5 border-status-success/30'
+                  : 'bg-status-error/5 border-status-error/30'
+              }`}
+            >
+              <p className="font-semibold mb-2 text-foreground">Recovered DEK check</p>
+              <div className="font-mono space-y-0.5">
+                <div className="flex items-center gap-3">
+                  <span className="text-muted-foreground w-52 shrink-0">
+                    Full key comparison (32 B):
+                  </span>
+                  {kcvResult.comparison.fullMatch ? (
+                    <Verdict word="Match" detail="Byte-identical" />
+                  ) : (
+                    <Verdict word="Mismatch" detail="Keys differ" />
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-muted-foreground w-52 shrink-0">
+                    3 B KCV, before / after:
+                  </span>
+                  <span className="text-foreground tracking-widest">
+                    {kcvResult.comparison.kcvBefore} / {kcvResult.comparison.kcvAfter}
+                  </span>
+                  {kcvResult.comparison.kcvMatch === null ? (
+                    <span className="text-muted-foreground ml-1">not returned</span>
+                  ) : kcvResult.comparison.kcvMatch ? (
+                    <Verdict word="Match" detail="Same KCV" />
+                  ) : (
+                    <Verdict word="Mismatch" detail="Different KCV" />
+                  )}
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-1.5">
+                CKA_CHECK_VALUE for an AES key is the first 3 B of AES-ECB(key, 0x00…) (PKCS#11
+                v3.2, AES secret key objects). It is a short fingerprint for cross-checking a key
+                between systems, and PKCS#11 notes that two different keys can have the same value,
+                so a matching KCV is a diagnostic, not proof of identical keys. The full comparison
+                is possible here only because this demo&apos;s DEK is extractable; a production DEK
+                would not be.
+                {kcvResult.path === 'ml-kem' &&
+                  ' A successful AES-KW, AES-KWP or AES-GCM unwrap has already passed that algorithm’s own integrity check (the key-wrap integrity value or the GCM tag); the comparisons above are separate cross-checks.'}
+              </p>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Step stepper */}
-      <div className="overflow-x-auto">
-        <div className="flex gap-1 min-w-max">
-          {ENVELOPE_ENCRYPTION_STEPS.map((s, idx) => (
-            <Button
-              key={s.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentStep(idx)}
-              className={`flex items-center gap-1.5 text-xs font-medium h-auto py-2 px-3 ${
-                idx === currentStep
-                  ? 'bg-primary/20 text-primary border-primary/50'
-                  : completedSteps.has(idx)
-                    ? 'bg-status-success/10 text-status-success border-status-success/20'
-                    : 'bg-muted/50 text-muted-foreground'
-              }`}
-            >
-              {completedSteps.has(idx) ? (
-                <CheckCircle size={12} aria-hidden="true" />
-              ) : (
-                <Circle size={12} aria-hidden="true" />
-              )}
-              <span className="hidden sm:inline">Step {s.step}</span>
-              <span className="sm:hidden">{s.step}</span>
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between text-[10px] text-muted-foreground font-medium">
-          <span>Progress</span>
-          <span>
-            {Math.round((completedSteps.size / ENVELOPE_ENCRYPTION_STEPS.length) * 100)}% Complete
-          </span>
-        </div>
-        <div className="h-2 bg-muted rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-300"
-            style={{
-              width: `${(completedSteps.size / ENVELOPE_ENCRYPTION_STEPS.length) * 100}%`,
-            }}
-          />
-        </div>
-      </div>
+      {/* The shared step bar: the strip here, Back, Skip step and Next step below the step. */}
+      <StepStrip
+        label="Envelope encryption steps"
+        steps={ENVELOPE_ENCRYPTION_STEPS.map((s) => ({ id: s.id, label: s.title }))}
+        currentId={ENVELOPE_ENCRYPTION_STEPS[currentStep]?.id ?? ''}
+        doneIds={ENVELOPE_ENCRYPTION_STEPS.filter((_, i) => completedSteps.has(i)).map((s) => s.id)}
+        skippedIds={skippedSteps}
+        onSelect={(id) =>
+          setCurrentStep(
+            Math.max(
+              0,
+              ENVELOPE_ENCRYPTION_STEPS.findIndex((s) => s.id === id)
+            )
+          )
+        }
+      />
 
       {/* Current step detail */}
       {displayStep && (
@@ -1389,7 +1397,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xs px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold">
-                  CLASSICAL
+                  Classical
                 </span>
                 <span className="text-xs text-muted-foreground">RSA-OAEP</span>
               </div>
@@ -1448,15 +1456,15 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                     : 'The shared secret from ML-KEM.Encaps() is a 256-bit value that can be used directly as a shared secret key for symmetric cryptography. This demo applies HKDF with info="kms-envelope-v1" to bind the wrapping key to this protocol and version. ' +
                       'HKDF binds it to a context string (info="kms-envelope-v1") so the derived key is bound to that context, which may prevent the same keying material from being derived for other contexts (RFC 5869 §3.2).')}
                 {displayStep.step === 4 &&
-                  `AES-KW (RFC 3394), AES-KWP (RFC 5649), or AES-GCM (SP 800-38D) wraps the 32-byte DEK. ` +
-                    `AES-KW: 40 B output — 8-byte A value (ICV, RFC 3394 §2.2.3, not a nonce) + 32 B; deterministic, no nonce management required; SP 800-38F §6.2 purpose-built for key wrapping. ` +
-                    `AES-KWP: 40 B for the 32-byte DEK — 8-byte AIV (RFC 5649 §3: constant 0xA65959A6 + 32-bit length) + plaintext padded with zero octets to a multiple of 8; handles key lengths that are not multiples of 8 octets. ` +
-                    `AES-GCM: 48 B output (32 B plaintext + 16 B auth tag embedded at the end) plus a 12-byte nonce stored separately (visible in the hex blobs above). ` +
-                    `The 12-byte nonce is the SP 800-38D §5.2.1.1 recommended IV length for GCM. The 16-byte tag provides authenticated integrity — the ciphertext blob already contains it. ` +
+                  `AES-KW (RFC 3394), AES-KWP (RFC 5649), or AES-GCM (SP 800-38D) wraps the 32 B DEK. ` +
+                    `AES-KW: 40 B output — 8 B A value (ICV, RFC 3394 §2.2.3, not a nonce) + 32 B; deterministic, no nonce management required; SP 800-38F §6.2 purpose-built for key wrapping. ` +
+                    `AES-KWP: 40 B for the 32 B DEK — 8 B AIV (RFC 5649 §3: constant 0xA65959A6 + 32-bit length) + plaintext padded with zero octets to a multiple of 8; handles key lengths that are not multiples of 8 octets. ` +
+                    `AES-GCM: 48 B output (32 B plaintext + 16 B auth tag embedded at the end) plus a 12 B nonce stored separately (visible in the hex blobs above). ` +
+                    `The 12 B nonce is the SP 800-38D §5.2.1.1 recommended IV length for GCM. The 16 B tag provides authenticated integrity — the ciphertext blob already contains it. ` +
                     `IV uniqueness is a requirement in GCM (SP 800-38D §8): if even one IV is ever repeated under a key, the implementation may be vulnerable to forgery attacks. Prefer AES-KW when nonce management is operationally risky. ` +
                     `Store the KEM ciphertext alongside the wrapped DEK.`}
                 {displayStep.step === 5 &&
-                  'Both paths recover the same 32-byte DEK. The byte-for-byte comparison of the DEK before wrapping and after unwrapping is the check that decides this result; the 3-byte KCV (CKA_CHECK_VALUE) is a separate diagnostic fingerprint, and two different keys can share one. ' +
+                  'Both paths recover the same 32 B DEK. The byte-for-byte comparison of the DEK before wrapping and after unwrapping is the check that decides this result; the 3 B KCV (CKA_CHECK_VALUE) is a separate diagnostic fingerprint, and two different keys can share one. ' +
                     'What rotation costs depends on what changes. Rotating the KEK means re-wrapping each existing DEK under the new KEK; the encrypted data blocks stay untouched. A new DEK protects only data written from then on: ciphertext already encrypted under the old DEK can be decrypted only with that DEK, so replacing the DEK that protects existing ciphertext means decrypting and re-encrypting that data. ' +
                     "That is envelope encryption's operational advantage at scale: KEK rotation touches small wrapped keys, not the data."}
               </p>
@@ -1582,7 +1590,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 ? hke1TotalBytes(2)
                 : mlKemSizes.ct + wrapOverheadBytes
               : classRef
-            const ratio = mlKemSizes ? (pqcTotal / classRef).toFixed(1) : '—'
+            const ratio = mlKemSizes ? formatRatio(pqcTotal, classRef) : 'Not applicable'
             const pqcTotalLabel = mlKemSizes ? `${pqcTotal.toLocaleString()} B` : `${classRef} B`
             const boundary = hke1Covers ? 'complete HKE1 envelope' : 'data fields only'
             const pqcDesc = mlKemSizes
@@ -1603,12 +1611,12 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                     <div className="text-[10px] text-muted-foreground">{pqcDesc}</div>
                   </div>
                   <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
-                    <div className="text-lg font-bold text-status-warning">{ratio}x</div>
-                    <div className="text-[10px] text-muted-foreground">Size Increase</div>
+                    <div className="text-lg font-bold text-status-warning">{ratio}</div>
+                    <div className="text-[10px] text-muted-foreground">Size increase</div>
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground mt-3">
-                  The {ratio}x increase in wrapped key storage is the cost of quantum-safe envelope
+                  The {ratio} increase in wrapped key storage is the cost of quantum-safe envelope
                   encryption. For most applications, this overhead is manageable. The larger concern
                   is the operational complexity of the 3-step KEM flow versus RSA-OAEP's single
                   operation — though all steps occur server-side.
@@ -1619,96 +1627,39 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
         </div>
       )}
 
-      {/* Step-by-step size table */}
-      <div className="glass-panel border border-border">
-        <Button
-          variant="ghost"
-          className="w-full flex items-center justify-between p-4 text-sm font-semibold text-foreground hover:bg-muted/30 transition-colors h-auto rounded-none"
-          onClick={() => setArtifactTableOpen((v) => !v)}
-          aria-expanded={artifactTableOpen}
-        >
-          <span>Artifact Sizes by Step</span>
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${artifactTableOpen ? 'rotate-180' : ''}`}
-          />
-        </Button>
-        {artifactTableOpen && (
-          <div className="px-4 pb-4 overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-2 px-2 text-muted-foreground font-medium">Step</th>
-                  <th className="text-left py-2 px-2 text-muted-foreground font-medium">
-                    Operation
-                  </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    Classical
-                  </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    {isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ENVELOPE_ENCRYPTION_STEPS.map((s, idx) => (
-                  <tr
-                    key={s.id}
-                    className={`border-b border-border/50 ${idx === currentStep ? 'bg-primary/5' : ''}`}
-                  >
-                    <td className="py-2 px-2 font-bold text-foreground">{s.step}</td>
-                    <td className="py-2 px-2 text-foreground">{s.title}</td>
-                    <td className="py-2 px-2 text-right font-mono text-destructive">
-                      {classicalTotalSizes[idx]}
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono text-primary">
-                      {pqcTotalSizes[idx]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {/* Step-by-step size table (T7): a read-only data table with a Δ column */}
+      <Expander
+        title="Artifact sizes by step"
+        open={artifactTableOpen}
+        onOpenChange={setArtifactTableOpen}
+      >
+        <DeltaTable
+          caption="Artifact sizes by step"
+          rowHeader="Step"
+          columns={['Classical', isRSA ? 'PQC (ML-KEM-768 ref)' : `PQC (${kekAlgo.toUpperCase()})`]}
+          rows={ENVELOPE_ENCRYPTION_STEPS.map((st, idx) => ({
+            id: st.id,
+            label: `${st.step}. ${st.title}`,
+            cells: [classicalTotalSizes[idx], pqcTotalSizes[idx]],
+            delta: formatRatio(pqcTotalBytes[idx], classicalTotalBytes[idx]),
+          }))}
+        />
+      </Expander>
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between pt-4 border-t border-border">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-          disabled={currentStep === 0}
-          className="flex items-center gap-1"
-        >
-          <ChevronLeft size={14} aria-hidden="true" /> Previous
-        </Button>
-        <GateReason when={!executedSteps.has(currentStep)} className="mt-0 self-center">
-          Run the live demo for this step to unlock Complete &amp; Next.
-        </GateReason>
-        <Button
-          variant="gradient"
-          size="sm"
-          onClick={markComplete}
-          disabled={!executedSteps.has(currentStep)}
-          title={!executedSteps.has(currentStep) ? 'Run the live demo for this step first' : ''}
-          className="flex items-center gap-2"
-        >
-          {completedSteps.has(currentStep) ? (
-            <>
-              <CheckCircle size={14} aria-hidden="true" /> Completed
-            </>
-          ) : currentStep === ENVELOPE_ENCRYPTION_STEPS.length - 1 ? (
-            <>
-              Mark Complete <CheckCircle size={14} aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              Complete &amp; Next <ChevronRight size={14} aria-hidden="true" />
-            </>
-          )}
-        </Button>
-      </div>
+      {/* Back · Skip step · Next step (after this step's live demo has run), Finish on the last. */}
+      <GateReason when={!executedSteps.has(currentStep)} className="mt-0">
+        Use this step&apos;s operation button to turn on Next step.
+      </GateReason>
+      {!inLesson && (
+        <WizardFooter
+          step={currentStep + 1}
+          total={ENVELOPE_ENCRYPTION_STEPS.length}
+          onBack={() => setCurrentStep(Math.max(0, currentStep - 1))}
+          onSkip={skipCurrentStep}
+          onNext={markComplete}
+          nextDisabled={!executedSteps.has(currentStep)}
+        />
+      )}
 
       {/* Hybrid migration callout — NIST SP 800-227 guidance */}
       <div className="glass-panel p-4 border border-primary/20">

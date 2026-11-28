@@ -37,6 +37,26 @@ describe('SimConceptPeek', () => {
     expect(onLearnMore).toHaveBeenCalledWith('quantum-threats')
   })
 
+  it('floats as a fixed card by default', () => {
+    render(<SimConceptPeek concepts={[hndl]} />)
+    const wrap = screen.getByTestId('concept-peek-hndl').parentElement!
+    expect(wrap).toHaveAttribute('data-concept-peek-placement', 'floating')
+    expect(wrap.className).toMatch(/\bfixed\b/)
+  })
+
+  it('inline placement is an ordinary card in the page flow (never covers the Phase journey)', () => {
+    const onDismiss = vi.fn()
+    render(<SimConceptPeek concepts={[hndl]} onDismiss={onDismiss} placement="inline" />)
+    const card = screen.getByTestId('concept-peek-hndl')
+    const wrap = card.parentElement!
+    expect(wrap).toHaveAttribute('data-concept-peek-placement', 'inline')
+    expect(wrap.className).not.toMatch(/\bfixed\b/)
+    expect(wrap.getAttribute('style')).toBeNull()
+    expect(card.className).toMatch(/overflow-y-auto/)
+    fireEvent.click(screen.getByLabelText(`Dismiss ${hndl.title} tip`))
+    expect(onDismiss).toHaveBeenCalledWith('hndl')
+  })
+
   it('omits the learn-more link when onLearnMore is not provided', () => {
     render(<SimConceptPeek concepts={[hndl]} />)
     expect(screen.queryByText('Learn more →')).toBeNull()

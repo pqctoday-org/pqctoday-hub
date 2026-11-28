@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * Opens one threat in the one record viewer. The dossier (what is particular to a threat) goes in
+ * the viewer's type detail slot; the viewer supplies the header, the summary, the provenance line
+ * and the actions. Shared by the Threats page and the For You tab of Compliance.
+ */
+import { useCallback, useMemo } from 'react'
+import { RecordViewer, goPath } from '@/components/grammar'
+import type { ThreatItem } from '@/data/threatsData'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
+import { useEndorsementStore } from '@/store/useEndorsementStore'
+import { buildEndorsementUrl, buildFlagUrl, logEndorsement } from '@/utils/endorsement'
+import { candidateResponseMaturity } from '@/data/threatEducationalAssessment'
+import { ThreatDetailBody } from './ThreatDetailBody'
+import { buildThreatViewerRecord } from './threatGrammar'
+import type { ThreatDetailTab } from './threatsUrlParams'
+
+interface ThreatViewerHostProps {
+  threat: ThreatItem | null
+  onClose: () => void
+  detailTab?: ThreatDetailTab
+  onDetailTabChange?: (tab: ThreatDetailTab) => void
+  onJumpToHorizon?: () => void
+}
+
+const resourceDetails = (t: ThreatItem) =>
+  [
+    `**Threat ID:** ${t.threatId}`,
+    `**Industry:** ${t.industry}`,
+    `**Site teaching priority:** ${t.criticality}`,
+    `**At-Risk Crypto:** ${t.cryptoAtRisk}`,
+    `**Candidate response (${candidateResponseMaturity(t)}):** ${t.pqcReplacement}`,
+  ].join('\n')
+
+export function ThreatViewerHost({
+  threat,
+  onClose,
+  detailTab,
+  onDetailTabChange,
+  onJumpToHorizon,
+}: ThreatViewerHostProps) {
+  const askAssistant = useAskAssistant()
+  const toggleMyThreat = useBookmarkStore((s) => s.toggleMyThreat)
+  const markEndorsed = useEndorsementStore((s) => s.markEndorsed)
+
+  const record = useMemo(
+    () =>
+      threat
+        ? buildThreatViewerRecord(
+            threat,
+            <ThreatDetailBody
+              threat={threat}
+              detailTab={detailTab}
+              onDetailTabChange={onDetailTabChange}
+              onJumpToHorizon={onJumpToHorizon}
+            />
+          )
+        : null,
+    [threat, detailTab, onDetailTabChange, onJumpToHorizon]
+  )
+
+  const onAskAssistant = useCallback(() => {
+    if (!threat) return
+    askAssistant(
+      `Explain the evidence and possible response for ${threat.threatId} in the ${threat.industry} sector. PQC Today teaching priority: ${threat.criticality}. Crypto at risk: ${threat.cryptoAtRisk}. Site-derived candidate response to validate: ${threat.pqcReplacement}.`
+    )
+  }, [askAssistant, threat])
+
+  const onCopyLink = useCallback((tag: string) => {
+    try {
+      void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
+    } catch {
+      /* the clipboard can be blocked; the address bar still holds the link */
+    }
+  }, [])
+
+  const onEndorse = useCallback(() => {
+    if (!threat) return
+    logEndorsement('Threat', threat.threatId)
+    markEndorsed('Threat', threat.threatId)
+    window.open(
+      buildEndorsementUrl({
+        category: 'threat-endorsement',
+        title: `Endorse: ${threat.threatId} — ${threat.industry}`,
+        resourceType: 'Threat Assessment',
+        resourceId: threat.threatId,
+        resourceDetails: resourceDetails(threat),
+        pageUrl: `/threats?open=${encodeURIComponent(threat.threatId)}`,
+      }),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }, [markEndorsed, threat])
+
+  const onFlag = useCallback(() => {
+    if (!threat) return
+    window.open(
+      buildFlagUrl({
+        category: 'threat-endorsement',
+        title: `Flag: ${threat.threatId} — ${threat.industry}`,
+        resourceType: 'Threat Assessment',
+        resourceId: threat.threatId,
+        resourceDetails: resourceDetails(threat),
+        pageUrl: `/threats?open=${encodeURIComponent(threat.threatId)}`,
+      }),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }, [threat])
+
+  return (
+    <RecordViewer
+      record={record}
+      onClose={onClose}
+      onAskAssistant={onAskAssistant}
+      onCopyLink={onCopyLink}
+      onSave={toggleMyThreat}
+      onOpenRelated={() => undefined}
+      onEndorse={onEndorse}
+      onFlag={onFlag}
+    />
+  )
+}

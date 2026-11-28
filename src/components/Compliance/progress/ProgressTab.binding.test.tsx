@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The progress tab labels each entry with the binding chip words the Report uses. */
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -26,11 +27,20 @@ const CHIP_WORDS = new Set([
 ])
 
 function renderTab(profile: UserProfile) {
-  return render(
+  render(
     <MemoryRouter>
-      <ProgressTab profile={profile} onOpenDetail={() => {}} currentYear={2026} />
+      <ProgressTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        landscape={null}
+        landscapeOpen={false}
+        onLandscapeOpenChange={() => {}}
+        rows={buildObligations(profile)}
+        onOpenDetail={() => {}}
+        currentYear={2026}
+      />
     </MemoryRouter>
   )
+  openClosedSections()
 }
 
 describe('ProgressTab binding chips', () => {
@@ -62,11 +72,19 @@ describe('ProgressTab binding chips', () => {
     expect(bindingInside.length, 'a binding source inside the reader scope').toBeGreaterThan(0)
 
     renderTab(EU_FINANCE)
+    // A lane item reads "<source> — <milestone>"; an undated row reads "Open <source>".
+    const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const chipsFor = (label: string) =>
       screen
-        .getAllByRole('button', { name: label })
-        .map((button) => button.closest('li') as HTMLElement)
-        .map((li) => within(li).getByTestId('progress-binding-chip').textContent)
+        .getAllByRole('button', { name: new RegExp(`^(Open )?${escape(label)}( —.*)?$`) })
+        .map((button) => button.closest('[data-record-tag],li') as HTMLElement)
+        .flatMap((row) =>
+          row
+            ? within(row)
+                .queryAllByTestId('progress-binding-chip')
+                .map((chip) => chip.textContent)
+            : []
+        )
 
     for (const o of bindingOutside) {
       expect(chipsFor(o.framework.label), o.framework.id).toContain(BINDING_ELSEWHERE_META.chip)
@@ -81,18 +99,20 @@ describe('ProgressTab binding chips', () => {
     }
   })
 
-  it('shares the chip tint table with the Report, which is one exported table', () => {
+  it('every chip is a grammar category chip whose word is one of the shared binding words', () => {
     expect(Object.keys(BINDING_CHIP_CLASS).sort()).toEqual(
       ['binding', 'elsewhere', 'guidance', 'scoped', 'unclassified'].sort()
     )
     renderTab(EU_FINANCE)
     const chips = screen.getAllByTestId('progress-binding-chip')
     for (const chip of chips) {
+      expect(chip.querySelector('[data-chip-family="category"]')).not.toBeNull()
       const word = chip.textContent
-      const key = (Object.keys(BINDING_CHIP_CLASS) as Array<keyof typeof BINDING_CHIP_CLASS>).find(
-        (k) => bindingChipMeta(k).chip === word
-      )!
-      for (const cls of BINDING_CHIP_CLASS[key].split(' ')) expect(chip).toHaveClass(cls)
+      expect(
+        (Object.keys(BINDING_CHIP_CLASS) as Array<keyof typeof BINDING_CHIP_CLASS>).some(
+          (k) => bindingChipMeta(k).chip === word
+        )
+      ).toBe(true)
     }
   })
 })

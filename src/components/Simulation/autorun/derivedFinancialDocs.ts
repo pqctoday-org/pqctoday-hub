@@ -7,6 +7,10 @@
  * proposal share the visible costing scenario; optional models are separate studies.
  */
 import {
+  BOARD_SAMPLE_SCOPE,
+  BOARD_SAMPLE_SUMMARY,
+} from '@/components/PKILearning/common/executive/toolSamples'
+import {
   DEFAULT_COMPLIANCE_INCIDENT_RATE,
   computeAnnualBreachSavings,
   computeAnnualComplianceSavings,
@@ -273,7 +277,7 @@ export function deriveInactionDoc(sector: DemoSector): DemoDoc {
       '| Metric | Value |',
       '|--------|-------|',
       `| Migrate now (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, now.total)} |`,
-      `| Delay ${DELAY_YEARS}yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, delayed.total)} |`,
+      `| Delay ${DELAY_YEARS} yr (${DELAY_MODEL_DEFAULTS.horizonYears}-yr NPV) | ${fmt(cur, delayed.total)} |`,
       `| **Cost of inaction** | **${fmt(cur, costOfInaction)}** |`,
       '',
       `Illustrative financial scenario, not a forecast. Discounted at ${DELAY_MODEL_DEFAULTS.discountRatePct}% over ${DELAY_MODEL_DEFAULTS.horizonYears} years; a residual HNDL tail persists after migration from data harvested before then. No framework-derived fine or contract loss is included. Derived from the Cost of Inaction Analyzer.`
@@ -315,10 +319,10 @@ export function deriveBoardDeck(sector: DemoSector): DemoDoc {
     data: joinMd(
       `# Board Proposal — ${ORG[sector]}`,
       '',
-      'Fictional learning example. The initial mandate funds discovery and planning; the programme proposal follows inventory, risk analysis and option comparison. These are proposed decisions, not approvals already obtained.',
+      BOARD_SAMPLE_SUMMARY,
       '',
       sector === 'financial'
-        ? '1. **Scope and findings:** use the customer portal, records archiving and retrieval service, and software signing service to explain different confidentiality and trust requirements. Identify which services can pilot and which depend on legacy or supplier changes. Record unknowns rather than assuming estate-wide readiness.'
+        ? `1. **Scope and findings:** ${BOARD_SAMPLE_SCOPE}`
         : '1. **Scope and findings:** identify the business services and protected assets in scope, accountable owners, inventory gaps and legacy or supplier dependencies. Establish which services can pilot rather than assuming estate-wide readiness.',
       `2. **Preliminary costing:** ${inputs.systems} systems, ${fmt('$', inputs.itBudgetAnnual)} annual IT budget and a ${inputs.horizonYears}-year planning horizon. Currency: USD. The IT budget is not the migration budget. Cost Model Explorer gives a bottom-up teaching estimate of ${fmt('$', comparison.bottomUp)} and a budget-anchored estimate of ${fmt('$', comparison.parametric)}. Its simulated P10–P90 range is ${fmt('$', comparison.monteCarlo.p10)}–${fmt('$', comparison.monteCarlo.p90)}, conditional on that model's sample assumptions; it is not a forecast or a combined confidence interval across methods.`,
       '3. **The ask:** consider programme approval only after reconciling scope, supplier pricing, dependencies, uncertainty and alternatives. Propose funding releases at review gates. No model output automatically becomes an approved budget.',

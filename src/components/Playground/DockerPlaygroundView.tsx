@@ -20,6 +20,10 @@ interface EmbedConfigPayload {
   theme: 'dark' | 'light'
 }
 
+/** What the overview page says it is for; the tool frame shows it as the brief. */
+export const DOCKER_OVERVIEW_BRIEF =
+  'Run full-fidelity post-quantum integration scenarios against containerized applications and infrastructure. The public page explains the workflow and requirements; exercises need a separately operated, access-gated Docker runtime and do not start or receive inputs until you configure that connection.'
+
 export const DockerPlaygroundView = () => {
   const raw = import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined
   const baseUrl = (raw ?? DEFAULT_BASE_URL).trim().replace(/\/$/, '') || null
@@ -80,22 +84,9 @@ export const DockerPlaygroundView = () => {
     return () => clearPageActions()
   }, [])
 
-  const intro = (
-    <header className="rounded-2xl border border-border bg-muted/20 p-4">
-      <h1 className="text-xl font-bold font-display text-heading">PQC Docker Sandbox</h1>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Run full-fidelity post-quantum integration scenarios against containerized applications and
-        infrastructure. The public page explains the workflow and requirements; exercises need a
-        separately operated, access-gated Docker runtime and do not start or receive inputs until
-        you configure that connection.
-      </p>
-    </header>
-  )
-
   if (availability !== 'available' || !baseUrl) {
     return (
       <div className="space-y-4">
-        {intro}
         <Card className="p-6 min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center">
           <EmptyState
             icon={
@@ -117,7 +108,7 @@ export const DockerPlaygroundView = () => {
                   // everyone who has not been granted a container, so this string is
                   // what most people read. It previously printed a maintainer-only
                   // shell command against a local checkout path no visitor has.
-                  'These scenarios need a Docker container rather than the browser, so they are not available here. Request access below to run them on a hosted container.'
+                  'These scenarios need a Docker container rather than the browser, so they are not available here. Use a laptop or desktop with a keyboard and mouse. Request access below to run the hosted container.'
             }
           />
           {availability === 'unavailable' && (
@@ -143,7 +134,6 @@ export const DockerPlaygroundView = () => {
 
   return (
     <div className="space-y-4">
-      {intro}
       <Card className="p-3 md:p-6 flex flex-col gap-4">
         {/* Hard block below lg — Docker terminal requires a keyboard and mouse */}
         <div className="flex lg:hidden flex-col items-center justify-center gap-4 py-12 text-center">

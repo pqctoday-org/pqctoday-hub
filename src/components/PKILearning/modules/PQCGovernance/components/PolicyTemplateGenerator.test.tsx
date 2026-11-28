@@ -73,9 +73,9 @@ describe('PolicyTemplateGenerator', () => {
     try {
       render(<PolicyTemplateGenerator />)
       fireEvent.click(screen.getByRole('button', { name: /Key Management Policy/i }))
-      expect(
-        screen.getByRole('button', { name: /Maximum Key Rotation Period/i })
-      ).toHaveTextContent(/select/i)
+      // No interval is chosen for the reader: the picker opens with nothing pressed.
+      const rotation = screen.getByRole('radiogroup', { name: /Maximum Key Rotation Period/i })
+      expect(rotation.querySelector('[aria-checked="true"]')).toBeNull()
       expect(
         screen.getByText(/Data sensitivity or algorithm agility alone does not determine/)
       ).toBeInTheDocument()

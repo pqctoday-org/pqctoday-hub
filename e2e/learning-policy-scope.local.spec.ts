@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 const cases = [
   {
@@ -85,14 +86,16 @@ for (const width of [1280, 390]) {
 
       await scope.selectOption('outside')
       await expect(result).toBeEmpty()
-      await expect(worksheet.getByRole('button', { name: '.md', exact: true })).toHaveCount(0)
+      await expect(worksheet.getByRole('button', { name: 'Download ▾' })).toHaveCount(0)
       await evaluate.click()
       await expect(result).toContainText('out-of-scope')
       await expect(result).not.toContainText('exceeds this policy')
       if (isKeyExchange) await expect(result).toContainText(`${scenario.excess2031} years beyond`)
 
-      const downloadButton = worksheet.getByRole('button', { name: '.md', exact: true })
-      const [download] = await Promise.all([page.waitForEvent('download'), downloadButton.click()])
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        chooseDownload(worksheet, 'md'),
+      ])
       const markdown = await text(await download.createReadStream())
       expect(markdown).toContain(scenario.outside)
       expect(markdown).toContain('"applies":false')

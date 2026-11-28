@@ -3,7 +3,6 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Shield, ArrowRight, Network, Terminal, Lock, Ruler, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -17,7 +16,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
   return (
     <div className="space-y-8 w-full">
       {/* Section 1: IKEv2 Handshake Overview */}
-      <section className="glass-panel p-6">
+      <section data-section-id="ikev2-handshake-overview" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
@@ -128,7 +127,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
       </section>
 
       {/* Section 2b: Pure ML-KEM in IKEv2 — known limits (draft-ietf-ipsecme-ikev2-mlkem-09 §2.1, Appendix A) */}
-      <section className="glass-panel p-6">
+      <section data-section-id="pure-ml-kem-ikev2" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
@@ -365,7 +364,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
       </section>
 
       {/* Section 5: Protocol Size Impact */}
-      <section className="glass-panel p-6">
+      <section data-section-id="protocol-size-impact" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Ruler size={24} className="text-primary" />
@@ -375,9 +374,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Post-quantum key exchange significantly increases handshake sizes across all protocols.
-            ML-KEM-768 adds approximately <strong>1,184 bytes</strong> for the encapsulation key and{' '}
-            <strong>1,088 bytes</strong> for the ciphertext. For protocols like WireGuard that use
-            UDP, this can cause IP fragmentation issues.
+            ML-KEM-768 adds approximately <strong>1,184 B</strong> for the encapsulation key and{' '}
+            <strong>1,088 B</strong> for the ciphertext. For protocols like WireGuard that use UDP,
+            this can cause IP fragmentation issues.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
@@ -425,7 +424,10 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
       </section>
 
       {/* Section 6: Authentication & Data Plane Integration */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="authentication-missing-half"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-warning/10">
             <Lock size={24} className="text-warning" />
@@ -490,7 +492,6 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           Step through IKEv2 and SSH handshakes, compare classical vs hybrid vs pure PQC modes.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Network" migrateDomain="vpn" />
       <ReadingCompleteButton />
     </div>
   )

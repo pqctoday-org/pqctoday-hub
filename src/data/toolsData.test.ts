@@ -343,6 +343,34 @@ describe('tools data file: lesson links', () => {
   })
 })
 
+// The eight Playground tools that took a patch revision in release 4.229.0.
+const PATCHED_4229 = [
+  'envelope-encrypt',
+  'firmware-signing',
+  'slh-dsa',
+  'hybrid-sigs',
+  'tls-simulator',
+  'vpn-sim',
+  'pqc-ssh-sim',
+  'api-security-jwt',
+]
+
+// Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
+// scenario states its sizes in KiB and says it compares the token size against the header limits.
+const REWORDED_4229 = ['api-security-jwt']
+
+// The search-description rule of scripts/ci/gen-tool-route-meta.ts (cleanDescription), restated
+// here because that script writes its file when imported.
+function seoDescription(value: string): string {
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (text.length <= 160) return text
+  const candidate = text.slice(0, 157)
+  const sentence = candidate.lastIndexOf('. ')
+  if (sentence >= 80) return candidate.slice(0, sentence + 1)
+  const word = candidate.lastIndexOf(' ')
+  return `${candidate.slice(0, word > 80 ? word : 157).replace(/[,:;\s]+$/, '')}…`
+}
+
 describe('the move changed nothing a page shows', () => {
   const now = captureToolFacts()
   const before = golden as unknown as Record<string, unknown>
@@ -357,10 +385,35 @@ describe('the move changed nothing a page shows', () => {
   //  - 25 Nov 2026 ("Link it to Crypto Agility"): the KMIP control plane tool opens the Crypto Agility
   //    lesson from its card (its own page stays /playground/cacp), so that lesson now offers it back.
   //  - 25 Nov 2026 ("Crypto Developer APIs"): OpenSSL Studio likewise opens the Crypto Developer APIs lesson.
+  //  - 26 Nov 2026 (release 4.229.0, the UX grammar): every Business tool record gains its output kind
+  //    and its layout, and the KPI worked examples take their numbers from the live calculation (a
+  //    token filled when the page is drawn) instead of typed digits.
+  //  - 27 Nov 2026 (release 4.229.0, Playground index): a sandbox card shows the whole scenario
+  //    description instead of a 120-character cut ending in "...". The snapshot's cut text must be
+  //    exactly the start of the scenario's own text, so only the cut is lifted, never a rewrite.
   const intended = (key: string): unknown => {
     const snapshot = structuredClone(before[key])
     if (key === 'workshopTools') {
-      for (const tool of snapshot as { id: string; moduleLink: string; version: string }[]) {
+      for (const tool of snapshot as {
+        id: string
+        description: string
+        sandbox?: boolean
+        moduleLink: string
+        version: string
+      }[]) {
+        if (tool.sandbox) {
+          const scenario = SANDBOX_SCENARIOS.find(
+            (s) => `${SANDBOX_TOOL_PREFIX}${s.id}` === tool.id
+          )
+          const full = scenario!.useCase
+          const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
+          if (!REWORDED_4229.includes(scenario!.id))
+            expect(
+              tool.description,
+              `${tool.id}: snapshot is the old cut of the scenario text`
+            ).toBe(cut)
+          tool.description = full
+        }
         // a changed lesson link is a change to the tool: its version goes up by a patch
         if (tool.id === 'cacp-kmip') {
           tool.moduleLink = '/learn/crypto-agility'
@@ -370,6 +423,38 @@ describe('the move changed nothing a page shows', () => {
           tool.moduleLink = '/learn/crypto-dev-apis'
           tool.version = '1.0.8'
         }
+        // 28 Nov 2026 (release 4.229.0): eight Playground tools changed and each took a patch
+        // revision, recorded in the revision log.
+        if (PATCHED_4229.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+      }
+    }
+    if (key === 'businessTools') {
+      const live = new Map(
+        (now.businessTools as { id: string; outputKind: string; archetype: string }[]).map(
+          (tool) => [tool.id, tool]
+        )
+      )
+      for (const tool of snapshot as {
+        id: string
+        outputKind?: string
+        archetype?: string
+        workedExample?: string
+      }[]) {
+        tool.outputKind = live.get(tool.id)?.outputKind
+        tool.archetype = live.get(tool.id)?.archetype
+        if (tool.id === 'kpi-dashboard' && tool.workedExample)
+          tool.workedExample = tool.workedExample
+            .replace('(48/100 under', '({{kpi-score:executive}}/100 under')
+            .replace('re-weight to 37/100.', 're-weight to {{kpi-score:architect}}/100.')
+            .replace('needs 70% scored', 'needs {{kpi-min-coverage}}% scored')
+        if (tool.id === 'kpi-tracker' && tool.workedExample)
+          tool.workedExample = tool.workedExample.replace(
+            'requires 70% scored',
+            'requires {{kpi-min-coverage}}% scored'
+          )
       }
     }
     if (key === 'toolNice') {
@@ -385,6 +470,49 @@ describe('the move changed nothing a page shows', () => {
           competencyAreas: [...lesson.niceCompetencyAreas],
           tier: lesson.niceTier,
           workRoles: [...lesson.niceWorkRoles],
+        }
+      }
+    }
+    // 4.229.0: the two KPI tools carry the owner-approved "What this is for" briefs. The search and
+    // sharing description is the brief's first sentence (the generator keeps whole sentences within 160 characters).
+    const kpiBriefs: Record<string, { brief: string; seo: string }> = {
+      'kpi-dashboard': {
+        brief:
+          'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion. Choose this over KPI Tracker Template when you want board-level KPIs and dated browser snapshots to compare progress over time.',
+        seo: 'Build a PQC governance scorecard with a catalog readiness benchmark, crown-jewel coverage, HNDL window coverage, and training completion.',
+      },
+      'kpi-tracker': {
+        brief:
+          'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
+        seo: 'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
+      },
+    }
+    if (key === 'businessTools') {
+      for (const tool of snapshot as { id: string; description: string; category: string }[]) {
+        // Owner decision 33 files both KPI tools under Governance & Policy.
+        if (tool.id === 'kpi-tracker') tool.category = 'Governance & Policy'
+        if (kpiBriefs[tool.id]) tool.description = kpiBriefs[tool.id].brief // eslint-disable-line security/detect-object-injection
+      }
+    }
+    if (key === 'toolRouteMeta') {
+      for (const route of snapshot as { path: string; description: string }[]) {
+        const id = route.path.replace('/business/tools/', '')
+        if (route.path.startsWith('/business/tools/') && kpiBriefs[id]) {
+          route.description = kpiBriefs[id].seo // eslint-disable-line security/detect-object-injection
+        }
+        // 27 Nov 2026 (see the Playground index note above): a sandbox route's search description is
+        // drawn from the whole scenario text, not from the old 120-character cut.
+        const scenario = SANDBOX_SCENARIOS.find(
+          (s) => route.path === `/playground/${SANDBOX_TOOL_PREFIX}${s.id}`
+        )
+        if (scenario) {
+          const full = scenario.useCase
+          const cut = full.length > 120 ? `${full.slice(0, 117)}...` : full
+          if (!REWORDED_4229.includes(scenario.id))
+            expect(route.description, `${route.path}: snapshot is the old cut`).toBe(
+              seoDescription(cut)
+            )
+          route.description = seoDescription(full)
         }
       }
     }

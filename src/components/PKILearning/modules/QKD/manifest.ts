@@ -6,7 +6,11 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "QKD offers information-theoretic security guarantees PQC algorithms can't — but it needs dedicated hardware and has real deployment limits, which is exactly why understanding both, not choosing one, is the realistic path forward.",
   learnSections: [
+    { id: 'what-is-qkd', label: 'What is Quantum Key Distribution?' },
     { id: 'bb84', label: 'BB84 Protocol' },
+    { id: 'state-of-the-art', label: 'State of the Art' },
+    { id: 'satellite-qkd', label: 'Satellite QKD' },
+    { id: 'limitations-nist-position', label: 'Limitations & NIST Position' },
     { id: 'integration', label: 'QKD Protocol Integration' },
     { id: 'hsm-derivation', label: 'HSM QKD Key Derivation' },
     { id: 'deployment', label: 'QKD Global Deployments' },

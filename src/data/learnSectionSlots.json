@@ -1,0 +1,5 @@
+{
+  "schema": "learn-section-slots/1",
+  "note": "A takeaway and a check for a lesson section, written by the text lane and shown at the end of the section. A section with no entry shows neither: the slots stay hidden until written. Shape: { <lesson id>: { <section id>: { takeaway?: string, check?: [{ id, prompt, options: [{ id, label }], correctId, explanation }] } } }.",
+  "sections": {}
+}

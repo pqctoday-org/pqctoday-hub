@@ -9,6 +9,13 @@
  * Only the sample inputs are authored here; the document-building logic is
  * imported from each tool, not re-implemented.
  */
+import {
+  CRYPTO_API_SAMPLE,
+  policySample,
+  STAKEHOLDER_COMMS_SAMPLE,
+  HYBRID_TRANSITION_SAMPLE,
+  CLOUD_MATRIX_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import type { ExecutiveDocumentType } from '@/services/storage/types'
 import { isExecutiveBankOverview } from './autoRunFill'
 import { DISCOVERY_CHARTER } from './discoveryCharter'
@@ -30,7 +37,7 @@ import {
 } from '@/components/BusinessCenter/tools/ProgramCharter'
 import {
   buildMarkdown as buildInitialScoping,
-  type ScopingState,
+  initialScopingSample,
 } from '@/components/BusinessCenter/tools/InitialScopingAssessment'
 import {
   buildMarkdown as buildSkillsTeamPlan,
@@ -39,8 +46,7 @@ import {
 } from '@/components/BusinessCenter/tools/SkillsTeamPlan'
 import {
   buildMarkdown as buildInfraModernizationPlan,
-  PROTOCOL_OPTIONS,
-  type InfraModernizationState,
+  infraModernizationPlanState,
 } from '@/components/BusinessCenter/tools/InfraModernizationPlanner'
 import {
   buildMarkdown as buildRefreshCycleAlignment,
@@ -56,13 +62,13 @@ import {
   type DataAtRestState,
 } from '@/components/BusinessCenter/tools/DataAtRestStrategy'
 import type { FrameworkRoleId } from '@/data/roleCrosswalk'
-import { HSM_VENDORS } from '@/components/PKILearning/modules/HsmPqc/data/hsmVendorData'
 import {
   renderContractPreview,
   CONTRACT_DEMO_FILL,
 } from '@/components/PKILearning/modules/VendorRisk/components/ContractClauseGenerator'
 import {
   DIMENSIONS as SCORECARD_DIMENSIONS,
+  SCORECARD_SAMPLE_PRODUCTS,
   resolveProductNames,
   computeVendorScorecards,
   buildScorecardMarkdown,
@@ -70,6 +76,8 @@ import {
 } from '@/components/PKILearning/modules/VendorRisk/components/VendorScorecardBuilder'
 import {
   computeDomainStats,
+  SUPPLY_CHAIN_SAMPLE_PRODUCTS,
+  SUPPLY_CHAIN_SAMPLE_INDUSTRY,
   computeMatrixEntries,
   computeNoRiskDomains,
   buildDependencyRelations,
@@ -111,6 +119,7 @@ import {
   DEPLOYMENT_PLAYBOOK_TITLE,
   DEPLOYMENT_PLAYBOOK_DESCRIPTION,
   DEPLOYMENT_PLAYBOOK_SECTIONS,
+  DEPLOYMENT_SAMPLE_ITEMS,
 } from '@/components/PKILearning/modules/MigrationProgram/components/DeploymentPlaybook'
 import { buildChecklistMarkdown } from '@/components/PKILearning/common/OpsChecklist'
 import { renderMTIMarkdown } from '@/components/PKILearning/modules/CryptoMgmtModernization/components/MTINegotiator'
@@ -124,19 +133,6 @@ import {
 } from '@/components/PKILearning/modules/MigrationProgram/components/RoadmapBuilder'
 import { TIMELINE_COUNTRY_DEADLINE_YEAR } from '@/data/timelineFacts.generated'
 import { CRQC_BAND_STANDARD } from '@/data/narrationFacts'
-
-/**
- * Thales Luna is the fleet vendor for this demo org. Derived from `HSM_VENDORS`
- * (itself catalog-derived, see that module's header) rather than re-typed here,
- * so a firmware/support update in the single source of truth doesn't leave this
- * sample input stating a stale fact.
- */
-const THALES_LUNA_VENDOR = HSM_VENDORS.find((v) => v.id === 'thales-luna')
-const thalesLunaInventoryLine = (): string => {
-  const v = THALES_LUNA_VENDOR
-  if (!v) return 'Thales Luna Network HSM 7; 4 units across 2 data centers'
-  return `${v.product} — the capability record lists ${v.supportedPQCAlgorithms.join(', ')} as available in firmware 7.9.0 or newer; 4 units across 2 data centers`
-}
 
 const ALL_ROLE_IDS: FrameworkRoleId[] = [
   'qrpm',
@@ -210,44 +206,6 @@ function programCharterState(sector: DemoSector): CharterState {
   }
 }
 
-function initialScopingState(sector: DemoSector): { state: ScopingState; industry: string } {
-  return {
-    state: {
-      systems: [
-        {
-          name: 'Customer-facing TLS gateway',
-          priority: 'A',
-          ownership: 'Vendor',
-          notes: 'External TLS; RSA-2048 / ECDHE',
-        },
-        {
-          name: 'Core transaction database',
-          priority: 'B',
-          ownership: 'Internal',
-          notes: 'Long-lived secrecy data (>10yr)',
-        },
-        {
-          name: 'Identity & access management',
-          priority: 'A',
-          ownership: 'Vendor',
-          notes: 'Trust anchor; ECDSA P-256',
-        },
-      ],
-      vendors: ['OpenSSL', 'Microsoft', 'F5'],
-      estateInstances: '2400',
-      estate: {
-        tlsEndpoints: '1200',
-        certificates: '800',
-        vpnTunnels: '150',
-        hsmKeys: '200',
-        codeSigningPipelines: '50',
-      },
-      seeded: false,
-    },
-    industry: ORG[sector],
-  }
-}
-
 function skillsTeamPlanState(sector: DemoSector): PlanState {
   const sourcing = Object.fromEntries(ALL_ROLE_IDS.map((id) => [id, 'build'])) as Record<
     FrameworkRoleId,
@@ -261,27 +219,6 @@ function skillsTeamPlanState(sector: DemoSector): PlanState {
     estateInstances: '2400',
     sizingPhase: 'early',
     sourcing,
-  }
-}
-
-function infraModernizationPlanState(sector: DemoSector): InfraModernizationState {
-  return {
-    rootCaYears: '10',
-    intermediateCaYears: '5',
-    endEntityDays: '90',
-    dualStackCa: true,
-    trackingMtc: sector === 'telecom' || sector === 'financial',
-    hsmInventory: thalesLunaInventoryLine(),
-    firmwareUpgradeScheduled: true,
-    hardwareReplacementPlanned: false,
-    cloudKmsConfigured: sector !== 'government',
-    protocols: Object.fromEntries(PROTOCOL_OPTIONS.map((p) => [p, p !== 'QUIC'])) as Record<
-      (typeof PROTOCOL_OPTIONS)[number],
-      boolean
-    >,
-    cpuImpactPct: '15',
-    bandwidthImpact: 'Negligible (<2%) for TLS; +5-10% for IPsec under load',
-    certStorageMultiplier: '2.5',
   }
 }
 
@@ -377,7 +314,7 @@ function dataAtRestStrategyState(sector: DemoSector): DataAtRestState {
  * get a plausible manual read since no catalog field encodes them.
  */
 function vendorScorecardSample() {
-  const items = resolveProductNames(['aws-lc', 'bouncy-castle-java'])
+  const items = resolveProductNames(SCORECARD_SAMPLE_PRODUCTS)
   const checkedProducts: Record<string, Set<string>> = {}
   for (const d of SCORECARD_DIMENSIONS) {
     if (d.autoDetect) {
@@ -436,8 +373,8 @@ function vendorScorecardSample() {
  * rest of the hook.
  */
 function supplyChainMatrixSample() {
-  const industry = 'Financial Services / Banking'
-  const items = resolveProductNames(['aws-lc', 'entrust-nshield', 'microsoft-entra-id'])
+  const industry = SUPPLY_CHAIN_SAMPLE_INDUSTRY
+  const items = resolveProductNames(SUPPLY_CHAIN_SAMPLE_PRODUCTS)
 
   const vendorsByDomain = new Map<DomainId, SoftwareItem[]>()
   for (const item of items) {
@@ -694,24 +631,7 @@ function auditChecklistSample(): string {
  *  options; the recommendation/checklist/watch-outs come from the real
  *  auditCryptoApi logic, not authored text. */
 function cryptoApiRefactorSample(): string {
-  return renderCryptoApiMarkdown({
-    stackInventory: {
-      applicationType: 'server-side service',
-      language: 'Java',
-      currentCryptoApi: ['jce-provider', 'bouncycastle'],
-      provider: ['software', 'hsm'],
-    },
-    refactorScope: {
-      targetAlgorithms: ['ML-KEM-768', 'ML-DSA-65'],
-      callSiteCount: 'medium',
-      cryptoAgilityNow: 'partially-hardcoded',
-      runtimeFallback: 'must-support',
-    },
-    plan: {
-      refactorPlan:
-        'Introduce a signing/KEM facade over the JCE provider seam first; migrate the 30-odd direct BouncyCastle call sites behind it service by service, TLS termination before data-at-rest; wire algorithm selection to configuration so the ML-DSA-87 upgrade is a config change, not a refactor.',
-    },
-  })
+  return renderCryptoApiMarkdown(CRYPTO_API_SAMPLE)
 }
 
 /** Real-tool generators for the Command Center tools that have no other
@@ -733,8 +653,10 @@ export const REAL_DOC_GENERATORS: Partial<
     data: buildProgramCharter(programCharterState(sector)),
   }),
   'initial-scoping': (sector) => {
-    const { state, industry } = initialScopingState(sector)
-    return { title: 'Initial Scoping Assessment', data: buildInitialScoping(state, industry) }
+    return {
+      title: 'Initial Scoping Assessment',
+      data: buildInitialScoping(initialScopingSample(), ORG[sector]),
+    }
   },
   'skills-team-plan': (sector) => ({
     title: 'Skills & Team Plan',
@@ -916,59 +838,18 @@ export const REAL_DOC_GENERATORS: Partial<
   // sample inputs.
   'policy-draft': (sector) => ({
     title: 'Cryptographic Algorithm Policy',
-    data: renderPolicyPreview('crypto-algorithm', {
-      general: {
-        'org-name': ORG[sector],
-        jurisdiction: sector === 'healthcare' ? 'Germany / EU' : 'United States',
-        industry: sector,
-        'policy-owner': 'Head of Cryptographic Engineering',
-        'policy-version': '1.0',
-        'effective-date': '2026-07-01',
-        'review-cadence': 'Annually',
-        approver: 'CISO',
-        frameworks: [],
-      },
-    }),
+    data: renderPolicyPreview('crypto-algorithm', policySample(sector, ORG[sector])),
   }),
   // stakeholder-comms: sample fill through the tool's own renderer.
   'stakeholder-comms': () => ({
     title: 'Stakeholder Communications Plan',
-    data: renderCommsPreview({
-      'stakeholder-map': {
-        'key-stakeholders':
-          'Board risk committee; CIO/CTO; platform engineering; procurement; external auditors',
-        'stakeholder-concerns':
-          'Cost and timing of migration; service stability during cutover; audit evidence',
-        'influence-level':
-          'Board: high influence, low detail. Engineering: high detail, execution-critical.',
-      },
-      'message-framework': {
-        'board-message':
-          'Quantum risk is a dated, budgetable program — here is the roadmap, the gates, and the quarterly KPI pack.',
-        'technical-leadership-message':
-          'Two-track migration: confidentiality (KEM) first for HNDL exposure, signatures on the PKI refresh cycle.',
-        'dev-teams-message':
-          'Crypto goes behind the facade — algorithm choice becomes configuration, not code change.',
-        'external-partners-message':
-          'Dated PQC commitments enter contracts at renewal; interop testing windows published per wave.',
-      },
-      'communication-cadence': {
-        'reporting-frequency': 'monthly',
-        'status-report-format': 'KPI pack + exceptions',
-      },
-      'escalation-criteria': {
-        'escalation-triggers':
-          'Slip > 1 quarter against a regulatory buffer; a Tier-1 vendor dropping PQC support; a deployed-algorithm vulnerability.',
-      },
-    }),
+    data: renderCommsPreview(STAKEHOLDER_COMMS_SAMPLE),
   }),
   // deployment-playbook: the tool's own real checklist content through the
   // shared OpsChecklist builder — first section complete, second mid-flight
   // (checked ids derive from the real section items, so a rename propagates).
   'deployment-playbook': () => {
-    const checked = new Set<string>()
-    DEPLOYMENT_PLAYBOOK_SECTIONS[0]?.items.forEach((i) => checked.add(i.id))
-    DEPLOYMENT_PLAYBOOK_SECTIONS[1]?.items.slice(0, 2).forEach((i) => checked.add(i.id))
+    const checked = new Set(DEPLOYMENT_SAMPLE_ITEMS)
     return {
       title: DEPLOYMENT_PLAYBOOK_TITLE,
       data: buildChecklistMarkdown(
@@ -1008,22 +889,7 @@ export const REAL_DOC_GENERATORS: Partial<
   // recommendTransitionPathway logic.
   'hybrid-transition': () => ({
     title: 'Hybrid Transition Pathway — TLS 1.3',
-    data: renderHybridTransitionMarkdown({
-      inventory: {
-        protocol: 'TLS 1.3',
-        currentAlgorithm: 'X25519',
-        function: 'kem',
-        dataLifetime: '5-15y',
-        deploymentMaturity: 'in-production-with-agility',
-      },
-      constraints: {
-        interoperabilityRequirement: ['classical-peers', 'fips-validated'],
-        bandwidthBudget: 'moderate',
-        cryptoAgility: 'medium',
-        complianceDeadline: String(TIMELINE_COUNTRY_DEADLINE_YEAR.US),
-      },
-      plan: {},
-    }),
+    data: renderHybridTransitionMarkdown(HYBRID_TRANSITION_SAMPLE),
   }),
   // cloud-responsibility-matrix: multi-cloud IaaS+SaaS estate with
   // customer-managed keys — matrix/watch-outs from the real
@@ -1032,20 +898,7 @@ export const REAL_DOC_GENERATORS: Partial<
   // Cloud").
   'cloud-responsibility-matrix': () => ({
     title: 'Cloud Shared-Responsibility Crypto Matrix',
-    data: renderCloudMatrixMarkdown({
-      cloudPosture: {
-        cloudProviders: ['aws', 'azure'],
-        serviceModelMix: ['iaas', 'saas'],
-        regulatoryOverlay: [],
-      },
-      cryptoInventory: {
-        assetClasses: [],
-        customerKeyControl: 'customer-managed',
-        dataResidency: 'multi-region',
-        crqcExposureHorizon: '5-15y',
-      },
-      plan: {},
-    }),
+    data: renderCloudMatrixMarkdown(CLOUD_MATRIX_SAMPLE),
   }),
   // DOCUMENTED EXCEPTIONS (Batch 4, 07192026) — deliberately NOT converted,
   // per the plan's no-force-fit rule; the authored demoDocs content stays as

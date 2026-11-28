@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { backToEdit } from './helpers/reveal'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`the communication draft requests a decision the recipient can make at ${width}px`, async ({
@@ -16,7 +18,7 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/stakeholder-comms')
     const initiative = 'the fictional gateway migration pilot'
     const subject = page.getByRole('textbox', { name: 'Initiative for the decision request' })
-    const recipient = page.getByRole('button', { name: 'Recipient for the decision request' })
+    const recipient = page.getByRole('radiogroup', { name: 'Recipient for the decision request' })
     const preview = page.getByRole('button', { name: 'Preview', exact: true })
     const edit = page.getByRole('button', { name: 'Edit', exact: true })
     const boardDecision = `Approve the funding and name the accountable sponsor for ${initiative}.`
@@ -27,23 +29,23 @@ for (const width of [1280, 390]) {
     await preview.click()
     await expect(page.getByText(boardDecision, { exact: true })).toBeVisible()
     await edit.click()
-    await recipient.click()
-    await page.getByRole('option', { name: 'External partners', exact: true }).click()
+    await recipient.getByRole('radio', { name: 'External partners', exact: true }).click()
     await preview.click()
     await expect(page.getByText(partnerDecision, { exact: true })).toBeVisible()
     await expect(page.getByText(boardDecision, { exact: true })).toHaveCount(0)
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const markdown = await text(await file.createReadStream())
     expect(markdown).toContain('### Decision request for External partners')
     expect(markdown).toContain(partnerDecision)
     expect(markdown).not.toContain(boardDecision)
 
     await page.reload()
-    await expect(recipient).toContainText('External partners')
+    await backToEdit(page)
+    await expect(recipient.getByRole('radio', { name: 'External partners' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
     await expect(subject).toHaveValue(initiative)
     await subject.fill('')
     await preview.click()

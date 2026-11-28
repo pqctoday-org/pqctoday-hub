@@ -17,9 +17,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
-import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { DROPPED_TOOL_IDS as PLAYGROUND_DROPPED_IDS } from './screens/MobilePlaygroundView'
-import { DROPPED_TOOL_IDS as BUSINESS_DROPPED_IDS } from './screens/MobileBusinessToolsView'
 
 const MOBILE_DIR = dirname(fileURLToPath(import.meta.url))
 
@@ -68,13 +66,6 @@ describe('mobile UX layer — drift guard (audit R3.4)', () => {
     const realIds = new Set(WORKSHOP_TOOLS.map((t) => t.id))
     for (const droppedId of PLAYGROUND_DROPPED_IDS) {
       expect(realIds.has(droppedId), `"${droppedId}" not found in WORKSHOP_TOOLS`).toBe(true)
-    }
-  })
-
-  it('every Business Tools DROPPED_TOOL_IDS entry resolves in BUSINESS_TOOLS', () => {
-    const realIds = new Set(BUSINESS_TOOLS.map((t) => t.id))
-    for (const droppedId of BUSINESS_DROPPED_IDS) {
-      expect(realIds.has(droppedId), `"${droppedId}" not found in BUSINESS_TOOLS`).toBe(true)
     }
   })
 })

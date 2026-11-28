@@ -39,9 +39,9 @@ describe('KPI relative change from the actual numerical pair', () => {
     Object.assign(PRODUCTION_VPN_KPIS[1], { classical: 0, hybrid: 4 })
     Object.assign(PRODUCTION_VPN_KPIS[0], { classical: 0, hybrid: 0 })
     render(<PerformanceBenchmarkDesigner />)
-    expect(screen.getAllByText('Relative change undefined: classical value is zero')).toHaveLength(
-      2
-    )
+    expect(
+      screen.getAllByText('Relative change cannot be calculated: classical value is zero')
+    ).toHaveLength(2)
     expect(screen.getByText('Classical 0 ms → Hybrid 4 ms')).toBeInTheDocument()
   })
 

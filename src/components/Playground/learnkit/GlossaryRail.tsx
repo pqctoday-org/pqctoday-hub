@@ -5,10 +5,11 @@
 // "now viewing" pinned card (set by any `Term` hover/focus anywhere on the
 // page) + three alphabetical sections: Wire/API format, Protocol concepts,
 // Post-quantum concepts. Content comes from the active `GlossaryData`.
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, PanelRight, PanelRightClose, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useGlossary } from './GlossaryContext'
 
@@ -20,6 +21,22 @@ interface RailEntry {
 }
 
 const byLabel = (a: RailEntry, b: RailEntry) => a.label.localeCompare(b.label)
+
+function EntryList({ entries }: { entries: RailEntry[] }) {
+  return (
+    <ul className="mt-1 space-y-1.5">
+      {entries.map((e) => (
+        <li key={e.key} className="text-[11.5px] leading-snug">
+          <span className="font-semibold text-foreground">{e.label}</span>
+          {e.hex && (
+            <span className="ml-1 font-mono text-[10px] text-muted-foreground">{e.hex}</span>
+          )}
+          <span className="ml-1 text-muted-foreground">{e.def}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function GlossarySection({ title, entries }: { title: string; entries: RailEntry[] }) {
   const [open, setOpen] = useState(true)
@@ -40,26 +57,26 @@ function GlossarySection({ title, entries }: { title: string; entries: RailEntry
           className={cn('text-muted-foreground transition-transform', !open && '-rotate-90')}
         />
       </Button>
-      {open && (
-        <ul className="mt-1 space-y-1.5">
-          {entries.map((e) => (
-            <li key={e.key} className="text-[11.5px] leading-snug">
-              <span className="font-semibold text-foreground">{e.label}</span>
-              {e.hex && (
-                <span className="ml-1 font-mono text-[10px] text-muted-foreground">{e.hex}</span>
-              )}
-              <span className="ml-1 text-muted-foreground">{e.def}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {open && <EntryList entries={entries} />}
     </div>
   )
 }
 
-export function GlossaryRail() {
+export interface GlossaryRailProps {
+  /**
+   * `rail` (the default) is the sticky column with its own card. `panel` is the side panel of a
+   * framed tool: no card of its own, the three sections as closed rows ("Commands & flags (85)"),
+   * the search field once a section is open.
+   */
+  variant?: 'rail' | 'panel'
+  /** Panel only: more closed rows after the glossary sections (the tool's files). */
+  extraSections?: ReactNode
+}
+
+export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailProps = {}) {
   const { activeKey, collapsed, setCollapsed, data } = useGlossary()
   const [query, setQuery] = useState('')
+  const [openRows, setOpenRows] = useState<Record<string, boolean>>({})
 
   const wireEntries: RailEntry[] = useMemo(
     () =>
@@ -107,6 +124,78 @@ export function GlossaryRail() {
     const label = data.terms.find((t) => t.id === activeKey)?.label ?? activeKey
     return { label, hex, def: pinnedDef }
   }, [activeKey, pinnedDef, data])
+
+  if (variant === 'panel') {
+    const sections = [
+      {
+        id: 'wire',
+        title: data.sectionTitles?.wire ?? 'Wire format',
+        entries: filter(wireEntries),
+        all: wireEntries,
+      },
+      {
+        id: 'protocol',
+        title: data.sectionTitles?.protocol ?? 'Protocol concepts',
+        entries: filter(protocolEntries),
+        all: protocolEntries,
+      },
+      {
+        id: 'pqc',
+        title: data.sectionTitles?.pqc ?? 'Post-quantum concepts',
+        entries: filter(pqcEntries),
+        all: pqcEntries,
+      },
+    ]
+    return (
+      <div data-glossary-panel className="flex flex-col">
+        {/* The search sits at the top of the panel; typing opens the rows that match. */}
+        {sections.some((x) => x.all.length > 0) && (
+          <div className="relative mb-1">
+            <Search
+              size={12}
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search glossary…"
+              aria-label="Search glossary"
+              className="h-8 pl-7 text-xs"
+            />
+          </div>
+        )}
+        {pinnedEntry && (
+          <div className="mb-1 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
+            <p className="text-[9px] font-bold uppercase tracking-wide text-primary">Now viewing</p>
+            <p className="mt-0.5 text-[12.5px] font-semibold text-foreground">
+              {pinnedEntry.label}
+              {pinnedEntry.hex && (
+                <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+                  {pinnedEntry.hex}
+                </span>
+              )}
+            </p>
+            <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
+              {pinnedEntry.def}
+            </p>
+          </div>
+        )}
+        {sections.map((x) =>
+          x.all.length === 0 ? null : (
+            <Expander
+              key={x.id}
+              title={`${x.title} (${x.all.length})`}
+              open={!!openRows[x.id] || (q !== '' && x.entries.length > 0)}
+              onOpenChange={(o) => setOpenRows((prev) => ({ ...prev, [x.id]: o }))}
+            >
+              {x.entries.length > 0 && <EntryList entries={x.entries} />}
+            </Expander>
+          )
+        )}
+        {extraSections}
+      </div>
+    )
+  }
 
   if (collapsed) {
     return (

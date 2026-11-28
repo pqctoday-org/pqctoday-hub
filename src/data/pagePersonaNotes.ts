@@ -275,7 +275,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   '/playground/hsm': {
     executive:
       'A banner at the top says this is a hands-on engineering workbench and points you to Command Center, Compliance landscape and Migration framework; for your role the engine stays Rust and the test suites are not shown.',
-    grc: 'The same engineering-workbench banner appears for your role; if you stay, Inspect › Log lists every call with Function, Arguments and Return Value, and "Beginner" adds a "Plain English" column.',
+    grc: 'The same engineering-workbench banner appears for your role; if you stay, the PKCS#11 calls panel (Show PKCS#11 calls) lists every call with Function, Arguments and Return Value, and "Beginner" adds a "Plain English" column.',
     developer:
       'Build › Standard is a pipeline builder with Builder and Code views, Run (⌘/Ctrl+Enter) and "Export .py"; Build also carries Validation and Conformance suites, and the Engine switch offers C++, Rust or Dual Parity.',
     architect:
@@ -284,7 +284,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       'Build › Validation is the "Cryptographic Validation Workbench": NIST ACVP-Server reference samples, standard KATs, oracle and functional tests, each row tagged with its evidence tier; Build › Conformance is a "PKCS#11 v3.2 Conformance Runner"; the WIP badge opens the methodology.',
     'cert-engineer':
       'Build › Validation is the "Cryptographic Validation Workbench" — NIST ACVP-Server reference samples, standard KATs, oracle and functional tests, each row tagged with its evidence tier; Build › Conformance replays PKCS#11 v3.2 profile cases.',
-    ops: 'The Learn lessons "The Cryptoki model — slots, tokens, sessions, login" and "Mechanism discovery" cover token setup; Inspect › Mechanisms\' "Query Slot" enumerates what the token supports, and the Log filters by origin.',
+    ops: 'The Learn lessons "The Cryptoki model — slots, tokens, sessions, login" and "Mechanism discovery" cover token setup; Inspect › Mechanisms\' "Query Slot" enumerates what the token supports, and the PKCS#11 calls panel filters by origin (All, Operate, Build, Learn, Setup).',
     curious:
       'Open the Learn tab, pick a lesson and press "Run all" to watch each step run; the "New to PKCS#11?" strip explains the terms on hover, and the engine is preset to Rust.',
   },
@@ -387,18 +387,18 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   '/playground/interactive': {
     executive:
       'This is an engineering workbench that runs real key generation, encryption and signing in your browser; the banner at the top points you to the Command Center and Compliance landscape for board-level context.',
-    grc: 'Nothing here produces evidence for an audit — it is a hands-on workbench; the banner at the top links to the Compliance landscape and Migration framework, and the Logs tab shows only what you ran in this session.',
+    grc: 'Nothing here produces evidence for an audit — it is a hands-on workbench; the banner at the top links to the Compliance landscape and Migration framework, and the Inspect tab shows only what you ran in this session.',
     developer:
-      'Generate a key pair on the Key Store tab, then Sign & Verify or KEM & Encrypt; the "Code Reference" panel under the key generator shows the same operation as OpenSSL CLI, Python (liboqs) and Go (liboqs-go), ready to copy.',
+      'Generate a key pair on the Keys tab, then Sign & verify or Encrypt & KEM; the "Code Reference" panel under the key generator shows the same operation as OpenSSL CLI, Python (liboqs) and Go (liboqs-go), ready to copy.',
     architect:
-      'On KEM & Encrypt, tick "Hybrid Mode" and choose the key derivation — HKDF-Extract or raw concatenation — to see how a PQC and a classical shared secret combine; the Key Store table has a Size column for every key.',
+      'On Encrypt & KEM, tick "Hybrid Mode" and choose the key derivation — HKDF-Extract or raw concatenation — to see how a PQC and a classical shared secret combine; the Keys table has a Size column for every key.',
     researcher:
-      'Every operation is logged with its timing: the strip under the heading shows the last result in milliseconds, and the Logs tab lists timestamp, key, operation and execution time, with "Copy Logs" for the whole run.',
+      'Every operation is logged with its timing: the strip under the heading shows the last result in milliseconds, and the Inspect tab lists timestamp, key, operation and execution time, with "Copy Logs" for the whole run.',
     'cert-engineer':
-      'Every operation is logged with its timing in the Logs tab; these are educational WebAssembly builds, not a validated module, so a result here is a demonstration, not evidence.',
-    ops: 'Key Store\'s "Backup All" exports every key as a ZIP and "Import ZIP" restores it, so a rehearsal survives a reload; Sign & Verify has a "Deterministic signing" option, and Key Store also generates classical keys for comparison.',
+      'Every operation is logged with its timing in the Inspect tab; these are educational WebAssembly builds, not a validated module, so a result here is a demonstration, not evidence.',
+    ops: 'Keys\' "Backup All" exports every key as a ZIP and "Import ZIP" restores it, so a rehearsal survives a reload; Sign & verify has a "Deterministic signing" option, and Keys also generates classical keys for comparison.',
     curious:
-      'Follow the Quick Start: generate a key pair on the Key Store tab, then create and check a signature on Sign & Verify; everything runs in your browser and the Logs tab shows each step.',
+      'Follow the Quick Start: generate a key pair on the Keys tab, then create and check a signature on Sign & verify; everything runs in your browser and the Inspect tab shows each step.',
   },
   '/openssl': {
     executive:

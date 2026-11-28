@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -20,10 +21,10 @@ vi.mock('./services', () => ({
   useComplianceRefresh: () => ({
     data: [
       {
-        id: 'fips-1',
+        id: 'A7285',
         type: 'FIPS 140-3',
         vendor: 'Acme Corp',
-        moduleName: 'Acme Crypto Module',
+        productName: 'Acme Crypto Module',
         level: '3',
         status: 'Active',
         certNumber: 'FIPS-001',
@@ -36,7 +37,7 @@ vi.mock('./services', () => ({
         id: 'acvp-1',
         type: 'ACVP',
         vendor: 'Test Labs',
-        moduleName: 'Test Crypto',
+        productName: 'Test Crypto',
         level: '',
         status: 'Active',
         certNumber: 'ACVP-100',
@@ -49,7 +50,7 @@ vi.mock('./services', () => ({
         id: 'cc-1',
         type: 'Common Criteria',
         vendor: 'EU Vendor',
-        moduleName: 'EU HSM',
+        productName: 'EU HSM',
         level: 'EAL4+',
         status: 'Active',
         certNumber: 'CC-500',
@@ -73,7 +74,7 @@ vi.mock('./services', () => ({
   },
 }))
 
-// Mock the ComplianceTable and MobileComplianceView to avoid testing complex internals here
+// Mock the ComplianceTable to avoid testing complex internals here
 // The FIPS stage chart loads the whole migrate catalogue with a dynamic import
 // when it mounts. This suite never asserts on the chart, and an import still in
 // flight when the file ends crashes the worker (EnvironmentTeardownError — main
@@ -96,12 +97,6 @@ vi.mock('./ComplianceTable', () => ({
     <div data-testid="compliance-table">
       Table ({data.length} records){selectedRecordId ? ` · selected: ${selectedRecordId}` : ''}
     </div>
-  ),
-}))
-
-vi.mock('./MobileComplianceView', () => ({
-  MobileComplianceView: ({ data }: { data: { id: string }[] }) => (
-    <div data-testid="mobile-compliance-view">Mobile ({data.length} records)</div>
   ),
 }))
 
@@ -173,7 +168,7 @@ describe('ComplianceView', () => {
     // over an uncurated vocabulary read straight off the CSV (raw NAICS codes
     // '22'/'48'/'52' beside duplicate synonyms), competing with the top bar's
     // curated list for the same concept.
-    expect(screen.getByText(/Finance & Banking/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Finance & Banking/i)[0]).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Sector:/i })).not.toBeInTheDocument()
   }, 15000)
 
@@ -192,7 +187,7 @@ describe('ComplianceView', () => {
     act(() => {
       usePersonaStore.setState({ selectedIndustries: ['Healthcare'] })
     })
-    expect(screen.getByText(/Healthcare/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Healthcare/i)[0]).toBeInTheDocument()
   }, 15000)
 
   it('offers exactly one scope control on the page — Country', () => {
@@ -205,7 +200,7 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
-    expect(screen.getAllByRole('button', { name: /^Country:/i })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^Geography/i })).toHaveLength(1)
     expect(screen.queryByText(/Trust tier/i)).not.toBeInTheDocument()
   }, 15000)
 
@@ -220,7 +215,9 @@ describe('ComplianceView', () => {
       </MemoryRouter>
     )
     const selected = screen.getAllByRole('tab', { selected: true })
-    expect(selected[0]).toHaveTextContent(/Product Records/i)
+    // Product Records sit in the Products tab, which opens with the record on screen.
+    expect(selected[0]).toHaveTextContent(/Certified products/i)
+    expect(screen.getByRole('table')).toBeInTheDocument()
   }, 15000)
 
   it('no longer stacks onboarding chrome above the tab bar', () => {
@@ -240,7 +237,7 @@ describe('ComplianceView', () => {
     )
   }, 15000)
 
-  it('shows cert records table when Records tab is clicked', () => {
+  it('shows the cert records table when the Products tab is clicked', () => {
     // 15s timeout: mounting ComplianceView pulls in maturityGovernanceData +
     // complianceData + the RAG-corpus init chain, which routinely exceeds
     // Vitest's 5s default on GitHub-hosted runners (Ubuntu 2 CPU). Kept this
@@ -251,11 +248,15 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
-    // The stable tab bar exposes a "Product Records" tab (role="tab").
-    const recordsTabs = screen.getAllByRole('tab', { name: /Product Records/i })
+    // Product Records sit in the Products tab (six tabs in all).
+    const recordsTabs = screen.getAllByRole('tab', { name: /Certified products/i })
     fireEvent.click(recordsTabs[0])
-    expect(recordsTabs[0]).toBeInTheDocument()
-    expect(screen.getByTestId('compliance-table')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Certificates' }))
+    expect(screen.getByRole('tab', { name: /Certified products/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('table')).toBeInTheDocument()
   }, 15000)
 
   // WP5.5 — the sim's compliance-cert-check embed can't read the page URL, so
@@ -268,7 +269,9 @@ describe('ComplianceView', () => {
         <ComplianceView simEmbed initialTab="records" initialCert="A7285" />
       </MemoryRouter>
     )
-    expect(screen.getByTestId('compliance-table')).toHaveTextContent('selected: A7285')
+    expect(screen.getByRole('table').querySelector('[aria-current="true"]')).toHaveTextContent(
+      'A7285'
+    )
   }, 15000)
 
   // Owner request U-5 (22 Oct 2026): Product Records opens on the search and the
@@ -279,7 +282,8 @@ describe('ComplianceView', () => {
         <ComplianceView simEmbed initialTab="records" />
       </MemoryRouter>
     )
-    const table = screen.getByTestId('compliance-table')
+    const table = screen.getByRole('table')
+    openClosedSections()
     const aids = screen.getByTestId('records-reading-aids')
     expect(table.compareDocumentPosition(aids) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(aids).toContainElement(screen.getByTestId('pqc-trend-chart-stub'))
@@ -344,6 +348,7 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
+    openClosedSections()
     const exportButtons = screen.queryAllByRole('button', {
       name: /Export learning worksheet/i,
     })
@@ -359,36 +364,38 @@ describe('ComplianceView', () => {
   // mean rebuilding the feature first, so it is removed rather than left as a
   // skipped test that reads like debt someone should pay down.
 
-  // Mobile UX layer (Phase 8). ComplianceEmbed.tsx renders this same
-  // component inside the simulation at whatever viewport the player is on
-  // (simEmbed prop) — simEmbed must win over isMobileShell regardless of
-  // viewport width, same as Threats/Library.
-  describe('mobile shell guard', () => {
+  // The phone shows this same page (one composition at every width); only the simulation embed
+  // drops the page header.
+  describe('phone shell', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true and not sim-embedded', () => {
+    it('shows the same page, with its title, when the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ComplianceView />
         </MemoryRouter>
       )
-      expect(screen.getByText('Compliance')).toBeInTheDocument()
       expect(
-        screen.queryByText('Standardization, Certification & Compliance')
-      ).not.toBeInTheDocument()
+        screen.getByRole('heading', {
+          level: 1,
+          name: 'Standardization, Certification & Compliance',
+        })
+      ).toBeInTheDocument()
     })
 
-    it('still renders the full desktop view when simEmbed is true, even if isMobileShell is true', () => {
+    it('shows no page header when simEmbed is true, even if the phone shell is on', () => {
       mockUseIsMobileShell.mockReturnValue(true)
       render(
         <MemoryRouter>
           <ComplianceView simEmbed />
         </MemoryRouter>
       )
-      expect(screen.queryByText('Compliance')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Standardization, Certification & Compliance')
+      ).not.toBeInTheDocument()
     })
   })
 })

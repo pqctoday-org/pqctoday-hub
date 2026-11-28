@@ -6,14 +6,15 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "Every key this curriculum generates depends on entropy — a weak DRBG or predictable seed makes even a perfect PQC algorithm choice worthless, since the attack moves from 'break the math' to 'guess the seed'.",
   learnSections: [
-    { id: 'entropy', label: 'Entropy Sources' },
-    { id: 'drbg', label: 'SP 800-90 DRBG' },
-    { id: 'testing', label: 'Entropy Testing (90B)' },
-    { id: 'esv', label: 'CMVP ESV Process' },
+    { id: 'entropy', label: 'Why Entropy Matters' },
+    { id: 'nist-sp-800-90-family', label: 'NIST SP 800-90 Family' },
+    { id: 'drbg', label: 'DRBG Mechanisms (SP 800-90A)' },
+    { id: 'testing', label: 'Entropy Testing (SP 800-90B)' },
+    { id: 'esv', label: 'CMVP Entropy Source Validation (ESV) Process' },
     // P0 cleanup (2026-09-24): matches the section heading; the separate
     // QRNG comparison workshop step was removed (P0.7).
     { id: 'qrng', label: 'TRNG vs QRNG' },
-    { id: 'combining', label: 'Combining Sources' },
+    { id: 'combining', label: 'Combining Sources for PQC' },
   ],
   learnPaths: [
     {
@@ -22,7 +23,7 @@ const manifest: ModuleManifest = {
       entrySection: 'entropy',
       duration: '45 min',
       audience: 'Security practitioners who need correct design and operating decisions',
-      sections: ['entropy', 'drbg', 'testing', 'qrng', 'combining'],
+      sections: ['entropy', 'nist-sp-800-90-family', 'drbg', 'testing', 'qrng', 'combining'],
     },
     {
       id: 'certification-engineer',
@@ -30,7 +31,7 @@ const manifest: ModuleManifest = {
       entrySection: 'testing',
       duration: '95 min',
       audience: 'Entropy-source implementers, accredited-lab testers and CMVP reviewers',
-      sections: ['entropy', 'drbg', 'testing', 'esv', 'qrng', 'combining'],
+      sections: ['entropy', 'nist-sp-800-90-family', 'drbg', 'testing', 'esv', 'qrng', 'combining'],
     },
   ],
   offPathSections: 'mark',

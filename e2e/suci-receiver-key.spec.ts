@@ -25,11 +25,11 @@ for (const fixture of [
       await page.getByRole('tab', { name: 'Workshop', exact: true }).click()
     }
     await expect(page.getByText(/Running in PKCS#11/)).toBeVisible({ timeout: 45_000 })
-    const next = page.getByRole('button', { name: 'Next Step', exact: true })
-    const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 Envelope at SIDF' })
+    const next = page.getByRole('button', { name: 'Next step', exact: true })
+    const decrypt = page.getByRole('button', { name: 'Decrypt PSC1 envelope at SIDF' })
     for (let step = 0; step < 15; step++) {
       if (await decrypt.isVisible()) break
-      await page.getByRole('button', { name: 'Execute Step', exact: true }).click()
+      await page.getByRole('button', { name: 'Run step', exact: true }).click()
       await expect(next).toBeEnabled({ timeout: 15_000 })
       await next.click()
     }
@@ -43,7 +43,10 @@ for (const fixture of [
       .last()
       .click()
     await expect(page.getByText(/Wrong-key control/)).toBeVisible()
-    await expect(page.getByText(/Result: \[FAIL\] MAC invalid/)).toBeVisible()
+    // The verdict uses the flows' verdict words: Invalid, with the reason.
+    await expect(
+      page.getByText(/Result: Invalid — MAC mismatch; envelope rejected by SIDF/)
+    ).toBeVisible()
     await expect(page.getByText(/Decrypting MSIN.*ABORTED/)).toBeVisible()
     await expect(page.getByText(/\[SUCCESS\] SUPI Recovered/)).toHaveCount(0)
     await page

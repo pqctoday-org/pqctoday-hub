@@ -3,24 +3,24 @@
 // Educational catalog evidence cues. These statistics describe the tracked
 // rows only; they are not an estate, vendor-risk or compliance assessment.
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Users, ShieldOff, Globe2 } from 'lucide-react'
+import { ChartPanel, FilterRow, ListPage, StatTiles } from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { BARE_FRAME, NotMappedLens, type MigrateFrame } from './migrateFrame'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { classifyProductDomain } from '@/data/migrationAssets'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
-import { useVendorConcentrationRisks, type RiskCard } from './vendorConcentrationRisk'
+import { useVendorConcentrationRisks, useVendorHqCounts } from './vendorConcentrationRisk'
 import { resolveDomainRef, resolveProductRef } from './workbenchCatalog'
 
-// Icons are this panel's own presentational concern (the shared hook only
-// knows about numbers), keyed by the same `key` the hook emits.
-const RISK_ICON: Record<RiskCard['key'], typeof Users> = {
-  'single-source': AlertTriangle,
-  'vendor-concentration': Users,
-  'cert-gap': ShieldOff,
-  geographic: Globe2,
-}
-
-export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } = {}) {
+export function VendorConcentrationRiskPanel({
+  frame = BARE_FRAME,
+  openRef,
+}: {
+  frame?: MigrateFrame
+  openRef?: string
+}) {
   const risks = useVendorConcentrationRisks()
+  const hq = useVendorHqCounts()
   const selectedCount = useSelectedProductIds().length
 
   // Resolve a deep-linked product to its educational catalog domain.
@@ -32,61 +32,94 @@ export function VendorConcentrationRiskPanel({ openRef }: { openRef?: string } =
       : resolveDomainRef(openRef)
   }, [openRef])
   const [dismissed, setDismissed] = useState<string | null>(null)
-  return (
-    <div className="mb-4 space-y-3">
+  const lens = <NotMappedLens />
+  const filters = frame.isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer filterContent={lens} activeFilterCount={0} onClearAll={() => {}} />
+    </div>
+  ) : (
+    <FilterRow facetKey="gaps" facets={[]} value={null} onFacetChange={() => {}} lens={lens} />
+  )
+  const note = (
+    <>
       {openRef && !openDomain && dismissed !== openRef && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={`No product or category matching “${openRef}”.`}
-          onDismiss={() => setDismissed(openRef)}
-        />
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No product or category matching “${openRef}”.`}
+            onDismiss={() => setDismissed(openRef)}
+          />
+        </div>
       )}
       {openRef && openDomain && (
-        <p
-          role="status"
-          className="rounded-2xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground"
-        >
+        <p role="status" data-notice className="type-small text-muted-foreground">
           Showing catalog-wide evidence cues. The linked item maps to the{' '}
           <strong className="text-foreground">{openDomain}</strong> category; inspect its product
           evidence on the Replace tab.
         </p>
       )}
-      <div>
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Catalog concentration &amp; evidence signals
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {selectedCount > 0
-            ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
-            : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {risks.map((risk) => {
-          const Icon = RISK_ICON[risk.key]
-          return (
-            <div
-              key={risk.key}
-              className={`rounded-xl border p-4 ${
-                risk.severe
-                  ? 'border-status-warning/40 bg-status-warning/5'
-                  : 'border-border bg-card/30'
-              }`}
-            >
-              <div
-                className={`flex items-center gap-2 text-xs font-semibold ${
-                  risk.severe ? 'text-status-warning' : 'text-muted-foreground'
-                }`}
-              >
-                <Icon size={14} aria-hidden />
-                {risk.title}
-              </div>
-              <p className="mt-1.5 text-xl font-bold text-foreground">{risk.headline}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{risk.detail}</p>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+    </>
+  )
+  const shown = hq.slice(0, 7)
+  return (
+    <ListPage
+      className={frame.className}
+      header={frame.header}
+      notice={
+        <>
+          {frame.notice}
+          {note}
+        </>
+      }
+      tabs={frame.tabs}
+      tabPanel={frame.tabPanel}
+      filters={filters}
+      tiles={
+        <StatTiles
+          title="At a glance"
+          hideTitle={false}
+          aside="counted from the catalogue"
+          info={
+            <>
+              <p>
+                {selectedCount > 0
+                  ? `Describes the ${selectedCount} catalog example${selectedCount !== 1 ? 's' : ''} you selected; it is not an assessment of your estate or suppliers.`
+                  : 'Describes the full tracked catalog. These review cues are not likelihood, vendor-risk, suitability or compliance scores.'}
+              </p>
+              {frame.isPhone && (
+                <ul>
+                  {risks.map((risk) => (
+                    <li key={risk.key}>{risk.detail}</li>
+                  ))}
+                </ul>
+              )}
+            </>
+          }
+          tiles={risks.map((risk) => ({
+            id: risk.key,
+            label: risk.title,
+            value: risk.headline,
+            hint: risk.detail,
+            cue: risk.severe ? 'Review cue' : undefined,
+          }))}
+        />
+      }
+      main={
+        <ChartPanel
+          title="Vendor headquarters"
+          hideTitle={false}
+          aside="as recorded: “US” and “United States” are separate values today"
+          status={shown.length === 0 ? 'empty' : 'ready'}
+          emptyThing="vendor headquarters"
+          layout="columns"
+          bars={shown}
+          table={{
+            columns: ['Headquarters country', 'Vendors'],
+            rows: hq.map((h) => [h.label, h.value]),
+          }}
+          source="From the hq_country field of the vendor records."
+        />
+      }
+    />
   )
 }

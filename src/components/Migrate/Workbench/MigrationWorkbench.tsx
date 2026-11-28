@@ -5,22 +5,27 @@
 // sequence). Tab state is URL-synced (?tab=) when standalone, store-only when
 // embedded in the Simulation page.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Undo2 } from 'lucide-react'
 import {
-  TrendingUp,
-  ArrowRightLeft,
-  BarChart3,
-  Map as MapIcon,
-  ShieldAlert,
-  Bug,
-  Undo2,
-} from 'lucide-react'
-import { PageHeader } from '../../common/PageHeader'
+  NoticeLine,
+  PageHeader,
+  PageTabBar,
+  RoleButton,
+  type ShapeSection,
+} from '@/components/grammar'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import type { MigrateFrame } from './migrateFrame'
+import { MIGRATE_TABS, tabFromParam, tabSlug } from './migrateTabs'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
-import { Button } from '../../ui/button'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { softwareMetadata, softwareData, findHistoricalProductById } from '@/data/migrateData'
+import {
+  softwareMetadata,
+  softwareData,
+  findHistoricalProductById,
+  deprecatedProductCount,
+} from '@/data/migrateData'
 import { HistoricalProductDetail } from './HistoricalProductDetail'
 import {
   useMigrateSelectionStore,
@@ -30,12 +35,11 @@ import {
 import { useHistoryStore } from '@/store/useHistoryStore'
 import { encodeMigrateShareToken, decodeMigrateShareToken } from '@/utils/migrateShareToken'
 import { DOMAINS, type DomainId } from '@/data/migrationAssets'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../ui/tabs'
 import { useMigrationPlan } from './useMigrationPlan'
-import { PostureCommandCenter } from './PostureCommandCenter'
 import { ReplaceTab } from './ReplaceTab'
 import {
   REPLACE_FACET_PARAM,
+  REPLACE_SUPPORT_PARAM,
   REPLACE_FILTER_PARAM,
   writeReplaceViewState,
   type ReplaceViewState,
@@ -48,20 +52,18 @@ import { WhoHasMovedPanel } from './WhoHasMovedPanel'
 import { CatalogScopeNote } from './CatalogScopeNote'
 import { MigrationEducationScope } from '@/components/shared/MigrationEducationScope'
 import { VendorCommitmentPanel, ClaimsAndEvidencePanel } from './VendorCommitmentPanel'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileMigrateView } from '@/components/Mobile/screens/MobileMigrateView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import {
   resolveMigrateLink,
   resolveProductRef,
   resolveDomainRef,
-  resolveVendorRef,
   migrateLinkKey,
   MIGRATE_LINK_PARAMS,
   MIGRATE_TRANSIENT_LINK_PARAMS,
   type MigrateLinkIntent,
 } from './workbenchCatalog'
+import { formatDataSourceLine } from '@/lib/format'
 
 interface MigrationWorkbenchProps {
   /** When embedded in the Simulation, hide the PageHeader and don't touch the URL. */
@@ -75,11 +77,10 @@ interface MigrationWorkbenchProps {
 /** URL params that mean ONE item (product row, vendor card, Plan row) is open. */
 const ITEM_VIEW_PARAMS = ['product', 'productIds', 'vendor', 'open'] as const
 
-const isTab = (v: string | null): v is MigrateTab =>
-  v === 'replace' || v === 'plan' || v === 'roadmaps' || v === 'vendorrisk' || v === 'vulns'
-
 export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkbenchProps) {
-  const isMobileShell = useIsMobileShell()
+  const instanceId = useId()
+  const forYou = usePersonaForYou('/migrate')
+  const isPhone = useIsMobileShell()
   const persona = usePersonaStore((s) => s.selectedPersona)
   const posture = useMigrationPlan()
 
@@ -168,7 +169,6 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   // ?productIds= spanning several domains shows the first product's domain
   // plus a notice linking to the others. Our own URL writes set
   // productLinkKeyRef first, so they never re-hydrate as a new link.
-  // On the phone shell MobileMigrateView reads these params itself.
   const linkKey = migrateLinkKey((k) => searchParams.get(k))
   const historicalRef = searchParams.get('product')
   const historicalProduct =
@@ -188,7 +188,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const [productLinkNotice, setProductLinkNotice] = useState<string | null>(null)
   const productLinkKeyRef = useRef<string | null>(null)
   useEffect(() => {
-    if (embedded || isMobileShell) return
+    if (embedded) return
     if (!hasLinkParams) {
       productLinkKeyRef.current = null
       return
@@ -221,15 +221,32 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     if (!intent.tab) return
     setTabStore(intent.tab)
     /* eslint-enable react-hooks/set-state-in-effect */
-    if (searchParams.get('tab') !== intent.tab) {
+    // A vendor link (?vendor=) is an old record key: it becomes ?open=<vendor id> (replace).
+    const vendorAlias = intent.tab === 'roadmaps' && intent.vendorId
+    // A single linked product (?product=) is an old record key too: it becomes ?open=<product id>.
+    const productAlias = intent.tab === 'replace' && intent.expandId
+    const urlTabNow = tabFromParam(searchParams.get('tab'))
+    const tabMismatch =
+      intent.tab === 'replace'
+        ? urlTabNow !== null && urlTabNow !== 'replace'
+        : urlTabNow !== intent.tab
+    if (tabMismatch || vendorAlias || productAlias) {
       const sp = new URLSearchParams(searchParams)
-      sp.set('tab', intent.tab)
+      if (intent.tab === 'replace') sp.delete('tab')
+      else sp.set('tab', tabSlug(intent.tab))
+      if (vendorAlias) {
+        sp.delete('vendor')
+        sp.set('open', intent.vendorId!)
+      }
+      if (productAlias) {
+        sp.delete('product')
+        sp.set('open', intent.expandId!)
+      }
       productLinkKeyRef.current = migrateLinkKey((k) => sp.get(k))
       setSearchParams(sp, { replace: true })
     }
   }, [
     embedded,
-    isMobileShell,
     hasLinkParams,
     linkKey,
     searchParams,
@@ -284,43 +301,52 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     [writeLinkParams]
   )
 
-  /** A Replace-tab row expanded by hand: opening a resource pushes history. */
+  /** A Replace-tab product opened in the record viewer: ?open=<product id> (push). */
   const onProductOpen = useCallback(
-    (productId: string, domain: DomainId) =>
+    (productId: string, domain?: DomainId) =>
       writeLinkParams((sp) => {
         for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
-        sp.set('domain', domain)
-        sp.set('product', productId)
+        if (domain) sp.set('domain', domain)
+        sp.set('open', productId)
       }, false),
     [writeLinkParams]
   )
 
-  /** …and collapsed: drop ?product= if it names that row (replace). */
+  /** …and the viewer closed: ?open= and the link that opened it are dropped together (replace). */
   const onProductClose = useCallback(
     (productId: string) => {
-      const current = searchParams.get('product')
-      if (!current || resolveProductRef(current)?.product.productId !== productId) return
-      writeLinkParams((sp) => sp.delete('product'), true)
+      setProductLink(null)
+      writeLinkParams((sp) => {
+        for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
+        const current = sp.get('open')
+        if (current && resolveProductRef(current)?.product.productId === productId)
+          sp.delete('open')
+      }, true)
     },
-    [searchParams, writeLinkParams]
+    [writeLinkParams]
   )
 
-  /** Roadmaps tab: a vendor card's products opened (push) / closed or the
-   *  vendor filter edited (replace). */
-  const onVendorChange = useCallback(
-    (vendorId: string | null, open: boolean) => {
-      if (open && vendorId) {
-        writeLinkParams((sp) => {
-          for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
-          sp.set('vendor', vendorId)
-        }, false)
-        return
-      }
-      const current = searchParams.get('vendor')
-      if (!current || (vendorId && resolveVendorRef(current) !== vendorId)) return
-      writeLinkParams((sp) => sp.delete('vendor'), true)
+  /** Roadmaps tab: a record (vendor or product) opened in the viewer (push ?open=<tag>) or the
+   *  viewer closed (replace). Any one-off link param is dropped with it. */
+  const onRoadmapOpenChange = useCallback(
+    (tag: string | null) => {
+      writeLinkParams((sp) => {
+        for (const k of MIGRATE_TRANSIENT_LINK_PARAMS) sp.delete(k)
+        if (tag) sp.set('open', tag)
+        else sp.delete('open')
+      }, !tag)
     },
-    [searchParams, writeLinkParams]
+    [writeLinkParams]
+  )
+
+  /** Roadmaps tab: the support facet (?support=), a filter change (replace). */
+  const onSupportChange = useCallback(
+    (slug: string | null) =>
+      writeLinkParams((sp) => {
+        if (slug) sp.set('support', slug)
+        else sp.delete('support')
+      }, true),
+    [writeLinkParams]
   )
 
   /** Plan / Roadmaps / Vendor-risk ?open=<productId|domainId>: written when a
@@ -342,9 +368,10 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const domainParam = embedded ? null : searchParams.get('domain')
   const urlReplaceFilter = embedded ? undefined : (searchParams.get(REPLACE_FILTER_PARAM) ?? '')
   const urlReplaceFacets = embedded ? undefined : (searchParams.get(REPLACE_FACET_PARAM) ?? '')
+  const urlReplaceSupport = embedded ? undefined : (searchParams.get(REPLACE_SUPPORT_PARAM) ?? '')
   const urlDomain = domainParam ? resolveDomainRef(domainParam) : null
   const urlProductId = useMemo(() => {
-    const v = embedded ? null : searchParams.get('product')
+    const v = embedded ? null : (searchParams.get('open') ?? searchParams.get('product'))
     return v ? resolveProductRef(v)?.product.productId : undefined
   }, [embedded, searchParams])
 
@@ -367,19 +394,31 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   )
 
   // URL is the source of truth when standalone; the local seed (then store) when embedded.
-  const urlTab = searchParams.get('tab')
-  const activeTab: MigrateTab = embedded ? (embedTab ?? tab) : isTab(urlTab) ? urlTab : tab
+  const urlTab = tabFromParam(searchParams.get('tab'))
+  const activeTab: MigrateTab = embedded ? (embedTab ?? tab) : (urlTab ?? tab)
+
+  // Each tab owns a ListPage, so changing it remounts the tab strip.
+  const restoreTabFocus = useRef(false)
+  useLayoutEffect(() => {
+    if (restoreTabFocus.current) {
+      document.getElementById(`migrate-${instanceId}-${tabSlug(activeTab)}-tab`)?.focus()
+      restoreTabFocus.current = false
+    }
+  }, [activeTab, instanceId])
 
   const setTab = useCallback(
     (next: string) => {
-      const t: MigrateTab = isTab(next) ? next : 'replace'
+      const t: MigrateTab = tabFromParam(next) ?? 'replace'
       if (embedded) {
         setEmbedTab(t) // local only — don't pollute the global store
         return
       }
       setTabStore(t)
       const sp = new URLSearchParams(searchParams)
-      sp.set('tab', t)
+      // The first tab has no ?tab=; the others carry the slug of their visible label.
+      if (t === 'replace') sp.delete('tab')
+      else sp.set('tab', tabSlug(t))
+      sp.delete('support')
       // Leaving a tab ends a product deep link — otherwise returning to the
       // tab would silently re-apply a stale filter.
       // PR 2: the same goes for every one-off link param (?vendor=, ?q=, ?open=
@@ -410,7 +449,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
       // current the whole product list is, only individual rows' own
       // verified-pill tooltips (which needed expanding to see).
       dataSource: softwareMetadata
-        ? `${softwareMetadata.filename} • Catalog as of ${softwareMetadata.lastUpdate.toLocaleDateString()}`
+        ? formatDataSourceLine(softwareMetadata.filename, softwareMetadata.lastUpdate)
         : undefined,
       // FIX 2026-08-02 (Grade-A remediation): this page used to render its
       // own second ShareButton next to PageHeader — the exact "one control,
@@ -430,72 +469,52 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
     return () => clearPageActions()
   }, [embedded, hasSelection, itemOpen, shareUrl])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). MigrateWorkbenchEmbed.tsx
-  // renders this same component inside the simulation via `embedded` (this
-  // page's own equivalent of Threats/Library/Compliance's `simEmbed` prop —
-  // a different name, same real risk), so `embedded` must win over
-  // isMobileShell regardless of viewport width.
-  if (isMobileShell && !embedded) {
-    return <MobileMigrateView />
-  }
+  const header = embedded ? null : (
+    <PageHeader
+      eyebrow="Migrate"
+      title="PQC Migration Workbench"
+      summary="Explore catalog evidence and build an illustrative post-quantum migration sequence."
+      count={{ value: softwareData.length, unit: 'records' }}
+      titleClassName="page-title"
+      forYou={persona ? forYou : undefined}
+    />
+  )
 
-  return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 pb-12 pt-4 sm:px-6">
-      {!embedded && (
-        <PageHeader
-          icon={TrendingUp}
-          title="PQC Migration Workbench"
-          description="Explore catalog evidence and build an illustrative post-quantum migration sequence."
-          // NOTE (merge, 2026-08-02): this branch added viewType="Migrate"
-          // and a dataSource prop here to give the catalog's 907
-          // trusted_source_id-backed rows a Sources button and a visible
-          // snapshot date. Both landed on main first, via 4.38.0's
-          // page-action-strip rollout — MainLayout's ROUTE_VIEW_TYPE now maps
-          // '/migrate' -> 'Migrate' (global top-bar Sources button), and this
-          // component's own setPageActions() effect above already passes the
-          // same softwareMetadata-derived dataSource string. Re-adding them
-          // here would render both controls twice, which is exactly what that
-          // rollout existed to stop.
-        />
+  // The band's More holds the scope notes (what the catalogue is, what the examples are not).
+  const noticeMore = (
+    <div className="flex flex-col gap-2">
+      <MigrationEducationScope />
+      <CatalogScopeNote items={softwareData} />
+      {deprecatedProductCount > 0 && (
+        <p className="type-small text-muted-foreground">
+          {deprecatedProductCount} additional catalog{' '}
+          {deprecatedProductCount === 1 ? 'entry is' : 'entries are'} currently hidden pending
+          downloadable proof.
+        </p>
       )}
+    </div>
+  )
 
-      {!embedded && persona && <PersonaPageNote route="/migrate" className="mb-4" />}
-
-      {!embedded && <MigrationEducationScope />}
-
-      {!embedded && <CatalogScopeNote items={softwareData} />}
-
-      {/* B+ remediation 4.6 (2026-08-10): a newcomer meets an unfiltered vendor
-          catalog they have no basis to evaluate. Their question is not "which
-          product" but "is anyone actually doing this" — answered here, from the
-          live catalog, and counting only products whose support we hold a proof
-          document for. */}
-      {!embedded && persona === 'curious' && <WhoHasMovedPanel />}
-
-      {/* B+ remediation 4.6 (2026-08-10): the page answers a question neither
-          of these roles asked. An executive wants to know whether their
-          suppliers have committed; a researcher wants the corpus of claims and
-          what backs each. Both are rendered from data the catalog already
-          holds, so neither can assert more than the rows support. */}
-      {!embedded && persona === 'executive' && <VendorCommitmentPanel />}
-      {!embedded && persona === 'researcher' && <ClaimsAndEvidencePanel />}
-
-      {!embedded && priorSelection && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+  const notices = !embedded && (
+    <>
+      {priorSelection && (
+        <div
+          data-notice
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-card px-3 py-2 type-small"
+        >
           <span>Viewing a shared product selection.</span>
-          <Button variant="outline" size="sm" onClick={undoSharedSelection} className="gap-1.5">
+          <RoleButton dense emphasis="secondary" onClick={undoSharedSelection}>
             <Undo2 size={14} aria-hidden />
             Restore my selection
-          </Button>
+          </RoleButton>
         </div>
       )}
-
-      {!embedded && historicalProduct && (
-        <div className="my-4">
-          <Button
-            variant="ghost"
+      {historicalProduct && (
+        <div data-notice className="flex flex-col gap-2">
+          <RoleButton
+            dense
+            emphasis="quiet"
+            className="self-start"
             onClick={() =>
               setSearchParams(
                 (sp) => {
@@ -508,13 +527,12 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
             }
           >
             Close historical record
-          </Button>
+          </RoleButton>
           <HistoricalProductDetail record={historicalProduct} />
         </div>
       )}
-
-      {!embedded && productLinkNotice && (
-        <div className="mt-3">
+      {productLinkNotice && (
+        <div data-notice>
           <DeepLinkNotice
             kind="not-found"
             message={productLinkNotice}
@@ -522,22 +540,22 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           />
         </div>
       )}
-
-      {!embedded && elsewhereProducts.length > 0 && (
+      {elsewhereProducts.length > 0 && (
         <div
           role="status"
+          data-notice
           data-testid="deeplink-elsewhere"
-          className="mt-3 rounded-2xl border border-border bg-muted/30 p-3 text-sm"
+          className="rounded-2xl border border-border bg-muted/30 p-3 type-small"
         >
           <p>Some linked products are in other categories:</p>
           <ul className="mt-1 list-disc pl-5">
             {elsewhereProducts.map((g) => (
               <li key={g.domain}>
                 <Link
-                  to={`/migrate?tab=replace&productIds=${g.products
+                  to={`/migrate?productIds=${g.products
                     .map((p) => encodeURIComponent(p.productId))
                     .join(',')}`}
-                  className="text-primary underline underline-offset-2"
+                  className="text-primary-legible underline underline-offset-2"
                 >
                   {DOMAINS[g.domain].label}
                 </Link>
@@ -548,86 +566,132 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           </ul>
         </div>
       )}
+    </>
+  )
 
-      <div className="mt-2">
-        <PostureCommandCenter posture={posture} onGoToReplace={() => setTab('replace')} />
-      </div>
+  const notice = embedded ? null : (
+    <>
+      <NoticeLine notA="a readiness or compliance assessment" more={noticeMore} />
+      {notices}
+    </>
+  )
 
-      <Tabs value={activeTab} onValueChange={setTab} className="mt-5">
-        <TabsList>
-          <TabsTrigger value="replace">
-            <ArrowRightLeft size={15} className="mr-1.5" aria-hidden />
-            <span className="hidden sm:inline">Replace what you own</span>
-            <span className="sm:hidden">Replace</span>
-          </TabsTrigger>
-          <TabsTrigger value="plan">
-            <BarChart3 size={15} className="mr-1.5" aria-hidden />
-            <span className="hidden sm:inline">Plan &amp; sequence</span>
-            <span className="sm:hidden">Plan</span>
-            {posture.plannedAssets.length > 0 && (
-              <span className="ml-1.5 rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary">
-                {posture.plannedAssets.length}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="roadmaps">
-            <MapIcon size={15} className="mr-1.5" aria-hidden />
-            <span className="hidden sm:inline">Vendor roadmaps</span>
-            <span className="sm:hidden">Vendors</span>
-          </TabsTrigger>
-          <TabsTrigger value="vendorrisk">
-            <ShieldAlert size={15} className="mr-1.5" aria-hidden />
-            <span className="hidden sm:inline">Evidence gaps</span>
-            <span className="sm:hidden">Evidence</span>
-          </TabsTrigger>
-          <TabsTrigger value="vulns">
-            <Bug size={15} className="mr-1.5" aria-hidden />
-            <span className="hidden sm:inline">Vulnerabilities</span>
-            <span className="sm:hidden">CVEs</span>
-          </TabsTrigger>
-        </TabsList>
+  const tabId = (slug: string) => `migrate-${instanceId}-${slug}-tab`
+  const panelId = (slug: string) => `migrate-${instanceId}-${slug}-panel`
+  const tabs = (
+    <PageTabBar
+      tabs={MIGRATE_TABS.map((t) => ({
+        slug: t.slug,
+        label: t.label,
+        count:
+          t.key === 'plan' && posture.plannedAssets.length > 0
+            ? posture.plannedAssets.length
+            : undefined,
+      }))}
+      value={tabSlug(activeTab)}
+      onChange={(slug) => {
+        restoreTabFocus.current =
+          slug !== tabSlug(activeTab) && document.activeElement?.getAttribute('role') === 'tab'
+        setTab(slug)
+      }}
+      label="Migrate"
+      tabId={tabId}
+      panelId={panelId}
+    />
+  )
 
-        <TabsContent value="replace" className="mt-4">
-          <ReplaceTab
-            persona={persona}
-            initialDomain={productLink?.domain ?? urlDomain ?? focus?.domain}
-            initialFilter={productLink?.filter}
-            initialProductIds={productLink?.productIds}
-            deepLinkKey={productLink?.key}
-            expandProductId={productLink?.expandId}
-            openProductId={urlProductId}
-            onViewChange={embedded ? undefined : onReplaceViewChange}
-            urlFilter={urlReplaceFilter}
-            urlFacets={urlReplaceFacets}
-            onFilterStateChange={embedded ? undefined : onReplaceFilterStateChange}
-            onProductOpen={embedded ? undefined : onProductOpen}
-            onProductClose={embedded ? undefined : onProductClose}
-            onGoToRoadmaps={() => setTab('roadmaps')}
-          />
-        </TabsContent>
-        <TabsContent value="plan" className="mt-4">
-          <PlanTab
-            posture={posture}
-            onGoToReplace={() => setTab('replace')}
-            openRef={openParam ?? undefined}
-            onOpenChange={embedded ? undefined : onOpenChange}
-          />
-        </TabsContent>
-        <TabsContent value="roadmaps" className="mt-4">
-          <RoadmapsTab
-            focusVendorId={vendorLink?.vendorId}
-            focusKey={vendorLink?.key}
-            openRef={openParam ?? undefined}
-            onVendorChange={embedded ? undefined : onVendorChange}
-          />
-        </TabsContent>
-        <TabsContent value="vendorrisk" className="mt-4">
-          <VendorConcentrationRiskPanel openRef={openParam ?? undefined} />
-        </TabsContent>
-        <TabsContent value="vulns" className="mt-4">
-          <VulnerabilitiesTab />
-        </TabsContent>
-      </Tabs>
-    </div>
+  const frame: MigrateFrame = {
+    header,
+    notice,
+    tabs,
+    tabPanel: { id: panelId(tabSlug(activeTab)), labelledBy: tabId(tabSlug(activeTab)) },
+    isPhone,
+    className: embedded ? undefined : 'mx-auto w-full max-w-[1180px] px-4 pb-12 pt-4 sm:px-6',
+  }
+
+  // Role-picked panels follow the list as named closed sections (decision 115).
+  const roleSections: ShapeSection[] = embedded
+    ? []
+    : [
+        ...(persona === 'curious'
+          ? [
+              {
+                id: 'who-has-moved',
+                title: 'Who has moved',
+                summary: 'Whether anyone is actually shipping post-quantum support',
+                content: <WhoHasMovedPanel />,
+              },
+            ]
+          : []),
+        ...(persona === 'executive'
+          ? [
+              {
+                id: 'vendor-commitment',
+                title: 'Supplier commitment',
+                summary: 'Whether the vendors in the catalogue have committed',
+                content: <VendorCommitmentPanel />,
+              },
+            ]
+          : []),
+        ...(persona === 'researcher'
+          ? [
+              {
+                id: 'claims-and-evidence',
+                title: 'Claims and evidence',
+                summary: 'What the catalogue claims and what backs each claim',
+                content: <ClaimsAndEvidencePanel />,
+              },
+            ]
+          : []),
+      ]
+
+  return (
+    <>
+      {activeTab === 'replace' && (
+        <ReplaceTab
+          frame={frame}
+          roleSections={roleSections}
+          persona={persona}
+          initialDomain={productLink?.domain ?? urlDomain ?? focus?.domain}
+          initialFilter={productLink?.filter}
+          initialProductIds={productLink?.productIds}
+          deepLinkKey={productLink?.key}
+          expandProductId={productLink?.expandId}
+          openProductId={urlProductId}
+          onViewChange={embedded ? undefined : onReplaceViewChange}
+          urlFilter={urlReplaceFilter}
+          urlFacets={urlReplaceFacets}
+          urlSupport={urlReplaceSupport}
+          onFilterStateChange={embedded ? undefined : onReplaceFilterStateChange}
+          onProductOpen={embedded ? undefined : onProductOpen}
+          onProductClose={embedded ? undefined : onProductClose}
+          onGoToRoadmaps={() => setTab('roadmaps')}
+        />
+      )}
+      {activeTab === 'plan' && (
+        <PlanTab
+          frame={frame}
+          posture={posture}
+          onGoToReplace={() => setTab('replace')}
+          openRef={openParam ?? undefined}
+          onOpenChange={embedded ? undefined : onOpenChange}
+        />
+      )}
+      {activeTab === 'roadmaps' && (
+        <RoadmapsTab
+          frame={frame}
+          focusVendorId={vendorLink?.vendorId}
+          focusKey={vendorLink?.key}
+          openRef={openParam ?? undefined}
+          onOpenChange={embedded ? undefined : onRoadmapOpenChange}
+          support={embedded ? undefined : searchParams.get('support')}
+          onSupportChange={embedded ? undefined : onSupportChange}
+        />
+      )}
+      {activeTab === 'vendorrisk' && (
+        <VendorConcentrationRiskPanel frame={frame} openRef={openParam ?? undefined} />
+      )}
+      {activeTab === 'vulns' && <VulnerabilitiesTab frame={frame} />}
+    </>
   )
 }

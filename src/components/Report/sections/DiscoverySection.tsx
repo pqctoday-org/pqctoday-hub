@@ -15,6 +15,8 @@
  * conceptually (as a place to learn discovery techniques), never as a data
  * source.
  */
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 import { Search, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { CollapsibleSection } from './reportContentShared'
@@ -95,16 +97,13 @@ export function DiscoverySection({
         )}
 
         <div className="pt-2 border-t border-border flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-          <Link
-            to="/learn/cbom"
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
-          >
+          <Link to="/learn/cbom" className={cn(roleButtonClass('quiet', true), 'print:hidden')}>
             <ArrowRight size={12} />
             Learn how to run a real crypto discovery pass (CBOM)
           </Link>
           <Link
             to={migrateDomainHref('discovery')}
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline print:hidden"
+            className={cn(roleButtonClass('quiet', true), 'print:hidden')}
           >
             <ArrowRight size={12} />
             Explore discovery &amp; inventory tooling

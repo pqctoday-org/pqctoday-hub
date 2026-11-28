@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { AboutView } from './AboutView'
+import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 import '@testing-library/jest-dom'
 
 // Mock dependencies
@@ -70,7 +71,8 @@ describe('AboutView', () => {
       </MemoryRouter>
     )
     // SBOM is collapsed by default — expand it first
-    const sbomHeader = screen.getAllByText('Software Bill of Materials (SBOM)')[0]
+    // (the contents rail lists the same name as a link, so ask for the section's button)
+    const sbomHeader = screen.getByRole('button', { name: /Software Bill of Materials \(SBOM\)/ })
     fireEvent.click(sbomHeader)
     // Verify a few key packages from the SBOM list
     expect(screen.getByText('React')).toBeInTheDocument()
@@ -189,23 +191,75 @@ describe('AboutView', () => {
     }
   })
 
-  // Mobile UX layer (Phase 7). AboutView is never sim-embedded (no widget
-  // under shared/widgets imports it), so unlike Threats/Library this needs
-  // no simEmbed comparison — just confirm the branch fires.
-  describe('mobile shell guard', () => {
+  // A phone shows this same page (no separate phone About); only the side gutter differs.
+  describe('on a phone', () => {
     afterEach(() => {
       mockUseIsMobileShell.mockReturnValue(false)
     })
 
-    it('renders the mobile screen when isMobileShell is true', () => {
+    it('shows the same page with the one H1 and every section, inside a gutter', () => {
       mockUseIsMobileShell.mockReturnValue(true)
-      render(
+      const { container } = render(
         <MemoryRouter>
           <AboutView />
         </MemoryRouter>
       )
-      expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument()
-      expect(screen.queryByText('Transparency & Disclaimer')).not.toBeInTheDocument()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(screen.getAllByText('Transparency & Disclaimer').length).toBeGreaterThan(0)
+      expect(container.firstElementChild).toHaveClass('px-4')
     })
+  })
+})
+
+describe('AboutView as a page of prose', () => {
+  it('has one visible H1, a contents rail that lists every section, and four count tiles', () => {
+    render(
+      <MemoryRouter>
+        <AboutView />
+      </MemoryRouter>
+    )
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    const rail = screen.getByRole('navigation', { name: 'Contents' })
+    expect(rail.querySelectorAll('a[href^="#about-"]').length).toBeGreaterThanOrEqual(10)
+    expect(document.getElementById('about-sbom')).toHaveAttribute(
+      'data-workshop-target',
+      'section-sbom'
+    )
+    expect(screen.getByText('library records')).toBeInTheDocument()
+    expect(screen.getByText('vendors')).toBeInTheDocument()
+  })
+
+  it('is block 11 prose plus four tiles (sources, library records, algorithms, vendors), the numbers read from the data files, every section anchored', () => {
+    render(
+      <MemoryRouter>
+        <AboutView />
+      </MemoryRouter>
+    )
+    const tiles = Array.from(document.querySelectorAll('[data-stat-tile]'))
+    expect(tiles).toHaveLength(4)
+    const counts = [SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT].map((n) =>
+      n.toLocaleString('en-GB')
+    )
+    for (const count of counts) {
+      expect(
+        tiles.some((t) => t.textContent?.includes(count)),
+        count
+      ).toBe(true)
+    }
+    for (const slug of [
+      'vision',
+      'personalization',
+      'release-notes',
+      'transparency',
+      'trust-engine',
+      'data-foundation',
+      'sbom',
+      'security-audit',
+      'data-privacy',
+      'license',
+      'rag-ai',
+    ]) {
+      expect(document.getElementById(`about-${slug}`), slug).not.toBeNull()
+    }
   })
 })

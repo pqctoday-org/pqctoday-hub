@@ -328,13 +328,13 @@ describe('SLH-DSA pre-hash NIST ACVP vectors against the real Rust engine', () =
         for (const context of ['x'.repeat(256), 'é'.repeat(128)]) {
           expect(() =>
             SoftHSM.hsm_slhdsaSign(M, session, priv, 'message', { preHash, context: enc(context) })
-          ).toThrow(/255 bytes/)
+          ).toThrow(/255 B/)
           expect(() =>
             SoftHSM.hsm_slhdsaVerify(M, session, pub, 'message', empty, {
               preHash,
               context: enc(context),
             })
-          ).toThrow(/255 bytes/)
+          ).toThrow(/255 B/)
         }
       }
     } finally {

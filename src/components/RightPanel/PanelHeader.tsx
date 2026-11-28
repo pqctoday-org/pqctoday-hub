@@ -64,7 +64,7 @@ export const PanelHeader: React.FC<PanelHeaderProps> = ({ title, activeTab, onCl
       className={
         docked
           ? 'min-h-[36px] min-w-[36px] shrink-0 p-1.5'
-          : 'order-last ml-auto min-h-[44px] min-w-[44px] p-2'
+          : 'order-last ml-auto min-h-touch min-w-touch p-2'
       }
       aria-label={COPY.close}
       title={COPY.close}

@@ -35,8 +35,11 @@ describe('PKILearning', () => {
   })
 
   // On a first visit (no role, objective or history) /learn opens on "All modules", the full
-  // catalogue; with a role it opens on "Your journey". Either way the catalogue is one click away.
-  const goToBrowse = () => fireEvent.click(screen.getByRole('button', { name: 'All modules' }))
+  // catalogue; with a role it opens on "Your path". Either way the catalogue is one click away.
+  const goToBrowse = () => fireEvent.click(screen.getByRole('tab', { name: 'All modules' }))
+  // The catalogue lists 25 modules at a time, so a module is found by its name.
+  const search = (words: string) =>
+    fireEvent.change(screen.getByLabelText('Search modules'), { target: { value: words } })
 
   it('renders the redesigned Learn header and the module catalog', () => {
     renderWithRouter()
@@ -46,18 +49,20 @@ describe('PKILearning', () => {
     // persona row was removed as a duplicate of the top bar's picker. The mode
     // toggle is this page's own chrome, so it's a stabler "landing rendered"
     // signal than a control that happened to live here.
-    expect(screen.getByRole('button', { name: 'Your journey' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Guided routing/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Your path' })).toBeInTheDocument()
 
     // Switch to Browse to see the catalog cards
     goToBrowse()
+    search('Digital Assets')
     expect(screen.getByText('Digital Assets')).toBeInTheDocument()
+    search('PKI')
     expect(screen.getByText('PKI')).toBeInTheDocument() // PKIWorkshop card title
   })
 
   it('navigates to Digital Assets module on click', async () => {
     renderWithRouter()
     goToBrowse()
+    search('Digital Assets')
 
     fireEvent.click(screen.getByText('Digital Assets'))
 
@@ -70,6 +75,7 @@ describe('PKILearning', () => {
   it('navigates to PKI Workshop module on click', async () => {
     renderWithRouter()
     goToBrowse()
+    search('PKI')
 
     fireEvent.click(screen.getByText('PKI'))
 
@@ -100,12 +106,13 @@ describe('PKILearning', () => {
     fireEvent.click(screen.getByText('Back to Dashboard'))
 
     // See the note above — same substitution, same reason.
-    expect(screen.getByRole('button', { name: 'Your journey' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Your path' })).toBeInTheDocument()
   })
 
   it('does not render its own back link on a catalog module route', async () => {
     renderWithRouter()
     goToBrowse()
+    search('Digital Assets')
 
     fireEvent.click(screen.getByText('Digital Assets'))
     expect(
@@ -130,6 +137,6 @@ describe('PKILearning', () => {
     // The legacy dashboard's view-mode radiogroup (Journey/Stack/Cards/Table) is gone —
     // /learn/legacy now redirects to the redesigned dashboard at /learn.
     expect(screen.queryByRole('radiogroup', { name: /view mode/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All modules' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'All modules' })).toBeInTheDocument()
   })
 })

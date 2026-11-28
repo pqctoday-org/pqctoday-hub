@@ -13,7 +13,7 @@ export const content: ModuleContent = {
   // module's factual claims via record_module_review.py. Leave it unset
   // (see ModuleContentTypes.ts) rather than claim a review that hasn't
   // happened; ModuleReferencesTab renders nothing when it's absent.
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('RFC 4034'),
@@ -46,11 +46,11 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    mldsa44PublicKeyBytes: '1,312 bytes',
-    mldsa44SigBytes: '2,420 bytes',
-    ecdsaP256SigBytes: '64 bytes',
-    slhDsa128sSigBytes: '7,856 bytes',
-    dnsUdpPracticalLimit: '~1,232 bytes',
+    mldsa44PublicKeyBytes: '1,312 B',
+    mldsa44SigBytes: '2,420 B',
+    ecdsaP256SigBytes: '64 B',
+    slhDsa128sSigBytes: '7,856 B',
+    dnsUdpPracticalLimit: '~1,232 B',
     ianaAlgorithmNumber: '18',
     ianaMnemonic: 'MLDSA44',
     cloudflareBlogDate: '2026-09-10',

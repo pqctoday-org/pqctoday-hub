@@ -13,36 +13,26 @@
 // /assess/legacy.
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { motion } from 'framer-motion'
-import {
-  ClipboardCheck,
-  RotateCcw,
-  PlayCircle,
-  FileBarChart,
-  X,
-  LayoutDashboard,
-} from 'lucide-react'
+import { RotateCcw, PlayCircle, FileBarChart, X, LayoutDashboard } from 'lucide-react'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import type { AssessmentMode } from '../../../store/useAssessmentStore'
 import { useComplianceSelectionStore } from '../../../store/useComplianceSelectionStore'
 import { complianceFrameworks } from '../../../data/complianceData'
 import { isSimResumePending } from '../../Simulation/simChrome'
 import { metadata } from '../../../data/industryAssessConfig'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileAssessView } from '@/components/Mobile/screens/MobileAssessView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhaseFilter } from '../../../hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '../../../data/frameworkPhases'
 import { ASSESS_STEP_MAPPINGS } from '../../../data/assessStepToCswp39'
 import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
-import { Button } from '../../ui/button'
-import { PageHeader } from '../../common/PageHeader'
+import { NoticeLine, PageHeader, RoleButton } from '@/components/grammar'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
-import { AssessTrackChooser } from './AssessTrackChooser'
 import { AssessWizardScreen } from './AssessWizardScreen'
 import { AssessReview } from './AssessReview'
 import { AssessDone } from './AssessDone'
@@ -56,6 +46,8 @@ import {
   RENDER_ORDER_QUICK,
   type AssessStepKey,
 } from './assessFlowModel'
+import { formatDataSourceLine, formatDateTime } from '@/lib/format'
+import { TRACK_INFO } from './assessFlowModel'
 
 // Legacy-order step labels (the meaning of store.currentStep). Used by the
 // resume banner + the phase overlay, identical to AssessView.
@@ -87,7 +79,8 @@ export const AssessViewRedesign: React.FC<{
   simEmbed?: boolean
   onComplete?: () => void
 }> = ({ simEmbed = false, onComplete }) => {
-  const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter(simEmbed)
+  const forYou = usePersonaForYou('/assess')
   const navigate = useNavigate()
   // In the sim embed, back the deep-link params with LOCAL state so the wizard
   // never reads/writes the /simulation route (it can't nest its own Router).
@@ -121,10 +114,6 @@ export const AssessViewRedesign: React.FC<{
   const { myFrameworks, snapshotFrameworks } = useComplianceSelectionStore()
   const recommendedMode = selectedPersona ? PERSONA_RECOMMENDED_MODE[selectedPersona] : null
   const [showResumeBanner, setShowResumeBanner] = useState(false)
-  // Set when the reader deliberately leaves the wizard for the track chooser
-  // (Back on step 1, Retake). Without it the persona auto-skip below would put
-  // them straight back into their recommended track.
-  const [chooserForced, setChooserForced] = useState(false)
   // Local view state: which screen of the flow is showing. A completed
   // assessment does NOT auto-jump anywhere — the user lands on the wizard (their
   // saved answers) and chooses: edit + regenerate, or use the "View Report" banner.
@@ -224,7 +213,6 @@ export const AssessViewRedesign: React.FC<{
     const m = searchParams.get('mode')
     if (m !== 'quick' && m !== 'comprehensive') return
     const current = useAssessmentStore.getState().assessmentMode
-    setChooserForced(false)
     if (current !== m) {
       setAssessmentMode(m)
       if (current === 'quick' && m === 'comprehensive') {
@@ -243,16 +231,17 @@ export const AssessViewRedesign: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
-  // Persona-aware auto-skip of the chooser — render-time derivation (no effect),
-  // identical to AssessView. Respects ?mode / ?prefs=off / prior mode.
-  const personaAutoSkipApplies =
-    !chooserForced &&
-    !assessmentMode &&
-    !!recommendedMode &&
-    searchParams.get('prefs') !== 'off' &&
-    !searchParams.get('mode')
-  const effectiveAssessmentMode: AssessmentMode | null =
-    assessmentMode ?? (personaAutoSkipApplies ? recommendedMode : null)
+  // The page opens on step 1 of Fast track under the Fast / Full tabs (there is no chooser); the
+  // reader's own pick of a tab is kept. The role's recommended track is named in the report line.
+  const effectiveAssessmentMode: AssessmentMode = assessmentMode ?? 'quick'
+  // Once the reader has answered the first question the track on screen is stored with the answers.
+  useEffect(() => {
+    if (!assessmentMode && industry) setAssessmentMode('quick')
+  }, [assessmentMode, industry, setAssessmentMode])
+
+  // From the second question on, the header is its title line: the question and Continue stay on
+  // one screen. The chooser, review and done screens keep the full header.
+  const compactHeader = screen === 'wizard' && currentStep > 0
 
   const personaSeesBusinessCenter = selectedPersona
     ? (PERSONA_NAV_PATHS[selectedPersona]?.includes('/business') ?? false)
@@ -260,15 +249,8 @@ export const AssessViewRedesign: React.FC<{
 
   useSeedAssessFromPersona()
 
-  const handleStart = (mode: AssessmentMode) => {
-    setChooserForced(false)
-    setAssessmentMode(mode)
-  }
-
-  // Leave the wizard for the chooser. Forces the chooser past the persona
-  // auto-skip and drops any ?mode= so neither sends the reader back in.
-  const exitToChooser = () => {
-    setChooserForced(true)
+  // Back to the start (Retake): no track picked, so the page opens on step 1 again.
+  const backToStart = () => {
     setAssessmentMode(null)
     setSearchParams(
       (prev) => {
@@ -290,7 +272,6 @@ export const AssessViewRedesign: React.FC<{
    * is what someone evaluating the tool actually wants to look at.
    */
   const handleStartScenario = (estateId: string) => {
-    setChooserForced(false)
     useAssessmentStore.getState().loadReferenceEstate(estateId)
     setScreen('review')
   }
@@ -299,9 +280,7 @@ export const AssessViewRedesign: React.FC<{
   // across the switch when it exists in the new track; otherwise restart at step 0.
   const handleSwitchTrack = (mode: AssessmentMode) => {
     if (mode === effectiveAssessmentMode) return
-    const curKey = effectiveAssessmentMode
-      ? keyAtStoreIndex(effectiveAssessmentMode, currentStep)
-      : undefined
+    const curKey = keyAtStoreIndex(effectiveAssessmentMode, currentStep)
     setAssessmentMode(mode)
     const upgradeLanding =
       effectiveAssessmentMode === 'quick' && mode === 'comprehensive' ? upgradeToFullStep() : null
@@ -319,7 +298,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Edit a specific answer from the review screen.
   const editFromReview = (key: AssessStepKey) => {
-    if (effectiveAssessmentMode) setStep(storeIndexOf(effectiveAssessmentMode, key))
+    setStep(storeIndexOf(effectiveAssessmentMode, key))
     setEditingFromReview(true)
     setScreen('wizard')
   }
@@ -363,7 +342,7 @@ export const AssessViewRedesign: React.FC<{
   // Retake from done → clear answers, back to the chooser.
   const retake = () => {
     reset()
-    exitToChooser()
+    backToStart()
     setScreen('wizard')
   }
 
@@ -393,9 +372,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Position + label as the wizard's own rail shows them (render order), not the
   // legacy-order number that `currentStep` indexes.
-  const resume = effectiveAssessmentMode
-    ? resumePosition(effectiveAssessmentMode, currentStep)
-    : null
+  const resume = resumePosition(effectiveAssessmentMode, currentStep)
 
   // Register this page's actions with the global top bar (page-action-strip
   // rollout, 2026-08-01) — info/endorse/flag render there now, not as a row
@@ -408,7 +385,7 @@ export const AssessViewRedesign: React.FC<{
     setPageActions({
       title: 'PQC Risk Assessment',
       dataSource: metadata
-        ? `${metadata.filename} • Updated: ${metadata.lastUpdate.toLocaleDateString()}`
+        ? formatDataSourceLine(metadata.filename, metadata.lastUpdate)
         : undefined,
       endorseUrl: buildEndorsementUrl({
         category: 'pqc-tool-endorsement',
@@ -436,220 +413,154 @@ export const AssessViewRedesign: React.FC<{
     return () => clearPageActions()
   }, [simEmbed])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before the desktop JSX — a pure early return
-  // with zero risk to the flag-off path (Rule 1). AssessViewRedesign is
-  // rendered directly inside the simulation via simEmbed (SimulationView.tsx
-  // passes it inline, no separate AssessEmbed.tsx wrapper), so simEmbed must
-  // win over isMobileShell regardless of viewport width, same as Threats/
-  // Library/Compliance/Migrate.
-  if (isMobileShell && !simEmbed) {
-    return <MobileAssessView />
-  }
+  // The reference-estate offer: its own closed section after the step, only at the start of an
+  // untouched wizard. It goes as soon as the reader answers anything, so it never sits over work in
+  // progress.
+  const estateOffer =
+    screen === 'wizard' && currentStep === 0 && assessmentStatus !== 'complete' && !industry ? (
+      <>
+        <p className="type-small text-muted-foreground">
+          Assess a documented example organisation instead — every question pre-answered, and the
+          report says on its face that it came from a reference estate.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {REFERENCE_ESTATES.map((estate) => (
+            <RoleButton
+              key={estate.id}
+              emphasis="secondary"
+              dense
+              onClick={() => handleStartScenario(estate.id)}
+              title={estate.basis}
+            >
+              {estate.label}
+            </RoleButton>
+          ))}
+        </div>
+      </>
+    ) : null
 
-  return (
-    <div className="animate-fade-in">
-      {!simEmbed && (
-        <>
-          <PageHeader
-            icon={ClipboardCheck}
-            title="PQC Risk Assessment"
-            description="Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps."
-          />
-          <PersonaPageNote route="/assess" className="mb-6" />
-          <div className="mb-6 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+  // The page header (decisions 114 and 25: from the second question on, its title line only).
+  const header = simEmbed ? undefined : (
+    <PageHeader
+      eyebrow={compactHeader ? undefined : 'Assess'}
+      title="PQC Risk Assessment"
+      summary={
+        compactHeader
+          ? undefined
+          : 'Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps.'
+      }
+      count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
+      titleClassName="page-title"
+      forYou={compactHeader ? undefined : forYou}
+    />
+  )
+
+  // The notice band: one slim line whose More holds the full note. A phase overlay, a finished
+  // assessment and a saved one in progress are notes of the same band (decision 115: no second banner
+  // above the step), each one line with its own actions.
+  const showCompleteNote = !simEmbed && assessmentStatus === 'complete' && screen === 'wizard'
+  const showResumeNote =
+    showResumeBanner && !!lastWizardUpdate && assessmentStatus !== 'complete' && screen === 'wizard'
+  const notice = simEmbed ? undefined : (
+    <>
+      <NoticeLine
+        notA="a scan, audit, or compliance determination"
+        more={
+          <>
             <strong className="text-foreground">Educational self-assessment.</strong> Results are a
             transparent prioritization model based on your answers and stated defaults. They are not
             a scan, audit, compliance determination, certification result, or prediction of when a
             cryptographically relevant quantum computer will arrive.
-          </div>
-        </>
-      )}
-
-      {/* Phase overlay banner (additive). */}
+          </>
+        }
+      />
       {phase && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-          data-testid="assess-phase-banner"
-        >
-          <div className="glass-panel border-l-4 border-l-primary p-4">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
+        <div data-testid="assess-phase-banner">
+          <NoticeLine
+            text={
+              <>
+                <strong>
                   {phase.number !== null ? `Phase ${phase.number} — ` : ''}
                   {phase.name}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{phase.tagline}</p>
+                </strong>
+                . {phase.tagline}
                 {phaseSteps.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Assess steps for this phase:{' '}
-                    <span className="font-medium text-foreground/80">
-                      {phaseSteps.map((s) => s.label).join(' · ')}
-                    </span>
-                  </p>
+                  <> Assess steps for this phase: {phaseSteps.map((s) => s.label).join(' · ')}</>
                 )}
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
+              </>
+            }
+            actions={
+              <RoleButton
+                emphasis="quiet"
+                dense
                 onClick={clearPhase}
-                className="shrink-0 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 data-testid="assess-clear-phase"
               >
-                <X size={12} />
+                <X size={12} aria-hidden="true" />
                 Clear phase
-              </Button>
-            </div>
-          </div>
-        </motion.div>
+              </RoleButton>
+            }
+          />
+        </div>
       )}
-
-      {/* Already-complete banner — lets a returning user choose: edit the
-          answers below, or jump to their existing report. Hidden on the
-          review/done screens (which carry their own report CTA). */}
-      {!simEmbed && assessmentStatus === 'complete' && screen === 'wizard' && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <div className="glass-panel border-l-4 border-l-success p-4">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-sm text-foreground">
-                Your assessment is complete. Edit any answer below to update it, view your
-                educational report, or open the Business Center to explore next steps.
-              </p>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/report')}
-                  className="gap-1.5 text-xs font-semibold"
-                >
-                  <FileBarChart size={12} />
-                  View Report
-                </Button>
-                {personaSeesBusinessCenter && (
-                  <Button
-                    variant="gradient"
-                    size="sm"
-                    onClick={() => navigate('/business')}
-                    className="gap-1.5 text-xs font-semibold"
-                  >
-                    <LayoutDashboard size={12} />
-                    Command Center
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Resume banner — Continue-first hierarchy. */}
-      {showResumeBanner &&
-        lastWizardUpdate &&
-        assessmentStatus !== 'complete' &&
-        screen === 'wizard' && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6"
-          >
-            <div className="glass-panel border-l-4 border-l-primary p-4">
-              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">Resume saved assessment?</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    You left off at step{' '}
-                    {resume ? `${resume.position} of ${resume.total}` : currentStep + 1}
-                    {resume ? ` (${resume.label})` : ''} on{' '}
-                    {new Date(lastWizardUpdate).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
-                    .
-                  </p>
-                </div>
-                <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowResumeBanner(false)}
-                    className="gap-1.5 text-xs font-semibold"
-                  >
-                    <PlayCircle size={12} />
-                    Continue
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      reset()
-                      setShowResumeBanner(false)
-                    }}
-                    className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-                  >
-                    <RotateCcw size={12} />
-                    Start over
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-      {/* B+ remediation 4.4 (2026-08-10), placement corrected by a rendered-UI
-          probe. The reference-estate offer lives on the track chooser — but
-          `personaAutoSkipApplies` skips that chooser for EVERY persona with a
-          recommended mode, which is all six. So the offer was unreachable for
-          exactly the readers it was written for.
-
-          Repeated here, once, at the very start of an untouched wizard: same
-          problem the review named (a reader asked to describe an estate they do
-          not have), and this is where they actually meet it. It disappears the
-          moment they answer anything, so it never sits over work in progress. */}
-      {effectiveAssessmentMode &&
-        screen === 'wizard' &&
-        currentStep === 0 &&
-        assessmentStatus !== 'complete' &&
-        !industry && (
-          <div className="mb-4 rounded-2xl border border-border bg-muted/20 p-3">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">
-                No estate of your own to describe?
-              </span>{' '}
-              Assess a documented example organisation instead — every question pre-answered, and
-              the report says on its face that it came from a reference estate.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {REFERENCE_ESTATES.map((estate) => (
-                <Button
-                  key={estate.id}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleStartScenario(estate.id)}
-                  title={estate.basis}
-                >
-                  {estate.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
-
-      {!effectiveAssessmentMode ? (
-        <AssessTrackChooser
-          onStart={handleStart}
-          onStartScenario={handleStartScenario}
-          recommendedMode={recommendedMode}
+      {showCompleteNote && (
+        <NoticeLine
+          text="Your assessment is complete. Edit any answer below to update it, view your educational report, or open the Business Center to explore next steps."
+          actions={
+            <>
+              <RoleButton emphasis="quiet" dense onClick={() => navigate('/report')}>
+                <FileBarChart size={12} aria-hidden="true" />
+                View Report
+              </RoleButton>
+              {personaSeesBusinessCenter && (
+                <RoleButton emphasis="quiet" dense onClick={() => navigate('/business')}>
+                  <LayoutDashboard size={12} aria-hidden="true" />
+                  Command Center
+                </RoleButton>
+              )}
+            </>
+          }
         />
-      ) : screen === 'review' ? (
+      )}
+      {showResumeNote && (
+        <NoticeLine
+          text={
+            <>
+              <strong>Resume saved assessment?</strong> You left off at step{' '}
+              {resume ? `${resume.position} of ${resume.total}` : currentStep + 1}
+              {resume ? ` (${resume.label})` : ''} on {formatDateTime(lastWizardUpdate!)}.
+            </>
+          }
+          actions={
+            <>
+              <RoleButton emphasis="quiet" dense onClick={() => setShowResumeBanner(false)}>
+                <PlayCircle size={12} aria-hidden="true" />
+                Continue
+              </RoleButton>
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => {
+                  reset()
+                  setShowResumeBanner(false)
+                }}
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                Start over
+              </RoleButton>
+            </>
+          }
+        />
+      )}
+    </>
+  )
+
+  return (
+    <div className={cn('animate-fade-in', phoneGutter)}>
+      {screen === 'review' ? (
         <AssessReview
+          header={header}
+          notice={notice}
           mode={effectiveAssessmentMode}
           onEdit={editFromReview}
           onBack={() => setScreen('wizard')}
@@ -657,6 +568,8 @@ export const AssessViewRedesign: React.FC<{
         />
       ) : screen === 'done' ? (
         <AssessDone
+          header={header}
+          notice={notice}
           mode={effectiveAssessmentMode}
           onViewReport={() => navigate('/report')}
           onRetake={retake}
@@ -665,10 +578,13 @@ export const AssessViewRedesign: React.FC<{
         />
       ) : (
         <AssessWizardScreen
+          header={header}
+          notice={notice}
           mode={effectiveAssessmentMode}
           onComplete={goToReview}
-          onExitToChooser={exitToChooser}
           onSwitchTrack={handleSwitchTrack}
+          recommendedMode={recommendedMode}
+          offer={estateOffer}
           onSaveEdit={
             editingFromReview
               ? () => {

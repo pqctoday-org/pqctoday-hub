@@ -390,6 +390,11 @@
    "first_turn": "strong",
    "follow": [],
    "journey": false,
+   "prior": {
+    "Tools": {
+     "type:tool": 1.6
+    }
+   },
    "w": {
     "link": 1.0,
     "name": 3.0,
@@ -514,6 +519,18 @@
     }
    },
    "fact": {
+    "follow": [
+     {
+      "dir": "forward",
+      "rel": "taught_in",
+      "w": 1.0
+     },
+     {
+      "dir": "forward",
+      "rel": "cites",
+      "w": 1.0
+     }
+    ],
     "prior": {
      "Data pages": {
       "type:framework": 0.8,
@@ -535,8 +552,8 @@
     "journey": true,
     "prior": {
      "Learn": {
-      "type:module": 0.3,
-      "type:section": 0.2
+      "type:module": 0.8,
+      "type:section": 0.3
      }
     }
    },
@@ -679,6 +696,15 @@
      "Data pages": [
       "type:page",
       "type:release"
+     ],
+     "Learn": [
+      "type:page"
+     ],
+     "References": [
+      "type:page"
+     ],
+     "Tools": [
+      "type:page"
      ]
     },
     "prior": {
@@ -726,7 +752,8 @@
       "path:/playground",
       "path:/openssl",
       "path:/simulation",
-      "path:/learn"
+      "path:/learn",
+      "path:/business/tools"
      ]
     },
     "prior": {
@@ -1580,7 +1607,6 @@
    "leader": "Hub leaders",
    "lesson": "Hub tools",
    "library": "Hub library",
-   "module": "Hub curriculum",
    "patent": "Hub patent records",
    "product": "Hub product catalogue",
    "source": "Hub trusted sources",

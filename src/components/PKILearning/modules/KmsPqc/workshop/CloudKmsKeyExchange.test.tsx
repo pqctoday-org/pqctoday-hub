@@ -211,9 +211,9 @@ describe('CloudKmsKeyExchange', () => {
     await user.click(screen.getByRole('button', { name: /Run simulation/ }))
     await waitFor(() => expect(calls.classical).toBe(1))
     expect(
-      await screen.findByText(/Wrapped blob: 536 bytes = 384 bytes RSA-OAEP \+ 152 bytes AES-KWP/)
+      await screen.findByText(/Wrapped blob: 536 B = 384 B RSA-OAEP \+ 152 B AES-KWP/)
     ).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(/the imported key matches the original/)
+    expect(screen.getByText(/the imported key matches the original/)).toBeInTheDocument()
     expect(hsmStub.addStepLog).toHaveBeenCalled()
   })
 
@@ -225,8 +225,10 @@ describe('CloudKmsKeyExchange', () => {
     await user.click(screen.getByRole('button', { name: /Run simulation/ }))
     await waitFor(() => expect(calls.hpke).toHaveLength(1))
     expect(calls.hpke[0]).toMatchObject({ engine: 'candidate', suite: { id: 'xwing' } })
-    expect(await screen.findByText(/Sent: 1168 bytes/)).toBeInTheDocument()
-    expect(screen.getByText(/1168 bytes sent \(enc/)).toBeInTheDocument()
+    expect(await screen.findByText(/Sent: 1168 B/)).toBeInTheDocument()
+    const measured = within(screen.getByRole('table', { name: 'Measured in your runs' }))
+    expect(measured.getByText('1,168 B')).toBeInTheDocument()
+    expect(measured.getByText(/^enc ‖ ciphertext; engine:/)).toBeInTheDocument()
   })
 
   it('offers the v3.2 interoperability check only when the engine is not already v3.2', async () => {

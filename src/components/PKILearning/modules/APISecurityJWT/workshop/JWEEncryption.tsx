@@ -2,7 +2,8 @@
 import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 
 import React, { useState, useCallback, useMemo } from 'react'
-import { Lock, Unlock, ArrowRight, Key, XCircle, CheckCircle } from 'lucide-react'
+import { Lock, Unlock, ArrowRight, Key } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD } from '../constants'
 import { base64urlDecode, base64urlEncode, bytesToHex } from '../jwtUtils'
 import {
@@ -33,7 +34,7 @@ const stepsFor = (alg: HpkeJweAlg): { id: JWEStep; label: string; description: s
     {
       id: 'keygen',
       label: `1. Generate ${s.kemName} Keypair`,
-      description: `The recipient generates a ${s.kemName} keypair and publishes the public key (${s.Npk.toLocaleString()} bytes) as an "AKP" JWK with "alg": "${alg}". The private key is a ${s.Nsk}-byte seed.${
+      description: `The recipient generates a ${s.kemName} keypair and publishes the public key (${s.Npk.toLocaleString()} B) as an "AKP" JWK with "alg": "${alg}". The private key is a ${s.Nsk} B seed.${
         s.kind === 'pq-t-hybrid'
           ? ' MLKEM768-X25519 is the X-Wing hybrid: an attacker has to break both ML-KEM-768 and X25519.'
           : ''
@@ -47,7 +48,7 @@ const stepsFor = (alg: HpkeJweAlg): { id: JWEStep; label: string; description: s
     {
       id: 'seal',
       label: '3. HPKE Seal',
-      description: `HPKE runs Encap(pk) to get a shared secret and a ${s.Nenc.toLocaleString()}-byte encapsulated secret, derives the AEAD key and nonce with the single-stage SHAKE256 KDF, and encrypts the payload with AES-256-GCM using AAD = ASCII(BASE64URL(protected header)). The 16-byte GCM tag is part of the HPKE ciphertext.`,
+      description: `HPKE runs Encap(pk) to get a shared secret and a ${s.Nenc.toLocaleString()} B encapsulated secret, derives the AEAD key and nonce with the single-stage SHAKE256 KDF, and encrypts the payload with AES-256-GCM using AAD = ASCII(BASE64URL(protected header)). The 16 B GCM tag is part of the HPKE ciphertext.`,
     },
     {
       id: 'assemble',
@@ -391,8 +392,8 @@ export const JWEEncryption: React.FC = () => {
         </div>
         <p className="text-[10px] text-muted-foreground mt-2">
           JWE keeps its 5 parts. In HPKE Integrated Encryption the Encrypted Key carries the HPKE
-          encapsulated secret ({suite.Nenc.toLocaleString()} bytes for {alg}), and the IV and Tag
-          stay empty because HPKE manages its own nonce and puts the GCM tag inside the ciphertext.
+          encapsulated secret ({suite.Nenc.toLocaleString()} B for {alg}), and the IV and Tag stay
+          empty because HPKE manages its own nonce and puts the GCM tag inside the ciphertext.
         </p>
       </div>
 
@@ -501,7 +502,7 @@ export const JWEEncryption: React.FC = () => {
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] font-bold text-primary mb-1">
               {HPKE_JWE_SUITES[keys.alg].kemName} public key ({keys.pubKey.length.toLocaleString()}{' '}
-              bytes) — JWK {'{'} &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;{keys.alg}
+              B) — JWK {'{'} &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;{keys.alg}
               &quot; {'}'}
               {keys.hsmKeys && (
                 <span className="ml-2 text-muted-foreground font-normal">
@@ -541,7 +542,7 @@ export const JWEEncryption: React.FC = () => {
                 bg: 'bg-muted',
               },
               {
-                label: `Ciphertext (HPKE / AES-256-GCM, ${result.ciphertextBytes} B incl. 16-byte tag)`,
+                label: `Ciphertext (HPKE / AES-256-GCM, ${result.ciphertextBytes} B incl. 16 B tag)`,
                 value: result.ciphertextB64,
                 color: 'text-destructive',
                 bg: 'bg-destructive/10',
@@ -571,7 +572,7 @@ export const JWEEncryption: React.FC = () => {
               <div className="text-[10px] font-bold text-foreground mb-1">Total JWE Size</div>
               <div className="text-sm font-mono font-bold text-foreground">
                 {result.fullToken.length.toLocaleString()} characters (
-                {(result.fullToken.length / 1024).toFixed(1)} KB)
+                {(result.fullToken.length / 1024).toFixed(1)} KiB)
               </div>
             </div>
           </div>
@@ -584,9 +585,7 @@ export const JWEEncryption: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <Unlock size={16} className="text-success" />
             <h4 className="text-sm font-bold text-foreground">Decrypted Payload</h4>
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
-              GCM tag verified
-            </span>
+            <Verdict word="Valid" detail="GCM tag verified" />
           </div>
           <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
             {(() => {
@@ -606,8 +605,8 @@ export const JWEEncryption: React.FC = () => {
       )}
 
       {decryptError && (
-        <div className="rounded-lg p-3 border border-destructive/50 bg-destructive/10 text-xs text-status-error flex items-center gap-2">
-          <XCircle size={14} /> {decryptError}
+        <div className="rounded-lg p-3 border border-border text-xs">
+          <Verdict word="Fail" detail={decryptError} />
         </div>
       )}
 
@@ -631,15 +630,8 @@ export const JWEEncryption: React.FC = () => {
           Decrypt the published {alg} example
         </Button>
         {exampleCheck && (
-          <div
-            className={`mt-3 rounded-lg p-3 border text-xs flex items-center gap-2 ${
-              exampleCheck.ok
-                ? 'border-success/50 bg-success/10 text-success'
-                : 'border-destructive/50 bg-destructive/10 text-status-error'
-            }`}
-          >
-            {exampleCheck.ok ? <CheckCircle size={14} /> : <XCircle size={14} />}
-            {exampleCheck.message}
+          <div className="mt-3 rounded-lg p-3 border border-border text-xs">
+            <Verdict word={exampleCheck.ok ? 'Pass' : 'Fail'} detail={exampleCheck.message} />
           </div>
         )}
       </div>
@@ -651,7 +643,7 @@ export const JWEEncryption: React.FC = () => {
           step, not the token format. HPKE packages &quot;encapsulate a key, derive a symmetric key,
           encrypt&quot; as one standard operation, so the same JWE layout works for classical ECDH
           suites (HPKE-0 to HPKE-7) and for ML-KEM. What does change is size: the{' '}
-          {suite.Nenc.toLocaleString()}-byte encapsulated secret makes every encrypted token roughly
+          {suite.Nenc.toLocaleString()} B encapsulated secret makes every encrypted token roughly
           1.5 KB larger than its plaintext.
         </p>
       </div>

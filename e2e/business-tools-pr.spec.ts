@@ -3,6 +3,7 @@ import { expect } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
 import { TOOL_ROUTE_META } from '../src/seo/toolRouteMeta.generated'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 const BUSINESS_TOOL_ROUTES = TOOL_ROUTE_META.filter((route) => route.kind === 'business-tool')
 
@@ -72,7 +73,13 @@ for (const route of BUSINESS_TOOL_ROUTES) {
   }) => {
     await page.goto(route.path)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('How to interpret this business tool')).toBeVisible()
+    // One level-one heading, the one-line notice, one output-kind chip and no practice box.
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('[data-fixed-line="notice"]')).toContainText('About this content')
+    await expect(page.locator('[data-chip-family="outputKind"]')).toHaveCount(1)
+    await expect(
+      page.getByText('Practice: policy scope, algorithm use and retention risk')
+    ).toHaveCount(0)
     await expect(page.getByText('Business tool not found')).toHaveCount(0)
     await expect(page.getByText('Page not found')).toHaveCount(0)
 
@@ -105,11 +112,14 @@ test('executive Cost of Inaction flow explains assumptions and never invents a p
     page.getByRole('link', { name: 'IBM 2026 global sector average (USD)' })
   ).toBeVisible()
 
-  const delayControl = page.getByLabel(/Migration delay:/)
+  // On a phone the inputs are in the Setup sheet.
+  await openSetup(page)
+  const delayControl = page.getByRole('slider', { name: /Migration delay/ })
   const initialDelay = Number(await delayControl.inputValue())
   await delayControl.focus()
   await delayControl.press('ArrowRight')
   await expect(delayControl).toHaveValue(String(initialDelay + 1))
+  await closeSetup(page)
 
   await page.getByText('Optional organization-verified consequence').click()
   await page.getByLabel('Verified annual consequence').fill('1000000')
@@ -139,9 +149,7 @@ test('Business Case Step 4 deep link and Step 5 handoff remain navigable', async
   await expect(page.getByRole('region', { name: 'Executive decision brief' })).toBeVisible()
   await page.getByRole('button', { name: /Step 5: Board Pitch Builder/ }).click()
   await expect(page.getByRole('heading', { name: 'Step 5: Board Pitch Builder' })).toBeVisible()
-  await expect(
-    page.getByRole('status').filter({ hasText: /Pre-filled.*Step 4.*Incremental NPV/i })
-  ).toBeVisible()
+  await expect(page.getByText('Seeded from Step 4')).toBeVisible()
 })
 
 test('executive quantum-impact scope preserves unknowns instead of inventing a rating', async ({
@@ -194,7 +202,7 @@ test('executive KPI dashboard separates catalog context and withholds an unsuppo
 
   const compliance = page.getByTestId('kpi-dim-compliance-gaps')
   await expect(compliance).toHaveAttribute('data-pending', 'true')
-  const complianceSlider = page.getByLabel('Compliance Gaps Closed score')
+  const complianceSlider = page.getByRole('slider', { name: 'Compliance Gaps Closed score' })
   await complianceSlider.focus()
   await complianceSlider.press('ArrowRight')
   await expect(compliance).not.toHaveAttribute('data-pending', 'true')

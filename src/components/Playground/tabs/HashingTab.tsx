@@ -123,7 +123,7 @@ export const HashingTab: React.FC = () => {
             <div className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
               <Info size={12} className="mt-0.5 shrink-0" />
               <span>
-                Hash length: {hashOutput.length / 2} bytes ({hashOutput.length} hex chars)
+                Hash length: {hashOutput.length / 2} B ({hashOutput.length} hex chars)
               </span>
             </div>
           )}

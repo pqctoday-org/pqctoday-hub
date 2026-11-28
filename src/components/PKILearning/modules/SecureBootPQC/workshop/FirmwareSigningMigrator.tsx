@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import type { HsmFamily } from '@/components/Playground/hsm/HsmContext'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
+import { useInLessonStepBar } from '@/components/PKILearning/common/lessonStepBar'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import {
   hsm_generateMLDSAKeyPair,
@@ -57,7 +58,19 @@ import {
   type LogEntry,
 } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
-import { clampStep } from '@/utils/clampStep'
+import { formatRatio, formatSessionTime } from '@/lib/format'
+import {
+  DeltaTable,
+  RoleButton,
+  TamperTest,
+  ValueCard,
+  Verdict,
+  verbLabel,
+} from '@/components/grammar'
+import {
+  useSyncedToolParam,
+  useSyncedToolStep,
+} from '@/components/Playground/toolFrame/toolAddress'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -471,11 +484,6 @@ const toHex = (bytes: Uint8Array): string =>
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
 
-const truncateHex = (hex: string, maxChars = 80): string => {
-  if (hex.length <= maxChars) return hex
-  return `${hex.slice(0, maxChars / 2)}...${hex.slice(-maxChars / 2)}`
-}
-
 const buildManifestString = (
   fileBytes: Uint8Array | null,
   sequence = SAMPLE_MANIFEST_SEQUENCE
@@ -535,7 +543,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
   // StepWizard state
   // Four wizard steps (0-3), matching handleWizardNext's `wizardStep < 3` bound.
-  const [wizardStep, setWizardStep] = useState(() => clampStep(initialStep, 4))
+  const [wizardStep, setWizardStep] = useSyncedToolStep(4, initialStep)
   const [isWizardExecuting, setIsWizardExecuting] = useState(false)
   const [wizardOutput, setWizardOutput] = useState<string | null>(null)
   const [wizardError, setWizardError] = useState<string | null>(null)
@@ -549,7 +557,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   }, [wizardStep])
 
   // Algorithm selection
-  const [pqcAlgo, setPqcAlgo] = useState<PqcAlgo>('ML-DSA-65')
+  const [pqcAlgo, setPqcAlgo] = useSyncedToolParam<PqcAlgo>(
+    'alg',
+    PQC_ALGO_OPTIONS as readonly PqcAlgo[],
+    'ML-DSA-65'
+  )
   const [classicalAlgo, setClassicalAlgo] = useState<ClassicalAlgo>('RSA-2048')
   const [hashAlgo, setHashAlgo] = useState<HashAlgo>('SHA-256')
 
@@ -562,6 +574,8 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
   // Live HSM state
   const hsm = useHSM()
+  // In a lesson the lesson's one Start over replaces this tool's own Reset.
+  const inLesson = useInLessonStepBar()
 
   // PQC key handles
   const pqcKeyRef = useRef<{ pubHandle: number; privHandle: number }>({
@@ -595,7 +609,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   // Verify results
   const [pqcVerified, setPqcVerified] = useState<boolean | null>(null)
   const [classicalVerified, setClassicalVerified] = useState<boolean | null>(null)
-  const [changedManifest, setChangedManifest] = useState(false)
+  // The tamper test's result (T8), for each signature; cleared whenever the signatures change.
+  const [tamperResult, setTamperResult] = useState<{
+    classical: { before: boolean; tampered: boolean; restored: boolean }
+    pqc: { before: boolean; tampered: boolean; restored: boolean }
+  } | null>(null)
   const [minimumSequence, setMinimumSequence] = useState(String(SAMPLE_MANIFEST_SEQUENCE))
   const minimumSequenceValue = Number(minimumSequence)
   const validSequence = /^\d+$/.test(minimumSequence) && Number.isSafeInteger(minimumSequenceValue)
@@ -632,6 +650,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setClassicalSigSize(0)
     setClassicalCmsDer(null)
     setClassicalVerified(null)
+    setTamperResult(null)
   }, [classicalAlgo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------------------------------------------------------------------------
@@ -642,7 +661,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     async (file: File) => {
       setPqcVerified(null)
       setClassicalVerified(null)
-      setChangedManifest(false)
+      setTamperResult(null)
       setFileDigestHex('')
       setUploadedFile(file)
       const buf = await file.arrayBuffer()
@@ -713,14 +732,14 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         family: classicalFamily as HsmFamily,
         role: 'public',
         label: `${classicalLabelSuffix} Public`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       hsm.registerKey(M, hSession, {
         handle: classicalKeyRef.current.privHandle,
         family: classicalFamily as HsmFamily,
         role: 'private',
         label: `${classicalLabelSuffix} Private`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
 
       // --- PQC keygen ---
@@ -756,14 +775,14 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         family: pqcFamily as HsmFamily,
         role: 'public',
         label: `${pqcLabelSuffix} Public`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       hsm.registerKey(M, hSession, {
         handle: pqcKeyRef.current.privHandle,
         family: pqcFamily as HsmFamily,
         role: 'private',
         label: `${pqcLabelSuffix} Private`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
     } catch (err) {
       setIsSimulationMode(true)
@@ -786,7 +805,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setIsProcessing(true)
     setPqcVerified(null)
     setClassicalVerified(null)
-    setChangedManifest(false)
+    setTamperResult(null)
 
     const startedAt = performance.now()
     setLogEntries((prev) => [
@@ -902,6 +921,53 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
   // Verification
   // ---------------------------------------------------------------------------
 
+  /** Verify both signatures against one message, in the HSM. */
+  const verifyContent = useCallback(
+    (content: string): { classical: boolean; pqc: boolean } => {
+      const M = hsm.moduleRef.current as unknown as SoftHSMModule
+      const hSession = hsm.hSessionRef.current
+      const mechType = classicalMech()[classicalAlgo][hashAlgo]
+      const classical = classicalAlgo.startsWith('RSA')
+        ? hsm_rsaVerify(
+            M,
+            hSession,
+            classicalKeyRef.current.pubHandle,
+            content,
+            classicalSigBytesRef.current!,
+            mechType
+          )
+        : hsm_ecdsaVerify(
+            M,
+            hSession,
+            classicalKeyRef.current.pubHandle,
+            content,
+            classicalSigBytesRef.current!,
+            mechType
+          )
+      // PQC verify (pure mode)
+      const pqc =
+        pqcAlgo === 'SLH-DSA-SHA2-128S'
+          ? hsm_slhdsaVerify(
+              M,
+              hSession,
+              pqcKeyRef.current.pubHandle,
+              content,
+              pqcSigBytesRef.current!
+            )
+          : hsm_verify(M, hSession, pqcKeyRef.current.pubHandle, content, pqcSigBytesRef.current!)
+      return { classical, pqc }
+    },
+    [hsm, classicalAlgo, pqcAlgo, hashAlgo]
+  )
+
+  /** The received manifest with one change: the sequence number, or the last character of an uploaded file's manifest. */
+  const changedManifestContent = useCallback(() => {
+    const original = buildManifestString(fileBytes)
+    return fileBytes
+      ? `${original.slice(0, -1)}${original.endsWith('0') ? '1' : '0'}`
+      : buildManifestString(null, SAMPLE_MANIFEST_SEQUENCE + 1)
+  }, [fileBytes])
+
   const handleVerifyBoth = useCallback(async () => {
     if (!hsm.isReady || !hsm.moduleRef.current) return null
     if (!classicalSigBytesRef.current || !pqcSigBytesRef.current) return null
@@ -910,66 +976,48 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setClassicalVerified(null)
     setPqcVerified(null)
     try {
-      const M = hsm.moduleRef.current as unknown as SoftHSMModule
-      const hSession = hsm.hSessionRef.current
-      const original = buildManifestString(fileBytes)
-      const content = !changedManifest
-        ? original
-        : fileBytes
-          ? `${original.slice(0, -1)}${original.endsWith('0') ? '1' : '0'}`
-          : buildManifestString(null, SAMPLE_MANIFEST_SEQUENCE + 1)
-
-      // Classical verify
-      const mechType = classicalMech()[classicalAlgo][hashAlgo]
-      let cvResult: boolean
-      if (classicalAlgo.startsWith('RSA')) {
-        cvResult = hsm_rsaVerify(
-          M,
-          hSession,
-          classicalKeyRef.current.pubHandle,
-          content,
-          classicalSigBytesRef.current,
-          mechType
-        )
-      } else {
-        cvResult = hsm_ecdsaVerify(
-          M,
-          hSession,
-          classicalKeyRef.current.pubHandle,
-          content,
-          classicalSigBytesRef.current,
-          mechType
-        )
-      }
-      // PQC verify (pure mode)
-      let pvResult: boolean
-      if (pqcAlgo === 'SLH-DSA-SHA2-128S') {
-        pvResult = hsm_slhdsaVerify(
-          M,
-          hSession,
-          pqcKeyRef.current.pubHandle,
-          content,
-          pqcSigBytesRef.current
-        )
-      } else {
-        pvResult = hsm_verify(
-          M,
-          hSession,
-          pqcKeyRef.current.pubHandle,
-          content,
-          pqcSigBytesRef.current
-        )
-      }
-      setClassicalVerified(cvResult)
-      setPqcVerified(pvResult)
-      return { classical: cvResult, pqc: pvResult }
+      const verified = verifyContent(buildManifestString(fileBytes))
+      setClassicalVerified(verified.classical)
+      setPqcVerified(verified.pqc)
+      return verified
     } catch (err) {
       setSignError(`Verification failed: ${err instanceof Error ? err.message : String(err)}`)
       return null
     } finally {
       setIsProcessing(false)
     }
-  }, [hsm, classicalAlgo, pqcAlgo, hashAlgo, fileBytes, changedManifest])
+  }, [hsm, fileBytes, verifyContent])
+
+  // The tamper test (T8): the original manifest, the same manifest with one change, then the
+  // original again. Always three rows for each signature.
+  // What the tamper test changes, named for its three rows.
+  const tamperChanged = fileBytes
+    ? 'the last character of the manifest'
+    : `the manifest sequence from ${SAMPLE_MANIFEST_SEQUENCE} to ${SAMPLE_MANIFEST_SEQUENCE + 1}`
+  const handleTamperTest = useCallback(async () => {
+    if (!hsm.isReady || !hsm.moduleRef.current) return
+    if (!classicalSigBytesRef.current || !pqcSigBytesRef.current) return
+    setIsProcessing(true)
+    setSignError('')
+    try {
+      const original = buildManifestString(fileBytes)
+      const before = verifyContent(original)
+      const tampered = verifyContent(changedManifestContent())
+      const restored = verifyContent(original)
+      setTamperResult({
+        classical: {
+          before: before.classical,
+          tampered: tampered.classical,
+          restored: restored.classical,
+        },
+        pqc: { before: before.pqc, tampered: tampered.pqc, restored: restored.pqc },
+      })
+    } catch (err) {
+      setSignError(`Tamper test failed: ${err instanceof Error ? err.message : String(err)}`)
+    } finally {
+      setIsProcessing(false)
+    }
+  }, [hsm, fileBytes, verifyContent, changedManifestContent])
 
   const handleReset = () => {
     setWizardStep(0)
@@ -986,7 +1034,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setClassicalSigSize(0)
     setPqcVerified(null)
     setClassicalVerified(null)
-    setChangedManifest(false)
+    setTamperResult(null)
     setMinimumSequence(String(SAMPLE_MANIFEST_SEQUENCE))
     setPqcCmsDer(null)
     setClassicalCmsDer(null)
@@ -1015,7 +1063,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
   const displayPqcSig = pqcSigSize || pqcExpectedSig
   const displayClassicalSig = classicalSigSize || classicalExpectedSig
-  const sigRatio = (displayPqcSig / Math.max(displayClassicalSig, 1)).toFixed(1)
 
   // Content string being signed (computed inline for display)
   const contentToSign = useMemo(() => buildManifestString(fileBytes), [fileBytes])
@@ -1117,7 +1164,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         'Select algorithms, upload a firmware binary (or use the mock UEFI manifest), and review the pure-mode signing configuration.',
       code: `// Pure mode per RFC 9882 §3.1 / RFC 9814 §1\n// No caller pre-hashing — algorithm handles internally`,
       language: 'javascript',
-      actionLabel: 'Confirm Configuration',
+      actionLabel: 'Confirm configuration',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1250,12 +1297,14 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   <span className="text-sm font-medium">{uploadedFile.name}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {(uploadedFile.size / 1024).toFixed(1)} KB
+                  {(uploadedFile.size / 1024).toFixed(1)} KiB
                 </p>
                 {fileDigestHex && (
-                  <p className="text-[10px] font-mono text-muted-foreground break-all">
-                    SHA-256: {truncateHex(fileDigestHex, 48)}
-                  </p>
+                  <ValueCard
+                    label="SHA-256"
+                    value={fileDigestHex}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 )}
               </div>
             ) : (
@@ -1429,7 +1478,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Generate both a ${classicalAlgo} keypair and a ${pqcAlgo} keypair via C_GenerateKeyPair (PKCS#11 v3.2). Key sizes are exact per FIPS 186-5 / FIPS 204 / FIPS 205.`,
       code: `// C_GenerateKeyPair × 2\n// Classical: ${classicalAlgo} (FIPS 186-5)\n// PQC: ${pqcAlgo} (${pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'})`,
       language: 'javascript',
-      actionLabel: 'Generate Both Keys',
+      actionLabel: 'Generate both keys',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1456,7 +1505,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 ) : (
                   <>
                     <Key size={14} className="mr-1.5" />
-                    Generate Both Keys
+                    Generate both keys
                   </>
                 )}
               </Button>
@@ -1560,7 +1609,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Sign the firmware manifest with both ${classicalAlgo} (${hashAlgo}) and ${pqcAlgo} (pure mode). Compare signature sizes and download CMS .p7s envelopes.`,
       code: `// C_Sign (classical) + C_SignMessage (PQC pure)\n// CMS SignedData per RFC 5652 / RFC 9882 / RFC 9814`,
       language: 'javascript',
-      actionLabel: 'Sign Both',
+      actionLabel: 'Sign both',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1670,18 +1719,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-lg font-bold text-status-error text-center py-1">
                 {displayClassicalSig.toLocaleString()} B
               </div>
-              <div className="space-y-1">
-                <span className="text-[10px] text-muted-foreground font-medium">
-                  Signature bytes (hex):
-                </span>
-                <pre className="text-[9px] font-mono text-muted-foreground bg-background rounded p-1.5 border border-border break-all whitespace-pre-wrap min-h-[36px]">
-                  {classicalSigHex
-                    ? truncateHex(classicalSigHex, 160)
-                    : isLive
-                      ? '— click Sign Both to generate —'
-                      : '— waiting for simulation —'}
-                </pre>
-              </div>
+              {classicalSigHex ? (
+                <ValueCard
+                  label="Signature"
+                  value={classicalSigHex}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
+              ) : (
+                <p className="type-small text-muted-foreground">
+                  {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
+                </p>
+              )}
               <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
@@ -1696,18 +1744,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-lg font-bold text-primary text-center py-1">
                 {displayPqcSig.toLocaleString()} B
               </div>
-              <div className="space-y-1">
-                <span className="text-[10px] text-muted-foreground font-medium">
-                  Signature bytes (hex):
-                </span>
-                <pre className="text-[9px] font-mono text-primary bg-background rounded p-1.5 border border-primary/20 break-all whitespace-pre-wrap min-h-[36px]">
-                  {pqcSigHex
-                    ? truncateHex(pqcSigHex, 160)
-                    : isLive
-                      ? '— click Sign Both to generate —'
-                      : '— waiting for simulation —'}
-                </pre>
-              </div>
+              {pqcSigHex ? (
+                <ValueCard
+                  label="Signature"
+                  value={pqcSigHex}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
+              ) : (
+                <p className="type-small text-muted-foreground">
+                  {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
+                </p>
+              )}
               <p className="text-[10px] text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'}
               </p>
@@ -1716,7 +1763,9 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {/* Size ratio */}
           <div className="text-center">
-            <span className="text-sm font-bold text-status-warning">{sigRatio}×</span>
+            <span className="text-sm font-bold text-status-warning">
+              {formatRatio(displayPqcSig, Math.max(displayClassicalSig, 1))}
+            </span>
             <span className="text-xs text-muted-foreground ml-1">
               larger PQC signature — {displayPqcSig.toLocaleString()} B vs{' '}
               {displayClassicalSig.toLocaleString()} B
@@ -1736,7 +1785,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <div className="bg-muted/40 rounded p-3 border border-border space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-status-error">
-                      {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} bytes DER
+                      {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
@@ -1747,16 +1796,18 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       <Download size={10} /> classical-signed.p7s
                     </Button>
                   </div>
-                  <pre className="text-[9px] font-mono text-muted-foreground break-all whitespace-pre-wrap">
-                    {truncateHex(toHex(classicalCmsDer), 120)}
-                  </pre>
+                  <ValueCard
+                    label="CMS SignedData"
+                    value={classicalCmsDer}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 </div>
               )}
               {pqcCmsDer && (
                 <div className="bg-primary/5 rounded p-3 border border-primary/20 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold text-primary">
-                      {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} bytes DER
+                      {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
@@ -1767,9 +1818,11 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       <Download size={10} /> pqc-signed.p7s
                     </Button>
                   </div>
-                  <pre className="text-[9px] font-mono text-primary break-all whitespace-pre-wrap">
-                    {truncateHex(toHex(pqcCmsDer), 120)}
-                  </pre>
+                  <ValueCard
+                    label="CMS SignedData"
+                    value={pqcCmsDer}
+                    onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                  />
                 </div>
               )}
               <p className="text-[10px] text-muted-foreground">
@@ -1820,7 +1873,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
       description: `Verify both signatures via C_MessageVerifyInit / C_VerifyMessage / C_MessageVerifyFinal. Review the full migration comparison table and NSA CNSA 2.0 requirements.`,
       code: `// C_MessageVerifyInit + C_VerifyMessage + C_MessageVerifyFinal × 2\n// Pure mode: no pre-hash per RFC 9882/9814`,
       language: 'javascript',
-      actionLabel: 'Verify Both Signatures',
+      actionLabel: 'Verify both signatures',
       customControls: (
         <div className="space-y-5">
           {/* Standard refs */}
@@ -1834,21 +1887,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {isLive && (
             <div className="flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  checked={changedManifest}
-                  disabled={isProcessing || !signaturesReady}
-                  onChange={(event) => {
-                    setChangedManifest(event.target.checked)
-                    setClassicalVerified(null)
-                    setPqcVerified(null)
-                    setWizardOutput(null)
-                    setSignError('')
-                  }}
-                />
-                Change the received firmware manifest
-              </label>
               <Button
                 onClick={handleVerifyBoth}
                 disabled={isProcessing || !signaturesReady}
@@ -1861,9 +1899,15 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     Verifying…
                   </>
                 ) : (
-                  'Verify Both Signatures'
+                  'Verify both signatures'
                 )}
               </Button>
+              <RoleButton
+                onClick={() => void handleTamperTest()}
+                disabled={isProcessing || !signaturesReady}
+              >
+                {verbLabel('runTamperTest')}
+              </RoleButton>
             </div>
           )}
 
@@ -1883,25 +1927,22 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 )}
                 <span className="text-xs font-bold text-foreground">{classicalAlgo}</span>
               </div>
-              {classicalVerified !== null && (
-                <p
-                  className={`text-xs font-semibold ${classicalVerified ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {classicalVerified ? 'VERIFIED' : 'FAILED'}
-                </p>
-              )}
               {classicalSigHex && (
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground font-medium">
-                    Signature (hex):
-                  </span>
-                  <pre className="text-[9px] font-mono text-muted-foreground bg-background rounded p-1.5 border border-border break-all whitespace-pre-wrap">
-                    {truncateHex(classicalSigHex, 160)}
-                  </pre>
-                  <span className="text-[10px] text-muted-foreground">
-                    {classicalSigSize.toLocaleString()} bytes · {classicalMechName}
-                  </span>
-                </div>
+                <ValueCard
+                  label="Signature"
+                  value={classicalSigHex}
+                  note={classicalMechName}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
+              )}
+              {classicalVerified !== null && (
+                <Verdict
+                  word={classicalVerified ? 'Valid' : 'Invalid'}
+                  detail="Signature verification"
+                />
+              )}
+              {isLive && (
+                <TamperTest changed={tamperChanged} result={tamperResult?.classical ?? null} />
               )}
               <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
@@ -1920,27 +1961,18 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 )}
                 <span className="text-xs font-bold text-foreground">{pqcAlgo}</span>
               </div>
-              {pqcVerified !== null && (
-                <p
-                  className={`text-xs font-semibold ${pqcVerified ? 'text-status-success' : 'text-status-error'}`}
-                >
-                  {pqcVerified ? 'VERIFIED' : 'FAILED'}
-                </p>
-              )}
               {pqcSigHex && (
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground font-medium">
-                    Signature (hex):
-                  </span>
-                  <pre className="text-[9px] font-mono text-primary bg-background rounded p-1.5 border border-primary/20 break-all whitespace-pre-wrap">
-                    {truncateHex(pqcSigHex, 160)}
-                  </pre>
-                  <span className="text-[10px] text-muted-foreground">
-                    {pqcSigSize.toLocaleString()} bytes · pure mode ·{' '}
-                    {pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'}
-                  </span>
-                </div>
+                <ValueCard
+                  label="Signature"
+                  value={pqcSigHex}
+                  note={`pure mode · ${pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'}`}
+                  onCopy={(v) => void navigator.clipboard?.writeText(v)}
+                />
               )}
+              {pqcVerified !== null && (
+                <Verdict word={pqcVerified ? 'Valid' : 'Invalid'} detail="Signature verification" />
+              )}
+              {isLive && <TamperTest changed={tamperChanged} result={tamperResult?.pqc ?? null} />}
               <p className="text-[10px] text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'} · Pure mode
               </p>
@@ -1958,10 +1990,10 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground">
-                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The
-                    changed-manifest toggle modifies that sequence. The minimum below represents the
-                    fictional device’s stored sequence. This example uses the sequence rule
-                    described in{' '}
+                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The tamper
+                    test&apos;s Changed copy row modifies that sequence. The minimum below
+                    represents the fictional device’s stored sequence. This example uses the
+                    sequence rule described in{' '}
                     <a
                       href="https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.1"
                       target="_blank"
@@ -1979,7 +2011,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                       min={0}
                       value={minimumSequence}
                       onChange={(event) => setMinimumSequence(event.target.value)}
-                      className="min-h-[44px] w-24 rounded border border-border bg-background px-2"
+                      className="min-h-touch w-24 rounded border border-border bg-background px-2"
                     />
                   </label>
                   <p role="status" aria-label="Sample rollback decision" className="text-xs">
@@ -2007,93 +2039,82 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               </span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-1.5 text-muted-foreground font-medium">Metric</th>
-                    <th className="text-right py-1.5 text-status-error font-medium">
-                      {classicalAlgo}
-                    </th>
-                    <th className="text-right py-1.5 text-primary font-medium">{pqcAlgo}</th>
-                    <th className="text-right py-1.5 text-muted-foreground font-medium">Change</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    {
-                      metric: 'Public key (raw key material; RSA = modulus only)',
-                      classical: `${classicalPubDisplay.toLocaleString()} B`,
-                      pqc: `${pqcPubDisplay.toLocaleString()} B`,
-                      change: `${(pqcPubDisplay / classicalPubDisplay).toFixed(1)}×`,
-                    },
-                    {
-                      metric:
-                        'Private key (as stored: RSA PKCS#1 DER with CRT values; ECDSA and post-quantum raw)',
-                      classical: `${classicalPrivDisplay.toLocaleString()} B`,
-                      pqc: `${pqcPrivDisplay.toLocaleString()} B`,
-                      change: `${(pqcPrivDisplay / classicalPrivDisplay).toFixed(1)}×`,
-                    },
-                    {
-                      metric: 'Signature',
-                      classical: `${displayClassicalSig.toLocaleString()} B`,
-                      pqc: `${displayPqcSig.toLocaleString()} B`,
-                      change: `${sigRatio}×`,
-                    },
-                    {
-                      metric: 'Hash (digest)',
-                      classical: hashAlgo,
-                      pqc: pqcAlgo.startsWith('ML-DSA')
+              <DeltaTable
+                caption={`Migration comparison: ${classicalAlgo} to ${pqcAlgo}`}
+                rowHeader="Metric"
+                columns={[classicalAlgo, pqcAlgo]}
+                rows={[
+                  {
+                    id: 'm0',
+                    label: 'Public key (raw key material; RSA = modulus only)',
+                    cells: [
+                      `${classicalPubDisplay.toLocaleString()} B`,
+                      `${pqcPubDisplay.toLocaleString()} B`,
+                    ],
+                    delta: formatRatio(pqcPubDisplay, classicalPubDisplay),
+                  },
+                  {
+                    id: 'm1',
+                    label:
+                      'Private key (as stored: RSA PKCS#1 DER with CRT values; ECDSA and post-quantum raw)',
+                    cells: [
+                      `${classicalPrivDisplay.toLocaleString()} B`,
+                      `${pqcPrivDisplay.toLocaleString()} B`,
+                    ],
+                    delta: formatRatio(pqcPrivDisplay, classicalPrivDisplay),
+                  },
+                  {
+                    id: 'm2',
+                    label: 'Signature',
+                    cells: [
+                      `${displayClassicalSig.toLocaleString()} B`,
+                      `${displayPqcSig.toLocaleString()} B`,
+                    ],
+                    delta: formatRatio(displayPqcSig, Math.max(displayClassicalSig, 1)),
+                  },
+                  {
+                    id: 'm3',
+                    label: 'Hash (digest)',
+                    cells: [
+                      hashAlgo,
+                      pqcAlgo.startsWith('ML-DSA')
                         ? 'SHAKE-256 and SHAKE-128 (internal, FIPS 204 §3.7)'
                         : 'SHA-256 (internal)',
-                      change: '—',
-                    },
-                    {
-                      metric: 'Signing mode',
-                      classical: `Hash+Sign (${hashAlgo})`,
-                      pqc: 'Pure (RFC 9882/9814)',
-                      change: '✓',
-                    },
-                    {
-                      metric: 'Quantum-safe',
-                      classical: 'No',
-                      pqc: 'Yes',
-                      change: '✓',
-                    },
-                    {
-                      metric: 'Classical key estimate / PQC category',
-                      classical: `~${CLASSICAL_KEY_STRENGTH_BITS[classicalAlgo]}-bit key estimate`,
-                      pqc:
-                        pqcAlgo === 'SLH-DSA-SHA2-128S'
-                          ? 'NIST Level 1'
-                          : MLDSA_NIST_LEVEL[pqcAlgo],
-                      change: 'Different measures',
-                    },
-                    {
-                      metric: 'Standard',
-                      classical: 'FIPS 186-5',
-                      pqc: pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205',
-                      change: '—',
-                    },
-                    {
-                      metric: 'CMS spec',
-                      classical: 'RFC 5652',
-                      pqc: pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882' : 'RFC 9814',
-                      change: '—',
-                    },
-                  ].map((row) => (
-                    <tr key={row.metric} className="border-b border-border/50">
-                      <td className="py-1.5 text-foreground">{row.metric}</td>
-                      <td className="py-1.5 text-right font-mono text-status-error">
-                        {row.classical}
-                      </td>
-                      <td className="py-1.5 text-right font-mono text-primary">{row.pqc}</td>
-                      <td className="py-1.5 text-right font-bold text-status-warning">
-                        {row.change}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                    ],
+                  },
+                  {
+                    id: 'm4',
+                    label: 'Signing mode',
+                    cells: [`Hash+Sign (${hashAlgo})`, 'Pure (RFC 9882/9814)'],
+                    delta: '✓',
+                  },
+                  {
+                    id: 'm5',
+                    label: 'Quantum-safe',
+                    cells: ['No', 'Yes'],
+                    delta: '✓',
+                  },
+                  {
+                    id: 'm6',
+                    label: 'Classical key estimate / PQC category',
+                    cells: [
+                      `~${CLASSICAL_KEY_STRENGTH_BITS[classicalAlgo]}-bit key estimate`,
+                      pqcAlgo === 'SLH-DSA-SHA2-128S' ? 'NIST Level 1' : MLDSA_NIST_LEVEL[pqcAlgo],
+                    ],
+                    delta: 'Different measures',
+                  },
+                  {
+                    id: 'm7',
+                    label: 'Standard',
+                    cells: ['FIPS 186-5', pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'],
+                  },
+                  {
+                    id: 'm8',
+                    label: 'CMS spec',
+                    cells: ['RFC 5652', pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882' : 'RFC 9814'],
+                  },
+                ]}
+              />
               <p className="mt-2 text-xs text-muted-foreground">
                 Classical key estimates follow{' '}
                 <a
@@ -2273,20 +2294,22 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             className="mb-4"
           />
         )}
-        <Button
-          onClick={handleReset}
-          variant="ghost"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <RotateCcw size={13} />
-          Reset
-        </Button>
+        {!inLesson && (
+          <Button
+            onClick={handleReset}
+            variant="ghost"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <RotateCcw size={13} />
+            Reset
+          </Button>
+        )}
       </div>
 
       {/* StepWizard — per hsm-ui-layout-pattern.md §2.2 */}
       <StepWizard
         onComplete={handleReset}
-        completeLabel="Start Over"
+        completeLabel={verbLabel('startOver')}
         steps={wizardSteps}
         currentStepIndex={wizardStep}
         onNext={handleWizardNext}

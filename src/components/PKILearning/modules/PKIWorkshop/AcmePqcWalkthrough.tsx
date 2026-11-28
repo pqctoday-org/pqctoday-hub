@@ -206,8 +206,8 @@ export function AcmePqcWalkthrough() {
                 <p className="text-xs text-muted-foreground">
                   This public RFC 9964 Appendix A.1 account test key is distinct from the Step 5
                   certificate-request key. The canonicalization and SHA-256 calculation below run
-                  locally. The fixed public token encodes 16 bytes; it does not demonstrate entropy.
-                  A real CA token must be unpredictable with at least 128 bits of entropy (RFC 8555
+                  locally. The fixed public token encodes 16 B; it does not demonstrate entropy. A
+                  real CA token must be unpredictable with at least 128 bits of entropy (RFC 8555
                   §8.3). Account JWS, HTTP transport and CA challenge validation remain simulated.
                 </p>
                 {[

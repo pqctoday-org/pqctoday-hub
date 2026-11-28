@@ -36,7 +36,7 @@ export function MobilePageExercise({ route }: { route: string }) {
                   aria-pressed={p === i}
                   onClick={() => setPicked((s) => ({ ...s, [qi]: i }))}
                   className={cn(
-                    'h-auto min-h-11 w-full justify-start whitespace-normal text-left',
+                    'h-auto min-h-touch w-full justify-start whitespace-normal text-left',
                     p !== undefined &&
                       i === ex.answer &&
                       'border-status-success bg-status-success/10',

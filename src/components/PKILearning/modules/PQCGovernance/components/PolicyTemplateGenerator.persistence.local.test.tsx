@@ -68,7 +68,7 @@ describe('Policy rule draft fidelity', () => {
     })
     save()
     expect(current().inputs).toMatchObject({ kpiDriftRules: [{ ...rule, threshold: '75.5%' }] })
-    fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Preview' }))
     // The production Markdown renderer independently parses the escaped export.
     // eslint-disable-next-line testing-library/no-node-access -- inspect the parsed table containing its unique header
     const table = screen.getByRole('columnheader', { name: 'KPI' }).closest('table')!

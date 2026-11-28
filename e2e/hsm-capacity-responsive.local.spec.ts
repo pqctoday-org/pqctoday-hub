@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -30,6 +31,7 @@ for (const width of [1280, 390]) {
       page.getByRole('heading', { name: 'HSM workload and capacity explorer' })
     ).toBeVisible()
     await expectNoSeriousAxeViolations(page)
+    await openSetup(page)
     await page.getByLabel('Number of sites').fill('3')
     const redundancy = page.getByRole('button', { name: 'Local redundancy per site' })
     await redundancy.click()
@@ -38,6 +40,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/Total fleet = 3 × \d+ = \d+ HSMs/)).toBeVisible()
     await redundancy.click()
     await page.getByRole('option', { name: 'N+1', exact: true }).click()
+    await closeSetup(page)
     await expect(page.getByText(/selected setting is N\+1/)).toBeVisible()
     await expectNoSeriousAxeViolations(page)
     await expect

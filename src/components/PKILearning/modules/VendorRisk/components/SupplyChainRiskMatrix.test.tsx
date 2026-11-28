@@ -357,6 +357,20 @@ describe('SupplyChainRiskMatrix', () => {
     expect(screen.getAllByText('Verification status')).toHaveLength(1)
   })
 
+  it('a matrix cell is a picker: pressing it opens a detail row for that cell, pressing it again closes it', () => {
+    render(<SupplyChainRiskMatrix variant="flat" />)
+    const table = screen.getByRole('table')
+    const cells = within(table).getAllByRole('button')
+    expect(cells).toHaveLength(25)
+    expect(document.querySelector('[data-cell-detail]')).toBeNull()
+    fireEvent.click(cells[0])
+    expect(cells[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelector('[data-cell-detail]')).not.toBeNull()
+    fireEvent.click(cells[0])
+    expect(cells[0]).toHaveAttribute('aria-pressed', 'false')
+    expect(document.querySelector('[data-cell-detail]')).toBeNull()
+  })
+
   it('renames the Likelihood axis to Migration Gap with no leftover probability language', () => {
     render(<SupplyChainRiskMatrix variant="flat" />)
     expect(screen.getByText('MIGRATION GAP')).toBeInTheDocument()
@@ -462,7 +476,8 @@ describe('SupplyChainRiskMatrix', () => {
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
-      expect(within(dbCard).getByText('None')).toBeInTheDocument()
+      // The value next to the label (a product row's support chip can also read None).
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
     })
 
     it('sums known CVEs across a layer’s matched products once the snapshot resolves', async () => {
@@ -511,7 +526,9 @@ describe('SupplyChainRiskMatrix', () => {
       })
       // The ready product in the same layer has no CPE match, so the count
       // is exactly GapDB's 2 CVEs, not inflated by an unmatched sibling.
-      expect(within(dbCard).queryByText('None')).not.toBeInTheDocument()
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).not.toHaveTextContent(
+        'None'
+      )
     })
 
     it('does not count CVEs for a product whose CPE xref status is not_found', async () => {
@@ -549,7 +566,7 @@ describe('SupplyChainRiskMatrix', () => {
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
-      expect(within(dbCard).getByText('None')).toBeInTheDocument()
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
     })
   })
 })

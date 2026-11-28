@@ -13,10 +13,12 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { useKpiPersonaView } from '@/components/PKILearning/common/executive/useKpiPersonaView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import {
   DataDrivenScorecard,
   KpiPersonaSelector,
+  KPI_PERSONA_LABELS,
   type ScorecardObservation,
 } from '@/components/PKILearning/common/executive'
 import { CompleteStepAction } from '@/components/PKILearning/common/CompleteStepAction'
@@ -42,6 +44,7 @@ import {
   withoutKpiSampleBaseline,
 } from '@/components/PKILearning/common/executive/kpiSampleBaseline'
 import type { PolicyOutput } from '../types'
+import { formatDateStamp } from '@/lib/format'
 
 const SURFACE = 'governance' as const
 
@@ -131,7 +134,7 @@ export function buildKpiDashboardMarkdown(
       ? `**Overall Score: ${overall}/100**\n\n`
       : `**Overall Score: not available — scored-value coverage ${Math.round(coverage * 100)}%**\n\n`
   md += sampleBaselineScoreNote(countedIds, (id) => valueOrigins?.[id])
-  md += `Generated: ${new Date().toLocaleDateString()}\n\n`
+  md += `Generated: ${formatDateStamp(new Date())}\n\n`
   md +=
     'Scored-value coverage measures available worksheet values, not evidence verification or production readiness. Optional sample notes are learner supplied.\n\n'
   md +=
@@ -170,8 +173,8 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
 
   // Scoped persona override (does not mutate global persona store) — restored
   // from the last saved dashboard if one exists.
-  const [personaOverride, setPersonaOverride] = useState<KpiPersonaId | null>(
-    () => savedInputs?.activePersona ?? null
+  const [personaOverride, setPersonaOverride] = useKpiPersonaView(
+    savedInputs?.activePersona ?? null
   )
   const activePersona: KpiPersonaId = personaOverride ?? coercePersona(globalPersona)
 
@@ -416,11 +419,13 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
     <div className="space-y-6">
       {policyOutput && (
         <PreFilledBanner
+          sources={[`your ${policyOutput.policyType} policy`]}
           summary={`Policy type: ${policyOutput.policyType}. Set KPI targets to match your policy commitments.`}
         />
       )}
       {seedSources.length > 0 && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`Organizational context available from ${seedSources.join(' + ')}.`}
         />
       )}
@@ -498,6 +503,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
         key={scorecardSeed.key}
         title="PQC Governance KPIs"
         description={`Weighted scorecard — ${activePersona} lens.`}
+        lens={`${KPI_PERSONA_LABELS[activePersona]} lens`}
         dimensions={dimensions}
         colorScale="readiness"
         onScoreChange={handleScoreChange}

@@ -146,7 +146,7 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       {
         title: 'Classify data by confidentiality lifetime',
         description:
-          'Categorize data into retention tiers (10yr, 20yr, 30yr+) to determine HNDL exposure risk.',
+          'Categorize data into retention tiers (10 yr, 20 yr, 30 yr+) to determine HNDL exposure risk.',
       },
       {
         title: 'Map regulatory compliance deadlines',

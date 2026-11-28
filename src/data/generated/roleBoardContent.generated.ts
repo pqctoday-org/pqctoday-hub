@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * GENERATED — do not edit by hand.
- * Source: src/data/role_board_content_11142026.csv
+ * Source: src/data/role_board_content_11262026.csv
  * Regenerate: npm run generate:role-board-content
  */
 import type { PersonaJourneyBoard, RoleBoardVariant } from '../personaConfig'
@@ -1887,7 +1887,10 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
               label: 'ML-DSA-65 signing in fictional profile A',
               value: '150 ops/s · ~133× slower than ECDSA',
             },
-            { label: 'Per OCSP / CRL response', value: '+3.3 KB · ~5 KB with key' },
+            {
+              label: 'Per OCSP / CRL response',
+              value: '+3,309 B (3.2 KiB) · 5,261 B (5.1 KiB) with key',
+            },
           ],
           punchline: 'Your next renewal window is your migration window.',
           footnote:
@@ -3267,7 +3270,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           {
             title: 'Watch a modelled failure, not just a success',
             body: 'The simulator above shows a handshake succeeding. This is the other half — a modelled downgrade attack that pushes a connection back to classical crypto, and what your connection does about it.',
-            href: '/learn/tls-basics?tab=visual',
+            href: '/learn/tls-basics?tab=workshop&step=4',
           },
         ] as [
           { title: string; body: string; href?: string },

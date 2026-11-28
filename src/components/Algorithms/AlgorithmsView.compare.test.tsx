@@ -76,9 +76,14 @@ vi.mock('./AlgorithmComparisonPanel', async () => {
     ),
   }
 })
-vi.mock('./PQCProtocolMatrix', () => ({
-  PQCProtocolMatrix: () => <div data-testid="protocol-matrix" />,
-}))
+vi.mock('./PQCProtocolMatrix', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    PQCProtocolMatrix: ({ shell }: { shell?: import('./AlgorithmsTabFrame').AlgorithmsShell }) => (
+      <AlgorithmsTabFrame shell={shell} main={<div data-testid="protocol-matrix" />} />
+    ),
+  }
+})
 vi.mock('../../data/pqcAlgorithmsData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../data/pqcAlgorithmsData')>()),
   loadPQCAlgorithmsData: vi

@@ -94,7 +94,7 @@ describe('QRASection', () => {
 
   it('shows the exec-summary headline numbers', () => {
     renderQRA()
-    expect(screen.getByText('72')).toBeInTheDocument()
+    expect(screen.getByText('72 / 100')).toBeInTheDocument()
     expect(screen.getAllByText(/Tier 2/).length).toBeGreaterThanOrEqual(1)
   })
 
@@ -106,7 +106,9 @@ describe('QRASection', () => {
 
   it('renders the prioritised backlog with owner selects', () => {
     renderQRA()
-    expect(screen.getByText('Build a cryptographic inventory and CBOM.')).toBeInTheDocument()
+    expect(
+      screen.getAllByText('Build a cryptographic inventory and CBOM.').length
+    ).toBeGreaterThanOrEqual(1)
     // One owner dropdown per backlog item, each with its own accessible name.
     const owners = screen.getAllByRole('button', { name: /Owner for action/i })
     expect(owners).toHaveLength(2)

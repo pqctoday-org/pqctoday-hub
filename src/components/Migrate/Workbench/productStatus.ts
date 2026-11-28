@@ -7,6 +7,7 @@
 
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { fips1403Stage } from '@/data/kpiCatalog'
+import type { ChipWord } from '@/components/grammar'
 
 export type ProductPqcStatus = 'ga' | 'partial' | 'psk' | 'roadmap' | 'none' | 'unknown'
 
@@ -22,7 +23,8 @@ const PQC_BADGE: Record<ProductPqcStatus, ProductStatusBadge> = {
   // Only quantum protection is a pre-shared key mixed into the key exchange:
   // not post-quantum algorithm support, so it is neither Partial nor ready.
   psk: { status: 'psk', label: 'PSK', tone: 'info' },
-  roadmap: { status: 'roadmap', label: 'Roadmap', tone: 'warning' },
+  // Stored as `roadmap`; shown as Planned (owner, 26 Nov 2026: "Roadmap shown as Planned on screen only").
+  roadmap: { status: 'roadmap', label: 'Planned', tone: 'warning' },
   none: { status: 'none', label: 'No PQC', tone: 'muted' },
   // ADDED 2026-07-16 (migrate-process remediation Phase 5, U2): the fallback
   // below used to badge ANY row with no canonical status and a non-"Yes"
@@ -42,6 +44,25 @@ export const PQC_STATUS_RANK: Record<ProductPqcStatus, number> = {
   none: 4,
   unknown: 5,
 }
+
+/** The support chip's word (grammar family 10) for each status. Roadmap is shown as Planned. */
+const SUPPORT_WORD: Record<ProductPqcStatus, ChipWord<'support'>> = {
+  ga: 'Available',
+  partial: 'Partial',
+  psk: 'PSK only',
+  roadmap: 'Planned',
+  none: 'None',
+  unknown: 'Not determined',
+}
+
+/** The word of the support chip for a product, read from its canonical status (never from free text alone). */
+export function productSupportWord(item: SoftwareItem): ChipWord<'support'> {
+  return SUPPORT_WORD[productPqcStatus(item).status]
+}
+
+/** The support word of a status already computed. */
+export const supportWordOfStatus = (status: ProductPqcStatus): ChipWord<'support'> =>
+  SUPPORT_WORD[status]
 
 export function productPqcStatus(item: SoftwareItem): ProductStatusBadge {
   switch ((item.pqcStatusCanonical || '').toLowerCase()) {
@@ -97,6 +118,9 @@ export function productFipsBadge(item: SoftwareItem): FipsBadge | null {
 
 export interface VerificationBadge {
   label: string
+  /** The Evidence word (grammar family 8) the product's verification status is shown as. A product's
+   *  PQC support is never folded into it: that is the support chip beside it. */
+  word: ChipWord<'evidence'>
   tone: 'success' | 'info' | 'warning' | 'muted'
   /** Tooltip text — the actual last_verified_date. ADDED 2026-07-16
    *  (migrate-process remediation Phase 5, U1): a collapsed ProductRow used
@@ -141,24 +165,31 @@ export function productVerificationBadge(item: SoftwareItem): VerificationBadge 
       if ((item.pqcStatusCanonical || '').trim().toLowerCase() === 'unknown') {
         return {
           label: 'Evidence reviewed: PQC unknown',
+          word: 'Reviewed',
           tone: stale ? 'warning' : 'info',
           title: `The cited evidence was reviewed and does not establish whether this product supports PQC. ${title}`,
         }
       }
-      return { label: 'Verified', tone: stale ? 'warning' : 'success', title }
+      return { label: 'Verified', word: 'Verified', tone: stale ? 'warning' : 'success', title }
     case 'verified (no pqc)':
-      return { label: 'Verified (No PQC)', tone: stale ? 'warning' : 'success', title }
+      return {
+        label: 'Verified (No PQC)',
+        word: 'Verified',
+        tone: stale ? 'warning' : 'success',
+        title,
+      }
     case 'needs review':
       return {
         label: 'Needs Review',
+        word: 'Reviewed',
         tone: 'warning',
         title: `A claim on this product was contradicted by its evidence and is under review. ${title}`,
       }
     case 'partially verified':
-      return { label: 'Partially Verified', tone: 'info', title }
+      return { label: 'Partially Verified', word: 'Recorded', tone: 'info', title }
     case 'pending verification':
-      return { label: 'Pending Verification', tone: 'warning', title }
+      return { label: 'Pending Verification', word: 'Planned', tone: 'warning', title }
     default:
-      return { label: 'Needs Verification', tone: 'muted', title }
+      return { label: 'Needs Verification', word: 'Unknown', tone: 'muted', title }
   }
 }

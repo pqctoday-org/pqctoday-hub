@@ -15,11 +15,6 @@
     "session-handle"
   ],
   "files": {
-    "assets/achievementIcons-#.js": {
-      "agent-config-path": 1,
-      "internal-folder": 2,
-      "private-repo": 6
-    },
     "assets/index-#.js": {
       "run-id": 1
     },
@@ -29,11 +24,10 @@
       "internal-folder": 1,
       "private-repo": 1
     },
-    "changelog.html": {
-      "private-repo": 1
-    },
-    "changelog/index.html": {
-      "private-repo": 1
+    "assets/useJourneyMap-#.js": {
+      "agent-config-path": 1,
+      "internal-folder": 2,
+      "private-repo": 6
     },
     "compliance/manifest.json": {
       "decision-citation": 1,

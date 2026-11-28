@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import {
   Printer,
   RotateCcw,
   Download,
   Pencil,
   Briefcase,
-  BookOpen,
   Info,
   Compass,
   GraduationCap,
@@ -29,15 +28,14 @@ import {
 import type { ReportSectionId, ReportCTA } from '../../data/personaConfig'
 import { PERSONAS, pathModuleCount } from '../../data/learningPersonas'
 import type { PersonaId } from '../../data/learningPersonas'
-import { TopThreeActions } from '../common/TopThreeActions'
+import { CardGrid, RoleButton, verbLabel } from '@/components/grammar'
 import { softwareData } from '../../data/migrateData'
+import { productMatchesIndustry } from '../../data/industryMatch'
 import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
-import { ReportCswp39Nav } from './ReportCswp39Nav'
 import { ReportLockedOverlay } from './redesign/ReportLockedOverlay'
 import { KpiEmptyState, KpiPreviewSkeleton } from './redesign/ReportKpiStates'
 import { ReportVerdictBlock } from './redesign/ReportVerdictBlock'
 import { ReportUpgradeNudge } from './redesign/ReportUpgradeNudge'
-import { ReportControlDeck } from './redesign/ReportControlDeck'
 import { useThreatsData } from '../../hooks/useThreatsData'
 import { MigrationRoadmap } from './MigrationRoadmap'
 import { MigrationToolkit } from './MigrationToolkit'
@@ -58,7 +56,6 @@ import {
 } from '../../data/reportSectionToCswp39'
 import { FRAMEWORK_PHASES } from '../../data/frameworkPhases'
 import { usePhaseFilter } from '../../hooks/usePhaseFilter'
-import { Button } from '../ui/button'
 import { SectionExpandContext } from '@/contexts/sectionExpandContext'
 import clsx from 'clsx'
 import type { AssessmentResult } from '../../hooks/assessmentTypes'
@@ -77,7 +74,7 @@ import {
   KeyFindingsSection,
   ExecutiveSummarySection,
 } from './sections/ReportOverviewSections'
-import { SectionInfoTip, CollapsibleSection, CTA_ICONS } from './sections/reportContentShared'
+import { SectionInfoTip, CollapsibleSection } from './sections/reportContentShared'
 import {
   HndlHnflWindowsSection,
   HndlNotQuantifiedWarning,
@@ -91,6 +88,7 @@ import { SimulationOutcomesSection } from './sections/SimulationOutcomesSection'
 import { printReport, exportAlgorithmMigrationsCsv } from './sections/reportContentActions'
 import { findReferenceEstate } from '@/data/assessmentScenarios'
 import { milestoneForPressure } from '@/utils/timelineMilestone'
+import { formatDateStamp, formatDateTime } from '@/lib/format'
 
 declare const __APP_VERSION__: string
 const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0'
@@ -291,14 +289,13 @@ export const ReportContent: React.FC<AssessReportProps> = ({
   /** Top migrate catalog products relevant to this assessment's industry + infrastructure. */
   const relevantSoftware = useMemo(() => {
     if (!industry || !softwareData?.length) return []
-    const industryLower = industry.toLowerCase()
     const hiddenSet = new Set(hiddenProducts)
     return softwareData
       .filter((item) => {
         // Respect migrate page selections
         const key = item.productId
         if (hiddenSet.has(key)) return false
-        const industryMatch = item.targetIndustries.toLowerCase().includes(industryLower)
+        const industryMatch = productMatchesIndustry(item, industry)
         const infraMatch = (infrastructure ?? []).some((i) =>
           item.infrastructureLayer.toLowerCase().includes(i.toLowerCase().split(' ')[0])
         )
@@ -332,19 +329,9 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
   const handleCSVExport = () => exportAlgorithmMigrationsCsv(result)
 
-  const generatedDate = new Date(result.generatedAt).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+  const generatedDate = formatDateStamp(result.generatedAt)
 
-  const generatedDateTime = new Date(result.generatedAt).toLocaleString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  const generatedDateTime = formatDateTime(result.generatedAt)
 
   const assessUrl = `${window.location.origin}/assess`
 
@@ -389,19 +376,20 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                 <div className="assess-report-full-content">
                   <div className="space-y-6 print:space-y-4">
                     {/* Header */}
-                    <div className="text-center">
-                      <div className="flex items-center justify-center gap-1.5">
+                    <div>
+                      <div className="flex items-center gap-1.5">
                         <p className="text-sm text-muted-foreground print:text-muted-foreground">
                           Generated on {generatedDate}
                         </p>
-                        <Button
-                          variant="ghost"
+                        <RoleButton
+                          emphasis="quiet"
+                          dense
                           onClick={() => setMethodologyOpen(true)}
-                          className="p-1 h-auto w-auto rounded-lg hover:bg-muted/30 text-muted-foreground hover:text-foreground print:hidden"
+                          className="print:hidden"
                           aria-label="How this report works"
                         >
-                          <Info size={15} />
-                        </Button>
+                          <Info size={15} aria-hidden="true" />
+                        </RoleButton>
                       </div>
                       <span
                         className={clsx(
@@ -415,20 +403,6 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       </span>
                     </div>
 
-                    {/* Control deck (redesign) — derived track label + persona lens.
-                      Hidden on shared/example views: the persona picker mutates the
-                      recipient's own global persona, which must not happen while
-                      they're looking at someone else's report. */}
-                    <ReportControlDeck fullTrack={isComprehensive} shared={shared} />
-                    {shared && (
-                      <p className="glass-panel p-4 text-sm text-muted-foreground">
-                        This shared assessment includes the sender's result and provided profile.
-                        Saved CBOMs, Simulation runs, assessment history, programme ownership,
-                        product selections and interactive ROI scenarios are not included. Current
-                        Hub catalogue examples are reference context, not the sender's inventory.
-                      </p>
-                    )}
-
                     {/* Persona verdict (redesign) — re-leads the result for the active role,
                       above the "Do this first" hero. */}
                     <ReportVerdictBlock persona={selectedPersona} result={result} />
@@ -438,33 +412,6 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       views — a recipient shouldn't be prompted to finish someone else's
                       assessment. */}
                     {!isComprehensive && <ReportUpgradeNudge shared={shared} />}
-
-                    {/* Top-3 actions hero (P15-P1-02) — teases the highest-priority
-                      recommended actions before the full report scroll. Hidden in print. */}
-                    {result.recommendedActions.length > 0 && (
-                      <div className="print:hidden">
-                        <TopThreeActions
-                          source="report"
-                          heading="Do this first"
-                          headingLevel={2}
-                          actions={result.recommendedActions.slice(0, 3).map((a) => ({
-                            id: `action-${a.priority}`,
-                            label: a.action,
-                            description:
-                              a.category === 'immediate'
-                                ? 'Immediate · do now'
-                                : a.category === 'short-term'
-                                  ? 'Short-term · this quarter'
-                                  : 'Long-term · plan it',
-                            href: a.relatedModule || '#report-section-recommendedActions',
-                          }))}
-                        />
-                      </div>
-                    )}
-
-                    {/* CSWP.39 navigation legend — re-groups report sections under the 5-step
-                      narrative shared with /business and /assess. Hidden in print. */}
-                    <ReportCswp39Nav />
 
                     {/* Phase overlay header — only when `?phase=` is active. Names the
                       Applied Quantum phase the report is narrowed to and offers a
@@ -487,16 +434,13 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                             </span>
                           </div>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
+                        <RoleButton
                           onClick={clearPhase}
-                          className="text-xs min-h-[44px] md:h-7 md:min-h-0 px-3 border border-border whitespace-nowrap gap-1.5"
                           aria-label="Clear phase filter and show the full report"
                         >
-                          <X size={12} />
+                          <X size={12} aria-hidden="true" />
                           Clear phase
-                        </Button>
+                        </RoleButton>
                       </div>
                     )}
 
@@ -507,13 +451,9 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           <Briefcase size={14} className="text-primary" />
                           Showing summary view
                         </span>
-                        <Button
-                          variant="link"
-                          onClick={() => setShowFullReport(true)}
-                          className="text-xs p-0 h-auto"
-                        >
+                        <RoleButton emphasis="quiet" dense onClick={() => setShowFullReport(true)}>
                           View full technical report
-                        </Button>
+                        </RoleButton>
                       </div>
                     )}
                     {hasSummaryMode && showFullReport && (
@@ -522,13 +462,9 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           <Briefcase size={14} className="text-primary" />
                           Showing full technical report
                         </span>
-                        <Button
-                          variant="link"
-                          onClick={() => setShowFullReport(false)}
-                          className="text-xs p-0 h-auto"
-                        >
+                        <RoleButton emphasis="quiet" dense onClick={() => setShowFullReport(false)}>
                           Switch to summary view
-                        </Button>
+                        </RoleButton>
                       </div>
                     )}
 
@@ -870,33 +806,26 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* Cross-view CTAs: Persona-specific next steps */}
                     {selectedPersona && PERSONAS[selectedPersona] && (
-                      <div className="glass-panel p-4 print:hidden">
-                        <p className="text-sm font-medium text-foreground mb-3">
-                          Continue your PQC journey
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          {(PERSONA_REPORT_CTAS[selectedPersona] ?? []).map((cta: ReportCTA) => {
-                            const Icon = CTA_ICONS[cta.icon] ?? BookOpen
-                            return (
-                              <Link
-                                key={cta.label}
-                                to={cta.path}
-                                data-action={
-                                  cta.path === '/business' ? 'visit-business-center' : undefined
-                                }
-                                className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:text-foreground hover:border-primary/30 transition-colors"
-                              >
-                                <Icon size={16} className="shrink-0" />
-                                {cta.label}
-                              </Link>
-                            )
-                          })}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-2">
-                          {PERSONAS[selectedPersona].label} learning path —{' '}
-                          {pathModuleCount(selectedPersona)} modules, ~
-                          {Math.round(PERSONAS[selectedPersona].estimatedMinutes / 60)} hours
-                        </p>
+                      <div className="print:hidden">
+                        <CardGrid
+                          title="Continue your PQC journey"
+                          description={`${PERSONAS[selectedPersona].label} learning path — ${pathModuleCount(selectedPersona)} modules, ~${Math.round(PERSONAS[selectedPersona].estimatedMinutes / 60)} hours`}
+                          cards={(PERSONA_REPORT_CTAS[selectedPersona] ?? []).map(
+                            (cta: ReportCTA) => ({
+                              id: cta.label,
+                              title: cta.label,
+                              action: {
+                                label: verbLabel('open'),
+                                ariaLabel: `${verbLabel('open')} ${cta.label}`,
+                                href: cta.path,
+                                dataAttrs:
+                                  cta.path === '/business'
+                                    ? { 'data-action': 'visit-business-center' }
+                                    : undefined,
+                              },
+                            })
+                          )}
+                        />
                       </div>
                     )}
 
@@ -921,14 +850,9 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                                 {hidden.map((id) => REPORT_SECTION_LABELS[id] ?? id).join(' · ')}
                               </span>
                             </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setShowFullReport(true)}
-                              className="text-xs min-h-[44px] md:h-7 md:min-h-0 px-3 border border-border whitespace-nowrap"
-                            >
+                            <RoleButton onClick={() => setShowFullReport(true)}>
                               Show full report
-                            </Button>
+                            </RoleButton>
                           </div>
                         )
                       })()}
@@ -939,14 +863,10 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                     {!shared && !workflowActive && assessmentStatus === 'complete' && (
                       <div className="glass-panel p-4 print:hidden">
                         <div className="mt-0 pt-0 border-t border-border">
-                          <Button
-                            variant="gradient"
-                            onClick={startWorkflow}
-                            className="w-full sm:w-auto"
-                          >
-                            <Compass size={16} className="mr-2" />
+                          <RoleButton emphasis="primary" onClick={startWorkflow}>
+                            <Compass size={16} aria-hidden="true" />
                             Start Migration Planning Workflow
-                          </Button>
+                          </RoleButton>
                           <p className="text-xs text-muted-foreground mt-2">
                             Guided 4-step workflow: Assess → Comply → Migrate → Timeline
                           </p>
@@ -956,32 +876,26 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     <div className="flex flex-col items-center gap-2 print:hidden">
                       <div className="flex flex-wrap items-center justify-center gap-3">
-                        <Button
-                          variant="ghost"
-                          onClick={handlePrint}
-                          className="gap-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-primary/30"
-                        >
-                          <Printer size={16} />
+                        <RoleButton onClick={handlePrint}>
+                          <Printer size={16} aria-hidden="true" />
                           {showBoardExports ? 'Print / Save as PDF' : 'Download report (PDF)'}
-                        </Button>
+                        </RoleButton>
                         {showBoardExports && (
                           <>
                             {/* The executive brief is a board summary; GRC prints the full
                               report and takes the compliance pack instead (GRC journey
                               audit, 15 Oct 2026). */}
                             {selectedPersona !== 'grc' && (
-                              <Button
-                                variant="ghost"
+                              <RoleButton
                                 onClick={() => {
                                   flushSync(() => setShowBoardBrief(true))
                                   window.print()
                                   setShowBoardBrief(false)
                                 }}
-                                className="gap-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-primary/30"
                               >
-                                <Briefcase size={16} />
+                                <Briefcase size={16} aria-hidden="true" />
                                 Print Executive Brief
-                              </Button>
+                              </RoleButton>
                             )}
                             <BoardPackExport
                               result={result}
@@ -1001,41 +915,33 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           ) : (
                             <EngineeringPlanExport result={result} />
                           ))}
-                        <Button
-                          variant="ghost"
-                          onClick={handleCSVExport}
-                          className="gap-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-primary/30"
-                        >
-                          <Download size={16} />
+                        <RoleButton onClick={handleCSVExport}>
+                          <Download size={16} aria-hidden="true" />
                           Export CSV
-                        </Button>
+                        </RoleButton>
                         {/* Edit/Reset act on the RECIPIENT's own store — hidden on a
                           shared/example view since there's no "your answers" here to
                           edit or reset. */}
                         {!shared && (
                           <>
-                            <Button
-                              variant="ghost"
+                            <RoleButton
                               onClick={() => {
                                 editFromStep(0)
                                 navigate('/assess')
                               }}
-                              className="gap-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-primary/30"
                             >
-                              <Pencil size={16} />
+                              <Pencil size={16} aria-hidden="true" />
                               Edit Answers
-                            </Button>
-                            <Button
-                              variant="ghost"
+                            </RoleButton>
+                            <RoleButton
                               onClick={() => {
                                 reset()
                                 navigate('/assess')
                               }}
-                              className="gap-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-primary/30"
                             >
-                              <RotateCcw size={16} />
+                              <RotateCcw size={16} aria-hidden="true" />
                               Start Over
-                            </Button>
+                            </RoleButton>
                           </>
                         )}
                       </div>

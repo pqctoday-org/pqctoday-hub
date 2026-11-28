@@ -6,9 +6,9 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     'A paper published today with weak crypto protecting its underlying data can be compromised decades before its confidentiality requirement expires — research data is among the longest harvest-now-decrypt-later exposures, for example participant-linked genomic data that stays sensitive for the participant\u2019s lifetime and affects relatives.',
   learnSections: [
-    { id: 'why-it-matters', label: 'Why It Matters' },
-    { id: 'what-to-learn', label: 'Knowledge & Skills' },
-    { id: 'how-to-act', label: 'How to Act' },
+    { id: 'why-it-matters', label: 'For the Researcher / Academic' },
+    { id: 'what-to-learn', label: 'Knowledge Domains' },
+    { id: 'how-to-act', label: 'Workshop: 4 Steps' },
   ],
   workshopSteps: [
     { id: 'why-it-matters', label: 'Why It Matters' },

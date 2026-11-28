@@ -8,7 +8,6 @@ import {
   getProfilePqcSupport,
   DATABASE_PQC_STATUS_LABELS,
 } from '../data/databaseConstants'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface ChecklistItem {
@@ -151,7 +150,6 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <VendorCoverageNotice migrateLayer="Database" className="mb-2" />
       <p className="text-sm text-muted-foreground">
         Checking these sample planning items records your review; it does not test database or
         provider compatibility or establish migration readiness. With your own tools, evaluate

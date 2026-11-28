@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Settings, FileText, Check, Shield, Key, Import, Copy, Eye } from 'lucide-react'
+import { FileText, Shield, Key, Import, Copy, Eye } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { FileSelectionModal } from './components/FileSelectionModal'
@@ -19,47 +19,20 @@ import { Button } from '@/components/ui/button'
 import { initialSampleCertificateSelection } from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
-import { TLS_SIGNATURE_SIZES } from './utils/tlsSignatureSizes'
-
-// ... (existing constants) ...
-// Note: We are relying on the previous content for constants between imports and component definition
-
-// TLS_AES_128_CCM_8_SHA256 is intentionally absent: its 64-bit auth tag is
-// rejected at OpenSSL's default security level, so it can never negotiate here.
-const CIPHER_SUITES = [
-  'TLS_AES_256_GCM_SHA384',
-  'TLS_AES_128_GCM_SHA256',
-  'TLS_CHACHA20_POLY1305_SHA256',
-  'TLS_AES_128_CCM_SHA256',
-]
-
-// Key Exchange Groups organized by type.
-// Values are the canonical OpenSSL TLS group names (what SSL_CTX_set1_groups_list
-// accepts) — the hyphenated FIPS 203 form is display-only via GROUP_LABELS.
-const CLASSICAL_GROUPS = ['X25519', 'P-256', 'P-384', 'P-521']
-const PQC_GROUPS = ['MLKEM512', 'MLKEM768', 'MLKEM1024']
-const HYBRID_GROUPS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024']
-
-// Display labels for groups whose OpenSSL TLS name differs from the FIPS name
-const GROUP_LABELS: Record<string, string> = {
-  MLKEM512: 'ML-KEM-512',
-  MLKEM768: 'ML-KEM-768',
-  MLKEM1024: 'ML-KEM-1024',
-}
-
-// SLH-DSA (FIPS 205) is intentionally absent: OpenSSL 3.6 registers no SLH-DSA
-// TLS signature schemes, so it cannot be negotiated in this simulation.
-const SIG_ALGS = [
-  // PQC - ML-DSA (FIPS 204)
-  'mldsa44',
-  'mldsa65',
-  'mldsa87',
-  // Classical
-  'ecdsa_secp256r1_sha256',
-  'rsa_pss_rsae_sha256',
-  'rsa_pss_pss_sha256',
-  'ed25519',
-]
+import {
+  CipherChoices,
+  GroupChoices,
+  MessageView,
+  PartyLens,
+  SignatureChoices,
+} from './components/PartyChoices'
+import {
+  CLASSICAL_GROUPS,
+  GROUP_LABELS,
+  GROUP_SIZE,
+  HYBRID_GROUPS,
+  PQC_GROUPS,
+} from './utils/tlsChoices'
 
 const CERTS = [
   { id: 'default', label: 'Default (RSA 2048)' },
@@ -68,33 +41,6 @@ const CERTS = [
   { id: 'none', label: 'None' },
   { id: 'custom', label: 'Custom from OpenSSL Studio' },
 ]
-
-// NIST security level labels — source: FIPS 203, 204
-const NIST_LEVEL: Record<string, string> = {
-  MLKEM512: 'NIST L1',
-  MLKEM768: 'NIST L3',
-  MLKEM1024: 'NIST L5',
-  X25519MLKEM768: 'L3 hybrid',
-  SecP256r1MLKEM768: 'L3 hybrid',
-  SecP384r1MLKEM1024: 'L5 hybrid',
-  mldsa44: 'NIST L2',
-  mldsa65: 'NIST L3',
-  mldsa87: 'NIST L5',
-}
-
-// Key share sizes (bytes) sent in ClientHello — source: FIPS 203, RFC 10024
-const GROUP_SIZE: Record<string, string> = {
-  X25519: 'key share: 32 B',
-  'P-256': 'key share: 65 B',
-  'P-384': 'key share: 97 B',
-  'P-521': 'key share: 133 B',
-  MLKEM512: 'pk: 800 B · ct: 768 B',
-  MLKEM768: 'pk: 1,184 B · ct: 1,088 B',
-  MLKEM1024: 'pk: 1,568 B · ct: 1,568 B',
-  X25519MLKEM768: '1,216 B combined (ML-KEM-768 1,184 + X25519 32)',
-  SecP256r1MLKEM768: '1,249 B combined (P-256 65 + ML-KEM-768 1,184)',
-  SecP384r1MLKEM1024: '1,665 B combined (P-384 97 + ML-KEM-1024 1,568)',
-}
 
 export const TLSClientPanel: React.FC = () => {
   const {
@@ -160,29 +106,6 @@ export const TLSClientPanel: React.FC = () => {
     }
   }
 
-  const toggleCipher = (cipher: string) => {
-    if (isConnected) return
-    const current = clientConfig.cipherSuites
-    const next = current.includes(cipher)
-      ? current.filter((c) => c !== cipher)
-      : [...current, cipher]
-    setClientConfig({ cipherSuites: next })
-  }
-
-  const toggleGroup = (group: string) => {
-    if (isConnected) return
-    const current = clientConfig.groups
-    const next = current.includes(group) ? current.filter((g) => g !== group) : [...current, group]
-    setClientConfig({ groups: next })
-  }
-
-  const toggleSigAlg = (alg: string) => {
-    if (isConnected) return
-    const current = clientConfig.signatureAlgorithms
-    const next = current.includes(alg) ? current.filter((a) => a !== alg) : [...current, alg]
-    setClientConfig({ signatureAlgorithms: next })
-  }
-
   return (
     <div
       className={clsx(
@@ -205,46 +128,15 @@ export const TLSClientPanel: React.FC = () => {
             </span>
           )}
         </h2>
-        <div role="tablist" className="flex bg-muted/50 rounded-lg p-1">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setActiveTab('ui')
-              setMode('client', 'ui')
-            }}
-            className={clsx(
-              'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
-              activeTab === 'ui'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-            disabled={isConnected}
-            role="tab"
-            aria-selected={activeTab === 'ui'}
-            aria-controls="client-tab-panel"
-          >
-            <Settings size={14} /> UI
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setActiveTab('raw')
-              setMode('client', 'raw')
-            }}
-            className={clsx(
-              'px-3 py-1 rounded-md text-sm font-medium transition-colors flex items-center gap-2',
-              activeTab === 'raw'
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-            disabled={isConnected}
-            role="tab"
-            aria-selected={activeTab === 'raw'}
-            aria-controls="client-tab-panel"
-          >
-            <FileText size={14} /> Config File
-          </Button>
-        </div>
+        <PartyLens
+          side="client"
+          value={activeTab}
+          disabled={isConnected}
+          onChange={(v) => {
+            setActiveTab(v)
+            setMode('client', v)
+          }}
+        />
       </div>
 
       <div id="client-tab-panel" className="flex-grow overflow-y-auto p-4 space-y-6">
@@ -277,36 +169,7 @@ export const TLSClientPanel: React.FC = () => {
               <div className="mt-4 pt-4 border-t border-border">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-muted-foreground">Received from Server</span>
-                  <div role="tablist" className="flex bg-muted rounded p-0.5 border border-border">
-                    <Button
-                      variant="ghost"
-                      onClick={() => setMessageView('text')}
-                      className={clsx(
-                        'px-2 py-0.5 text-[10px] rounded transition-colors',
-                        messageView === 'text'
-                          ? 'bg-primary/20 text-primary'
-                          : 'text-muted-foreground hover:text-primary'
-                      )}
-                      role="tab"
-                      aria-selected={messageView === 'text'}
-                    >
-                      TXT
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setMessageView('hex')}
-                      className={clsx(
-                        'px-2 py-0.5 text-[10px] rounded transition-colors',
-                        messageView === 'hex'
-                          ? 'bg-primary/20 text-primary'
-                          : 'text-muted-foreground hover:text-primary'
-                      )}
-                      role="tab"
-                      aria-selected={messageView === 'hex'}
-                    >
-                      HEX
-                    </Button>
-                  </div>
+                  <MessageView side="client" value={messageView} onChange={setMessageView} />
                 </div>
                 <div className="min-h-[60px] max-h-[100px] overflow-auto bg-muted/50 rounded p-2 text-xs font-mono">
                   {results?.trace.filter(
@@ -393,7 +256,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -418,7 +281,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -473,7 +336,7 @@ export const TLSClientPanel: React.FC = () => {
                             title: 'Trusted Root CA',
                           })
                         }
-                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         title="Inspect Root CA"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
@@ -482,7 +345,7 @@ export const TLSClientPanel: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 uppercase font-bold"
+                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                     >
                       <Import size={10} /> Import from Studio
                     </Button>
@@ -514,37 +377,12 @@ export const TLSClientPanel: React.FC = () => {
 
             {/* Cipher Suites */}
             <div>
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">
-                Cipher Suites (TLS 1.3)
-              </span>
-              <div className="space-y-2">
-                {CIPHER_SUITES.map((cipher) => (
-                  <div
-                    key={cipher}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => toggleCipher(cipher)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        toggleCipher(cipher)
-                      }
-                    }}
-                    aria-pressed={clientConfig.cipherSuites.includes(cipher)}
-                    className={clsx(
-                      'flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all',
-                      clientConfig.cipherSuites.includes(cipher)
-                        ? 'bg-primary/10 border-primary/50'
-                        : 'bg-muted border-border hover:border-border/80'
-                    )}
-                  >
-                    <span className="font-mono text-xs md:text-sm break-all">{cipher}</span>
-                    {clientConfig.cipherSuites.includes(cipher) && (
-                      <Check size={16} className="text-primary" />
-                    )}
-                  </div>
-                ))}
-              </div>
+              <CipherChoices
+                side="client"
+                value={clientConfig.cipherSuites}
+                disabled={isConnected}
+                onChange={(cipherSuites) => setClientConfig({ cipherSuites })}
+              />
             </div>
 
             <hr className="border-border" />
@@ -552,87 +390,15 @@ export const TLSClientPanel: React.FC = () => {
             {/* Supported Groups */}
             <div>
               <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">
-                Key Exchange Groups
+                Key exchange groups
               </span>
 
-              {/* Classical */}
-              <div className="mb-3">
-                <span className="text-xs text-muted-foreground mb-2 block">Classical (ECDH)</span>
-                <div className="flex flex-wrap gap-2">
-                  {CLASSICAL_GROUPS.map((group) => (
-                    <Button
-                      variant="ghost"
-                      key={group}
-                      onClick={() => toggleGroup(group)}
-                      aria-pressed={clientConfig.groups.includes(group)}
-                      className={clsx(
-                        'px-3 py-1.5 rounded-md text-sm font-mono border transition-all',
-                        clientConfig.groups.includes(group)
-                          ? 'bg-primary/10 border-primary/50 text-foreground'
-                          : 'bg-muted border-border text-muted-foreground hover:border-border/80'
-                      )}
-                    >
-                      {group}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              {/* PQC */}
-              <div className="mb-3">
-                <span className="text-xs text-muted-foreground mb-2 block">PQC (ML-KEM)</span>
-                <div className="flex flex-wrap gap-2">
-                  {PQC_GROUPS.map((group) => (
-                    <Button
-                      variant="ghost"
-                      key={group}
-                      onClick={() => toggleGroup(group)}
-                      aria-pressed={clientConfig.groups.includes(group)}
-                      title={GROUP_SIZE[group]}
-                      className={clsx(
-                        'px-3 py-1.5 rounded-md text-sm font-mono border transition-all flex items-center gap-1',
-                        clientConfig.groups.includes(group)
-                          ? 'bg-success/20 border-success/50 text-foreground'
-                          : 'bg-muted border-border text-muted-foreground hover:border-border/80'
-                      )}
-                    >
-                      {GROUP_LABELS[group] ?? group}
-                      <span className="text-[9px] font-sans font-normal">
-                        ({NIST_LEVEL[group]})
-                      </span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hybrid */}
-              <div>
-                <span className="text-xs text-muted-foreground mb-2 block">
-                  Hybrid (Classical + PQC)
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {HYBRID_GROUPS.map((group) => (
-                    <Button
-                      variant="ghost"
-                      key={group}
-                      onClick={() => toggleGroup(group)}
-                      aria-pressed={clientConfig.groups.includes(group)}
-                      title={GROUP_SIZE[group]}
-                      className={clsx(
-                        'px-3 py-1.5 rounded-md text-sm font-mono border transition-all flex items-center gap-1',
-                        clientConfig.groups.includes(group)
-                          ? 'bg-warning/20 border-warning/50 text-foreground'
-                          : 'bg-muted border-border text-muted-foreground hover:border-border/80'
-                      )}
-                    >
-                      {group}
-                      <span className="text-[9px] font-sans font-normal">
-                        ({NIST_LEVEL[group]})
-                      </span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              <GroupChoices
+                side="client"
+                value={clientConfig.groups}
+                disabled={isConnected}
+                onChange={(groups) => setClientConfig({ groups })}
+              />
               {/* Key share size reference */}
               <details className="mt-2 text-xs">
                 <summary className="cursor-pointer text-muted-foreground hover:text-foreground list-none select-none py-0.5">
@@ -680,30 +446,12 @@ export const TLSClientPanel: React.FC = () => {
 
             {/* Signature Algorithms */}
             <div>
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">
-                Signature Algorithms
-              </span>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {SIG_ALGS.map((alg) => (
-                  <Button
-                    variant="ghost"
-                    key={alg}
-                    onClick={() => toggleSigAlg(alg)}
-                    title={TLS_SIGNATURE_SIZES.get(alg)?.signature}
-                    className={clsx(
-                      'px-3 py-1.5 rounded-md text-xs font-mono border transition-all flex items-center gap-1',
-                      clientConfig.signatureAlgorithms.includes(alg)
-                        ? 'bg-primary/10 border-primary/50 text-foreground'
-                        : 'bg-muted border-border text-muted-foreground hover:border-border/80'
-                    )}
-                  >
-                    {alg}
-                    {NIST_LEVEL[alg] && (
-                      <span className="text-[9px] font-sans font-normal">({NIST_LEVEL[alg]})</span>
-                    )}
-                  </Button>
-                ))}
-              </div>
+              <SignatureChoices
+                side="client"
+                value={clientConfig.signatureAlgorithms}
+                disabled={isConnected}
+                onChange={(signatureAlgorithms) => setClientConfig({ signatureAlgorithms })}
+              />
               <p className="text-[10px] text-muted-foreground mb-2">
                 SLH-DSA (FIPS 205) is not listed: OpenSSL registers no SLH-DSA TLS signature
                 schemes, so it cannot be negotiated here. No IETF working-group draft yet specifies

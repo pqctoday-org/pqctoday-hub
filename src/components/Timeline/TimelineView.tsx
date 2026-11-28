@@ -1,64 +1,106 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+/**
+ * The Timeline page on the LIST shape (decisions 113 to 118): header (eyebrow, count chip, For-you
+ * line) · notice (deep-link notes) · ONE filter row (Geography and Role lens, Milestone / Phase
+ * pills, search; on a phone the Filters sheet and the search) · At a glance tiles · the facet
+ * column beside the Countries chart (or the eight phase lanes) and the newest-first list of rich
+ * rows · closed sections (Compare, the executive deadline readout, "what is recorded for my
+ * country", the calendar download) · the one record viewer. Filters live in the address:
+ * `?region=`, `?country=`, `?q=`, `?kind=`, `?phase=`, `?deadlines=`, `?cat=`, `?sort=`, `?view=`
+ * and `?open=`.
+ */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import {
-  Globe,
-  Link2,
-  Check,
-  Search,
-  Download,
-  Lightbulb,
   AlertTriangle,
+  Bookmark,
   CalendarPlus,
+  Check,
+  Flag,
+  Lightbulb,
+  Link2,
+  Stamp,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   timelineData,
   timelineMetadata,
   transformToGanttData,
-  eventLinkKey,
   findTimelineEvent,
-  findEventInGantt,
   resolveCountryParam,
   readGanttViewParams,
-  retiredTimelineEventSuccessor,
-  GANTT_VIEW_PARAM_KEYS,
+  GANTT_PHASE_TYPES,
 } from '../../data/timelineData'
-import { filterGanttView, eventsInView, timelineRowDomId } from '@/data/timelineViewFilter'
-import { laneInTimelineRegion, timelineRegionCountries } from '@/data/timelineRegionCountries'
+import { filterGanttView, eventsInView, type GanttViewFilter } from '@/data/timelineViewFilter'
+import { laneInTimelineRegion } from '@/data/timelineRegionCountries'
 import { applyTimelineScope, applyTierFilter } from '@/data/timelineScope'
-import type { GanttCountryData } from '../../types/timeline'
-import { FilterChip } from '../common/FilterChip'
+import type { CountryData, GanttCountryData, TimelineEvent } from '../../types/timeline'
 import { usePersonaStore } from '../../store/usePersonaStore'
-import { REGION_COUNTRY_MAP, PERSONA_TIMELINE_REGION } from '../../data/personaConfig'
-import { SimpleGanttChart } from './SimpleGanttChart'
+import { PERSONA_TIMELINE_REGION, REGION_COUNTRY_MAP } from '../../data/personaConfig'
 import { TimelineExecutiveDeadline } from './TimelineExecutiveDeadline'
-import { LeftNavTOC } from '@/components/common/LeftNavTOC'
-import { GanttLegend } from './GanttLegend'
-import { MobileTimelineList } from './MobileTimelineList'
-import { CoverageByRegion } from './CoverageByRegion'
-import { CountryFlag } from '../common/CountryFlag'
-import { PageHeader } from '../common/PageHeader'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { FilterDropdown } from '../common/FilterDropdown'
 import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierFilter'
-import { CategoryFilter, useCategoryFilter } from './CategoryFilter'
+import { CATEGORY_DEFAULT, useCategoryFilter } from './CategoryFilter'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
 import { TIMELINE_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
-import { useBookmarkStore } from '@/store/useBookmarkStore'
-import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/ui/empty-state'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { eventsToIcs, downloadIcs } from '../../utils/timelineIcs'
 import { WhenDoesThisReachMe } from './WhenDoesThisReachMe'
 import { TimelineMilestoneComparison } from './TimelineMilestoneComparison'
+import { periodLabel } from '@/utils/timelinePeriod'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileTimelineView } from '@/components/Mobile/screens/MobileTimelineView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
+import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { Button } from '@/components/ui/button'
+import {
+  Chip,
+  FacetColumn,
+  FilterRow,
+  KnowledgeRecordViewer,
+  LanesChart,
+  LensBar,
+  ListPage,
+  NoticeLine,
+  PageHeader,
+  RecordList,
+  RoleButton,
+  SortControl,
+  StatTiles,
+  ViewSwitch,
+  useGrammarUrl,
+  type ActiveFilter,
+  type BlockStatus,
+  type FacetColumnGroup,
+  type LaneRow,
+  type LensDimensionState,
+  type ShapeSection,
+  type StatTile,
+} from '@/components/grammar'
+import {
+  countryRows,
+  fractionalYear,
+  laneRows,
+  regionDetail,
+  relativeYear,
+  sortEvents,
+  timelineTag,
+  TIMELINE_SORT_LABELS,
+  TIMELINE_SORTS,
+  yearWindow,
+  type TimelineSort,
+} from './timelinePresenter'
+import { timelineViewerExtra } from './timelineViewerExtra'
+import { PERSONAS } from '@/data/learningPersonas'
 
 export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
   executive:
@@ -74,377 +116,274 @@ export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
     'Each row groups published records for one country or international body. Bars show stated phases and dates, not a readiness score.',
 }
 
+/** Per-block states a test or a storybook frame can hold (loading, empty, error); live data is always ready. */
+export interface TimelineBlockStatus {
+  glance?: BlockStatus
+  regions?: BlockStatus
+  countries?: BlockStatus
+  events?: BlockStatus
+}
+
+export interface TimelineViewProps {
+  blockStatus?: TimelineBlockStatus
+}
+
 /**
  * A STORED region preference ('global' is the persona store's default for
  * every new visitor) means "no region filter" on the timeline — the reader
  * never asked for anything narrower. Only an explicit `?region=global` (the
- * GLOBAL coverage tile) narrows the Gantt to the international bodies. Before
- * 2026-09-28 the default was applied verbatim, so every first-time desktop
- * visitor saw 7 rows (G7, OASIS, ITU, BIS, NATO) instead of 36 countries.
+ * GLOBAL coverage tile) narrows the lanes to the international bodies.
  */
 export function storedRegionDefault(region: string | null | undefined): string | null {
   return region && region !== 'global' ? region : null
 }
 
-export const TimelineView = () => {
-  const isMobileShell = useIsMobileShell()
+const KIND_FACETS = [
+  { slug: 'milestone', label: 'Milestone' },
+  { slug: 'phase', label: 'Phase' },
+]
+/** The page's one facet key (handoff 3.2). `?etype=Phase|Milestone` still reads as the same facet. */
+const KIND_KEY = 'kind'
+/** `?country=` stays a filter on this page, so it is not rewritten to `?open=`. */
+const KEEP_KEYS = ['country'] as const
+const EVENT_NOT_FOUND = (key: string) =>
+  `The timeline event "${key}" linked here was not found — it may have been retired or renamed.`
+const GRAMMAR_OPEN = 'open'
+const CHART_VIEWS = [
+  { value: 'countries', label: 'Countries' },
+  { value: 'phases', label: 'Phases' },
+]
+const CATEGORY_LABELS: Record<string, string> = {
+  government: 'Government',
+  standards: 'Standards and consortia',
+}
+
+/** Every record of the data set, once (the counts the tiles and the facets are read from). */
+const ALL_EVENTS: TimelineEvent[] = (timelineData ?? []).flatMap((c) =>
+  c.bodies.flatMap((b) => b.events)
+)
+const ALL_LANES: GanttCountryData[] = transformToGanttData(timelineData ?? [])
+const COUNTRY_BY_NAME = new Map<string, CountryData>(
+  (timelineData ?? []).map((c) => [c.countryName, c])
+)
+const YEARS = yearWindow(ALL_EVENTS)
+const countryData = (name: string) => COUNTRY_BY_NAME.get(name)
+
+/** The kind facet read from `?kind=` (or the older `?etype=`): 'Milestone', 'Phase' or 'All'. */
+function readKind(sp: URLSearchParams): string {
+  const raw = (sp.get(KIND_KEY) ?? sp.get('etype') ?? '').toLowerCase()
+  return KIND_FACETS.find((f) => f.slug === raw)?.label ?? 'All'
+}
+
+/** The list's sort from `?sort=`: newest first unless another known sort is named. */
+function readSort(sp: URLSearchParams): TimelineSort {
+  const raw = sp.get('sort') ?? 'newest'
+  return (TIMELINE_SORTS as readonly string[]).includes(raw) ? (raw as TimelineSort) : 'newest'
+}
+
+/** The kind of an event, read per record: a lane can hold both kinds, so the group's type is not enough. */
+const kindMatches = (e: TimelineEvent, etype: string) => etype === 'All' || e.type === etype
+const eventsOfLane = (lane: GanttCountryData) => eventsInView([lane])
+
+/** The Endorse and Flag addresses of one country's timeline. */
+function countryFeedbackUrls(name: string): { endorse: string; flag: string } {
+  const base = {
+    category: 'timeline-endorsement' as const,
+    resourceType: 'Timeline Country',
+    resourceId: name,
+    resourceDetails: `**Country:** ${name}`,
+    pageUrl: `/timeline?country=${encodeURIComponent(name)}`,
+  }
+  return {
+    endorse: buildEndorsementUrl({ ...base, title: `Endorse: ${name} timeline` }),
+    flag: buildFlagUrl({ ...base, title: `Flag: ${name} timeline` }),
+  }
+}
+
+const fmt = (n: number) => n.toLocaleString('en-GB')
+
+/** The years pill of a row: the start year, or the range a phase runs (an open end shows "2030+"). */
+const yearsWord = (e: TimelineEvent) =>
+  e.openEnded
+    ? `${e.startYear}+`
+    : e.endYear > e.startYear
+      ? `${e.startYear}–${e.endYear}`
+      : String(e.startYear)
+
+export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
+  const phoneGutter = usePhoneGutter()
+  const isPhone = useIsMobileShell()
   useWorkflowPhaseTracker('timeline')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
-  const myTimelineCountries = useBookmarkStore((s) => s.myTimelineCountries)
-  const toggleMyTimelineCountry = useBookmarkStore((s) => s.toggleMyTimelineCountry)
-  const savedShowOnlyTimelineCountries = useBookmarkStore((s) => s.showOnlyTimelineCountries)
-  const setShowOnlyTimelineCountries = useBookmarkStore((s) => s.setShowOnlyTimelineCountries)
-  // "My countries only" is a SAVED preference. A deep link (?country / ?event)
-  // to a country outside the list turns it off for this visit only — the saved
-  // value is left alone, so the reader's preference is back next time. An
-  // explicit toggle (or Clear all) is a real choice and is saved.
-  const [myCountriesSessionOff, setMyCountriesSessionOff] = useState(false)
-  const showOnlyTimelineCountries = savedShowOnlyTimelineCountries && !myCountriesSessionOff
-  const setShowOnlyMyCountries = useCallback(
-    (val: boolean) => {
-      setMyCountriesSessionOff(false)
-      setShowOnlyTimelineCountries(val)
-    },
-    [setShowOnlyTimelineCountries]
-  )
-
-  const [searchParams, setSearchParams] = useSearchParams()
-
-  // Region filter — preset from (in order):
-  //   1. URL `?region=` deep-link
-  //   2. URL `?country=` deep-link → 'All' (country wins)
-  //   3. URL `?prefs=off` → 'All' (user explicitly opted out)
-  //   4. usePersonaStore.selectedRegion (user's stored region)
-  // The persona-default fallback (PERSONA_TIMELINE_REGION[persona]) lives in
-  // a useEffect below — Zustand's persist middleware may not have rehydrated
-  // the persona by the time this useState initialiser runs, so reading
-  // selectedPersona here is unreliable on first paint.
-  const [regionFilter, setRegionFilter] = useState<string>(() => {
-    if (searchParams.get('country')) return 'All'
-    const urlRegion = searchParams.get('region')
-    if (urlRegion) return urlRegion
-    if (searchParams.get('prefs') === 'off') return 'All'
-    return storedRegionDefault(usePersonaStore.getState().selectedRegion) ?? 'All'
-  })
-
-  // Persona-default region is applied inside the URL-sync useEffect below
-  // (the one keyed on `searchParams`). That effect already runs whenever
-  // searchParams changes — including on the rehydration re-render — so
-  // folding the persona-default into its logic keeps a single source of
-  // truth for the region value and avoids the two-effect race that
-  // otherwise overwrites the persona default on every re-render.
   const storeSelectedRegion = usePersonaStore((s) => s.selectedRegion)
-
-  // Country filter — preset from URL ?country= param if present (with alias resolution)
-  const initialCountryParam = searchParams.get('country')
-  const [countryFilter, setCountryFilter] = useState<string>(() => {
-    const known = timelineData?.map((d) => d.countryName) ?? []
-    return resolveCountryParam(initialCountryParam, known).resolved
-  })
-
-  // Toast on mount if the deep-link country was unknown (silently degraded to All).
-  useEffect(() => {
-    const known = timelineData?.map((d) => d.countryName) ?? []
-    const { wasUnknown } = resolveCountryParam(initialCountryParam, known)
-    if (wasUnknown && initialCountryParam) {
-      toast(`Country "${initialCountryParam}" not found — showing All.`, {
-        icon: '⚠️',
-        duration: 4000,
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const [searchText, setSearchText] = useState<string>(searchParams.get('q') ?? '')
-
-  /** Write region + country filters back to URL. */
-  const syncFiltersToUrl = useCallback(
-    (overrides: { region?: string; country?: string; q?: string }) => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev)
-          const region = overrides.region ?? regionFilter
-          const country = overrides.country ?? countryFilter
-          const q = overrides.q ?? searchText
-
-          if (region !== 'All') next.set('region', region)
-          else next.delete('region')
-          if (country !== 'All') next.set('country', country)
-          else next.delete('country')
-          if (q) next.set('q', q)
-          else next.delete('q')
-          return next
-        },
-        { replace: true }
-      )
-    },
-    [regionFilter, countryFilter, searchText, setSearchParams]
-  )
-
-  // Changing region resets country selection
-  const handleRegionChange = (region: string) => {
-    setRegionFilter(region)
-    setCountryFilter('All')
-    syncFiltersToUrl({ region, country: 'All' })
-  }
-
-  const handleCountrySelect = (country: string) => {
-    setCountryFilter(country)
-    syncFiltersToUrl({ country })
-  }
-
-  const handleSearchChange = (q: string) => {
-    setSearchText(q)
-    syncFiltersToUrl({ q })
-  }
-
-  /**
-   * Reset all filters in one click (one URL write) — used by the zero-results
-   * EmptyState and the Gantt's own Clear all: region, country, search, tier,
-   * category, the Gantt's phase/type/deadlines/sort params, and "My countries
-   * only" (turned off and saved off — it is a filter like the rest).
-   */
-  const clearAllFilters = useCallback(() => {
-    setRegionFilter('All')
-    setCountryFilter('All')
-    setSearchText('')
-    setShowOnlyMyCountries(false)
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        next.delete('region')
-        next.delete('country')
-        next.delete('q')
-        next.delete('tier')
-        next.delete('cat')
-        for (const k of GANTT_VIEW_PARAM_KEYS) next.delete(k)
-        return next
-      },
-      { replace: true }
-    )
-  }, [setSearchParams, setShowOnlyMyCountries])
-
-  // Sync ?region= and ?country= params on same-route navigations (e.g. chatbot deep links).
-  // Functional setters prevent cascade loops.
-  useEffect(() => {
-    const known = timelineData?.map((d) => d.countryName) ?? []
-    const paramCountry = searchParams.get('country')
-    const { resolved: nextCountry, wasUnknown } = resolveCountryParam(paramCountry, known)
-    // nextRegion precedence (persona-overwhelm rollout):
-    //   1. ?region= URL deep-link
-    //   2. ?country= deep-link → 'All' (country wins)
-    //   3. ?prefs=off → 'All' (user opted out of persona default)
-    //   4. usePersonaStore.selectedRegion (user's stored region)
-    //   5. PERSONA_TIMELINE_REGION[persona] (NEW)
-    //   6. 'All'
-    let nextRegion = searchParams.get('region') ?? 'All'
-    if (!searchParams.get('region') && !paramCountry && searchParams.get('prefs') !== 'off') {
-      const storedDefault = storedRegionDefault(storeSelectedRegion)
-      if (storedDefault) nextRegion = storedDefault
-      else if (!storeSelectedRegion && selectedPersona) {
-        const personaDefault = PERSONA_TIMELINE_REGION[selectedPersona] // eslint-disable-line security/detect-object-injection
-        if (personaDefault) nextRegion = storedRegionDefault(personaDefault) ?? 'All'
-      }
-    }
-    const nextQ = searchParams.get('q') ?? ''
-
-    setCountryFilter((prev) => (prev !== nextCountry ? nextCountry : prev))
-    setRegionFilter((prev) => (prev !== nextRegion ? nextRegion : prev))
-    if (searchText !== nextQ) setSearchText(nextQ)
-    if (wasUnknown && paramCountry) {
-      toast(`Country "${paramCountry}" not found — showing All.`, {
-        icon: '⚠️',
-        duration: 4000,
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, selectedPersona, storeSelectedRegion])
+  const forYou = usePersonaForYou('/timeline')
+  const myCountries = useBookmarkStore((s) => s.myTimelineCountries)
+  const toggleMyCountry = useBookmarkStore((s) => s.toggleMyTimelineCountry)
+  const showOnlyStored = useBookmarkStore((s) => s.showOnlyTimelineCountries)
+  const setShowOnlyStored = useBookmarkStore((s) => s.setShowOnlyTimelineCountries)
+  const showOnlyMy = showOnlyStored && myCountries.length > 0
+  const [searchParams, setSearchParams] = useSearchParams()
+  const grammar = useGrammarUrl(KIND_KEY, KEEP_KEYS)
 
   const tierFilter = useTrustTierFilter()
   const categoryFilter = useCategoryFilter()
   const categoryKey = categoryFilter.join('|')
 
-  // ?event= deep link — resolved against the UNSCOPED data, so ?cat / ?tier /
-  // region / country / search / "My countries only" can never make it fail.
-  // If the event is hidden by any of those, widen just enough to show it
-  // (add its category, clear tier, switch to its country, clear the search,
-  // turn off "My countries only"), say so, and offer Undo. Unknown ids get a
-  // not-found notice and the param is dropped. A title-keyed link is
-  // rewritten to the event's stable event_id. The Gantt then opens the
-  // containing row with that event focused and scrolls to it.
-  const [eventNotice, setEventNotice] = useState<{
-    kind: 'widened' | 'not-found'
-    message: string
-    undo?: () => void
-  } | null>(null)
-  const handledEventParamRef = useRef<string | null>(null)
-  const eventParam = searchParams.get('event')
-  useEffect(() => {
-    if (isMobileShell) return // MobileTimelineView resolves ?event itself
-    if (!eventParam || handledEventParamRef.current === eventParam) return
-    handledEventParamRef.current = eventParam
-    const event = findTimelineEvent(timelineData ?? [], eventParam)
-    if (!event) {
-      setEventNotice({
-        kind: 'not-found',
-        message: `The timeline event "${eventParam}" linked here was not found — it may have been retired or renamed.`,
-      })
+  const knownCountries = useMemo(() => timelineData?.map((d) => d.countryName) ?? [], [])
+  const countryParam = searchParams.get('country')
+  const countryFilter = resolveCountryParam(countryParam, knownCountries).resolved
+  const searchText = searchParams.get('q') ?? ''
+  const kind = readKind(searchParams)
+  const viewParams = readGanttViewParams(searchParams)
+  const sort = readSort(searchParams)
+  const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
+
+  // A milestone pick in the address opens the comparison section on arrival.
+  const [compareOpen, setCompareOpen] = useState(
+    () =>
+      searchParams.has('milestoneA') ||
+      searchParams.has('milestoneB') ||
+      window.location.hash === '#compare'
+  )
+  const [localStatus, setLocalStatus] = useState<TimelineBlockStatus | undefined>(blockStatus)
+  const [copied, setCopied] = useState(false)
+
+  // Region: ?region=, else All for a country link or ?prefs=off, else the stored or persona default.
+  const regionFilter = useMemo(() => {
+    const explicit = searchParams.get('region')
+    if (explicit) return explicit
+    if (countryParam || searchParams.get('prefs') === 'off') return 'All'
+    const stored = storedRegionDefault(storeSelectedRegion)
+    if (stored) return stored
+    if (!storeSelectedRegion && selectedPersona)
+      return storedRegionDefault(PERSONA_TIMELINE_REGION[selectedPersona]) ?? 'All'
+    return 'All'
+  }, [searchParams, countryParam, storeSelectedRegion, selectedPersona])
+
+  const update = useCallback(
+    (fn: (next: URLSearchParams) => void) =>
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          next.delete('event')
+          fn(next)
           return next
         },
         { replace: true }
-      )
-      return
-    }
+      ),
+    [setSearchParams]
+  )
 
-    const reasons: string[] = []
-    const cats = categoryFilter
-    const tiers = tierFilter
-    const hiddenByCategory = !cats.includes(event.entityType)
-    const hiddenByTier = tiers.length > 0 && !matchesTrustTierFilter(tiers, 'timeline', event.title)
-    // Effective country/region straight from the URL + stores (same precedence
-    // as the URL-sync effect above), not from state that effect may not have
-    // committed yet on first mount.
-    const known = timelineData?.map((d) => d.countryName) ?? []
-    const effCountry = resolveCountryParam(searchParams.get('country'), known).resolved
-    let effRegion: string = searchParams.get('region') ?? 'All'
-    if (!searchParams.get('region') && searchParams.get('prefs') !== 'off') {
-      effRegion =
-        storedRegionDefault(storeSelectedRegion) ??
-        (storeSelectedRegion
-          ? null
-          : storedRegionDefault(
-              selectedPersona ? PERSONA_TIMELINE_REGION[selectedPersona] : null
-            )) ??
-        'All'
-    }
-    const hiddenByCountry =
-      (effCountry !== 'All' && effCountry !== event.countryName) ||
-      (effCountry === 'All' && !laneInTimelineRegion(event.countryName, effRegion))
-    const q = searchParams.get('q') ?? ''
-    // The same search the chart applies (lane names, then each record's text).
-    const eventLane = transformToGanttData(
-      (timelineData ?? []).filter((c) => c.countryName === event.countryName)
-    )
-    const hiddenBySearch =
-      !!q && !eventsInView(filterGanttView(eventLane, { query: q })).includes(event)
-    const hiddenByMyCountries =
-      showOnlyTimelineCountries && !myTimelineCountries.includes(event.countryName)
-    // The Gantt's phase-type / event-type filters (?phase, ?deadlines, ?etype),
-    // checked against the event's grouped row, the unit those filters apply to.
-    const ganttView = readGanttViewParams(searchParams)
-    const row = findEventInGantt(
-      transformToGanttData((timelineData ?? []).filter((c) => c.countryName === event.countryName)),
-      eventLinkKey(event)
-    )?.phase
-    const hiddenByPhaseType =
-      !!row &&
-      ((ganttView.phase !== 'All' && ganttView.phase !== row.phase) ||
-        (ganttView.etype !== 'All' && ganttView.etype !== row.type))
-
-    if (hiddenByCategory) reasons.push('added its category')
-    if (hiddenByTier) reasons.push('cleared the trust-tier filter')
-    if (hiddenByCountry) reasons.push(`switched to ${event.countryName}`)
-    if (hiddenBySearch) reasons.push('cleared the search')
-    if (hiddenByMyCountries) reasons.push('turned off "My countries only" for this visit')
-    if (hiddenByPhaseType) reasons.push('cleared the phase/type filter')
-    const retiredFrom =
-      event.eventId !== eventParam && retiredTimelineEventSuccessor(eventParam) === event.eventId
-
-    const canonical = eventLinkKey(event)
-    if (reasons.length === 0 && canonical === eventParam) return
-
-    // Snapshot for Undo before touching anything.
-    const before = new URLSearchParams(searchParams)
-    const wasSessionOff = myCountriesSessionOff
-
-    handledEventParamRef.current = canonical
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (hiddenByCategory) {
-          next.delete('cat')
-          for (const c of [...cats, event.entityType]) next.append('cat', c)
-        }
-        if (hiddenByTier) next.delete('tier')
-        if (hiddenByCountry) {
-          next.set('country', event.countryName)
-          next.delete('region')
-        }
-        if (hiddenBySearch) next.delete('q')
-        if (hiddenByPhaseType) {
-          next.delete('phase')
-          next.delete('deadlines')
-          next.delete('etype')
-        }
-        next.set('event', canonical)
-        return next
-      },
-      { replace: true }
-    )
-    if (hiddenByMyCountries) setMyCountriesSessionOff(true)
-
-    if (retiredFrom && reasons.length === 0) {
-      setEventNotice({
-        kind: 'widened',
-        message: `The record this link named was retired; "${event.title}" replaced it, so it is shown instead.`,
-      })
-    } else if (reasons.length > 0) {
-      setEventNotice({
-        kind: 'widened',
-        message: `${retiredFrom ? `The record this link named was retired and "${event.title}" replaced it. ` : ''}"${event.title}" was hidden by your filters, so we ${reasons.join(', ')} to show it.`,
-        undo: () => {
-          handledEventParamRef.current = null
-          const restored = new URLSearchParams(before)
-          restored.delete('event')
-          setSearchParams(restored, { replace: true })
-          setMyCountriesSessionOff(wasSessionOff)
-          setEventNotice(null)
-        },
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?event value
-  }, [eventParam, isMobileShell])
-
-  // ?country= deep link to a country the saved "My countries only" filter
-  // hides: turn that filter off for this visit (saved preference untouched),
-  // say so, and offer Undo (filter back on, ?country dropped). An ?event link
-  // is handled by the effect above, which widens for its country itself.
-  const countryParam = searchParams.get('country')
-  const handledCountryParamRef = useRef<string | null>(null)
+  // A ?country= value the page does not know falls back to All, with a notice.
   useEffect(() => {
-    if (isMobileShell || eventParam) return
-    if (!countryParam || handledCountryParamRef.current === countryParam) return
-    handledCountryParamRef.current = countryParam
-    const known = timelineData?.map((d) => d.countryName) ?? []
-    const { resolved } = resolveCountryParam(countryParam, known)
-    if (resolved === 'All') return
-    if (!showOnlyTimelineCountries || myTimelineCountries.includes(resolved)) return
-    const before = new URLSearchParams(searchParams)
-    setMyCountriesSessionOff(true)
-    setEventNotice({
-      kind: 'widened',
-      message: `${resolved} is not in "My countries", so we turned off "My countries only" for this visit to show it.`,
-      undo: () => {
-        const restored = new URLSearchParams(before)
-        restored.delete('country')
-        setSearchParams(restored, { replace: true })
-        setMyCountriesSessionOff(false)
-        setEventNotice(null)
-      },
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?country value
-  }, [countryParam, eventParam, isMobileShell])
+    const { wasUnknown } = resolveCountryParam(countryParam, knownCountries)
+    if (wasUnknown && countryParam)
+      toast(`Country "${countryParam}" not found — showing All.`, { icon: '⚠️', duration: 4000 })
+  }, [countryParam, knownCountries])
 
-  // Always call hooks first (React rules). Filter events at the leaf level by
-  // org category (always — default hides vendor) and trust tier (when active),
-  // via the SHARED applyTimelineScope / applyTierFilter helpers (single source of
-  // truth — the same functions the sim's TimelineEmbed uses). Category first, then
-  // tier: equivalent to the old single combined predicate (an event survives iff
-  // it matches category AND tier; empty bodies/countries are dropped either way).
+  const setRegion = useCallback(
+    (region: string) =>
+      update((next) => {
+        next.delete('country')
+        if (region === 'All') {
+          next.delete('region')
+          // Without the parameter a stored default would come back; say the reader chose All.
+          if (storedRegionDefault(storeSelectedRegion) || selectedPersona) next.set('prefs', 'off')
+        } else {
+          next.set('region', region)
+          next.delete('prefs')
+        }
+      }),
+    [update, storeSelectedRegion, selectedPersona]
+  )
+  const setCountry = useCallback(
+    (country: string | null) =>
+      update((next) => {
+        if (country && country !== 'All') next.set('country', country)
+        else next.delete('country')
+      }),
+    [update]
+  )
+  const setSearch = useCallback(
+    (q: string) =>
+      update((next) => {
+        if (q) next.set('q', q)
+        else next.delete('q')
+      }),
+    [update]
+  )
+  const setKind = useCallback(
+    (slug: string | null) =>
+      update((next) => {
+        next.delete('etype')
+        if (slug) next.set(KIND_KEY, slug)
+        else next.delete(KIND_KEY)
+      }),
+    [update]
+  )
+  const setPhase = useCallback(
+    (phase: string | null) =>
+      update((next) => {
+        next.delete('phase')
+        next.delete('deadlines')
+        if (phase === 'Deadline') next.set('deadlines', '1')
+        else if (phase) next.set('phase', phase)
+      }),
+    [update]
+  )
+  const setCategories = useCallback(
+    (cats: string[]) =>
+      update((next) => {
+        next.delete('cat')
+        for (const c of cats) next.append('cat', c)
+      }),
+    [update]
+  )
+  const setSort = useCallback(
+    (s: TimelineSort) =>
+      update((next) => {
+        if (s === 'newest') next.delete('sort')
+        else next.set('sort', s)
+      }),
+    [update]
+  )
+  const setChart = useCallback(
+    (v: string) =>
+      update((next) => {
+        if (v === 'phases') next.set('view', 'phases')
+        else next.delete('view')
+      }),
+    [update]
+  )
+  const setRoleNarrowing = useCallback(
+    (on: boolean) =>
+      update((next) => {
+        if (on) next.delete('prefs')
+        else next.set('prefs', 'off')
+      }),
+    [update]
+  )
+
+  const clearAllFilters = useCallback(
+    () =>
+      update((next) => {
+        for (const k of [
+          'region',
+          'country',
+          'q',
+          'tier',
+          'cat',
+          KIND_KEY,
+          'phase',
+          'deadlines',
+          'etype',
+          'sort',
+        ])
+          next.delete(k)
+        next.set('prefs', 'off')
+      }),
+    [update]
+  )
+
   const ganttData = useMemo(() => {
     if (!timelineData || timelineData.length === 0) return []
     const byCategory = applyTimelineScope(timelineData, { categories: categoryFilter })
@@ -453,109 +392,152 @@ export const TimelineView = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tierFilter, categoryKey])
 
-  // Phase 3 — semantic supplement. Timeline chunks are titled like
-  // "South Korea — KpqC Competition Results"; semantic hits return
-  // those titles. We include a country in the filtered set if any
-  // semantic hit title contains the country's name (substring), so
-  // queries like "Asia-Pacific PQC mandates" surface JP/KR/IN rows
-  // even when the country name isn't typed.
+  // Semantic supplement: a hit whose title names a country keeps that country in view.
   const semantic = useSemanticSearch('timeline', searchText, { limit: 50 })
   const semanticTitlesLc = useMemo(
     () => (semantic.mode === 'semantic' ? semantic.hits.map((h) => h.id.toLowerCase()) : null),
     [semantic.mode, semantic.hits]
   )
 
-  // Narrow-screen list (<768px), the newcomer track and its exports: region
-  // (including an explicit Global), country and search — the same filter the
-  // chart applies (timelineViewFilter.ts). The list has no phase/type controls.
-  const mobileGanttData = useMemo(
-    () =>
-      filterGanttView(ganttData, {
-        region: regionFilter,
-        country: countryFilter,
-        query: searchText,
-        semanticHits: semanticTitlesLc,
-      }),
-    [ganttData, regionFilter, countryFilter, searchText, semanticTitlesLc]
+  const baseFilter = useMemo<GanttViewFilter>(
+    () => ({
+      query: searchText,
+      semanticHits: semanticTitlesLc,
+      phase: viewParams.phase,
+      etype: 'All',
+      onlyMyCountries: showOnlyMy,
+      myCountries,
+    }),
+    [searchText, semanticTitlesLc, viewParams.phase, showOnlyMy, myCountries]
   )
-
-  // Everything the desktop chart applies, phase/type and "My countries" too —
-  // what the top-bar CSV and the calendar export write.
-  const ganttViewParams = readGanttViewParams(searchParams)
   const viewData = useMemo(
     () =>
-      filterGanttView(ganttData, {
-        region: regionFilter,
-        country: countryFilter,
-        query: searchText,
-        semanticHits: semanticTitlesLc,
-        phase: ganttViewParams.phase,
-        etype: ganttViewParams.etype,
-        onlyMyCountries: showOnlyTimelineCountries,
-        myCountries: myTimelineCountries,
-      }),
-    [
-      ganttData,
-      regionFilter,
-      countryFilter,
-      searchText,
-      semanticTitlesLc,
-      ganttViewParams.phase,
-      ganttViewParams.etype,
-      showOnlyTimelineCountries,
-      myTimelineCountries,
-    ]
+      filterGanttView(ganttData, { ...baseFilter, region: regionFilter, country: countryFilter }),
+    [ganttData, baseFilter, regionFilter, countryFilter]
   )
+  const etype = kind !== 'All' ? kind : viewParams.etype
+  const events = useMemo(
+    () => eventsInView(viewData).filter((e) => kindMatches(e, etype)),
+    [viewData, etype]
+  )
+  const sortedEvents = useMemo(() => sortEvents(events, sort), [events, sort])
 
-  const [countryCopied, setCountryCopied] = useState(false)
+  // ?open= (or an older ?event=, rewritten to it): one tag, resolved against the unscoped data.
+  // ?event= is rewritten to ?open= on arrival (the grammar hook), so the open value is the one to read.
+  const openRaw = grammar.open
+  const [notice, setNotice] = useState<{
+    kind: 'widened' | 'not-found' | 'moved'
+    message: string
+    undo?: () => void
+  } | null>(null)
+  const handledOpenRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!openRaw || handledOpenRef.current === openRaw) return
+    handledOpenRef.current = openRaw
+    const key = openRaw.startsWith('TL:') ? openRaw.slice(3) : openRaw
+    const event = findTimelineEvent(timelineData ?? [], key)
+    if (!event) {
+      setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(key) })
+      update((next) => {
+        next.delete('event')
+        next.delete(GRAMMAR_OPEN)
+      })
+      return
+    }
+    const canonical = timelineTag(event)
+    const reasons: string[] = []
+    const lane = transformToGanttData(
+      (timelineData ?? []).filter((c) => c.countryName === event.countryName)
+    )
+    const hiddenByCategory = !categoryFilter.includes(event.entityType)
+    const hiddenByTier =
+      tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'timeline', event.title)
+    const hiddenByMine = showOnlyMy && !myCountries.includes(event.countryName)
+    const hiddenByPlace =
+      (countryFilter !== 'All' && countryFilter !== event.countryName) ||
+      (countryFilter === 'All' && !laneInTimelineRegion(event.countryName, regionFilter))
+    const hiddenBySearch =
+      !!searchText && !eventsInView(filterGanttView(lane, { query: searchText })).includes(event)
+    const hiddenByKind =
+      (kind !== 'All' && kind !== event.type) ||
+      (viewParams.phase !== 'All' && viewParams.phase !== event.phase)
+    if (hiddenByCategory) reasons.push('added its category')
+    if (hiddenByTier) reasons.push('cleared the trust-tier filter')
+    if (hiddenByMine) reasons.push('turned off "My countries only"')
+    if (hiddenByPlace) reasons.push(`switched to ${event.countryName}`)
+    if (hiddenBySearch) reasons.push('cleared the search')
+    if (hiddenByKind) reasons.push('cleared the phase/type filter')
+    const before = new URLSearchParams(searchParams)
+    if (reasons.length > 0) {
+      update((next) => {
+        if (hiddenByCategory) {
+          next.delete('cat')
+          for (const c of [...categoryFilter, event.entityType]) next.append('cat', c)
+        }
+        if (hiddenByTier) next.delete('tier')
+        if (hiddenByPlace) {
+          next.set('country', event.countryName)
+          next.delete('region')
+        }
+        if (hiddenBySearch) next.delete('q')
+        if (hiddenByKind) {
+          next.delete(KIND_KEY)
+          next.delete('etype')
+          next.delete('phase')
+          next.delete('deadlines')
+        }
+        next.delete('event')
+        next.set('open', canonical)
+      })
+      if (hiddenByMine) setShowOnlyStored(false)
+      setNotice({
+        kind: 'widened',
+        message: `"${event.title}" was hidden by your filters, so we ${reasons.join(', ')} to show it.`,
+        undo: () => {
+          handledOpenRef.current = null
+          before.delete('open')
+          setSearchParams(before, { replace: true })
+          setNotice(null)
+        },
+      })
+    } else if (canonical !== openRaw) {
+      // The old ?event= key is dropped with the write: left in, it would rewrite ?open= back to the title.
+      update((next) => {
+        next.delete('event')
+        next.set(GRAMMAR_OPEN, canonical)
+      })
+      if (eventTagKey(event) !== key)
+        setNotice({
+          kind: 'moved',
+          message: `The record this link named was retired; "${event.title}" replaced it, so it is shown instead.`,
+        })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per ?open value
+  }, [openRaw])
 
-  /**
-   * The country this reader's own dates come from — B+ remediation 4.3.
-   *
-   * An explicit country filter wins; otherwise the stored region's
-   * representative country (REGION_COUNTRY_MAP, the same map the rest of the
-   * site uses). `null` when neither resolves, and the single-track panel then
-   * renders nothing rather than picking a jurisdiction on the reader's behalf.
-   */
-  const readerCountry = useMemo<string | null>(() => {
-    if (countryFilter && countryFilter !== 'All') return countryFilter
-    const region = storeSelectedRegion
-    if (!region) return null
-    // eslint-disable-next-line security/detect-object-injection -- typed Region union
-    return REGION_COUNTRY_MAP[region] ?? null
-  }, [countryFilter, storeSelectedRegion])
-
-  // One row per source event of what is in view, each with its own issuer.
-  // The view lives in a ref so the top-bar action stays one stable callback
-  // (re-registering it on every keystroke churned the global top bar).
-  const exportViewRef = useRef<GanttCountryData[]>([])
-  exportViewRef.current = isMobileShell ? mobileGanttData : viewData
-  const handleExportCsv = useCallback((dataToExport?: GanttCountryData[]) => {
-    const events = eventsInView(dataToExport ?? exportViewRef.current)
-    if (events.length === 0) return
-    downloadCsv(generateCsv(events, TIMELINE_CSV_COLUMNS), csvFilename('pqc-timeline'))
+  // The global top bar carries Export, Endorse and Flag for this page.
+  const exportViewRef = useRef<TimelineEvent[]>([])
+  exportViewRef.current = sortedEvents
+  const handleExportCsv = useCallback(() => {
+    if (exportViewRef.current.length === 0) return
+    downloadCsv(
+      generateCsv(exportViewRef.current, TIMELINE_CSV_COLUMNS),
+      csvFilename('pqc-timeline')
+    )
   }, [])
-
-  /**
-   * Calendar export — B+ remediation 4.3 (2026-08-10). "Ops can act on the
-   * dates instead of transcribing them." Exports exactly what the chart shows
-   * (every filter, one entry per source record with its own issuer).
-   */
-  const viewEvents = useMemo(() => eventsInView(viewData), [viewData])
   const handleExportIcs = useCallback(() => {
-    if (viewEvents.length === 0) return
-    downloadIcs('pqc-timeline.ics', eventsToIcs(viewEvents))
-  }, [viewEvents])
+    if (events.length === 0) return
+    downloadIcs('pqc-timeline.ics', eventsToIcs(events))
+  }, [events])
 
-  // Register this page's actions with the global top bar (HEADER-TOPBAR-
-  // STANDARDIZATION-PLAN-2026-08-01.md §3/§4) — info/export/endorse/flag
-  // render there now, not as a row on the page itself.
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
+    const details =
+      '**Page:** Global Migration Timeline — Compare PQC migration roadmaps across nations.'
     setPageActions({
       title: 'Global Migration Timeline',
       dataSource: timelineMetadata
-        ? `${timelineMetadata.filename} • Updated: ${timelineMetadata.lastUpdate.toLocaleDateString()}`
+        ? formatDataSourceLine(timelineMetadata.filename, timelineMetadata.lastUpdate)
         : undefined,
       dataSourceLoading: !timelineMetadata,
       onExport: () => handleExportCsv(),
@@ -564,8 +546,7 @@ export const TimelineView = () => {
         title: 'Endorse: Global PQC Migration Timeline',
         resourceType: 'Timeline Page',
         resourceId: 'Global Migration Timeline',
-        resourceDetails:
-          '**Page:** Global Migration Timeline — Compare PQC migration roadmaps across nations.',
+        resourceDetails: details,
         pageUrl: '/timeline',
       }),
       endorseLabel: 'Timeline Page',
@@ -575,8 +556,7 @@ export const TimelineView = () => {
         title: 'Flag: Global PQC Migration Timeline',
         resourceType: 'Timeline Page',
         resourceId: 'Global Migration Timeline',
-        resourceDetails:
-          '**Page:** Global Migration Timeline — Compare PQC migration roadmaps across nations.',
+        resourceDetails: details,
         pageUrl: '/timeline',
       }),
       flagLabel: 'Timeline Page',
@@ -585,378 +565,863 @@ export const TimelineView = () => {
     return () => clearPageActions()
   }, [handleExportCsv])
 
-  // Region filter items
-  const regionItems = useMemo(
-    () => [
-      { id: 'All', label: 'All Regions' },
-      ...Object.entries(REGION_LABELS).map(([id, label]) => ({ id, label })),
-    ],
-    []
+  // Counts for the facets: each facet counts what it would show, with every other filter in place.
+  const countWith = useCallback(
+    (patch: Partial<GanttViewFilter> & { kindOf?: string }) => {
+      const { kindOf, ...rest } = patch
+      const wanted = kindOf ?? etype
+      return eventsInView(
+        filterGanttView(ganttData, {
+          ...baseFilter,
+          region: regionFilter,
+          country: countryFilter,
+          ...rest,
+        })
+      ).filter((e) => kindMatches(e, wanted)).length
+    },
+    [ganttData, baseFilter, regionFilter, countryFilter, etype]
+  )
+  const facetCounts = useMemo(() => {
+    const regionCounts: Record<string, number> = {}
+    for (const id of Object.keys(REGION_LABELS))
+      regionCounts[id] = countWith({ region: id, country: 'All' })
+    const countryCounts: Record<string, number> = {}
+    for (const name of new Set(ALL_LANES.map((l) => l.country.countryName)))
+      countryCounts[name] = countWith({ country: name })
+    const phaseCounts: Record<string, number> = {}
+    for (const p of GANTT_PHASE_TYPES) phaseCounts[p] = countWith({ phase: p })
+    return {
+      all: countWith({ region: 'All', country: 'All' }),
+      regions: regionCounts,
+      countries: countryCounts,
+      phases: phaseCounts,
+      Milestone: countWith({ kindOf: 'Milestone' }),
+      Phase: countWith({ kindOf: 'Phase' }),
+      deadlines: countWith({ phase: 'Deadline' }),
+    }
+  }, [countWith])
+
+  const categoryCounts = useMemo(() => {
+    const out: Record<string, number> = { government: 0, standards: 0, vendor: 0 }
+    for (const e of ALL_EVENTS) out[e.entityType] = (out[e.entityType] ?? 0) + 1
+    return out
+  }, [])
+
+  // The Countries chart (or the eight phase lanes), with the record tools on each row.
+  const chartRows = useMemo<LaneRow[]>(() => {
+    const rows =
+      chart === 'phases'
+        ? laneRows(events)
+        : countryRows(
+            viewData,
+            (lane) => eventsOfLane(lane).filter((e) => kindMatches(e, etype)),
+            countryData
+          )
+    return rows.map((row) => {
+      if (chart === 'phases') return row
+      const name = row.label
+      const { endorse, flag } = countryFeedbackUrls(name)
+      const mine = myCountries.includes(name)
+      const bookmark = (
+        <Button
+          variant="ghost"
+          aria-label={mine ? `Remove ${name} from My countries` : `Add ${name} to My countries`}
+          aria-pressed={mine}
+          onClick={() => toggleMyCountry(name)}
+          className="h-6 min-h-6 w-6 min-w-6 p-0 max-md:min-h-touch max-md:min-w-touch"
+        >
+          <Bookmark
+            size={14}
+            aria-hidden="true"
+            className={mine ? 'fill-primary text-primary' : 'text-muted-foreground'}
+          />
+        </Button>
+      )
+      return {
+        ...row,
+        phoneActions: bookmark,
+        actions: (
+          <>
+            {bookmark}
+            <a
+              href={endorse}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Endorse ${name} timeline`}
+              title={`Endorse ${name} timeline`}
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
+            >
+              <Stamp size={14} aria-hidden="true" />
+            </a>
+            <a
+              href={flag}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Flag ${name} timeline`}
+              title={`Flag ${name} timeline`}
+              className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
+            >
+              <Flag size={14} aria-hidden="true" />
+            </a>
+          </>
+        ),
+      }
+    })
+  }, [chart, events, viewData, myCountries, toggleMyCountry, etype])
+
+  const countryOptions = useMemo(() => {
+    const all = Array.from(new Set(ganttData.map((r) => r.country.countryName))).sort()
+    if (regionFilter === 'All') return all
+    return all.filter((c) => laneInTimelineRegion(c, regionFilter))
+  }, [ganttData, regionFilter])
+
+  // The reader's own country: an explicit country, else the stored region's representative country.
+  const readerCountry = useMemo<string | null>(() => {
+    if (countryFilter !== 'All') return countryFilter
+    return storeSelectedRegion ? (REGION_COUNTRY_MAP[storeSelectedRegion] ?? null) : null
+  }, [countryFilter, storeSelectedRegion])
+
+  // "At a glance": the four quick views, counted over the whole data set.
+  const glanceTiles: StatTile[] = useMemo(() => {
+    const milestones = ALL_EVENTS.filter((e) => e.type === 'Milestone').length
+    const phases = ALL_EVENTS.length - milestones
+    return [
+      {
+        id: 'events',
+        label: 'events',
+        value: fmt(ALL_EVENTS.length),
+        action: 'See the list ›',
+        onSelect: () => setKind(null),
+        pressed: kind === 'All',
+      },
+      {
+        id: 'milestones',
+        label: 'milestones',
+        value: fmt(milestones),
+        action: 'Filter the list ›',
+        onSelect: () => setKind('milestone'),
+        pressed: kind === 'Milestone',
+      },
+      {
+        id: 'phases',
+        label: 'phases',
+        value: fmt(phases),
+        action: 'Filter the list ›',
+        onSelect: () => setKind('phase'),
+        pressed: kind === 'Phase',
+      },
+      {
+        id: 'countries',
+        label: 'countries and bodies',
+        value: fmt(timelineData?.length ?? 0),
+        action: 'See the list ›',
+        onSelect: () =>
+          document.getElementById('timeline-all-events')?.scrollIntoView?.({ block: 'start' }),
+      },
+    ]
+  }, [kind, setKind])
+
+  // The lens row: Geography (with the copy link of a chosen country), the reader's Role, and the dimensions with no data.
+  const lensDimensions: LensDimensionState[] = [
+    {
+      dimension: 'Geography',
+      available: true,
+      options: countryOptions,
+      value: countryFilter === 'All' ? null : countryFilter,
+      control: (
+        <>
+          <FilterDropdown
+            pill="Geography"
+            items={[
+              { id: 'All', label: 'All countries' },
+              ...countryOptions.map((c) => ({ id: c, label: c })),
+            ]}
+            selectedId={countryFilter === 'All' ? 'All' : countryFilter}
+            onSelect={(id) => setCountry(id === 'All' ? null : id)}
+            defaultLabel="Geography"
+            ariaLabel="Geography"
+            searchable
+          />
+          {countryFilter !== 'All' && (
+            <Button
+              variant="ghost"
+              type="button"
+              aria-label="Copy country timeline link"
+              onClick={() => {
+                navigator.clipboard?.writeText(
+                  `${window.location.origin}/timeline?country=${encodeURIComponent(countryFilter)}`
+                )
+                toast.success('Link copied!')
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              }}
+              className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
+            >
+              {copied ? (
+                <Check size={14} className="text-accent" aria-hidden="true" />
+              ) : (
+                <Link2 size={14} aria-hidden="true" />
+              )}
+            </Button>
+          )}
+          {countryFilter !== 'All' && (
+            <>
+              <a
+                href={countryFeedbackUrls(countryFilter).endorse}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Endorse ${countryFilter} timeline`}
+                title={`Endorse ${countryFilter} timeline`}
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
+              >
+                <Stamp size={14} aria-hidden="true" />
+              </a>
+              <a
+                href={countryFeedbackUrls(countryFilter).flag}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Flag ${countryFilter} timeline`}
+                title={`Flag ${countryFilter} timeline`}
+                className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
+              >
+                <Flag size={14} aria-hidden="true" />
+              </a>
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      dimension: 'Role',
+      available: true,
+      options: [],
+      value: null,
+      // The reader's chosen role is the preset; "All roles" clears its narrowing.
+      control: (
+        <FilterDropdown
+          pill="Role"
+          disabled={!selectedPersona}
+          items={[
+            { id: 'All', label: 'All roles' },
+            ...(selectedPersona
+              ? [{ id: selectedPersona, label: PERSONAS[selectedPersona].label }]
+              : []),
+          ]}
+          selectedId={
+            selectedPersona && searchParams.get('prefs') !== 'off' ? selectedPersona : 'All'
+          }
+          onSelect={(id) => setRoleNarrowing(id !== 'All')}
+          defaultLabel="All roles"
+          ariaLabel="Role"
+        />
+      ),
+    },
+    { dimension: 'NICE area', available: false, options: [], value: null },
+    { dimension: 'Industry', available: false, options: [], value: null },
+    { dimension: 'Proficiency', available: false, options: [], value: null },
+  ]
+  const lensBar = <LensBar dimensions={lensDimensions} onChange={() => {}} />
+
+  // The ONE filter row (decision 114): the lens pills, the Milestone / Phase pills, the search.
+  const kindFacets = KIND_FACETS.map((f) => ({
+    ...f,
+    count: facetCounts[f.label as 'Milestone' | 'Phase'],
+  }))
+  const kindValue = KIND_FACETS.find((f) => f.label === kind)?.slug ?? null
+  const timelineSearch = { value: searchText, onChange: setSearch, label: 'Search timeline' }
+  const filterRow = (
+    <FilterRow
+      facetKey={KIND_KEY}
+      label="Kind"
+      lens={lensBar}
+      facets={kindFacets}
+      value={kindValue}
+      onFacetChange={setKind}
+      search={timelineSearch}
+    />
+  )
+  // The Filters sheet (phones) holds the lens, the kind pills and the facet groups.
+  const sheetKindRow = (
+    <FilterRow
+      facetKey={KIND_KEY}
+      label="Kind"
+      facets={kindFacets}
+      value={kindValue}
+      onFacetChange={setKind}
+    />
   )
 
-  // Per-country event counts AFTER the trust-tier filter has been applied.
-  // Used to (a) append "(0)" to countries whose events are all filtered out,
-  // and (b) hide countries from the dropdown that have no CSV rows at all.
-  const countryEventCounts = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const row of ganttData) {
-      let n = 0
-      for (const body of row.country.bodies) n += body.events.length
-      counts.set(row.country.countryName, n)
+  /** What a region holds: one visible line (size and migration records), the latest check as its hover note. */
+  const regionDetailFor = (id: string) => {
+    const d = regionDetail(id, ALL_LANES, countryData, eventsOfLane)
+    const latest = d.latest ? formatDate(d.latest, 'day', { relative: false }) : null
+    return {
+      line: `${d.lanes} ${d.lanes === 1 ? 'country or body' : 'countries and bodies'} · ${d.migration} with migration records`,
+      title: `${latest ? `Latest sources check ${latest}. ` : ''}${d.migration} of ${d.lanes} with Migration/Standardization records.`,
     }
-    return counts
-  }, [ganttData])
+  }
 
-  // Country filter items — scoped by selected region, each with flag icon
-  const countryItems = useMemo(() => {
-    if (!timelineData || timelineData.length === 0) return []
+  // The facet column: quick views, region, category, country, phase and type, each with counts.
+  const categoriesNarrowed = searchParams.has('cat')
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'quick',
+      title: 'Quick views',
+      items: [
+        {
+          id: 'all',
+          label: 'All events',
+          count: facetCounts.all,
+          pressed:
+            kind === 'All' &&
+            viewParams.phase === 'All' &&
+            !showOnlyMy &&
+            !searchText &&
+            countryFilter === 'All' &&
+            regionFilter === 'All',
+          onToggle: () => clearAllFilters(),
+        },
+        {
+          id: 'deadlines',
+          label: 'Deadlines',
+          count: facetCounts.deadlines,
+          pressed: viewParams.phase === 'Deadline',
+          title: 'Only the deadline phases',
+          onToggle: (on) => setPhase(on ? 'Deadline' : null),
+        },
+        {
+          id: 'mine',
+          label: 'My countries',
+          count: myCountries.length,
+          pressed: showOnlyMy,
+          title: 'Only the countries you bookmarked',
+          onToggle: (on) => setShowOnlyStored(on),
+        },
+      ],
+    },
+    {
+      id: 'region',
+      title: 'Region',
+      items: [
+        {
+          id: 'All',
+          label: 'All regions',
+          count: facetCounts.all,
+          pressed: regionFilter === 'All',
+          onToggle: () => setRegion('All'),
+        },
+        ...Object.entries(REGION_LABELS).map(([id, label]) => ({
+          id,
+          label,
+          count: facetCounts.regions[id] ?? 0,
+          pressed: regionFilter === id,
+          onToggle: (on: boolean) => setRegion(on ? id : 'All'),
+          detail: regionDetailFor(id).line,
+          title: regionDetailFor(id).title,
+        })),
+      ],
+    },
+    {
+      id: 'category',
+      title: 'Category',
+      items: (['government', 'standards'] as const).map((c) => ({
+        id: c,
+        label: CATEGORY_LABELS[c] ?? c,
+        count: categoryCounts[c] ?? 0,
+        // The default scope (government and standards) is no choice: a pill is on only once the reader narrows.
+        pressed: categoriesNarrowed && categoryFilter.includes(c),
+        onToggle: (on: boolean) => {
+          if (!categoriesNarrowed) return setCategories([c])
+          const current = categoryFilter.filter((x) => x !== c)
+          setCategories(on ? [...current, c] : current.length > 0 ? current : CATEGORY_DEFAULT)
+        },
+      })),
+    },
+    {
+      id: 'country',
+      title: 'Country',
+      defaultOpen: false,
+      active: countryFilter !== 'All',
+      items: [
+        {
+          id: 'All',
+          label: 'All countries',
+          count: facetCounts.all,
+          pressed: countryFilter === 'All',
+          onToggle: () => setCountry(null),
+        },
+        ...countryOptions.map((name) => ({
+          id: name,
+          label: name,
+          count: facetCounts.countries[name] ?? 0,
+          pressed: countryFilter === name,
+          onToggle: (on: boolean) => setCountry(on ? name : null),
+        })),
+      ],
+    },
+    {
+      id: 'phase',
+      title: 'Phase',
+      defaultOpen: false,
+      active: viewParams.phase !== 'All',
+      items: GANTT_PHASE_TYPES.map((p) => ({
+        id: p,
+        label: p,
+        count: facetCounts.phases[p] ?? 0,
+        pressed: viewParams.phase === p,
+        onToggle: (on: boolean) => setPhase(on ? p : null),
+      })),
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the timeline" />
 
-    const allCountries = Array.from(new Set(timelineData.map((d) => d.countryName))).sort()
+  // Active filters, named in words, each cleared by a click.
+  const activeChips: ActiveFilter[] = []
+  if (regionFilter !== 'All')
+    activeChips.push({
+      id: 'region',
+      label: `Region: ${REGION_LABELS[regionFilter] ?? regionFilter}`,
+      onClear: () => setRegion('All'),
+    })
+  if (countryFilter !== 'All')
+    activeChips.push({
+      id: 'country',
+      label: `Country: ${countryFilter}`,
+      targetId: `timeline-toc-${countryFilter}`,
+      onClear: () => setCountry(null),
+    })
+  if (viewParams.phase !== 'All')
+    activeChips.push({
+      id: 'phase',
+      label: `Phase: ${viewParams.phase}`,
+      onClear: () => setPhase(null),
+    })
+  if (kind !== 'All')
+    activeChips.push({ id: 'kind', label: `Kind: ${kind}`, onClear: () => setKind(null) })
+  if (showOnlyMy)
+    activeChips.push({
+      id: 'mine',
+      label: 'My countries only',
+      onClear: () => setShowOnlyStored(false),
+    })
+  if (searchText)
+    activeChips.push({ id: 'q', label: `Search: "${searchText}"`, onClear: () => setSearch('') })
+  const activeFilterLabels = activeChips.map((c) => c.label)
 
-    // If a region is selected, only show countries in that region
-    let countries: string[]
-    if (regionFilter !== 'All') {
-      const regionCountries = new Set(timelineRegionCountries(regionFilter))
-      countries = allCountries.filter((c) => regionCountries.has(c))
-    } else {
-      countries = allCountries
-    }
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {lensBar}
+          {sheetKindRow}
+          {facetColumn}
+        </>
+      }
+      activeFilterCount={activeChips.length}
+      onClearAll={clearAllFilters}
+    />
+  )
 
-    return [
-      { id: 'All', label: 'All Countries', icon: null },
-      ...countries.map((c) => {
-        const countryData = timelineData.find((d) => d.countryName === c)
-        const eventCount = countryEventCounts.get(c) ?? 0
-        const suffix = eventCount === 0 ? ' (0)' : ''
-        return {
-          id: c,
-          label: `${c}${suffix}`,
-          icon: (
-            <CountryFlag
-              code={countryData?.flagCode || ''}
-              width={16}
-              height={12}
-              className="rounded-[1px]"
-            />
-          ),
-        }
-      }),
-    ]
-  }, [regionFilter, countryEventCounts])
+  const openTag = grammar.open?.startsWith('TL:') ? grammar.open : null
+  const openRecord = useCallback((tag: string) => grammar.setOpen(tag), [grammar])
+  const nowYear = useMemo(() => new Date().getUTCFullYear(), [])
+  const today = useMemo(() => fractionalYear(), [])
 
-  // timelineData is parsed synchronously from a bundled CSV at module load
-  // (src/data/timelineData.ts) — there is no async "loading" moment for this
-  // branch to genuinely catch. If it's ever empty, the real cause is a
-  // parse/bundling failure, not a slow network — the old "Please wait while
-  // we load..." copy was actively misleading about what state this is.
-  // Trust-tier-zeroed data takes a different path and falls through to an
-  // explanatory EmptyState further below, unaffected by this change.
+  const listTools = (
+    <>
+      <RoleButton
+        dense
+        aria-pressed={showOnlyMy}
+        disabled={!myCountries.length}
+        onClick={() => setShowOnlyStored(!showOnlyMy)}
+      >
+        My countries
+      </RoleButton>
+      <RoleButton
+        dense
+        aria-controls="compare-panel"
+        onClick={() => {
+          setCompareOpen(true)
+          document.getElementById('compare')?.querySelector('button')?.focus()
+        }}
+      >
+        Compare
+      </RoleButton>
+      <RoleButton dense onClick={handleExportCsv} disabled={!sortedEvents.length}>
+        Export CSV
+      </RoleButton>
+      <SortControl
+        value={sort}
+        onChange={setSort}
+        options={TIMELINE_SORTS.map((id) => ({ id, label: TIMELINE_SORT_LABELS[id] }))}
+      />
+    </>
+  )
+
+  const chartLegend = (
+    <>
+      ● milestone · ▬ phase · dashed line: today. Click a milestone to open it. Dates are each
+      record&rsquo;s start and end years.
+    </>
+  )
+
+  // timelineData is parsed synchronously from a bundled CSV: empty means a parse failure.
   if (!timelineData || timelineData.length === 0) {
     return (
-      <div className="py-8">
-        <EmptyState
-          icon={<AlertTriangle size={28} aria-hidden="true" />}
-          title="Timeline data failed to load."
-          description="The migration timeline dataset didn't load correctly. Try reloading the page; if this keeps happening, the underlying data file may be broken."
-          action={{ label: 'Reload', onClick: () => window.location.reload() }}
-        />
+      <div className={cn('py-8', phoneGutter)} role="alert">
+        <AlertTriangle size={28} aria-hidden="true" />
+        <p className="type-body font-semibold">Timeline data failed to load.</p>
+        <RoleButton onClick={() => window.location.reload()}>Try again</RoleButton>
       </div>
     )
   }
 
-  // Mobile UX layer (Phase 7). Placed after the data-integrity guard above
-  // (so a broken bundle shows the same EmptyState to every visitor) but
-  // before every desktop-only filter/export computation below — nothing
-  // between here and the end of the function has behavior that could differ
-  // for mobile, so this is a pure early return with zero risk to the
-  // flag-off path (Rule 1).
-  if (isMobileShell) {
-    return <MobileTimelineView comparison={<TimelineMilestoneComparison />} />
+  const persona = forYou
+    ? {
+        role: forYou.role,
+        content: (
+          <>
+            {forYou.content}
+            {selectedPersona && TIMELINE_PERSONA_HINTS[selectedPersona] && (
+              <span className="mt-1 flex items-start gap-2 type-small text-muted-foreground">
+                <Lightbulb size={13} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                {/* eslint-disable-next-line security/detect-object-injection */}
+                <span>{TIMELINE_PERSONA_HINTS[selectedPersona]}</span>
+              </span>
+            )}
+          </>
+        ),
+      }
+    : undefined
+
+  const reportProblem = () =>
+    window.open(
+      buildFlagUrl({
+        category: 'timeline-endorsement',
+        title: 'Flag: Global PQC Migration Timeline',
+        resourceType: 'Timeline Page',
+        resourceId: 'Global Migration Timeline',
+        resourceDetails: '**Page:** Global Migration Timeline — the chart did not load.',
+        pageUrl: '/timeline',
+      }),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  const regionEmpty = {
+    emptyNote: activeFilterLabels.length === 0 ? 'Nothing has been recorded here yet.' : undefined,
   }
+  const clearAction = activeFilterLabels.length > 0 ? clearAllFilters : undefined
+  const activeFilterText = activeFilterLabels.join(' · ') || undefined
 
-  const ganttDataEmpty = ganttData.length === 0
-
-  const activeFilterLabels: string[] = []
-  const isDefaultCategory =
-    categoryFilter.length === 2 &&
-    categoryFilter.includes('government') &&
-    categoryFilter.includes('standards')
-  if (!isDefaultCategory)
-    activeFilterLabels.push(`Categories: ${categoryFilter.join(', ') || 'none'}`)
-  if (tierFilter.length > 0) activeFilterLabels.push(`Trust tier: ${tierFilter.join(', ')}`)
-  if (regionFilter !== 'All')
-    activeFilterLabels.push(`Region: ${REGION_LABELS[regionFilter] ?? regionFilter}`)
-  if (countryFilter !== 'All') activeFilterLabels.push(`Country: ${countryFilter}`)
-  if (showOnlyTimelineCountries) activeFilterLabels.push('My countries only')
-  if (searchText) activeFilterLabels.push(`Query: "${searchText}"`)
-  const noResultsDescription = activeFilterLabels.length
-    ? `Active filters → ${activeFilterLabels.join(' · ')}`
-    : 'No timeline events matched the current view.'
-
-  return (
-    <div data-testid="timeline-view-root">
+  const header = (
+    <div data-testid="timeline-header">
       <PageHeader
-        icon={Globe}
+        eyebrow="Timeline"
         title="Global Migration Timeline"
-        description="Compare published post-quantum migration milestones across jurisdictions and international bodies. Open each record to inspect its source, scope, and evidence status."
-        testId="timeline-header"
+        summary="Published post-quantum migration milestones across jurisdictions and international bodies."
+        count={{
+          value: ALL_EVENTS.length,
+          unit: 'records',
+          title:
+            'Open each record to inspect its source, scope, and evidence status. Compare published post-quantum migration milestones across jurisdictions and international bodies.',
+        }}
+        forYou={persona}
+        titleClassName="page-title"
       />
+    </div>
+  )
 
-      <PersonaPageNote route="/timeline" className="mb-4" />
-      <TimelineMilestoneComparison />
-
-      {eventNotice && (
-        <DeepLinkNotice
-          kind={eventNotice.kind}
-          message={eventNotice.message}
-          onUndo={eventNotice.undo}
-          onDismiss={() => setEventNotice(null)}
-        />
-      )}
-
-      {/* eslint-disable-next-line security/detect-object-injection */}
-      {selectedPersona && TIMELINE_PERSONA_HINTS[selectedPersona] && (
-        <div className="mt-3 flex items-start gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/15 text-xs text-muted-foreground">
-          <Lightbulb size={13} className="shrink-0 text-primary mt-0.5" aria-hidden="true" />
-          {/* eslint-disable-next-line security/detect-object-injection */}
-          <span>{TIMELINE_PERSONA_HINTS[selectedPersona]}</span>
+  const notices = (
+    <>
+      <NoticeLine
+        text={`${ALL_LANES.length} countries and bodies tracked. ${ALL_LANES.filter((lane) => eventsOfLane(lane).some((event) => event.phase === 'Migration' || event.phase === 'Standardization')).length} have a recorded migration or standardization phase.`}
+        more="Open each record to inspect its source, scope, and evidence status."
+      />
+      {notice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind={notice.kind}
+            message={notice.message}
+            onUndo={notice.undo}
+            onDismiss={() => setNotice(null)}
+          />
         </div>
       )}
+    </>
+  )
 
-      {/* Executive deadline readout — the decision (nearest binding milestone +
-          next step) before the analyst Gantt. Exec only. */}
-      {selectedPersona === 'executive' && (
+  // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={timelineSearch}
+        />
+      </div>
+    </div>
+  ) : (
+    filterRow
+  )
+
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`from ${fmt(ALL_EVENTS.length)} event records`}
+      status={localStatus?.glance}
+      onRetry={() => setLocalStatus(undefined)}
+      tiles={glanceTiles}
+    />
+  )
+
+  const chartBlock = (
+    <ChartBlockBoundary
+      title={chart === 'phases' ? 'Phases' : 'Countries'}
+      errorThing={(chart === 'phases' ? 'Phases' : 'Countries').toLowerCase()}
+      reportUrl={buildFlagUrl({
+        category: 'timeline-endorsement',
+        title: 'Flag: Countries and phases',
+        resourceType: 'Timeline Page',
+        resourceId: 'Timeline',
+        resourceDetails: 'The chart could not load.',
+        pageUrl: '/timeline',
+      })}
+    >
+      <LanesChart
+        title={chart === 'phases' ? 'Phases' : 'Countries'}
+        hideTitle={false}
+        aside={
+          <ViewSwitch label="Chart view" options={CHART_VIEWS} value={chart} onChange={setChart} />
+        }
+        description={chart === 'countries' ? 'Top 10 by number of events' : undefined}
+        status={localStatus?.countries}
+        errorThing="countries"
+        onRetry={() => setLocalStatus(undefined)}
+        onReport={reportProblem}
+        rows={chartRows}
+        yearFrom={YEARS.from}
+        yearTo={YEARS.to}
+        today={today}
+        rowWord={chart === 'phases' ? 'Phase lane' : 'Country'}
+        countWord="dated items"
+        openTag={openTag}
+        onOpen={openRecord}
+        onSelectRow={chart === 'countries' ? (id) => setCountry(id) : undefined}
+        legend={chartLegend}
+        table={{
+          columns: [
+            chart === 'phases' ? 'Phase lane' : 'Country',
+            'Records',
+            'Milestones',
+            'Phases',
+          ],
+          rows: chartRows.map((r) => [r.label, r.count, r.marks.length, r.bars.length]),
+        }}
+        emptyThing="timeline records"
+        emptyNote={regionEmpty.emptyNote}
+        activeFilter={activeFilterText}
+        onClearFilters={clearAction}
+      />
+    </ChartBlockBoundary>
+  )
+
+  const listBlock = (
+    <div id="timeline-all-events" className="flex min-w-0 flex-col">
+      <RecordList
+        title="All events"
+        hideTitle={false}
+        aside={listTools}
+        rows={sortedEvents}
+        total={sortedEvents.length}
+        toRow={(e) => ({
+          tag: timelineTag(e),
+          title: e.title,
+          before: <Chip family="category" word={e.type} />,
+          meta: [e.orgName, e.countryName],
+          metaLimit: 2,
+          summary: e.description || undefined,
+          topics: [e.phase],
+          details: (
+            <span className="type-small text-muted-foreground">
+              {periodLabel(e.startYear, e.endYear, e.openEnded)}
+              <span className="md:hidden"> · {relativeYear(e.startYear, nowYear)}</span>
+            </span>
+          ),
+          chips: (
+            <span className="flex items-center gap-1.5">
+              <Chip family="category" word={yearsWord(e)} />
+              <span className="type-small text-muted-foreground max-md:hidden">
+                {relativeYear(e.startYear, nowYear)}
+              </span>
+            </span>
+          ),
+        })}
+        onOpen={openRecord}
+        openTag={openTag}
+        status={localStatus?.events}
+        errorThing="timeline records"
+        emptyThing="timeline records"
+        activeFilter={activeFilterText}
+        onClearFilters={clearAction}
+        {...regionEmpty}
+        onRetry={() => setLocalStatus(undefined)}
+      />
+    </div>
+  )
+
+  const main = (
+    <div className="flex min-w-0 flex-col gap-4">
+      {!isPhone && chartBlock}
+      {listBlock}
+    </div>
+  )
+
+  // Closed sections after the list: nothing 4.228.2 shows is dropped (decision 48).
+  const sections: ShapeSection[] = [
+    ...(isPhone
+      ? [
+          {
+            id: 'directory-chart',
+            title: 'Countries and phases',
+            content: chartBlock,
+            defaultOpen: chart === 'phases',
+          },
+        ]
+      : []),
+    {
+      id: 'by-region',
+      title: 'Coverage by region',
+      content: (
+        <StatTiles
+          title="Events by region"
+          columns={3}
+          tiles={Object.entries(REGION_LABELS).map(([id, label]) => {
+            const detail = regionDetailFor(id)
+            return {
+              id,
+              label,
+              value: fmt(facetCounts.regions[id] ?? 0),
+              hint: detail.line,
+              extra: detail.title,
+              pressed: regionFilter === id,
+              onSelect: () => setRegion(regionFilter === id ? 'All' : id),
+              action: 'Filter the list',
+            }
+          })}
+        />
+      ),
+    },
+    {
+      id: 'compare',
+      title: 'Compare published milestones',
+      summary: 'Compare dates, issuers and binding status.',
+      open: compareOpen,
+      onOpenChange: setCompareOpen,
+      content: <TimelineMilestoneComparison bare />,
+    },
+  ]
+  if (selectedPersona === 'executive')
+    sections.push({
+      id: 'nearest-deadline',
+      title: 'Nearest confirmed-binding milestone in this view',
+      summary: 'The soonest enforceable milestone, with the next steps',
+      content: (
         <TimelineExecutiveDeadline
+          bare
           ganttData={ganttData}
           regionFilter={regionFilter}
           regionLabel={REGION_LABELS[regionFilter] ?? regionFilter}
           selectedCountry={countryFilter}
           searchText={searchText}
-          phaseFilter={ganttViewParams.phase}
-          eventTypeFilter={ganttViewParams.etype}
+          phaseFilter={viewParams.phase}
+          eventTypeFilter={kind !== 'All' ? kind : viewParams.etype}
           semanticHits={semanticTitlesLc}
-          myCountries={myTimelineCountries}
-          showOnlyMyCountries={showOnlyTimelineCountries}
+          myCountries={myCountries}
+          showOnlyMyCountries={showOnlyMy}
         />
-      )}
-
-      <CoverageByRegion
-        data={ganttData}
-        selectedRegion={regionFilter}
-        onSelectRegion={handleRegionChange}
-      />
-
-      {/* Org-category filter (FR-T-06) — default shows Government + Standards;
-          Vendors & Ecosystem is opt-in. */}
-      <div className="mt-4 flex items-center gap-2" data-testid="timeline-category-filter">
-        <span className="text-xs text-muted-foreground hidden sm:inline">Show:</span>
-        <CategoryFilter className="mb-0" />
-      </div>
-
-      <div className="mt-2 md:mt-8">
-        {/* Desktop View: Left-rail country TOC + Full Gantt Chart */}
-        <div className="hidden md:flex md:gap-6" data-testid="desktop-view-container">
-          <aside className="md:w-56 lg:w-64 md:shrink-0 md:sticky md:top-20 md:self-start md:max-h-[calc(100vh-6rem)] md:overflow-y-auto">
-            <LeftNavTOC
-              title="Countries"
-              ariaLabel="Filtered countries"
-              targetPrefix="timeline-toc"
-              activeItemId={countryFilter !== 'All' ? countryFilter : null}
-              onSelect={(id) => {
-                handleCountrySelect(id)
-                const target = document.getElementById(timelineRowDomId(id))
-                target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-              }}
-              groups={(() => {
-                const filtered = countryItems.filter((c) => c.id !== 'All')
-                if (filtered.length === 0) return []
-                return [
-                  {
-                    id: 'all',
-                    label: 'Countries',
-                    items: filtered.map((c) => ({ id: c.id, label: c.label })),
-                  },
-                ]
-              })()}
-              emptyMessage="No countries match the current region filter."
-            />
-          </aside>
-          <div className="flex-1 min-w-0">
-            {/* B+ remediation 4.3: the operator's next move after reading a
-                deadline is to schedule around it. Offered where the dates are,
-                and only to the role whose grade named it — every other reader
-                already has the CSV export in the top bar. */}
-            {/* B+ remediation 4.3 (2026-08-10): the newcomer's own track, above
-                the chart. "A first-time reader meets a forty-country Gantt
-                chart, which is the wrong first object entirely." Renders only
-                when we can actually resolve their country — a confident wrong
-                jurisdiction is worse for this reader than the chart. */}
-            {selectedPersona === 'curious' && (
-              <WhenDoesThisReachMe data={mobileGanttData} countryName={readerCountry} />
-            )}
-
-            {selectedPersona === 'ops' && viewEvents.length > 0 && (
-              <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2">
-                <CalendarPlus size={14} className="shrink-0 text-primary" aria-hidden="true" />
-                <p className="flex-1 text-xs leading-snug text-muted-foreground">
-                  Export bounded phases as all-day year windows and open-ended phases as labelled
-                  one-day planning reminders. Source precision and reminder placeholders are
-                  explained in each entry.
-                </p>
-                <Button variant="outline" size="sm" onClick={handleExportIcs} className="text-xs">
-                  Export {viewEvents.length} matching records as .ics
-                </Button>
-              </div>
-            )}
-            {ganttDataEmpty ? (
-              <EmptyState
-                icon={<Globe size={28} aria-hidden="true" />}
-                title="No timeline events match the current filters."
-                description={noResultsDescription}
-                action={{ label: 'Clear all filters', onClick: clearAllFilters }}
-              />
-            ) : (
-              <SimpleGanttChart
-                data={ganttData}
-                regionFilter={regionFilter}
-                onRegionSelect={handleRegionChange}
-                regionItems={regionItems}
-                selectedCountry={countryFilter}
-                onCountrySelect={handleCountrySelect}
-                countryItems={countryItems}
-                searchText={searchText}
-                onSearchChange={handleSearchChange}
-                myCountries={myTimelineCountries}
-                onToggleMyCountry={toggleMyTimelineCountry}
-                showOnlyMyCountries={showOnlyTimelineCountries}
-                onSetShowOnlyMyCountries={setShowOnlyMyCountries}
-                onClearAll={clearAllFilters}
-                semanticHits={semanticTitlesLc}
-              />
-            )}
-          </div>
+      ),
+    })
+  if (selectedPersona === 'curious' && readerCountry)
+    sections.push({
+      id: 'reach-me',
+      title: `What is recorded for ${readerCountry}?`,
+      summary: 'The phases recorded for the country, in date order',
+      content: (
+        <WhenDoesThisReachMe
+          bare
+          data={filterGanttView(ganttData, {
+            region: regionFilter,
+            country: countryFilter,
+            query: searchText,
+            semanticHits: semanticTitlesLc,
+          })}
+          countryName={readerCountry}
+        />
+      ),
+    })
+  if (selectedPersona === 'ops' && events.length > 0)
+    sections.push({
+      id: 'calendar',
+      title: 'Calendar download',
+      summary: 'The matching records as an .ics file',
+      count: events.length,
+      content: (
+        <div className="flex flex-wrap items-center gap-2">
+          <CalendarPlus size={14} className="shrink-0 text-primary" aria-hidden="true" />
+          <RoleButton dense onClick={handleExportIcs}>
+            Download {events.length} matching records as .ics
+          </RoleButton>
         </div>
+      ),
+    })
 
-        {/* Mobile View: Simplified List */}
-        <div className="md:hidden" data-testid="mobile-view-container">
-          {/* Mobile Search */}
-          <div className="relative w-full mb-3">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              type="text"
-              aria-label="Search countries or organizations"
-              placeholder="Search countries or organizations"
-              value={searchText}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="bg-muted/30 hover:bg-muted/50 border border-border rounded-lg pl-10 pr-4 py-2 min-h-[44px] text-sm focus:outline-none focus:border-primary/50 w-full transition-colors text-foreground placeholder:text-muted-foreground"
-            />
-          </div>
+  // The role the Role pill is preset to; on a phone the list shape shows it among the filters in
+  // force (decision 47). Clear filters already writes ?prefs=off, so it clears the role too.
+  const roleNarrowing =
+    selectedPersona && searchParams.get('prefs') !== 'off'
+      ? {
+          // eslint-disable-next-line security/detect-object-injection -- selectedPersona is the typed PersonaId union
+          role: PERSONAS[selectedPersona].label,
+          onClear: () => setRoleNarrowing(false),
+          onClearAll: clearAllFilters,
+        }
+      : null
 
-          {/* Filters & Actions row */}
-          <div className="flex flex-col sm:flex-row gap-2 mb-3">
-            <div className="flex-1 min-w-0">
-              <FilterDropdown
-                items={regionItems}
-                selectedId={regionFilter}
-                onSelect={handleRegionChange}
-                defaultLabel="Region"
-                noContainer
-                opaque
-                className="mb-0 w-full"
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <FilterDropdown
-                items={countryItems}
-                selectedId={countryFilter}
-                onSelect={handleCountrySelect}
-                defaultLabel="Country"
-                noContainer
-                opaque
-                searchable={countryItems.length > 8}
-                className="mb-0 w-full"
-              />
-            </div>
-            {/* Trust-tier control removed 2026-08-11 (all five pages).
-                `?tier=` still filters via useTrustTierFilter above. */}
-            {countryFilter !== 'All' && (
-              <Button
-                variant="ghost"
-                type="button"
-                aria-label="Copy country timeline link"
-                onClick={() => {
-                  navigator.clipboard.writeText(
-                    `${window.location.origin}/timeline?country=${encodeURIComponent(countryFilter)}`
-                  )
-                  toast.success('Link copied!')
-                  setCountryCopied(true)
-                  setTimeout(() => setCountryCopied(false), 2000)
-                }}
-                className="p-2 text-muted-foreground hover:text-foreground bg-muted/30 border border-border rounded-lg transition-colors flex-shrink-0 flex items-center justify-center min-h-[44px] min-w-[44px]"
-              >
-                {countryCopied ? <Check size={16} className="text-accent" /> : <Link2 size={16} />}
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              type="button"
-              aria-label="Export to CSV"
-              title="Export filtered timeline data to CSV"
-              onClick={() => handleExportCsv(mobileGanttData)}
-              className="p-2 text-muted-foreground hover:text-foreground bg-muted/30 border border-border rounded-lg transition-colors flex-shrink-0 flex items-center justify-center min-h-[44px] min-w-[44px]"
-            >
-              <Download size={16} />
-            </Button>
-          </div>
-
-          {/* Active Filter Chips */}
-          {(regionFilter !== 'All' || countryFilter !== 'All' || searchText) && (
-            <div className="flex flex-wrap gap-2 mb-3">
-              {regionFilter !== 'All' && regionFilter !== 'global' && (
-                <FilterChip
-                  label={REGION_LABELS[regionFilter] ?? regionFilter}
-                  onClear={() => handleRegionChange('All')}
-                />
-              )}
-              {regionFilter === 'global' && (
-                <FilterChip label="Global" onClear={() => handleRegionChange('All')} />
-              )}
-              {countryFilter !== 'All' && (
-                <FilterChip label={countryFilter} onClear={() => handleCountrySelect('All')} />
-              )}
-              {searchText && (
-                <FilterChip label={`"${searchText}"`} onClear={() => handleSearchChange('')} />
-              )}
-            </div>
-          )}
-
-          {/* Results count text — when there ARE results and a filter is active */}
-          {(regionFilter !== 'All' || countryFilter !== 'All' || searchText) &&
-            mobileGanttData.length > 0 && (
-              <p className="text-xs text-muted-foreground mb-3 font-medium">
-                {mobileGanttData.length} result{mobileGanttData.length === 1 ? '' : 's'} found
-              </p>
-            )}
-
-          {mobileGanttData.length === 0 ? (
-            <EmptyState
-              icon={<Globe size={28} aria-hidden="true" />}
-              title="No timeline events match the current filters."
-              description={noResultsDescription}
-              action={{ label: 'Clear all filters', onClick: clearAllFilters }}
-            />
-          ) : (
-            <MobileTimelineList data={mobileGanttData} />
-          )}
-        </div>
-      </div>
-
-      <div className="mt-8" data-testid="timeline-legend-container">
-        <GanttLegend />
-      </div>
-    </div>
+  return (
+    <ListPage
+      className={cn('animate-fade-in pb-24', phoneGutter)}
+      header={header}
+      notice={notices}
+      filters={filters}
+      activeFilters={{ filters: activeChips, onClearAll: clearAllFilters }}
+      roleNarrowing={roleNarrowing}
+      tiles={tiles}
+      facets={isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the timeline"
+      main={main}
+      sections={sections}
+      viewer={
+        <KnowledgeRecordViewer
+          tag={openTag}
+          onClose={() => grammar.setOpen(null)}
+          feedbackCategory="timeline-endorsement"
+          pagePath="/timeline"
+          extra={timelineViewerExtra}
+          onNotFound={(tag) =>
+            setNotice({ kind: 'not-found', message: EVENT_NOT_FOUND(tag.replace(/^TL:/, '')) })
+          }
+        />
+      }
+    />
   )
+}
+
+/** The key the record's link carries (its event id, else its title). */
+function eventTagKey(e: Pick<TimelineEvent, 'eventId' | 'title'>): string {
+  return e.eventId || e.title
 }

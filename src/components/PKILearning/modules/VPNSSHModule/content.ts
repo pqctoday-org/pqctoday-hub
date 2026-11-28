@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
   version: '1.0.1',
   lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the
@@ -62,11 +62,11 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    ikeClassicalSize: "1,400 bytes (this workshop's sample handshake)",
-    ikeHybridSize: "3,784 bytes (this workshop's sample handshake)",
+    ikeClassicalSize: "1,400 B (this workshop's sample handshake)",
+    ikeHybridSize: "3,784 B (this workshop's sample handshake)",
     wireGuardIncrease:
       "about 11x with Rosenpass (WireGuard's 240 B handshake plus Rosenpass's 2,464 B)",
-    sshClassicalSize: "984 bytes (this workshop's sample handshake)",
-    sshHybridSize: "3,296 bytes (this workshop's sample handshake)",
+    sshClassicalSize: "984 B (this workshop's sample handshake)",
+    sshHybridSize: "3,296 B (this workshop's sample handshake)",
   },
 }

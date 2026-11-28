@@ -42,7 +42,7 @@ export function SectionReadControl({ moduleId, sectionId }: SectionReadControlPr
     >
       <label
         htmlFor={id}
-        className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-foreground"
+        className="inline-flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground"
       >
         <input
           id={id}

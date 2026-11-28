@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* UX grammar: chip-tone colours and named type styles, generated from grammarTokens.json. */
+@import './grammar-tokens.css';
 
 /* Inter — self-hosted (CSP `font-src 'self'` forbids external font CDNs). Single
    variable woff2 covers weights 100–900. `--font-family-sans` (below) declares
@@ -98,6 +100,10 @@
   --color-chip: hsl(var(--chip));
   --color-chip-foreground: hsl(var(--chip-foreground));
   --color-ribbon: hsl(var(--ribbon));
+  /* Hover and secondary-text tokens of the boards: --pri-h, --mut2 and --fg2. */
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-muted-strong: hsl(var(--muted-strong));
+  --color-fg2: hsl(var(--fg2));
   --color-logo-tile: hsl(var(--logo-tile));
   /* Overlay behind modals and drawers: use as `bg-scrim/60`. */
   --color-scrim: hsl(var(--scrim));
@@ -187,6 +193,19 @@
      var(--mobile-nav-height)` offsets and MainLayout's scroll clearance
      both read this same var, so fixing it here keeps all three in sync. */
   --mobile-nav-height: calc(55px + max(22px, env(safe-area-inset-bottom)));
+}
+
+/* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
+   is on the page, the sheet sits above it instead of under it, so none of its rows are hidden. */
+@media (max-width: 767px) {
+  body:has([data-mobile-bottom-bar]) aside[data-record-viewer] {
+    bottom: var(--mobile-nav-height);
+  }
+  /* The PKCS#11 panel of a tool page is a bottom sheet too: above the bottom bar, never under it. */
+  body:has([data-mobile-bottom-bar]) [data-pkcs11-panel] {
+    bottom: var(--mobile-nav-height);
+    max-height: calc(70dvh - var(--mobile-nav-height));
+  }
 }
 
 @layer base {
@@ -463,7 +482,7 @@
     --heading: 188.7 90.2% 23.9%; /* #066474 headings, eyebrow labels, wordmark */
     --edge: 202.5 31.4% 80%; /* #BCD0DC offset edge under sticker cards and primary buttons */
     --highlight: 255 92.3% 94.9%; /* #ECE6FE selected or current item */
-    --highlight-border: 255 70% 64%; /* violet; 3:1 or more on the card, ground and highlight fill so a selected item is seen */
+    --highlight-border: 255 85% 60%; /* violet #6E42F0, the board's --secondary; 3:1 or more on the card, ground and highlight fill so a selected item is seen */
     --chip: 189.6 39.7% 87.6%; /* #D3E8EC chips and icon badges */
     --chip-foreground: 189 87% 18%; /* #064A56 */
     --ribbon: 201.8 45.8% 90.6%; /* #DCEAF2 eyebrow pills on the main ground */
@@ -473,6 +492,10 @@
     /* The tile the brand logo sits on: the pale ground #F8FAFC the light logo was drawn on.
        Dark mode uses the dark logo on its own navy (see .dark). */
     --logo-tile: 210 40% 98%;
+    /* Board tokens the build lacked: --pri-h (primary hover, darker), --mut2 (hover fill) and --fg2 (secondary text). */
+    --primary-hover: 190 76.3% 18.2%; /* #0B4652 */
+    --muted-strong: 201.8 45.8% 90.6%; /* #DCEAF2 */
+    --fg2: 33.7 9.8% 32.2%; /* #5A534A */
   }
 
   /* Dark Mode Overrides */
@@ -594,7 +617,7 @@
     --heading: 184.3 53% 74.1%; /* #9ADBE0 */
     --edge: 190.1 76.3% 18.2%; /* #0B4652 deep teal under cards */
     --highlight: 247 36.8% 22.9%; /* #2A2550 */
-    --highlight-border: 250 55% 65%; /* 3:1 or more on the card, ground and highlight fill */
+    --highlight-border: 253 87% 76%; /* violet #A58EF7, the board's dark --secondary; 3:1 or more on the card, ground and highlight fill */
     --chip: 191.1 38.8% 19.2%; /* #1E3D44 */
     --chip-foreground: 185.6 50.6% 83.3%; /* #BFE6EA */
     --ribbon: 196.7 39.1% 18%; /* #1C3640 */
@@ -602,6 +625,9 @@
     --caution-foreground: 37.9 75.7% 77.5%; /* #F1D19A */
     --scrim: 197 45% 5%; /* overlay behind modals and drawers: deeper than the ground */
     --logo-tile: 222 74% 10.6%; /* #07132F the dark logo's own navy ground */
+    --primary-hover: 185.3 55.6% 71.8%; /* #8FD8DF */
+    --muted-strong: 195 36.7% 19.2%; /* #1F3A43 */
+    --fg2: 189.5 18.8% 80.2%; /* #C3D3D6 */
   }
 
   /* On screen: render as transparent block so report content is visible.
@@ -747,7 +773,7 @@
       --heading: 188.7 90.2% 23.9%;
       --edge: 202.5 31.4% 80%;
       --highlight: 255 92.3% 94.9%;
-      --highlight-border: 255 70% 64%;
+      --highlight-border: 255 85% 60%;
       /* Print forces the light values of the text-legible colours too, so dark mode
          printed on white keeps its contrast. */
       --primary-legible: 189 90% 25%;
@@ -837,6 +863,9 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-family-sans);
+    /* The boards' base text: 14 px on a 1.45 line. Parts that set their own size are unaffected. */
+    font-size: 14px;
+    line-height: 1.45;
     height: auto;
     width: 100%;
     overflow-x: hidden;
@@ -903,6 +932,23 @@
 
   .dark .brand-logo {
     outline: 1px solid hsl(var(--border));
+  }
+
+  /* Page title (H1): the one style of every page title except the Home and Sponsor heroes.
+     20px bold on phones, 36px bold from 768px up (the Tailwind md width), Fredoka. Pages and
+     titles set only layout beside it (margins, flex), never their own size or weight. */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: hsl(var(--heading));
+  }
+
+  @media (min-width: 768px) {
+    .page-title {
+      font-size: 36px;
+    }
   }
 
   /* Kept as a name for existing call sites: a heading-coloured title, no gradient. */
@@ -1290,4 +1336,15 @@ code:not(pre code) {
   .dark .text-success {
     color: hsl(var(--success-legible));
   }
+}
+
+/* A part of a lesson section that is not shown stays in the page for Find in page (`hidden="until-found"`,
+   which skips its contents but keeps its box). The box is emptied too, so no border or gap is left behind. */
+[hidden='until-found'] {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-width: 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
 }

@@ -159,7 +159,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
       ok,
       observed: ok ? 'byte-equal' : `${what} ${hexUp(out)}`,
       details: ok
-        ? `${what}[${out.length}B] byte-equal to NIST expected`
+        ? `${what}[${out.length} B] byte-equal to NIST expected`
         : `${what} mismatch: got ${hexUp(out)}, expected ${want}`,
     }
   }
@@ -225,7 +225,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
                   const r = op.update(b)
                   if (!r.out || r.out.length !== 16) {
                     fail = r.out
-                      ? `${r.step} returned ${r.out.length} bytes for one block`
+                      ? `${r.step} returned ${r.out.length} B for one block`
                       : `${r.step} → ${rvName(r.rv)}`
                     throw new Error(fail)
                   }
@@ -256,7 +256,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
       {
         key: 'encLen15' as const,
         testCase:
-          'Invalid length · product-authored probe · C_Encrypt(CKM_AES_CBC) of 15 bytes (not a block multiple) · expect refusal',
+          'Invalid length · product-authored probe · C_Encrypt(CKM_AES_CBC) of 15 B (not a block multiple) · expect refusal',
         run: (k: number) => {
           const m = rawMech(M, WSE_MECH.CKM_AES_CBC, pBytes(M, hexToBytes(base.iv)))
           try {
@@ -269,7 +269,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
       {
         key: 'decLen17' as const,
         testCase:
-          'Invalid length · product-authored probe · C_Decrypt(CKM_AES_CBC) of 17 bytes (not a block multiple) · expect refusal',
+          'Invalid length · product-authored probe · C_Decrypt(CKM_AES_CBC) of 17 B (not a block multiple) · expect refusal',
         run: (k: number) => {
           const m = rawMech(M, WSE_MECH.CKM_AES_CBC, pBytes(M, hexToBytes(base.iv)))
           try {
@@ -282,7 +282,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
       {
         key: 'iv15' as const,
         testCase:
-          'Invalid IV · product-authored probe · C_EncryptInit(CKM_AES_CBC) with a 15-byte IV · expect refusal at init',
+          'Invalid IV · product-authored probe · C_EncryptInit(CKM_AES_CBC) with a 15 B IV · expect refusal at init',
         run: (k: number) => {
           const m = rawMech(M, WSE_MECH.CKM_AES_CBC, pBytes(M, new Uint8Array(15)))
           try {
@@ -315,7 +315,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
           withKey(base.key, (k) => {
             const r = p.run(k)
             if (r.out) {
-              const o = `CKR_OK (${r.out.length} bytes output)`
+              const o = `CKR_OK (${r.out.length} B output)`
               return { ok: false, observed: o, details: `${o} — expected a refusal` }
             }
             const observed = rvName(r.rv)
@@ -341,8 +341,8 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
       const algorithm = `AES-${g.keyLen}-CTR (${eName})`
       const sampleIv = g.direction === 'encrypt'
       const testCase = sampleIv
-        ? `Encrypt + decrypt · NIST AES-CTR tg${g.tgId}/tc${t.tcId} · RFC 3686 counter (32 bits) · payload ${t.payloadLen / 8}B · NIST's sample IV supplied as the counter block; the module's own IV generation is not tested · expect byte-match both ways`
-        : `Decrypt + encrypt · NIST AES-CTR tg${g.tgId}/tc${t.tcId} · RFC 3686 counter (32 bits) · payload ${t.payloadLen / 8}B · expect byte-match both ways`
+        ? `Encrypt + decrypt · NIST AES-CTR tg${g.tgId}/tc${t.tcId} · RFC 3686 counter (32 bits) · payload ${t.payloadLen / 8} B · NIST's sample IV supplied as the counter block; the module's own IV generation is not tested · expect byte-match both ways`
+        : `Decrypt + encrypt · NIST AES-CTR tg${g.tgId}/tc${t.tcId} · RFC 3686 counter (32 bits) · payload ${t.payloadLen / 8} B · expect byte-match both ways`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: sampleIv ? 'encrypt' : 'decrypt',
@@ -388,7 +388,7 @@ export async function runAesCbcCtrAcvpSection(ctx: ClassicalSectionCtx): Promise
             }
             const r = compare(e.out, t.ct, 'ct', logCompare)
             return r.ok
-              ? { ...r, details: `pt and ct [${e.out.length}B] byte-equal to NIST expected` }
+              ? { ...r, details: `pt and ct [${e.out.length} B] byte-equal to NIST expected` }
               : r
           }),
       })

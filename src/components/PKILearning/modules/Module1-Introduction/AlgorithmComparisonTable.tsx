@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { ShieldCheck, ShieldAlert } from 'lucide-react'
+import { formatBytes } from '@/lib/format'
 
 // NIST-specified key and output sizes (bytes)
 const ALGO_DATA = [
@@ -61,7 +62,7 @@ const ALGO_DATA = [
   },
 ]
 
-const fmt = (b: number) => (b >= 1000 ? `${(b / 1000).toFixed(1)} KB` : `${b} B`)
+const fmt = (b: number) => formatBytes(b)
 
 export const AlgorithmComparisonTable: React.FC = () => {
   return (

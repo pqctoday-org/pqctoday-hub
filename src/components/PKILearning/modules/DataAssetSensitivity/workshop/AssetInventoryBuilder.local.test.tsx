@@ -109,7 +109,7 @@ describe('Applicable laws and standards control', () => {
     })
     // Each box sits in a label that grows to a 44px touch target on phones.
     for (const box of boxes) {
-      expect(box.closest('label')?.className).toMatch(/max-md:min-h-\[44px\]/)
+      expect(box.closest('label')?.className).toMatch(/max-md:min-h-touch\b/)
     }
   })
 

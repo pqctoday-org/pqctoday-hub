@@ -217,26 +217,20 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2 text-xs">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Client KEXINIT:</span>
-              <span className="text-foreground font-medium">
-                {kexSizes.clientKexInitBytes} bytes
-              </span>
+              <span className="text-foreground font-medium">{kexSizes.clientKexInitBytes} B</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Server KEXINIT:</span>
-              <span className="text-foreground font-medium">
-                {kexSizes.serverKexInitBytes} bytes
-              </span>
+              <span className="text-foreground font-medium">{kexSizes.serverKexInitBytes} B</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Client KEX_ECDH_INIT:</span>
-              <span className="text-foreground font-medium">
-                {kexSizes.clientKexDHInitBytes} bytes
-              </span>
+              <span className="text-foreground font-medium">{kexSizes.clientKexDHInitBytes} B</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Server KEX_ECDH_REPLY:</span>
               <span className="text-foreground font-medium">
-                {kexSizes.serverKexDHReplyBytes} bytes
+                {kexSizes.serverKexDHReplyBytes} B
               </span>
             </div>
           </div>

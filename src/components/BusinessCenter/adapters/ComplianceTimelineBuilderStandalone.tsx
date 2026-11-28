@@ -10,6 +10,9 @@ import { restoreStringList } from '@/components/PKILearning/modules/ComplianceSt
 import { JURISDICTIONS_LEGACY as JURISDICTIONS } from '@/data/jurisdictionsData'
 import { useAssessmentSnapshot } from '@/hooks/assessment/useAssessmentSnapshot'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { FacetPill, useToolUrlParamOrLocal } from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { complianceFrameworks } from '@/data/complianceData'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
@@ -82,7 +85,18 @@ export function ComplianceTimelineBuilderStandalone() {
     ? savedJurisdictionIds
     : dedupe(assessmentJurisdictionIds, myFrameworkJurisdictionIds, myTimelineJurisdictionIds)
 
-  const [selectedJurisdictions, setSelectedJurisdictions] = useState<string[]>(seedJurisdictionIds)
+  // The country filter is ?lens=<jurisdiction>,<jurisdiction> inside the Business tool frame; elsewhere the part keeps it.
+  const routed = useToolStartFrame()
+  const [lensParam, setLensParam] = useToolUrlParamOrLocal('lens', undefined, routed)
+  const [ownJurisdictions, setOwnJurisdictions] = useState<string[]>(seedJurisdictionIds)
+  const selectedJurisdictions =
+    lensParam === null
+      ? ownJurisdictions
+      : lensParam.split(',').filter((id) => JURISDICTIONS.some((j) => j.id === id))
+  const setSelectedJurisdictions = (ids: string[]) => {
+    setOwnJurisdictions(ids)
+    setLensParam(ids.length > 0 ? ids.join(',') : null)
+  }
   const [seededFromAssessment, setSeededFromAssessment] = useState(
     !hasSavedJurisdictions && seedJurisdictionIds.length > 0
   )
@@ -118,20 +132,34 @@ export function ComplianceTimelineBuilderStandalone() {
     return Array.from(map.entries())
   }, [])
 
-  const toggle = (id: string) => {
-    setSelectedJurisdictions((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  const toggle = (id: string) =>
+    setSelectedJurisdictions(
+      selectedJurisdictions.includes(id)
+        ? selectedJurisdictions.filter((x) => x !== id)
+        : [...selectedJurisdictions, id]
     )
-  }
 
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => setSelectedJurisdictions(['us', 'eu'])}
+        seedFromAssessment={() => {
+          setSelectedJurisdictions(
+            dedupe(assessmentJurisdictionIds, myFrameworkJurisdictionIds, myTimelineJurisdictionIds)
+          )
+          setSeededFromAssessment(true)
+        }}
+      />
       {savedJurisdictionIds.length > 0 && (
-        <PreFilledBanner summary="Restored your jurisdiction picks from your last saved timeline." />
+        <PreFilledBanner
+          sources={['your last saved timeline']}
+          summary="Restored your jurisdiction picks from your last saved timeline."
+        />
       )}
 
       {seededFromAssessment && (
         <PreFilledBanner
+          sources={seedSources}
           summary={`${seedJurisdictionIds.length} jurisdiction${seedJurisdictionIds.length !== 1 ? 's' : ''} pre-selected from ${seedSources.join(' + ')}.${pqcImpacts.length > 0 ? ` ${pqcImpacts.length} PQC-required framework${pqcImpacts.length !== 1 ? 's' : ''} also identified.` : ''}`}
           onClear={() => {
             setSelectedJurisdictions([])
@@ -215,7 +243,7 @@ export function ComplianceTimelineBuilderStandalone() {
           <span className="text-xs text-muted-foreground">
             ({selectedJurisdictions.length} selected)
           </span>
-          {selectedJurisdictions.length > 0 ? (
+          {selectedJurisdictions.length > 0 && (
             <Button
               variant="ghost"
               size="sm"
@@ -223,15 +251,6 @@ export function ComplianceTimelineBuilderStandalone() {
               onClick={() => setSelectedJurisdictions([])}
             >
               Clear
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              className="ml-auto h-7 px-2.5 text-xs"
-              onClick={() => setSelectedJurisdictions(['us', 'eu'])}
-            >
-              Load sample US + EU timeline
             </Button>
           )}
         </div>
@@ -243,17 +262,12 @@ export function ComplianceTimelineBuilderStandalone() {
                 {list.map((j) => {
                   const active = selectedJurisdictions.includes(j.id)
                   return (
-                    <Button
+                    <FacetPill
                       key={j.id}
-                      variant={active ? 'secondary' : 'outline'}
-                      size="sm"
-                      aria-pressed={active}
-                      onClick={() => toggle(j.id)}
-                      className="h-7 px-2.5 text-xs"
-                    >
-                      {active && <Check size={12} className="mr-1" />}
-                      {j.label}
-                    </Button>
+                      label={j.label}
+                      pressed={active}
+                      onToggle={() => toggle(j.id)}
+                    />
                   )
                 })}
               </div>

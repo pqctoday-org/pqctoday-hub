@@ -425,7 +425,7 @@ export function VpnLearnSection() {
                 </li>
                 <li>
                   IKE wire packets: charon serializes real IKEv2 messages and exchanges them between
-                  the two workers over a SharedArrayBuffer wire — inspect them in Live Wire Capture.
+                  the two workers over a SharedArrayBuffer wire — inspect them in Message sequence.
                   RFC 7383 fragmentation is negotiated and over-size messages are split into real
                   SKF fragments and reassembled by the peer.
                 </li>
@@ -443,7 +443,7 @@ export function VpnLearnSection() {
                 <li>
                   The step diagram&apos;s payload sizes are a teaching model from{' '}
                   <span className="font-mono text-foreground">ikev2Constants.ts</span> — compare
-                  with the true byte counts in Live Wire Capture.
+                  with the true byte counts in Message sequence.
                 </li>
                 <li>
                   No ESP data plane: the CHILD_SA is negotiated but no user traffic crosses the

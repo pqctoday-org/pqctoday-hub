@@ -62,8 +62,8 @@ describe('step 1: ML-KEM round trip', () => {
     fireEvent.click(screen.getByRole('button', { name: /Generate a key pair/ }))
     expect(await screen.findByText(/Generated for ML-KEM-768/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /2\. Encapsulate/ }))
-    expect(await screen.findByText('Ciphertext: 1088 bytes')).toBeInTheDocument()
-    expect(screen.getByText('Shared secret: 32 bytes')).toBeInTheDocument()
+    expect(await screen.findByText('Ciphertext: 1088 B')).toBeInTheDocument()
+    expect(screen.getByText('Shared secret: 32 B')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Decapsulate/ }))
     expect(
@@ -115,7 +115,7 @@ describe('step 2: ML-DSA sign and verify', () => {
     fireEvent.click(screen.getByRole('button', { name: /Generate a key pair/ }))
     expect(await screen.findByText(/Key pair generated for ML-DSA-65/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Sign the message/ }))
-    expect(await screen.findByText(/Signature: 3309 bytes \(hedged\)/)).toBeInTheDocument()
+    expect(await screen.findByText(/Signature: 3309 B \(hedged\)/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Verify the signature/ }))
     expect(await screen.findByText('Signature verified.')).toBeInTheDocument()

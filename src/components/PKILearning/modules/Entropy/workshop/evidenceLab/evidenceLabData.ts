@@ -370,7 +370,7 @@ export const ESV_CERTIFICATES: EsvCertificateRef[] = [
     version: '2.2.0',
     standard: 'SP 800-90B',
     noiseSourceClassification: 'Non-Physical',
-    validationDates: ['2/13/2023', '7/15/2024'],
+    validationDates: ['13 Feb 2023', '15 Jul 2024'],
     lab: 'atsec information security corporation',
     listedOutput: '56.22 bits of entropy per 64-bit output',
     operatingEnvironments: [
@@ -393,7 +393,7 @@ export const ESV_CERTIFICATES: EsvCertificateRef[] = [
     version: '3.4.0',
     standard: 'SP 800-90B',
     noiseSourceClassification: 'Non-Physical',
-    validationDates: ['10/2/2024'],
+    validationDates: ['2 Oct 2024'],
     lab: 'atsec information security corporation',
     listedOutput: 'Full entropy, 256-bit output (vetted conditioning SHA3-256, CAVP A5411)',
     operatingEnvironments: [
@@ -417,7 +417,7 @@ export const ESV_CERTIFICATES: EsvCertificateRef[] = [
     version: '3.6.3',
     standard: 'SP 800-90B',
     noiseSourceClassification: 'Non-Physical',
-    validationDates: ['8/25/2025', '4/13/2026'],
+    validationDates: ['25 Aug 2025', '13 Apr 2026'],
     lab: 'atsec information security corporation',
     listedOutput:
       'Full entropy, 256-bit output (vetted conditioning SHA3-256, CAVP A6881 and A7962)',

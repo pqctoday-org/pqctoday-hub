@@ -83,15 +83,15 @@ function narrateStep(r: OpResult): string {
     case 'Activate':
       return `Activated — now ${str(s.state)}.`
     case 'Sign':
-      return `Signature is ${Number(s.signatureLen) || str(s.signatureHex).length / 2} bytes.`
+      return `Signature is ${Number(s.signatureLen) || str(s.signatureHex).length / 2} B.`
     case 'SignatureVerify':
       return `Result: ${str(s.validity)}.`
     case 'Encapsulate':
-      return `${Number(s.ciphertextLen) || str(s.ciphertextHex).length / 2}-byte ciphertext.`
+      return `${Number(s.ciphertextLen) || str(s.ciphertextHex).length / 2} B ciphertext.`
     case 'Decapsulate':
       return 'Shared secret re-derived from the ciphertext.'
     case 'Encrypt':
-      return `${str(s.ciphertextHex).length / 2} bytes ciphertext + ${str(s.tagHex).length / 2}-byte tag.`
+      return `${str(s.ciphertextHex).length / 2} B ciphertext + ${str(s.tagHex).length / 2} B tag.`
     case 'Decrypt':
       return 'Original message recovered.'
     default:

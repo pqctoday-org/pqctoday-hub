@@ -1,7 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef } from 'react'
-import { Eye, Edit3 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import {
+  AccordionGroup,
+  BlockFrame,
+  SeededFromLine,
+  EvidenceChip,
+  FramePanel,
+  Heading,
+  PickerField,
+  RecordExportBar,
+  SegmentedControl,
+  StatTiles,
+  StepStrip,
+  WizardStep,
+  useToolUrlParamOrLocal,
+  verbLabel,
+} from '@/components/grammar'
+import { useToolStart, useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -10,12 +26,23 @@ import {
   setArtifactDirty,
   useHasUserInteracted,
 } from './ExportableArtifact'
-import { CompleteStepAction } from '../CompleteStepAction'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
+import {
+  ARTIFACT_STORE_NAME,
+  downloadArtifact,
+  downloadMenuFormats,
+  useOpenCommandCenter,
+  type ExportFormat,
+} from './artifactDownload'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { MarkdownView } from '@/components/ui/MarkdownView'
+import { DraftPreviewStamp } from './DraftPreviewStamp'
 import { findUnresolvedPlaceholders } from '@/utils/unresolvedPlaceholders'
 import { CitedText } from '@/components/common/CitedText'
+import { formatDateStamp } from '@/lib/format'
+import { copyToClipboard } from '@/utils/clipboard'
+import { markSampleReport } from './toolSamples'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 
 export interface ArtifactField {
   id: string
@@ -58,11 +85,21 @@ interface ArtifactBuilderProps {
    *  Artifacts with rich narrative structure (e.g., Board Pitch) can opt-in to
    *  `'pptx'` for a slide deck, or `'json'` for raw structured data. */
   exportFormats?: ('markdown' | 'json' | 'csv' | 'pptx' | 'docx' | 'pdf')[]
+  /**
+   * How the Edit lens lays out the sections. `panels` (default): every section in its own panel.
+   * `groups`: an accordion of the sections, one open at a time (`?group=`). `steps`: a step strip
+   * and one section at a time with Back and Next (`?step=`).
+   */
+  layout?: 'panels' | 'groups' | 'steps'
   /** Forward to ExportableArtifact — render PDF in A4 landscape for wide tables. Audit M4. */
   wideTable?: boolean
   /** Auto-run only: demo values overlaid on field defaults when a playthrough is active
    *  (keyed sectionId → fieldId). Ignored in normal manual use. */
   demoFill?: Record<string, Record<string, string | string[]>>
+  /** Fictional form inputs used by a reader who explicitly chooses Load sample. */
+  /** For routed document drafters, distinguishes an untouched template from a seeded document. */
+  hasDocumentSeed?: boolean
+  sampleFill?: ArtifactFormData
   /** Restore a previously-saved form snapshot (e.g. from `useSavedArtifactInputs`).
    *  Takes priority over `demoFill` and `field.defaultValue` in the lazy initializer. */
   initialData?: Record<string, Record<string, string | string[]>>
@@ -80,6 +117,8 @@ interface ArtifactBuilderProps {
   }
 }
 
+const MODES = ['edit', 'preview'] as const
+
 export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   title,
   description,
@@ -90,15 +129,41 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   renderCsv,
   exportFormats = ['markdown'],
   wideTable = false,
+  layout: requestedLayout = 'panels',
   demoFill,
+  sampleFill = demoFill,
+  hasDocumentSeed,
   initialData,
   saveRevision,
   controlledForm,
 }) => {
   const fieldNamespace = useId()
-  const [mode, setMode] = useState<'edit' | 'preview'>('edit')
+  // Inside the Business tool frame the lens, the open group and the step live in the address
+  // (?mode=, ?group=, ?step=); elsewhere (a Learn module that embeds the tool) the part keeps them itself.
+  const routed = useToolStartFrame()
+  // Groups and steps are the Business tool layouts; a Learn module that embeds the tool keeps every section in its own panel.
+  const showDocumentState = routed && hasDocumentSeed !== undefined
+  const assessmentReady = useAssessmentStore((state) => state.assessmentStatus === 'complete')
+  const [initialRevision, setInitialRevision] = useState(saveRevision)
+  const [documentStarted, setDocumentStarted] = useState(() =>
+    initialData?.__worksheet?.source === 'blank'
+      ? false
+      : Boolean(initialData || hasDocumentSeed || isAutoRunFillActive())
+  )
+  const emptyDocument = showDocumentState && !documentStarted && initialRevision === saveRevision
+  const layout = routed ? requestedLayout : 'panels'
+  const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
+  const mode = urlMode ?? 'edit'
+  const [urlGroup, setUrlGroup] = useToolUrlParamOrLocal('group', undefined, routed)
+  const [urlStep, setUrlStep] = useToolUrlParamOrLocal('step', undefined, routed)
+  const stepIndex = Math.min(
+    Math.max((Number.parseInt(urlStep ?? '1', 10) || 1) - 1, 0),
+    Math.max(sections.length - 1, 0)
+  )
   // Persistent done-state keyed on the form snapshot (survives edits).
   const [wasSaved, setWasSaved] = useState(false)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
   const [lastSavedKey, setLastSavedKey] = useState<string | null>(null)
   const [internalFormData, setInternalFormData] = useState<
     Record<string, Record<string, string | string[]>>
@@ -115,14 +180,61 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           saved ?? demo ?? field.defaultValue ?? (field.type === 'checklist' ? [] : '')
       }
     }
+    if (initialData?.__worksheet?.source === 'sample') initial.__worksheet = { source: 'sample' }
     return initial
+  })
+
+  // A sample or an empty form owns its values. Never mix it with stored reader inputs.
+  function replaceWithExample(example?: ArtifactFormData) {
+    const next: ArtifactFormData = {}
+    for (const section of sections) {
+      next[section.id] = {}
+      for (const field of section.fields) {
+        next[section.id][field.id] =
+          example?.[section.id]?.[field.id] ?? (field.type === 'checklist' ? [] : '')
+      }
+    }
+    setDocumentStarted(Boolean(example))
+    setInitialRevision(saveRevision)
+    if (example) next.__worksheet = { source: 'sample' }
+    else if (showDocumentState) next.__worksheet = { source: 'blank' }
+    setInternalFormData(next)
+  }
+
+  // "Seed from my assessment": every field back at the default the sections now carry, which the
+  // tool computes from the reader's own assessment. A tool that holds the draft itself
+  // (`controlledForm`) offers its own action.
+  const seedFromDefaults = useCallback(() => {
+    setDocumentStarted(true)
+    const next: Record<string, Record<string, string | string[]>> = {}
+    for (const section of sections) {
+      next[section.id] = {}
+      for (const field of section.fields)
+        next[section.id][field.id] = field.defaultValue ?? (field.type === 'checklist' ? [] : '')
+    }
+    setInternalFormData(next)
+  }, [sections])
+  useToolStart({
+    loadSample:
+      sampleFill && !controlledForm && !emptyDocument
+        ? () => replaceWithExample(sampleFill)
+        : undefined,
+    seedFromAssessment: controlledForm || emptyDocument ? undefined : seedFromDefaults,
   })
 
   const formData = controlledForm?.value ?? internalFormData
   const mutateFormData = useCallback(
     (update: (previous: ArtifactFormData) => ArtifactFormData, edit: ArtifactFieldEdit) => {
+      setDocumentStarted(true)
       if (controlledForm) controlledForm.onChange(update, edit)
-      else setInternalFormData(update)
+      else
+        setInternalFormData((previous) => {
+          const next = update(previous)
+          if (next.__worksheet?.source !== 'blank') return next
+          const edited = { ...next }
+          delete edited.__worksheet
+          return edited
+        })
     },
     [controlledForm]
   )
@@ -170,7 +282,10 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   )
   const editedSince = wasSaved && lastSavedKey !== null && currentKey !== lastSavedKey
 
-  const handleSetMode = useCallback((m: 'edit' | 'preview') => setMode(m), [])
+  const handleSetMode = useCallback(
+    (m: 'edit' | 'preview') => setUrlMode(m === 'edit' ? null : m),
+    [setUrlMode]
+  )
 
   // Save to Command Center — shared by the explicit button and every
   // export-format button. Saves only when the form changed since the last save,
@@ -179,9 +294,15 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     if (onExport && (lastSavedKey === null || currentKey !== lastSavedKey)) {
       setLastSavedKey(currentKey)
       setWasSaved(true)
-      onExport(formData)
+      setSavedAt(Date.now())
+      if (emptyDocument) onExport({ ...formData, __worksheet: { source: 'blank' } })
+      else if (formData.__worksheet?.source === 'blank') {
+        const edited = { ...formData }
+        delete edited.__worksheet
+        onExport(edited)
+      } else onExport(formData)
     }
-  }, [onExport, formData, currentKey, lastSavedKey])
+  }, [onExport, formData, currentKey, lastSavedKey, emptyDocument])
 
   // --- Debounced autosave (Edit mode) ---------------------------------------
   // ExportableArtifact's own autosave cannot cover this component: it is
@@ -253,11 +374,11 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   }, [cancelPendingAutoSave, handleExport])
 
   const exportMarkdown = useMemo(() => {
-    if (renderPreview) return renderPreview(formData)
+    if (renderPreview) return markSampleReport(formData, renderPreview(formData))
 
     let md = `# ${title}\n\n`
     if (description) md += `${description}\n\n`
-    md += `Generated: ${new Date().toLocaleDateString()}\n\n---\n\n`
+    md += `Generated: ${formatDateStamp(new Date())}\n\n---\n\n`
 
     for (const section of sections) {
       md += `## ${section.title}\n\n`
@@ -277,12 +398,56 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         }
       }
     }
-    return md
+    return markSampleReport(formData, md)
   }, [formData, title, description, sections, renderPreview])
 
   const exportCsv = useMemo(
     () => (renderCsv ? renderCsv(formData) : undefined),
     [formData, renderCsv]
+  )
+
+  const [editCopy, setEditCopy] = useState<{ key: string; ok: boolean } | null>(null)
+  const printPreview = useRef(false)
+  useEffect(() => {
+    if (mode === 'preview' && printPreview.current) {
+      printPreview.current = false
+      window.print()
+    }
+  }, [mode])
+
+  useEffect(() => {
+    if (!editCopy?.ok) return
+    const timer = setTimeout(() => setEditCopy(null), 2000)
+    return () => clearTimeout(timer)
+  }, [editCopy])
+
+  async function handleEditCopy() {
+    const ok = await copyToClipboard(withEducationNoticeMarkdown(exportMarkdown))
+    setEditCopy({ key: currentKey, ok })
+  }
+
+  // Download from Edit mode: the same files as the preview panel, then the same guarded save.
+  const handleEditDownload = useCallback(
+    async (format: ExportFormat) => {
+      await downloadArtifact(format, {
+        markdown: exportMarkdown,
+        csv: exportCsv,
+        filename: exportFilename,
+        title,
+        wideTable,
+      })
+      cancelPendingAutoSave()
+      handleExport()
+    },
+    [
+      exportMarkdown,
+      exportCsv,
+      exportFilename,
+      title,
+      wideTable,
+      cancelPendingAutoSave,
+      handleExport,
+    ]
   )
 
   // Unfilled template tokens reaching an exported document. These generators
@@ -294,8 +459,152 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // is covered. (Audit 2026-08-10, W6.)
   const unresolved = useMemo(() => findUnresolvedPlaceholders(exportMarkdown), [exportMarkdown])
 
+  // Progress of a checklist: what the reader selected, group by group (the `groups` layout shows it as tiles).
+  const progress = useMemo(() => {
+    let items = 0
+    let selected = 0
+    let groups = 0
+    let started = 0
+    for (const section of sections) {
+      let inGroup = 0
+      let chosenInGroup = 0
+      for (const field of section.fields) {
+        if (field.type !== 'checklist') continue
+        const chosen = formData[section.id]?.[field.id]
+        const count = Array.isArray(chosen) ? chosen.length : 0
+        inGroup += field.options?.length ?? 0
+        chosenInGroup += count
+      }
+      if (inGroup === 0) continue
+      items += inGroup
+      selected += chosenInGroup
+      groups += 1
+      if (chosenInGroup > 0) started += 1
+    }
+    return { items, selected, groups, started }
+  }, [sections, formData])
+
+  const renderFields = (section: ArtifactSection, headed = false) => (
+    <div className="space-y-4">
+      {section.fields.map((field) => {
+        // a11y (WS9, 2026-08-02): the label carried no `htmlFor` and no
+        // control carried an `id`, so every text/date/textarea field in
+        // every artifact builder was an unlabelled form control — a
+        // critical axe violation, systemic across the Command Center
+        // because all 37 business tools render through this component.
+        const controlId = `${fieldNamespace}-${section.id}-${field.id}`
+        if (field.type === 'checklist') {
+          return (
+            <fieldset
+              key={field.id}
+              className="min-w-0"
+              aria-describedby={field.helperText ? `${controlId}-help` : undefined}
+            >
+              <legend className="block text-sm font-medium text-foreground mb-1.5">
+                {field.label}
+              </legend>
+              <div className="space-y-2 mt-1">
+                {field.options?.map((opt) => {
+                  const checked = ((formData[section.id]?.[field.id] as string[]) || []).includes(
+                    opt.value
+                  )
+                  return (
+                    <div key={opt.value} className="flex items-start gap-2">
+                      <label className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer text-sm text-foreground">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleChecklistItem(section.id, field.id, opt.value)}
+                          className="rounded border-input"
+                        />
+                        {/* Checklist labels are where most of this
+                                    suite's standards citations live — folded
+                                    into an interpolated string, so there was
+                                    nowhere to hang a link. CitedText links the
+                                    ones that resolve and leaves the rest as
+                                    plain text. (Audit 2026-08-10, W3-3.) */}
+                        <span>
+                          <CitedText>{opt.label}</CitedText>
+                        </span>
+                      </label>
+                      <EvidenceChip word={checked ? 'Planned' : 'Unknown'} />
+                    </div>
+                  )
+                })}
+              </div>
+              {field.helperText && (
+                <p id={`${controlId}-help`} className="text-xs text-muted-foreground mt-1">
+                  {field.helperText}
+                </p>
+              )}
+            </fieldset>
+          )
+        }
+        return (
+          <div key={field.id}>
+            {/* A picker draws its own label (the picker rule), so only the other types do here. */}
+            {field.type !== 'select' && (
+              <label
+                htmlFor={controlId}
+                className={
+                  // A lone field under its own section heading keeps its name for a screen reader only.
+                  headed && section.fields.length === 1
+                    ? 'sr-only'
+                    : 'block text-sm font-medium text-foreground mb-1.5'
+                }
+              >
+                {field.label}
+              </label>
+            )}
+            {field.type === 'text' && (
+              <Input
+                id={controlId}
+                placeholder={field.placeholder}
+                value={(formData[section.id]?.[field.id] as string) || ''}
+                onChange={(e) => updateField(section.id, field.id, e.target.value)}
+              />
+            )}
+            {field.type === 'date' && (
+              <Input
+                id={controlId}
+                type="date"
+                placeholder={field.placeholder}
+                value={(formData[section.id]?.[field.id] as string) || ''}
+                onChange={(e) => updateField(section.id, field.id, e.target.value)}
+              />
+            )}
+            {field.type === 'textarea' && (
+              <Textarea
+                id={controlId}
+                className="min-h-[100px] resize-y"
+                placeholder={field.placeholder}
+                value={(formData[section.id]?.[field.id] as string) || ''}
+                onChange={(e) => updateField(section.id, field.id, e.target.value)}
+              />
+            )}
+            {field.type === 'select' && (
+              <PickerField
+                id={controlId}
+                label={field.label}
+                options={field.options ?? []}
+                value={(formData[section.id]?.[field.id] as string) || ''}
+                onChange={(v) => updateField(section.id, field.id, v)}
+              />
+            )}
+            {field.helperText && (
+              <p className="text-xs text-muted-foreground mt-1">{field.helperText}</p>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+
   return (
     <div className="space-y-6">
+      {formData.__worksheet?.source === 'sample' && (
+        <PreFilledBanner summary="Sample data" onClear={() => replaceWithExample()} />
+      )}
       {unresolved.length > 0 && (
         <div
           role="status"
@@ -310,166 +619,183 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         </div>
       )}
       <div className="flex items-center gap-3 flex-wrap">
-        <Button
-          variant={mode === 'edit' ? 'secondary' : 'ghost'}
-          size="sm"
-          onClick={() => handleSetMode('edit')}
-        >
-          <Edit3 size={14} />
-          <span className="ml-1.5">Edit</span>
-        </Button>
-        <Button
-          variant={mode === 'preview' ? 'secondary' : 'ghost'}
-          size="sm"
-          onClick={() => handleSetMode('preview')}
-        >
-          <Eye size={14} />
-          <span className="ml-1.5">Preview</span>
-        </Button>
-        {/* In preview mode, ExportableArtifact below renders its own save action —
-            only show this one in edit mode to avoid a duplicate Save button. */}
-        {onExport && mode === 'edit' && (
-          <CompleteStepAction
-            recordsArtifact
-            saved={wasSaved}
-            editedSinceSave={editedSince}
-            onClick={handleSaveClick}
+        {/* The Edit | Preview lens (slot T4): one joined segmented control named Document. */}
+        <span id={`${fieldNamespace}-document-lens`} className="type-eyebrow">
+          Document
+        </span>
+        <SegmentedControl
+          labelledBy={`${fieldNamespace}-document-lens`}
+          options={[
+            { value: 'edit', label: 'Edit' },
+            { value: 'preview', label: 'Preview' },
+          ]}
+          value={mode}
+          onChange={(v) => handleSetMode(v as 'edit' | 'preview')}
+        />
+        {/* In preview mode, ExportableArtifact below renders the export bar — only show this one
+            in edit mode so there is exactly one bar (T12) at a time. */}
+        {mode === 'edit' && (
+          <RecordExportBar
             className="ml-auto"
-            dataWorkshopTarget="artifact-builder-save"
+            onSave={onExport ? handleSaveClick : undefined}
+            saveTarget="artifact-builder-save"
+            saved={
+              wasSaved && savedAt !== null
+                ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+                : undefined
+            }
+            editedSinceSave={editedSince}
+            onCopy={handleEditCopy}
+            copied={editCopy?.key === currentKey && editCopy.ok}
+            onPrint={() => {
+              printPreview.current = true
+              handleSetMode('preview')
+            }}
+            downloads={downloadMenuFormats(exportFormats, { csv: exportCsv }).map((d) => ({
+              ...d,
+              onSelect: () => handleEditDownload(d.id),
+            }))}
           />
         )}
       </div>
 
-      {mode === 'edit' ? (
-        <div className="space-y-8">
-          {sections.map((section) => (
-            <div key={section.id} className="glass-panel p-6 space-y-4">
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
-                {section.description && (
-                  <p className="text-sm text-muted-foreground mt-1">{section.description}</p>
-                )}
-              </div>
-              <div className="space-y-4">
-                {section.fields.map((field) => {
-                  // a11y (WS9, 2026-08-02): the label carried no `htmlFor` and no
-                  // control carried an `id`, so every text/date/textarea field in
-                  // every artifact builder was an unlabelled form control — a
-                  // critical axe violation, systemic across the Command Center
-                  // because all 37 business tools render through this component.
-                  const controlId = `${fieldNamespace}-${section.id}-${field.id}`
-                  if (field.type === 'checklist') {
-                    return (
-                      <fieldset
-                        key={field.id}
-                        className="min-w-0"
-                        aria-describedby={field.helperText ? `${controlId}-help` : undefined}
-                      >
-                        <legend className="block text-sm font-medium text-foreground mb-1.5">
-                          {field.label}
-                        </legend>
-                        <div className="space-y-2 mt-1">
-                          {field.options?.map((opt) => {
-                            const checked = (
-                              (formData[section.id]?.[field.id] as string[]) || []
-                            ).includes(opt.value)
-                            return (
-                              <label
-                                key={opt.value}
-                                className="flex items-center gap-2 cursor-pointer text-sm text-foreground"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() =>
-                                    toggleChecklistItem(section.id, field.id, opt.value)
-                                  }
-                                  className="rounded border-input"
-                                />
-                                {/* Checklist labels are where most of this
-                                    suite's standards citations live — folded
-                                    into an interpolated string, so there was
-                                    nowhere to hang a link. CitedText links the
-                                    ones that resolve and leaves the rest as
-                                    plain text. (Audit 2026-08-10, W3-3.) */}
-                                <span>
-                                  <CitedText>{opt.label}</CitedText>
-                                </span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                        {field.helperText && (
-                          <p
-                            id={`${controlId}-help`}
-                            className="text-xs text-muted-foreground mt-1"
-                          >
-                            {field.helperText}
-                          </p>
-                        )}
-                      </fieldset>
-                    )
-                  }
-                  return (
-                    <div key={field.id}>
-                      <label
-                        htmlFor={controlId}
-                        className="block text-sm font-medium text-foreground mb-1.5"
-                      >
-                        {field.label}
-                      </label>
-                      {field.type === 'text' && (
-                        <Input
-                          id={controlId}
-                          placeholder={field.placeholder}
-                          value={(formData[section.id]?.[field.id] as string) || ''}
-                          onChange={(e) => updateField(section.id, field.id, e.target.value)}
-                        />
-                      )}
-                      {field.type === 'date' && (
-                        <Input
-                          id={controlId}
-                          type="date"
-                          placeholder={field.placeholder}
-                          value={(formData[section.id]?.[field.id] as string) || ''}
-                          onChange={(e) => updateField(section.id, field.id, e.target.value)}
-                        />
-                      )}
-                      {field.type === 'textarea' && (
-                        <Textarea
-                          id={controlId}
-                          className="min-h-[100px] resize-y"
-                          placeholder={field.placeholder}
-                          value={(formData[section.id]?.[field.id] as string) || ''}
-                          onChange={(e) => updateField(section.id, field.id, e.target.value)}
-                        />
-                      )}
-                      {field.type === 'select' && (
-                        <FilterDropdown
-                          noContainer
-                          ariaLabel={field.label}
-                          triggerId={controlId}
-                          selectedId={(formData[section.id]?.[field.id] as string) || 'All'}
-                          onSelect={(id) =>
-                            updateField(section.id, field.id, id === 'All' ? '' : id)
-                          }
-                          defaultLabel={field.placeholder || 'Select...'}
-                          items={(field.options ?? []).map((opt) => ({
-                            id: opt.value,
-                            label: opt.label,
-                          }))}
-                        />
-                      )}
-                      {field.helperText && (
-                        <p className="text-xs text-muted-foreground mt-1">{field.helperText}</p>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          ))}
+      {emptyDocument && (
+        <div data-slot-part="empty-document">
+          <BlockFrame
+            title={title}
+            hideTitle
+            status="empty"
+            emptyTitle="The document is empty."
+            emptyNote="Load the sample, seed from your assessment, or start typing."
+          />
+          <SeededFromLine
+            sources={[]}
+            onLoadSample={sampleFill ? () => replaceWithExample(sampleFill) : undefined}
+            onSeedFromAssessment={seedFromDefaults}
+            assessmentReady={assessmentReady}
+          />
         </div>
+      )}
+      {mode === 'edit' && editCopy?.key === currentKey && !editCopy.ok && (
+        <p role="status" className="text-sm text-status-error">
+          Clipboard access failed. You can download the report using a format button.
+        </p>
+      )}
+      {mode === 'edit' ? (
+        layout === 'groups' ? (
+          <div className="space-y-4">
+            <StatTiles
+              title="Progress"
+              tiles={[
+                {
+                  id: 'selected',
+                  label: 'Selected',
+                  value: `${progress.selected} of ${progress.items}`,
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'not-selected',
+                  label: 'Not yet selected',
+                  value: String(progress.items - progress.selected),
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'groups-started',
+                  label: 'Groups started',
+                  value: `${progress.started} of ${progress.groups}`,
+                  origin: { word: 'Yours' },
+                },
+                {
+                  id: 'groups-open',
+                  label: 'Groups with no selection',
+                  value: String(progress.groups - progress.started),
+                  origin: { word: 'Yours' },
+                },
+              ]}
+            />
+            <AccordionGroup
+              title={title}
+              hideTitle
+              openId={urlGroup ?? sections[0]?.id ?? null}
+              onOpenChange={(id) => setUrlGroup(id === sections[0]?.id ? null : id)}
+              items={sections.map((section) => ({
+                id: section.id,
+                title: section.title,
+                content: (
+                  <div className="space-y-4 pt-2">
+                    {section.description && (
+                      <p className="text-sm text-muted-foreground">{section.description}</p>
+                    )}
+                    {renderFields(section)}
+                  </div>
+                ),
+              }))}
+            />
+          </div>
+        ) : layout === 'steps' ? (
+          // Guided planner: the step strip and one step at a time (block 9), with the document
+          // taking shape beside the steps from 1,024 px up (a phone reads it in the Preview lens).
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="min-w-0 space-y-4">
+              <StepStrip
+                label={`${title} steps`}
+                steps={sections.map((section) => ({ id: section.id, label: section.title }))}
+                currentId={sections[stepIndex]?.id ?? ''}
+                doneIds={sections.slice(0, stepIndex).map((section) => section.id)}
+                onSelect={(id) => {
+                  const n = sections.findIndex((section) => section.id === id) + 1
+                  setUrlStep(n <= 1 ? null : String(n))
+                }}
+              />
+              {sections[stepIndex] && (
+                <WizardStep
+                  key={sections[stepIndex].id}
+                  title={sections[stepIndex].title}
+                  step={stepIndex + 1}
+                  total={sections.length}
+                  question={sections[stepIndex].description ?? sections[stepIndex].title}
+                  body={renderFields(sections[stepIndex])}
+                  canContinue
+                  last={stepIndex >= sections.length - 1}
+                  finishLabel={verbLabel('finish')}
+                  onBack={() => setUrlStep(stepIndex - 1 <= 0 ? null : String(stepIndex))}
+                  onContinue={() =>
+                    stepIndex < sections.length - 1
+                      ? setUrlStep(String(stepIndex + 2))
+                      : handleSetMode('preview')
+                  }
+                />
+              )}
+            </div>
+            <aside
+              aria-label={`${title} document`}
+              data-slot-part="document-panel"
+              className="hidden min-w-0 lg:block"
+            >
+              <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
+                <p className="type-eyebrow mb-2">{title}</p>
+                <div className="max-h-[70vh] overflow-y-auto">
+                  <MarkdownView content={exportMarkdown} headingOffset={2} />
+                </div>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          // One document panel: every section a heading over its fields (not a card per section).
+          <FramePanel label={title} as="section" className="gap-5">
+            {sections.map((section) => (
+              <div key={section.id} className="flex flex-col gap-3">
+                <div>
+                  <Heading className="type-block-title text-heading">{section.title}</Heading>
+                  {section.description && (
+                    <p className="type-small text-muted-foreground">{section.description}</p>
+                  )}
+                </div>
+                {renderFields(section, true)}
+              </div>
+            ))}
+          </FramePanel>
+        )
       ) : (
         <ExportableArtifact
           title={title}
@@ -480,9 +806,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           wideTable={wideTable}
           csvData={exportCsv}
         >
-          <div className="bg-muted/50 rounded-lg p-4 max-h-[600px] overflow-y-auto">
-            <MarkdownView content={exportMarkdown} />
-          </div>
+          {!emptyDocument && <DraftPreviewStamp />}
+          {!emptyDocument && (
+            <div className="bg-muted/50 rounded-lg p-4 max-h-[600px] overflow-y-auto">
+              <MarkdownView content={exportMarkdown} />
+            </div>
+          )}
         </ExportableArtifact>
       )}
     </div>

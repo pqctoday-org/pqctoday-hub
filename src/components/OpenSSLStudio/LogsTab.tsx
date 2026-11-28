@@ -3,10 +3,9 @@ import { useOpenSSLStore } from './store'
 import { Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
-import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 
 export const LogsTab = () => {
-  const { structuredLogs, clearStructuredLogs, pkcs11Log, clearPkcs11Log } = useOpenSSLStore()
+  const { structuredLogs, clearStructuredLogs } = useOpenSSLStore()
 
   const getPerformanceColor = (ms: number): string => {
     if (ms < 100) return 'text-status-success'
@@ -25,20 +24,6 @@ export const LogsTab = () => {
 
   return (
     <div className="h-full max-h-[70vh] flex flex-col gap-3 min-h-0">
-      {/* Real PKCS#11 call trace — the same panel the HSM Workshop, VPN and
-          SSH simulators use, so a learner meets one log format across every
-          playground. Scope is stated in the empty message rather than left
-          implicit: only calls that cross the JS boundary can appear here. */}
-      <Pkcs11LogPanel
-        log={pkcs11Log}
-        onClear={clearPkcs11Log}
-        title="PKCS#11 Call Log (token lifecycle + HSM keygen)"
-        className="shrink-0"
-        // Most of what's traceable here IS the lifecycle; it folds into
-        // expandable "supporting calls" rows, never hidden.
-        emptyMessage="No PKCS#11 calls yet. Calls appear when a command touches the token — generating an HSM-backed key, or the first pkcs11: operation that provisions it. Note: crypto driven through a pkcs11: URI runs inside openssl.wasm (CLI → pkcs11-provider → engine) and never crosses into JavaScript, so those individual operations cannot be traced here."
-      />
-
       {/* Same hard max-height backstop as TerminalOutput.tsx, and for the same
           reason -- see that component's comment. Both share the ancestor chain
           whose flex-1/min-h-0 sizing has no bounded ceiling in this app's real
@@ -72,14 +57,14 @@ export const LogsTab = () => {
               <tbody className="divide-y divide-border">
                 {structuredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-foreground/20 italic">
+                    <td colSpan={5} className="p-8 text-center text-muted-foreground italic">
                       No operations recorded yet.
                     </td>
                   </tr>
                 ) : (
                   structuredLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-muted/50 transition-colors group">
-                      <td className="p-3 text-foreground/30 text-[10px] whitespace-nowrap align-top hidden sm:table-cell">
+                      <td className="p-3 text-muted-foreground text-[10px] whitespace-nowrap align-top hidden sm:table-cell">
                         {log.timestamp}
                       </td>
                       <td className="p-3 text-xs font-medium text-foreground align-top">

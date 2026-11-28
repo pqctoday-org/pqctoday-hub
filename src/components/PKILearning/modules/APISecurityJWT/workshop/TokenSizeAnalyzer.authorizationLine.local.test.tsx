@@ -48,7 +48,7 @@ async function ready() {
 const row = (algorithm: string) => {
   const matches = screen
     .getAllByRole('row')
-    .filter((element) => within(element).queryByRole('cell', { name: algorithm }))
+    .filter((element) => within(element).queryByRole('rowheader', { name: algorithm }))
   expect(matches).toHaveLength(1)
   const element = matches.at(0)
   if (!element) throw new Error('Algorithm row not found')
@@ -69,7 +69,7 @@ describe('Complete Authorization field-line sizing', () => {
     expect(row('ES256').getByRole('cell', { name: '379 B' })).toBeInTheDocument()
     expect(row('ML-DSA-65').getByRole('cell', { name: '3,481 B headroom' })).toBeInTheDocument()
     expect(row('ES256').getByRole('cell', { name: '7,813 B headroom' })).toBeInTheDocument()
-    expect(screen.getByText(/22-byte prefix and 2-byte CRLF/)).toBeInTheDocument()
+    expect(screen.getByText(/22 B prefix and 2 B CRLF/)).toBeInTheDocument()
   })
   it('recalculates the larger existing claims example instead of declaring every PQC token over budget', async () => {
     await ready()

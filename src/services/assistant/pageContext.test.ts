@@ -88,6 +88,26 @@ describe('the page tag in the answer engine (real knowledge files)', () => {
     expect(after.rows[0]).toBe('LM-004')
   })
 
+  it('never makes a group wait, and changes the shown rows only by the page itself taking the first place', async () => {
+    // What is BSI? holds the lesson LM-004 among the Learn rows the card does not show, and rows linked to it among the
+    // References the card does not show either.
+    const q = 'What is BSI?'
+    const a = held(await answer(q))
+    const b = held(await answer(q, { page: 'LM-004' }))
+    const late = (x: Held) => x.groups.map((g) => [g.name, Boolean(g.late)])
+    expect(late(b)).toEqual(late(a))
+    expect(late(b)).toContainEqual(['Learn', false])
+    const shownOf = (x: Held, name: string) =>
+      x.groups.find((g) => g.name === name)!.rows.map((r) => r.tag)
+    expect(shownOf(a, 'Learn')).not.toContain('LM-004')
+    const learn = shownOf(b, 'Learn')
+    expect(learn[0]).toBe('LM-004')
+    expect(learn).toHaveLength(shownOf(a, 'Learn').length)
+    expect(learn.slice(1).every((t) => shownOf(a, 'Learn').includes(t))).toBe(true)
+    for (const g of a.groups.filter((x) => x.name !== 'Learn'))
+      expect(shownOf(b, g.name).sort()).toEqual(shownOf(a, g.name).sort())
+  })
+
   it('reads the page given as its address the same way as its tag', async () => {
     const byTag = JSON.stringify(held(await answer('What is 3GPP?', { page: 'LM-004' })))
     expect(JSON.stringify(held(await answer('What is 3GPP?', { page: link('LM-004') })))).toBe(

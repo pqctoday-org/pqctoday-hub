@@ -547,10 +547,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   How much randomness an operation needs is set per algorithm, not by a general rule
                   that PQC needs better randomness. FIPS 203 requires fresh bytes from an approved
                   RBG whose security strength is at least 128, 192 or 256 bits for ML-KEM-512, -768
-                  and -1024 (key generation draws two 32-byte strings, encapsulation one). FIPS 204
-                  draws a 32-byte seed for ML-DSA key generation from an RBG of at least 192 bits
-                  for ML-DSA-65 and 256 bits for ML-DSA-87. For ML-DSA-44 the minimum is 128 bits
-                  and 192 bits is advised; with less than 192 bits the claimed strength drops from
+                  and -1024 (key generation draws two 32 B strings, encapsulation one). FIPS 204
+                  draws a 32 B seed for ML-DSA key generation from an RBG of at least 192 bits for
+                  ML-DSA-65 and 256 bits for ML-DSA-87. For ML-DSA-44 the minimum is 128 bits and
+                  192 bits is advised; with less than 192 bits the claimed strength drops from
                   Category 2 to Category 1. The random value used in hedged signing should ideally
                   come from an approved RBG, but FIPS 204 allows other methods because its purpose
                   is to harden against side-channel and fault attacks.
@@ -821,13 +821,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <Button
               variant="gradient"
               onClick={onNavigateToWorkshop}
-              className="px-6 py-3 min-h-[44px] font-bold rounded-lg transition-colors"
+              className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
             >
               Start the Workshop <ArrowRight size={16} className="inline ml-1" />
             </Button>
             <Link
               to="/learn/pqc-business-case"
-              className="px-6 py-3 min-h-[44px] font-bold rounded-lg border border-border hover:bg-muted transition-colors inline-flex items-center gap-2 text-foreground"
+              className="px-6 py-3 min-h-touch font-bold rounded-lg border border-border hover:bg-muted transition-colors inline-flex items-center gap-2 text-foreground"
             >
               <BookOpen size={16} />
               Pair with the Business Case module (LM-036)
@@ -1253,7 +1253,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       </section>
 
       {/* Footer cross-links */}
-      <section className="glass-panel p-6">
+      <section
+        data-section-id="end-of-module"
+        data-reader-kind="end"
+        className="glass-panel p-6 scroll-mt-20"
+      >
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldCheck size={20} className="text-primary" />

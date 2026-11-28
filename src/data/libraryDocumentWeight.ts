@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { formatBytes } from '@/lib/format'
 /**
  * "How long is this, and what does it settle?" — B+ remediation 3.3 (2026-08-10).
  *
@@ -59,9 +60,7 @@ const HTML_LONG_BYTES = 150_000
 const HTML_SHORT_BYTES = 40_000
 
 function humanSize(bytes: number): string {
-  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`
-  if (bytes >= 1_000) return `${Math.round(bytes / 1_000)} KB`
-  return `${bytes} B`
+  return formatBytes(bytes, { kib: true })
 }
 
 const manifestModules = import.meta.glob<{ entries?: ManifestEntry[] }>(

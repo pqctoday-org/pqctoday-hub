@@ -37,7 +37,7 @@ export function KcvBadge({ secretHex, label = 'KCV' }: { secretHex: string; labe
   return (
     <span
       className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
-      title="Key Check Value — first 3 bytes of SHA-256(secret). A short fingerprint to confirm two parties derived the same secret (software fingerprint, not a PKCS#11 CKA_CHECK_VALUE)."
+      title="Key Check Value — first 3 B of SHA-256(secret). A short fingerprint to confirm two parties derived the same secret (software fingerprint, not a PKCS#11 CKA_CHECK_VALUE)."
     >
       {label}: {kcv}
     </span>

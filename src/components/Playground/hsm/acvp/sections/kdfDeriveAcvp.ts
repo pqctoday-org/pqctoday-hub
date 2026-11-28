@@ -284,7 +284,7 @@ const segText = (s: Segment[]) =>
   s
     .map((x) =>
       x.kind === 'bytes'
-        ? `BYTE_ARRAY(${x.bytes.length}B)`
+        ? `BYTE_ARRAY(${x.bytes.length} B)`
         : x.kind === 'counter'
           ? `COUNTER(${x.counterBits}b)`
           : x.counterBits === undefined
@@ -381,7 +381,7 @@ export async function runHkdfAcvpSection(ctx: ClassicalSectionCtx): Promise<void
       const L = t.kdfParameter.l / 8
       const id = `hkdf-nist-${hashAlg.toLowerCase().replace('/', '-')}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `HKDF-${hashAlg} (${eName})`
-      const testCase = `Derive · NIST KDA-HKDF ${g.testType} tg${g.tgId}/tc${t.tcId} · ${hashAlg} · salt ${g.kdfConfiguration.saltMethod} · IKM Z‖T ${ikm.length}B · L ${L}B · expect ${negative ? 'output ≠ the (modified) NIST dkm' : 'byte-match'}`
+      const testCase = `Derive · NIST KDA-HKDF ${g.testType} tg${g.tgId}/tc${t.tcId} · ${hashAlg} · salt ${g.kdfConfiguration.saltMethod} · IKM Z‖T ${ikm.length} B · L ${L} B · expect ${negative ? 'output ≠ the (modified) NIST dkm' : 'byte-match'}`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'derive',
@@ -436,10 +436,10 @@ export async function runHkdfAcvpSection(ctx: ClassicalSectionCtx): Promise<void
               details: negative
                 ? equal
                   ? 'derived key EQUALS the dkm NIST marks invalid'
-                  : `derived ${L}B differs from the dkm NIST marks invalid (testPassed=false)`
+                  : `derived ${L} B differs from the dkm NIST marks invalid (testPassed=false)`
                 : equal
-                  ? `derived ${L}B byte-equal to NIST dkm`
-                  : `derived ${L}B differs from NIST dkm`,
+                  ? `derived ${L} B byte-equal to NIST dkm`
+                  : `derived ${L} B differs from NIST dkm`,
             }
           } finally {
             destroy(M, h, base.handle)
@@ -466,7 +466,7 @@ export async function runHkdfMultiGroup(
     const n = p.iterationParameters.length
     const id = `hkdf-nist-${hashAlg.toLowerCase().replace('/', '-')}-tg${g.tgId}-tc${t.tcId}-${eName}`
     const algorithm = `HKDF-${hashAlg} (${eName})`
-    const testCase = `Derive ×${n} · NIST KDA-HKDF multi-expansion ${g.testType} tg${g.tgId}/tc${t.tcId} · ${hashAlg} · salt ${g.kdfMultiExpansionConfiguration.saltMethod} · IKM Z‖T ${ikm.length}B · expect ${negative ? 'at least one output ≠ the (modified) NIST dkms' : 'every expansion byte-matches'}`
+    const testCase = `Derive ×${n} · NIST KDA-HKDF multi-expansion ${g.testType} tg${g.tgId}/tc${t.tcId} · ${hashAlg} · salt ${g.kdfMultiExpansionConfiguration.saltMethod} · IKM Z‖T ${ikm.length} B · expect ${negative ? 'at least one output ≠ the (modified) NIST dkms' : 'every expansion byte-matches'}`
     const meta: AcvpCaseMeta = {
       origin: 'nist-acvp-server',
       upstreamOperation: 'derive',
@@ -566,7 +566,7 @@ export async function runKbkdfAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
       const slug = `${g.kdfMode.split(' ')[0]}-${g.macMode.toLowerCase().replace('/', '-')}`
       const id = `kbkdf-nist-${slug}-tg${g.tgId}-tc${t.tcId}-${eName}`
       const algorithm = `KBKDF ${g.kdfMode} ${g.macMode} (${eName})`
-      const testCase = `Derive · NIST KDF 1.0 tg${g.tgId}/tc${t.tcId} · ${g.kdfMode} · ${g.macMode} · counter ${g.counterLocation}${g.counterLength ? ` (${g.counterLength} bits)` : ''}${g.kdfMode === 'feedback' ? ` · IV ${(t.iv ?? '').length / 2}B` : ''} · ${L}B · byte-match`
+      const testCase = `Derive · NIST KDF 1.0 tg${g.tgId}/tc${t.tcId} · ${g.kdfMode} · ${g.macMode} · counter ${g.counterLocation}${g.counterLength ? ` (${g.counterLength} bits)` : ''}${g.kdfMode === 'feedback' ? ` · IV ${(t.iv ?? '').length / 2} B` : ''} · ${L} B · byte-match`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'derive',
@@ -624,8 +624,8 @@ export async function runKbkdfAcvpSection(ctx: ClassicalSectionCtx): Promise<voi
               ok,
               observed: ok ? 'byte-equal' : 'differs',
               details: ok
-                ? `derived ${L}B byte-equal to NIST keyOut (layout ${segText(segs)})`
-                : `derived ${L}B differs from NIST keyOut — the engine did not build the PRF input in the requested layout ${segText(segs)}`,
+                ? `derived ${L} B byte-equal to NIST keyOut (layout ${segText(segs)})`
+                : `derived ${L} B differs from NIST keyOut — the engine did not build the PRF input in the requested layout ${segText(segs)}`,
             }
           } finally {
             destroy(M, h, base.handle)

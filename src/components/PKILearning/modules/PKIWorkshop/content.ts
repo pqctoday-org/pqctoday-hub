@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-workshop',
   version: '1.1.1',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 204'),
@@ -94,9 +94,9 @@ export const content: ModuleContent = {
 
   narratives: {
     rsa2048Size: '1.0 KB',
-    ecdsaP256Size: '648 bytes',
+    ecdsaP256Size: '648 B',
     mlDsa65Size: '5.6 KB',
-    ecdsaMinSigSize: '72 bytes',
+    ecdsaMinSigSize: '72 B',
     // ML-DSA-44 leaf + intermediate (2 × 1,312 B keys) + 3 × 2,420 B signatures
     // (2 certificate signatures + CertificateVerify), no SCTs or metadata
     chainGrowthSize: '9.9 KB',

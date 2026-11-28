@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { EDUCATION_NOTICE } from '@/data/educationNotice'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 
@@ -49,7 +50,7 @@ const diagramSource = () => screen.getByTestId('mermaid-source').textContent ?? 
 async function copiedMarkdown(): Promise<string> {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-  fireEvent.click(screen.getByRole('button', { name: /Copy markdown/i }))
+  fireEvent.click(screen.getByRole('button', { name: /^Copy$/ }))
   await waitFor(() => expect(writeText).toHaveBeenCalled())
   return String(writeText.mock.calls[0][0])
 }
@@ -109,6 +110,7 @@ describe('CryptoArchitectureDiagram assessment seeding', () => {
   it('exports no dependencies for seeded rows and marks the algorithm rows as unidentified', async () => {
     render(<CryptoArchitectureDiagram />)
     const markdown = await copiedMarkdown()
+    expect(markdown).toContain(EDUCATION_NOTICE)
     const tableRows = markdown.split('\n').filter((line) => /^\| (Library|Protocol|HSM)/.test(line))
     expect(tableRows).toHaveLength(5)
     for (const row of tableRows) expect(row.trimEnd()).toMatch(/\| — \|$/)
@@ -184,7 +186,7 @@ describe('CryptoArchitectureDiagram generic starter sample', () => {
   it('labels the sample again after the assessment rows are cleared', () => {
     seed.useCases = ['TLS/HTTPS']
     render(<CryptoArchitectureDiagram />)
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(nameOf('app-1')).toBe('Customer-facing web app')
     expect(screen.getByText(EXAMPLE_NOTE)).toBeInTheDocument()
   })

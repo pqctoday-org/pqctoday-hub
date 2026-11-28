@@ -42,17 +42,17 @@ describe('Unrun token sizing model', () => {
     expect(screen.getByText(/does not establish a valid, interoperable token/)).toBeInTheDocument()
     expect(screen.getByText(/Token length alone does not establish fit/)).toBeInTheDocument()
     expect(screen.queryByText(/must use ML-DSA-44 or switch/)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Show Signature Illustration' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Show signature illustration' })).toBeEnabled()
   })
 
   it('shows the live signing error and keeps verification disabled', async () => {
     failure.live = true
     try {
       render(<TokenMigrationLab />)
-      fireEvent.click(screen.getByRole('button', { name: 'Sign Token (Live WASM)' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Sign' }))
       expect(await screen.findByRole('alert')).toHaveTextContent('Sample key generation failed')
       expect(screen.queryByText('Illustrative signature bytes')).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Verify Signature (Live WASM)' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Verify' })).toBeDisabled()
     } finally {
       failure.live = false
     }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
+import { reveal } from './helpers/reveal'
 
 for (const width of [1280, 390]) {
   test(`cloud product clues stay scoped to the selected services at ${width}px`, async ({
@@ -26,9 +28,13 @@ for (const width of [1280, 390]) {
     const preview = page.getByRole('button', { name: 'Preview', exact: true })
     const edit = page.getByRole('button', { name: 'Edit', exact: true })
 
+    // The planner shows one step at a time: the service models and the asset classes are on different steps.
+    await reveal(page, caas)
     await caas.check()
     await faas.check()
-    await assets.getByRole('checkbox', { name: /Customer-managed keys/ }).check()
+    const keys = assets.getByRole('checkbox', { name: /Customer-managed keys/ })
+    await reveal(page, keys)
+    await keys.check()
     await assets.getByRole('checkbox', { name: /FaaS function payloads/ }).check()
     await preview.click()
     const row = (asset: string, model: string) =>
@@ -47,15 +53,13 @@ for (const width of [1280, 390]) {
     await expect(row('Customer-managed keys', 'PaaS')).toContainText('Unverified')
 
     await edit.click()
+    await reveal(page, faas)
     await faas.uncheck()
     await preview.click()
     await expect(row('FaaS function payloads', 'FaaS')).toHaveCount(0)
     await expect(row('TLS termination', 'CaaS')).toBeVisible()
 
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '.md', exact: true }).click(),
-    ])
+    const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])
     const markdown = await text(await file.createReadStream())
     expect(markdown).toMatch(/\| Customer-managed keys \| PaaS \|[^\n]+Unverified/)
     expect(markdown).toMatch(/\| KMS-backed keys \| PaaS \|[^\n]+Related product available/)

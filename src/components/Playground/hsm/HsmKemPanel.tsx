@@ -20,6 +20,7 @@ import {
   hsm_decapsulateClassicMcEliece,
 } from '../../../wasm/softhsm/pqc'
 import { useEffect } from 'react'
+import { formatSessionTime } from '@/lib/format'
 
 /** ML-KEM has 3 parameter-set variants of ONE algorithm; the vendor KEMs
  * (BSI TR-02102-1) are each a single fixed preset — Rust engine only, not
@@ -98,7 +99,7 @@ export const HsmKemPanel = ({
       setEncapSecret(null)
       setDecapSecret(null)
 
-      const ts = new Date().toLocaleTimeString([], { hour12: false })
+      const ts = formatSessionTime(new Date())
       const engineLabel = engineMode === 'rust' ? 'rust' : 'cpp'
       registerKey(M, hSession, {
         handle: pubHandle,
@@ -222,8 +223,8 @@ export const HsmKemPanel = ({
                 title={f.id !== 'ml-kem' ? 'BSI TR-02102-1 — Rust engine only' : undefined}
                 className={
                   family === f.id
-                    ? 'bg-primary/20 text-primary text-xs min-h-[44px] md:min-h-0 md:h-7 px-3'
-                    : 'text-muted-foreground text-xs min-h-[44px] md:min-h-0 md:h-7 px-3'
+                    ? 'bg-primary/20 text-primary text-xs min-h-touch md:min-h-0 md:h-7 px-3'
+                    : 'text-muted-foreground text-xs min-h-touch md:min-h-0 md:h-7 px-3'
                 }
               >
                 {f.label}
@@ -263,8 +264,8 @@ export const HsmKemPanel = ({
                   }}
                   className={
                     variant === v
-                      ? 'bg-primary/20 text-primary text-xs min-h-[44px] md:min-h-0 md:h-7 px-3'
-                      : 'text-muted-foreground text-xs min-h-[44px] md:min-h-0 md:h-7 px-3'
+                      ? 'bg-primary/20 text-primary text-xs min-h-touch md:min-h-0 md:h-7 px-3'
+                      : 'text-muted-foreground text-xs min-h-touch md:min-h-0 md:h-7 px-3'
                   }
                 >
                   ML-KEM-{v}
@@ -331,7 +332,7 @@ export const HsmKemPanel = ({
                 <HsmResultRow label="Original Secret" value={toHex(encapSecret)} />
                 <HsmResultRow
                   label="Ciphertext snippet"
-                  value={`${hexSnippet(ciphertext!, 24)} (${ciphertext!.length} bytes)`}
+                  value={`${hexSnippet(ciphertext!, 24)} (${ciphertext!.length} B)`}
                 />
               </>
             )}

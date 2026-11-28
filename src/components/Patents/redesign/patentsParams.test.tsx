@@ -13,7 +13,6 @@ import { PatentsInsightsRedesign } from './PatentsInsightsRedesign'
 import { PatentDetail } from '@/components/Patents/PatentDetail'
 import { inventorLeadersFor } from '@/components/Patents/patentInventorLeaders'
 import { resolvePatentTab } from '@/components/Patents/patentDeepLink'
-import { MobilePatentsView } from '@/components/Mobile/screens/MobilePatentsView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { patentsData } from '@/data/patentsData'
 import { leadersData } from '@/data/leadersData'
@@ -99,14 +98,14 @@ describe('Patents Search tab ?sq', () => {
 
   it('after a reload the drawer steps through the Search hits, not the Explore list', () => {
     renderView('/patents?tab=search&sq=lattice')
-    const cards = screen.getAllByRole('button', { name: /View details for patent/ })
-    expect(cards.length).toBeGreaterThan(1)
-    const first = cards[0].getAttribute('aria-label')!.replace('View details for patent ', '')
-    fireEvent.click(cards[0])
-    expect(params().get('patent')).toBe(first)
+    // Each result is a shared record row; the whole row opens the viewer.
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-record-tag]'))
+    expect(rows.length).toBeGreaterThan(1)
+    const first = rows[0].getAttribute('data-record-tag')!
+    fireEvent.click(rows[0])
+    expect(params().get('open')).toBe(first)
+    expect(first).toMatch(/^PAT:/)
     expect(navType()).toBe('PUSH')
-    const drawer = screen.getByRole('dialog')
-    expect(within(drawer).getByText(`1 / ${cards.length}`)).toBeInTheDocument()
   })
 })
 
@@ -115,12 +114,21 @@ describe('Patents drawer history', () => {
   const citing = patentsData.find((p) => p.citationGraph.some((c) => byId.has(c)))!
   const cited = citing.citationGraph.find((c) => byId.has(c))!
 
-  it('a prior-art citation click pushes ?patent (Back returns to the citing patent)', () => {
-    renderView(`/patents?scope=all&tab=explore&patent=${citing.patentNumber}`)
-    const drawer = screen.getByRole('dialog', { name: citing.title })
-    fireEvent.click(within(drawer).getByRole('button', { name: cited }))
-    expect(params().get('patent')).toBe(cited)
-    expect(navType()).toBe('PUSH')
+  it('a prior-art citation click opens the cited patent (the page pushes it, so Back returns)', () => {
+    const onOpenCitation = vi.fn()
+    render(
+      <MemoryRouter>
+        <PatentDetail
+          patent={citing}
+          inCorpusIds={byId}
+          onClose={vi.fn()}
+          onNavigate={vi.fn()}
+          onOpenCitation={onOpenCitation}
+        />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: cited }))
+    expect(onOpenCitation).toHaveBeenCalledWith(cited)
   })
 
   it('"Explore related" links leave without closing the drawer first', () => {
@@ -139,11 +147,10 @@ describe('Patents drawer history', () => {
 describe('Patents inventor / patentIds chips', () => {
   it('shows labelled chips and "Clear all" removes them', () => {
     renderView('/patents?tab=explore&inventor=Lyubashevsky&patentIds=US1,US2')
-    expect(screen.getByText('Inventor:')).toBeInTheDocument()
-    expect(screen.getByText('Lyubashevsky')).toBeInTheDocument()
-    expect(screen.getByText('Patents:')).toBeInTheDocument()
-    expect(screen.getByText('2 selected')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    const active = within(screen.getByRole('group', { name: 'Active filters' }))
+    expect(active.getByRole('button', { name: 'Inventor: Lyubashevsky' })).toBeInTheDocument()
+    expect(active.getByRole('button', { name: 'Patent ids: US1,US2' })).toBeInTheDocument()
+    fireEvent.click(active.getByRole('button', { name: 'Clear filters' }))
     expect(params().get('inventor')).toBeNull()
     expect(params().get('patentIds')).toBeNull()
   })
@@ -160,20 +167,18 @@ describe('Patents Insights drills', () => {
   it('every "More breakdowns" leaderboard drills into Explore', () => {
     const onFilter = vi.fn()
     render(<PatentsInsightsRedesign patents={patentsData} onFilter={onFilter} />)
-    fireEvent.click(screen.getByRole('button', { name: /More breakdowns/ }))
     for (const [title, key] of [
       ['Threat models', 'threatModel'],
       ['Standards referenced', 'standard'],
       ['Migration strategy', 'migrationStrategy'],
     ] as const) {
-      const card = screen.getByRole('heading', { name: title }).parentElement!
-      const bars = within(card).queryAllByRole('button')
+      // Each breakdown is a chart block named by its title; every bar is a button.
+      const region = screen.getByRole('region', { name: title })
+      const bars = within(region).queryAllByRole('button', { name: /^(?!Show as)/ })
       expect(bars.length).toBeGreaterThan(0)
       fireEvent.click(bars[0])
       expect(Object.keys(onFilter.mock.lastCall![0])).toEqual([key])
     }
-    const protocols = screen.getByRole('heading', { name: 'Protocol coverage' }).parentElement!
-    expect(within(protocols).queryAllByRole('button').length).toBeGreaterThan(0)
   })
 })
 
@@ -220,22 +225,5 @@ describe('Patent inventors → Community', () => {
           `/leaders?leader=${encodeURIComponent(leader.leaderId || leader.name)}`
       )
     expect(link).toBeDefined()
-  })
-})
-
-describe('MobilePatentsView ?sq', () => {
-  it('seeds the search box from ?sq and writes it back with replace', () => {
-    render(
-      <MemoryRouter initialEntries={['/patents?sq=lattice']}>
-        <MobilePatentsView />
-        <LocationProbe />
-      </MemoryRouter>
-    )
-    const box = screen.getByDisplayValue('lattice')
-    fireEvent.change(box, { target: { value: 'kyber' } })
-    expect(params().get('sq')).toBe('kyber')
-    expect(navType()).toBe('REPLACE')
-    fireEvent.change(box, { target: { value: '' } })
-    expect(params().get('sq')).toBeNull()
   })
 })

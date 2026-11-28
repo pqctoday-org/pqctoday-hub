@@ -44,6 +44,13 @@ interface BookmarkState {
   showOnlyPlaygroundTools: boolean
   setShowOnlyPlaygroundTools: (val: boolean) => void
 
+  // ── Business tools ────────────────────────────────────────────────────────
+  myBusinessTools: string[] // business tool id values
+  toggleMyBusinessTool: (id: string) => void
+  clearMyBusinessTools: () => void
+  showOnlyBusinessTools: boolean
+  setShowOnlyBusinessTools: (val: boolean) => void
+
   // ── Global ────────────────────────────────────────────────────────────────
   clearAll: () => void
 }
@@ -109,6 +116,14 @@ export const useBookmarkStore = create<BookmarkState>()(
       showOnlyPlaygroundTools: false,
       setShowOnlyPlaygroundTools: (val) => set({ showOnlyPlaygroundTools: val }),
 
+      // Business tools
+      myBusinessTools: [],
+      toggleMyBusinessTool: (id) =>
+        set((s) => ({ myBusinessTools: toggle(s.myBusinessTools, id) })),
+      clearMyBusinessTools: () => set({ myBusinessTools: [], showOnlyBusinessTools: false }),
+      showOnlyBusinessTools: false,
+      setShowOnlyBusinessTools: (val) => set({ showOnlyBusinessTools: val }),
+
       // Global clear
       clearAll: () =>
         set({
@@ -123,11 +138,13 @@ export const useBookmarkStore = create<BookmarkState>()(
           showOnlyThreats: false,
           myPlaygroundTools: [],
           showOnlyPlaygroundTools: false,
+          myBusinessTools: [],
+          showOnlyBusinessTools: false,
         }),
     }),
     {
       name: 'pqc-bookmarks',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState: unknown, version: number) => {
         const state =
@@ -158,6 +175,12 @@ export const useBookmarkStore = create<BookmarkState>()(
             ? state.myPlaygroundTools
             : []
           state.showOnlyPlaygroundTools = false
+        }
+
+        if (version < 3) {
+          // v2 → v3: the Business tools Save list
+          state.myBusinessTools = Array.isArray(state.myBusinessTools) ? state.myBusinessTools : []
+          state.showOnlyBusinessTools = false
         }
 
         return state as unknown as BookmarkState

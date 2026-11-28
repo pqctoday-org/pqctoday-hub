@@ -6,7 +6,7 @@ import { ShieldCheck, Stamp, Flag, ChevronDown, GitMerge } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 
-function RevisionAuditCollapsible() {
+export function RevisionAuditSection() {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -25,7 +25,7 @@ function RevisionAuditCollapsible() {
       >
         <GitMerge className="text-primary shrink-0" size={24} />
         <div className="flex-1">
-          <h2 className="text-xl font-semibold font-display text-heading">Content Audit Trail</h2>
+          <h2 className="type-section-title text-heading">Content Audit Trail</h2>
           <p className="text-xs text-muted-foreground">
             Every recorded data update, with its reviewer, how it was approved and the records it
             touched
@@ -50,7 +50,7 @@ function RevisionAuditCollapsible() {
             className="overflow-hidden"
           >
             <div className="pt-4">
-              <GlobalRevisionsFeed pageSize={10} />
+              <GlobalRevisionsFeed />
             </div>
           </motion.div>
         )}
@@ -89,7 +89,7 @@ export function TrustEngineSection() {
         className="flex items-center gap-3 w-full text-left cursor-pointer"
       >
         <ShieldCheck className="text-primary shrink-0" size={24} />
-        <h2 className="text-xl font-semibold flex-1 font-display text-heading">Trust Engine</h2>
+        <h2 className="type-section-title flex-1 text-heading">Trust Engine</h2>
         <ChevronDown
           size={18}
           className={clsx(
@@ -121,7 +121,7 @@ export function TrustEngineSection() {
                 source until the next pass — the freshness dimension of the score reflects that.
               </p>
 
-              <h3 className="text-base font-semibold mt-5 font-display text-heading">
+              <h3 className="type-block-title mt-5 text-heading">
                 How a record actually gets updated
               </h3>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -218,9 +218,7 @@ export function TrustEngineSection() {
                 read exactly how a score was computed.
               </p>
 
-              <h3 className="text-base font-semibold mt-5 font-display text-heading">
-                What you see on records
-              </h3>
+              <h3 className="type-block-title mt-5 text-heading">What you see on records</h3>
               <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground list-none pl-0">
                 <li className="flex items-start gap-2.5">
                   <span className="text-primary mt-1 shrink-0">&#9679;</span>
@@ -285,9 +283,7 @@ export function TrustEngineSection() {
                 </li>
               </ul>
 
-              <h3 className="text-base font-semibold mt-5 font-display text-heading">
-                How to verify a claim yourself
-              </h3>
+              <h3 className="type-block-title mt-5 text-heading">How to verify a claim yourself</h3>
               <ol className="mt-3 space-y-2.5 text-sm text-muted-foreground list-decimal pl-5">
                 <li>
                   Click the trust badge on any record. The tooltip itemises the eight dimensions and
@@ -304,9 +300,7 @@ export function TrustEngineSection() {
                 </li>
               </ol>
 
-              <h3 className="text-base font-semibold mt-5 font-display text-heading">
-                Help us keep it accurate
-              </h3>
+              <h3 className="type-block-title mt-5 text-heading">Help us keep it accurate</h3>
               <p className="text-sm text-muted-foreground mt-2">
                 Two buttons live on records across the site:
               </p>
@@ -332,9 +326,7 @@ export function TrustEngineSection() {
                 Both flows are public — anyone can see who flagged or endorsed what.
               </p>
 
-              <h3 className="text-base font-semibold mt-5 font-display text-heading">
-                Independence
-              </h3>
+              <h3 className="type-block-title mt-5 text-heading">Independence</h3>
               <p className="text-sm text-muted-foreground mt-2">
                 No vendor pays for trust-score placement. If a sponsor&rsquo;s product appears on
                 the platform, the sponsorship is shown as a{' '}
@@ -342,11 +334,6 @@ export function TrustEngineSection() {
                 move the score. The trust signal and the funding signal are deliberately two
                 different things.
               </p>
-
-              {/* Content revision audit */}
-              <div className="mt-6">
-                <RevisionAuditCollapsible />
-              </div>
             </div>
           </motion.div>
         )}

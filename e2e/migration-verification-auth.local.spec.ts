@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
 
 for (const width of [1280, 390]) {
   test(`migration evidence distinguishes hybrid key exchange and TLS authentication at ${width}px`, async ({
@@ -35,7 +36,7 @@ for (const width of [1280, 390]) {
     const downloadMarkdown = async () => {
       const [download] = await Promise.all([
         page.waitForEvent('download'),
-        page.getByRole('button', { name: '.md', exact: true }).click(),
+        chooseDownload(page, 'md'),
       ])
       return text(await download.createReadStream())
     }

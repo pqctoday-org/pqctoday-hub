@@ -12,7 +12,7 @@ import {
 
 interface Props {
   children?: ReactNode
-  fallback?: ReactNode
+  fallback?: ReactNode | ((retry: () => void) => ReactNode)
 }
 
 interface State {
@@ -37,8 +37,15 @@ export class ErrorBoundary extends Component<Props, State> {
     if (isStaleBuildError(error)) reloadOnceForUpdate(error)
   }
 
+  private retry = () => {
+    const { error } = this.state
+    if (isStaleBuildError(error) || isNetworkFetchError(error)) reloadPage()
+    else this.setState({ hasError: false, error: null })
+  }
+
   public render() {
     if (!this.state.hasError) return this.props.children
+    if (typeof this.props.fallback === 'function') return this.props.fallback(this.retry)
     if (this.props.fallback) return this.props.fallback
 
     const { error } = this.state
@@ -57,7 +64,7 @@ export class ErrorBoundary extends Component<Props, State> {
             {offline ? 'You are offline' : 'A new version is ready'}
           </h2>
           <p className="mt-2 text-foreground">{offline ? OFFLINE_MESSAGE : UPDATED_MESSAGE}</p>
-          <StoryButton className="mt-5" onClick={reloadPage}>
+          <StoryButton className="mt-5" onClick={this.retry}>
             Reload
           </StoryButton>
         </StickerCard>
@@ -73,15 +80,7 @@ export class ErrorBoundary extends Component<Props, State> {
       >
         <h2 className="text-lg font-extrabold text-heading">Something went wrong</h2>
         <p className="mt-2 text-foreground">{error?.message || 'Unknown error'}</p>
-        <StoryButton
-          variant="secondary"
-          className="mt-5"
-          onClick={() => {
-            // A failed network request is retried with a fresh page load, as before.
-            if (isNetworkFetchError(error)) reloadPage()
-            else this.setState({ hasError: false, error: null })
-          }}
-        >
+        <StoryButton variant="secondary" className="mt-5" onClick={this.retry}>
           Try again
         </StoryButton>
       </StickerCard>

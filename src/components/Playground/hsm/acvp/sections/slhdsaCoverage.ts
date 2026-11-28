@@ -304,7 +304,7 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
           testCase,
           ok,
           (ok
-            ? `pk[${pk.length}B] and sk[${sk.length}B] byte-equal to NIST expected`
+            ? `pk[${pk.length} B] and sk[${sk.length} B] byte-equal to NIST expected`
             : `mismatch — ${observed}`) +
             ' · seed supplied in the private-key template (§6.69.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
             ` · ${srcTag(KG)}`,
@@ -329,7 +329,7 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
     const algorithm = `${ps} (${eName})`
     for (const t of g.tests) {
       const id = `slhdsa-siggen-ctx0-${ps}-tg${g.tgId}-tc${t.tcId}-${eName}`
-      const testCase = `SigGen deterministic · NIST sigGen tg${g.tgId}/tc${t.tcId} · pure · ctx 0B · msg ${nBytes(t.message)}B · byte-match`
+      const testCase = `SigGen deterministic · NIST sigGen tg${g.tgId}/tc${t.tcId} · pure · ctx 0 B · msg ${nBytes(t.message)} B · byte-match`
       const meta: AcvpCaseMeta = {
         origin: 'nist-acvp-server',
         upstreamOperation: 'sigGen',
@@ -371,7 +371,7 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
           testCase,
           ok,
           (ok
-            ? `sig[${s.sig.length}B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
+            ? `sig[${s.sig.length} B] byte-equal to NIST expected (CKH_DETERMINISTIC_REQUIRED, sk via C_CreateObject)`
             : `signature mismatch: ${diff}`) + ` · ${srcTag(C0)}`,
           { ...meta, observed: ok ? 'byte-equal' : diff }
         )
@@ -444,13 +444,13 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
       for (const c of [
         {
           key: 'msgflip',
-          label: 'message with its last bit flipped, NIST 255-byte context',
+          label: 'message with its last bit flipped, NIST 255 B context',
           data: flip(msg),
           context: nistCtx,
         },
         {
           key: 'ctxflip',
-          label: 'original message, NIST 255-byte context with byte 0 flipped',
+          label: 'original message, NIST 255 B context with byte 0 flipped',
           data: msg,
           context: flip(nistCtx, true),
         },
@@ -501,8 +501,8 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
       const noble = await nobleFor(ps)
       const pk = hexToBytes(base.pk)
       for (const ext of [
-        { key: 'ctx0', context: new Uint8Array(), label: '0-byte context' },
-        { key: 'ctx255', context: nistCtx, label: 'NIST 255-byte context' },
+        { key: 'ctx0', context: new Uint8Array(), label: '0 B context' },
+        { key: 'ctx255', context: nistCtx, label: 'NIST 255 B context' },
       ]) {
         const meta: AcvpCaseMeta = {
           ...baseMeta,
@@ -597,7 +597,7 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
     details:
       'Skipped — runtime budget: one SLH-DSA "s" signature costs 1.4–3.1 s on the C++ engine and 2.6–11 s on the Rust engine ' +
       '(measured 2026-09-25, WebAssembly in Node.js), and these rows need four extra signatures per set. The "s" sets keep ' +
-      'their NIST deterministic byte-matches at context 0 and 255 bytes and the round-trip of section 9; their sign cells ' +
+      'their NIST deterministic byte-matches at context 0 and 255 B and the round-trip of section 9; their sign cells ' +
       `stay without a negative case (${SLH_S_SETS.join(', ')}).`,
     caseMeta: {
       origin: 'not-executed',

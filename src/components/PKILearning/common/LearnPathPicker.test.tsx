@@ -140,7 +140,10 @@ const fixtureParts: WorkshopPart[] = PATH_FIXTURE.workshopSteps!.map((s) => ({
 }))
 const body = (i: number) => <div>BODY-{i}</div>
 const stepChips = () =>
-  within(screen.getByRole('navigation', { name: 'Workshop steps' })).getAllByRole('button')
+  within(screen.getByRole('list', { name: 'Workshop steps' })).getAllByRole('button')
+// the step's number is drawn before its label; a finished step adds a hidden "(done)"
+const stepNames = () =>
+  stepChips().map((b) => (b.textContent ?? '').replace(/^\d+/, '').replace(/\(done\)$/, ''))
 
 describe('path-scoped workshop stepper', () => {
   it('EMV: every one of the 8 steps stays on the banking path', () => {
@@ -161,17 +164,13 @@ describe('path-scoped workshop stepper', () => {
       <ModuleShell manifest={PATH_FIXTURE} workshopParts={fixtureParts} renderWorkshopStep={body} />
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Workshop' }))
-    expect(stepChips().map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Core step (current)',
-      'A step',
-      'Reference step (optional reference)',
-    ])
-    fireEvent.click(screen.getByRole('button', { name: /Next Step/ }))
+    expect(stepNames()).toEqual(['Core step', 'A step', 'Reference step (optional reference)'])
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(screen.getByText('BODY-1')).toBeInTheDocument() // w-a
-    fireEvent.click(screen.getByRole('button', { name: /Next Step/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next step' }))
     expect(screen.getByText('BODY-3')).toBeInTheDocument() // w-ref — w-b skipped
     expect(screen.getByText('Optional reference')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Complete Module' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument()
     // Leaving steps marked them complete; the path's required steps are done.
     expect(useModuleStore.getState().modules[PATH_FIXTURE.id]?.status).toBe('completed')
   })
@@ -184,11 +183,7 @@ describe('path-scoped workshop stepper', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Workshop' }))
     expect(stepChips()).toHaveLength(4) // no path: everything
     fireEvent.click(picker().getByRole('button', { name: /Path B/ }))
-    expect(stepChips().map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Core step (current)',
-      'B step',
-      'Reference step (optional reference)',
-    ])
+    expect(stepNames()).toEqual(['Core step', 'B step', 'Reference step (optional reference)'])
   })
 
   it('a ?step= deep link to a step off the active path lands on the next visible step', () => {
@@ -288,16 +283,17 @@ describe('exercise / content scoping inside ModuleShell', () => {
       />
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Exercises' }))
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Shared exercise',
-      'A exercise',
-      'B exercise',
-    ])
+    expect(
+      within(screen.getByRole('tabpanel'))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['Shared exercise', 'A exercise', 'B exercise'])
     fireEvent.click(picker().getByRole('button', { name: /Path A/ }))
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Shared exercise',
-      'A exercise',
-    ])
+    expect(
+      within(screen.getByRole('tabpanel'))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['Shared exercise', 'A exercise'])
     fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.queryByText('B-only aside')).not.toBeInTheDocument()
     fireEvent.click(picker().getByRole('button', { name: /Path B/ }))

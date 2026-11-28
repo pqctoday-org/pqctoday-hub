@@ -244,8 +244,8 @@ const Pbkdf2Panel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void }
                   : 'text-muted-foreground'
             }`}
           >
-            {isValidHex(salt) ? `${saltByteLen}B` : 'invalid hex'}
-            {isValidHex(salt) && saltByteLen < 16 && ' — below SP 800-132 §5.1 minimum (16B)'}
+            {isValidHex(salt) ? `${saltByteLen} B` : 'invalid hex'}
+            {isValidHex(salt) && saltByteLen < 16 && ' — below SP 800-132 §5.1 minimum (16 B)'}
           </p>
         </div>
 
@@ -315,14 +315,14 @@ const Pbkdf2Panel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void }
 
       {derived && (
         <div className="space-y-2">
-          <HsmResultRow label={`Key (${derived.length}B)`} value={toHex(derived)} />
+          <HsmResultRow label={`Key (${derived.length} B)`} value={toHex(derived)} />
           <div className="bg-muted rounded-lg p-3 text-xs font-mono text-muted-foreground space-y-0.5">
             <div className="text-foreground font-semibold mb-1">CK_PKCS5_PBKD2_PARAMS2</div>
             <div> saltSource = CKZ_SALT_SPECIFIED</div>
             <div>
               {' '}
               pSaltSourceData = 0x{saltPreview}
-              {saltByteLen > 16 ? '…' : ''} ({saltByteLen}B)
+              {saltByteLen > 16 ? '…' : ''} ({saltByteLen} B)
             </div>
             <div> iterations = {iterations}</div>
             <div> prf = {prfLabel}</div>
@@ -551,7 +551,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
             <p
               className={`text-[10px] font-mono ${!isValidHex(salt) ? 'text-status-error' : 'text-muted-foreground'}`}
             >
-              {isValidHex(salt) ? `${hexByteLen(salt)}B` : 'invalid hex'}
+              {isValidHex(salt) ? `${hexByteLen(salt)} B` : 'invalid hex'}
             </p>
           )}
         </div>
@@ -615,7 +615,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
 
       {derived && (
         <div className="space-y-2">
-          <HsmResultRow label={`OKM (${derived.length}B)`} value={toHex(derived)} />
+          <HsmResultRow label={`OKM (${derived.length} B)`} value={toHex(derived)} />
           <div className="bg-muted rounded-lg p-3 text-xs font-mono text-muted-foreground space-y-0.5">
             <div className="text-foreground font-semibold mb-1">
               CK_HKDF_PARAMS (PKCS#11 v3.2 §6.62)
@@ -627,7 +627,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
               prfHashMechanism = {prfLabel} ({prf})
             </div>
             <div> ulSaltType = {salt ? 'CKF_HKDF_SALT_DATA' : 'CKF_HKDF_SALT_NULL'}</div>
-            <div> ulInfoLen = {infoByteLen} bytes</div>
+            <div> ulInfoLen = {infoByteLen} B</div>
             <div> keyLen = {outLen}</div>
           </div>
         </div>
@@ -843,7 +843,7 @@ const KbkdfPanel = ({
           <p
             className={`text-[10px] font-mono ${!isValidHex(context) ? 'text-status-error' : 'text-muted-foreground'}`}
           >
-            {isValidHex(context) ? `${hexByteLen(context)}B` : 'invalid hex'}
+            {isValidHex(context) ? `${hexByteLen(context)} B` : 'invalid hex'}
           </p>
         </div>
 
@@ -870,7 +870,7 @@ const KbkdfPanel = ({
               <p
                 className={`text-[10px] font-mono ${hexByteLen(iv) !== (prfSeedBytes()[prf] ?? 32) ? 'text-status-error' : 'text-muted-foreground'}`}
               >
-                {hexByteLen(iv)}/{prfSeedBytes()[prf] ?? 32}B — IV must equal PRF output size
+                {hexByteLen(iv)}/{prfSeedBytes()[prf] ?? 32} B — IV must equal PRF output size
                 (OpenSSL PROV_R_INVALID_SEED_LENGTH)
               </p>
             )}
@@ -931,7 +931,7 @@ const KbkdfPanel = ({
 
       {derived && (
         <div className="space-y-2">
-          <HsmResultRow label={`Ko (${derived.length}B)`} value={toHex(derived)} />
+          <HsmResultRow label={`Ko (${derived.length} B)`} value={toHex(derived)} />
           {fixedInputHex && <HsmResultRow label="Label∥0x00∥Context" value={fixedInputHex} />}
           <div className="bg-muted rounded-lg p-3 text-xs font-mono text-muted-foreground space-y-0.5">
             <div className="text-foreground font-semibold mb-1">
@@ -944,7 +944,7 @@ const KbkdfPanel = ({
                 <div> pDataParams[0] = BYTE_ARRAY (label∥0x00∥context)</div>
                 <div>
                   {' '}
-                  pIV / ulIVLen = {iv ? `0x${iv.slice(0, 16)}… (${hexByteLen(iv)}B)` : 'NULL'}
+                  pIV / ulIVLen = {iv ? `0x${iv.slice(0, 16)}… (${hexByteLen(iv)} B)` : 'NULL'}
                 </div>
               </>
             ) : (

@@ -1,3 +1,7 @@
+import {
+  markSampleReport,
+  CLOUD_MATRIX_SAMPLE,
+} from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
@@ -1076,7 +1080,7 @@ export const CloudResponsibilityMatrix: React.FC = () => {
           : providers.length === 1
             ? providers[0]
             : `${providers[0]}+${providers.length - 1}`
-      const markdown = renderCloudMatrixMarkdown(data)
+      const markdown = markSampleReport(data, renderCloudMatrixMarkdown(data))
       addExecutiveDocument({
         id: `cloud-responsibility-matrix-${Date.now()}`,
         moduleId: 'crypto-mgmt-modernization',
@@ -1148,7 +1152,9 @@ export const CloudResponsibilityMatrix: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        sampleFill={CLOUD_MATRIX_SAMPLE}
         title="Cloud Shared-Responsibility Crypto Matrix"
+        layout="steps"
         description="Fill in the cloud posture and crypto inventory; the engine returns a per-cell responsibility matrix with PQC availability + watch-outs."
         sections={sections}
         initialData={savedFormData}

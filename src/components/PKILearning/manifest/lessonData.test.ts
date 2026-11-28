@@ -125,6 +125,65 @@ describe('the move changed nothing a page shows', () => {
     'pqc-risk-management': { minutes: [30, 35], version: [20, 21] },
   }
 
+  // The 4.229 module revision on November 28 advances each of these reviewed lessons once.
+  const REVIEWED_IN_4229 = [
+    '5g-security',
+    'acvp-lab-workflow',
+    'aerospace-pqc',
+    'ai-security-pqc',
+    'api-security-jwt',
+    'arch-quantum-impact',
+    'automotive-pqc',
+    'cbom',
+    'cert-quantum-impact',
+    'cloud-pqc',
+    'code-signing',
+    'compliance-strategy',
+    'crypto-agility',
+    'crypto-dev-apis',
+    'crypto-mgmt-modernization',
+    'custody-pqc-migration',
+    'data-asset-sensitivity',
+    'database-encryption-pqc',
+    'dev-quantum-impact',
+    'digital-assets',
+    'dnssec-pqc',
+    'email-signing',
+    'energy-utilities-pqc',
+    'entropy-randomness',
+    'exec-quantum-impact',
+    'healthcare-pqc',
+    'homomorphic-encryption',
+    'hsm-pqc',
+    'hybrid-crypto',
+    'kms-pqc',
+    'merkle-tree-certs',
+    'migration-program',
+    'mls-group-messaging',
+    'ops-quantum-impact',
+    'os-pqc',
+    'pki-workshop',
+    'platform-eng-pqc',
+    'pqc-business-case',
+    'pqc-candidates',
+    'pqc-governance',
+    'pqc-grc',
+    'pqc-risk-management',
+    'pqc-testing-validation',
+    'qkd',
+    'quantum-threats',
+    'research-quantum-impact',
+    'secure-boot-pqc',
+    'slh-dsa',
+    'standards-bodies',
+    'talking-about-pqc',
+    'tls-basics',
+    'vendor-risk',
+    'verification-closure',
+    'vpn-ssh-pqc',
+    'web-gateway-pqc',
+  ]
+
   const now = captureLessonFacts()
   const before = golden as unknown as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
@@ -138,6 +197,9 @@ describe('the move changed nothing a page shows', () => {
         expect(expected[id]).toBe(version[0])
         expected[id] = version[1]
       }
+    }
+    if (key === 'contentVersions') {
+      for (const id of REVIEWED_IN_4229) expected[id] += 1
     }
     return expected
   }

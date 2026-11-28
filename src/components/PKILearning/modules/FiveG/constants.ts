@@ -5,7 +5,7 @@ export const FIVE_G_CONSTANTS = {
       id: 'init_network_key',
       title: '1. Home Network Key Generation (Profile A)',
       description:
-        'The home network operator provisions a long-term asymmetric key pair. For Profile A, 5G mandates the use of Curve25519 (X25519), a state-of-the-art elliptic curve tailored for speed and security. The private key is securely stored for use by the SIDF (Subscription Identifier De-concealing Function) at the UDM for SUCI deconcealment, while the public key (32 bytes) is distributed to USIMs during SIM personalization.',
+        'The home network operator provisions a long-term asymmetric key pair. For Profile A, 5G mandates the use of Curve25519 (X25519), a state-of-the-art elliptic curve tailored for speed and security. The private key is securely stored for use by the SIDF (Subscription Identifier De-concealing Function) at the UDM for SUCI deconcealment, while the public key (32 B) is distributed to USIMs during SIM personalization.',
       code: `// SoftHSMv3 WASM: Generate Home Network X25519 Key
 const { pubHandle, privHandle } = hsm_generateECKeyPair(hsmd, sessionHandle, 'X25519'
 , false, 'derive');
@@ -36,7 +36,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 bytes); Profile B uses P-256 (secp256r1, 65-byte uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // X25519 (32 bytes) or P-256 (65 bytes)`,
       output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile A: X25519 (Curve25519) | Profile B: P-256 (secp256r1)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
@@ -76,7 +76,7 @@ const sharedSecretHandle = hsm_ecdhDerive(
       id: 'derive_keys',
       title: '6. Derive Keys (ANSI-X9.63-KDF)',
       description:
-        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). SharedInfo size differs by curve: Profile A uses the raw 32-byte X25519 scalar (Montgomery curves expose only the x-coordinate per RFC 7748 §5 — no 04‖x‖y uncompressed format exists); Profile B uses the 33-byte compressed P-256 point (02/03‖x), which is the form the TS 33.501 Annex C.4.4.1 test vectors derive their keys from. This workshop step passes the 65-byte uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
+        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). SharedInfo size differs by curve: Profile A uses the raw 32 B X25519 scalar (Montgomery curves expose only the x-coordinate per RFC 7748 §5 — no 04‖x‖y uncompressed format exists); Profile B uses the 33 B compressed P-256 point (02/03‖x), which is the form the TS 33.501 Annex C.4.4.1 test vectors derive their keys from. This workshop step passes the 65 B uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
       code: `// ANSI X9.63-KDF per 3GPP TS 33.501 §C.3.4: Z ‖ counter ‖ SharedInfo
 // SharedInfo = raw ephemeral public key (size differs by curve):
 //   Profile A (X25519): 32 bytes — Montgomery curve raw x-scalar (RFC 7748 §5)
@@ -105,13 +105,13 @@ const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
 const ciphertext = hsm_aesEncrypt(
   hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
 );`,
-      output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 bytes)`,
+      output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
     {
       id: 'compute_mac',
       title: '8. Compute MAC Tag',
       description:
-        'Compute HMAC-SHA-256 over the ciphertext using K_mac, then truncate to 8 bytes (64 bits). Truncation is intentional: SUCI is an over-the-air identifier where space is constrained, and a 64-bit authentication code provides sufficient integrity protection for this use case.',
+        'Compute HMAC-SHA-256 over the ciphertext using K_mac, then truncate to 8 B (64 bits). Truncation is intentional: SUCI is an over-the-air identifier where space is constrained, and a 64-bit authentication code provides sufficient integrity protection for this use case.',
       code: `// SoftHSMv3 WASM: C_Sign (HMAC-SHA256)
 const macTagFull = hsm_hmac(
   hsmd, sessionHandle, hKmac, ciphertext, 'SHA256'
@@ -149,9 +149,9 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-1-1-{rawX25519EphPub(32B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
           description:
-            'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32-byte X25519 scalar — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 bytes in both internal ECDH use and over-the-air transmission.',
+            'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32 B X25519 scalar — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 B in both internal ECDH use and over-the-air transmission.',
         },
         {
           label: 'SUCI Hex',
@@ -164,7 +164,7 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32-byte X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 bytes: 02/03 prefix + 32-byte x-coordinate) per TS 33.501 Annex C.4 — not the 65-byte uncompressed form used internally for ECDH.',
+        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32 B X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 B: 02/03 prefix + 32 B x-coordinate) per TS 33.501 Annex C.4 — not the 65 B uncompressed form used internally for ECDH.',
       code: `// Profile A: raw 32-byte X25519 key (no compression — Montgomery curves use raw scalars)
 const suciA = {
   scheme: 1,
@@ -227,7 +227,7 @@ const supi = mcc + mnc + msin    // e.g. '310260123456789'`,
       id: 'init_network_key',
       title: '1. Home Network Key Generation (Profile B)',
       description:
-        'The home network operator provisions a long-term asymmetric key pair. For Profile B, 5G mandates the use of NIST P-256 (secp256r1), the standard NIST elliptic curve widely supported by HSMs and national standards. The private key is securely stored for use by the SIDF (Subscription Identifier De-concealing Function) at the UDM for SUCI deconcealment, while the public key (65-byte uncompressed point) is distributed to USIMs during SIM personalization.',
+        'The home network operator provisions a long-term asymmetric key pair. For Profile B, 5G mandates the use of NIST P-256 (secp256r1), the standard NIST elliptic curve widely supported by HSMs and national standards. The private key is securely stored for use by the SIDF (Subscription Identifier De-concealing Function) at the UDM for SUCI deconcealment, while the public key (65 B uncompressed point) is distributed to USIMs during SIM personalization.',
       code: `// SoftHSMv3 WASM: Generate Home Network P-256 Key
 const { pubHandle, privHandle } = hsm_generateECKeyPair(hsmd, sessionHandle, 'P-256'
 , false, 'derive');
@@ -258,9 +258,9 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 bytes); Profile B uses P-256 (secp256r1, 65-byte uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // P-256 (65 bytes, uncompressed)`,
-      output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile B: P-256 (secp256r1, 65-byte uncompressed point)\n[USIM] HN Public Key: ready for ECDH key agreement`,
+      output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile B: P-256 (secp256r1, 65 B uncompressed point)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
     {
       id: 'gen_ephemeral_key',
@@ -294,7 +294,7 @@ const sharedSecretHandle = hsm_ecdhDerive(
       id: 'derive_keys',
       title: '6. Derive Keys (ANSI-X9.63-KDF)',
       description:
-        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). Profile B SharedInfo is the 33-byte compressed P-256 point (02/03‖x) in the TS 33.501 Annex C.4.4.1 vectors — contrast with Profile A where 32 bytes are used (Montgomery x-scalar, RFC 7748 §5). This workshop step passes the 65-byte uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
+        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). Profile B SharedInfo is the 33 B compressed P-256 point (02/03‖x) in the TS 33.501 Annex C.4.4.1 vectors — contrast with Profile A where 32 B are used (Montgomery x-scalar, RFC 7748 §5). This workshop step passes the 65 B uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
       code: `// ANSI X9.63-KDF per 3GPP TS 33.501 §C.3.4: Z ‖ counter ‖ SharedInfo
 // SharedInfo = raw ephemeral public key:
 //   Profile B (P-256):  33 bytes — compressed 02/03‖x (TS 33.501 Annex C.4.4.1 vectors);
@@ -323,13 +323,13 @@ const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
 const ciphertext = hsm_aesEncrypt(
   hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
 );`,
-      output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 bytes)`,
+      output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
     {
       id: 'compute_mac',
       title: '8. Compute MAC Tag',
       description:
-        'Compute HMAC-SHA-256 over the ciphertext using K_mac, then truncate to 8 bytes (64 bits). Truncation is intentional: SUCI is an over-the-air identifier where space is constrained, and a 64-bit authentication code provides sufficient integrity protection for this use case.',
+        'Compute HMAC-SHA-256 over the ciphertext using K_mac, then truncate to 8 B (64 bits). Truncation is intentional: SUCI is an over-the-air identifier where space is constrained, and a 64-bit authentication code provides sufficient integrity protection for this use case.',
       code: `// SoftHSMv3 WASM: C_Sign (HMAC-SHA256)
 const macTagFull = hsm_hmac(
   hsmd, sessionHandle, hKmac, ciphertext, 'SHA256'
@@ -367,9 +367,9 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-2-1-{compressedEphPub(33B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
           description:
-            "Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 bytes: 02/03 prefix + x-coord). In the TS 33.501 Annex C.4.4.1 vectors the KDF SharedInfo is this same compressed key; this workshop's ECDH step works on the 65-byte uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).",
+            "Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 B: 02/03 prefix + x-coord). In the TS 33.501 Annex C.4.4.1 vectors the KDF SharedInfo is this same compressed key; this workshop's ECDH step works on the 65 B uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).",
         },
         {
           label: 'SUCI Hex',
@@ -382,7 +382,7 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65-byte UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33-byte COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.4. Compression saves 32 bytes on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
+        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65 B UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33 B COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.4. Compression saves 32 B on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
       code: `// P-256 EC point encoding — two forms, different purposes:
 //
 // UNCOMPRESSED (65 bytes) — used for ECDH key agreement inside the HSM:
@@ -458,13 +458,13 @@ const { pubHandle: eccPub, privHandle: eccPriv } = hsm_generateECKeyPair(
 )`,
       output: `[Home Network] Generating Profile C (PQC) Key Pair...
 [Home Network] ML-KEM-768 Keys generated.
-[Home Network] Public Key: 1184 bytes.`,
+[Home Network] Public Key: 1184 B.`,
     },
     {
       id: 'provision_usim',
       title: '2. Provision USIM',
       description:
-        'The large ML-KEM Public Key (1184 bytes) is provisioned to the USIM secure file system (EF_SUCI_Calc_Info). The Routing Indicator (1 to 4 decimal digits, default 0 when none is configured) is held in a separate file, EF_Routing_Indicator — a network-assigned value that routes the SUCI to the correct UDM/SIDF instance for deconcealment in roaming scenarios.',
+        'The large ML-KEM Public Key (1184 B) is provisioned to the USIM secure file system (EF_SUCI_Calc_Info). The Routing Indicator (1 to 4 decimal digits, default 0 when none is configured) is held in a separate file, EF_Routing_Indicator — a network-assigned value that routes the SUCI to the correct UDM/SIDF instance for deconcealment in roaming scenarios.',
       code: `# Provisioning Logic
 USIM.write('EF_SUCI_Calc_Info', {
   HN_PubKey: readFile('hn_pqc.pub'),
@@ -479,7 +479,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       title: '3. Retrieve Home Network Public Key',
       description: 'The USIM reads the HN Public Key for Profile C (ML-KEM-768, FIPS 203).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // ML-KEM-768 Public Key (1184 bytes)`,
-      output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Scheme: Profile C (ML-KEM-768, FIPS 203)\n[USIM] HN Public Key: 0x... (1184 bytes)`,
+      output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Scheme: Profile C (ML-KEM-768, FIPS 203)\n[USIM] HN Public Key: 0x... (1184 B)`,
     },
     {
       id: 'gen_ephemeral_key',
@@ -517,7 +517,7 @@ const Z = hsm_digest(M, hSession, concat(zEcdhBytes, zKemBytes), CKM_SHA256)`,
       id: 'derive_keys',
       title: '6. Derive Keys (KDF w/ SHA3)',
       description:
-        'The shared secret is passed through ANSI X9.63 KDF using SHA3-256. This design uses SHA3-256 in place of SHA-256 for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384. Two iterations produce K_enc (256-bit AES-256, full block1) and K_mac (256-bit HMAC-SHA3-256, full block2). SharedInfo = raw X25519 ephemeral public key (32 bytes) for hybrid mode; empty for pure PQC. This KDF choice was made here: no 3GPP document specifies one for a post-quantum SUCI scheme, and the research proposal this profile is named after leaves the KDF generic. There are no test vectors to check it against.',
+        'The shared secret is passed through ANSI X9.63 KDF using SHA3-256. This design uses SHA3-256 in place of SHA-256 for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384. Two iterations produce K_enc (256-bit AES-256, full block1) and K_mac (256-bit HMAC-SHA3-256, full block2). SharedInfo = raw X25519 ephemeral public key (32 B) for hybrid mode; empty for pure PQC. This KDF choice was made here: no 3GPP document specifies one for a post-quantum SUCI scheme, and the research proposal this profile is named after leaves the KDF generic. There are no test vectors to check it against.',
       code: `# ANSI X9.63 KDF with SHA3-256, 2 iterations (this project's choice)
 # Hybrid:  Z = SHA256(Z_ecdh ‖ Z_kem), SharedInfo = raw X25519 eph pub key (32 bytes)
 # Pure PQC: Z = Z_kem,                  SharedInfo = empty
@@ -544,30 +544,30 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
           label: 'block1',
           value: 'SHA3-256(Z ‖ 0x00000001 ‖ SharedInfo)',
           description:
-            '32-byte output. Full block1 becomes K_enc (AES-256). SHA3-256 chosen for added resilience (ATIS: SHA-256 is secure against quantum attacks for now).',
+            '32 B output. Full block1 becomes K_enc (AES-256). SHA3-256 chosen for added resilience (ATIS: SHA-256 is secure against quantum attacks for now).',
         },
         {
           label: 'block2',
           value: 'SHA3-256(Z ‖ 0x00000002 ‖ SharedInfo)',
-          description: '32-byte output. Full block2 becomes K_mac (HMAC-SHA3-256).',
+          description: '32 B output. Full block2 becomes K_mac (HMAC-SHA3-256).',
         },
         {
           label: 'SharedInfo',
-          value: 'Hybrid: raw X25519 eph pub key (32 bytes) | Pure PQC: empty (0 bytes)',
+          value: 'Hybrid: raw X25519 eph pub key (32 B) | Pure PQC: empty (0 B)',
           description:
             'Pure PQC mode omits SharedInfo because there is no ECDH ephemeral key. Nothing specifies this either way — it follows from there being no ephemeral EC key to bind in.',
         },
         {
           label: 'K_enc',
-          value: 'block1 (32 bytes) → AES-256-CTR',
+          value: 'block1 (32 B) → AES-256-CTR',
           description:
             'Profile C upgrades from AES-128 (Profiles A/B) to AES-256; its KEM, ML-KEM-768, is in NIST security category 3 (FIPS 203).',
         },
         {
           label: 'K_mac',
-          value: 'block2 (32 bytes) → HMAC-SHA3-256, truncated to 8 bytes on-air',
+          value: 'block2 (32 B) → HMAC-SHA3-256, truncated to 8 B on-air',
           description:
-            'Profile C uses HMAC-SHA3-256 instead of HMAC-SHA-256. Only the first 8 bytes of the tag are kept in the PSC1 sample envelope.',
+            'Profile C uses HMAC-SHA3-256 instead of HMAC-SHA-256. Only the first 8 B of the tag are kept in the PSC1 sample envelope.',
         },
       ],
     },
@@ -588,7 +588,7 @@ const ciphertext = hsm_aesEncrypt(
       id: 'compute_mac',
       title: '8. Compute MAC Tag (HMAC-SHA3)',
       description:
-        'Compute HMAC-SHA3-256 with K_mac over the whole PSC1 message before the tag: the 15-byte header, the ephemeral key (hybrid), the ML-KEM ciphertext and the encrypted MSIN. Then keep the first 8 bytes (64 bits). Covering the header and both public components means altering any of them is caught, which a MAC over the MSIN ciphertext alone would not do. PSC1 is a project sample format, not a standard.',
+        'Compute HMAC-SHA3-256 with K_mac over the whole PSC1 message before the tag: the 15 B header, the ephemeral key (hybrid), the ML-KEM ciphertext and the encrypted MSIN. Then keep the first 8 B (64 bits). Covering the header and both public components means altering any of them is caught, which a MAC over the MSIN ciphertext alone would not do. PSC1 is a project sample format, not a standard.',
       code: `// SoftHSMv3 WASM: C_Sign (HMAC-SHA3-256) over header ‖ [ephPub] ‖ kemCt ‖ msinCt
 const macTagFull = hsm_hmac(
   hsmd, sessionHandle, hKmac, psc1BeforeTag, 'SHA3-256'
@@ -599,7 +599,7 @@ const macTagFull = hsm_hmac(
       id: 'visualize_suci',
       title: '9. Visual Inspection: SUPI vs PSC1 Envelope (PQC)',
       description:
-        "Compare the SUPI with the much larger PSC1 envelope: 1,116 bytes pure or 1,148 bytes hybrid for a 9-digit MSIN. PSC1 is this project's own sample format, not a standard and not a TS 23.003 SUCI encoding; Profile A and B encodings are unchanged.",
+        "Compare the SUPI with the much larger PSC1 envelope: 1,116 B pure or 1,148 B hybrid for a 9-digit MSIN. PSC1 is this project's own sample format, not a standard and not a TS 23.003 SUCI encoding; Profile A and B encodings are unchanged.",
       code: '# Visual Verification',
       output: '[Visualizing PQC Data Structures...]',
       explanationTable: [
@@ -615,7 +615,7 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'ML-KEM Ciphertext',
-          value: '0x... (1088 bytes)',
+          value: '0x... (1088 B)',
           description: 'Encapsulated Shared Key.',
         },
         {
@@ -629,11 +629,11 @@ const macTagFull = hsm_hmac(
           value:
             '"PSC1" ‖ mode ‖ MCC ‖ MNC ‖ routing ‖ key ID ‖ length ‖ [ephPub] ‖ kemCt ‖ msinCt ‖ tag',
           description:
-            'Project sample format, not a standard. The 15-byte header, the optional 32-byte X25519 ephemeral key, the 1,088-byte ML-KEM ciphertext, the encrypted MSIN and the 8-byte MAC. The hybrid envelope carries the ephemeral key because the receiver needs it for ECDH.',
+            'Project sample format, not a standard. The 15 B header, the optional 32 B X25519 ephemeral key, the 1,088 B ML-KEM ciphertext, the encrypted MSIN and the 8 B MAC. The hybrid envelope carries the ephemeral key because the receiver needs it for ECDH.',
         },
         {
           label: 'Size',
-          value: '1,116 bytes (pure) / 1,148 bytes (hybrid), 9-digit MSIN',
+          value: '1,116 B (pure) / 1,148 B (hybrid), 9-digit MSIN',
           description: 'Counted from the serialized bytes, not added up from selected fields.',
         },
       ],
@@ -642,9 +642,9 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble PSC1 Envelope (Profile C)',
       description:
-        'Concatenate the header, the ephemeral key (hybrid), the KEM ciphertext, the encrypted MSIN and the 8-byte MAC into one byte string. These bytes are all the network side receives. PSC1 is a project sample format, not a standard, and it does not use an assigned 3GPP protection-scheme identifier.',
+        'Concatenate the header, the ephemeral key (hybrid), the KEM ciphertext, the encrypted MSIN and the 8 B MAC into one byte string. These bytes are all the network side receives. PSC1 is a project sample format, not a standard, and it does not use an assigned 3GPP protection-scheme identifier.',
       code: `const psc1 = concat(header, ephPub /* hybrid only */, kemCt, encMSIN, macTag);`,
-      output: `[USIM] PSC1 envelope: 1,116 bytes (pure) / 1,148 bytes (hybrid)`,
+      output: `[USIM] PSC1 envelope: 1,116 B (pure) / 1,148 B (hybrid)`,
     },
     {
       id: 'sidf_decryption',

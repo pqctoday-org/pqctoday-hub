@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import type { ModuleItem } from '../ModuleCard'
-import { CuriousSummaryBanner } from './CuriousSummaryBanner'
+import { ModuleVisualTab } from './ModuleVisualTab'
 import { useModuleStore } from '../../../store/useModuleStore'
 import { PERSONAS } from '../../../data/learningPersonas'
 import { EndorseButton } from '@/components/ui/EndorseButton'
@@ -107,7 +107,7 @@ export const CuriousStackCarousel: React.FC<CuriousStackCarouselProps> = ({
         </div>
       </div>
 
-      <CuriousSummaryBanner moduleId={currentModule.id} isFullPage={true} />
+      <ModuleVisualTab moduleId={currentModule.id} />
 
       <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t border-border mt-2 px-2">
         <Button

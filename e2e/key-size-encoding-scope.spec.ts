@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
 
-for (const { route, open, note } of [
+for (const { route, open, step, note } of [
   {
     route: 'hsm-pqc',
-    open: 'PKCS#11 v3.2 PQC Mechanisms',
+    // The PKCS#11 section is open on arrival and tall, so it reads in steps; the note is in this one.
+    step: 'PQC Mechanisms (v3.2)',
     note: /RSA public-key value is the modulus width/,
   },
   {
@@ -31,6 +32,11 @@ for (const { route, open, note } of [
     })
     await page.goto(`/learn/${route}?tab=learn`)
     if (open) await page.getByRole('button', { name: open, exact: true }).click()
+    if (step)
+      await page
+        .getByRole('list', { name: 'Subsections' })
+        .getByRole('button', { name: step, exact: true })
+        .click()
     await expect(page.getByText(note)).toBeVisible({ timeout: 20_000 })
   })
 }

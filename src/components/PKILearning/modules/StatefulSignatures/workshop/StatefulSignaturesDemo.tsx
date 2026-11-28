@@ -2,7 +2,16 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Info, CheckCircle2, XCircle, ShieldCheck, ShieldAlert } from 'lucide-react'
+import {
+  KnownAnswerTable,
+  OperationBar,
+  PageTabBar,
+  SetupSheet,
+  ToolOutput,
+  verbLabel,
+} from '@/components/grammar'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { Info, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -34,6 +43,7 @@ import {
 import { StateManagementVisualizer } from './StateManagementVisualizer'
 import { tamperSampleMessage } from './tamperSampleMessage'
 import { XMSSKeyGenDemo } from './XMSSKeyGenDemo'
+import { formatSessionTime } from '@/lib/format'
 
 function hexToBytes(hex: string): Uint8Array {
   const cleaned = hex.replace(/\s+/g, '')
@@ -66,10 +76,25 @@ const VERIFY_OPERATIONS = [
   'C_GetAttributeValue',
 ]
 
+type TabId = 'hss' | 'xmss' | 'comparison' | 'kat'
+
+/** The four sections, with the slug of each visible label for ?tab=. */
+const TAB_SLUGS: { id: TabId; slug: string; label: string }[] = [
+  { id: 'hss', slug: 'hss-lms-explorer', label: 'HSS / LMS Explorer' },
+  { id: 'xmss', slug: 'xmss-mt-explorer', label: 'XMSS / MT Explorer' },
+  { id: 'comparison', slug: 'architecture-comparison', label: 'Architecture Comparison' },
+  { id: 'kat', slug: 'kat-vectors', label: 'KAT Vectors' },
+]
+
 export function StatefulSignaturesDemo() {
   const hsm = useHSM('rust') // signing engine
   const hsmCpp = useHSM('cpp') // verification engine
-  const [activeTab, setActiveTab] = useState<'hss' | 'xmss' | 'comparison' | 'kat'>('hss')
+  // ?tab= keeps the section in the address (P3); the first section has no parameter.
+  const [tabParam, setTabParam] = useToolParam('tab', {
+    allowed: TAB_SLUGS.map((t) => t.slug),
+    initial: TAB_SLUGS[0].slug,
+  })
+  const activeTab: TabId = TAB_SLUGS.find((t) => t.slug === tabParam)?.id ?? 'hss'
   const [katScheme, setKatScheme] = useState<'hss' | 'xmss'>('hss')
   const [hssKatStatus, setHssKatStatus] = useState<string | null>(null)
   const [xmssKatStatus, setXmssKatStatus] = useState<string | null>(null)
@@ -188,7 +213,7 @@ export function StatefulSignaturesDemo() {
         family: 'hss',
         role: 'public',
         label: 'HSS Pubkey (RFC 8554 App. F)',
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       const importedPubBytes = hsm_extractKeyValue(M, session, pubHandle)
       const importedPubHex = bytesToHex(importedPubBytes)
@@ -262,7 +287,7 @@ export function StatefulSignaturesDemo() {
 
       rows.push({
         label: '_set_kat_seed',
-        hex: `96-byte seed: SK_SEED(32×00) ∥ SK_PRF(32×00) ∥ PUB_SEED(32×00)`,
+        hex: `96 B seed: SK_SEED(32×00) ∥ SK_PRF(32×00) ∥ PUB_SEED(32×00)`,
         type: 'header',
       })
       rows.push({ label: 'Seed (96 B)', hex: xmssKatData.kat_seed_hex })
@@ -285,7 +310,7 @@ export function StatefulSignaturesDemo() {
         family: 'xmss',
         role: 'private',
         label: 'XMSS Privkey (zero seed)',
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       rows.push({ label: '→ privHandle', hex: `0x${privHandle.toString(16).padStart(8, '0')}` })
       rows.push({ label: '→ pubHandle', hex: `0x${pubHandle.toString(16).padStart(8, '0')}` })
@@ -314,7 +339,7 @@ export function StatefulSignaturesDemo() {
       rows.push({
         label: 'Pubkey match',
         hex: pubkeyMatch
-          ? `✓ MATCH — all ${tc.expected_pub_key_len} bytes identical`
+          ? `✓ MATCH — all ${tc.expected_pub_key_len} B identical`
           : `✗ MISMATCH — first difference at byte ${firstDiff}`,
         type: pubkeyMatch ? 'pass' : 'fail',
       })
@@ -487,51 +512,12 @@ export function StatefulSignaturesDemo() {
           <p className="px-4 pt-2 text-[11px] font-medium text-muted-foreground sm:hidden">
             Scroll sideways to see all sections →
           </p>
-          <div
-            className="flex border-b overflow-x-auto"
-            role="tablist"
-            aria-label="Stateful signature sections"
-          >
-            {['hss', 'xmss', 'comparison', 'kat'].map((tab) => (
-              <Button
-                variant="ghost"
-                key={tab}
-                onClick={() => setActiveTab(tab as 'hss' | 'xmss' | 'comparison' | 'kat')}
-                role="tab"
-                aria-selected={activeTab === tab}
-                tabIndex={activeTab === tab ? 0 : -1}
-                onKeyDown={(event) => {
-                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-                  event.preventDefault()
-                  const tabs = Array.from(
-                    event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
-                      '[role="tab"]'
-                    ) ?? []
-                  )
-                  const current = tabs.indexOf(event.currentTarget)
-                  const next =
-                    event.key === 'Home'
-                      ? 0
-                      : event.key === 'End'
-                        ? tabs.length - 1
-                        : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
-                          tabs.length
-                  tabs[next]?.focus()
-                  tabs[next]?.click()
-                }}
-                className={`flex-1 min-w-[160px] py-3 px-4 text-sm font-medium transition-colors whitespace-nowrap ${
-                  activeTab === tab
-                    ? 'border-b-2 border-primary text-primary bg-primary/5'
-                    : 'text-muted-foreground hover:bg-muted/50'
-                }`}
-              >
-                {tab === 'hss' && 'HSS / LMS Explorer'}
-                {tab === 'xmss' && 'XMSS / MT Explorer'}
-                {tab === 'comparison' && 'Architecture Comparison'}
-                {tab === 'kat' && 'KAT Vectors'}
-              </Button>
-            ))}
-          </div>
+          <PageTabBar
+            label="Stateful signature sections"
+            tabs={TAB_SLUGS.map((t) => ({ slug: t.slug, label: t.label }))}
+            value={TAB_SLUGS.find((t) => t.id === activeTab)!.slug}
+            onChange={(slug) => setTabParam(slug)}
+          />
 
           <div className="p-6 space-y-6">
             {activeTab === 'hss' && (
@@ -588,117 +574,125 @@ export function StatefulSignaturesDemo() {
                   {verifyError && <ErrorAlert message={verifyError} onRetry={handleVerify} />}
                   {importError && <ErrorAlert message={importError} />}
 
-                  {/* Step 1 — Select key pair */}
-                  <div className="glass-panel p-4 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
-                        1
-                      </span>
-                      <span className="text-sm font-semibold">Select Key Pair</span>
-                      <span className="ml-auto text-[10px] text-muted-foreground">
-                        generated above · public key imported into C++ on selection
-                      </span>
-                    </div>
-                    {hsm.keys.filter((k) => k.role === 'public').length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        No keys yet — generate a key pair in the HSS / LMS Explorer above first.
-                      </p>
-                    ) : (
-                      <fieldset>
-                        <legend className="sr-only">Select public key for HSS verification</legend>
-                        <div className="space-y-1">
-                          {hsm.keys
-                            .filter((k) => k.role === 'public')
-                            .map((k) => {
-                              const cppHandle = cppHandleMap[k.handle]
-                              return (
-                                <label
-                                  key={k.handle}
-                                  className="flex items-center gap-2 text-xs cursor-pointer"
-                                >
-                                  <input
-                                    type="radio"
-                                    name="hss-verify-pubkey"
-                                    checked={selectedPubHandle === k.handle}
-                                    onChange={() => handleSelectKey(k.handle)}
-                                    className="accent-primary w-3 h-3"
-                                  />
-                                  <span className="font-mono">{k.label}</span>
-                                  <span className="text-muted-foreground font-mono">
-                                    [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
-                                  </span>
-                                  {cppHandle !== undefined ? (
-                                    <span className="text-status-success font-mono text-[10px]">
-                                      [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
-                                    </span>
-                                  ) : selectedPubHandle === k.handle ? (
-                                    <span className="text-status-warning text-[10px]">
-                                      importing into C++…
-                                    </span>
-                                  ) : null}
-                                </label>
-                              )
-                            })}
-                        </div>
-                      </fieldset>
-                    )}
-                  </div>
-
-                  {/* Step 2 — Message + paste signature hex */}
-                  <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                  <SetupSheet
+                    count={3}
+                    current={hsm.keys.find((k) => k.handle === selectedPubHandle)?.label}
+                    className="space-y-5"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
-                        2
-                      </span>
-                      <span className="text-sm font-semibold">Message &amp; Signature</span>
-                      <span className="ml-auto text-[10px] text-muted-foreground">
-                        copy signature hex from signing log above
-                      </span>
+                    {/* Step 1 — Select key pair */}
+                    <div className="glass-panel p-4 space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                          1
+                        </span>
+                        <span className="text-sm font-semibold">Select Key Pair</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground">
+                          generated above · public key imported into C++ on selection
+                        </span>
+                      </div>
+                      {hsm.keys.filter((k) => k.role === 'public').length === 0 ? (
+                        <p className="text-xs text-muted-foreground">
+                          No keys yet — generate a key pair in the HSS / LMS Explorer above first.
+                        </p>
+                      ) : (
+                        <fieldset>
+                          <legend className="sr-only">
+                            Select public key for HSS verification
+                          </legend>
+                          <div className="space-y-1">
+                            {hsm.keys
+                              .filter((k) => k.role === 'public')
+                              .map((k) => {
+                                const cppHandle = cppHandleMap[k.handle]
+                                return (
+                                  <label
+                                    key={k.handle}
+                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                  >
+                                    <input
+                                      type="radio"
+                                      name="hss-verify-pubkey"
+                                      checked={selectedPubHandle === k.handle}
+                                      onChange={() => handleSelectKey(k.handle)}
+                                      className="accent-primary w-3 h-3"
+                                    />
+                                    <span className="font-mono">{k.label}</span>
+                                    <span className="text-muted-foreground font-mono">
+                                      [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
+                                    </span>
+                                    {cppHandle !== undefined ? (
+                                      <span className="text-status-success font-mono text-[10px]">
+                                        [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
+                                      </span>
+                                    ) : selectedPubHandle === k.handle ? (
+                                      <span className="text-status-warning text-[10px]">
+                                        importing into C++…
+                                      </span>
+                                    ) : null}
+                                  </label>
+                                )
+                              })}
+                          </div>
+                        </fieldset>
+                      )}
                     </div>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="hss-verify-message"
-                        className="block text-[11px] font-medium text-muted-foreground"
-                      >
-                        Signed message
-                      </label>
-                      <Input
-                        id="hss-verify-message"
-                        value={verifyMessage}
-                        onChange={(e) => {
-                          setVerifyMessage(e.target.value)
-                          setVerifyResult(null)
-                        }}
-                        placeholder="Message that was signed"
-                        className="font-mono text-xs"
-                      />
+
+                    {/* Step 2 — Message + paste signature hex */}
+                    <div
+                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                          2
+                        </span>
+                        <span className="text-sm font-semibold">Message &amp; Signature</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground">
+                          copy signature hex from signing log above
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="hss-verify-message"
+                          className="block text-[11px] font-medium text-muted-foreground"
+                        >
+                          Signed message
+                        </label>
+                        <Input
+                          id="hss-verify-message"
+                          value={verifyMessage}
+                          onChange={(e) => {
+                            setVerifyMessage(e.target.value)
+                            setVerifyResult(null)
+                          }}
+                          placeholder="Message that was signed"
+                          className="font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="hss-verify-signature"
+                          className="block text-[11px] font-medium text-muted-foreground"
+                        >
+                          Signature hex
+                        </label>
+                        <Textarea
+                          id="hss-verify-signature"
+                          value={verifySignatureHex}
+                          onChange={(e) => {
+                            setVerifySignatureHex(e.target.value.trim())
+                            setVerifyResult(null)
+                          }}
+                          placeholder="Paste signature hex here (copy from signature log above)"
+                          className="font-mono text-[10px] h-20"
+                        />
+                      </div>
+                      {verifySignatureHex && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {verifySignatureHex.length / 2} B
+                        </p>
+                      )}
                     </div>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="hss-verify-signature"
-                        className="block text-[11px] font-medium text-muted-foreground"
-                      >
-                        Signature hex
-                      </label>
-                      <Textarea
-                        id="hss-verify-signature"
-                        value={verifySignatureHex}
-                        onChange={(e) => {
-                          setVerifySignatureHex(e.target.value.trim())
-                          setVerifyResult(null)
-                        }}
-                        placeholder="Paste signature hex here (copy from signature log above)"
-                        className="font-mono text-[10px] h-20"
-                      />
-                    </div>
-                    {verifySignatureHex && (
-                      <p className="text-[10px] text-muted-foreground">
-                        {verifySignatureHex.length / 2} bytes
-                      </p>
-                    )}
-                  </div>
+                  </SetupSheet>
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
@@ -709,7 +703,7 @@ export function StatefulSignaturesDemo() {
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -757,15 +751,18 @@ export function StatefulSignaturesDemo() {
                         )}
                       </div>
                     </fieldset>
-                    <Button
-                      variant="gradient"
-                      disabled={verifyBlockedReason !== null}
-                      title={verifyBlockedReason ?? undefined}
-                      aria-describedby="cross-engine-verify-reason"
-                      onClick={handleVerify}
-                    >
-                      Verify Signature (C++ engine)
-                    </Button>
+                    <OperationBar
+                      runningId={isVerifying ? 'verify' : null}
+                      operations={[
+                        {
+                          id: 'verify',
+                          label: verbLabel('verify'),
+                          onRun: handleVerify,
+                          done: verifyResult !== null,
+                          disabled: verifyBlockedReason !== null,
+                        },
+                      ]}
+                    />
                     <p
                       id="cross-engine-verify-reason"
                       className="text-[10px] text-muted-foreground"
@@ -773,23 +770,29 @@ export function StatefulSignaturesDemo() {
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
                     </p>
-                    {verifyResult !== null && (
-                      <div
-                        className={`flex items-center gap-2 text-sm font-semibold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                      >
-                        {verifyResult ? (
-                          <>
-                            <CheckCircle2 size={16} aria-hidden="true" /> Cross-Engine Parity: Rust
-                            signature verified by C++ — CKR_OK
-                          </>
-                        ) : (
-                          <>
-                            <XCircle size={16} aria-hidden="true" /> Signature Invalid —
-                            CKR_SIGNATURE_INVALID — tampered data detected
-                          </>
-                        )}
-                      </div>
-                    )}
+                    <ToolOutput
+                      state={isVerifying ? 'running' : verifyResult !== null ? 'done' : 'ready'}
+                      label="Cross-engine verification output"
+                      firstVerb={verbLabel('verify')}
+                      verdicts={
+                        verifyResult === null
+                          ? undefined
+                          : [
+                              {
+                                id: 'cross-engine',
+                                label: 'Cross-engine verification',
+                                word: verifyResult
+                                  ? 'Valid'
+                                  : tamperMessage || tamperSignature
+                                    ? 'Rejected as expected'
+                                    : 'Invalid',
+                                detail: verifyResult
+                                  ? 'Cross-Engine Parity: Rust signature verified by C++ — CKR_OK'
+                                  : 'Signature Invalid — CKR_SIGNATURE_INVALID — tampered data detected',
+                              },
+                            ]
+                      }
+                    />
                   </div>
 
                   {/* Dual PKCS#11 logs + key inspectors */}
@@ -868,117 +871,125 @@ export function StatefulSignaturesDemo() {
                   {verifyError && <ErrorAlert message={verifyError} onRetry={handleVerify} />}
                   {importError && <ErrorAlert message={importError} />}
 
-                  {/* Step 1 — Select key pair */}
-                  <div className="glass-panel p-4 space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
-                        1
-                      </span>
-                      <span className="text-sm font-semibold">Select Key Pair</span>
-                      <span className="ml-auto text-[10px] text-muted-foreground">
-                        generated above · public key imported into C++ on selection
-                      </span>
-                    </div>
-                    {hsm.keys.filter((k) => k.role === 'public').length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        No keys yet — generate a key pair in the XMSS / MT Explorer above first.
-                      </p>
-                    ) : (
-                      <fieldset>
-                        <legend className="sr-only">Select public key for XMSS verification</legend>
-                        <div className="space-y-1">
-                          {hsm.keys
-                            .filter((k) => k.role === 'public')
-                            .map((k) => {
-                              const cppHandle = cppHandleMap[k.handle]
-                              return (
-                                <label
-                                  key={k.handle}
-                                  className="flex items-center gap-2 text-xs cursor-pointer"
-                                >
-                                  <input
-                                    type="radio"
-                                    name="xmss-verify-pubkey"
-                                    checked={selectedPubHandle === k.handle}
-                                    onChange={() => handleSelectKey(k.handle)}
-                                    className="accent-primary w-3 h-3"
-                                  />
-                                  <span className="font-mono">{k.label}</span>
-                                  <span className="text-muted-foreground font-mono">
-                                    [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
-                                  </span>
-                                  {cppHandle !== undefined ? (
-                                    <span className="text-status-success font-mono text-[10px]">
-                                      [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
-                                    </span>
-                                  ) : selectedPubHandle === k.handle ? (
-                                    <span className="text-status-warning text-[10px]">
-                                      importing into C++…
-                                    </span>
-                                  ) : null}
-                                </label>
-                              )
-                            })}
-                        </div>
-                      </fieldset>
-                    )}
-                  </div>
-
-                  {/* Step 2 — Message + paste signature hex */}
-                  <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                  <SetupSheet
+                    count={3}
+                    current={hsm.keys.find((k) => k.handle === selectedPubHandle)?.label}
+                    className="space-y-5"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
-                        2
-                      </span>
-                      <span className="text-sm font-semibold">Message &amp; Signature</span>
-                      <span className="ml-auto text-[10px] text-muted-foreground">
-                        copy signature hex from signing log above
-                      </span>
+                    {/* Step 1 — Select key pair */}
+                    <div className="glass-panel p-4 space-y-3">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                          1
+                        </span>
+                        <span className="text-sm font-semibold">Select Key Pair</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground">
+                          generated above · public key imported into C++ on selection
+                        </span>
+                      </div>
+                      {hsm.keys.filter((k) => k.role === 'public').length === 0 ? (
+                        <p className="text-xs text-muted-foreground">
+                          No keys yet — generate a key pair in the XMSS / MT Explorer above first.
+                        </p>
+                      ) : (
+                        <fieldset>
+                          <legend className="sr-only">
+                            Select public key for XMSS verification
+                          </legend>
+                          <div className="space-y-1">
+                            {hsm.keys
+                              .filter((k) => k.role === 'public')
+                              .map((k) => {
+                                const cppHandle = cppHandleMap[k.handle]
+                                return (
+                                  <label
+                                    key={k.handle}
+                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                  >
+                                    <input
+                                      type="radio"
+                                      name="xmss-verify-pubkey"
+                                      checked={selectedPubHandle === k.handle}
+                                      onChange={() => handleSelectKey(k.handle)}
+                                      className="accent-primary w-3 h-3"
+                                    />
+                                    <span className="font-mono">{k.label}</span>
+                                    <span className="text-muted-foreground font-mono">
+                                      [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
+                                    </span>
+                                    {cppHandle !== undefined ? (
+                                      <span className="text-status-success font-mono text-[10px]">
+                                        [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
+                                      </span>
+                                    ) : selectedPubHandle === k.handle ? (
+                                      <span className="text-status-warning text-[10px]">
+                                        importing into C++…
+                                      </span>
+                                    ) : null}
+                                  </label>
+                                )
+                              })}
+                          </div>
+                        </fieldset>
+                      )}
                     </div>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="hss-verify-message"
-                        className="block text-[11px] font-medium text-muted-foreground"
-                      >
-                        Signed message
-                      </label>
-                      <Input
-                        id="hss-verify-message"
-                        value={verifyMessage}
-                        onChange={(e) => {
-                          setVerifyMessage(e.target.value)
-                          setVerifyResult(null)
-                        }}
-                        placeholder="Message that was signed"
-                        className="font-mono text-xs"
-                      />
+
+                    {/* Step 2 — Message + paste signature hex */}
+                    <div
+                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                          2
+                        </span>
+                        <span className="text-sm font-semibold">Message &amp; Signature</span>
+                        <span className="ml-auto text-[10px] text-muted-foreground">
+                          copy signature hex from signing log above
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="hss-verify-message"
+                          className="block text-[11px] font-medium text-muted-foreground"
+                        >
+                          Signed message
+                        </label>
+                        <Input
+                          id="hss-verify-message"
+                          value={verifyMessage}
+                          onChange={(e) => {
+                            setVerifyMessage(e.target.value)
+                            setVerifyResult(null)
+                          }}
+                          placeholder="Message that was signed"
+                          className="font-mono text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label
+                          htmlFor="hss-verify-signature"
+                          className="block text-[11px] font-medium text-muted-foreground"
+                        >
+                          Signature hex
+                        </label>
+                        <Textarea
+                          id="hss-verify-signature"
+                          value={verifySignatureHex}
+                          onChange={(e) => {
+                            setVerifySignatureHex(e.target.value.trim())
+                            setVerifyResult(null)
+                          }}
+                          placeholder="Paste signature hex here (copy from signature log above)"
+                          className="font-mono text-[10px] h-20"
+                        />
+                      </div>
+                      {verifySignatureHex && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {verifySignatureHex.length / 2} B
+                        </p>
+                      )}
                     </div>
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="hss-verify-signature"
-                        className="block text-[11px] font-medium text-muted-foreground"
-                      >
-                        Signature hex
-                      </label>
-                      <Textarea
-                        id="hss-verify-signature"
-                        value={verifySignatureHex}
-                        onChange={(e) => {
-                          setVerifySignatureHex(e.target.value.trim())
-                          setVerifyResult(null)
-                        }}
-                        placeholder="Paste signature hex here (copy from signature log above)"
-                        className="font-mono text-[10px] h-20"
-                      />
-                    </div>
-                    {verifySignatureHex && (
-                      <p className="text-[10px] text-muted-foreground">
-                        {verifySignatureHex.length / 2} bytes
-                      </p>
-                    )}
-                  </div>
+                  </SetupSheet>
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
@@ -989,7 +1000,7 @@ export function StatefulSignaturesDemo() {
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -1037,15 +1048,18 @@ export function StatefulSignaturesDemo() {
                         )}
                       </div>
                     </fieldset>
-                    <Button
-                      variant="gradient"
-                      disabled={verifyBlockedReason !== null}
-                      title={verifyBlockedReason ?? undefined}
-                      aria-describedby="cross-engine-verify-reason"
-                      onClick={handleVerify}
-                    >
-                      Verify Signature (C++ engine)
-                    </Button>
+                    <OperationBar
+                      runningId={isVerifying ? 'verify' : null}
+                      operations={[
+                        {
+                          id: 'verify',
+                          label: verbLabel('verify'),
+                          onRun: handleVerify,
+                          done: verifyResult !== null,
+                          disabled: verifyBlockedReason !== null,
+                        },
+                      ]}
+                    />
                     <p
                       id="cross-engine-verify-reason"
                       className="text-[10px] text-muted-foreground"
@@ -1053,23 +1067,29 @@ export function StatefulSignaturesDemo() {
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
                     </p>
-                    {verifyResult !== null && (
-                      <div
-                        className={`flex items-center gap-2 text-sm font-semibold ${verifyResult ? 'text-status-success' : 'text-status-error'}`}
-                      >
-                        {verifyResult ? (
-                          <>
-                            <CheckCircle2 size={16} aria-hidden="true" /> Cross-Engine Parity: Rust
-                            signature verified by C++ — CKR_OK
-                          </>
-                        ) : (
-                          <>
-                            <XCircle size={16} aria-hidden="true" /> Signature Invalid —
-                            CKR_SIGNATURE_INVALID — tampered data detected
-                          </>
-                        )}
-                      </div>
-                    )}
+                    <ToolOutput
+                      state={isVerifying ? 'running' : verifyResult !== null ? 'done' : 'ready'}
+                      label="Cross-engine verification output"
+                      firstVerb={verbLabel('verify')}
+                      verdicts={
+                        verifyResult === null
+                          ? undefined
+                          : [
+                              {
+                                id: 'cross-engine',
+                                label: 'Cross-engine verification',
+                                word: verifyResult
+                                  ? 'Valid'
+                                  : tamperMessage || tamperSignature
+                                    ? 'Rejected as expected'
+                                    : 'Invalid',
+                                detail: verifyResult
+                                  ? 'Cross-Engine Parity: Rust signature verified by C++ — CKR_OK'
+                                  : 'Signature Invalid — CKR_SIGNATURE_INVALID — tampered data detected',
+                              },
+                            ]
+                      }
+                    />
                   </div>
 
                   {/* Dual PKCS#11 logs + key inspectors */}
@@ -1242,8 +1262,8 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'State storage',
-                            '4 bytes (current index) per level = 4×L bytes total',
-                            '4 bytes for the global leaf index',
+                            '4 B (current index) per level = 4×L bytes total',
+                            '4 B for the global leaf index',
                           ],
                         ].map(([prop, hss, xmssmt]) => (
                           <tr key={prop}>
@@ -1412,23 +1432,22 @@ export function StatefulSignaturesDemo() {
                       <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="gradient">
                         Run HSS KAT
                       </Button>
-                      {hssKatStatus && (
-                        <div className="flex items-center gap-2 text-sm">
-                          {hssKatStatus.startsWith('PASS') ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-status-success shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <XCircle
-                              className="h-4 w-4 text-status-error shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="font-mono text-xs text-foreground">{hssKatStatus}</span>
-                        </div>
-                      )}
                     </div>
+                    {hssKatStatus && (
+                      <KnownAnswerTable
+                        rows={[
+                          {
+                            id: 'hss-rfc8554-tc1',
+                            status: hssKatStatus.startsWith('PASS') ? 'Pass' : 'Fail',
+                            check: 'HSS/LMS signature verification, Test Case 1',
+                            algorithm: 'LMS_SHA256_M32_H5, L=2',
+                            source: 'RFC 8554 Appendix F',
+                            sourceHref: 'https://www.rfc-editor.org/rfc/rfc8554#appendix-F',
+                            detail: hssKatStatus,
+                          },
+                        ]}
+                      />
+                    )}
                     {hssHexRows.length > 0 && (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs font-mono border-collapse mt-1">
@@ -1491,28 +1510,26 @@ export function StatefulSignaturesDemo() {
                       <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="gradient">
                         Run XMSS KAT
                       </Button>
-                      {xmssKatStatus && (
-                        <div className="flex items-center gap-2 text-sm">
-                          {xmssKatStatus.startsWith('PASS') ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-status-success shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : xmssKatStatus.startsWith('WARN') ? (
-                            <Info
-                              className="h-4 w-4 text-status-warning shrink-0"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <XCircle
-                              className="h-4 w-4 text-status-error shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="font-mono text-xs text-foreground">{xmssKatStatus}</span>
-                        </div>
-                      )}
                     </div>
+                    {xmssKatStatus && (
+                      <KnownAnswerTable
+                        rows={[
+                          {
+                            id: 'xmss-sha2-10-256',
+                            status: xmssKatStatus.startsWith('PASS')
+                              ? 'Pass'
+                              : xmssKatStatus.startsWith('WARN')
+                                ? 'Warning'
+                                : 'Fail',
+                            check: 'XMSS key generation from a known seed, then verify',
+                            algorithm: 'XMSS-SHA2_10_256',
+                            source: 'NIST SP 800-208 / RFC 8391',
+                            sourceHref: 'https://www.rfc-editor.org/rfc/rfc8391',
+                            detail: xmssKatStatus,
+                          },
+                        ]}
+                      />
+                    )}
                     {xmssHexRows.length > 0 && (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs font-mono border-collapse mt-1">

@@ -10,7 +10,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { getModuleDeepLink, useSyncDeepLink } from '@/hooks/useModuleDeepLink'
-import { useEmbedInit } from '@/components/PKILearning/embeddedLearnContext'
+import { useEmbedInit, useEmbeddedLearn } from '@/components/PKILearning/embeddedLearnContext'
 
 export interface UseModuleProgressOptions {
   /** ordered workshop steps (their ids drive completion + the deep-link bound) */
@@ -24,6 +24,24 @@ export interface UseModuleProgressOptions {
   dotSteps?: { id: string }[]
   /** confirm() text for the workshop Reset button */
   resetLabel?: string
+  /**
+   * A module whose workshop steps are named after the old `?flow=` values (Digital Assets: one step
+   * per chain): `?flow=<step id>` opens that step when the address names no `?step=`.
+   */
+  flowOpensStep?: boolean
+}
+
+/** The step the address opens: `?step=N`, else (for a module that asks) the step named by `?flow=`. */
+function initialWorkshopStep(
+  deepLink: ReturnType<typeof getModuleDeepLink>,
+  stepIds: string[],
+  flowOpensStep?: boolean
+): number {
+  if (flowOpensStep && !deepLink.stepGiven && deepLink.initialFlow) {
+    const at = stepIds.indexOf(deepLink.initialFlow)
+    if (at >= 0) return at
+  }
+  return deepLink.initialStep
 }
 
 export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptions = {}) {
@@ -36,8 +54,24 @@ export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptio
   // step's `to` URL: ?tab=workshop&step=N). Use those over the window.location
   // params, which belong to the simulation page, not the embedded module.
   const [activeTab, setActiveTab] = useState(embedInit.initialTab ?? deepLink.initialTab)
-  const [currentPart, setCurrentPart] = useState(embedInit.initialStep ?? deepLink.initialStep)
+  const [currentPart, setCurrentPart] = useState(
+    () => embedInit.initialStep ?? initialWorkshopStep(deepLink, stepIds, opts.flowOpensStep)
+  )
   useSyncDeepLink(activeTab, currentPart)
+  // Back and Forward return to the tab (and step) the address names; opening a tab adds an entry
+  // (useSyncDeepLink), so the address is the truth. Not in the simulation, which owns its address.
+  const embeddedInSimulation = useEmbeddedLearn()
+  const maxStep = Math.max(0, steps.length - 1)
+  useEffect(() => {
+    if (embeddedInSimulation) return
+    const restore = () => {
+      const dl = getModuleDeepLink({ maxStep })
+      setActiveTab(dl.initialTab)
+      setCurrentPart(dl.initialStep)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [embeddedInSimulation, maxStep])
   const [configKey, setConfigKey] = useState(0)
   const startTimeRef = useRef(0)
   const { updateModuleProgress, markStepComplete, modules } = useModuleStore()

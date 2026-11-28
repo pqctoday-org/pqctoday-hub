@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 
-const routes = ['/learn/tls-basics?tab=workshop', '/playground/tls-simulator']
+// On the Learn page the client and server settings are the workshop's second step.
+const routes = ['/learn/tls-basics?tab=workshop&step=1', '/playground/tls-simulator']
 for (const route of routes) {
   for (const width of [1280, 390]) {
     test(`TLS key exchange and peer trust are independent at ${width}px on ${route}`, async ({
@@ -31,7 +32,9 @@ for (const route of routes) {
         .locator('p')
         .filter({ hasText: 'Your TLS 1.3 handshake completed successfully.' })
       const failure = page.getByText('The TLS handshake failed.', { exact: true })
-      const run = page.getByRole('button', { name: /^(Start Full Interaction|Run Again)$/ })
+      const run = page.getByRole('button', {
+        name: /^(Start Full Interaction|Run Again|Run handshake)$/,
+      })
       await run.click()
       await expect(success).toContainText(/X25519MLKEM768 key exchange/i, { timeout: 25_000 })
       await expect(success).toContainText(/authenticated with rsa_pss_rsae_sha256/i)

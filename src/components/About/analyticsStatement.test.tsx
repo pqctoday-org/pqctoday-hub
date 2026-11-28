@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The desktop About and the phone About say the same thing about analytics and
- * about where your data goes, because both build it from analyticsStatement.ts.
- * The phone About used to say nothing about analytics, and said local data never
- * leaves your device "unless you opt in to sync" (sync is not enabled), while the
- * only privacy statement on a phone was on /terms.
+ * The About page says one thing about analytics and about where your data goes, built from
+ * analyticsStatement.ts. A phone shows the same page as a laptop (there is no separate phone
+ * About), so there is one copy of these sentences to hold.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { DataPrivacySection } from './sections/DataPrivacySection'
-import { MobileAboutView } from '@/components/Mobile/screens/MobileAboutView'
 import {
   ANALYTICS_DISCLOSURE,
   LOCAL_DATA_LEAVES_STATEMENT,
@@ -37,49 +33,10 @@ function desktopText() {
   return plain(container.textContent)
 }
 
-function phoneText() {
-  const { container } = render(
-    <MemoryRouter>
-      <MobileAboutView />
-    </MemoryRouter>
-  )
-  const group = screen
-    .getAllByRole('button')
-    .find((b) => /Data & privacy/.test(b.textContent ?? ''))
-  fireEvent.click(group as HTMLElement)
-  return plain(container.textContent)
-}
-
-describe('the About page says the same about analytics on a laptop and on a phone', () => {
+describe('the About page says what it should about analytics', () => {
   for (const [name, text] of Object.entries(SHARED)) {
-    it(`the laptop carries ${name}`, () => {
+    it(`the page carries ${name}`, () => {
       expect(desktopText()).toContain(text)
     })
-    it(`the phone carries ${name}`, () => {
-      expect(phoneText()).toContain(text)
-    })
   }
-
-  it('the phone says Google Analytics runs on every visit, in its own Analytics row', () => {
-    const text = phoneText()
-    expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
-    // The heading is followed straight away by the sentence, so both are in the one row.
-    expect(text).toMatch(/Analytics\s*Google Analytics 4 runs on every visit\./)
-    expect(screen.getByText('every visit')).toBeInTheDocument()
-    expect(screen.getByText('Google Analytics 4')).toBeInTheDocument()
-  })
-
-  it('the phone points to section 10 of the Terms with a link', () => {
-    phoneText()
-    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
-      'href',
-      '/terms#terms-privacy-analytics'
-    )
-  })
-
-  it('the phone no longer says local data stays put "unless you opt in to sync"', () => {
-    const text = phoneText()
-    expect(text).not.toMatch(/never leave your device\s+unless you opt in to sync/i)
-    expect(text).not.toMatch(/no analytics tracking|no cookies,|collects no personal data/i)
-  })
 })

@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'email-signing',
   version: '1.0.0',
   lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -57,6 +57,6 @@ export const content: ModuleContent = {
 
   narratives: {
     classicalSigAlg: 'ECDSA-P256',
-    kemCtSize: '1,088 bytes',
+    kemCtSize: '1,088 B',
   },
 }

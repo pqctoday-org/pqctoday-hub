@@ -3,7 +3,7 @@ import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MODULE_CATALOG } from '../moduleData'
-import { CuriousSummaryBanner } from './CuriousSummaryBanner'
+import { ModuleVisualTab } from './ModuleVisualTab'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS } from '@/data/learningPersonas'
@@ -90,7 +90,7 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
             <ArrowLeft size={16} aria-hidden="true" />
             Back to Dashboard
           </Button>
-          <h1 className="text-3xl font-bold text-gradient">{moduleMeta.title}</h1>
+          <h1 className="page-title">{moduleMeta.title}</h1>
           {/* Release 5: step bar of the objective in focus, other-role lens, resume line. */}
           <div className="mt-3">
             <ModuleJourneyHeader moduleId={moduleId} compact={isMobileShell} />
@@ -122,7 +122,7 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
         </div>
       </div>
 
-      <CuriousSummaryBanner moduleId={moduleId} isFullPage={true} />
+      <ModuleVisualTab moduleId={moduleId} />
 
       {isOffPath && (
         <p className="text-xs text-muted-foreground text-center px-4 mt-8">

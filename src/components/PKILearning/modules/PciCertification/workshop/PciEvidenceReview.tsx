@@ -46,6 +46,7 @@ import {
 } from '../data/pciData'
 import { PciDeploymentEvidence } from './PciDeploymentEvidence'
 import { PciCite } from '../components/sections/PciSections'
+import { formatDateStamp } from '@/lib/format'
 
 const VERDICTS: Verdict[] = ['supported', 'not-supported', 'needs-more']
 
@@ -55,12 +56,7 @@ const captureDateLabel = (isoDate: string) => {
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== isoDate) {
     return 'Not recorded'
   }
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date)
+  return formatDateStamp(isoDate)
 }
 
 const stringConfig = (config: Record<string, unknown> | undefined, key: string) => {
@@ -89,8 +85,8 @@ const ListingReader: FC<{ initialListing?: string }> = ({ initialListing }) => {
           <p className="text-sm text-muted-foreground">
             Three real listings, copied verbatim from PCI’s public listing popups. Historical
             fixture capture: {capturedOn}. The fixture records that listings 4-40266 and 4-70041
-            were checked again on 22 October 2026 and were unchanged. Listings change; follow the
-            link for the live entry.
+            were checked again on 22 Oct 2026 and were unchanged. Listings change; follow the link
+            for the live entry.
           </p>
         </div>
         <FilterDropdown
@@ -378,7 +374,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
             <Button
               variant="outline"
               size="sm"
-              className="min-h-11"
+              className="min-h-touch"
               onClick={() =>
                 downloadBlob(
                   new Blob([memo], { type: 'text/markdown;charset=utf-8' }),

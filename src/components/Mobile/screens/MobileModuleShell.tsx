@@ -1,28 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Network, ArrowRight, Wrench } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { handleTabListKeyDown } from '@/components/ui/tabs'
+import { Wrench } from 'lucide-react'
+import { Chip, PageTabBar, RoleButton, roleButtonClass } from '@/components/grammar'
+import { StoryRow } from '@/components/storybook'
 import type { ResolvedModuleManifest } from '@/components/PKILearning/manifest/types'
 import { MODULE_TO_TRACK } from '@/components/PKILearning/moduleData'
 import { ModuleFitStrip } from '@/components/Journey/ModuleFitStrip'
 import { ModuleJourneyHeader } from '@/components/Journey/ModuleJourneyHeader'
 import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
 import { LessonResourcesBox } from '@/components/PKILearning/common/LessonResourcesBox'
-// moduleRelations() is pure data/logic (no JSX) — src/components/Mobile may
-// not import a desktop VIEW component (RelatedModulesPanel), so this renders
-// its own mobile-styled list off the same computed relations instead of
-// reusing that component. See eslint.config.js's no-restricted-imports rule.
-import { moduleRelations } from '@/data/moduleRelations'
+import { RelatedModulesPanel } from '@/components/PKILearning/common/RelatedModulesPanel'
 import { TOOL_TITLE_BY_ID } from '@/data/moduleToolLinks'
-import { PERSONAS } from '@/data/learningPersonas'
-import { usePersonaStore } from '@/store/usePersonaStore'
 import { MobileUnderstandingCheckCard } from '../MobileUnderstandingCheckCard'
 import { MobilePersonaBlock } from '../MobilePersonaBlock'
-import { mobileChip } from '../mobileTokens'
 import { DESKTOP_ONLY_WORKSHOP_LABEL, useDesktopOnlyWorkshopEntries } from '../desktopOnlyWorkshop'
-import { cn } from '@/lib/utils'
 
 export interface MobileModuleShellProps {
   manifest: ResolvedModuleManifest
@@ -129,82 +121,65 @@ export function MobileModuleShell({
   useDesktopOnlyWorkshopEntries(learnRef, !workshopOnPhone, manifest.id)
 
   const track = MODULE_TO_TRACK[manifest.id]
-  const persona = usePersonaStore((state) => state.selectedPersona)
-  const { entries: relatedModules } = moduleRelations(
-    manifest.id,
-    undefined,
-    persona ? PERSONAS[persona]?.recommendedPath : undefined
-  )
 
   return (
     <div className="flex flex-col gap-4 px-4 pb-4 pt-4">
       {workshopSearchHref && (
         <Link
           to={workshopSearchHref}
-          className="inline-flex min-h-11 items-center text-sm text-primary underline"
+          className="inline-flex min-h-touch items-center text-sm text-primary underline"
         >
           Back to workshop search
         </Link>
       )}
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          {track && <span className={mobileChip}>{track}</span>}
-          {manifest.difficulty && <span className={mobileChip}>{manifest.difficulty}</span>}
+          {track && <Chip family="category" word={track} />}
+          {manifest.difficulty && (
+            <Chip
+              family="category"
+              word={manifest.difficulty.charAt(0).toUpperCase() + manifest.difficulty.slice(1)}
+            />
+          )}
           {manifest.duration && (
-            <span className={mobileChip}>{durationLabel ?? manifest.duration}</span>
+            <Chip family="category" word={durationLabel ?? manifest.duration} />
           )}
         </div>
-        <h1 className="text-[19px] font-extrabold leading-tight text-foreground">
-          {title ?? manifest.title}
-        </h1>
+        <h1 className="page-title">{title ?? manifest.title}</h1>
         <ModuleFitStrip moduleId={manifest.id} />
         <div className="mt-3">
           <ModuleJourneyHeader moduleId={manifest.id} compact />
         </div>
         {(description ?? manifest.description) && (
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-body mt-1.5 text-muted-foreground">
             {description ?? manifest.description}
           </p>
         )}
         {manifest.whyThisMatters && (
-          <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
-            <p className="text-[10.5px] font-bold uppercase tracking-wide text-primary">
-              Why this matters
-            </p>
-            <p className="mt-1 text-[12.5px] leading-[1.55] text-foreground/90">
-              {manifest.whyThisMatters}
-            </p>
-          </div>
+          <StoryRow className="mt-3 flex flex-col gap-1">
+            <p className="type-eyebrow">Why this matters</p>
+            <p className="type-body">{manifest.whyThisMatters}</p>
+          </StoryRow>
         )}
         {/* Wave C (2026-09-18): "Start here" — same text as the desktop shell; the
             button goes through ModuleShell's goToWorkshop, which on a phone opens
             the real workshop when the module is on MOBILE_WORKSHOP_READY and the
             honest "not built for mobile yet" banner otherwise. */}
         {manifest.startHere && showStartHere && (
-          <div className="mt-2 rounded-xl border border-border bg-muted/30 p-3">
-            <p className="text-[10.5px] font-bold uppercase tracking-wide text-primary">
-              Start here
-            </p>
-            <p className="mt-1 text-[12.5px] leading-[1.55] text-foreground/90">
-              {manifest.startHere.text}
-            </p>
+          <StoryRow className="mt-2 flex flex-col items-start gap-1">
+            <p className="type-eyebrow">Start here</p>
+            <p className="type-body">{manifest.startHere.text}</p>
             {onStartHere &&
               (workshopOnPhone ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onStartHere}
-                  className="mt-2 h-7 border-primary/30 bg-primary/10 px-2.5 text-[11.5px] font-bold text-primary"
-                >
+                <RoleButton emphasis="secondary" dense onClick={onStartHere}>
                   Open this step
-                </Button>
+                </RoleButton>
               ) : (
-                <p className="mt-2 text-[11.5px] font-semibold text-muted-foreground">
+                <p className="type-small font-semibold text-muted-foreground">
                   {DESKTOP_ONLY_WORKSHOP_LABEL}
                 </p>
               ))}
-          </div>
+          </StoryRow>
         )}
         {/* Round 9, wave 2 — "For your role" (src/data/personaBlocks.ts), phone twin. */}
         <MobilePersonaBlock route={`/learn/${manifest.id}`} className="mt-2" />
@@ -213,42 +188,19 @@ export function MobileModuleShell({
       {pathPicker}
 
       {workshopContent ? (
-        <div
-          role="tablist"
-          aria-label="Module view"
-          tabIndex={-1}
-          onKeyDown={(event) => handleTabListKeyDown(event)}
-          className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1"
-        >
-          {(['learn', 'workshop'] as const).map((tab) => {
-            const selected = tab === 'workshop' ? showWorkshop : !showWorkshop
-            return (
-              <Button
-                key={tab}
-                type="button"
-                variant="ghost"
-                role="tab"
-                id={`${mobileViewId}-${tab}-tab`}
-                aria-selected={selected}
-                aria-controls={
-                  selected ? (tab === 'learn' ? learnPanelId : 'mobile-workshop') : undefined
-                }
-                tabIndex={selected ? 0 : -1}
-                onClick={() => {
-                  if (!selected) onTabChange?.(tab)
-                }}
-                className={cn(
-                  'h-auto min-h-[44px] rounded-lg text-[13px] font-semibold transition-colors',
-                  selected
-                    ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                    : 'text-muted-foreground'
-                )}
-              >
-                {tab === 'learn' ? 'Learn' : 'Workshop'}
-              </Button>
-            )
-          })}
-        </div>
+        <PageTabBar
+          label="Module view"
+          tabs={[
+            { slug: 'learn', label: 'Learn' },
+            { slug: 'workshop', label: 'Workshop' },
+          ]}
+          value={showWorkshop ? 'workshop' : 'learn'}
+          onChange={(slug) => {
+            if ((slug === 'workshop') !== showWorkshop) onTabChange?.(slug)
+          }}
+          tabId={(slug) => `${mobileViewId}-${slug}-tab`}
+          panelId={(slug) => (slug === 'learn' ? learnPanelId : 'mobile-workshop')}
+        />
       ) : null}
 
       {showWorkshop ? (
@@ -263,29 +215,29 @@ export function MobileModuleShell({
       ) : null}
 
       {practiceTool ? (
-        <Link
-          to={`/playground/${practiceTool}`}
-          className="flex items-center gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3.5 transition-colors active:bg-primary/10"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/12">
-            <Wrench size={16} className="text-primary" aria-hidden="true" />
-          </span>
+        <StoryRow as="div" className="flex items-center gap-2.5">
+          <Wrench size={18} className="shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[10.5px] font-bold uppercase tracking-wide text-primary">
-              Practice on your phone
-            </span>
-            <span className="block text-[12.5px] font-medium text-foreground">
+            <span className="type-eyebrow block">Practice on your phone</span>
+            <span className="type-body block font-semibold">
               {TOOL_TITLE_BY_ID.get(practiceTool) ?? practiceTool}
             </span>
           </span>
-        </Link>
+          <Link
+            to={`/playground/${practiceTool}`}
+            aria-label={`Try it: ${TOOL_TITLE_BY_ID.get(practiceTool) ?? practiceTool}`}
+            className={roleButtonClass('secondary', true)}
+          >
+            Try it
+          </Link>
+        </StoryRow>
       ) : (
         !workshopContent &&
         manifest.workshopSteps &&
         manifest.workshopSteps.length > 0 && (
           <p
             id="mobile-workshop-banner"
-            className="rounded-lg text-center text-[11px] text-muted-foreground transition-shadow"
+            className="type-small rounded-lg text-center text-muted-foreground transition-shadow"
           >
             This module&apos;s guided workshop isn&apos;t built for mobile yet — switch to a laptop
             to run it.
@@ -299,53 +251,15 @@ export function MobileModuleShell({
           id={workshopContent ? learnPanelId : undefined}
           role={workshopContent ? 'tabpanel' : undefined}
           aria-labelledby={workshopContent ? `${mobileViewId}-learn-tab` : undefined}
-          className="text-[13px] leading-relaxed text-foreground [&_h2]:mt-4 [&_h2]:text-[15px] [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:text-[13.5px] [&_h3]:font-bold"
+          className="type-body"
         >
           {learnContent}
         </div>
       )}
       <ModuleCommentsMount moduleId={manifest.id} />
 
-      {/* Wave C2 (2026-08-29) — mirrors ModuleShell.tsx's desktop-only
-          RelatedModulesPanel mount (WS22 Stage 3), rendered with mobile's own
-          markup (see the moduleRelations import note above). Rendered
-          unconditionally, same rationale as desktop: the point is to be
-          found, not a reward for completion. */}
-      {relatedModules.length > 0 && (
-        <div
-          className="rounded-xl border border-border bg-card p-3.5"
-          data-testid="related-content"
-        >
-          <div className="mb-2.5 flex items-center gap-2">
-            <Network size={15} className="shrink-0 text-primary" aria-hidden="true" />
-            <h2 className="text-[13px] font-semibold text-foreground">Related modules</h2>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {relatedModules.map((entry) => (
-              <li key={entry.id}>
-                <Link
-                  to={`/learn/${entry.id}`}
-                  className="flex items-start gap-2 rounded-lg border border-border bg-background px-2.5 py-2 text-[12.5px] transition-colors active:bg-muted"
-                >
-                  <ArrowRight
-                    size={13}
-                    className="mt-0.5 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0">
-                    <span className="block font-medium text-foreground">{entry.title}</span>
-                    {entry.reason ? (
-                      <span className="block text-[10.5px] text-muted-foreground">
-                        {entry.reason}
-                      </span>
-                    ) : null}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* The same "Related modules" list the lesson page shows on a laptop. */}
+      <RelatedModulesPanel moduleId={manifest.id} />
       {/* Related resources: the same box the desktop lesson shows, directly after Related modules. */}
       <LessonResourcesBox moduleId={manifest.id} />
       <MobileUnderstandingCheckCard moduleId={manifest.id} moduleTitle={manifest.title} />

@@ -10,6 +10,7 @@ import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { hsm_generateMLDSAKeyPair, hsm_extractKeyValue, hsm_getMechanismList } from '@/wasm/softhsm'
 import { Button } from '@/components/ui/button'
+import { formatSessionTime } from '@/lib/format'
 
 const PKCS11_LIVE_OPERATIONS = [
   'C_Initialize',
@@ -105,14 +106,14 @@ export const ProviderPatternWorkshop: React.FC = () => {
         family: 'ml-dsa',
         role: 'public',
         label: 'ML-DSA-65 Provider Root (Pub)',
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       hsm.registerKey(M, hSession, {
         handle: privHandle,
         family: 'ml-dsa',
         role: 'private',
         label: 'ML-DSA-65 Provider Root (Priv)',
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
 
       addLine(
@@ -209,7 +210,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
                   <Loader2 size={11} className="animate-spin" /> Running…
                 </>
               ) : (
-                'Execute (Live WASM)'
+                'Run session demo'
               )}
             </Button>
           </div>
@@ -257,7 +258,11 @@ export const ProviderPatternWorkshop: React.FC = () => {
         {examples.map((ex) => {
           const api = CRYPTO_APIS.find((a) => a.id === ex.apiId)
           return (
-            <div key={`${ex.apiId}-${ex.operation}`} className="glass-panel overflow-hidden">
+            // Bouncy Castle has a Java and a C# key generation example: the language keeps the key unique.
+            <div
+              key={`${ex.apiId}-${ex.operation}-${ex.language}`}
+              className="glass-panel overflow-hidden"
+            >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/30">
                 <span className="font-semibold text-foreground">{api?.name ?? ex.apiId}</span>
                 <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">

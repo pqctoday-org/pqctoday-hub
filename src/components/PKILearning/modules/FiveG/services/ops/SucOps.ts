@@ -115,13 +115,13 @@ export async function encryptMSIN(ctx: FiveGService) {
     return `[USIM] Encrypting MSIN via SoftHSM API...
 Algorithm: ${algo.toUpperCase()}
 MSIN Digits: ${msinDigits}
-BCD Encoded: ${msinHex} (${msinBytes.length} bytes)
+BCD Encoded: ${msinHex} (${msinBytes.length} B)
 Key: ${ctx.state.kEncHex}
 IV: ${iv} (zero IV in this demo; TS 33.501 Annex C.3.4 takes the ICB from the KDF output)
 
 > C_Encrypt(CKM_AES_CTR)
 
-[SUCCESS] Ciphertext: ${ctx.state.encryptedMSINHex} (${cipherHex.length / 2} bytes)`
+[SUCCESS] Ciphertext: ${ctx.state.encryptedMSINHex} (${cipherHex.length / 2} B)`
   } catch (e) {
     return `[Error] Encryption failed: ${e}`
   }
@@ -167,7 +167,7 @@ export async function computeMAC(ctx: FiveGService) {
 Algorithm: ${macAlgoName}
 Data: ${
       psc1
-        ? `PSC1 header ‖ ${psc1.header.mode === 2 ? 'ephemeral key ‖ ' : ''}KEM ciphertext ‖ MSIN ciphertext (${cipherBytes.length} bytes, everything before the tag)`
+        ? `PSC1 header ‖ ${psc1.header.mode === 2 ? 'ephemeral key ‖ ' : ''}KEM ciphertext ‖ MSIN ciphertext (${cipherBytes.length} B, everything before the tag)`
         : `Ciphertext ${ctx.state.encryptedMSINHex}`
     }
 Integrity Key (K_mac): ${ctx.state.kMacHex}
@@ -175,10 +175,10 @@ Integrity Key (K_mac): ${ctx.state.kMacHex}
 > C_Sign(${macAlgoName})
 
 [Intermediate Result]
-Full ${macAlgoName} Hash (32 bytes):
+Full ${macAlgoName} Hash (32 B):
 ${fullMacHex}
 
-[SUCCESS] Final MAC Tag (Truncated to 8 bytes):
+[SUCCESS] Final MAC Tag (Truncated to 8 B):
 ${ctx.state.macTagHex}`
   } catch (e) {
     return `[Error] MAC computation failed: ${e}`
@@ -223,11 +223,11 @@ export async function visualizeStructure(ctx: FiveGService) {
     ctx.state.profile === 'B' && uncompressedBHexViz && compressedBHexViz
       ? `
   ── EC Point Encoding (Profile B) ──────────────────────────────
-  UNCOMPRESSED (65 bytes, 04 prefix) — used for ECDH internally:
-    04 || x(32B) || y(32B) — both coordinates required to compute Z
+  UNCOMPRESSED (65 B, 04 prefix) — used for ECDH internally:
+    04 || x(32 B) || y(32 B) — both coordinates required to compute Z
     ${uncompressedBHexViz.substring(0, 64)}...
-  COMPRESSED (33 bytes, 02/03 prefix) — used in SUCI over-the-air:
-    ${compressedBHexViz.startsWith('02') ? '02' : '03'} (y is ${compressedBHexViz.startsWith('02') ? 'even' : 'odd'}) || x(32B) — 32 bytes saved; SIDF recovers y via curve equation
+  COMPRESSED (33 B, 02/03 prefix) — used in SUCI over-the-air:
+    ${compressedBHexViz.startsWith('02') ? '02' : '03'} (y is ${compressedBHexViz.startsWith('02') ? 'even' : 'odd'}) || x(32 B) — 32 B saved; SIDF recovers y via curve equation
     ${compressedBHexViz}
   ────────────────────────────────────────────────────────────────`
       : ''
@@ -237,8 +237,8 @@ export async function visualizeStructure(ctx: FiveGService) {
 
   const schemeOutputDesc =
     ctx.state.profile === 'B'
-      ? 'compressedEphPub(33B) || msinCiphertext || macTag (hex concat)'
-      : 'rawX25519EphPub(32B) || msinCiphertext || macTag (hex concat)'
+      ? 'compressedEphPub(33 B) || msinCiphertext || macTag (hex concat)'
+      : 'rawX25519EphPub(32 B) || msinCiphertext || macTag (hex concat)'
 
   return `═══════════════════════════════════════════════════════════════
             SUCI STRUCTURE VISUALIZATION
@@ -248,12 +248,12 @@ export async function visualizeStructure(ctx: FiveGService) {
   > IMSI: ${parsedSupi}
   > MCC: ${mcc} (USA)
   > MNC: ${mnc} (T-Mobile)
-  > MSIN: ${msin} (BCD: 0x${msinHex} — ${msinBytes.length} bytes)
+  > MSIN: ${msin} (BCD: 0x${msinHex} — ${msinBytes.length} B)
 
 [2. Protected Components (Ciphertext & MAC)]
   > Ciphertext (Encrypted MSIN, BCD):
     ${cipher}
-  > MAC Tag (8-byte HMAC truncation):
+  > MAC Tag (8 B HMAC truncation):
     ${mac}
 ${profileBKeyNote}
 [3. Assembled SUCI (Privacy Preserving ID)]
@@ -313,17 +313,17 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
 ── Profile B: Ephemeral Public Key Encoding ──────────────────────
   Two valid EC point encodings exist for P-256 (secp256r1):
 
-  UNCOMPRESSED (65 bytes, prefix 04):
+  UNCOMPRESSED (65 B, prefix 04):
     Used internally for ECDH key agreement (§C.3.2).
-    Format: 04 || x(32 bytes) || y(32 bytes)
+    Format: 04 || x(32 B) || y(32 B)
     Why: ECDH requires both x and y coordinates to compute the
          shared secret. The full point is needed by the recipient.
     ${uncompressedBHex}
 
-  COMPRESSED (33 bytes, prefix 02/03):
+  COMPRESSED (33 B, prefix 02/03):
     Used in the over-the-air SUCI scheme output (§C.4 reference vectors).
-    Format: 02 (y even) or 03 (y odd) || x(32 bytes)
-    Why: Saves 32 bytes on the radio interface. The receiver (SIDF)
+    Format: 02 (y even) or 03 (y odd) || x(32 B)
+    Why: Saves 32 B on the radio interface. The receiver (SIDF)
          can reconstruct y from x and the curve equation y²=x³-3x+b.
     ${compressedBHex}
 
@@ -332,7 +332,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
       : ''
 
   const displayKey = rawEphPubHex
-    ? `${rawEphPubHex.substring(0, 32)}... (${rawEphPubHex.length / 2} bytes, ${profile === 'A' ? '32-byte X25519 raw key' : '33-byte P-256 compressed key'})`
+    ? `${rawEphPubHex.substring(0, 32)}... (${rawEphPubHex.length / 2} B, ${profile === 'A' ? '32 B X25519 raw key' : '33 B P-256 compressed key'})`
     : '[Missing EphKey]'
 
   return `═══════════════════════════════════════════════════════════════
@@ -348,17 +348,17 @@ Step 1: Gathering Components (per 3GPP TS 23.003 §8.3)
 ${profileBKeyBlock}
 Step 2: Scheme Output Fields (hex-concatenated, no separators)
   > Ephemeral Public Key: ${displayKey}
-  > MSIN Ciphertext:  ${cipher || '[Missing]'} (${cipher.length / 2 || 0} bytes)
-  > MAC Tag:          ${mac || '[Missing]'} (${mac.length / 2 || 0} bytes)
+  > MSIN Ciphertext:  ${cipher || '[Missing]'} (${cipher.length / 2 || 0} B)
+  > MAC Tag:          ${mac || '[Missing]'} (${mac.length / 2 || 0} B)
 
-Step 3: schemeOutput = ${profile === 'B' ? 'compressedEphPub(33B)' : 'rawX25519EphPub(32B)'} || msinCipher || macTag
+Step 3: schemeOutput = ${profile === 'B' ? 'compressedEphPub(33 B)' : 'rawX25519EphPub(32 B)'} || msinCipher || macTag
   ${schemeOutputHex.substring(0, 64)}${schemeOutputHex.length > 64 ? '...' : ''}
 
 Step 4: Final SUCI String (3GPP TS 23.003 §8.3 format)
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   ${suciString.substring(0, 120)}${suciString.length > 120 ? '...' : ''}
 
-Step 5: SUCI Hex Encoding (${suciBytes.length} bytes)
+Step 5: SUCI Hex Encoding (${suciBytes.length} B)
   ${suciHex.substring(0, 64)}${suciHex.length > 64 ? '...' : ''}
 
 [SUCCESS] SUCI assembled per 3GPP TS 23.003 §8.3. Ready for transmission over the air interface.`
@@ -374,7 +374,7 @@ function describePsc1(ctx: FiveGService, step: 'visualize' | 'assemble'): string
             ${title}
 ═══════════════════════════════════════════════════════════════`
   if (!ctx.state.macTagHex || !/^[0-9a-f]{16}$/i.test(ctx.state.macTagHex))
-    return `${banner}\n[Error] The 8-byte MAC tag is missing: run the MAC step first.`
+    return `${banner}\n[Error] The 8 B MAC tag is missing: run the MAC step first.`
   let wire: Uint8Array
   let header: Psc1Header
   try {
@@ -400,17 +400,17 @@ function describePsc1(ctx: FiveGService, step: 'visualize' | 'assemble'): string
     '[1. Subscription Permanent Identifier (SUPI), never transmitted in clear]',
     `  > IMSI: ${supi}  (MCC ${header.mcc}, MNC ${header.mnc}, MSIN ${msinDigits})`,
     '',
-    `[2. PSC1 envelope: ${wire.length} bytes, mode ${header.mode} (${hybrid ? 'X25519 + ML-KEM-768 hybrid' : 'pure ML-KEM-768'})]`,
-    `  Header                      ${PSC1_HEADER_BYTES} bytes  ${bytesToHex(wire.subarray(0, PSC1_HEADER_BYTES))}`,
+    `[2. PSC1 envelope: ${wire.length} B, mode ${header.mode} (${hybrid ? 'X25519 + ML-KEM-768 hybrid' : 'pure ML-KEM-768'})]`,
+    `  Header                      ${PSC1_HEADER_BYTES} B  ${bytesToHex(wire.subarray(0, PSC1_HEADER_BYTES))}`,
     `    "PSC1" ‖ mode ‖ MCC ‖ MNC ‖ routing indicator ‖ key ID ‖ MSIN-ciphertext length`,
     hybrid
-      ? `  X25519 ephemeral public key ${parsed.ephemeralPublicKey.length} bytes  ${preview(parsed.ephemeralPublicKey)}`
+      ? `  X25519 ephemeral public key ${parsed.ephemeralPublicKey.length} B  ${preview(parsed.ephemeralPublicKey)}`
       : '  Ephemeral public key        not carried (pure mode)',
-    `  ML-KEM-768 ciphertext       ${parsed.kemCiphertext.length} bytes  ${preview(parsed.kemCiphertext)}`,
-    `  Encrypted MSIN (BCD)        ${parsed.msinCiphertext.length} bytes  ${bytesToHex(parsed.msinCiphertext)}`,
-    `  MAC (HMAC-SHA3-256, cut)    ${parsed.tag.length} bytes  ${bytesToHex(parsed.tag)}`,
+    `  ML-KEM-768 ciphertext       ${parsed.kemCiphertext.length} B  ${preview(parsed.kemCiphertext)}`,
+    `  Encrypted MSIN (BCD)        ${parsed.msinCiphertext.length} B  ${bytesToHex(parsed.msinCiphertext)}`,
+    `  MAC (HMAC-SHA3-256, cut)    ${parsed.tag.length} B  ${bytesToHex(parsed.tag)}`,
     '',
-    `  Total: ${PSC1_HEADER_BYTES} + ${hybrid ? '32 + ' : ''}1088 + ${parsed.msinCiphertext.length} + 8 = ${wire.length} bytes`,
+    `  Total: ${PSC1_HEADER_BYTES} + ${hybrid ? '32 + ' : ''}1088 + ${parsed.msinCiphertext.length} + 8 = ${wire.length} B`,
     `  (${psc1TotalBytes(1, 5).toLocaleString('en-US')} pure / ${psc1TotalBytes(2, 5).toLocaleString('en-US')} hybrid for a 9-digit MSIN)`,
     '  The MAC covers every byte before it, so the header and both public components are authenticated.',
   ]
@@ -420,7 +420,7 @@ function describePsc1(ctx: FiveGService, step: 'visualize' | 'assemble'): string
       `Envelope bytes (hex, first 64 of ${wire.length}):`,
       `  ${bytesToHex(wire.subarray(0, 64))}...`,
       '',
-      `[SUCCESS] PSC1 envelope assembled (${wire.length} bytes). The next step reads only these bytes.`
+      `[SUCCESS] PSC1 envelope assembled (${wire.length} B). The next step reads only these bytes.`
     )
   } else {
     lines.push('', '[SUCCESS] Structure Verified. Ready for Transmission.')
@@ -535,7 +535,7 @@ ${PSC1_FORMAT_LABEL}; not a TS 23.003 SUCI encoding.`
     return `${header}\n\n[RESULT] SUPI Recovered: [REJECTED — ${e instanceof Error ? e.message : String(e)}]`
   }
   const intro = `[Network Side - PQC]
-1. Receiving ${wire.length} bytes (PSC1). Parsing only those bytes...`
+1. Receiving ${wire.length} B (PSC1). Parsing only those bytes...`
   try {
     const recovery = await recoverPsc1(wire, openSslReceiver(ctx), home)
     const t = recovery.trace
@@ -547,11 +547,11 @@ ${intro}
    > PLMN ${recovery.header.mcc}-${recovery.header.mnc}, key ID ${recovery.header.keyId}: accepted as this home network
 
 2. Decapsulating with the home-network ML-KEM-768 private key...
-   KEM ciphertext: ${parsed.kemCiphertext.length} bytes (taken from the received bytes)
-   Z_kem (32 bytes): ${bytesToHex(t.kemSecret)}
+   KEM ciphertext: ${parsed.kemCiphertext.length} B (taken from the received bytes)
+   Z_kem (32 B): ${bytesToHex(t.kemSecret)}
 ${
   t.ecdhSecret
-    ? `   X25519 ECDH with the TRANSMITTED ephemeral key (${parsed.ephemeralPublicKey.length} bytes): Z_ecdh = ${bytesToHex(t.ecdhSecret)}
+    ? `   X25519 ECDH with the TRANSMITTED ephemeral key (${parsed.ephemeralPublicKey.length} B): Z_ecdh = ${bytesToHex(t.ecdhSecret)}
    Z = SHA256(Z_ecdh ‖ Z_kem) = ${bytesToHex(t.z)}  [combiner is this project's own]`
     : `   Z = Z_kem (pure PQC mode)`
 }
@@ -560,10 +560,10 @@ ${
    > K_enc: ${bytesToHex(t.kEnc)}
    > K_mac: ${bytesToHex(t.kMac)}
 
-4. Verifying MAC (HMAC-SHA3-256 over all ${parsed.macInput.length} bytes before the tag, cut to 8)...
+4. Verifying MAC (HMAC-SHA3-256 over all ${parsed.macInput.length} B before the tag, cut to 8)...
    Recomputed tag: ${bytesToHex(t.recomputedTag)}
    Received tag:   ${bytesToHex(t.receivedTag)}
-   Result: [OK] MAC VALID
+   Result: Valid — MAC verified
 
 5. Decrypting MSIN (AES-256-CTR, zero IV) and BCD-decoding...
    BCD bytes: ${bytesToHex(recovery.msinBcd)}
@@ -575,7 +575,7 @@ ${
       e as Psc1Refusal & { trace?: { recomputedTag: Uint8Array; receivedTag: Uint8Array } }
     ).trace
     const macDetail = trace
-      ? `\n4. Verifying MAC...\n   Recomputed tag: ${bytesToHex(trace.recomputedTag)}\n   Received tag:   ${bytesToHex(trace.receivedTag)}\n   Result: [FAIL] MAC invalid — envelope rejected by SIDF\n\n5. Decrypting MSIN...[ABORTED — MAC verification failed]`
+      ? `\n4. Verifying MAC...\n   Recomputed tag: ${bytesToHex(trace.recomputedTag)}\n   Received tag:   ${bytesToHex(trace.receivedTag)}\n   Result: Invalid — MAC mismatch; envelope rejected by SIDF\n\n5. Decrypting MSIN...[ABORTED — MAC verification failed]`
       : ''
     const reason = e instanceof Error ? e.message : String(e)
     return `${header}
@@ -619,10 +619,10 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
       const macMatch =
         storedTag && recomputedTag && recomputedTag.toLowerCase() === storedTag.toLowerCase()
       macPassed = /^[a-fA-F0-9]{16}$/.test(storedTag) && !!macMatch
-      macVerificationLine = `4. Verifying MAC (HMAC-SHA-256, truncated to 8 bytes)...
+      macVerificationLine = `4. Verifying MAC (HMAC-SHA-256, truncated to 8 B)...
    Recomputed tag: ${recomputedTag || '(computation failed)'}
    Stored tag:     ${storedTag || '(missing)'}
-   Result: ${macPassed ? '[OK] MAC VALID' : '[FAIL] MAC missing, invalid or mismatched — SUCI rejected'}`
+   Result: ${macPassed ? 'Valid — MAC verified' : 'Invalid — MAC missing or mismatched; SUCI rejected'}`
     } catch {
       macVerificationLine = '4. Verifying MAC...[ERROR — HMAC computation failed]'
     }

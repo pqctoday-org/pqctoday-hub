@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
-import { CuriousSummaryBanner } from './CuriousSummaryBanner'
+import { ModuleVisualTab } from './ModuleVisualTab'
 import { ModuleCompletionCard } from '../ModuleCompletionCard'
 import { Button } from '@/components/ui/button'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -37,11 +37,11 @@ describe('Learn modal keyboard boundaries', () => {
       render(
         <>
           <Button>Outside control</Button>
-          <CuriousSummaryBanner moduleId={moduleId} />
+          <ModuleVisualTab moduleId={moduleId} />
         </>
       )
       const user = userEvent.setup()
-      const trigger = screen.getAllByRole('button', { name: 'View infographic full size' })[0]
+      const trigger = screen.getByRole('button', { name: 'Open infographic full size' })
       await user.click(trigger)
       const dialog = screen.getByRole('dialog', { name: 'Infographic full view' })
       await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))

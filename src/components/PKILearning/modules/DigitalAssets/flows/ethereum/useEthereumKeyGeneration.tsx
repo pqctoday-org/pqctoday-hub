@@ -55,7 +55,7 @@ await keyGen.generateKeyPair(
 );
 // Software PEM files and raw sample key bytes are retained in the browser.`,
       language: 'javascript',
-      actionLabel: 'Generate Source Key',
+      actionLabel: 'Generate source key',
       diagram: <EthereumFlowDiagram />,
     },
     {
@@ -68,14 +68,14 @@ await keyGen.generateKeyPair(
           the optional HSM session.
           <br /> <br />
           <strong> ECDSA Public Key: </strong> The public key is a point (x, y) on the secp256k1
-          curve. Uncompressed format: 0x04 || x || y (65 bytes total).
+          curve. Uncompressed format: 0x04 || x || y (65 B total).
         </>
       ),
       code: `// Inspect the software public key already derived during key generation.
 const publicKeyHex = keyGen.publicKeyHex;
 // This step also reads its saved PEM file through the OpenSSL service.`,
       language: 'javascript',
-      actionLabel: 'Extract Public Key',
+      actionLabel: 'Extract public key',
     },
     {
       id: 'address',
@@ -83,19 +83,19 @@ const publicKeyHex = keyGen.publicKeyHex;
       description: (
         <>
           Compute the Keccak - 256 <InfoTooltip term="keccak256" /> hash of the public key(excluding
-          the 0x04 prefix) and take the last 20 bytes.Then apply EIP - 55{' '}
-          <InfoTooltip term="eip55" /> checksum for error detection.
+          the 0x04 prefix) and take the last 20 B.Then apply EIP - 55 <InfoTooltip term="eip55" />{' '}
+          checksum for error detection.
           <br /> <br />
           <strong> Why Keccak - 256 ? </strong> Ethereum uses the original Keccak submission, NOT
           the final NIST SHA3-256 standard. They differ in padding.
           <br /> <br />
-          <strong> Address Format: </strong> 0x + 40 hex characters (20 bytes) with mixed case for
+          <strong> Address Format: </strong> 0x + 40 hex characters (20 B) with mixed case for
           checksum.
         </>
       ),
       code: `// JavaScript Execution\nconst hash = keccak_256(rawPubKey);\nconst addressBytes = hash.slice(-20);\nconst address = toChecksumAddress(bytesToHex(addressBytes));`,
       language: 'javascript',
-      actionLabel: 'Generate Source Address',
+      actionLabel: 'Generate source address',
     },
     {
       id: 'gen_recipient_key',
@@ -115,7 +115,7 @@ await recipientKeyGen.generateKeyPair(
   filenames.DST_PUBLIC_KEY
 );`,
       language: 'javascript',
-      actionLabel: 'Generate Recipient Key',
+      actionLabel: 'Generate recipient key',
     },
     {
       id: 'recipient_address',
@@ -132,7 +132,7 @@ await recipientKeyGen.generateKeyPair(
       ),
       code: `// JavaScript Execution\nconst recipientAddress = deriveAddress(recipientPubKey);`,
       language: 'javascript',
-      actionLabel: 'Derive Recipient Address',
+      actionLabel: 'Derive recipient address',
     },
   ]
 

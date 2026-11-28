@@ -38,7 +38,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Signing',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The ML-DSA-65 signature is 3,309 bytes compared to 64 bytes for ECDSA P-256 — a 51x increase. However, signing and verification remain fast because lattice operations are computationally efficient.',
+        'The ML-DSA-65 signature is 3,309 B compared to 64 B for ECDSA P-256 — a 51x increase. However, signing and verification remain fast because lattice operations are computationally efficient.',
       config: { step: 0 },
     },
     {
@@ -60,7 +60,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Packages',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Hybrid mode produces a signature of ~4,741 bytes (4,627 B ML-DSA-87 + 114 B Ed448 = 4,741 B). Red Hat keeps the RSA signature in the package as well: systems that understand the RPM 6 header format verify both signatures, and older systems validate only the RSA signature.',
+        'Hybrid mode produces a signature of ~4,741 B (4,627 B ML-DSA-87 + 114 B Ed448 = 4,741 B). Red Hat keeps the RSA signature in the package as well: systems that understand the RPM 6 header format verify both signatures, and older systems validate only the RSA signature.',
       config: { step: 2 },
     },
     {
@@ -82,7 +82,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Firmware',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "LMS signatures (2,512 bytes per RFC 8554) are smaller than ML-DSA-65 (3,309 bytes) and CNSA 2.0's ML-DSA-87 (4,627 bytes), but require a monotonic state counter that must never be reset or cloned. CNSA 2.0 lists LMS and XMSS for firmware signing in national security systems and its FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted; the FAQ also says NSA wants LMS and XMSS used whenever possible, while ML-DSA is also approved for all signing use cases, so the state management burden is the price of that preference.",
+        "LMS signatures (2,512 B per RFC 8554) are smaller than ML-DSA-65 (3,309 B) and CNSA 2.0's ML-DSA-87 (4,627 B), but require a monotonic state counter that must never be reset or cloned. CNSA 2.0 lists LMS and XMSS for firmware signing in national security systems and its FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted; the FAQ also says NSA wants LMS and XMSS used whenever possible, while ML-DSA is also approved for all signing use cases, so the state management burden is the price of that preference.",
       config: { step: 4 },
     },
   ]

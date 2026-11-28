@@ -58,7 +58,7 @@ export const CONDITIONING_DESCRIPTIONS: Record<ConditioningMode, string> = {
   hash: 'Hash conditioning (SP 800-90C §3.2.1.2 item 1) applies SHA-256 directly to the entropy bitstring. The simplest vetted conditioning function — output length equals the hash digest length (256 bits).',
   hmac: 'HMAC conditioning (SP 800-90C §3.2.1.2 item 2) uses HMAC-SHA-256 with a fixed key (per §3.2.1.1, conditioning keys do not require secrecy and may be fixed or all zeros). Output length equals the hash output length (256 bits).',
   'aes-cmac':
-    'SP 800-90C §3.2.1.3 item 1 specifies CMAC conditioning as conditioned_output_block = CMAC(Key, entropy_bitstring), a 128-bit output for AES, with a key that may be fixed (§3.2.1.1). To show 32 bytes, this demo concatenates two CMAC outputs over domain-separated inputs (0x01 || x and 0x02 || x) — a demo construction, not the single-block call SP 800-90C specifies.',
+    'SP 800-90C §3.2.1.3 item 1 specifies CMAC conditioning as conditioned_output_block = CMAC(Key, entropy_bitstring), a 128-bit output for AES, with a key that may be fixed (§3.2.1.1). To show 32 B, this demo concatenates two CMAC outputs over domain-separated inputs (0x01 || x and 0x02 || x) — a demo construction, not the single-block call SP 800-90C specifies.',
 }
 
 /** Short labels for pipeline visualization */

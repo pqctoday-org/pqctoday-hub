@@ -113,14 +113,14 @@ describe('the learner enters their own count of systems or products', () => {
     const view = renderCalc()
     enterCount('120')
     expect(exportText()).toContain('Systems or products in scenario (your count): 120')
-    expect(exportText()).toContain('| Capital Expenditure | $9.0M |') // 120 x $75K
+    expect(exportText()).toContain('| Capital Expenditure | $9M |') // 120 x $75K
     view.unmount()
 
     mockData = { ...baseMockData, totalProducts: 500 }
     renderCalc()
     enterCount('120')
     expect(exportText()).toContain('Systems or products in scenario (your count): 120')
-    expect(exportText()).toContain('| Capital Expenditure | $9.0M |')
+    expect(exportText()).toContain('| Capital Expenditure | $9M |')
   })
 
   it('adding catalogue products changes neither the scenario cost nor the limit of the field', () => {
@@ -372,13 +372,11 @@ describe('the learner enters their own count of systems or products', () => {
     expect(screen.queryByText(/products? from \/migrate/)).not.toBeInTheDocument()
   })
 
-  it('"Clear all" on the restored-model banner returns the count to the example', () => {
+  it('"Start blank" on the restored-model line returns the count to the example', () => {
     saved.inputs = { productsToMigrate: 300, productsSource: 'entered' }
     renderCalc()
-    const banner = screen
-      .getByText(/Restored your last saved ROI assumptions/)
-      .closest('[role="status"]')!
-    fireEvent.click(within(banner as HTMLElement).getByRole('button', { name: 'Clear all' }))
+    expect(screen.getByText('Seeded from your last saved ROI assumptions')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(countField()).toHaveValue('50')
     expect(screen.getByText('Example: change to your own count')).toBeVisible()
   })
@@ -389,13 +387,17 @@ describe('the comparison wording', () => {
     mockData = { ...baseMockData, isAssessmentComplete: true, assessmentResult: assessment }
     renderCalc()
     enterCount('10')
-    fireEvent.change(screen.getByLabelText(/Capex per Product/i), { target: { value: '25000' } })
+    fireEvent.change(screen.getAllByLabelText(/Capex per Product/i)[0], {
+      target: { value: '25000' },
+    })
     expect(screen.getByText('Within sample comparison band.')).toBeInTheDocument()
     expect(screen.getByLabelText('ROI export')).toHaveTextContent('Within sample comparison band')
     expect(screen.getByLabelText('ROI export')).toHaveTextContent(
       'Same-estate comparison (one-time migration cost)'
     )
-    fireEvent.change(screen.getByLabelText(/Capex per Product/i), { target: { value: '200000' } })
+    fireEvent.change(screen.getAllByLabelText(/Capex per Product/i)[0], {
+      target: { value: '200000' },
+    })
     expect(screen.getByText('Outside sample comparison band.')).toBeInTheDocument()
     expect(screen.getByLabelText('ROI export')).not.toHaveTextContent('independent second estimate')
     expect(

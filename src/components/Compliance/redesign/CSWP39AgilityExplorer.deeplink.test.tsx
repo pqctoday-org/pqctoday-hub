@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Deep-link PR 2 (2026-09-29): `?cswpview=`, `?step=`, `?mtier=`, `?dossier=`.
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -42,7 +43,12 @@ describe('resolveCswp39View', () => {
 function mountExplorer(params: Cswp39Params, onParamsChange = vi.fn(), evref?: string) {
   render(
     <MemoryRouter>
-      <CSWP39AgilityExplorer params={params} onParamsChange={onParamsChange} evref={evref} />
+      <CSWP39AgilityExplorer
+        chrome={{ header: null, notice: null, isPhone: false }}
+        params={params}
+        onParamsChange={onParamsChange}
+        evref={evref}
+      />
     </MemoryRouter>
   )
   return onParamsChange
@@ -62,7 +68,7 @@ describe('CSWP39AgilityExplorer URL state', () => {
     const spy = mountExplorer({})
     fireEvent.click(screen.getByRole('button', { name: /Identify Gaps/ }))
     expect(spy).toHaveBeenLastCalledWith({ step: 'identify-gaps' }, undefined)
-    fireEvent.click(screen.getByRole('tab', { name: 'Explore maturity tiers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
     expect(spy).toHaveBeenLastCalledWith({ cswpview: 'maturity' }, undefined)
   })
 
@@ -85,8 +91,8 @@ describe('CSWP39AgilityExplorer URL state', () => {
 
   it('evref still shows the evidence view (PR 1)', () => {
     mountExplorer({}, vi.fn(), 'CMMC-2.0-MODEL')
-    expect(screen.getByRole('tab', { name: 'Evidence map' })).toHaveAttribute(
-      'aria-selected',
+    expect(screen.getByRole('button', { name: 'Evidence map' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     )
   })
@@ -94,19 +100,20 @@ describe('CSWP39AgilityExplorer URL state', () => {
   it('keeps working without URL wiring', () => {
     render(
       <MemoryRouter>
-        <CSWP39AgilityExplorer />
+        <CSWP39AgilityExplorer chrome={{ header: null, notice: null, isPhone: false }} />
       </MemoryRouter>
     )
-    fireEvent.click(screen.getByRole('tab', { name: 'Explore maturity tiers' }))
-    expect(screen.getByRole('tab', { name: 'Explore maturity tiers' })).toHaveAttribute(
-      'aria-selected',
+    fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
+    expect(screen.getByRole('button', { name: 'Explore maturity tiers' })).toHaveAttribute(
+      'aria-pressed',
       'true'
     )
   })
 
   it('opens the official NIST PDF and never a locally published copy', () => {
     mountExplorer({})
-    const link = screen.getByRole('link', { name: 'Official PDF' })
+    openClosedSections()
+    const link = screen.getByRole('link', { name: /Official PDF/ })
     expect(link).toHaveAttribute(
       'href',
       'https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.39-upd1.pdf'
@@ -117,7 +124,7 @@ describe('CSWP39AgilityExplorer URL state', () => {
 })
 
 describe('CSWP39AgilityExplorer — "Frameworks tagged for this step"', () => {
-  it('opens the framework drawer by id instead of filtering one pillar by label', () => {
+  it('opens the framework viewer by id instead of filtering one pillar by label', () => {
     // Those rows span every pillar; the old jump (tab=compliance, lq=<label>)
     // landed on an empty table for standards and certification bodies.
     const onOpenFramework = vi.fn()
@@ -125,6 +132,7 @@ describe('CSWP39AgilityExplorer — "Frameworks tagged for this step"', () => {
     render(
       <MemoryRouter>
         <CSWP39AgilityExplorer
+          chrome={{ header: null, notice: null, isPhone: false }}
           params={{}}
           onParamsChange={vi.fn()}
           onOpenFramework={onOpenFramework}
@@ -132,11 +140,7 @@ describe('CSWP39AgilityExplorer — "Frameworks tagged for this step"', () => {
         />
       </MemoryRouter>
     )
-    const heading = screen.getByRole('heading', {
-      level: 4,
-      name: /Frameworks tagged for this step/,
-    })
-    const list = heading.nextElementSibling as HTMLElement
+    const list = screen.getByRole('region', { name: /Frameworks tagged for this step/ })
     const first = within(list).getAllByRole('button')[0]
     fireEvent.click(first)
     expect(onOpenFramework).toHaveBeenCalledTimes(1)

@@ -13,6 +13,16 @@ export function currentPageModal(): HTMLElement | null {
   return modals.length > 0 ? modals[modals.length - 1] : null
 }
 
+/**
+ * The shared record viewer the page shows, if any (`RecordViewer` marks itself `data-record-viewer`). It is not modal: the page
+ * around it stays usable, but it sits at the right edge where the docked drawer sits.
+ */
+export function currentRecordViewer(): HTMLElement | null {
+  if (typeof document === 'undefined') return null
+  const viewers = document.querySelectorAll<HTMLElement>('[data-record-viewer]')
+  return viewers.length > 0 ? viewers[viewers.length - 1] : null
+}
+
 function subscribeToModals(onChange: () => void): () => void {
   let frame = 0
   const schedule = () => {
@@ -43,5 +53,14 @@ const noSubscription = (): (() => void) => () => {}
  */
 export function usePageModal(enabled = true): HTMLElement | null {
   const snapshot = useCallback(() => (enabled ? currentPageModal() : null), [enabled])
+  return useSyncExternalStore(enabled ? subscribeToModals : noSubscription, snapshot, () => null)
+}
+
+/**
+ * The page's open record viewer (re-read as viewers open and close), or null. With `enabled` false nothing is watched and the
+ * result is null.
+ */
+export function useRecordViewer(enabled = true): HTMLElement | null {
+  const snapshot = useCallback(() => (enabled ? currentRecordViewer() : null), [enabled])
   return useSyncExternalStore(enabled ? subscribeToModals : noSubscription, snapshot, () => null)
 }

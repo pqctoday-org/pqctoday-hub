@@ -596,7 +596,7 @@ export function splitBytes2of3(
   for (let i = 0; i < secret.length; i++) {
     // eslint-disable-next-line security/detect-object-injection
     const a0 = secret[i]
-    // eslint-disable-next-line security/detect-object-injection
+
     const a1 = slopeSeed[i % slopeSeed.length] || 0x5a
     // eslint-disable-next-line security/detect-object-injection
     s1[i] = a0 ^ gfMul(a1, 1)
@@ -684,7 +684,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     id: 'pq-seed-derivation',
     productLabel: 'Wallet Seed -> ML-DSA ξ / ML-KEM (d, z) Construction',
     statement:
-      'Deriving 32-byte FIPS 204/203 key-generation seeds from a single wallet master seed using hardened HMAC derivation; no xpub watch-only equivalent.',
+      'Deriving 32 B FIPS 204/203 key-generation seeds from a single wallet master seed using hardened HMAC derivation; no xpub watch-only equivalent.',
     correctPart: 'seed-derivation',
     correctMaturity: 'research',
     explanation:
@@ -695,7 +695,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     id: 'sig-size-airgap',
     productLabel: 'FIPS 204 / 205 Signature Payloads Over QR / USB / BLE',
     statement:
-      'Transmitting 2,420-byte ML-DSA-44, 7,856-byte SLH-DSA-128s, or 17,088-byte SLH-DSA-128f signatures across air-gapped QR frames and on-device clear-signing parsers.',
+      'Transmitting 2,420 B ML-DSA-44, 7,856 B SLH-DSA-128s, or 17,088 B SLH-DSA-128f signatures across air-gapped QR frames and on-device clear-signing parsers.',
     correctPart: 'channel-display',
     correctMaturity: 'standard',
     explanation:

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useMemo, useState } from 'react'
-import { Rocket } from 'lucide-react'
 import { OpsChecklist, type ChecklistSection } from '@/components/PKILearning/common/OpsChecklist'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import type { RoadmapOutput } from '../types'
-import { ExportableArtifact } from '../../../common/executive'
+import { Expander, RoleButton, verbLabel } from '@/components/grammar'
+import { copyToClipboard } from '@/utils/clipboard'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CanaryRollbackExercise } from './CanaryRollbackExercise'
 import {
@@ -16,6 +15,9 @@ import {
   interpretRetirementPacket,
   retirementPacketMarkdown,
 } from './retirementEvidenceSample'
+import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
+import { downloadArtifact } from '@/components/PKILearning/common/executive/artifactDownload'
+import { formatDateStamp } from '@/lib/format'
 
 // Exported (07192026, Batch 3) for the simulation's real-tool doc generator —
 // the sim's sample playbook is the tool's own real checklist content.
@@ -233,6 +235,11 @@ interface DeploymentPlaybookProps {
   roadmapOutput?: RoadmapOutput | null
 }
 
+export const DEPLOYMENT_SAMPLE_ITEMS = [
+  ...DEPLOYMENT_PLAYBOOK_SECTIONS[0].items,
+  ...DEPLOYMENT_PLAYBOOK_SECTIONS[1].items.slice(0, 2),
+].map((item) => item.id)
+
 export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapOutput }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
@@ -270,17 +277,27 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
   // same shape into inputs, but nothing ever read it back until this fix:
   // OpsChecklist always started checkedItems as an empty Set, so a saved
   // playbook looked reset on every remount despite the save succeeding.
-  const savedInputs = useSavedArtifactInputs<{ checkedItems: string[] }>('deployment-playbook')
+  const savedInputs = useSavedArtifactInputs<{ checkedItems: string[]; sample?: boolean }>(
+    'deployment-playbook'
+  )
 
   const handleSave = useCallback(
-    ({ markdown, checkedItems }: { markdown: string; checkedItems: string[] }) => {
+    ({
+      markdown,
+      checkedItems,
+      sample,
+    }: {
+      markdown: string
+      checkedItems: string[]
+      sample?: boolean
+    }) => {
       addExecutiveDocument({
         id: `deployment-playbook-${Date.now()}`,
         moduleId: 'migration-program',
         type: 'deployment-playbook',
-        title: `PQC Deployment Playbook — ${new Date().toLocaleDateString()}`,
+        title: `PQC Deployment Playbook — ${formatDateStamp(new Date())}`,
         data: markdown,
-        inputs: { checkedItems },
+        inputs: { checkedItems, ...(sample ? { sample: true } : {}) },
         createdAt: Date.now(),
       })
     },
@@ -288,17 +305,16 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
   )
 
   const [retirementSnapshot, setRetirementSnapshot] = useState(RETIREMENT_PACKETS[0].label)
+  const [packetCopied, setPacketCopied] = useState(false)
   const packet =
     RETIREMENT_PACKETS.find((entry) => entry.label === retirementSnapshot) ?? RETIREMENT_PACKETS[0]
   const interpretation = interpretRetirementPacket(packet)
 
   return (
     <div className="space-y-3">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Rocket size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-base font-semibold text-foreground">Methodology</h2>
-          <p className="text-xs text-muted-foreground mt-1">
+      <Expander title="Methodology">
+        <div className="space-y-1 type-small text-muted-foreground">
+          <p>
             Related reading: NIST CSWP.39 §4 discusses system implementations; §4.6 describes an
             external gateway that can help provide crypto agility when legacy components cannot be
             changed directly. The lifecycle checklist below is a Hub planning example. Its
@@ -306,87 +322,110 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
             prescribed by NIST. A gateway can change the architecture while embedded legacy
             cryptography remains unchanged.
           </p>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p>
             {RETIREMENT_SAMPLE_SCOPE} Module validation, algorithm tests and vulnerability scans
             answer different questions; none alone shows that an old deployment path was removed.
           </p>
         </div>
-      </div>
+      </Expander>
       {effectiveRoadmapOutput && effectiveRoadmapOutput.milestones.length > 0 && roadmapSummary && (
         <PreFilledBanner
+          sources={[roadmapOutput ? 'Step 1' : 'your last Roadmap Builder export']}
           summary={`${effectiveRoadmapOutput.milestones.length} roadmap milestone${effectiveRoadmapOutput.milestones.length !== 1 ? 's' : ''} ${roadmapOutput ? 'from Step 1' : 'from your last Roadmap Builder export'} are available for reference. Phases covered: ${roadmapSummary}.`}
         />
       )}
-      <CanaryRollbackExercise />
-      <section
-        aria-label="Fictional retirement worked sample"
-        className="glass-panel p-4 space-y-3"
-      >
-        <h2 className="text-base font-semibold">
-          Records archiving and retrieval service: retirement example
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Compare the supplied inventory, route configuration, connection trust and batch-reader
-          references. Removing a gateway alone can leave a direct legacy fallback.
-        </p>
-        <FilterDropdown
-          label="Fictional snapshot"
-          ariaLabel="Fictional snapshot"
-          items={RETIREMENT_PACKETS.map((entry) => entry.label)}
-          selectedId={retirementSnapshot}
-          onSelect={setRetirementSnapshot}
-          hideDefaultOption
-        />
-        <p role="status" aria-label="Retirement sample result" className="text-sm font-semibold">
-          {interpretation.status === 'consistent'
-            ? 'Consistent for the declared sample paths'
-            : 'Incomplete: old paths or evidence gaps remain'}
-        </p>
-        <ul className="list-disc pl-5 text-sm">
-          {[...interpretation.remaining, ...interpretation.issues].map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <p className="text-sm text-muted-foreground">{RETIREMENT_PACKET_LIMIT}</p>
-        <p className="text-sm text-muted-foreground">
-          In your production tools, compare inventory and configuration, trace trust and
-          dependencies, and target every old path plus a replacement control. Retain configuration
-          identity, observation time, tool/version and outcome.
-        </p>
-        <ExportableArtifact
-          title="Inspect or copy the fictional packet"
-          filename="fictional-retirement-packet"
-          formats={['markdown', 'csv']}
-          csvData={decisionModelToCsv({
-            samplePacket: packet,
-            decisionBrief: retirementPacketMarkdown(packet),
-          })}
-          exportData={retirementPacketMarkdown(packet)}
-        >
-          <div className="grid gap-3 md:grid-cols-2">
-            <div>
-              <h3 className="text-sm font-semibold">Before cutover records</h3>
-              <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
-                {JSON.stringify(RETIREMENT_PACKETS[0], null, 2)}
-              </pre>
+      <Expander title="Decide whether to roll back the canary">
+        <CanaryRollbackExercise hideHeading />
+      </Expander>
+      <Expander title="Records archiving and retrieval service: retirement example">
+        <section aria-label="Fictional retirement worked sample" className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Compare the supplied inventory, route configuration, connection trust and batch-reader
+            references. Removing a gateway alone can leave a direct legacy fallback.
+          </p>
+          <FilterDropdown
+            label="Fictional snapshot"
+            ariaLabel="Fictional snapshot"
+            items={RETIREMENT_PACKETS.map((entry) => entry.label)}
+            selectedId={retirementSnapshot}
+            onSelect={setRetirementSnapshot}
+            hideDefaultOption
+          />
+          <p role="status" aria-label="Retirement sample result" className="text-sm font-semibold">
+            {interpretation.status === 'consistent'
+              ? 'Consistent for the declared sample paths'
+              : 'Incomplete: old paths or evidence gaps remain'}
+          </p>
+          <ul className="list-disc pl-5 text-sm">
+            {[...interpretation.remaining, ...interpretation.issues].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted-foreground">{RETIREMENT_PACKET_LIMIT}</p>
+          <p className="text-sm text-muted-foreground">
+            In your production tools, compare inventory and configuration, trace trust and
+            dependencies, and target every old path plus a replacement control. Retain configuration
+            identity, observation time, tool/version and outcome.
+          </p>
+          {/* A sample to read, not a tool output: it has a Copy, and no export bar of its own. */}
+          <section aria-label="Fictional retirement packet" className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Inspect or copy the fictional packet</h3>
+              <RoleButton
+                onClick={async () => {
+                  if (await copyToClipboard(retirementPacketMarkdown(packet))) {
+                    setPacketCopied(true)
+                    setTimeout(() => setPacketCopied(false), 2000)
+                  }
+                }}
+              >
+                {packetCopied ? 'Copied' : verbLabel('copy')}
+              </RoleButton>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold">Selected records and observations</h3>
-              <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
-                {JSON.stringify(packet, null, 2)}
-              </pre>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div>
+                <h4 className="text-sm font-semibold">Before cutover records</h4>
+                <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
+                  {JSON.stringify(RETIREMENT_PACKETS[0], null, 2)}
+                </pre>
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold">Selected records and observations</h4>
+                <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
+                  {JSON.stringify(packet, null, 2)}
+                </pre>
+              </div>
             </div>
-          </div>
-        </ExportableArtifact>
-        <p className="text-xs text-muted-foreground">
-          Inspecting this sample does not complete or save the separate planning checklist below.
-        </p>
-      </section>
+          </section>
+          <p className="text-xs text-muted-foreground">
+            Inspecting this sample does not complete or save the separate planning checklist below.
+          </p>
+        </section>
+      </Expander>
       <OpsChecklist
         title={DEPLOYMENT_PLAYBOOK_TITLE}
         description={DEPLOYMENT_PLAYBOOK_DESCRIPTION}
         sections={DEPLOYMENT_PLAYBOOK_SECTIONS}
         onSave={handleSave}
+        onPrint={() => window.print()}
+        extraDownloads={(['markdown', 'csv'] as const).map((format) => ({
+          id: `fictional-retirement-packet-${format}`,
+          label:
+            format === 'csv'
+              ? 'Fictional retirement packet (CSV)'
+              : 'Fictional retirement packet (Markdown)',
+          onSelect: () => {
+            const markdown = retirementPacketMarkdown(packet)
+            return downloadArtifact(format, {
+              markdown,
+              csv: decisionModelToCsv({ samplePacket: packet, decisionBrief: markdown }),
+              title: 'Fictional retirement packet',
+              filename: 'fictional-retirement-packet',
+            })
+          },
+        }))}
+        sampleItems={DEPLOYMENT_SAMPLE_ITEMS}
+        initialSample={savedInputs?.sample}
         initialCheckedItems={savedInputs?.checkedItems}
       />
     </div>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
   TreePine,
   ArrowRight,
@@ -48,12 +49,11 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-3">
           Post-quantum digital signatures are dramatically larger than their classical counterparts.
           This model uses a raw <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature
-          input of <strong>64 bytes</strong>, an{' '}
-          <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is{' '}
-          <strong>2,420 bytes</strong> &mdash; a <strong>37&times;</strong> increase. In a typical
-          TLS handshake the server sends a leaf and one intermediate certificate (two public keys
-          and two certificate signatures; the root is already in the client&apos;s trust store),
-          signs the handshake once more in CertificateVerify, and usually adds Certificate
+          input of <strong>64 B</strong>, an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
+          signature is <strong>2,420 B</strong> &mdash; a <strong>37&times;</strong> increase. In a
+          typical TLS handshake the server sends a leaf and one intermediate certificate (two public
+          keys and two certificate signatures; the root is already in the client&apos;s trust
+          store), signs the handshake once more in CertificateVerify, and usually adds Certificate
           Transparency <InlineTooltip term="SCT">SCTs</InlineTooltip>.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -136,8 +136,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               <p className="text-xs text-muted-foreground">
                 Each certificate holder receives a compact <strong>inclusion proof</strong>: the
                 chain of sibling hashes from their leaf up to the root. Its size depends only on how
-                large the subtree is: 384 bytes for a standalone certificate&apos;s subtree of
-                around 2,500 certificates (12 hashes &times; 32 bytes).
+                large the subtree is: 384 B for a standalone certificate&apos;s subtree of around
+                2,500 certificates (12 hashes &times; 32 B).
               </p>
             </div>
           </div>
@@ -514,7 +514,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* CTA */}
-      <section className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="text-center">
           <h3 className="text-lg font-bold text-foreground mb-2">Ready to Build?</h3>
           <p className="text-sm text-muted-foreground mb-4">
@@ -529,7 +529,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <TreePine size={16} /> Start the Workshop <ArrowRight size={16} />
           </Button>
         </div>
-      </section>
+      </ReaderSection>
       <ReadingCompleteButton />
     </div>
   )

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ChartBlockBoundary as BlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { buildFlagUrl } from '@/utils/endorsement'
 import { InventoryAnswerComparison } from '@/components/ui/InventoryAnswerComparison'
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { flushSync } from 'react-dom'
-import { motion } from 'framer-motion'
-import { FileBarChart, ClipboardCheck, AlertCircle, ArrowRight } from 'lucide-react'
+import { FileBarChart, AlertCircle } from 'lucide-react'
 import { ReportContent } from './ReportContent'
 import { ReportToc } from './ReportToc'
 import { ReportNextSteps } from './ReportNextSteps'
@@ -18,9 +19,9 @@ import {
 } from '@/components/PKILearning/common/WorkshopOperationLog'
 import { useModuleStore } from '../../store/useModuleStore'
 import { useWorkflowPhaseTracker } from '@/hooks/useWorkflowPhaseTracker'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileReportView } from '@/components/Mobile/screens/MobileReportView'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import {
   useResolvedSharedReportState,
   sampleReportView,
@@ -28,7 +29,15 @@ import {
 } from '@/hooks/useResolvedSharedReport'
 import { buildReportToc } from './reportTocModel'
 import { usePhaseFilter } from '@/hooks/usePhaseFilter'
-import { PageHeader } from '../common/PageHeader'
+import {
+  ListPage,
+  NoticeLine,
+  PageHeader,
+  BlockFrame,
+  type ShapeSection,
+} from '@/components/grammar'
+import { HubLensRow } from '@/components/shared/HubLensRow'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logReportViewed, logReportCta } from '@/utils/analytics'
 import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { PersonaSuggestionCard } from '@/components/Assess/PersonaSuggestionCard'
@@ -37,6 +46,17 @@ import { useAwarenessScore } from '@/hooks/useAwarenessScore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildReportShareUrl } from './sections/reportContentActions'
+import { ReportSummary, answersGiven } from './ReportSummary'
+import { TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
+
+const planningIssueUrl = buildFlagUrl({
+  category: 'pqc-tool-endorsement',
+  title: 'Report summary failed to load',
+  resourceType: 'Hub page',
+  resourceId: 'Assessment report',
+  resourceDetails: 'The assessment report summary could not load.',
+  pageUrl: '/report',
+})
 
 /**
  * Persona-flavored maturity tier chip rendered just under the page header
@@ -82,26 +102,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // simEmbed: rendered headless inside the simulation — the page chrome
   // (breadcrumb + PageHeader) is hidden so the sim's own header stays on top.
   // ReportView only reads searchParams (no writes), so no URL isolation is needed.
-  const isMobileShell = useIsMobileShell()
-  // Print page widths can satisfy the phone breakpoint; keep the full report
-  // for print instead of replacing it with the phone highlights/index.
-  const [isPrinting, setIsPrinting] = useState(() =>
-    typeof window.matchMedia === 'function' ? window.matchMedia('print').matches : false
-  )
-  useEffect(() => {
-    const media = typeof window.matchMedia === 'function' ? window.matchMedia('print') : null
-    const change = (event: MediaQueryListEvent) => setIsPrinting(event.matches)
-    const before = () => flushSync(() => setIsPrinting(true))
-    const after = () => setIsPrinting(false)
-    media?.addEventListener('change', change)
-    window.addEventListener('beforeprint', before)
-    window.addEventListener('afterprint', after)
-    return () => {
-      media?.removeEventListener('change', change)
-      window.removeEventListener('beforeprint', before)
-      window.removeEventListener('afterprint', after)
-    }
-  }, [])
+  const phoneGutter = usePhoneGutter(simEmbed)
+  const isPhone = useIsMobileShell()
+  const forYou = usePersonaForYou('/report')
   const { assessmentStatus, getInput, setResult, lastResult } = useAssessmentStore()
   const livePersona = usePersonaStore((state) => state.selectedPersona)
   const [searchParams] = useSearchParams()
@@ -123,15 +126,14 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // stages so React can paint a progress log while the pipeline grinds.
   // First-mount on a comprehensive assessment is 800-1500ms on slow machines;
   // each yield gives the browser ~16ms to paint, so the bar animates.
+  const [computeAttempt, setComputeAttempt] = useState(0)
   const [computeState, setComputeState] = useState<{
-    /** The input the pipeline is running (or last ran) for. */
-    inputKey: string | null
     result: ReturnType<typeof computeAssessment> | null
     /** The input `result` was computed from — lags `inputKey` while a recompute runs. */
     resultInputKey: string | null
     log: LogEntry[]
     computing: boolean
-  }>({ inputKey: null, result: null, resultInputKey: null, log: [], computing: false })
+  }>({ result: null, resultInputKey: null, log: [], computing: false })
 
   useEffect(() => {
     let cancelled = false
@@ -142,10 +144,13 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       // earlier useMemo served).
       // A run still in flight is restarted rather than skipped: this effect's
       // cleanup cancels it, so skipping would leave the stale result on screen.
-      if (computeState.inputKey === inputKey && computeState.result && !computeState.computing)
+      if (
+        computeState.resultInputKey === inputKey &&
+        computeState.result &&
+        !computeState.computing
+      )
         return
       setComputeState((prev) => ({
-        inputKey,
         // Keep the previously-computed result on screen while we re-run, so a
         // persona toggle or answer edit updates the report in place instead of
         // swapping it for the loading screen (which also drops scroll position
@@ -187,7 +192,6 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         })
     } else if (assessmentStatus === 'complete' && lastResult) {
       setComputeState({
-        inputKey: null,
         result: lastResult,
         resultInputKey: null,
         log: [],
@@ -195,7 +199,6 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       })
     } else {
       setComputeState({
-        inputKey: null,
         result: null,
         resultInputKey: null,
         log: [],
@@ -206,7 +209,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputKey, assessmentStatus, lastResult, linkedScope])
+  }, [inputKey, assessmentStatus, lastResult, linkedScope, computeAttempt])
 
   const ownResult = computeState.result
   const reportComputing = computeState.computing
@@ -215,6 +218,30 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // The input key whose result was last persisted (`undefined` = nothing yet),
   // so a recompute after an answer edit or persona change is written again.
   const persistedKeyRef = useRef<string | null | undefined>(undefined)
+  // "The full report" is a closed section: a tile or card that points into it opens it first.
+  const [fullOpen, setFullOpen] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  useEffect(() => {
+    // Browsers snapshot the DOM immediately after beforeprint returns.
+    const before = () => flushSync(() => setPrinting(true))
+    const after = () => setPrinting(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
+  const reveal = useCallback((sectionId: string) => {
+    setFullOpen(true)
+    window.setTimeout(
+      () =>
+        document
+          .getElementById(`report-section-${sectionId}`)
+          ?.scrollIntoView({ behavior: 'smooth' }),
+      80
+    )
+  }, [])
   const [expandToken, setExpandToken] = useState(0)
   const [collapseToken, setCollapseToken] = useState(0)
   const handleExpandAll = useCallback(() => setExpandToken((t) => t + 1), [])
@@ -229,9 +256,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // have no sender score to honor and must be recomputed best-effort.
   //
   // Resolution itself lives in `useResolvedSharedReport` (shared with
-  // MobileReportView, passed down as a prop below) — extracted 2026-09-07
-  // both so mobile stops having no shared/example resolution at all, and so
-  // a same-route `?share=`/`?example=` change re-resolves instead of being
+  // a hook) — so a same-route `?share=`/`?example=` change re-resolves instead of being
   // missed by a mount-only guard.
   // No link and no assessment of their own: show the worked example (with a
   // "sample" banner) instead of an empty page. Never inside the simulation,
@@ -333,33 +358,28 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
     return () => clearPageActions()
   }, [simEmbed, result, isShared, sharedLinkPending])
 
-  // Placed after every hook above (React rules; the desktop-only ones just
-  // run and are discarded) but before ALL desktop JSX — including the
-  // loading and empty states below, both of which this screen replaces with
-  // its own (its own computeAssessment() call is synchronous, so the
-  // desktop-only progress-log loading UI is decoration this screen skips
-  // entirely) — a pure early return with zero risk to the flag-off path
-  // (Rule 1). ReportEmbed.tsx renders this same component inside the
-  // simulation via simEmbed, so simEmbed must win over isMobileShell
-  // regardless of viewport width, same as Threats/Library/Compliance/
-  // Migrate/Assess.
-  if (sharedLinkPending) {
+  if (!sharedView && !sharedLinkPending && reportLogEntries.at(-1)?.status === 'error') {
     return (
-      <div role="status" className="p-6 text-sm text-muted-foreground">
-        Opening shared report…
+      <div className={phoneGutter}>
+        {!simEmbed && (
+          <PageHeader eyebrow="Report" title="PQC Assessment Report" titleClassName="page-title" />
+        )}
+        <BlockFrame
+          title="Assessment report"
+          status="error"
+          errorThing="your assessment report"
+          onReport={() => window.open(planningIssueUrl, '_blank', 'noopener,noreferrer')}
+          onRetry={() => setComputeAttempt((attempt) => attempt + 1)}
+        />
       </div>
     )
   }
 
-  if (isMobileShell && !simEmbed && !isPrinting) {
-    // sharedView resolved once above (useResolvedSharedReport), not
-    // re-derived here — mobile gets the identical shared/example report a
-    // desktop reader on the same link would see, instead of none at all.
+  if (sharedLinkPending) {
     return (
-      <>
-        {!sharedView && <OwnReportProgressTracker />}
-        <MobileReportView sharedView={sharedView} />
-      </>
+      <div role="status" className={cn('p-6 text-sm text-muted-foreground', phoneGutter)}>
+        Opening shared report…
+      </div>
     )
   }
 
@@ -369,7 +389,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // that result is already fully computed.
   if (!sharedView && !result && reportComputing) {
     return (
-      <div className="animate-fade-in">
+      <div className={cn('animate-fade-in', phoneGutter)}>
         <div className="max-w-xl mx-auto py-12">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center p-4 rounded-full bg-muted mb-4">
@@ -397,207 +417,256 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // rather than surfaced as an error — falls through to this same screen).
   if (!result) {
     const isCurious = selectedPersona === 'curious'
-    return (
-      <div className="animate-fade-in">
-        <div className="max-w-lg mx-auto text-center py-16">
-          <div className="inline-flex items-center justify-center p-4 rounded-full bg-muted mb-6">
-            <FileBarChart className="text-muted-foreground" size={32} />
-          </div>
-          {/* Wave A (2026-09-18): on the standalone route this empty state IS
-              the page, so it carries the h1 (axe `page-has-heading-one`).
-              Inside the simulation (simEmbed) the pane stays headless — h2,
-              as WP5.7 required. */}
-          {simEmbed ? (
-            <h2 className="text-2xl font-bold mb-3 font-display text-heading">No Report Yet</h2>
-          ) : (
-            <h1 className="text-2xl font-bold mb-3 font-display text-heading">No Report Yet</h1>
-          )}
-          <p className="text-muted-foreground mb-6">
-            {isCurious
-              ? 'Curious what a finished report looks like? Browse an example before committing to the assessment — or jump straight in.'
-              : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions, and suggested learning steps — or open a worked example first.'}
-          </p>
-          {!simEmbed && (
-            <p className="mx-auto mb-6 max-w-2xl text-sm text-muted-foreground">
-              The report turns assessment answers into a learning view of possible cryptographic
-              exposure, candidate priorities, and evidence to investigate. Use the example to
-              understand the model, then complete the assessment when you are ready to explore how
-              different answers change the output.
-            </p>
-          )}
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {/* RP-5: the worked example used to render only for the curious
-                persona. Every other persona hit this screen with no way to
-                see one — including an executive arriving from the persona
-                board's own "See a finished example" CTA, which pointed at
-                bare `/report`. That CTA now deep-links to `?example=1`, and
-                the link below is ungated so the empty state is never a dead
-                end for anyone who lands here by another route. */}
-            <Link
-              to={EXAMPLE_REPORT_URL}
-              onClick={() => logReportCta('view-example')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-card text-foreground font-medium hover:border-primary/40 hover:bg-muted transition-colors"
-            >
-              <FileBarChart size={16} />
-              See an example report
-            </Link>
-            <Link
-              to="/assess"
-              onClick={() => logReportCta('start-assessment')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-primary-foreground font-bold transition-all duration-200 bg-primary border-2 border-ink hover:bg-primary/90"
-            >
-              <ClipboardCheck size={18} />
-              Start Assessment
-              <ArrowRight size={16} />
-            </Link>
-          </div>
+    const emptyNote = `${
+      isCurious
+        ? 'Curious what a finished report looks like? Browse an example before committing to the assessment, or jump straight in.'
+        : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions and suggested learning steps, or open a worked example first.'
+    } The report turns assessment answers into a learning view of possible cryptographic exposure, candidate priorities, and evidence to investigate. Use the example to understand the model, then complete the assessment when you are ready to explore how different answers change the output.`
+    // Inside the simulation the pane stays headless: the block alone, under an H2.
+    if (simEmbed)
+      return (
+        <div className={cn('animate-fade-in', phoneGutter)}>
+          <BlockFrame
+            title="No Report Yet"
+            hideTitle={false}
+            status="empty"
+            emptyTitle="No report yet."
+            emptyNote={emptyNote}
+            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+          />
         </div>
-      </div>
+      )
+    return (
+      <ListPage
+        className={cn('animate-fade-in', phoneGutter)}
+        header={
+          <PageHeader
+            eyebrow="Report"
+            title="PQC Assessment Report"
+            summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+            titleClassName="page-title"
+            forYou={forYou}
+          />
+        }
+        notice={
+          <NoticeLine
+            notA="a system scan or a legal or compliance determination"
+            action={{
+              label: 'See an example report',
+              href: EXAMPLE_REPORT_URL,
+              onClick: () => logReportCta('view-example'),
+            }}
+          />
+        }
+        main={
+          <BlockFrame
+            title="Your report"
+            hideTitle={false}
+            status="empty"
+            emptyTitle="No report yet."
+            emptyNote={emptyNote}
+            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+          />
+        }
+      />
     )
   }
 
-  return (
-    <div className="animate-fade-in">
-      {!sharedView && <OwnReportProgressTracker />}
-      {!simEmbed && (
-        <PageHeader
-          icon={FileBarChart}
-          title="PQC Assessment Report"
-          description="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
-        />
-      )}
+  const filters = (
+    <HubLensRow
+      facetKey="report"
+      persona={selectedPersona}
+      locked={!!sharedView}
+      isPhone={isPhone}
+    />
+  )
 
-      {!simEmbed && <PersonaPageNote route="/report" className="mb-4" />}
-
-      {!simEmbed && (
-        <div className="mb-4 rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">How to read this report:</strong> use it to learn,
-          compare priorities and decide what evidence to collect next. It is not a system scan,
-          measured risk probability, legal or compliance determination, certification result, or
-          substitute for an organization-specific engineering review.
-        </div>
-      )}
-
-      {!sharedView && <MaturityTierChip />}
-
-      {!sharedView && <PersonaSuggestionCard />}
-
-      {/* ACCURACY-0708-2: this is now literally true — a shared/example view
-          is rendered entirely from `sharedView.result`, never written into
-          the recipient's own persisted assessment/persona state (see the
-          hydration effect above), so "unaffected" no longer depends on the
-          recipient happening to have no assessment of their own yet. */}
+  const noticeMore = (
+    <div className="flex flex-col gap-2">
+      <p>
+        <strong className="text-foreground">How to read this report:</strong> use it to learn,
+        compare priorities and decide what evidence to collect next. It is not a system scan,
+        measured risk probability, legal or compliance determination, certification result, or
+        substitute for an organization-specific engineering review.
+      </p>
       {sharedView && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4"
-        >
-          {sharedView.sample ? (
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary flex flex-wrap items-center gap-3">
-              <FileBarChart size={16} className="text-primary shrink-0" />
-              <span className="text-sm text-foreground flex-1 min-w-[12rem]">
-                This is a sample report for a fictional US bank. Run your own assessment to see
-                yours.
-              </span>
-              <Link
-                to="/assess"
-                onClick={() => logReportCta('start-assessment')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-primary-foreground text-sm font-bold transition-opacity bg-primary border-2 border-ink hover:bg-primary/90"
-              >
-                <ClipboardCheck size={16} />
-                Start Assessment
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          ) : (
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary flex items-center gap-3">
-              <FileBarChart size={16} className="text-primary shrink-0" />
-              <span className="text-sm text-foreground">
-                Viewing a shared report. This is a read-only snapshot — your own assessment is
-                unaffected.
-              </span>
-            </div>
-          )}
-        </motion.div>
+        <p>
+          This shared assessment includes the sender&apos;s result and provided profile. Saved
+          CBOMs, Simulation runs, assessment history, programme ownership, product selections and
+          interactive ROI scenarios are not included. Current Hub catalogue examples are reference
+          context, not the sender&apos;s inventory.
+        </p>
       )}
-
-      {/* Older links (pre-dating score snapshotting) have no sender score to
-          honor — say so plainly rather than silently passing off a
-          recomputed approximation as the sender's exact report. */}
-      {sharedView?.approximate && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4"
-        >
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-warning flex items-center gap-3">
-            <AlertCircle size={16} className="text-warning shrink-0" />
-            <span className="text-sm text-foreground">
-              This is an older share link — an approximate view recomputed from what it carries,
-              which may not exactly match the score the sender saw.
-            </span>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Banner when assessment is in-progress — about the recipient's own
-          in-progress assessment, so it never applies while viewing someone
-          else's shared/example report. */}
-      {!sharedView && assessmentStatus === 'in-progress' && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4"
-        >
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-warning flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm">
-              <AlertCircle size={16} className="text-warning shrink-0" />
-              <span className="text-foreground">
-                Assessment in progress — report reflects your current answers.
-              </span>
-            </div>
-            <Link
-              to="/assess"
-              onClick={() => logReportCta('complete-assessment')}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary-foreground rounded-full transition-all duration-200 shrink-0 bg-primary border-2 border-ink hover:bg-primary/90"
-            >
-              Complete Assessment
-              <ArrowRight size={12} />
-            </Link>
-          </div>
-        </motion.div>
-      )}
-
-      {!sharedView && !simEmbed && input && resultInputKey === inputKey && (
-        <InventoryAnswerComparison key={inputKey} input={input} result={result} />
-      )}
-
-      {/* `result` is guaranteed truthy here — the `!result` early-return above
-          covers the only case where it isn't, so this never had a reachable
-          else branch. */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
-        <ReportToc
-          sections={tocSections}
-          onExpandAll={handleExpandAll}
-          onCollapseAll={handleCollapseAll}
-        />
-        <div className="flex-1 min-w-0 w-full">
-          <ReportContent
-            result={result}
-            expandToken={expandToken}
-            collapseToken={collapseToken}
-            showFullReport={showFullReport}
-            onShowFullReportChange={setShowFullReport}
-            sharedView={
-              sharedView ? { persona: sharedView.persona, sample: sharedView.sample } : undefined
-            }
-          />
-        </div>
-      </div>
-
-      {result && !simEmbed && !sharedView && <ReportNextSteps result={result} />}
+      {!sharedView && <MaturityTierChip />}
     </div>
+  )
+
+  // Status bands: each one line, in the notice slot.
+  const bands = (
+    <>
+      {sharedView && !sharedView.sample && (
+        <div data-notice className="type-small flex items-center gap-2">
+          <FileBarChart size={16} className="shrink-0 text-primary-legible" aria-hidden="true" />
+          <span>
+            Viewing a shared report. This is a read-only snapshot — your own assessment is
+            unaffected.
+          </span>
+        </div>
+      )}
+      {sharedView?.approximate && (
+        <div data-notice className="type-small flex items-center gap-2">
+          <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
+          <span>
+            This is an older share link — an approximate view recomputed from what it carries, which
+            may not exactly match the score the sender saw.
+          </span>
+        </div>
+      )}
+      {!sharedView && assessmentStatus === 'in-progress' && (
+        <div data-notice className="type-small flex flex-wrap items-center gap-2">
+          <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
+          <span>Assessment in progress — report reflects your current answers.</span>
+          <Link
+            to="/assess"
+            onClick={() => logReportCta('complete-assessment')}
+            className="font-semibold text-primary-legible underline underline-offset-2"
+          >
+            Complete Assessment
+          </Link>
+        </div>
+      )}
+      {!sharedView && (
+        <div data-notice className="empty:hidden">
+          <PersonaSuggestionCard />
+        </div>
+      )}
+    </>
+  )
+
+  const header = (
+    <PageHeader
+      eyebrow="Report"
+      title="PQC Assessment Report"
+      summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+      count={
+        result.assessmentProfile
+          ? {
+              value: answersGiven(result.assessmentProfile),
+              unit: `of ${TRACK_INFO.comprehensive.count} answers`,
+            }
+          : undefined
+      }
+      titleClassName="page-title"
+      forYou={forYou}
+    />
+  )
+  const notice = (
+    <>
+      <NoticeLine
+        about={
+          sharedView?.sample
+            ? 'a sample report for a fictional US bank'
+            : result.assessmentProfile?.mode === 'quick'
+              ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+              : undefined
+        }
+        notA="a system scan or a legal or compliance determination"
+        more={noticeMore}
+        action={
+          sharedView?.sample
+            ? {
+                label: 'Start assessment',
+                href: '/assess',
+                onClick: () => logReportCta('start-assessment'),
+              }
+            : undefined
+        }
+      />
+      {bands}
+    </>
+  )
+
+  const fullReport = (
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <ReportToc
+        sections={tocSections}
+        onExpandAll={handleExpandAll}
+        onCollapseAll={handleCollapseAll}
+      />
+      <div className="flex-1 min-w-0 w-full">
+        <ReportContent
+          result={result}
+          expandToken={expandToken}
+          collapseToken={collapseToken}
+          showFullReport={showFullReport}
+          onShowFullReportChange={setShowFullReport}
+          sharedView={
+            sharedView ? { persona: sharedView.persona, sample: sharedView.sample } : undefined
+          }
+        />
+      </div>
+    </div>
+  )
+
+  // Headless inside the simulation: the contents rail and the sections only.
+  if (simEmbed) return <div className={cn('animate-fade-in', phoneGutter)}>{fullReport}</div>
+
+  const sections: ShapeSection[] = [
+    {
+      id: 'full-report',
+      open: fullOpen || printing,
+      onOpenChange: setFullOpen,
+      title: 'The full report',
+      summary: 'Every section, with its contents list, exports and the Ask Assistant links',
+      count: `${tocSections.length} sections`,
+      content: fullReport,
+    },
+    ...(!sharedView && input && resultInputKey === inputKey
+      ? [
+          {
+            id: 'compare-answer',
+            title: 'Compare one assessment answer',
+            summary: 'Change one answer and see what moves in the result',
+            content: <InventoryAnswerComparison key={inputKey} input={input} result={result} />,
+          },
+        ]
+      : []),
+    ...(!sharedView
+      ? [
+          {
+            id: 'next-steps',
+            title: 'Next steps',
+            summary:
+              'Where the report leads: the simulation, the migration plan, the business tools',
+            content: <ReportNextSteps result={result} />,
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <ListPage
+      className={cn('animate-fade-in', phoneGutter)}
+      header={
+        <>
+          {!sharedView && <OwnReportProgressTracker />}
+          {header}
+        </>
+      }
+      notice={notice}
+      filters={filters}
+      tiles={<ReportSummary result={result} shared={isShared} reveal={reveal} part="tiles" />}
+      main={
+        <BlockBoundary
+          title="Assessment report"
+          errorThing="the report summary"
+          reportUrl={planningIssueUrl}
+        >
+          <ReportSummary result={result} shared={isShared} reveal={reveal} part="main" />
+        </BlockBoundary>
+      }
+      sections={sections}
+    />
   )
 }
 

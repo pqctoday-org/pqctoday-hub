@@ -364,13 +364,20 @@ export class Answerer {
   cfg(intent: string): any {
     const row = this.data.finders.intents[intent] ?? {}
     const d = this.data.finders.default
-    return { w: { ...d.w, ...(row.w ?? {}) }, prior: row.prior ?? {}, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
+    const dp = (d.prior ?? {}) as Record<string, Record<string, number>>
+    const rp = (row.prior ?? {}) as Record<string, Record<string, number>>
+    const prior: Record<string, Record<string, number>> = {}
+    for (const g of new Set([...Object.keys(dp), ...Object.keys(rp)])) prior[g] = { ...(dp[g] ?? {}), ...(rp[g] ?? {}) }
+    return { w: { ...d.w, ...(row.w ?? {}) }, prior, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
   }
   /** True when a group that is not the first comes after the others on the card (`first_turn: strong`, the default): the first group is the
-   *  answer, and this group's first row is not a strong match (named by the question, or `strong_title` of the question's words in its title). */
+   *  answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
+   *  chosen by curriculum journey `why`, linked from a named record `follow >= 0.8`, or a threat on a risk question). */
   lateGroup(intent: string, head: Item | undefined): boolean {
     if (this.cfg(intent).first_turn !== 'strong') return false
-    return !(head && (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number)))
+    if (!head) return true
+    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat')) return false
+    return true
   }
   contentWords(reading: Reading): string[] {
     const namesToks = new Set(reading.names.flatMap((n) => tokens(n.text)))
@@ -536,14 +543,14 @@ export class Answerer {
       if (best !== null) out[best][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))
     out.Learn = [...out.Learn.filter((x) => !quiz(x)), ...out.Learn.filter(quiz)]
     return out
   }
-  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number): void {
+  withFallback(reading: Reading & { question: string }, out: Record<string, Item[]>, size: number, only: Record<string, string[]> = {}, pin: Record<string, string[]> = {}): void {
     const plain: Record<string, Item[]> = Object.fromEntries(GROUPS.map((g) => [g, []]))
     // a word of a name the question was read to hold ("sphincs" in "who created sphincs+") is enough on its own
     const nameWords = [...new Set(reading.names.flatMap((n) => tokens(n.text)))]
@@ -551,11 +558,15 @@ export class Answerer {
     for (const h of this.search.resources(reading.clean, 80, PLAIN_MIN_WORDS, nameWords)) {
       const r = this.resByLink.get(h.link)
       if (!r || !this.statusOk(r) || r.link.startsWith('http')) continue
+      if (!this.allowed({ type: r.type, link: r.link }, only[r.group])) continue
       plain[r.group].push({ link: r.link, title: r.title, type: r.type, group: r.group, extract: r.extract, record_ids: r.record_ids, score: round(h.score * this.about(r, h.passage, sw, named.has(r.link)), 4), text: 1.0, res: 0.0, title_overlap: 0.0, named: false, follow: 0.0, reader: 0.0, passage: h.passage })
     }
     for (const g of GROUPS) {
       plain[g].sort((x, y) => y.score - x.score)          // a scaled lesson takes its new place; equal scores keep their order
-      const certain = reading.intents.includes('compare') ? out[g].filter((x) => x.named).slice(0, size) : []
+      // Keep intent pins and both named subjects of a comparison ahead of plain matches.
+      const pinned = new Set(pin[g] ?? [])
+      const comparison = reading.intents.includes('compare')
+      const certain = out[g].filter((x) => pinned.has(x.link) || (comparison && x.named)).slice(0, size)
       const mine = out[g].filter((x) => !certain.includes(x)); const theirs = plain[g]
       const seen = new Set(certain.map((x) => x.link)); const merged: Item[] = [...certain]
       let i = 0, j = 0
@@ -779,7 +790,7 @@ export class Answerer {
     } else if (item.group === 'Learn' && this.cat.curriculum) dims = this.dimsLine(null, link)
     const action = rows.action_by_type[rtype] || rows.action_by_group[item.group]
     const paid = !!rec && this.paid.has(rec.id)
-    return { kind, tag, title: item.title, source: origin, status, dims, extract: paid ? '' : this.shownExtract(item, words), paidReferenceOnly: paid, action, link, group: item.group }
+    return { kind, tag, type: rtype, title: item.title, source: origin, status, dims, extract: paid ? '' : this.shownExtract(item, words), paidReferenceOnly: paid, action, link, group: item.group }
   }
   persona(): Map<string, string[]> {
     if (!this.personaPaths) {
@@ -869,6 +880,10 @@ export class Answerer {
    * Moves the rows that belong to the page earlier within their group: the page itself first, then what is linked to it. The rows are the
    * ones already chosen for the answer and the split between shown and more keeps its sizes, so nothing is added or removed and the answer
    * type is untouched. A row the intent pins (its first places) stays ahead, and quizzes stay after the lessons.
+   *
+   * The card shows only the shown rows, so a row linked to the page moves within its own part (shown or more) and never changes which
+   * resources the card holds. The one exception is the page itself: held among the more rows, it takes the first place of the shown rows,
+   * and the last shown row makes room for it.
    */
   orderByPage(group: string, reading: Reading & { question: string }, items: Item[], rows: Item[], shown: Item[], more: Item[], page: string): [Item[], Item[]] {
     const rank = new Map<Item, number>()
@@ -878,10 +893,15 @@ export class Answerer {
     const after: string[] = group === 'Learn' ? (this.data.finders.learn_after as string[]) : []
     const key = (r: Item): number[] =>
       pinned.has(r.link) ? [0, 0, 0] : [1, after.length && after.some((p) => String(r.link).startsWith(p)) ? 1 : 0, rank.get(r) ?? 2] // the pinned rows keep their own order, ahead of everything the page moves
-    const both = [...shown, ...more].map((r, i) => ({ r, i, k: key(r) }))
-    both.sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
-    const sorted = both.map((x) => x.r)
-    return [sorted.slice(0, shown.length), sorted.slice(shown.length)]
+    const sortIn = (list: Item[]): Item[] =>
+      list
+        .map((r, i) => ({ r, i, k: key(r) }))
+        .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+        .map((x) => x.r)
+    const own = more.filter((r) => rank.get(r) === 0)
+    const front = sortIn([...shown, ...own])
+    const pushed = front.slice(shown.length)
+    return [front.slice(0, shown.length), [...pushed, ...sortIn(more.filter((r) => !own.includes(r)))]]
   }
   isOffTopic(reading: Reading & { forced?: boolean }): boolean {
     if (reading.forced || !this.scopeRx) return false
@@ -939,14 +959,11 @@ export class Answerer {
       if (!items.length) continue
       const rows = items.map((x) => this.row(x, words))
       let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
-      if (g === 'Learn' && role && ['learning', 'planning'].includes(intent) && shown.length) {
-        const pr = this.rolePathRow(role)
-        if (pr) { shown = [...shown.slice(0, 1), pr, ...shown.slice(1, PER_GROUP - 1)]; more = rows.length > PER_GROUP - 1 ? rows.slice(PER_GROUP - 1, PER_GROUP - 1 + PER_GROUP) : more }
-      }
       if (!first && shown.length) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
+      // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
+      // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
+      const head = shown.length ? items[0] : undefined
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match
-      const head = shown.length ? items[rows.indexOf(shown[0])] : undefined
       const late = outGroups.length > 0 && this.lateGroup(intent, head)
       outGroups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
     }
@@ -991,8 +1008,10 @@ export class Answerer {
       if (items.length) {
         const rows = items.map((x) => this.row(x, words))
         let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
+        const head = shown.length ? items[0] : undefined // read before the page moves anything (see `ask`)
         if (page) [shown, more] = this.orderByPage(g, sub as any, items, rows, shown, more, page)
-        model.groups.push({ name: g, rows: shown, more })
+        const late = model.groups.length > 0 && this.lateGroup('concept', head)
+        model.groups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
       }
     }
     return model

@@ -57,8 +57,6 @@ describe('MobileMyPathView — new-to-PQC pointer', () => {
     renderPath('cert-engineer')
     for (const name of [/^Essentials/, /^Full track/]) {
       const tab = screen.getByRole('tab', { name })
-      // The button is a flex row, so the space in the text collapses: the gap has to come from the class.
-      expect(tab.className).toMatch(/(^|\s)gap-1(\s|$)/)
       expect(tab).toHaveTextContent(/^(Essentials|Full track) \d+h/)
     }
   })
@@ -74,12 +72,12 @@ describe('MobileMyPathView — long module titles', () => {
 
   /** A title wraps in full: no clamp, no ellipsis, and its row grows instead of keeping 44 px. */
   function expectWrapsInFull(title: HTMLElement) {
-    expect(title).toHaveClass('whitespace-normal', 'break-words')
+    expect(title).toHaveClass('break-words')
     expect(title.className).not.toMatch(/line-clamp/)
     expect(title).not.toHaveClass('truncate')
-    const row = title.closest('button')!
-    expect(row).toHaveClass('h-auto', 'min-h-11')
-    expect(row.className).not.toMatch(/(^|\s)h-11(\s|$)/)
+    const row = title.closest('[role="button"]')!
+    expect(row).toHaveClass('min-h-touch')
+    expect(row.className).not.toMatch(/(^|\s)h-(11|touch)(\s|$)/)
   }
 
   it('wraps a long module title in full in the Essentials list instead of cutting it', () => {
@@ -90,7 +88,7 @@ describe('MobileMyPathView — long module titles', () => {
   it('wraps every module title in full in the Full track list too, at any width', () => {
     renderPath('cert-engineer')
     fireEvent.click(screen.getByRole('tab', { name: /Full track/ }))
-    const titles = screen.getAllByText(/./, { selector: 'button span.whitespace-normal' })
+    const titles = screen.getAllByText(/./, { selector: '[role="button"] p.break-words' })
     expect(titles.length).toBeGreaterThan(0)
     for (const title of titles) expectWrapsInFull(title)
     expect(screen.getAllByText(LONG).length).toBeGreaterThan(0)
@@ -154,8 +152,8 @@ describe('MobileMyPathView — Full track (phased, with checkpoint locking)', ()
     fireEvent.click(screen.getByText(phase.title))
     const takeQuiz = screen.getByRole('button', { name: 'Take quiz' })
     expect(takeQuiz).toBeEnabled()
-    // 2026-08-24 audit R5: was h-8 (32px), under the 44px touch-target floor.
-    expect(takeQuiz).toHaveClass('h-11')
+    // 2026-08-24 audit R5: was h-8 (32px), under the 44px touch-target floor; a role button is 44 px.
+    expect(takeQuiz).toHaveClass('min-h-touch')
   })
 
   it('shows "Review quiz", not locked, once the checkpoint is already passed — even without literal module completion', () => {

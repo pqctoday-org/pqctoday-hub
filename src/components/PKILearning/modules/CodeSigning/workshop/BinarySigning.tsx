@@ -18,6 +18,7 @@ import {
   CKM_SHA256,
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
+import { formatSessionTime } from '@/lib/format'
 
 const CODE_SIGNING_KAT_SPECS: KatTestSpec[] = [
   {
@@ -190,14 +191,14 @@ export const BinarySigning: React.FC = () => {
           family: 'ml-dsa',
           role: 'public',
           label: `${selectedAlgorithm} Public`,
-          generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+          generatedAt: formatSessionTime(new Date()),
         })
         hsm.registerKey(M, hsm.hSessionRef.current, {
           handle: privHandle,
           family: 'ml-dsa',
           role: 'private',
           label: `${selectedAlgorithm} Private`,
-          generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+          generatedAt: formatSessionTime(new Date()),
         })
 
         setKeyPair({
@@ -416,7 +417,7 @@ export const BinarySigning: React.FC = () => {
               ) : (
                 <>
                   <Key size={14} className="mr-1" />
-                  {hsm.isReady ? 'Generate (Live WASM)' : 'Generate Keypair'}
+                  {'Generate key pair'}
                 </>
               )}
             </Button>
@@ -464,8 +465,8 @@ export const BinarySigning: React.FC = () => {
               </p>
               <p className="text-[10px] text-muted-foreground mt-1">
                 {keyPair.isLive
-                  ? `${(keyPair.publicKey.length / 2).toLocaleString()} bytes — CKA_VALUE extracted via C_GetAttributeValue`
-                  : `${(keyPair.publicKey.length / 2).toLocaleString()} bytes`}
+                  ? `${(keyPair.publicKey.length / 2).toLocaleString()} B — CKA_VALUE extracted via C_GetAttributeValue`
+                  : `${(keyPair.publicKey.length / 2).toLocaleString()} B`}
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -493,7 +494,7 @@ export const BinarySigning: React.FC = () => {
               <p className="text-[10px] text-muted-foreground mt-1">
                 {keyPair.isLive
                   ? 'CKA_EXTRACTABLE=FALSE — private key stays inside HSM boundary'
-                  : `${(keyPair.privateKey.length / 2).toLocaleString()} bytes`}
+                  : `${(keyPair.privateKey.length / 2).toLocaleString()} B`}
               </p>
             </div>
           </div>
@@ -602,7 +603,7 @@ export const BinarySigning: React.FC = () => {
                 {truncateHex(signatureResult.signature, 120)}
               </p>
               <p className="text-[10px] text-muted-foreground mt-1">
-                {signatureResult.sigBytes.toLocaleString()} bytes
+                {signatureResult.sigBytes.toLocaleString()} B
               </p>
             </div>
             <div
@@ -776,8 +777,8 @@ export const BinarySigning: React.FC = () => {
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <span className="font-bold text-foreground block mb-1">Sigstore / Rekor</span>
               Transparency logs provide tamper-evident records of signing events. Raw ML-DSA-44 and
-              ML-DSA-87 signatures are 2,420 and 4,627 bytes: about 4.7&ndash;9 times an RSA-4096
-              signature and 38&ndash;72 times a 64-byte raw ECDSA P-256 signature. These sizes can
+              ML-DSA-87 signatures are 2,420 and 4,627 B: about 4.7&ndash;9 times an RSA-4096
+              signature and 38&ndash;72 times a 64 B raw ECDSA P-256 signature. These sizes can
               affect log-entry storage and transfer; Merkle hash sizes do not grow with signature
               size.
             </div>

@@ -78,6 +78,8 @@ interface Props {
   myCountries?: string[]
   showOnlyMyCountries?: boolean
   semanticHits?: readonly string[] | null
+  /** The body only, for a closed section that already names it (no panel of its own). */
+  bare?: boolean
 }
 
 /**
@@ -96,6 +98,7 @@ export function TimelineExecutiveDeadline({
   myCountries = [],
   showOnlyMyCountries = false,
   semanticHits = null,
+  bare = false,
 }: Props) {
   // The chart's own view filter (timelineViewFilter.ts). Category and trust-tier
   // filtering has already happened upstream.
@@ -130,7 +133,7 @@ export function TimelineExecutiveDeadline({
   }).toString()
 
   return (
-    <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+    <div className={bare ? undefined : 'mt-3 rounded-lg border border-primary/30 bg-primary/5 p-4'}>
       <div className="flex items-start gap-3">
         <CalendarClock size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
         <div className="flex-1 text-sm">

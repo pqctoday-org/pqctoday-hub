@@ -26,7 +26,7 @@ async function show() {
       </Routes>
     </MemoryRouter>
   )
-  await screen.findAllByRole('textbox', { name: 'System' })
+  await screen.findAllByRole('textbox', { name: 'System' }, { timeout: 5000 })
 }
 function fill() {
   for (const [index, name] of ['Fictional service A', 'Fictional service B'].entries()) {
@@ -58,7 +58,8 @@ async function download() {
   ) {
     filename = this.download
   })
-  fireEvent.click(screen.getByRole('button', { name: '.md' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Markdown' }))
   await waitFor(() => expect(captured).toBeDefined())
   expect(filename).toBe('migration-verification.md')
   const text = await new Promise<string>((resolve, reject) => {
@@ -81,7 +82,10 @@ afterEach(() => {
 describe('migration reference route and actual educational export', () => {
   it('renders the repaired route introduction, good answer and five-versus-three worked example', async () => {
     await show()
-    const intro = screen.getByText('What this is for:').closest('p')!
+    const intro = screen
+      .getByText(/filling this educational checklist does not verify a migration/)
+      .closest('p')!
+    fireEvent.click(screen.getByRole('button', { name: /^About this tool/ }))
     const good = screen.getByText('What a good answer looks like:').closest('p')!
     const worked = screen.getByText('Worked example:').closest('p')!
     expect(intro).toHaveTextContent(

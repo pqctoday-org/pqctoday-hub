@@ -18,8 +18,8 @@ import { isThreatsDeepLink } from '@/components/Threats/threatsUrlParams'
  *  param, so a page that gains a new item param fails that test until someone
  *  decides which it is — this list drifted once already (2026-10-02 audit). */
 export const RESOURCE_PARAMS: Readonly<Record<string, readonly string[]>> = {
-  '/library': ['ref'],
-  '/patents': ['patent', 'patentIds', 'inventor'],
+  '/library': ['ref', 'open'],
+  '/patents': ['patent', 'patentIds', 'inventor', 'open'],
   '/algorithms': [
     'protocol',
     'highlight',
@@ -35,7 +35,7 @@ export const RESOURCE_PARAMS: Readonly<Record<string, readonly string[]>> = {
   ],
   '/timeline': ['event', 'country'],
   '/migrate': ['product', 'productIds', 'share', 'vendor', 'open', 'domain'],
-  '/leaders': ['leader'],
+  '/leaders': ['leader', 'open'],
   // A record in the knowledge graph (?type=/&sub= spotlight a whole category, not one resource).
   '/navigate': ['node'],
   '/compliance': [
@@ -48,6 +48,7 @@ export const RESOURCE_PARAMS: Readonly<Record<string, readonly string[]>> = {
     'dossier',
     'mtier',
     'cswpview',
+    'open',
   ],
 }
 

@@ -214,10 +214,10 @@ export function SimAutoRunOverlay({
                     unconstrained clientHeight). */}
                 {showScrollHint && (
                   <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-6 items-end justify-center bg-gradient-to-t from-foreground to-transparent max-md:flex"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-6 items-end justify-center bg-foreground max-md:flex"
                     aria-hidden="true"
                   >
-                    <span className="mb-0.5 font-mono text-[10px] text-background/70">
+                    <span className="mb-0.5 font-mono text-[10px] text-background">
                       ▾ scroll for more
                     </span>
                   </div>

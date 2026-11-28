@@ -37,7 +37,7 @@ describe('FAEST v3.0 paired size example', () => {
     ])
     fireEvent.click(screen.getByRole('button', { name: 'Long-lived offline keys' }))
     expect(screen.getByText(/Size example: FAEST v3.0 FAEST-128f/)).toHaveTextContent(
-      '32-byte serialized private key (16-byte x plus 16-byte k)'
+      '32 B serialized private key (16 B x plus 16 B k)'
     )
     expect(getCandidate('faest')).toMatchObject({
       publicKeyBytes: 32,
@@ -55,12 +55,12 @@ describe('FAEST v3.0 paired size example', () => {
       .closest('.glass-panel')
     if (!(exercise instanceof HTMLElement)) throw new Error('Missing exercise panel')
     expect(
-      within(exercise).getByText(/FAEST v3.0 FAEST-128f \(5,170-byte signature\)/)
+      within(exercise).getByText(/FAEST v3.0 FAEST-128f \(5,170 B signature\)/)
     ).toBeInTheDocument()
     const explanation = within(exercise).getByText(/65 \+ 148 = 213/)
     expect(explanation).toHaveTextContent('32 + 5,170 = 5,202')
-    expect(explanation).toHaveTextContent('16-byte x plus 16-byte k = 32 bytes')
-    expect(explanation).toHaveTextContent('24-byte compact seed')
+    expect(explanation).toHaveTextContent('16 B x plus 16 B k = 32 B')
+    expect(explanation).toHaveTextContent('24 B compact seed')
     expect(explanation).toHaveTextContent('This does not measure CPU cost')
     // Independent arithmetic checks: an AES secret alone is not the serialized key.
     expect(65 + 148).toBe(213)
@@ -108,7 +108,7 @@ describe('FAEST v3.0 paired size example', () => {
     view.unmount()
     render(<FamilyMathExplainer initialFamilyId="mpcith" />)
     expect(
-      screen.getByText(/3,540 to 5,170 bytes at the sizes shown in the comparator/)
+      screen.getByText(/3,540 to 5,170 B at the sizes shown in the comparator/)
     ).toBeInTheDocument()
     expect(screen.queryByText(/3.5 to 6.3 KB/)).not.toBeInTheDocument()
   })

@@ -50,9 +50,9 @@ export const MEASURED_HANDSHAKE_FACTS = {
 export function measuredHandshakeTotalsSentence(): string {
   const f = MEASURED_HANDSHAKE_FACTS
   return (
-    `${f.classical.label}: ${formatBytes(f.classical.totalBytes)} bytes; ` +
-    `${f.hybrid.label}: ${formatBytes(f.hybrid.totalBytes)} bytes; ` +
-    `${f.pqc.label}: ${formatBytes(f.pqc.totalBytes)} bytes`
+    `${f.classical.label}: ${formatBytes(f.classical.totalBytes)} B; ` +
+    `${f.hybrid.label}: ${formatBytes(f.hybrid.totalBytes)} B; ` +
+    `${f.pqc.label}: ${formatBytes(f.pqc.totalBytes)} B`
   )
 }
 

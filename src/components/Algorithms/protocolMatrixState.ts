@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Pure filter/sort/URL-param helpers for the PQC Protocol Support matrix,
- * shared by the desktop PQCProtocolMatrix and the phone
- * MobileProtocolMatrixView so a `?matrixQ/matrixStatus/matrixAvailability/
- * matrixSort` link means exactly the same row set on both.
+ * Pure filter/sort/URL-param helpers for the PQC Protocol Support matrix, so a
+ * `?matrixQ/matrixStatus/matrixAvailability/matrixSort` link means one row set.
  */
 import {
   PROTOCOL_MATRIX,

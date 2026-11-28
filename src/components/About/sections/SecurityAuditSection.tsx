@@ -2,15 +2,10 @@
 import { motion } from 'framer-motion'
 import { ShieldCheck } from 'lucide-react'
 import { securityAuditDate } from '@/data/securityAuditData'
+import { formatDateStamp } from '@/lib/format'
 
 export function SecurityAuditSection() {
-  const lastAudited = securityAuditDate
-    ? securityAuditDate.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : 'date unavailable'
+  const lastAudited = securityAuditDate ? formatDateStamp(securityAuditDate) : 'date unavailable'
 
   return (
     <motion.div
@@ -22,9 +17,7 @@ export function SecurityAuditSection() {
       <div className="flex items-center gap-3 mb-6">
         <ShieldCheck className="text-primary" size={24} />
         <div>
-          <h2 className="text-xl font-semibold font-display text-heading">
-            Recorded Security Review
-          </h2>
+          <h2 className="type-section-title text-heading">Recorded Security Review</h2>
           <p className="text-xs text-muted-foreground">Latest recorded report: {lastAudited}</p>
         </div>
       </div>
@@ -53,8 +46,8 @@ export function SecurityAuditSection() {
                 that every component avoids HTML insertion.
               </li>
               <li>
-                The site asks for no API key and stores none. Public build-time identifiers are
-                distinct from secret credentials.
+                The site asks for no passwords and saves no secrets; optional Drive sync keeps its
+                token in tab memory only. Public build identifiers are not secrets.
               </li>
             </ul>
           </div>

@@ -6,7 +6,6 @@ import {
   ArrowRightLeft,
   Search,
   BookOpen,
-  ChevronRight,
   ArrowRight,
   HardDrive,
   RefreshCw,
@@ -15,50 +14,10 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 interface DatabaseEncryptionIntroductionProps {
   onNavigateToWorkshop: () => void
-}
-
-interface CollapsibleSectionProps {
-  icon: React.ReactNode
-  title: string
-  defaultOpen?: boolean
-  children: React.ReactNode
-}
-
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
-  title,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel p-6">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
 }
 
 // ─── Data-at-Rest Strategy Chooser (Applied Quantum §5.6) ────────────────────
@@ -519,9 +478,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           <p className="text-[10px] text-muted-foreground mt-2">
             Sizes are algorithm encodings, not complete serialized keys or certificates; ECDH
             produces a shared secret, not a ciphertext. Under this module&apos;s proposed per-DEK
-            ML-KEM wrapping design, each stored ML-KEM-1024 ciphertext is 1,568 bytes; total
-            metadata growth depends on the number of wrapped keys and the format. This is not a
-            current database-engine command or a measured storage estimate.
+            ML-KEM wrapping design, each stored ML-KEM-1024 ciphertext is 1,568 B; total metadata
+            growth depends on the number of wrapped keys and the format. This is not a current
+            database-engine command or a measured storage estimate.
           </p>
         </div>
 
@@ -685,14 +644,13 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
       </LearnSection>
 
       {/* Data-at-Rest Strategy Chooser (Applied Quantum §5.6) */}
-      <CollapsibleSection
+      <LearnSection
+        sectionId="data-at-rest-strategy-chooser"
         icon={<HardDrive size={24} className="text-primary" />}
         title="Lab: Data-at-Rest Strategy Chooser"
       >
         <DataAtRestStrategyChooser />
-      </CollapsibleSection>
-
-      <VendorCoverageNotice migrateLayer="Database" />
+      </LearnSection>
 
       {/* CTA */}
       <div className="text-center">

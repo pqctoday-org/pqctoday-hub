@@ -2,8 +2,15 @@
 import React, { useState } from 'react'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
-import { Play, CheckCircle2, XCircle, Loader2, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import {
+  OperationBar,
+  SetupSheet,
+  ToolOutput,
+  verbLabel,
+  type VerdictWord,
+} from '@/components/grammar'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
+import { StepSections } from '@/components/Playground/toolFrame/StepSections'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useHSM, type UseHSMResult } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -38,12 +45,14 @@ interface StepResult {
   error?: string
 }
 
-function useStep() {
+function useStep(label: string) {
   const [result, setResult] = useState<StepResult>({ status: 'idle', lines: [] })
+  // Inside a tool frame each run is one line of the frame's operation log.
+  const runOperation = useToolOperation()
   const run = async (fn: () => Promise<string[]>) => {
     setResult({ status: 'running', lines: [] })
     try {
-      const lines = await fn()
+      const lines = await runOperation(label, fn)
       setResult({ status: 'ok', lines })
     } catch (e) {
       setResult({ status: 'error', lines: [], error: String(e) })
@@ -52,81 +61,83 @@ function useStep() {
   return { result, run }
 }
 
-// ── Step Card ─────────────────────────────────────────────────────────────────
+// ── Step panel ────────────────────────────────────────────────────────────────
 
-function StepCard({
-  index,
+/**
+ * One step of the exercise, drawn when its stage is the current one (`StepSections` shows one at
+ * a time and keeps the stage in `?step=`): what the step does, its setup, the one operation and
+ * its output in the grammar's four states.
+ */
+function StepPanel({
   title,
   subtitle,
   result,
   onRun,
-  children,
+  outcome,
+  setup,
 }: {
-  index: number
   title: string
   subtitle: string
   result: StepResult
   onRun: () => void
-  children?: React.ReactNode
+  /** The word for a finished run; a failed run is Fail. */
+  outcome?: VerdictWord
+  /** The step's settings, when it has any (`SetupSheet` draws them). */
+  setup?: React.ReactNode
 }) {
-  const icon =
-    result.status === 'ok' ? (
-      <CheckCircle2 className="w-4 h-4 text-status-success shrink-0" />
-    ) : result.status === 'error' ? (
-      <XCircle className="w-4 h-4 text-status-error shrink-0" />
-    ) : result.status === 'running' ? (
-      <Loader2 className="w-4 h-4 text-primary shrink-0 animate-spin" />
-    ) : (
-      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-    )
-
   return (
-    <section aria-label={title} className="glass-panel p-5 space-y-3">
-      <div className="flex items-start gap-3">
-        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold shrink-0 mt-0.5">
-          {index}
-        </span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            {icon}
-            <h3 className="text-sm font-semibold">{title}</h3>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onRun}
-          disabled={result.status === 'running'}
-          className="shrink-0"
-        >
-          <Play className="w-3 h-3 mr-1" />
-          Run
-        </Button>
-      </div>
-
-      {children}
-
-      {result.status !== 'idle' && (
-        <pre
-          aria-live="polite"
-          className="mt-2 bg-muted/40 rounded p-3 overflow-x-auto text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all"
-        >
-          {result.status === 'running'
-            ? 'Computing…'
-            : result.status === 'error'
-              ? `Error: ${result.error}`
-              : result.lines.join('\n')}
-        </pre>
-      )}
-    </section>
+    <div className="space-y-3">
+      <p className="type-small text-muted-foreground">{subtitle}</p>
+      {setup}
+      <OperationBar
+        runningId={result.status === 'running' ? 'run' : null}
+        operations={[
+          {
+            id: 'run',
+            label: verbLabel('runStep'),
+            onRun,
+            done: result.status === 'ok',
+          },
+        ]}
+      />
+      <ToolOutput
+        state={
+          result.status === 'idle'
+            ? 'ready'
+            : result.status === 'running'
+              ? 'running'
+              : result.status === 'error'
+                ? 'error'
+                : 'done'
+        }
+        label={`${title} output`}
+        firstVerb={verbLabel('runStep')}
+        readyLine={`Select ${verbLabel('runStep')} for ${title} to see its real-key output (ML-DSA-65, ML-KEM-768, or AES-128-GCM), ratchet tree updates, and softhsmv3 calls.`}
+        error={result.error ? `Error: ${result.error}` : undefined}
+        onRetry={onRun}
+        verdicts={
+          result.status === 'ok'
+            ? [{ id: 'outcome', label: title, word: outcome ?? 'Pass' }]
+            : undefined
+        }
+      >
+        {result.status === 'ok' && (
+          <pre
+            aria-live="polite"
+            className="rounded bg-muted/40 p-3 overflow-x-auto type-code whitespace-pre-wrap break-all"
+          >
+            {result.lines.join('\n')}
+          </pre>
+        )}
+      </ToolOutput>
+    </div>
   )
 }
 
 // ── Step 1 — Credential signing key (ML-DSA-65) ──────────────────────────────
 
 function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
-  const { result, run } = useStep()
+  const { result, run } = useStep('Credential signing key')
 
   const handleRun = () =>
     run(async () => {
@@ -175,8 +186,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
     })
 
   return (
-    <StepCard
-      index={1}
+    <StepPanel
       title="Credential signing key — ML-DSA-65"
       subtitle="Each MLS leaf node carries an identity credential. The leaf_node is signed with ML-DSA-65 before being committed to the tree."
       result={result}
@@ -188,7 +198,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
 // ── Step 2 — TreeKEM node update (ML-KEM-768 HPKE encapsulate/decapsulate) ───
 
 function TreeKEMNodeStep({ hsm }: { hsm: UseHSMResult }) {
-  const { result, run } = useStep()
+  const { result, run } = useStep('TreeKEM node update')
 
   const handleRun = () =>
     run(async () => {
@@ -263,8 +273,7 @@ function TreeKEMNodeStep({ hsm }: { hsm: UseHSMResult }) {
     })
 
   return (
-    <StepCard
-      index={2}
+    <StepPanel
       title="TreeKEM node update — ML-KEM-768 HPKE"
       subtitle="When a member commits, it sends an UpdatePath with encrypted path secrets for the nodes in the filtered direct path of its leaf. ML-KEM decapsulation with a wrong key returns an implicit-rejection value (FIPS 203)."
       result={result}
@@ -307,7 +316,7 @@ async function checkApplicationContext(
 function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
   const [plaintext, setPlaintext] = useState('Hello, MLS group! 🔐')
   const [receiverContext, setReceiverContext] = useState(applicationContext)
-  const { result, run } = useStep()
+  const { result, run } = useStep('Application message encryption')
 
   const handleRun = () =>
     run(async () => {
@@ -401,36 +410,43 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
     })
 
   return (
-    <StepCard
-      index={3}
+    <StepPanel
       title="Application message encryption — AES-128-GCM"
       subtitle="Choose the receiver context and run AES-GCM. In MLS, the content key and nonce come from the sender’s ratchet. This exercise uses a fresh demo key and a readable encoding of the authenticated group, epoch and content type."
       result={result}
       onRun={handleRun}
-    >
-      <div className="flex items-center gap-2 mt-1">
-        <label htmlFor="mls-app-plaintext" className="text-xs text-muted-foreground shrink-0">
-          Message:
-        </label>
-        <input
-          id="mls-app-plaintext"
-          type="text"
-          value={plaintext}
-          onChange={(e) => setPlaintext(e.target.value)}
-          className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          maxLength={200}
-        />
-      </div>
-      <FilterDropdown
-        label="Receiver context"
-        defaultLabel="Matching context"
-        items={receiverContexts}
-        selectedId={receiverContext}
-        onSelect={setReceiverContext}
-        hideDefaultOption
-        noContainer
-      />
-    </StepCard>
+      outcome={receiverContext === applicationContext ? 'Pass' : 'Rejected as expected'}
+      setup={
+        <SetupSheet
+          count={2}
+          current={receiverContexts.find((c) => c.id === receiverContext)?.label}
+          className="space-y-3"
+        >
+          <div className="flex items-center gap-2 mt-1">
+            <label htmlFor="mls-app-plaintext" className="text-xs text-muted-foreground shrink-0">
+              Message:
+            </label>
+            <input
+              id="mls-app-plaintext"
+              type="text"
+              value={plaintext}
+              onChange={(e) => setPlaintext(e.target.value)}
+              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              maxLength={200}
+            />
+          </div>
+          <FilterDropdown
+            label="Receiver context"
+            defaultLabel="Matching context"
+            items={receiverContexts}
+            selectedId={receiverContext}
+            onSelect={setReceiverContext}
+            hideDefaultOption
+            noContainer
+          />
+        </SetupSheet>
+      }
+    />
   )
 }
 
@@ -470,9 +486,26 @@ export const MLSCryptoOperations: React.FC = () => {
           'C_Decrypt',
         ]}
       />
-      <CredentialKeyStep hsm={hsm} />
-      <TreeKEMNodeStep hsm={hsm} />
-      <AppMessageStep hsm={hsm} />
+      <StepSections
+        label="MLS crypto steps"
+        sections={[
+          {
+            id: 'credential',
+            title: 'Credential signing key — ML-DSA-65',
+            render: () => <CredentialKeyStep hsm={hsm} />,
+          },
+          {
+            id: 'treekem',
+            title: 'TreeKEM node update — ML-KEM-768 HPKE',
+            render: () => <TreeKEMNodeStep hsm={hsm} />,
+          },
+          {
+            id: 'application',
+            title: 'Application message encryption — AES-128-GCM',
+            render: () => <AppMessageStep hsm={hsm} />,
+          },
+        ]}
+      />
     </div>
   )
 }

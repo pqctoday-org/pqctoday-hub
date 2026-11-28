@@ -54,7 +54,7 @@ await openSSLService.execute(signCmd, filesToPass);
 // A JavaScript reference signature is also computed.
 // Parsed OpenSSL values are published only after the file-derived signer matches recovery.`,
       language: 'javascript',
-      actionLabel: 'Sign Sample JSON Hash',
+      actionLabel: 'Sign sample JSON hash',
     },
   ]
 

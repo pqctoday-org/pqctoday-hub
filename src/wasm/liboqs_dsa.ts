@@ -56,7 +56,7 @@ export const generateKey = async (
     const publicKey = pubKeyFile.data
 
     console.log(
-      `[liboqs_dsa] Keys generated. Priv: ${secretKey.length} bytes, Pub: ${publicKey.length} bytes`
+      `[liboqs_dsa] Keys generated. Priv: ${secretKey.length} B, Pub: ${publicKey.length} B`
     )
 
     return {

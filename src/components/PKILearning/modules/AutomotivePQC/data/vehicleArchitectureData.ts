@@ -102,7 +102,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     pqcRecommendation: {
       kem: 'ML-KEM-768 (BLE/UWB key agreement)',
       signature: 'ML-DSA-44 (key attestation)',
-      rationale: 'NFC APDU constraint (256B) requires multi-APDU PQC; BLE/UWB are preferred',
+      rationale: 'NFC APDU constraint (256 B) requires multi-APDU PQC; BLE/UWB are preferred',
     },
     latencyBudgetMs: 500,
     bandwidthKbps: 20,
@@ -185,17 +185,17 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'None native; SecOC (AUTOSAR) adds CMAC truncated to 24-64 bits',
     pqcFeasibility: 'problematic',
     notes:
-      '8-byte payload cannot carry PQC signatures (ML-DSA-44 = 2,420 bytes). Authentication must stay symmetric (AES-CMAC).',
+      '8 B payload cannot carry PQC signatures (ML-DSA-44 = 2,420 B). Authentication must stay symmetric (AES-CMAC).',
   },
   {
     id: 'can-fd',
     name: 'CAN FD (ISO 11898-1:2015)',
     maxBandwidthMbps: 5,
     maxPayloadBytes: 64,
-    authenticationSupport: 'SecOC with CMAC; CAN XL (future) up to 2048 bytes',
+    authenticationSupport: 'SecOC with CMAC; CAN XL (future) up to 2048 B',
     pqcFeasibility: 'challenging',
     notes:
-      '64-byte payload still too small for PQC signatures. CAN XL (ISO 11898-1:2024) may enable PQC but not yet deployed.',
+      '64 B payload still too small for PQC signatures. CAN XL (ISO 11898-1:2024) may enable PQC but not yet deployed.',
   },
   {
     id: 'lin',
@@ -215,7 +215,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'Optional frame-level authentication',
     pqcFeasibility: 'challenging',
     notes:
-      '254-byte payload could carry FN-DSA-512 signatures (666 bytes with fragmentation) but not ML-DSA. Being phased out in favor of Automotive Ethernet.',
+      '254 B payload could carry FN-DSA-512 signatures (666 B with fragmentation) but not ML-DSA. Being phased out in favor of Automotive Ethernet.',
   },
   {
     id: 'automotive-ethernet',
@@ -225,7 +225,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'MACsec (IEEE 802.1AE), TLS/DTLS, IPsec',
     pqcFeasibility: 'good',
     notes:
-      'Standard Ethernet MTU (1500 bytes) and MACsec support make PQC feasible. ML-KEM-768 encapsulation (1088 bytes) fits in one frame.',
+      'Standard Ethernet MTU (1500 B) and MACsec support make PQC feasible. ML-KEM-768 encapsulation (1088 B) fits in one frame.',
   },
 ]
 

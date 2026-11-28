@@ -3,8 +3,6 @@
 // Maps each step key to its (now slot-prop-aware) legacy step component, so the
 // redesign question pane can render the real data-driven step bodies.
 import type React from 'react'
-import { Step1Industry } from '../steps/Step1Industry'
-import { Step2Country } from '../steps/Step2Country'
 import { Step3Crypto } from '../steps/Step3Crypto'
 import { Step4Sensitivity } from '../steps/Step4Sensitivity'
 import { Step5Compliance } from '../steps/Step5Compliance'
@@ -18,9 +16,12 @@ import { Step11Infrastructure } from '../steps/Step11Infrastructure'
 import { Step13TimelinePressure } from '../steps/Step13TimelinePressure'
 import type { AssessStepKey, EmbeddedStepProps } from './assessFlowModel'
 
-export const STEP_COMPONENTS: Record<AssessStepKey, React.FC<EmbeddedStepProps>> = {
-  industry: Step1Industry,
-  country: Step2Country,
+/** The step bodies. Industry and country are plain single choices: the wizard block draws their
+ *  options itself (useSingleChoiceStep), so they have no body here. */
+export const STEP_COMPONENTS: Record<
+  Exclude<AssessStepKey, 'industry' | 'country'>,
+  React.FC<EmbeddedStepProps>
+> = {
   crypto: Step3Crypto,
   sensitivity: Step4Sensitivity,
   compliance: Step5Compliance,

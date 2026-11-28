@@ -40,7 +40,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'Classical',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Observe the 32-byte X25519 public keys, ECDH shared secret derivation, and the compact SUCI structure. Note the baseline handshake size for comparison with other profiles.',
+        'Observe the 32 B X25519 public keys, ECDH shared secret derivation, and the compact SUCI structure. Note the baseline handshake size for comparison with other profiles.',
       config: { part: 0, profile: 'A' },
     },
     {
@@ -51,7 +51,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'NIST',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        "Compare the 33-byte compressed P-256 ephemeral public key in the Profile B scheme output with Profile A's 32-byte X25519 key. The SUCI structure is one byte larger because of the compression prefix.",
+        "Compare the 33 B compressed P-256 ephemeral public key in the Profile B scheme output with Profile A's 32 B X25519 key. The SUCI structure is one byte larger because of the compression prefix.",
       config: { part: 0, profile: 'B' },
     },
     {
@@ -62,7 +62,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Notice the 1,184-byte ML-KEM public key and the dual shared secret derivation (Z_ecdh + Z_kem). The SUCI is significantly larger than Profile A/B due to the KEM ciphertext (~1,088 bytes).',
+        'Notice the 1,184 B ML-KEM public key and the dual shared secret derivation (Z_ecdh + Z_kem). The SUCI is significantly larger than Profile A/B due to the KEM ciphertext (~1,088 B).',
       config: { part: 0, profile: 'C', pqcMode: 'hybrid' },
     },
     {

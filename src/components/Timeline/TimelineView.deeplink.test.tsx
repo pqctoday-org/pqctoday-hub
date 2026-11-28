@@ -3,38 +3,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
-import { TimelineView } from './TimelineView'
-import {
-  timelineData,
-  eventLinkKey,
-  findEventInGantt,
-  transformToGanttData,
-} from '../../data/timelineData'
-import { useBookmarkStore } from '@/store/useBookmarkStore'
+import { TimelineView, storedRegionDefault } from './TimelineView'
+import { timelineData, eventLinkKey } from '../../data/timelineData'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { Button } from '@/components/ui/button'
 
 vi.mock('@/services/search/useSemanticSearch', () => ({
   useSemanticSearch: vi.fn(() => ({ hits: [], mode: 'idle' as const, loading: false })),
 }))
-vi.mock('./SimpleGanttChart', () => ({
-  SimpleGanttChart: ({
-    selectedCountry,
-    showOnlyMyCountries,
-    onClearAll,
-  }: {
-    selectedCountry: string
-    showOnlyMyCountries?: boolean
-    onClearAll?: () => void
-  }) => (
-    <div data-testid="simple-gantt-chart" data-show-only={String(!!showOnlyMyCountries)}>
-      Selected: {selectedCountry}
-      <Button onClick={onClearAll}>gantt-clear-all</Button>
-    </div>
-  ),
-}))
-vi.mock('./MobileTimelineList', () => ({
-  MobileTimelineList: () => <div data-testid="mobile-timeline-list" />,
+vi.mock('@/services/knowledge/knowledgeReader', () => ({
+  loadKnowledgeReader: () => new Promise(() => {}),
 }))
 
 function Probe() {
@@ -49,144 +26,86 @@ const renderAt = (search: string) =>
     </MemoryRouter>
   )
 const params = () => new URLSearchParams(screen.getByTestId('location-search').textContent ?? '')
-const showOnly = () => screen.getByTestId('simple-gantt-chart').getAttribute('data-show-only')
 
 const ALL = timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events))
-const GOV = ALL.find((e) => e.entityType === 'government')!
+const GOV = ALL.find((e) => e.entityType === 'government' && e.eventId)!
 const OTHER_COUNTRY = timelineData.find((c) => c.countryName !== GOV.countryName)!.countryName
 
-describe('TimelineView ?event= deep link', () => {
+describe('TimelineView ?open= deep link', () => {
   beforeEach(() => {
     usePersonaStore.getState().setRegion(null)
     usePersonaStore.setState({ selectedPersona: null })
-    useBookmarkStore.getState().setShowOnlyTimelineCountries(false)
   })
 
-  it('unknown event → not-found notice and the param is dropped', () => {
-    renderAt('?event=no-such-event-xyz')
+  it('an unknown event gives a not-found notice and the param is dropped', () => {
+    renderAt('?open=no-such-event-xyz')
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('no-such-event-xyz')
-    expect(params().has('event')).toBe(false)
+    expect(params().has('open')).toBe(false)
   })
 
-  it('event hidden by ?cat and another country → widens, notices, canonicalizes to event_id', () => {
+  it('an older ?event= link is rewritten to ?open= and canonicalised to the tag', () => {
+    renderAt(`?event=${encodeURIComponent(GOV.title)}`)
+    expect(params().has('event')).toBe(false)
+    expect(params().get('open')).toBe(`TL:${eventLinkKey(GOV)}`)
+  })
+
+  it('an event hidden by ?cat and another country widens and says so', () => {
     renderAt(
-      `?cat=standards&country=${encodeURIComponent(OTHER_COUNTRY)}&event=${encodeURIComponent(GOV.title)}`
+      `?cat=standards&country=${encodeURIComponent(OTHER_COUNTRY)}&open=${encodeURIComponent(`TL:${GOV.eventId}`)}`
     )
     expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
     const p = params()
     expect(p.getAll('cat')).toEqual(expect.arrayContaining(['standards', 'government']))
     expect(p.get('country')).toBe(GOV.countryName)
-    // A title link is rewritten to the stable id (or stays the title when none).
-    expect(p.get('event')).toBe(eventLinkKey(GOV))
+    expect(p.get('open')).toBe(`TL:${GOV.eventId}`)
   })
 
-  it('Undo restores the previous filters and drops the event', () => {
+  it('Undo restores the previous filters and drops the record', () => {
     renderAt(
-      `?cat=standards&country=${encodeURIComponent(OTHER_COUNTRY)}&event=${encodeURIComponent(eventLinkKey(GOV))}`
+      `?cat=standards&country=${encodeURIComponent(OTHER_COUNTRY)}&open=${encodeURIComponent(`TL:${GOV.eventId}`)}`
     )
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     const p = params()
     expect(p.getAll('cat')).toEqual(['standards'])
     expect(p.get('country')).toBe(OTHER_COUNTRY)
-    expect(p.has('event')).toBe(false)
+    expect(p.has('open')).toBe(false)
   })
 
-  it('"My countries only" hiding the event is turned off for the visit, and Undo turns it back on', () => {
-    const other = timelineData.find((c) => c.countryName !== GOV.countryName)!.countryName
-    useBookmarkStore.setState({ myTimelineCountries: [other] })
-    useBookmarkStore.getState().setShowOnlyTimelineCountries(true)
-    renderAt(`?event=${encodeURIComponent(eventLinkKey(GOV))}`)
-    expect(showOnly()).toBe('false')
-    // The saved preference is not overwritten by a deep link.
-    expect(useBookmarkStore.getState().showOnlyTimelineCountries).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(showOnly()).toBe('true')
-  })
-
-  it('an event hidden by the Gantt ?deadlines / ?etype filters clears them, with a notice', () => {
-    const row = findEventInGantt(
-      transformToGanttData(timelineData.filter((c) => c.countryName === GOV.countryName)),
-      eventLinkKey(GOV)
-    )!.phase
-    const otherEtype = row.type === 'Phase' ? 'Milestone' : 'Phase'
-    renderAt(`?etype=${otherEtype}&event=${encodeURIComponent(eventLinkKey(GOV))}`)
+  it('an event hidden by the kind facet clears it, with a notice', () => {
+    const other = GOV.type === 'Phase' ? 'milestone' : 'phase'
+    renderAt(`?kind=${other}&open=${encodeURIComponent(`TL:${GOV.eventId}`)}`)
     expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(
       'cleared the phase/type filter'
     )
-    expect(params().has('etype')).toBe(false)
+    expect(params().has('kind')).toBe(false)
   })
 
   it('a stored region that hides the event switches to its country', () => {
-    const outside = ALL.find((e) => e.countryName === 'France')!
+    const outside = ALL.find((e) => e.countryName === 'France' && e.eventId)!
     usePersonaStore.getState().setRegion('apac')
-    renderAt(`?event=${encodeURIComponent(eventLinkKey(outside))}`)
+    renderAt(`?open=${encodeURIComponent(`TL:${outside.eventId}`)}`)
     expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
     expect(params().get('country')).toBe(outside.countryName)
   })
 
   it('a visible event needs no notice', () => {
-    renderAt(`?event=${encodeURIComponent(eventLinkKey(GOV))}`)
+    renderAt(`?open=${encodeURIComponent(`TL:${GOV.eventId}`)}`)
     expect(screen.queryByTestId('deeplink-notice-widened')).toBeNull()
     expect(screen.queryByTestId('deeplink-notice-not-found')).toBeNull()
-    expect(params().get('event')).toBe(eventLinkKey(GOV))
-  })
-})
-
-describe('TimelineView ?country= vs saved "My countries only"', () => {
-  const [A, B] = timelineData.map((c) => c.countryName)
-  beforeEach(() => {
-    usePersonaStore.getState().setRegion(null)
-    usePersonaStore.setState({ selectedPersona: null })
-    useBookmarkStore.setState({ myTimelineCountries: [A] })
-    useBookmarkStore.getState().setShowOnlyTimelineCountries(true)
+    expect(params().get('open')).toBe(`TL:${GOV.eventId}`)
   })
 
-  it('a country outside My countries widens for the visit, with a notice; saved pref kept', () => {
-    renderAt(`?country=${encodeURIComponent(B)}`)
-    expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(B)
-    expect(showOnly()).toBe('false')
-    expect(useBookmarkStore.getState().showOnlyTimelineCountries).toBe(true)
-  })
-
-  it('Undo restores the filter and drops ?country', () => {
-    renderAt(`?country=${encodeURIComponent(B)}`)
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(showOnly()).toBe('true')
-    expect(params().has('country')).toBe(false)
-  })
-
-  it('a country inside My countries needs no notice', () => {
-    renderAt(`?country=${encodeURIComponent(A)}`)
-    expect(screen.queryByTestId('deeplink-notice-widened')).toBeNull()
-    expect(showOnly()).toBe('true')
-  })
-
-  it('Clear all removes the Gantt params and turns "My countries only" off (saved)', () => {
-    renderAt(
-      `?country=${encodeURIComponent(A)}&phase=Migration&deadlines=1&etype=Phase&gsort=organization&gdir=desc&q=x`
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'gantt-clear-all' }))
-    const p = params()
-    for (const k of ['country', 'q', 'phase', 'deadlines', 'etype', 'gsort', 'gdir'])
-      expect(p.has(k)).toBe(false)
-    expect(showOnly()).toBe('false')
-    expect(useBookmarkStore.getState().showOnlyTimelineCountries).toBe(false)
+  it('?country= stays a filter and is not rewritten to ?open=', () => {
+    renderAt(`?country=${encodeURIComponent(OTHER_COUNTRY)}`)
+    expect(params().get('country')).toBe(OTHER_COUNTRY)
+    expect(params().has('open')).toBe(false)
   })
 })
 
 describe('storedRegionDefault', () => {
   it("a stored 'global' region does not hide a country event", () => {
-    const france = ALL.find((e) => e.countryName === 'France')!
-    usePersonaStore.getState().setRegion('global')
-    renderAt(`?event=${encodeURIComponent(eventLinkKey(france))}`)
-    expect(screen.queryByTestId('deeplink-notice-widened')).toBeNull()
-  })
-
-  it("treats the persona store's 'global' default as no region filter", async () => {
-    const { storedRegionDefault } = await import('./TimelineView')
     expect(storedRegionDefault('global')).toBeNull()
+    expect(storedRegionDefault('apac')).toBe('apac')
     expect(storedRegionDefault(null)).toBeNull()
-    expect(storedRegionDefault(undefined)).toBeNull()
-    expect(storedRegionDefault('eu')).toBe('eu')
   })
 })

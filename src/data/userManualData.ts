@@ -17,6 +17,7 @@ export type PageId =
   | 'learn'
   | 'navigate'
   | 'faq'
+  | 'changelog'
 
 export interface ManualSection {
   heading: string
@@ -140,7 +141,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Interactive Crypto Lab',
-        body: 'The /playground/interactive route provides 7 tabs: Key Store (keypair generation), Data (hex editor), KEM & Encrypt (ML-KEM + X25519 ECDH), Sym Encrypt (AES/ChaCha), Hash (SHA/SHAKE), Sign & Verify (PQC + classical), and Logs (operation history). Use ?tab= to deep-link to specific operations.',
+        body: 'The /playground/interactive route provides 6 tabs: Learn, Keys (keypair generation), Encrypt & KEM (ML-KEM + X25519 ECDH and AES/ChaCha), Sign & verify (PQC + classical), Hash (SHA/SHAKE), and Inspect (operation history). Use ?tab= to deep-link to specific operations.',
       },
       {
         heading: 'HSM Playground',
@@ -161,7 +162,7 @@ export const pageManuals: Record<PageId, PageManual> = {
     ],
     tips: [
       'All generated keys are for educational purposes only — not for production use.',
-      'The Logs tab records every operation with timestamps for review.',
+      'The Inspect tab records every operation with timestamps for review.',
       'Use the HSM Playground to understand how real HSMs handle PQC operations via PKCS#11.',
     ],
   },
@@ -476,7 +477,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Navigation',
-        body: "On a module's Learn tab, Mark as Read marks every lesson section done. On the Workshop tab, use Previous Step and Next Step (or the step chips) to move through the exercises; the last step offers Complete Module. When all of a module's workshop steps are done, a prompt links to the next module in your role's path if there is one.",
+        body: "On a module's Learn tab, Mark as Read marks every lesson section done. On the Workshop tab, use Back, Skip step, and Next step (or the step chips) to move through the exercises; the last step offers Finish, and Start over is also available. When all of a module's workshop steps are done, a prompt links to the next module in your role's path if there is one.",
       },
       {
         heading: 'Achievements',
@@ -558,6 +559,28 @@ export const pageManuals: Record<PageId, PageManual> = {
     ],
     tips: [
       "Can't find your answer? The Assistant tab in the right-hand panel opens the PQC Assistant; the button at the bottom of this page opens the About page, which describes it.",
+    ],
+  },
+  changelog: {
+    title: 'Changelog',
+    summary:
+      'View the engineering record of every change to PQC Today, including the current version and release count.',
+    sections: [
+      {
+        heading: 'Release cards',
+        body: 'Each date has a card with a version chip, and the current release has an Active chip. Entries include impact chips for role and page. Select Show details or Hide details to control entry details.',
+      },
+      {
+        heading: 'Filtering and search',
+        body: 'Filter by release kind using New Features, Improvements, Bug Fixes, Data Updates, and Security. Use the Search changelog entries box, or choose All releases or a version from the Release select. When a role is selected, the For me pill appears.',
+      },
+      {
+        heading: 'Data status and sponsors',
+        body: 'The page includes Data last updated: chips with an over 30 days mark, and a Thank you to our sponsors strip.',
+      },
+    ],
+    tips: [
+      'Link directly to a release with /changelog#v<version>. The Revisions feed summarises what changed in the content itself.',
     ],
   },
 }

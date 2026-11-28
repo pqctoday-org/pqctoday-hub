@@ -53,7 +53,7 @@ describe('ComplianceTable ?cert= deep link', () => {
     // eslint-disable-next-line testing-library/no-node-access -- asserting on the deep-link hook's selector
     expect(document.querySelector('[data-deeplink-id="C1252"]')).toBeNull()
     // …but the record opens, and the table scrolls to its row.
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('complementary', { name: /^Record:/ })
     expect(within(dialog).getByText('C1252')).toBeInTheDocument()
     expect(scrollToIndex).toHaveBeenCalled()
   })
@@ -68,7 +68,9 @@ describe('ComplianceTable ?cert= deep link', () => {
 
   it('opens a record the current scope hides (resolved against all data)', () => {
     render(<ComplianceTable data={records} selectedRecordId="C1299" onCloseRecord={vi.fn()} />)
-    expect(within(screen.getByRole('dialog')).getByText('C1299')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('complementary', { name: /^Record:/ })).getByText('C1299')
+    ).toBeInTheDocument()
   })
 
   it('reopens when the selected id changes on the same mount, and closes via onCloseRecord', () => {
@@ -77,16 +79,16 @@ describe('ComplianceTable ?cert= deep link', () => {
       <ComplianceTable data={records} selectedRecordId="C1010" onCloseRecord={onClose} />
     )
     rerender(<ComplianceTable data={records} selectedRecordId="C1200" onCloseRecord={onClose} />)
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('complementary', { name: /^Record:/ })
     expect(within(dialog).getByText('C1200')).toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalled()
     rerender(<ComplianceTable data={records} onCloseRecord={onClose} />)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
   })
 
   it('opens nothing for an unknown id', () => {
     render(<ComplianceTable data={records} selectedRecordId="NOPE" />)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
   })
 })

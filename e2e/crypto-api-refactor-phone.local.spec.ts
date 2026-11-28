@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect } from '@playwright/test'
+import { reveal, backToEdit } from './helpers/reveal'
 import { getViolations, injectAxe } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
 
@@ -20,12 +21,14 @@ test('phone: save, preview and restore the crypto API refactor audit', async ({ 
   await page.goto('/business/tools/crypto-api-refactor-audit')
 
   const plan = page.getByRole('textbox', { name: 'Refactor plan narrative' })
+  // The planner shows one step at a time; the plan narrative is on a later step.
+  await reveal(page, plan)
   await expect(plan).toBeVisible()
   await plan.fill(
     'Migrate the inventory after call-site ownership review; test approved fallbacks.'
   )
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+  await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
   await page.getByRole('button', { name: 'Preview', exact: true }).click()
   await expect(page.getByText(/Recommended Refactor Phase/)).toBeVisible()
   await expect(
@@ -47,6 +50,8 @@ test('phone: save, preview and restore the crypto API refactor audit', async ({ 
   }))
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport)
   await page.reload()
+  await backToEdit(page)
+  await reveal(page, page.getByRole('textbox', { name: 'Refactor plan narrative' }))
   await expect(page.getByRole('textbox', { name: 'Refactor plan narrative' })).toHaveValue(
     'Migrate the inventory after call-site ownership review; test approved fallbacks.'
   )

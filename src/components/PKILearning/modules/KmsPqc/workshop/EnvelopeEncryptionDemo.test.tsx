@@ -26,7 +26,7 @@ describe('compareRecoveredDek', () => {
     expect(describeDekComparison(c)).toMatch(/✓ recovered DEK is byte-identical/)
   })
 
-  it('does not report success when the 3-byte check values collide but the keys differ', () => {
+  it('does not report success when the 3 B check values collide but the keys differ', () => {
     const recovered = key(7)
     recovered[31] = 8
     const c = compareRecoveredDek('AA BB CC', 'AA BB CC', key(7), recovered)
@@ -51,7 +51,7 @@ describe('compareRecoveredDek', () => {
 
   it('labels a matching check value as a diagnostic, never as proof', () => {
     const c = compareRecoveredDek('AA BB CC', 'AA BB CC', key(1), key(1))
-    expect(describeDekComparison(c)).toMatch(/3-byte diagnostic only/)
+    expect(describeDekComparison(c)).toMatch(/3 B diagnostic only/)
   })
 })
 

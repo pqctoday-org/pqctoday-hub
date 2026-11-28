@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'web-gateway-pqc',
   version: '1.0.1',
   lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-25',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -57,9 +57,9 @@ export const content: ModuleContent = {
   ],
 
   narratives: {
-    mlDsa65Size: '3,309 bytes',
-    mlDsa44Size: '2,420 bytes',
-    mlKem768Size: '1,184 bytes',
+    mlDsa65Size: '3,309 B',
+    mlDsa44Size: '2,420 B',
+    mlKem768Size: '1,184 B',
   },
 }
 

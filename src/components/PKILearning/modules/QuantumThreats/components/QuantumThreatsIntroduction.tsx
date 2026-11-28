@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Atom, Calculator, Search, Clock, Shield, PenLine, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -24,7 +25,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
   return (
     <div className="space-y-6 w-full">
       {/* Qubits & Superposition */}
-      <section className="glass-panel p-6">
+      <section data-section-id="qubits-superposition" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Atom size={20} /> Qubits &amp; Superposition
         </h2>
@@ -77,7 +78,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       </section>
 
       {/* Shor's Algorithm */}
-      <section className="glass-panel p-6">
+      <section data-section-id="shors-algorithm" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Calculator size={20} /> Shor&apos;s Algorithm — Threat to{' '}
           <InlineTooltip term="RSA">RSA</InlineTooltip> &amp;{' '}
@@ -157,7 +158,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       </section>
 
       {/* Grover's Algorithm */}
-      <section className="glass-panel p-6">
+      <section data-section-id="grovers-algorithm" className="glass-panel p-6 scroll-mt-20">
         <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
           <Search size={20} /> Grover&apos;s Algorithm — Search and Symmetric-Key Effects
         </h2>
@@ -253,69 +254,79 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       </section>
 
       {/* CRQC Timeline */}
-      <section data-section-id="crqc" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
-          <Clock size={20} /> CRQC Timeline Projections
-        </h2>
-        <p className="text-foreground/80 leading-relaxed mb-4">
-          A{' '}
-          <strong>
-            <InlineTooltip term="CRQC">
-              Cryptographically Relevant Quantum Computer (CRQC)
-            </InlineTooltip>
-          </strong>{' '}
-          is one powerful enough to run Shor&apos;s algorithm against production-size keys. Experts
-          disagree on when this will happen, but major agencies are planning for it now:
-        </p>
-        <div className="space-y-3">
-          {[
-            {
-              org: 'NIST IR 8547',
-              timeline: 'Deprecate after 2030, disallow after 2035',
-              color: 'primary',
-            },
-            {
-              org: 'NSA CNSA 2.0',
-              timeline:
-                'New NSS acquisitions 2027; unsupported equipment phase-out 2030; algorithms mandated 2031 unless otherwise noted (FAQ v2.2)',
-              color: 'destructive',
-            },
-            {
-              org: 'Global Risk Institute',
-              timeline:
-                '~49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
-              color: 'warning',
-            },
-            {
-              org: 'BSI Germany',
-              timeline: 'Recommend hybrid migration now',
-              color: 'success',
-            },
-            {
-              org: 'ANSSI France',
-              timeline:
-                'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; obligations for product qualification targeted from 2027',
-              color: 'secondary',
-            },
-          ].map((entry) => (
-            <div key={entry.org} className="flex items-center gap-3">
-              <div className={`w-2 h-2 rounded-full bg-${entry.color} shrink-0`} />
-              <div className="flex-1">
-                <span className="text-sm font-medium text-foreground">{entry.org}</span>
-                <span className="text-sm text-muted-foreground"> — {entry.timeline}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <EstimateClaims estimates={CRQC_ESTIMATES} headingLevel={4} includeOtherOpenQuestions />
-        <div className="mt-4 bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-destructive">Bottom line:</strong> Whether a CRQC arrives in
-            2030 or 2040, migration takes years. Organizations handling long-lived data (government,
-            healthcare, finance) must begin now because of the Harvest Now, Decrypt Later threat.
+      <ReaderSection sectionId="crqc" steps="auto">
+        <ReaderSubsection subsectionId="crqc-timeline-projections">
+          <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+            <Clock size={20} /> CRQC Timeline Projections
+          </h2>
+          <p className="text-foreground/80 leading-relaxed mb-4">
+            A{' '}
+            <strong>
+              <InlineTooltip term="CRQC">
+                Cryptographically Relevant Quantum Computer (CRQC)
+              </InlineTooltip>
+            </strong>{' '}
+            is one powerful enough to run Shor&apos;s algorithm against production-size keys.
+            Experts disagree on when this will happen, but major agencies are planning for it now:
           </p>
-        </div>
-      </section>
+          <div className="space-y-3">
+            {[
+              {
+                org: 'NIST IR 8547',
+                timeline: 'Deprecate after 2030, disallow after 2035',
+                color: 'primary',
+              },
+              {
+                org: 'NSA CNSA 2.0',
+                timeline:
+                  'New NSS acquisitions 2027; unsupported equipment phase-out 2030; algorithms mandated 2031 unless otherwise noted (FAQ v2.2)',
+                color: 'destructive',
+              },
+              {
+                org: 'Global Risk Institute',
+                timeline:
+                  '~49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
+                color: 'warning',
+              },
+              {
+                org: 'BSI Germany',
+                timeline: 'Recommend hybrid migration now',
+                color: 'success',
+              },
+              {
+                org: 'ANSSI France',
+                timeline:
+                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; obligations for product qualification targeted from 2027',
+                color: 'secondary',
+              },
+            ].map((entry) => (
+              <div key={entry.org} className="flex items-center gap-3">
+                <div className={`w-2 h-2 rounded-full bg-${entry.color} shrink-0`} />
+                <div className="flex-1">
+                  <span className="text-sm font-medium text-foreground">{entry.org}</span>
+                  <span className="text-sm text-muted-foreground"> — {entry.timeline}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </ReaderSubsection>
+        <EstimateClaims
+          estimates={CRQC_ESTIMATES}
+          headingLevel={4}
+          includeOtherOpenQuestions
+          subsections
+        />
+        <ReaderSubsection subsectionId="crqc-bottom-line" title="Bottom line">
+          <div className="mt-4 bg-destructive/5 rounded-lg p-3 border border-destructive/20">
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-destructive">Bottom line:</strong> Whether a CRQC arrives in
+              2030 or 2040, migration takes years. Organizations handling long-lived data
+              (government, healthcare, finance) must begin now because of the Harvest Now, Decrypt
+              Later threat.
+            </p>
+          </div>
+        </ReaderSubsection>
+      </ReaderSection>
 
       {/* HNDL Attack Model */}
       <section data-section-id="hndl" className="glass-panel p-6 scroll-mt-20">
@@ -466,7 +477,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       </section>
 
       {/* CTA */}
-      <div className="glass-panel p-6 border-primary/20">
+      <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h3 className="font-bold text-foreground text-lg">Explore Interactively</h3>
@@ -483,7 +494,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             Open Workshop <ArrowRight size={16} />
           </Button>
         </div>
-      </div>
+      </ReaderSection>
       <ReadingCompleteButton />
     </div>
   )

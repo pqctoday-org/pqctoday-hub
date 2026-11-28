@@ -5,7 +5,7 @@
  * identity, recently-changed dates, start-here blurbs, facet counts, the CSV
  * export columns, the crosswalk panel, and the in-place spec drawer.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
@@ -18,10 +18,8 @@ import {
   resolveLiveDependency,
   type LibraryItem,
 } from '@/data/libraryData'
-import { getLibraryStartPicks } from '@/data/libraryStartPicks'
 import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import { isAppliedQuantumFramework } from '@/components/Library/FrameworkCrosswalkPanel'
-import { LibraryTreeTable } from '@/components/Library/LibraryTreeTable'
 import { SpecDrawerHost } from '@/components/Library/SpecDrawerHost'
 import { topicParamAsSearch } from './libraryDeepLink'
 import { canonicalRegionCodes, regionLabel } from './libraryRegions'
@@ -35,11 +33,11 @@ import { getTrustScore } from '@/data/trustScore'
 import { xrefsByResource } from '@/data/trustedSourceXrefData'
 import { trustedSources } from '@/data/trustedSourcesData'
 import { libraryClassificationFacts, relatedLearnModules } from './libraryDetailFacts'
-import { LibraryRecentlyChanged } from './LibraryRecentlyChanged'
-import { LibraryFacetRail } from './LibraryFacetRail'
-import { LibraryDetailDrawer } from './LibraryDetailDrawer'
-import { documentTypeDescription } from '@/components/Library/libraryDocumentTypes'
+import { openLibraryViewer } from '@/test/helpers/openLibraryViewer'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
@@ -248,102 +246,6 @@ describe('organisation filter', () => {
   })
 })
 
-describe('tree table rows are identified by path', () => {
-  afterEach(() => vi.restoreAllMocks())
-
-  // `shared` builds on both parents, so it appears under each and at the top.
-  function graph() {
-    const shared = base({ referenceId: 'shared', documentTitle: 'Shared child' })
-    const p1 = base({ referenceId: 'p1', documentTitle: 'Parent one', children: [shared] })
-    const p2 = base({ referenceId: 'p2', documentTitle: 'Parent two', children: [shared] })
-    return [p1, p2, shared]
-  }
-
-  it('expand-all renders each copy with a distinct key', () => {
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    render(<LibraryTreeTable data={graph()} onOpen={vi.fn()} defaultExpandAll />)
-    const ids = screen
-      .getAllByRole('row')
-      .map((r) => r.getAttribute('data-deeplink-id'))
-      .filter(Boolean)
-    expect(ids).toEqual(['p1', 'shared', 'p2', 'shared', 'shared'])
-    const keyWarnings = errors.mock.calls.filter((c) => String(c[0]).includes('same key'))
-    expect(keyWarnings).toEqual([])
-  })
-
-  it('expanding one parent does not expand the other', () => {
-    render(<LibraryTreeTable data={graph()} onOpen={vi.fn()} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Expand Parent one' }))
-    expect(screen.getByRole('button', { name: 'Expand Parent two' })).toBeInTheDocument()
-  })
-
-  it('shows the publication date, labelled, when no catalogue update is recorded', () => {
-    render(
-      <LibraryTreeTable
-        data={[
-          base({ referenceId: 'd1', lastUpdateDate: '', initialPublicationDate: '2026-10-02' }),
-        ]}
-        onOpen={vi.fn()}
-      />
-    )
-    expect(screen.getByText('Published 2026-10-02')).toBeInTheDocument()
-  })
-})
-
-describe('New & updated strip shows the date behind the badge', () => {
-  it('a New card shows its publication date', () => {
-    render(
-      <LibraryRecentlyChanged
-        items={[
-          base({
-            referenceId: 'n1',
-            status: 'New',
-            lastUpdateDate: '',
-            initialPublicationDate: '2026-11-02',
-          }),
-        ]}
-        onOpen={vi.fn()}
-      />
-    )
-    expect(screen.getByRole('button', { name: /n1/ })).toHaveTextContent(/2026/)
-  })
-})
-
-describe('start-here picks', () => {
-  it('derived picks carry the whole summary and are marked as derived', () => {
-    const picks = getLibraryStartPicks('developer')
-    for (const pick of picks) {
-      expect(pick.derived).toBe(true)
-      const item = libraryData.find((i) => i.referenceId === pick.referenceId)
-      expect(pick.blurb).toBe(item?.shortDescription ?? '')
-    }
-  })
-})
-
-describe('facet rail counts', () => {
-  it('shows a count on All categories and on each lifecycle option', () => {
-    render(
-      <LibraryFacetRail
-        quickView="all"
-        onQuickView={vi.fn()}
-        categoryInfo={[{ name: 'KEM', count: 3, hasUpdates: true }]}
-        activeCategory="All"
-        onCategory={vi.fn()}
-        personaPreferredCategories={[]}
-        lifecycleBucket="All"
-        onLifecycle={vi.fn()}
-        counts={{ all: 9, new: 2, cert: 1, bookmarked: 0 }}
-        lifecycleCounts={new Map([['Draft', 4]])}
-      />
-    )
-    expect(screen.getByRole('button', { name: /All categories/ })).toHaveTextContent('9')
-    expect(screen.getByRole('button', { name: /^Draft/ })).toHaveTextContent('4')
-    expect(
-      screen.getByRole('button', { name: /^KEM, has new or updated documents/ })
-    ).toBeInTheDocument()
-  })
-})
-
 describe('CSV export', () => {
   it('carries the fields the detail view shows', () => {
     const headers = LIBRARY_CSV_COLUMNS.map((c) => c.header)
@@ -399,45 +301,36 @@ describe('Applied Quantum crosswalk panel', () => {
   })
 })
 
-describe('detail drawer', () => {
-  const noop = () => undefined
-  const open = (item: LibraryItem, onOpenRef = vi.fn()) => {
-    render(
-      <MemoryRouter>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-          onOpenRef={onOpenRef}
-        />
-      </MemoryRouter>
-    )
-    return onOpenRef
+describe('record viewer', () => {
+  const open = async (item: LibraryItem, onOpenRef = vi.fn()) => {
+    const { viewer } = await openLibraryViewer(item, { onOpenRef })
+    return { viewer, onOpenRef }
   }
 
-  it('lists classification tags and the Learn modules that use the document', () => {
+  it('lists classification tags and the Learn modules that use the document', async () => {
     const item = libraryData.find(
       (i) => relatedLearnModules(i).length > 0 && libraryClassificationFacts(i).length > 0
     )
     if (!item) return
-    open(item)
-    const modules = screen.getByTestId('drawer-learn-modules')
+    const { viewer } = await open(item)
+    const modules = within(viewer).getByTestId('viewer-learn-modules')
     const first = relatedLearnModules(item)[0]
     expect(within(modules).getByRole('link', { name: first.title })).toHaveAttribute(
       'href',
       `/learn/${first.id}`
     )
     const fact = libraryClassificationFacts(item)[0]
-    expect(screen.getByText(fact.label)).toBeInTheDocument()
+    expect(within(viewer).getByText(fact.label)).toBeInTheDocument()
   })
 
-  it('a "Builds on" entry naming a retired id opens its successor', () => {
+  it('a "Builds on" entry naming a retired id opens its successor', async () => {
     const linked = libraryData.find((i) => (i.priorRevisions?.length ?? 0) > 0)
     if (!linked) return
     const retired = linked.priorRevisions![0].referenceId
-    const onOpenRef = open(base({ referenceId: 'citing-row', dependencies: retired }))
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${retired} → `) }))
+    const { viewer, onOpenRef } = await open(
+      base({ referenceId: 'citing-row', dependencies: retired })
+    )
+    fireEvent.click(within(viewer).getByRole('button', { name: new RegExp(`${retired} → `) }))
     expect(onOpenRef).toHaveBeenCalledWith(linked.referenceId)
   })
 })
@@ -470,28 +363,6 @@ describe('spec drawer on another page', () => {
     fireEvent.click(within(section).getByRole('button', { name: dep }))
     const search = new URLSearchParams(screen.getByTestId('loc').textContent!)
     expect(search.get('spec')).toBe(findLibraryItemByRef(dep)!.referenceId)
-  })
-})
-
-describe('detail drawer: document type, assistant and pillar note', () => {
-  const noop = () => undefined
-  it('explains the document type and offers Ask Assistant', () => {
-    const item = libraryData.find((i) => documentTypeDescription(i.documentType))
-    if (!item) return
-    render(
-      <MemoryRouter>
-        <LibraryDetailDrawer
-          item={item}
-          bookmarked={false}
-          onToggleBookmark={noop}
-          onClose={noop}
-        />
-      </MemoryRouter>
-    )
-    expect(screen.getByTestId('drawer-type-description')).toHaveTextContent(
-      documentTypeDescription(item.documentType)!
-    )
-    expect(screen.getByRole('button', { name: 'Ask Assistant' })).toBeInTheDocument()
   })
 })
 

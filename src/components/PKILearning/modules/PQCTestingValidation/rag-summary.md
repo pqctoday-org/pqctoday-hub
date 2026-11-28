@@ -16,7 +16,7 @@ This module teaches how to design and execute testing strategies for post-quantu
 
 PQC testing introduces challenges absent from classical cryptography assessments:
 
-1. **Algorithm size explosion** — ML-KEM public keys (1,184B), ciphertexts (1,088B), and ML-DSA signatures (3,309B) are orders of magnitude larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
+1. **Algorithm size explosion** — ML-KEM public keys (1,184 B), ciphertexts (1,088 B), and ML-DSA signatures (3,309 B) are orders of magnitude larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
 
 2. **Hybrid scheme complexity** — Testing hybrid PQC (X25519+ML-KEM-768) requires validating that both the classical and PQC components complete successfully. Test practice: no silent downgrade — if either component fails, the shared secret is invalid. (RFC 9794 defines the hybrid terminology; it does not set this rule.)
 
@@ -58,14 +58,14 @@ The table below is the module's stored illustrative performance model (the Perfo
 | TLS handshake (WAN)                 | 68ms      | 82ms (+21%)  | 95ms (+40%)        |
 | IKEv2 SA setup (WAN)                | 240ms     | 380ms (+58%) | 12,626ms (+5,161%) |
 | Certificate size                    | 1.2KB     | 4.8KB        | 17.2KB             |
-| ClientHello size                    | 320B      | ~1,504B      | 1,536B             |
+| ClientHello size                    | 320 B     | ~1,504 B     | 1,536 B            |
 | Throughput (WAN)                    | 100%      | 87%          | 79%                |
 
 In this model, IKEv2 SA setup on WAN rises from 240ms to 12,626ms for pure PQC (about 52.6×) and to 380ms for hybrid (about 1.6×); pure-PQC TLS is about 1.4× on WAN. These modeled ratios are a reason to benchmark hybrid and pure-PQC VPN configurations on your own gateways; they do not establish a general rule, and RFC 9794 defines hybrid terminology without mandating hybrid deployment.
 
-**ClientHello size**: a hybrid ClientHello adds about 1.2 KB (the X25519MLKEM768 client key share is 1,216 bytes against 32 bytes for X25519 alone: a 1,184-byte ML-KEM-768 encapsulation key plus 32 bytes of X25519, RFC 10024 §4.1; the 1,120-byte figure is the server share). The ClientHello row above is the module's modeled baseline plus that increase, not a capture.
+**ClientHello size**: a hybrid ClientHello adds about 1.2 KB (the X25519MLKEM768 client key share is 1,216 B against 32 B for X25519 alone: a 1,184 B ML-KEM-768 encapsulation key plus 32 B of X25519, RFC 10024 §4.1; the 1,120 B figure is the server share). The ClientHello row above is the module's modeled baseline plus that increase, not a capture.
 
-**ClientHello size and TCP segments**: A ClientHello of about 1,500 B spans two TCP segments at a 1,460-byte MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. Hybrid (~1,504B) and pure PQC (1,536B) ClientHellos both exceed one 1,460-byte segment.
+**ClientHello size and TCP segments**: A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. Hybrid (~1,504 B) and pure PQC (1,536 B) ClientHellos both exceed one 1,460 B segment.
 
 **Tools**: VIAVI TeraVM (commercial, VPN benchmarking), PQC-LEO (open source, all NIST algorithms, x86+ARM), Keysight CyPerf (freemium, TLS, Community Edition free).
 

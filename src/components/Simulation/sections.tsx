@@ -8,6 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Workbench } from '@/components/grammar'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { MATURITY_LEVEL_NAMES } from '@/data/phaseMaturity'
 import { mulberry32 } from '@/simulation/rng'
@@ -409,183 +410,198 @@ export function DecisionSection({
     </>
   )
 
-  return (
-    <div className="mb-4">
-      <div className="mb-2 flex items-center justify-between">
-        <Eyebrow>Next move — pick the right play</Eyebrow>
-        <span className="font-mono text-sim-micro font-bold text-muted-foreground">
-          {stepsDone}/{stepsTotal} · at L{level}
-        </span>
-      </div>
-      {/* the target: what this move advances (which level + framework activity) */}
-      <div className="mb-2 flex items-center gap-2 rounded-md bg-muted px-2.5 py-1.5">
-        <span className="grid h-5 min-w-[26px] place-items-center rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
-          L{nextMove.band.level}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
-          Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {nextMove.act.id}{' '}
-          {nextMove.act.title}
-        </span>
-        {assessRec && (
-          <span
-            className="shrink-0 rounded-full bg-secondary/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-secondary"
-            title="Flagged by your assessment"
+  // What a right call opens: the control that does the step. It is the workbench's run slot, so it
+  // sits under the options, where the player's eye already is. After a wrong pick that stands, the
+  // same control sits with the sound move in the outcome, which says why it is the way forward.
+  const showStepAction = chosenCard != null && chosenCard.correct
+
+  const options = (
+    <div className={chosenCard ? 'grid gap-2' : 'grid gap-2 sm:grid-cols-3'}>
+      {cards.map((c, i) => {
+        const picked = chosen === i
+        const tone = picked ? (c.correct ? MOVE_TONE.sound : MOVE_TONE.trap) : null
+        return (
+          <Button
+            variant="ghost"
+            key={`${c.label}-${i}`}
+            type="button"
+            aria-label={`Option ${String.fromCharCode(65 + i)}: ${c.label}`}
+            disabled={chosen != null}
+            onClick={() => {
+              // W3: one decision, one attempt. The buttons carried no
+              // disabled state and no already-answered guard, so clicking the
+              // same wrong option three times charged three setbacks and
+              // three trap penalties. `recordAttempt` is first-answer-wins,
+              // and the guard here stops the consequence callbacks re-firing.
+              if (chosen != null) return
+              setLocalPick({ key: attemptKey, index: i })
+              onDecide?.(attemptKey, i, c.correct)
+              if (!c.correct) {
+                // WS-16 / PR-5: record which Common Failure the player fell for —
+                // GA4 (aggregate) + a local tally that drives the Trap Insights board.
+                // Telemetry always records the misstep; the CONSEQUENCE is
+                // difficulty-scoped below.
+                logSimTrapPick(phaseId, c.label)
+                recordTrapPick(phaseId, c.label)
+                // Easy advertises a FREE retry, so it charges neither the
+                // score penalty nor the clock setback — "free" has to mean
+                // free. Realistic/Hard charge exactly once.
+                if (!allowRetry) {
+                  onTrapPicked?.()
+                  onWrongPick?.(c.label)
+                }
+              }
+            }}
+            className={`flex h-auto w-full flex-col items-start justify-start whitespace-normal rounded-lg border p-2.5 text-left transition-opacity ${
+              tone ? `${tone.border} bg-card` : 'border-border bg-muted'
+            } ${chosen != null && !picked ? 'opacity-50' : 'opacity-100'}`}
           >
-            ★ Assess · {assessRec.category}
-          </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-md font-mono text-sim-micro font-extrabold ${
+                  picked && tone ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
+                }`}
+              >
+                {String.fromCharCode(65 + i)}
+              </span>
+              <span className="text-sim-body font-bold leading-tight text-foreground">
+                {c.label}
+              </span>
+            </div>
+          </Button>
+        )
+      })}
+    </div>
+  )
+
+  // The outcome of the pick: the workbench's instrument. Nothing until the player picks.
+  const outcome =
+    chosenCard && chosenCard.correct ? (
+      <div className="rounded-lg border border-success bg-success/10 p-3">
+        <div className="font-mono text-sim-micro font-extrabold text-success">
+          ✓ Right call — {chosenCard.detail}
+        </div>
+      </div>
+    ) : chosenCard ? (
+      <div className="rounded-lg border border-destructive bg-destructive/5 p-3">
+        <div className="mb-0.5 font-mono text-sim-micro font-extrabold text-destructive">
+          ✕ Common failure
+        </div>
+        <div className="text-[11px] leading-snug text-muted-foreground">{chosenCard.detail}</div>
+        {wrongPickCostQuarters != null && (
+          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+            {allowRetry ? (
+              'Easy mode: retry without a score penalty or clock setback.'
+            ) : (
+              <>
+                This pick cost you {wrongPickCostQuarters} quarter
+                {wrongPickCostQuarters > 1 ? 's' : ''} of rework — the pick stands.
+              </>
+            )}
+          </div>
+        )}
+        {/* W3 #13: ground the consequence in THIS run's live Mosca state when the
+            player is already over the line — felt, not a flashcard. */}
+        {ctx.over > 0 && (
+          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+            In your scenario: you&apos;re already {ctx.over}y over the Mosca line — a misstep here
+            keeps {ctx.sector.label.toLowerCase()} data exposed past Q-Day.
+          </div>
+        )}
+        {/* W3 #14: reveal the sound move + the principle it advances, so a wrong
+            pick teaches WHY mine ≠ the right one — not just trial-and-error. */}
+        <div className="mt-2 rounded-md border border-success/30 bg-success/5 px-2.5 py-1.5">
+          <span className="font-mono text-sim-micro font-bold text-success">SOUND MOVE</span>
+          <div className="text-[11px] font-semibold leading-snug text-foreground">
+            {correctCard.label}
+          </div>
+          <div className="text-sim-micro leading-snug text-muted-foreground">
+            {correctCard.detail}
+          </div>
+        </div>
+        {allowRetry ? (
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={() => {
+              setLocalPick(null)
+              onClearAttempt?.(attemptKey)
+            }}
+            className="mt-1 h-auto p-0 font-mono text-sim-micro font-bold text-primary hover:bg-transparent"
+          >
+            ↺ try again
+          </Button>
+        ) : (
+          <div className="mt-2" data-testid="wrong-pick-continue">
+            <div className="mb-1 font-mono text-sim-micro font-extrabold text-success">
+              Do the sound move to continue
+            </div>
+            <div className="mb-1.5 text-sim-micro text-muted-foreground">
+              The pick stands for your score — complete the sound move to keep going.
+            </div>
+            {stepAction}
+            {onShowProgress && (
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={onShowProgress}
+                className="mt-1 h-auto p-0 font-mono text-sim-micro font-bold text-primary hover:bg-transparent"
+              >
+                Or choose any task on Progress →
+              </Button>
+            )}
+          </div>
         )}
       </div>
-      {/* 07082026 audit remediation: the framework's own "what you do" text for this
-          activity, previously shown only once in the auto-run phase-intro modal —
-          surfaced here so every player sees it, not just those who trigger the
-          scripted walkthrough. */}
-      {nextMove.act.do && (
-        <p className="mb-2 text-[11px] leading-snug text-muted-foreground">{nextMove.act.do}</p>
-      )}
-      {note && (
-        <div className="mb-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 text-[11px] leading-snug text-foreground">
-          {note}
-        </div>
-      )}
-      <div className="grid gap-2 sm:grid-cols-3">
-        {cards.map((c, i) => {
-          const picked = chosen === i
-          const tone = picked ? (c.correct ? MOVE_TONE.sound : MOVE_TONE.trap) : null
-          return (
-            <Button
-              variant="ghost"
-              key={`${c.label}-${i}`}
-              type="button"
-              aria-label={`Option ${String.fromCharCode(65 + i)}: ${c.label}`}
-              disabled={chosen != null}
-              onClick={() => {
-                // W3: one decision, one attempt. The buttons carried no
-                // disabled state and no already-answered guard, so clicking the
-                // same wrong option three times charged three setbacks and
-                // three trap penalties. `recordAttempt` is first-answer-wins,
-                // and the guard here stops the consequence callbacks re-firing.
-                if (chosen != null) return
-                setLocalPick({ key: attemptKey, index: i })
-                onDecide?.(attemptKey, i, c.correct)
-                if (!c.correct) {
-                  // WS-16 / PR-5: record which Common Failure the player fell for —
-                  // GA4 (aggregate) + a local tally that drives the Trap Insights board.
-                  // Telemetry always records the misstep; the CONSEQUENCE is
-                  // difficulty-scoped below.
-                  logSimTrapPick(phaseId, c.label)
-                  recordTrapPick(phaseId, c.label)
-                  // Easy advertises a FREE retry, so it charges neither the
-                  // score penalty nor the clock setback — "free" has to mean
-                  // free. Realistic/Hard charge exactly once.
-                  if (!allowRetry) {
-                    onTrapPicked?.()
-                    onWrongPick?.(c.label)
-                  }
-                }
-              }}
-              className={`flex h-auto w-full flex-col items-start justify-start whitespace-normal rounded-lg border p-2.5 text-left transition-opacity ${
-                tone ? `${tone.border} bg-card` : 'border-border bg-muted'
-              } ${chosen != null && !picked ? 'opacity-50' : 'opacity-100'}`}
-            >
-              <div className="flex items-center gap-2">
+    ) : null
+
+  return (
+    <div className="mb-4">
+      {/* Block 10, the workbench: the options are the controls, the step the pick opens is the run
+          bar, and what the pick means is the instrument. */}
+      <Workbench
+        title="Next move — pick the right play"
+        controls={
+          <>
+            <span className="font-mono text-sim-micro font-bold text-muted-foreground">
+              {stepsDone}/{stepsTotal} · at L{level}
+            </span>
+            {/* the target: what this move advances (which level + framework activity) */}
+            <div className="flex items-center gap-2 rounded-md bg-muted px-2.5 py-1.5">
+              <span className="grid h-5 min-w-[26px] place-items-center rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
+                L{nextMove.band.level}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
+                Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {nextMove.act.id}{' '}
+                {nextMove.act.title}
+              </span>
+              {assessRec && (
                 <span
-                  className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-md font-mono text-sim-micro font-extrabold ${
-                    picked && tone
-                      ? 'bg-foreground text-background'
-                      : 'bg-card text-muted-foreground'
-                  }`}
+                  className="shrink-0 rounded-full bg-secondary/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-secondary"
+                  title="Flagged by your assessment"
                 >
-                  {String.fromCharCode(65 + i)}
+                  ★ Assess · {assessRec.category}
                 </span>
-                <span className="text-sim-body font-bold leading-tight text-foreground">
-                  {c.label}
-                </span>
-              </div>
-            </Button>
-          )
-        })}
-      </div>
-      {/* outcome of the pick */}
-      {chosenCard && chosenCard.correct && (
-        <div className="mt-2 rounded-lg border border-success bg-success/10 p-3">
-          <div className="mb-1 font-mono text-sim-micro font-extrabold text-success">
-            ✓ Right call — {chosenCard.detail}
-          </div>
-          {stepAction}
-        </div>
-      )}
-      {chosenCard && !chosenCard.correct && (
-        <div className="mt-2 rounded-lg border border-destructive bg-destructive/5 p-3">
-          <div className="mb-0.5 font-mono text-sim-micro font-extrabold text-destructive">
-            ✕ Common failure
-          </div>
-          <div className="text-[11px] leading-snug text-muted-foreground">{chosenCard.detail}</div>
-          {wrongPickCostQuarters != null && (
-            <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
-              {allowRetry ? (
-                'Easy mode: retry without a score penalty or clock setback.'
-              ) : (
-                <>
-                  This pick cost you {wrongPickCostQuarters} quarter
-                  {wrongPickCostQuarters > 1 ? 's' : ''} of rework — the pick stands.
-                </>
               )}
             </div>
-          )}
-          {/* W3 #13: ground the consequence in THIS run's live Mosca state when the
-              player is already over the line — felt, not a flashcard. */}
-          {ctx.over > 0 && (
-            <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
-              In your scenario: you&apos;re already {ctx.over}y over the Mosca line — a misstep here
-              keeps {ctx.sector.label.toLowerCase()} data exposed past Q-Day.
-            </div>
-          )}
-          {/* W3 #14: reveal the sound move + the principle it advances, so a wrong
-              pick teaches WHY mine ≠ the right one — not just trial-and-error. */}
-          <div className="mt-2 rounded-md border border-success/30 bg-success/5 px-2.5 py-1.5">
-            <span className="font-mono text-sim-micro font-bold text-success">SOUND MOVE</span>
-            <div className="text-[11px] font-semibold leading-snug text-foreground">
-              {correctCard.label}
-            </div>
-            <div className="text-sim-micro leading-snug text-muted-foreground">
-              {correctCard.detail}
-            </div>
-          </div>
-          {allowRetry ? (
-            <Button
-              variant="ghost"
-              type="button"
-              onClick={() => {
-                setLocalPick(null)
-                onClearAttempt?.(attemptKey)
-              }}
-              className="mt-1 h-auto p-0 font-mono text-sim-micro font-bold text-primary hover:bg-transparent"
-            >
-              ↺ try again
-            </Button>
-          ) : (
-            <div className="mt-2" data-testid="wrong-pick-continue">
-              <div className="mb-1 font-mono text-sim-micro font-extrabold text-success">
-                Do the sound move to continue
+            {/* 07082026 audit remediation: the framework's own "what you do" text for this
+                activity, previously shown only once in the auto-run phase-intro modal —
+                surfaced here so every player sees it, not just those who trigger the
+                scripted walkthrough. */}
+            {nextMove.act.do && (
+              <p className="text-[11px] leading-snug text-muted-foreground">{nextMove.act.do}</p>
+            )}
+            {note && (
+              <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 text-[11px] leading-snug text-foreground">
+                {note}
               </div>
-              <div className="mb-1.5 text-sim-micro text-muted-foreground">
-                The pick stands for your score — complete the sound move to keep going.
-              </div>
-              {stepAction}
-              {onShowProgress && (
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={onShowProgress}
-                  className="mt-1 h-auto p-0 font-mono text-sim-micro font-bold text-primary hover:bg-transparent"
-                >
-                  Or choose any task on Progress →
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+            )}
+            {options}
+          </>
+        }
+        run={showStepAction ? <div className="flex flex-col gap-2">{stepAction}</div> : null}
+        instrument={outcome}
+      />
     </div>
   )
 }
@@ -646,7 +662,7 @@ export function QuarterReport({
         className="relative z-10 max-h-[88vh] w-[560px] max-w-[92vw] overflow-auto rounded-2xl border border-border bg-card"
       >
         <div className="rounded-t-2xl bg-foreground px-5 py-4 text-background">
-          <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-background/55">
+          <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-background">
             Quarter Report
           </div>
           <div className="mt-0.5 text-[19px] font-extrabold">

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import {
@@ -13,8 +13,8 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
-import { FeedbackPanel } from './components/FeedbackPanel'
-import { QuestionCard } from './components/QuestionCard'
+import { CheckYourself } from '@/components/grammar'
+import { toCheckQuestion } from '../../common/quizCheckQuestion'
 import type { QuizScoreSummary, QuizQuestion, CategoryScore } from './types'
 import { CHECKPOINT_PASS_THRESHOLD } from '@/components/PKILearning/redesign/learnRedesign.helpers'
 import clsx from 'clsx'
@@ -23,7 +23,6 @@ interface QuizResultsProps {
   summary: QuizScoreSummary
   questions: QuizQuestion[]
   answers: Record<string, string | string[]>
-  results: Record<string, boolean>
   onRetake: () => void
   onChangeTopics: () => void
 }
@@ -57,11 +56,25 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
   summary,
   questions,
   answers,
-  results,
   onRetake,
   onChangeTopics,
 }) => {
   const [showReview, setShowReview] = useState(false)
+  // Review All Answers: every question, one at a time, with its answer already checked.
+  const [reviewIndex, setReviewIndex] = useState(0)
+  const reviewQuestions = useMemo(() => questions.map(toCheckQuestion), [questions])
+  const reviewPicked = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const q of questions) {
+      const a = answers[q.id]
+      out[q.id] = a === undefined ? [] : Array.isArray(a) ? a : [a]
+    }
+    return out
+  }, [questions, answers])
+  const reviewChecked = useMemo(
+    () => Object.fromEntries(questions.map((q) => [q.id, true])) as Record<string, boolean>,
+    [questions]
+  )
   const tier = getTierMessage(summary.overall.percentage)
   const reduced = usePrefersReducedMotion()
 
@@ -84,7 +97,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
         <div className="inline-flex items-center justify-center p-4 rounded-full bg-primary/10 mb-4">
           <Trophy className="text-primary" size={32} />
         </div>
-        <h1 className="text-2xl md:text-3xl font-bold mb-2 text-gradient">Quiz Complete</h1>
+        <h1 className="page-title mb-2">Quiz Complete</h1>
         <div className={clsx('text-3xl md:text-5xl lg:text-6xl font-bold my-4', scoreColor)}>
           {summary.overall.percentage}%
         </div>
@@ -155,25 +168,18 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
         </Button>
 
         {showReview && (
-          <div className="mt-6 space-y-6">
-            {questions.map((question, index) => (
-              <div key={question.id} className="glass-panel p-5">
-                <p className="text-xs text-muted-foreground mb-3">
-                  Question {index + 1} of {questions.length}
-                </p>
-                <QuestionCard
-                  question={question}
-                  selectedAnswer={answers[question.id]}
-                  hasSubmitted={true}
-                  onSelectAnswer={() => {}}
-                />
-                <FeedbackPanel
-                  isCorrect={results[question.id] ?? false}
-                  explanation={question.explanation}
-                  learnMorePath={question.learnMorePath}
-                />
-              </div>
-            ))}
+          <div className="mt-6">
+            <CheckYourself
+              questions={reviewQuestions}
+              controller={{
+                index: reviewIndex,
+                onIndexChange: setReviewIndex,
+                picked: reviewPicked,
+                onPick: () => {},
+                checked: reviewChecked,
+                onCheck: () => {},
+              }}
+            />
           </div>
         )}
       </motion.div>

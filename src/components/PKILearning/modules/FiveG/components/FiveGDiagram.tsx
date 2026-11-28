@@ -75,7 +75,7 @@ export const FiveGDiagram: React.FC<FiveGDiagramProps> = ({ step, profile }) => 
             <span className="text-xs text-primary animate-pulse">Assembling SUCI...</span>
           )}
           {step === 10 && (
-            <span className="text-xs text-primary font-bold">NETWORK DECRYPTION</span>
+            <span className="text-xs text-primary font-bold">Network decryption</span>
           )}
         </div>
       </div>

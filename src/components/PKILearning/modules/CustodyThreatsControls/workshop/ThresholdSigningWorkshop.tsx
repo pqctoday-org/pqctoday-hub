@@ -300,7 +300,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
 
         {dkg ? (
           <p className="text-xs font-mono text-muted-foreground break-all">
-            Group Public Key (33B secp256k1): {dkg.groupPublicKeyHex}
+            Group Public Key (33 B secp256k1): {dkg.groupPublicKeyHex}
           </p>
         ) : null}
 
@@ -440,7 +440,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
 
           {runResult.aggregatedSignatureHex ? (
             <p className="text-xs font-mono text-muted-foreground break-all">
-              Aggregated RFC 9591 Signature (65B R||z): {runResult.aggregatedSignatureHex} |
+              Aggregated RFC 9591 Signature (65 B R||z): {runResult.aggregatedSignatureHex} |
               secp256k1_FROST.verify(): {runResult.finalVerified ? 'true' : 'false'}
             </p>
           ) : null}

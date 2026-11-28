@@ -41,4 +41,4 @@ test "$(bao write -field=valid "$TRANSIT_MOUNT/verify/$SIGNING_KEY" input="$inpu
 test "$(bao write -field=valid "$TRANSIT_MOUNT/verify/$SIGNING_KEY" input="$input" signature="$signature" prehashed=false)" = true
 printf 'New version: %s; new and retained signatures verified\n' "$latest"
 # Retain the returned envelope: its version identifies the verification key.
-# Raw ML-DSA-65 signatures are 3,309 bytes; the envelope and base64 add overhead.`
+# Raw ML-DSA-65 signatures are 3,309 B; the envelope and base64 add overhead.`

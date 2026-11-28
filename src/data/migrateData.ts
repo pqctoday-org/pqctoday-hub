@@ -4,6 +4,8 @@ import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV } from './csvUtils'
 import { vendorMap } from './vendorData'
 import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
+import { parseFipsStatus } from './fipsStatus'
+import { parseIndustries } from './dimensionColumns'
 
 // Glob import to find all matching CSV files
 const modules = import.meta.glob('./pqc_product_catalog_*.csv', {
@@ -39,6 +41,12 @@ interface RawSoftwareItem {
   latest_version: string
   release_date: string
   fips_validated: string
+  /** Added 2026-11-26 (UX grammar D8): Validated, Algorithm only (CAVP), In process, None or Not stated. */
+  fips_status?: string
+  /** Added 2026-11-26: "via module: <module> (CMVP #n)" when the product runs on a certified module. */
+  fips_status_note?: string
+  /** Added 2026-11-27 (UX grammar D9): the industries the product serves, `;`-separated, from the Hub's industry list. */
+  industries?: string
   pqc_migration_priority: string
   primary_platforms: string
   target_industries: string
@@ -185,9 +193,12 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
     latestVersion: row.latest_version,
     releaseDate: row.release_date,
     fipsValidated: row.fips_validated,
+    fipsStatus: parseFipsStatus(row.fips_status),
+    fipsStatusNote: row.fips_status_note?.trim() || undefined,
     pqcMigrationPriority: row.pqc_migration_priority,
     primaryPlatforms: row.primary_platforms,
     targetIndustries: row.target_industries,
+    industries: parseIndustries(row.industries),
     authoritativeSource: row.authoritative_source,
     repositoryUrl: row.repository_url,
     productBrief: row.product_brief,

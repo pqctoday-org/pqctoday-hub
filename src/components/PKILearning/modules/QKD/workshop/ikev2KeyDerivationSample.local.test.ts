@@ -167,13 +167,13 @@ describe('ordinary IKEv2 key derivation without a PPK (RFC 7296 section 2.14)', 
   })
 
   it('refuses truncated or mistyped inputs and a malformed or off-curve peer point', () => {
-    expect(() => deriveSkeyseed(NI, NR, sharedX.subarray(1))).toThrow(/32 bytes/)
-    expect(() => deriveSkeyseed(NI.subarray(1), NR, sharedX)).toThrow(/32 bytes/)
+    expect(() => deriveSkeyseed(NI, NR, sharedX.subarray(1))).toThrow(/32 B/)
+    expect(() => deriveSkeyseed(NI.subarray(1), NR, sharedX)).toThrow(/32 B/)
     expect(() => deriveSkeyseed(hexOf(NI) as unknown as Uint8Array, NR, sharedX)).toThrow(
       /byte array/
     )
     expect(() => ecp256SharedX(A.privateKey, new Uint8Array(65))).toThrow()
-    expect(() => ecp256SharedX(A.privateKey, B.publicKey.subarray(0, 64))).toThrow(/65-byte/)
+    expect(() => ecp256SharedX(A.privateKey, B.publicKey.subarray(0, 64))).toThrow(/65 B/)
     const offCurve = new Uint8Array(B.publicKey)
     offCurve[64] ^= 1
     expect(() => ecp256SharedX(A.privateKey, offCurve)).toThrow(/not a valid/)
@@ -182,7 +182,7 @@ describe('ordinary IKEv2 key derivation without a PPK (RFC 7296 section 2.14)', 
     ).toThrow(/non-zero/)
     expect(() =>
       deriveIkeSaKeys({ ni: NI, nr: NR, sharedX, spiI: SPI_I.subarray(1), spiR: SPI_R })
-    ).toThrow(/8 bytes/)
+    ).toThrow(/8 B/)
   })
 })
 

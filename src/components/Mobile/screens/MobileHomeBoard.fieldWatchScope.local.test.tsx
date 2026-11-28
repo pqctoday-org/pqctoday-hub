@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { openClosedSections } from '@/test/openClosedSections'
 import { MobileHomeBoard } from './MobileHomeBoard'
 import {
   PERSONA_JOURNEY_BOARD_VARIANTS,
@@ -45,7 +46,7 @@ beforeEach(() => {
 })
 
 function renderFieldWatch() {
-  return render(
+  render(
     <MemoryRouter>
       <MobileHomeBoard
         persona="researcher"
@@ -54,6 +55,7 @@ function renderFieldWatch() {
       />
     </MemoryRouter>
   )
+  openClosedSections()
 }
 
 describe('phone reuses the functional shared field-watch card', () => {
@@ -123,12 +125,15 @@ describe('phone reuses the functional shared field-watch card', () => {
         />
       </MemoryRouter>
     )
+    openClosedSections()
     expect(screen.getByText(other.board.sideCard.punchline)).toBeInTheDocument()
     expect(screen.queryByTestId('mobile-field-watch-scope')).not.toBeInTheDocument()
     const fieldWatch = PERSONA_JOURNEY_BOARD_VARIANTS.researcher.find(
       (variant) => variant.id === RESEARCHER_FIELD_WATCH_VARIANT_ID
     )!
-    fireEvent.click(screen.getByRole('radio', { name: fieldWatch.chipLabel }))
+    fireEvent.click(
+      screen.getByRole('radio', { name: new RegExp(`^${fieldWatch.chipLabel}( P\\d+)?$`) })
+    )
     expect(onSelectVariant).toHaveBeenCalledWith(RESEARCHER_FIELD_WATCH_VARIANT_ID)
   })
 
@@ -139,6 +144,7 @@ describe('phone reuses the functional shared field-watch card', () => {
         <MobileHomeBoard persona="executive" variantId="mandate" onOpenRoleSwitch={vi.fn()} />
       </MemoryRouter>
     )
+    openClosedSections()
     expect(screen.getByText(board.sideCard.punchline)).toBeInTheDocument()
     expect(screen.queryByTestId('mobile-field-watch-scope')).not.toBeInTheDocument()
   })

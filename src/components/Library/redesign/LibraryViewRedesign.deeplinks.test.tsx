@@ -39,6 +39,10 @@ vi.mock('@/data/csvUtils', async (importOriginal) =>
   (await import('@/test/fixtures/libraryCorpus')).withLibraryCorpusSlice(await importOriginal())
 )
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
+
 const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
@@ -65,20 +69,22 @@ describe('LibraryViewRedesign deep links', { timeout: 60_000 }, () => {
   })
 
   describe('deep-link arrival (?ref)', () => {
-    it('closing the drawer replaces history (Back must not reopen it)', () => {
+    it('closing the viewer replaces history (Back must not reopen it)', async () => {
       renderWithProbe('/library?ref=FIPS%20203')
       fireEvent.click(
-        within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Close' })[0]
+        within(await screen.findByRole('complementary', { name: /^Record:/ })).getByRole('button', {
+          name: 'Close',
+        })
       )
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(currentParams().get('ref')).toBeNull()
+      expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
+      expect(currentParams().get('open')).toBeNull()
       expect(screen.getByTestId('loc').dataset.nav).toBe('REPLACE')
     })
 
-    it('forwards a retired ref to its successor and says so', () => {
+    it('forwards a retired ref to its successor and says so', async () => {
       renderWithProbe('/library?ref=PKCS11-V32-OASIS')
-      expect(currentParams().get('ref')).toBe('PKCS11-V32-OS-OASIS')
-      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      expect(currentParams().get('open')).toBe('LIB:PKCS11-V32-OS-OASIS')
+      expect(await screen.findByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
       expect(screen.getByTestId('deeplink-notice-moved')).toHaveTextContent(
         /PKCS11-V32-OASIS.*superseded by PKCS11-V32-OS-OASIS/
       )
@@ -86,12 +92,12 @@ describe('LibraryViewRedesign deep links', { timeout: 60_000 }, () => {
 
     it('shows a not-found notice for an unknown ref, and dismissing drops the ref', () => {
       renderWithProbe('/library?ref=NO-SUCH-DOC-XYZ')
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
       const notice = screen.getByTestId('deeplink-notice-not-found')
       expect(notice).toHaveTextContent('NO-SUCH-DOC-XYZ')
       fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss notice' }))
       expect(screen.queryByTestId('deeplink-notice-not-found')).not.toBeInTheDocument()
-      expect(currentParams().get('ref')).toBeNull()
+      expect(currentParams().get('open')).toBeNull()
     })
 
     it('widens only the filters hiding the linked doc, and Undo restores them', () => {
@@ -105,12 +111,12 @@ describe('LibraryViewRedesign deep links', { timeout: 60_000 }, () => {
       const p = currentParams()
       expect(p.get('cat')).toBeNull()
       expect(p.get('org')).toBe('NIST') // did not hide it — kept
-      expect(p.get('ref')).toBe('FIPS 203')
+      expect(p.get('open')).toBe('LIB:FIPS 203')
       const notice = screen.getByTestId('deeplink-notice-widened')
       expect(notice).toHaveTextContent('Filters widened to show FIPS 203')
       fireEvent.click(within(notice).getByRole('button', { name: 'Undo' }))
       expect(currentParams().get('cat')).toBe(otherCat)
-      expect(currentParams().get('ref')).toBe('FIPS 203')
+      expect(currentParams().get('open')).toBe('LIB:FIPS 203')
       expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
     }, 30_000)
 
@@ -124,10 +130,7 @@ describe('LibraryViewRedesign deep links', { timeout: 60_000 }, () => {
       renderWithProbe(`/library?ref=${encodeURIComponent(hidden.referenceId)}`)
       expect(currentParams().get('prefs')).toBe('off')
       expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
-      // The card is now in the list, tagged for scroll-to/highlight.
-      expect(
-        document.querySelector(`[data-deeplink-id="${CSS.escape(hidden.referenceId)}"]`)
-      ).not.toBeNull()
+      expect(currentParams().get('open')).toBe(`LIB:${hidden.referenceId}`)
     }, 30_000)
   })
 })

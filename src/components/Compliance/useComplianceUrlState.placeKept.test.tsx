@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import type { ReactNode } from 'react'
-import { useComplianceUrlState } from './useComplianceUrlState'
+import { urlTabFor, useComplianceUrlState, type MobileSection } from './useComplianceUrlState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
 function at(url: string) {
@@ -35,7 +35,7 @@ describe('country and industry survive on every tab', () => {
         result.current.state.handleLsCountryChange('Germany')
       })
       const params = new URLSearchParams(result.current.location.search)
-      expect(params.get('tab')).toBe(tab)
+      expect(params.get('tab')).toBe(urlTabFor(tab as MobileSection))
       expect(params.get('country')).toBe('Germany')
     })
   }

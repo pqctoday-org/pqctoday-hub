@@ -44,6 +44,7 @@ import {
   cmvpSecurityPolicyUrl,
   type AreaLevel,
 } from '../../data/fipsData'
+import { formatDate } from '@/lib/format'
 
 // ── Library citations (resolved at import; an unknown id fails the build) ──
 const FIPS_140_3 = getStandard('FIPS-140-3-STANDARD')
@@ -227,7 +228,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
   },
   {
     field: 'Status / Sunset Date',
-    value: 'Active · 8/18/2031',
+    value: 'Active · 18 Aug 2031',
     means:
       'Validations expire. Full validations get five years, interim ones two (Manual §7.1.15).',
   },
@@ -261,7 +262,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
   {
     field: 'Related Files / Validation History',
     value:
-      'Security Policy · Consolidated Certificate · 8/19/2026 Initial, 8/21/2026 Update (atsec)',
+      'Security Policy · Consolidated Certificate · 19 Aug 2026 Initial, 21 Aug 2026 Update (atsec)',
     means: 'The Security Policy holds the rules; the history shows every revalidation and the lab.',
   },
 ]
@@ -1233,12 +1234,7 @@ function utcDayLabel(iso: string | null): string | null {
   if (!iso) return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  return formatDate(d, 'day', { relative: false, utc: true })
 }
 
 /**

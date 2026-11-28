@@ -108,7 +108,7 @@ export const ACME_STEPS: AcmeStep[] = [
     sidebarLines: [
       'The token is a random value from the server. The key authorization = token + "." + base64url(thumbprint(accountKey)).',
       'For this ML-DSA-65 account, RFC 9964 §6 selects the JWK members alg, kty and pub in that order. Hash their whitespace-free UTF-8 JSON with SHA-256, then base64url-encode without padding (RFC 7638 §3; RFC 8555 §8.1).',
-      'This fixed public test token encodes 16 bytes. A real CA token must be unpredictable with at least 128 bits of entropy (RFC 8555 §8.3); sample length checks do not demonstrate entropy.',
+      'This fixed public test token encodes 16 B. A real CA token must be unpredictable with at least 128 bits of entropy (RFC 8555 §8.3); sample length checks do not demonstrate entropy.',
       'Serve the key authorization at: http://example.com/.well-known/acme-challenge/{token}',
       'DNS-01 and TLS-ALPN-01 alternatives exist for cases where HTTP is not available.',
     ],

@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
-import { CuriousSummaryBanner } from '../../common/CuriousSummaryBanner'
+import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import { AICryptoAttacksModule } from './index'
 import rawManifest from './manifest'
 import { content } from './content'
@@ -64,10 +64,10 @@ describe('AICryptoAttacks module parity & workshop safety invariants', () => {
     expect(content.standards.length).toBeGreaterThanOrEqual(50)
   })
 
-  it('loads curious-summary.md in CuriousSummaryBanner for the Visual tab', () => {
-    render(<CuriousSummaryBanner moduleId="ai-crypto-attacks" isFullPage />)
+  it('loads curious-summary.md in the Visual tab', () => {
+    render(<ModuleVisualTab moduleId="ai-crypto-attacks" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What This Is About').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
   })
 
   it('W1 SecretHunt uses EXAMPLE_FAKE_ placeholders only and toggles pattern scan & remediation', () => {

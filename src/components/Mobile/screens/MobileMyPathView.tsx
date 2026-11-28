@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { CheckCircle2, Circle, ChevronDown, Lock, Trophy, CheckSquare } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronDown, Lock, Trophy, CheckSquare } from 'lucide-react'
+import { PageTabBar, RecordRow, RoleButton } from '@/components/grammar'
+import { StatusChip } from '@/components/storybook'
 import {
   PERSONAS,
   capstoneTitle,
@@ -21,6 +22,21 @@ import {
 } from '@/components/PKILearning/redesign/learnRedesign.helpers'
 import { MobileProgress } from '../primitives/Progress'
 import { cn } from '@/lib/utils'
+
+/** One module of the path: a shared record row that opens the module, with its duration and a Completed chip. */
+function ModuleRow({ id, done, onOpen }: { id: string; done: boolean; onOpen: () => void }) {
+  const mod = MODULE_CATALOG[id]
+  return (
+    <RecordRow
+      tag={id}
+      title={mod?.title ?? id}
+      wrap
+      meta={mod?.duration ? [mod.duration] : undefined}
+      chips={done ? <StatusChip status="completed" /> : undefined}
+      onOpen={onOpen}
+    />
+  )
+}
 
 export interface MobileMyPathViewProps {
   persona: PersonaId
@@ -102,47 +118,28 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-[10.5px] font-bold uppercase tracking-wide text-primary">
-          My path · {personaData.label}
-        </p>
-        <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+        <p className="type-eyebrow">My path · {personaData.label}</p>
+        <p className="type-small mt-0.5 text-muted-foreground">
           {summary.moduleCount} modules · {formatHours(summary.estimatedMinutes)}
         </p>
       </div>
 
-      {/* Essentials <-> Full track toggle */}
-      <div
-        className="flex w-fit items-center gap-1 rounded-lg bg-muted p-1"
-        role="tablist"
-        aria-label="Path depth"
-      >
-        {(['essentials', 'full'] as const).map((t) => {
-          const active = tier === t
-          const minutes =
+      {/* Essentials <-> Full track */}
+      <PageTabBar
+        label="Path depth"
+        tabs={(['essentials', 'full'] as const).map((t) => ({
+          slug: t,
+          label: `${t === 'essentials' ? 'Essentials' : 'Full track'} ${formatHours(
             t === 'essentials' ? personaData.essentialsMinutes : personaData.estimatedMinutes
-          return (
-            <Button
-              key={t}
-              type="button"
-              variant="ghost"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTier(t)}
-              className={cn(
-                'h-9 gap-1 rounded-md px-3 text-[11.5px] font-bold',
-                active ? 'bg-card text-primary-legible' : 'text-muted-foreground'
-              )}
-            >
-              {t === 'essentials' ? 'Essentials' : 'Full track'}{' '}
-              <span className="font-normal">{formatHours(minutes)}</span>
-            </Button>
-          )
-        })}
-      </div>
+          )}`,
+        }))}
+        value={tier}
+        onChange={(slug) => setTier(slug as 'essentials' | 'full')}
+      />
 
       {/* A path that starts at the certificate, not at PQC 101: same optional pointer as desktop. */}
       {pathSkipsPqcBasics(persona) && (
-        <p data-testid="new-to-pqc-note" className="text-[11.5px] text-muted-foreground">
+        <p data-testid="new-to-pqc-note" className="type-small text-muted-foreground">
           If ML-KEM and ML-DSA are new to you,{' '}
           <Link
             to="/learn/pqc-101"
@@ -161,49 +158,23 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
       {tier === 'essentials' ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-bold text-foreground">
+            <span className="type-block-title">
               Essentials — the core {progress.essentialsTotal} modules
             </span>
-            <span className="text-[10.5px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               {formatHours(personaData.essentialsMinutes)}
             </span>
           </div>
-          <p className="text-[10.5px] text-muted-foreground">Unlocks the capstone</p>
-          <ol className="mt-1 flex flex-col gap-1.5">
-            {personaData.essentials.map((id, i) => {
-              const mod = MODULE_CATALOG[id]
-              const done = statusById[id] === 'completed'
-              return (
-                <li key={id}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => navigate(`/learn/${id}`)}
-                    className="h-auto min-h-11 w-full items-center justify-start gap-2.5 rounded-lg border border-border/60 px-2.5 py-2 text-left font-normal"
-                  >
-                    {done ? (
-                      <CheckCircle2
-                        size={16}
-                        className="shrink-0 text-success-legible"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Circle
-                        size={16}
-                        className="shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="w-4 shrink-0 text-[10.5px] tabular-nums text-muted-foreground">
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 whitespace-normal break-words text-left text-[12.5px] font-semibold text-foreground">
-                      {mod?.title ?? id}
-                    </span>
-                  </Button>
-                </li>
-              )
-            })}
+          <p className="type-small text-muted-foreground">Unlocks the capstone</p>
+          <ol className="mt-1 flex list-decimal flex-col gap-1.5 pl-6 marker:text-muted-foreground">
+            {personaData.essentials.map((id) => (
+              <ModuleRow
+                key={id}
+                id={id}
+                done={statusById[id] === 'completed'}
+                onOpen={() => navigate(`/learn/${id}`)}
+              />
+            ))}
           </ol>
         </div>
       ) : (
@@ -224,12 +195,12 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
             const isLocked = !isPassed && !allModulesRead
             return (
               <div key={phaseKey} className="rounded-xl border border-border bg-card">
-                <Button
+                {/* eslint-disable-next-line no-restricted-syntax -- the whole phase row is the control, as in the Expander */}
+                <button
                   type="button"
-                  variant="ghost"
                   onClick={() => setPhaseExpanded(phaseKey, !expanded)}
                   aria-expanded={expanded}
-                  className="h-auto w-full items-center justify-between gap-2 rounded-xl px-3.5 py-3 font-normal"
+                  className="flex min-h-touch w-full items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <ChevronDown
@@ -240,49 +211,24 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
                       )}
                       aria-hidden="true"
                     />
-                    <span className="truncate text-[13px] font-bold text-foreground">
-                      {phase.title}
-                    </span>
+                    <span className="type-body truncate font-semibold">{phase.title}</span>
                   </span>
-                  <span className="shrink-0 text-[10.5px] tabular-nums text-muted-foreground">
+                  <span className="type-small shrink-0 tabular-nums text-muted-foreground">
                     {completedCount} of {totalCount} complete
                   </span>
-                </Button>
+                </button>
                 {expanded && (
                   <div className="flex flex-col gap-1.5 px-3.5 pb-3.5">
-                    {phase.moduleIds.map((id) => {
-                      const mod = MODULE_CATALOG[id]
-                      const done = statusById[id] === 'completed'
-                      return (
-                        <Button
+                    <ul className="flex flex-col gap-1.5">
+                      {phase.moduleIds.map((id) => (
+                        <ModuleRow
                           key={id}
-                          type="button"
-                          variant="ghost"
-                          onClick={() => navigate(`/learn/${id}`)}
-                          className="h-auto min-h-11 w-full items-center justify-start gap-2.5 rounded-lg border border-border/60 px-2.5 py-2 text-left font-normal"
-                        >
-                          {done ? (
-                            <CheckCircle2
-                              size={16}
-                              className="shrink-0 text-success-legible"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Circle
-                              size={16}
-                              className="shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="min-w-0 flex-1 whitespace-normal break-words text-left text-[12.5px] font-semibold text-foreground">
-                            {mod?.title ?? id}
-                          </span>
-                          <span className="shrink-0 text-[10px] font-mono text-muted-foreground">
-                            {mod?.duration ?? ''}
-                          </span>
-                        </Button>
-                      )
-                    })}
+                          id={id}
+                          done={statusById[id] === 'completed'}
+                          onOpen={() => navigate(`/learn/${id}`)}
+                        />
+                      ))}
+                    </ul>
                     {phase.categories.length > 0 && (
                       <div
                         className={cn(
@@ -311,23 +257,22 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
                               aria-hidden="true"
                             />
                           )}
-                          <span className="min-w-0 truncate text-[12px] font-bold text-foreground">
+                          <span className="type-body min-w-0 font-semibold">
                             Checkpoint quiz — {phase.title}
                           </span>
                         </span>
-                        <Button
-                          type="button"
-                          variant={isPassed ? 'outline' : 'gradient'}
+                        <RoleButton
+                          emphasis={isPassed ? 'secondary' : 'primary'}
                           disabled={isLocked}
                           onClick={() =>
                             navigate(`/learn/quiz?category=${phase.categories.join(',')}`, {
                               state: { checkpointLabel: `Checkpoint quiz — ${phase.title}` },
                             })
                           }
-                          className="h-11 shrink-0 rounded-lg px-2.5 text-[11px] font-bold"
+                          className="shrink-0"
                         >
                           {isPassed ? 'Review quiz' : isLocked ? 'Locked' : 'Take quiz'}
-                        </Button>
+                        </RoleButton>
                       </div>
                     )}
                   </div>
@@ -352,25 +297,24 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
             <Lock size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
           <div className="min-w-0">
-            <p className="text-[12.5px] font-bold text-foreground">
+            <p className="type-body font-semibold">
               {capstoneTitle(personaData.label, progress.capstoneUnlocked)}
             </p>
-            <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               {progress.capstoneUnlocked
                 ? "You've unlocked it — give it a go."
                 : `Finish the ${progress.essentialsTotal} Essentials to unlock (${progress.essentialsDone} done).`}
             </p>
           </div>
         </div>
-        <Button
-          type="button"
-          variant={progress.capstoneUnlocked ? 'gradient' : 'outline'}
+        <RoleButton
+          emphasis={progress.capstoneUnlocked ? 'primary' : 'secondary'}
           disabled={!progress.capstoneUnlocked}
           onClick={startCapstone}
-          className="h-9 shrink-0 rounded-lg px-3 text-[11.5px] font-bold"
+          className="shrink-0"
         >
           {progress.capstoneUnlocked ? 'Take it' : 'Locked'}
-        </Button>
+        </RoleButton>
       </div>
 
       <MobileProgress

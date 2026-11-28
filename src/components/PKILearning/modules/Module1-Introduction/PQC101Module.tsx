@@ -709,12 +709,14 @@ export const PQC101Module: React.FC = () => {
 
   return (
     <div className="w-full">
-      <h2 className="text-3xl font-bold text-gradient mb-2">
-        PQC 101 — The Quantum Threat & What To Do About It
-      </h2>
-      <p className="text-muted-foreground mb-8">
-        A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
-      </p>
+      <section id="introduction" data-reader-kind="prerequisites">
+        <h2 className="text-3xl font-bold text-gradient mb-2">
+          PQC 101 — The Quantum Threat & What To Do About It
+        </h2>
+        <p className="text-muted-foreground mb-8">
+          A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
+        </p>
+      </section>
 
       {/* Progress Steps */}
       <div className="mb-8">
@@ -732,7 +734,7 @@ export const PQC101Module: React.FC = () => {
                   onClick={() => setCurrentStep(idx)}
                   aria-current={idx === currentStep ? 'step' : undefined}
                   aria-label={read ? `${step.title} (read)` : step.title}
-                  className={`flex flex-col items-center gap-2 group max-md:shrink-0 min-h-[44px] md:min-h-0 ${
+                  className={`flex flex-col items-center gap-2 group max-md:shrink-0 min-h-touch md:min-h-0 ${
                     idx === currentStep ? 'text-primary' : 'text-muted-foreground'
                   }`}
                 >
@@ -780,7 +782,7 @@ export const PQC101Module: React.FC = () => {
           onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
           disabled={currentStep === 0}
           data-workshop-target="learn-stepper-prev"
-          className="px-6 py-2 min-h-[44px] md:min-h-0 rounded-lg border border-border hover:bg-muted/10 disabled:opacity-50 transition-colors text-foreground"
+          className="px-6 py-2 min-h-touch md:min-h-0 rounded-lg border border-border hover:bg-muted/10 disabled:opacity-50 transition-colors text-foreground"
         >
           ← Previous
         </Button>
@@ -798,7 +800,7 @@ export const PQC101Module: React.FC = () => {
               setCurrentStep(currentStep + 1)
             }}
             data-workshop-target="learn-stepper-next"
-            className="px-6 py-2 min-h-[44px] md:min-h-0 font-bold rounded-lg transition-colors"
+            className="px-6 py-2 min-h-touch md:min-h-0 font-bold rounded-lg transition-colors"
           >
             Next →
           </Button>

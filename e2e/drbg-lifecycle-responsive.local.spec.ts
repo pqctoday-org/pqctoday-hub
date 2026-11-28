@@ -52,8 +52,8 @@ for (const width of [1280, 390]) {
     await generate.focus()
     await page.keyboard.press('Space')
     await expect(state).toContainText('reseed_counter: 2')
-    await expect(page.getByText('Last Generated Output (32 bytes)')).toBeVisible()
-    await expect(page.getByText(/Generated 32 bytes — reseed_counter now 2/)).toBeVisible()
+    await expect(page.getByText('Last generated output')).toBeVisible()
+    await expect(page.getByText(/Generated 32 B — reseed_counter now 2/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Reseed', exact: true }).click()
     await expect(state).toContainText('reseed_counter: 1')
@@ -61,12 +61,12 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: 'Generate', exact: true }).click()
     await expect(state).toContainText('reseed_counter: 2')
 
-    await page.getByRole('button', { name: 'Reset DRBG', exact: true }).click()
+    await page.getByRole('button', { name: 'Start over', exact: true }).click()
     await expect(state).toContainText('reseed_counter: 0')
-    await expect(page.getByText('Last Generated Output (32 bytes)')).toHaveCount(0)
+    await expect(page.getByText('Last generated output')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeDisabled()
 
-    await page.getByRole('button', { name: 'Run known-answer check', exact: true }).click()
+    await page.getByRole('button', { name: 'Run known-answer checks', exact: true }).click()
     const kat = page.getByTestId('drbg-kat-result')
     await expect(kat).toContainText('16/16 vectors matched byte for byte', { timeout: 30_000 })
     await expect(kat).toContainText(/Sabotage check passed/)

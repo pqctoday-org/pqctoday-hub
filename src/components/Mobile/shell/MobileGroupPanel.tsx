@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Terminal } from 'lucide-react'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
 import type { PersonaId } from '@/data/learningPersonas'
-import { NAV_PATH_LABELS } from '@/data/personaConfig'
+import { NAV_PATH_LABELS, roleLinkTo } from '@/data/personaConfig'
 import { Button } from '@/components/ui/button'
 import {
   getRailSections,
@@ -63,7 +63,7 @@ export function MobileGroupPanel({ groupId, open, onClose, persona }: MobileGrou
 
   const handleSelect = (path: string) => {
     onClose()
-    navigate(path)
+    navigate(roleLinkTo(path, persona))
   }
 
   return (

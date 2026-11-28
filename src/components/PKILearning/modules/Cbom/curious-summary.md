@@ -11,3 +11,7 @@ You cannot migrate to post-quantum cryptography what you cannot find. Most enter
 ## The Key Takeaway
 
 A CBOM only becomes useful when it is complete, normalized, and machine-verifiable: every cryptographic asset discovered across source code, binaries, the network, infrastructure and the cloud; named consistently despite the many competing standards; tied to a key you can identify and trace; and checkable by policy-as-code so you can prove what is quantum-safe and what is not.
+
+## What's Happening
+
+Governments are beginning to ask for cryptographic inventories. The EU NIS Cooperation Group roadmap sets an end-2026 milestone for Member States and recommends CBOM as a format. In the US, EO 14412 and OMB M-26-15 require CISA to issue minimum CBOM guidance by 19 March 2027, ahead of 31 December 2030 and 31 December 2031 deadlines. On standards, CycloneDX 1.7 already models cryptographic assets, SPDX 3.1 remains a release candidate, and the PKI Consortium CBOM-Profiles Working Group, launched 8 June 2026, is building neutral profiles across both.

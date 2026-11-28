@@ -31,7 +31,11 @@ const fields = [
   { key: 'milestoneB', label: 'Second milestone' },
 ] as const
 
-export function TimelineMilestoneComparison() {
+/**
+ * `bare`: the comparison's body only, for a closed section that already names it (no second
+ * disclosure, no panel of its own).
+ */
+export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
   const hasSelection = fields.some(({ key }) => params.has(key))
   const [open, setOpen] = useState(hasSelection)
@@ -49,16 +53,10 @@ export function TimelineMilestoneComparison() {
     )
   }
 
-  return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="glass-panel my-4 p-3"
-    >
-      <summary className="min-h-8 cursor-pointer font-semibold text-foreground">
-        Compare published milestones
-      </summary>
-      {open && (
+  const shown = bare || open
+  const body = (
+    <>
+      {shown && (
         <>
           <p className="mb-3 text-sm text-muted-foreground">
             Compare dates, issuers and binding status. Open each source to check which organizations
@@ -76,7 +74,7 @@ export function TimelineMilestoneComparison() {
                     {/* eslint-disable-next-line no-restricted-syntax -- Native <select> is required for country <optgroup> grouping, focus ref, and combobox/selectOption semantics */}
                     <select
                       ref={key === 'milestoneA' ? firstSelect : undefined}
-                      className="block min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
+                      className="block min-h-touch w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
                       value={selectedKey}
                       onChange={(change) => setMilestone(key, change.target.value)}
                     >
@@ -150,7 +148,7 @@ export function TimelineMilestoneComparison() {
             <Button
               type="button"
               variant="outline"
-              className="mt-3 min-h-11"
+              className="mt-3 min-h-touch"
               onClick={() => {
                 setParams(
                   (previous) => {
@@ -168,6 +166,19 @@ export function TimelineMilestoneComparison() {
           )}
         </>
       )}
+    </>
+  )
+  if (bare) return <div data-testid="timeline-comparison">{body}</div>
+  return (
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      className="glass-panel my-4 p-3"
+    >
+      <summary className="min-h-8 cursor-pointer font-semibold text-foreground">
+        Compare published milestones
+      </summary>
+      {body}
     </details>
   )
 }

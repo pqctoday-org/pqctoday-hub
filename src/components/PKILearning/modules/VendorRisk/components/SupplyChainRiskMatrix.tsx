@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import {
+  Chip,
+  DOWNLOAD_FORMAT_LABELS,
+  StatTiles,
+  useToolUrlParamOrLocal,
+} from '@/components/grammar'
+import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { useModuleStore } from '@/store/useModuleStore'
+import { ToolSampleSession } from '@/components/BusinessCenter/widgets/ToolSampleSession'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { softwareData, softwareMetadata } from '@/data/migrateData'
@@ -32,7 +40,6 @@ import {
   CheckSquare,
   Package,
   GitMerge,
-  Download,
   Link2,
   ChevronDown,
   Lock,
@@ -58,6 +65,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ExportableArtifact } from '../../../common/executive'
 import { Link } from 'react-router'
+import { formatDateStamp } from '@/lib/format'
 
 // This tool's own simplified asset-class taxonomy for grouping the catalog's
 // SoftwareItem categories into a CBOM view — NOT a taxonomy CSWP.39 itself
@@ -766,7 +774,7 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
   let md = '# Supply Chain PQC Risk Matrix\n\n'
   md +=
     'A zero score means no scored gap or matched threat under these selected catalogue/text rules, not absence of production risk. Evaluate actual inventory, versions, trust, deployment and supplier/testing evidence with your production tools.\n\n'
-  md += `**Generated:** ${new Date().toLocaleDateString()}\n`
+  md += `**Generated:** ${formatDateStamp(new Date())}\n`
   if (industry) md += `**Industry:** ${industry}\n`
   if (country) md += `**Country:** ${country}\n`
   md += `**Products Analyzed:** ${totalProducts}\n\n`
@@ -887,9 +895,11 @@ function buildDomainEntriesMap(entries: DomainMatrixEntry[]): Map<string, Domain
 function SupplyChainRiskGrid({
   entriesMap,
   onCellClick,
+  selectedCell,
 }: {
   entriesMap: Map<string, DomainMatrixEntry[]>
   onCellClick?: (rowIdx: number, colIdx: number) => void
+  selectedCell?: { row: number; col: number } | null
 }) {
   const rows = MATRIX_LIKELIHOOD_LABELS.map((label, rowIdx) => `${5 - rowIdx} · ${label}`)
   const columns = MATRIX_IMPACT_LABELS.map((label, colIdx) => `${colIdx + 1} · ${label}`)
@@ -913,6 +923,7 @@ function SupplyChainRiskGrid({
       cells={cells}
       colorScale="risk"
       onCellClick={onCellClick}
+      selectedCell={selectedCell}
     />
   )
 }
@@ -975,13 +986,36 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
   )
 }
 
-export const SupplyChainRiskMatrix: React.FC<{
+export const SUPPLY_CHAIN_SAMPLE_PRODUCTS = ['aws-lc', 'entrust-nshield', 'microsoft-entra-id']
+export const SUPPLY_CHAIN_SAMPLE_INDUSTRY = 'Financial Services / Banking'
+const sampleThreats = threatsData.filter((threat) =>
+  matchesIndustry(threat.industry, SUPPLY_CHAIN_SAMPLE_INDUSTRY)
+)
+
+interface SupplyChainProps {
   scorecardOutput?: ScorecardOutput | null
-  /** 'glass' (default) matches this component's home in the Learn-module vendor-
-   *  risk wizard. Migrate's asset-first workbench uses flat cards everywhere
-   *  else, so it mounts this with 'flat' instead of a global restyle. */
   variant?: 'glass' | 'flat'
-}> = ({ scorecardOutput, variant = 'glass' }) => {
+}
+
+export function SupplyChainRiskMatrix(props: SupplyChainProps) {
+  return (
+    <ToolSampleSession>
+      {(sample) => (
+        <SupplyChainWorksheet
+          {...props}
+          sample={sample}
+          scorecardOutput={sample ? null : props.scorecardOutput}
+        />
+      )}
+    </ToolSampleSession>
+  )
+}
+
+function SupplyChainWorksheet({
+  scorecardOutput,
+  variant = 'glass',
+  sample,
+}: SupplyChainProps & { sample: boolean }) {
   const cardClass = (extra = '') =>
     variant === 'flat'
       ? `rounded-xl border border-border bg-card ${extra}`.trim()
@@ -1002,16 +1036,20 @@ export const SupplyChainRiskMatrix: React.FC<{
       cancelled = true
     }
   }, [])
-  const myProducts = useSelectedProductIds()
+  const selectedProducts = useSelectedProductIds()
+  const myProducts = sample ? SUPPLY_CHAIN_SAMPLE_PRODUCTS : selectedProducts
   const {
     vendorsByDomain,
     fipsValidatedCount,
     pqcReadyCount,
     totalProducts,
-    industry,
-    country,
-    industryThreats,
+    industry: readerIndustry,
+    country: readerCountry,
+    industryThreats: readerThreats,
   } = useExecutiveModuleData(myProducts.length > 0 ? myProducts : undefined)
+  const industry = sample ? SUPPLY_CHAIN_SAMPLE_INDUSTRY : readerIndustry
+  const country = sample ? '' : readerCountry
+  const industryThreats = sample ? sampleThreats : readerThreats
   const { addExecutiveDocument } = useModuleStore()
 
   const selectedItems = useMemo(
@@ -1027,7 +1065,10 @@ export const SupplyChainRiskMatrix: React.FC<{
   const industryContextHint = variant === 'flat' ? 'the Assess page' : 'Step 1'
 
   // CSWP.39 §5.3 educational extensions: CBOM by asset class + pipeline metadata.
-  const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>('supply-chain-matrix')
+  const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>(
+    'supply-chain-matrix',
+    sample ? 'sample' : undefined
+  )
   const [pipelineSources, setPipelineSources] = useState(savedInputs?.pipelineSources ?? '')
   // No silent pre-fill — the input shows a placeholder of suggested cadences instead.
   const [refreshCadence, setRefreshCadence] = useState(savedInputs?.refreshCadence ?? '')
@@ -1097,6 +1138,7 @@ export const SupplyChainRiskMatrix: React.FC<{
 
   const exportMarkdown = useMemo(
     () =>
+      (sample ? 'Sample data\n\n' : '') +
       buildSupplyChainMarkdown({
         industry,
         country,
@@ -1117,6 +1159,7 @@ export const SupplyChainRiskMatrix: React.FC<{
         cmdbMapping,
       }),
     [
+      sample,
       industry,
       country,
       totalProducts,
@@ -1166,12 +1209,18 @@ export const SupplyChainRiskMatrix: React.FC<{
       id: `supply-chain-matrix-${Date.now()}`,
       moduleId: 'vendor-risk',
       type: 'supply-chain-matrix',
-      title: `Supply Chain Risk Matrix (${overallPqcPct}% PQC Ready)`,
+      title: `${sample ? 'Sample · ' : ''}Supply Chain Risk Matrix (${overallPqcPct}% PQC Ready)`,
       data: exportMarkdown,
-      inputs: { pipelineSources, refreshCadence, cmdbMapping },
+      inputs: {
+        pipelineSources,
+        refreshCadence,
+        cmdbMapping,
+        ...(sample ? { __artifactScope: 'sample' } : {}),
+      },
       createdAt: Date.now(),
     })
   }, [
+    sample,
     addExecutiveDocument,
     overallPqcPct,
     exportMarkdown,
@@ -1214,8 +1263,18 @@ export const SupplyChainRiskMatrix: React.FC<{
   // building a new UI surface for what the domain cards already show.
   const domainCardRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const [highlightedDomainId, setHighlightedDomainId] = useState<string | null>(null)
+  // Inside the Business tool frame the chosen cell is ?cell=r<row>c<col>; elsewhere the part keeps it.
+  const routed = useToolStartFrame()
+  const [cellParam, setCellParam] = useToolUrlParamOrLocal('cell', undefined, routed)
+  const selectedCell = useMemo(() => {
+    const m = /^r([0-4])c([0-4])$/.exec(cellParam ?? '')
+    return m ? { row: Number(m[1]), col: Number(m[2]) } : null
+  }, [cellParam])
   const handleMatrixCellClick = useCallback(
     (rowIdx: number, colIdx: number) => {
+      setCellParam(
+        selectedCell?.row === rowIdx && selectedCell?.col === colIdx ? null : `r${rowIdx}c${colIdx}`
+      )
       const entries = matrixEntriesMap.get(`${rowIdx}-${colIdx}`)
       if (!entries || entries.length === 0) return
       const target = domainCardRefs.current[entries[0].domainId]
@@ -1223,19 +1282,26 @@ export const SupplyChainRiskMatrix: React.FC<{
       setHighlightedDomainId(entries[0].domainId)
       window.setTimeout(() => setHighlightedDomainId(null), 1600)
     },
-    [matrixEntriesMap]
+    [matrixEntriesMap, selectedCell, setCellParam]
   )
+  const selectedEntries = selectedCell
+    ? (matrixEntriesMap.get(`${selectedCell.row}-${selectedCell.col}`) ?? [])
+    : []
 
   return (
     <div className="space-y-6">
-      {seedSources.length > 0 && (
-        <PreFilledBanner summary={`Matrix derived from ${seedSources.join(' + ')}.`} />
+      {!sample && seedSources.length > 0 && (
+        <PreFilledBanner
+          sources={seedSources}
+          summary={`Matrix derived from ${seedSources.join(' + ')}.`}
+        />
       )}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-sm text-foreground/80">
-          This view maps {myProducts.length > 0 ? 'your selected' : ''} product capabilities across
-          migration domains using real data from the migration catalog. Each domain card shows PQC
-          readiness, FIPS validation status, hybrid support, and gaps requiring vendor engagement.
+          This view maps {sample ? 'sample' : myProducts.length > 0 ? 'your selected' : ''} product
+          capabilities across migration domains using real data from the migration catalog. Each
+          domain card shows PQC readiness, FIPS validation status, hybrid support, and gaps
+          requiring vendor engagement.
         </p>
       </div>
 
@@ -1245,7 +1311,8 @@ export const SupplyChainRiskMatrix: React.FC<{
             <CheckSquare size={14} className="text-primary" />
             <span className="text-sm font-medium text-foreground">
               Mapping {selectedItems.length} selected product
-              {selectedItems.length !== 1 ? 's' : ''} across your infrastructure
+              {selectedItems.length !== 1 ? 's' : ''} across{' '}
+              {sample ? 'the sample infrastructure' : 'your infrastructure'}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -1275,6 +1342,7 @@ export const SupplyChainRiskMatrix: React.FC<{
       {scorecardOutput && scorecardOutput.rows.length > 0 && (
         <div className={cardClass('p-4')}>
           <PreFilledBanner
+            sources={['your Step 2 scorecard']}
             summary={`Vendor data imported from Step 2 scorecard — ${scorecardOutput.rows.length} vendor${scorecardOutput.rows.length !== 1 ? 's' : ''}.`}
           />
           <div className="mt-3 overflow-x-auto">
@@ -1394,6 +1462,7 @@ export const SupplyChainRiskMatrix: React.FC<{
                 <SupplyChainRiskGrid
                   entriesMap={matrixEntriesMap}
                   onCellClick={handleMatrixCellClick}
+                  selectedCell={selectedCell}
                 />
                 <div className="text-center">
                   <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
@@ -1402,6 +1471,31 @@ export const SupplyChainRiskMatrix: React.FC<{
                 </div>
               </div>
             </div>
+            {selectedCell && (
+              <div
+                data-cell-detail
+                aria-live="polite"
+                className="mt-3 rounded-2xl border border-border bg-card p-3"
+              >
+                <p className="type-small font-semibold">
+                  {5 - selectedCell.row} · {MATRIX_LIKELIHOOD_LABELS[selectedCell.row]} ×{' '}
+                  {selectedCell.col + 1} · {MATRIX_IMPACT_LABELS[selectedCell.col]}
+                </p>
+                {selectedEntries.length > 0 && (
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {selectedEntries.map((e) => (
+                      <li key={e.domainId} className="flex flex-wrap items-center gap-2 type-small">
+                        <span>{e.label}</span>
+                        <Chip
+                          family="severity"
+                          word={matrixRiskLevel((5 - selectedCell.row) * (selectedCell.col + 1))}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {noRiskDomains.length > 0 && (
               <div
                 data-testid="no-risk-strip"
@@ -1573,38 +1667,33 @@ export const SupplyChainRiskMatrix: React.FC<{
         })}
       </div>
 
-      {/* Summary Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">Total Products Tracked</p>
-          <p className="text-3xl font-bold text-foreground">{totalProducts}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            across {domainStats.length} migration domains
-          </p>
-        </div>
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">PQC Ready</p>
-          <p
-            className={`text-3xl font-bold ${overallPqcPct >= 50 ? 'text-status-success' : 'text-status-warning'}`}
-          >
-            {overallPqcPct}%
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {pqcReadyCount} of {totalProducts} products
-          </p>
-        </div>
-        <div className={cardClass('p-4 text-center')}>
-          <p className="text-sm text-muted-foreground mb-1">FIPS Validated</p>
-          <p
-            className={`text-3xl font-bold ${overallFipsPct >= 50 ? 'text-status-success' : 'text-status-warning'}`}
-          >
-            {overallFipsPct}%
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {fipsValidatedCount} of {totalProducts} products
-          </p>
-        </div>
-      </div>
+      {/* Summary Statistics: counted from the catalogue, and each tile says so. */}
+      <StatTiles
+        title="Summary statistics"
+        tiles={[
+          {
+            id: 'total-products',
+            label: 'Total Products Tracked',
+            value: String(totalProducts),
+            hint: `across ${domainStats.length} migration domains`,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'pqc-ready',
+            label: 'PQC Ready',
+            value: `${overallPqcPct}%`,
+            hint: `${pqcReadyCount} of ${totalProducts} products`,
+            origin: { word: 'Catalogue' },
+          },
+          {
+            id: 'fips-validated',
+            label: 'FIPS Validated',
+            value: `${overallFipsPct}%`,
+            hint: `${fipsValidatedCount} of ${totalProducts} products`,
+            origin: { word: 'Catalogue' },
+          },
+        ]}
+      />
       {/* ADDED 2026-07-16 (migrate-process remediation Phase 5, U6): these
           KPI tiles derive from keyword heuristics over the catalog's
           free-text pqcSupport/fipsValidated fields with no data date shown
@@ -1612,7 +1701,7 @@ export const SupplyChainRiskMatrix: React.FC<{
           number with no visible caveat. */}
       {softwareMetadata && (
         <p className="text-center text-[11px] text-muted-foreground">
-          Catalog data as of {softwareMetadata.lastUpdate.toLocaleDateString()}
+          Catalog data as of {formatDateStamp(softwareMetadata.lastUpdate)}
         </p>
       )}
 
@@ -1623,9 +1712,13 @@ export const SupplyChainRiskMatrix: React.FC<{
         </h3>
         <p className="text-xs text-muted-foreground mb-3">
           Auto-derived from{' '}
-          {selectedItems.length > 0 ? 'your selected products' : 'the full catalog'}. Each product
-          is bucketed into one of this tool's six simplified asset classes (Code / Library /
-          Application / File / Protocol / System) using its catalog category.
+          {sample
+            ? 'the sample products'
+            : selectedItems.length > 0
+              ? 'your selected products'
+              : 'the full catalog'}
+          . Each product is bucketed into one of this tool's six simplified asset classes (Code /
+          Library / Application / File / Protocol / System) using its catalog category.
         </p>
         <div className="mb-3 flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
           <Info size={13} className="mt-0.5 shrink-0" />
@@ -1635,27 +1728,18 @@ export const SupplyChainRiskMatrix: React.FC<{
             these six classes.
           </span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {(['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const).map(
-            (cls) => (
-              <div key={cls} className="rounded-md border border-border bg-muted/30 p-2">
-                <div className="text-xs font-semibold text-foreground">{cls}</div>
-                <div className="text-2xl font-bold tabular-nums text-primary">
-                  {cbomBuckets[cls].length}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  {cbomBuckets[cls].length === 1 ? 'product' : 'products'}
-                </div>
-              </div>
-            )
+        <StatTiles
+          title="CBOM asset classes"
+          tiles={(['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const).map(
+            (cls) => ({
+              id: `cbom-${cls}`,
+              label: cls,
+              value: String(cbomBuckets[cls].length),
+              hint: cbomBuckets[cls].length === 1 ? 'product' : 'products',
+              origin: { word: 'Catalogue' as const },
+            })
           )}
-        </div>
-        <div className="mt-3">
-          <Button variant="outline" size="sm" onClick={handleDownloadCbomJson}>
-            <Download size={14} className="mr-1" />
-            Download CBOM JSON (CycloneDX 1.7)
-          </Button>
-        </div>
+        />
       </div>
 
       {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
@@ -1739,6 +1823,9 @@ export const SupplyChainRiskMatrix: React.FC<{
         exportData={exportMarkdown}
         filename="supply-chain-risk-matrix"
         formats={['markdown', 'pdf', 'csv']}
+        extraDownloads={[
+          { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCbomJson },
+        ]}
         csvData={decisionModelToCsv({
           inputs: { industry, country, pipelineSources, refreshCadence, cmdbMapping },
           result: {

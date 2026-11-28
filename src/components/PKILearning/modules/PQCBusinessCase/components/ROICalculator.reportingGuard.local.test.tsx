@@ -91,7 +91,7 @@ describe('Actual ROI export and persistence pause for unusable count input', () 
       count('120')
       fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
       expect(docs().at(-1)?.inputs).toEqual(expect.objectContaining({ productsToMigrate: 120 }))
-      expect(docs().at(-1)?.data).toContain('| Capital Expenditure | $9.0M |')
+      expect(docs().at(-1)?.data).toContain('| Capital Expenditure | $9M |')
       const saved = docs().length
       output.mockClear()
       count(invalid)
@@ -107,15 +107,17 @@ describe('Actual ROI export and persistence pause for unusable count input', () 
         screen.queryByText(/Enter a valid count of systems or products before reporting/)
       ).not.toBeInTheDocument()
       // A different editable assumption used to publish a fresh result with the stale count.
-      fireEvent.change(screen.getByLabelText('Capex per Product'), { target: { value: '100000' } })
+      fireEvent.change(screen.getAllByLabelText('Capex per Product')[0], {
+        target: { value: '100000' },
+      })
       act(() => vi.advanceTimersByTime(1000))
       expect(docs()).toHaveLength(saved)
       expect(output).not.toHaveBeenCalled()
       count('130')
       expect(screen.queryByText(/Reporting paused while/)).not.toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: /^Saved/ }))
+      fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
       expect(docs().at(-1)?.inputs).toEqual(expect.objectContaining({ productsToMigrate: 130 }))
-      expect(docs().at(-1)?.data).toContain('| Capital Expenditure | $13.0M |')
+      expect(docs().at(-1)?.data).toContain('| Capital Expenditure | $13M |')
       expect(output).toHaveBeenLastCalledWith(expect.objectContaining({ productsToMigrate: 130 }))
       view.unmount()
     }
@@ -222,8 +224,12 @@ describe('Same fictional estate in actual reports and autosaves', () => {
     )
     act(() => vi.advanceTimersByTime(900))
     expect(docs().at(-1)!.data).toBe(report)
-    fireEvent.change(screen.getByLabelText('Planning Horizon (years)'), { target: { value: '9' } })
-    fireEvent.change(screen.getByLabelText('Annual Opex (% of capex)'), { target: { value: '25' } })
+    fireEvent.change(screen.getAllByLabelText('Planning Horizon (years)')[0], {
+      target: { value: '9' },
+    })
+    fireEvent.change(screen.getAllByLabelText('Annual Opex (% of capex)')[0], {
+      target: { value: '25' },
+    })
     act(() => vi.advanceTimersByTime(900))
     expect(docs().at(-1)!.data).toContain('| Assessment-derived | $227K |')
     expect(docs().at(-1)!.data).toContain('excluding recurring opex and horizon benefits')

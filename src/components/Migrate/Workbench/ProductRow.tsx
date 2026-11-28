@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, type ReactNode } from 'react'
-import { Plus, Check, ChevronDown, ShieldCheck } from 'lucide-react'
+import { Plus, Check, ChevronDown } from 'lucide-react'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { vendorMap } from '@/data/migrateData'
 import { isSponsor } from '@/data/sponsors'
 import { Button } from '../../ui/button'
-import { Pill } from './workbenchUi'
-import { productFipsBadge, productPqcStatus, productVerificationBadge } from './productStatus'
+import { Chip } from '@/components/grammar'
+import { productFipsBadge, productSupportWord, productVerificationBadge } from './productStatus'
 import { ProductDetail } from './ProductDetail'
 import { HybridSupportBadges } from './HybridSupportBadges'
 import { proofFreshness } from './proofFreshness'
@@ -53,7 +53,6 @@ export function ProductRow({
     else onExpand?.()
     setExpanded(!expanded)
   }
-  const pqc = productPqcStatus(product)
   const fips = productFipsBadge(product)
   const verification = productVerificationBadge(product)
   const vendor = product.vendorId ? vendorMap.get(product.vendorId) : undefined
@@ -102,20 +101,12 @@ export function ProductRow({
                 {product.vendorId}
               </span>
             )}
-            <Pill tone={pqc.tone}>{pqc.label}</Pill>
+            <Chip family="support" word={productSupportWord(product)} />
             <HybridSupportBadges product={product} />
-            {fips && <Pill tone={fips.tone}>{fips.label}</Pill>}
-            <Pill tone={verification.tone} title={verification.title}>
-              {verification.label}
-            </Pill>
-            {sponsored && (
-              <Pill tone="primary" icon={ShieldCheck}>
-                Sponsor
-              </Pill>
-            )}
-            <Pill tone={proof.tone} title={proof.detail}>
-              {proof.label}
-            </Pill>
+            {fips && <Chip family="category" word={fips.label} />}
+            <Chip family="evidence" word={verification.word} title={verification.title} />
+            {sponsored && <Chip family="category" word="Sponsor" />}
+            <Chip family="category" word={proof.label} title={proof.detail} />
             {extraBadges}
           </div>
           <p className="mt-1 pl-6 font-mono text-[11px] text-muted-foreground">
@@ -132,7 +123,7 @@ export function ProductRow({
           <Button
             variant={chosen ? 'secondary' : 'outline'}
             size="sm"
-            className="shrink-0 min-h-[44px] md:min-h-0"
+            className="shrink-0 min-h-touch md:min-h-0"
             onClick={onChoose}
             aria-label={
               chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`

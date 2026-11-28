@@ -297,7 +297,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Execute (Live WASM), then step through the five-step classical-vs-PQC comparison.',
+        'Pick a KEK algorithm (ML-KEM-512/768/1024 or RSA-2048/4096) and a wrap mechanism (AES-KW, AES-KWP or AES-GCM), press Run envelope encryption, then step through the five-step classical-vs-PQC comparison.',
       workedExample:
         'With ML-KEM-768 and AES-KW the run generates an AES-256 DEK, encapsulates a 1088 B KEM ciphertext, wraps the DEK into 40 B and unwraps it again; the Key Integrity Verification panel shows the DEK before and after match.',
     },
@@ -389,7 +389,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Upload a firmware binary or use the sample UEFI manifest. Generate classical and PQC key pairs, sign the manifest and verify both signatures. Change the received manifest to test rejection.',
+        'Upload a firmware binary or use the sample UEFI manifest. Generate classical and PQC key pairs, sign the manifest and verify both signatures. Use Run tamper test to see a changed copy rejected.',
       workedExample:
         'With the defaults — ML-DSA-65 against RSA-2048 with SHA-256 — both signatures come back VERIFIED and the Migration Comparison table shows the signature growing from 256 B to 3,309 B (12.9×).',
     },
@@ -407,9 +407,9 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Pick one of the 12 FIPS 205 parameter sets and a pre-hash mode, then Generate Key Pair, Sign Message and Verify Signature on a real PKCS#11 v3.2 HSM emulator in the browser.',
+        'Pick one of the 12 FIPS 205 parameter sets and a pre-hash mode, then Generate key pair, Sign and Verify on a real PKCS#11 v3.2 HSM emulator in the browser.',
       workedExample:
-        'With the default SHA2-128s set the 32-byte public key appears, the message signs into a 7,856 B (7.7 KB) signature, Verify Signature reports Signature Valid, and the PKCS#11 call log lists every call.',
+        'With the default SHA2-128s set the 32-byte public key appears, the message signs into a 7,856 B (7.7 KB) signature, Verify reports Valid, and the PKCS#11 call log lists every call.',
     },
     hasOutput: true,
     outputSpec:
@@ -459,7 +459,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Choose Concatenation, Nesting or Shared-binding model (Silithium-inspired), then Generate Key Pairs, Sign and Verify. Read the full-binding and raw-message EC/ML checks. The local model is not the published Silithium scheme, and this page does not claim strong non-separability or a security proof.',
+        'Choose Concatenation, Nesting or Shared-binding model (Silithium-inspired), then Generate key pair, Sign and Verify. Read the full-binding and raw-message EC/ML checks. The local model is not the published Silithium scheme, and this page does not claim strong non-separability or a security proof.',
       workedExample:
         'With a valid local-model sample, both full-binding components pass while the separate raw-message checks do not. Recombination Attack retains the EC public key and original EC bytes while signing a replacement ML component with its own key: inspect the actual EC, ML and combined results.',
     },
@@ -544,7 +544,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Configure the client and server panels — cipher suites, key exchange groups, an RSA-2048 or ML-DSA identity, optional client verification — then Start Full Interaction to run a real OpenSSL TLS 1.3 handshake.',
+        'Configure the client and server panels — cipher suites, key exchange groups, an RSA-2048 or ML-DSA identity, optional client verification — then press Run handshake to run a real OpenSSL TLS 1.3 handshake.',
       workedExample:
         'With the defaults (X25519MLKEM768 offered first, RSA-2048 certificates) the summary names the negotiated cipher and key exchange, how many KB the handshake moved, and notes that hybrid ML-KEM plus ECDH was used.',
     },
@@ -585,9 +585,9 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: ['sab', 'threads', 'chromium'],
     intro: {
       whatYouWillDo:
-        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then Start Daemon and watch two strongSwan WASM workers run IKEv2.',
+        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.',
       workedExample:
-        'Select Hybrid with ML-KEM-768 and Start Daemon: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓.',
+        'Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓.',
     },
     hasOutput: true,
     outputSpec:
@@ -618,7 +618,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: ['sab', 'threads', 'chromium'],
     intro: {
       whatYouWillDo:
-        'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, PKCS#11 Calls and Wire tabs.',
+        'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
       workedExample:
         'With the default mlkem768-curve25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
     },
@@ -1153,7 +1153,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Open seven sections: inspect a JWT, sign one with ML-DSA or SLH-DSA, build a composite ML-DSA-65+Ed25519 JWT, encrypt a payload as an HPKE JWE with ML-KEM-768 or the X25519 hybrid, compare token sizes, run the JOSE known-answer audit, and attack a JWT verifier in the Attack Lab.',
+        'Work through seven steps, one at a time: inspect a JWT, sign one with ML-DSA or SLH-DSA, build a composite ML-DSA-65+Ed25519 JWT, encrypt a payload as an HPKE JWE with ML-KEM-768 or the X25519 hybrid, compare token sizes, run the JOSE known-answer audit, and attack a JWT verifier in the Attack Lab.',
       workedExample:
         "In PQC JWT Signing pick ML-DSA-65 on the @noble/post-quantum backend, Generate Keypair, sign the sample payload for Alice Engineer, then Verify (noble) reports Signature valid with the token's byte sizes.",
     },
@@ -1300,7 +1300,8 @@ const SANDBOX_TOOLS: WorkshopTool[] = SANDBOX_SCENARIOS.map((s) => {
     // Generated, not literal: a sandbox tool is versioned with its scenario sync.
     version: '1.0.0',
     name: record.name,
-    description: s.useCase.length > 120 ? `${s.useCase.slice(0, 117)}...` : s.useCase,
+    // The whole scenario description: a sandbox card shows what the scenario does, not a 120-character cut.
+    description: s.useCase,
     category: record.category,
     sandbox: true,
     algorithms: s.algorithms,

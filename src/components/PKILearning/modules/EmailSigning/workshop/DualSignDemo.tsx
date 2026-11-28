@@ -20,7 +20,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CheckCircle2,
-  AlertTriangle,
   PenLine,
   ShieldCheck,
   Key as KeyIcon,
@@ -28,9 +27,9 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   WorkshopOperationLog,
@@ -204,7 +203,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
       })
       if (!isCurrent()) return
       setResult((prev) => ({ ...prev, signedP7m: s.signedP7m }))
-      op.done(`Signed — ${s.signedP7m.length} bytes (.p7m)`)
+      op.done(`Signed — ${s.signedP7m.length} B (.p7m)`)
 
       op = beginOp('Verifying both SignerInfos…')
       setStage('verify')
@@ -378,7 +377,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           )}
         {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
-        {error && <ErrorAlert message={error} onRetry={run} />}
+        {error && <ToolOutput label="Dual signature" state="error" error={error} onRetry={run} />}
       </div>
 
       {(stage !== 'idle' || result.pqKeyPem) && (
@@ -451,7 +450,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             {result.signedP7m ? <KVRow label="Encoding" value="DER (binary)" /> : null}
             {result.signedP7m ? (
-              <KVRow label="Size" value={`${result.signedP7m.length} bytes`} />
+              <KVRow label="Size" value={`${result.signedP7m.length} B`} />
             ) : null}
             {result.signedP7m ? (
               <KVRow
@@ -481,14 +480,10 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             {result.ok === true && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-success">
-                  <CheckCircle2 size={14} />
-                  <span>
-                    {result.signerCount} SignerInfo
-                    {result.signerCount === 1 ? '' : 's'} verified — {resultInputs?.pqAlg ?? pqAlg}{' '}
-                    + {resultInputs?.clAlg ?? clAlg}
-                  </span>
-                </div>
+                <Verdict
+                  word="Valid"
+                  detail={`${result.signerCount} SignerInfo${result.signerCount === 1 ? '' : 's'} verified — ${resultInputs?.pqAlg ?? pqAlg} + ${resultInputs?.clAlg ?? clAlg}`}
+                />
                 <p className="text-[11px] italic text-muted-foreground">
                   The expected distinct certificate identities and selected signature profiles were
                   inspected, then <code>cms -verify -noverify</code> checked all signatures
@@ -500,13 +495,10 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
             {result.ok === false && (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-status-error">
-                  <AlertTriangle size={14} />
-                  <span>
-                    Verification failed — expected signer pair/profile or joint signature check
-                    rejected
-                  </span>
-                </div>
+                <Verdict
+                  word="Invalid"
+                  detail="Verification failed — expected signer pair/profile or joint signature check rejected"
+                />
                 {result.stderr && (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-[11px] text-primary">

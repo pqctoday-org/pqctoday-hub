@@ -23,6 +23,8 @@ import {
 } from './curriculum'
 import { retiredEntry, retiredName } from './retiredSteps'
 import type { Objective } from './types'
+import { formatDate } from '@/lib/format'
+import retroTracked from '@/data/retroTrackedSections.json'
 
 export type ChangeKind =
   | 'retired-step'
@@ -74,9 +76,7 @@ export interface CommentStamp {
 
 const dateWords = (iso: string): string => {
   const d = new Date(`${iso}T12:00:00`)
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  return Number.isNaN(d.getTime()) ? iso : formatDate(d, 'day', { relative: false })
 }
 
 /**
@@ -158,10 +158,11 @@ export function computeObjectiveChanges(
       })
     }
 
-    // New section.
+    // New section. A section id that 4.229.0 gave to a heading the lesson already had is not new text.
     const knownSections = new Set(was.sections)
+    const retro = new Set((retroTracked.lessons as Record<string, string[]>)[lesson.id] ?? []) // eslint-disable-line security/detect-object-injection
     for (const s of sectionsOfLesson(lesson.id)) {
-      if (knownSections.has(s.id)) continue
+      if (knownSections.has(s.id) || retro.has(s.id)) continue
       push({
         id: `new-section:${tag}:${s.id}`,
         kind: 'new-section',
@@ -183,7 +184,7 @@ export function computeObjectiveChanges(
         })
         continue
       }
-      // eslint-disable-next-line security/detect-object-injection
+
       const before = was.tools[t.toolId]
       const now = toolVersion(t)
       if (before !== null && now !== null && before !== now) {
@@ -222,6 +223,63 @@ export function computeObjectiveChanges(
     }
   }
   return out
+}
+
+/** The kinds that tell a learner a lesson of their objective was revised: the revision notice would say the same. */
+const REVISION_CARDS: ReadonlySet<ChangeKind> = new Set(['section-updated', 'new-required-step'])
+
+/**
+ * The lessons of an objective whose revision the objective's own cards tell: a "Lesson revised" or "Curriculum
+ * changed" card is waiting, or the learner has already answered one for the lesson's current version. The release
+ * notice "revised" leaves these lessons out for this objective, so one revision is one notice. An answered card
+ * keeps the lesson covered: answering it must not bring the other notice back.
+ */
+export function lessonsCoveredByCards(
+  objective: Objective,
+  comments: readonly CommentStamp[] = []
+): string[] {
+  const out = new Set<string>()
+  for (const c of computeObjectiveChanges({ ...objective, acknowledged: [] }, comments)) {
+    if (REVISION_CARDS.has(c.kind)) out.add(c.lessonTag)
+  }
+  const held = new Set(objective.steps.filter((s) => s.kind === 'module').map((s) => s.resourceTag))
+  for (const id of objective.acknowledged ?? []) {
+    const [kind, rest = ''] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]
+    if (kind === 'new-required-step') {
+      const lessonTag = rest.split(':')[0]
+      if (held.has(lessonTag)) out.add(lessonTag)
+    } else if (kind === 'section-updated') {
+      // `section-updated:<comment tag>@<version>`: answered for the lesson's current version only.
+      const at = rest.lastIndexOf('@')
+      const lessonTag = parseTag(rest.slice(0, at))?.moduleTag
+      const lesson = lessonTag ? lessonByTag(lessonTag) : undefined
+      if (
+        lessonTag &&
+        lesson &&
+        held.has(lessonTag) &&
+        Number(rest.slice(at + 1)) === (lesson.contentVersion ?? 1)
+      ) {
+        out.add(lessonTag)
+      }
+    }
+  }
+  return [...out]
+}
+
+/**
+ * After a retired step is swapped for its replacement: the lessons the replacement lists to take first that the
+ * objective does not hold. The swap records them as answered (they get no "Curriculum changed" card); the
+ * confirmation shows them in one line instead, and each is added only by the learner's own button.
+ */
+export function takeFirstOnSwap(
+  objective: Objective,
+  replacementTag: string
+): { tag: string; title: string }[] {
+  const held = new Set(objective.steps.map((s) => s.resourceTag))
+  return takeFirstTags(replacementTag).flatMap((tag) => {
+    const lesson = lessonByTag(tag)
+    return lesson && !held.has(tag) && tag !== replacementTag ? [{ tag, title: lesson.title }] : []
+  })
 }
 
 /** The changes of every objective, in the objectives' order. */

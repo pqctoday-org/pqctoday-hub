@@ -370,7 +370,7 @@ export function vpnSimRunMarkdown(r: VpnSimRunInputs): string {
     '',
     `- Key exchange: ${r.keyExchange}`,
     `- Authentication: initiator ${r.initiatorAuth}, responder ${r.responderAuth}`,
-    `- MTU: ${r.mtu} bytes · IKEv2 fragmentation (RFC 7383): ${r.fragmentation ? 'on' : 'off'}`,
+    `- MTU: ${r.mtu} B · IKEv2 fragmentation (RFC 7383): ${r.fragmentation ? 'on' : 'off'}`,
     `- Run saved: ${new Date(r.ranAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`,
     '',
     '## Messages',

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { ArrowRight, ShieldAlert, Layers, Cpu, KeyRound, Route, Eye, Table2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, ReadingNote } from './ClaimLine'
 import {
   THRESHOLD_COMPARISON_ROWS,
@@ -20,7 +21,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
   return (
     <div className="space-y-8 w-full">
       {/* Intro framing */}
-      <div className="glass-panel p-6 space-y-3">
+      <ReaderSection sectionId="introduction" kind="prerequisites" bodyClassName="space-y-3">
         <h2 className="text-xl font-bold text-gradient">
           What a Quantum Attacker Changes for Custody — and How to Migrate
         </h2>
@@ -43,7 +44,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             deployed custody platforms.
           </p>
         </ReadingNote>
-      </div>
+      </ReaderSection>
 
       {/* Section 7: quantum-limits */}
       <section id="quantum-limits" className="glass-panel p-6 space-y-4 scroll-mt-24">

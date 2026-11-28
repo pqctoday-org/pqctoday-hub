@@ -5,7 +5,6 @@ import {
   breachScenarioMethodMarkdown,
 } from '@/utils/breachScenarioReaderMethod'
 import { rowsToCsv } from '@/services/export/csvExport'
-import { Button } from '@/components/ui/button'
 import React, { useState, useMemo, useEffect } from 'react'
 import { AlertTriangle, Info, TrendingUp, Shield } from 'lucide-react'
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/PKILearning/common/executive'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { complianceFrameworks } from '@/data/complianceData'
 import { matchesIndustry } from '@/data/industryMatch'
 import { threatsData } from '@/data/threatsData'
@@ -38,6 +38,7 @@ import {
   probabilityProvenanceMarkdown,
   restoredProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
+import { formatDateStamp } from '@/lib/format'
 
 function fmtCurrency(n: number): string {
   if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`
@@ -46,25 +47,24 @@ function fmtCurrency(n: number): string {
   return `$${n.toFixed(0)}`
 }
 
-const AVAILABLE_INDUSTRIES = [
-  'Finance & Banking',
-  'Healthcare',
-  'Government & Defense',
-  'Technology',
-  'Telecommunications',
-  'Energy & Utilities',
-  'Retail & E-Commerce',
-  'Aerospace',
-  'Automotive',
-  'Education',
-  'Other',
-]
+import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
+import { BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
 
 interface BreachScenarioSimulatorProps {
+  initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+  initialChoices?: Record<string, string>
+  initialTier?: string
   onOutput?: (output: BreachOutput) => void
 }
 
-export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = ({ onOutput }) => {
+export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = ({
+  initialModelInput,
+  initialAssumptions,
+  initialChoices,
+  initialTier,
+  onOutput,
+}) => {
   const data = useExecutiveModuleData()
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   // Restore the last-saved scenario so the tool round-trips instead of
@@ -74,9 +74,26 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
   // discount rate, migration duration, region) reset to defaults on every
   // remount even though `industry` correctly persisted, live-verified.
   type SavedBreachScenarioInputs = { selectedIndustry: string } & Partial<BreachScenarioInputs>
-  const savedInputs = useSavedArtifactInputs<SavedBreachScenarioInputs>('breach-scenario')
+  const storedInputs = useSavedArtifactInputs<SavedBreachScenarioInputs>('breach-scenario')
+  const savedInputs = initialAssumptions
+    ? {
+        ...initialAssumptions,
+        selectedIndustry: initialChoices?.selectedIndustry ?? '',
+        orgSizeTier: ORG_SIZE_TIER_OPTIONS.find((option) => option.value === initialTier)?.value,
+        region: initialChoices?.region === 'us' ? ('us' as const) : ('global' as const),
+        dataSensitivityClass: (Object.keys(DATA_SENSITIVITY_LABELS) as DataSensitivityClass[]).find(
+          (value) => value === initialChoices?.dataSensitivityClass
+        ),
+        annualBreachProbabilityOrigin:
+          initialAssumptions.annualBreachProbPct !== undefined
+            ? ('learner-assumption' as const)
+            : undefined,
+      }
+    : initialModelInput === undefined
+      ? storedInputs
+      : undefined
   const [selectedIndustry, setSelectedIndustry] = useState(() => {
-    const initial = savedInputs?.selectedIndustry || data.industry
+    const initial = initialModelInput || savedInputs?.selectedIndustry || data.industry
     return (
       AVAILABLE_INDUSTRIES.find((industry) => industry === initial) ??
       AVAILABLE_INDUSTRIES.find((industry) => matchesIndustry(industry, initial)) ??
@@ -103,6 +120,39 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
     hndlFactorPct: number
     annualBreachProbPct: number
   } | null>(null)
+
+  const loadSample = () => {
+    setBreachCosts(null)
+    setModelInputs(null)
+    setSelectedIndustry('Finance & Banking')
+    setSampleInputs({
+      breachScale: 1,
+      yearsOfData: 5,
+      orgSizeTier: 'average',
+      annualBreachProbPct: 10,
+      annualBreachProbabilityOrigin: 'learner-assumption',
+      hndlFactorPct: 50,
+      dataSensitivityClass: 'general-pii',
+      planningHorizonYears: 10,
+      discountRateAnnual: 0.03,
+      migrationDurationYears: 3,
+      region: 'global',
+    })
+    setSampleRevision((n) => n + 1)
+  }
+  // The assessment's own industry, with the model's inputs back at their starting values.
+  const seedFromAssessment = () => {
+    const initial = data.industry
+    setBreachCosts(null)
+    setModelInputs(null)
+    setSelectedIndustry(
+      AVAILABLE_INDUSTRIES.find((industry) => industry === initial) ??
+        AVAILABLE_INDUSTRIES.find((industry) => matchesIndustry(industry, initial)) ??
+        'Other'
+    )
+    setSampleInputs({})
+    setSampleRevision((n) => n + 1)
+  }
 
   const changeIndustry = (industry: string) => {
     if (industry === selectedIndustry) return
@@ -176,7 +226,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
   const exportMarkdown = useMemo(() => {
     if (!breachCosts) return ''
     let md = `# PQC Breach Scenario — ${selectedIndustry}\n\n`
-    md += `**Generated:** ${new Date().toLocaleDateString()}\n\n`
+    md += `**Generated:** ${formatDateStamp(new Date())}\n\n`
     md += `| Metric | Value |\n|--------|-------|\n`
     md += `| Classical breach (per event) | ${fmtCurrency(breachCosts.classicalCost)} |\n`
     md += `| Quantum-enabled breach (per event, if CRQC exists) | ${fmtCurrency(breachCosts.quantumCost)} |\n`
@@ -288,30 +338,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setBreachCosts(null)
-            setModelInputs(null)
-            setSelectedIndustry('Finance & Banking')
-            setSampleInputs({
-              breachScale: 1,
-              yearsOfData: 5,
-              orgSizeTier: 'average',
-              annualBreachProbPct: 10,
-              annualBreachProbabilityOrigin: 'learner-assumption',
-              hndlFactorPct: 50,
-              dataSensitivityClass: 'general-pii',
-              planningHorizonYears: 10,
-              discountRateAnnual: 0.03,
-              migrationDurationYears: 3,
-              region: 'global',
-            })
-            setSampleRevision((n) => n + 1)
-          }}
-        >
-          Load fictional finance scenario
-        </Button>
+        <ToolStartBar loadSample={loadSample} seedFromAssessment={seedFromAssessment} />
         <p className="text-sm text-muted-foreground">
           Sample assumptions: 10% annual breach probability, 50% HNDL exposure and a three-year
           migration. Change the duration and explain how it changes the latest start year before
@@ -431,7 +458,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
               id: `breach-scenario-${Date.now()}`,
               moduleId: 'pqc-business-case',
               type: 'breach-scenario',
-              title: `Breach Scenario — ${selectedIndustry} (${new Date().toLocaleDateString()})`,
+              title: `Breach Scenario — ${selectedIndustry} (${formatDateStamp(new Date())})`,
               data: exportMarkdown,
               inputs: { selectedIndustry, ...modelInputs },
               output: outputPayload ?? undefined,

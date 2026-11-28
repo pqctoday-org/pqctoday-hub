@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+/* eslint-disable testing-library/no-container -- the shape and its slots are marked by data attributes */
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { LeadersGrid } from './LeadersGrid'
-import type { Leader } from '../../data/leadersData'
+import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
-import { Button } from '@/components/ui/button'
-import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
+import { checkFirstScreen } from '@/components/grammar'
+import { LeadersGrid } from './LeadersGrid'
+import { leadersData } from '../../data/leadersData'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import * as useSemanticSearchModule from '@/services/search/useSemanticSearch'
 
 vi.mock('@/services/search/useSemanticSearch', async () => {
   const actual = await vi.importActual<typeof useSemanticSearchModule>(
@@ -17,350 +19,130 @@ vi.mock('@/services/search/useSemanticSearch', async () => {
     useSemanticSearch: vi.fn(() => ({ hits: [], mode: 'idle' as const, loading: false })),
   }
 })
-
-// Mock react-router — component uses useSearchParams for deep linking.
-// Stable reference prevents useEffect([searchParams]) from firing on every render.
-const mockSearchParams = new URLSearchParams()
-const mockSetSearchParams = vi.fn()
-vi.mock('react-router', () => ({
-  useSearchParams: () => [mockSearchParams, mockSetSearchParams],
+vi.mock('@/services/knowledge/knowledgeReader', () => ({
+  loadKnowledgeReader: () => new Promise(() => {}),
 }))
 
-// Mock dependencies
-vi.mock('../../data/leadersData', () => ({
-  leadersData: [
-    {
-      id: 'alice-1',
-      name: 'Alice Quant',
-      country: 'United States',
-      title: 'Chief Scientist',
-      organizations: ['Quantum Corp'],
-      type: 'Private',
-      category: 'Research',
-      bio: 'Leading PQC research.',
-      imageUrl: 'alice.jpg',
-      websiteUrl: 'https://alice.com',
-      linkedinUrl: 'https://linkedin.com/alice',
-      sourceKind: 'curated',
-    },
-    {
-      id: 'bob-2',
-      name: 'Bob Cyber',
-      country: 'United Kingdom',
-      title: 'Director',
-      organizations: ['NCSC'],
-      type: 'Public',
-      category: 'Government',
-      bio: 'Securing national infrastructure.',
-      imageUrl: '', // Test fallback icon
-      sourceKind: 'curated',
-    },
-    {
-      id: 'charlie-3',
-      name: 'Charlie Prof',
-      country: 'Canada',
-      title: 'Professor',
-      organizations: ['Waterloo'],
-      type: 'Academic',
-      category: 'Education',
-      bio: 'Teaching crypto.',
-      sourceKind: 'curated',
-    },
-    {
-      id: 'dana-4',
-      name: 'Dana Stub',
-      country: 'France',
-      title: 'Author / Contributor',
-      organizations: [],
-      type: 'Private',
-      category: 'Standards',
-      bio: 'Author or contributor on 1 PQC reference in the Library: RFC 0000.',
-      sourceKind: 'auto-imported',
-    },
-  ] as Leader[],
-  deprecatedLeaderSuccessors: new Map(),
-  leadersMetadata: {
-    filename: 'leaders_test.csv',
-    lastUpdate: new Date('2025-02-01'),
-  },
-}))
+function Probe() {
+  const loc = useLocation()
+  return <div data-testid="location-search">{loc.search}</div>
+}
+const renderAt = (search = '') =>
+  render(
+    <MemoryRouter initialEntries={[`/leaders${search}`]}>
+      <LeadersGrid />
+      <Probe />
+    </MemoryRouter>
+  )
+const params = () => new URLSearchParams(screen.getByTestId('location-search').textContent ?? '')
 
-vi.mock('../common/FilterDropdown', () => ({
-  FilterDropdown: ({
-    items,
-    onSelect,
-    label,
-    defaultLabel,
-    selectedId,
-  }: {
-    items: { id: string; label: string }[]
-    onSelect: (id: string) => void
-    label?: string
-    defaultLabel?: string
-    selectedId: string
-  }) => {
-    const effectiveLabel = label || defaultLabel || 'dropdown'
-    return (
-      <div data-testid={`filter-${effectiveLabel}`}>
-        <Button onClick={() => onSelect('All')} aria-label={effectiveLabel}>
-          {effectiveLabel}: {items.find((i) => i.id === selectedId)?.label || selectedId}
-        </Button>
-        <ul>
-          {items.map((item) => (
-            <li key={item.id}>
-              <Button onClick={() => onSelect(item.id)}>{item.label}</Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  },
-}))
+const CURATED = leadersData.filter((l) => l.sourceKind === 'curated')
+const SOME = CURATED[0]
 
-vi.mock('../common/CountryFlag', () => ({
-  CountryFlag: ({ code }: { code: string }) => <span data-testid={`flag-${code}`}>Flag</span>,
-}))
-
-vi.mock('../../utils/analytics', () => ({
-  logEvent: vi.fn(),
-  logLeadersSearch: vi.fn(),
-}))
-
-// Mock Framer Motion
-vi.mock(
-  'framer-motion',
-  async () => (await import('../../test/mocks/framer-motion')).framerMotionMock
-)
-
-describe('LeadersGrid', () => {
+describe('LeadersGrid (Community)', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    usePersonaStore.setState({ selectedPersona: null })
   })
 
-  it('renders header, leader cards, and per-card details from the mock fixture', () => {
-    // Consolidated: previously three separate tests each paying the full
-    // LeadersGrid mount cost to assert different parts of the same render
-    // pass. Single mount + every assertion below catches mount-doesn't-
-    // crash + grid count + per-card content + the expand-toggle a11y label.
-    render(<LeadersGrid />)
-
-    // Header
-    expect(screen.getByText('Community')).toBeInTheDocument()
-    expect(screen.getAllByText(/An evidence-linked directory/)[0]).toBeInTheDocument()
-
-    // Grid cardinality + identity
-    const articles = screen.getAllByRole('article')
-    expect(articles).toHaveLength(3)
-    expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-    expect(screen.getByText('Bob Cyber')).toBeInTheDocument()
-
-    // Per-card content (Alice)
-    expect(screen.getByText('Chief Scientist')).toBeInTheDocument()
-    expect(screen.getByText('Quantum Corp')).toBeInTheDocument()
-    expect(screen.getByText('Leading PQC research.')).toBeInTheDocument()
-    expect(screen.getByText('Private Sector')).toBeInTheDocument()
-
-    // Inline-collapsible toggle exists for each card
-    expect(screen.getAllByLabelText(/Expand details for/).length).toBeGreaterThan(0)
+  it('has one H1 and counts the people it lists', () => {
+    renderAt()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Community')
+    expect(
+      screen.getByText(`${leadersData.length.toLocaleString('en-GB')} people`)
+    ).toBeInTheDocument()
   })
 
-  it('renders fallback icon when no image url provided', () => {
-    render(<LeadersGrid />)
-
-    // Alice has image. Since alt is empty, getByRole('img') might skip it.
-    // Use checking for src attribute on the article.
-    // eslint-disable-next-line testing-library/no-node-access
-    const aliceArticle = screen.getByText('Alice Quant').closest('article')
-    // eslint-disable-next-line testing-library/no-node-access
-    const img = aliceArticle?.querySelector('img')
-    expect(img).toBeInTheDocument()
-    expect(img).toHaveAttribute('src', 'alice.jpg')
-
-    // Bob has no image, should show User icon (SVG)
-    // eslint-disable-next-line testing-library/no-node-access
-    const bobArticle = screen.getByText('Bob Cyber').closest('article')
-    // eslint-disable-next-line testing-library/no-node-access
-    const fallbackIcon = bobArticle?.querySelector('svg')
-    // Or just look for an SVG since we mocked User icon?
-    // Actually we didn't mock User icon specifically, we just let it render.
-    // Lucide icons usually render <svg ... class="lucide lucide-user">
-    // But since we didn't mock Lucide, it renders the real SVG.
-    expect(fallbackIcon).toBeInTheDocument()
+  it('lists everyone, 12 first and 25 more at a time, with the true total', () => {
+    renderAt()
+    const rows = () => document.querySelectorAll('[data-record-tag]')
+    expect(rows()).toHaveLength(12)
+    expect(
+      screen.getByText(`Showing 1–12 of ${leadersData.length.toLocaleString('en-GB')}`)
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
+    expect(rows()).toHaveLength(37)
   })
 
-  it('filters by Country', () => {
-    render(<LeadersGrid />)
-
-    // Initial: 3 leaders
-    expect(screen.getAllByRole('article')).toHaveLength(3)
-
-    // Filter to USA
-    const dropdown = screen.getByTestId('filter-Country') // label="Country"
-    fireEvent.click(within(dropdown).getByText('United States'))
-
-    // Should behave like filter
-    const articles = screen.getAllByRole('article')
-    expect(articles).toHaveLength(1)
-    expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-    expect(screen.queryByText('Bob Cyber')).not.toBeInTheDocument()
+  it('the country chart has a table form that adds up to the people listed', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'Show as table' }))
+    const rows = screen.getAllByRole('row').slice(1)
+    const sum = rows.reduce((n, r) => n + Number(r.lastElementChild?.textContent ?? 0), 0)
+    expect(sum).toBeLessThanOrEqual(leadersData.length)
+    expect(sum).toBeGreaterThan(0)
   })
 
-  it('filters by search query', () => {
-    render(<LeadersGrid />)
-
-    // Initial: 3 leaders
-    expect(screen.getAllByRole('article')).toHaveLength(3)
-
-    // Search for "Scientist" (matches Alice)
-    const searchInput = screen.getByPlaceholderText('Search community...')
-    fireEvent.change(searchInput, { target: { value: 'Scientist' } })
-
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-    expect(screen.queryByText('Bob Cyber')).not.toBeInTheDocument()
+  it('opening a row writes ?open=LDR:<id>', () => {
+    renderAt()
+    fireEvent.click(document.querySelector('[data-record-tag]')!)
+    expect(params().get('open')).toMatch(/^LDR:/)
   })
 
-  it('filters by search query (case insensitive)', () => {
-    render(<LeadersGrid />)
-
-    // Search for "ncsc" (matches Bob's org)
-    const searchInput = screen.getByPlaceholderText('Search community...')
-    fireEvent.change(searchInput, { target: { value: 'ncsc' } })
-
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Bob Cyber')).toBeInTheDocument()
+  it('the category facet writes ?cat= and narrows the list', () => {
+    renderAt()
+    const filter = within(screen.getByRole('group', { name: 'Filter' }))
+    // Four categories show; the rest are behind More filters (decision 114: one slim row).
+    fireEvent.click(filter.getByRole('button', { name: /^More filters/ }))
+    fireEvent.click(filter.getByRole('button', { name: /^Government/ }))
+    expect(params().get('cat')).toBe('Government')
   })
 
-  it('combines country filter and search', () => {
-    render(<LeadersGrid />)
-
-    // All countries
-    expect(screen.getAllByRole('article')).toHaveLength(3)
-
-    // Filter to USA
-    const dropdown = screen.getByTestId('filter-Country') // label="Country"
-    fireEvent.click(within(dropdown).getByText('United States'))
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-
-    // Search for something that matches Alice
-    const searchInput = screen.getByPlaceholderText('Search community...')
-    fireEvent.change(searchInput, { target: { value: 'Quant' } })
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-
-    // Search for something that does NOT match Alice
-    fireEvent.change(searchInput, { target: { value: 'Waterloo' } })
-    expect(screen.queryByRole('article')).not.toBeInTheDocument() // No results
+  it('is the LIST shape with one filter row, the tiles and the chart before the list', () => {
+    const { container } = renderAt()
+    const root = container.querySelector('[data-page-shape="list"]') as HTMLElement
+    expect(root).not.toBeNull()
+    expect(checkFirstScreen(root, 'list')).toEqual([])
+    const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
+      e.getAttribute('data-shape-slot')
+    )
+    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main'])
+    expect(root.querySelectorAll('[data-shape-slot="filters"] [data-page-part="E"]')).toHaveLength(
+      1
+    )
   })
 
-  it('filters by Sector', () => {
-    render(<LeadersGrid />)
-
-    // Initial: 3 leaders
-    expect(screen.getAllByRole('article')).toHaveLength(3)
-
-    // Filter to Private (Alice only)
-    const dropdown = screen.getByTestId('filter-Sector')
-    fireEvent.click(within(dropdown).getByText('Private'))
-
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-    expect(screen.queryByText('Bob Cyber')).not.toBeInTheDocument()
+  it('keeps the consent and removal actions under the notice band More', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: 'More ›' }))
+    expect(
+      screen.getByRole('button', { name: /I consent to be listed in the PQC Community/ })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Request removal/ })).toBeInTheDocument()
   })
 
-  it('combines Sector, Country and Search', () => {
-    render(<LeadersGrid />)
-
-    // Filter to Public (Bob)
-    const sectorDropdown = screen.getByTestId('filter-Sector')
-    fireEvent.click(within(sectorDropdown).getByText('Public'))
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Bob Cyber')).toBeInTheDocument()
-
-    // Filter to UK (Bob matches)
-    const countryDropdown = screen.getByTestId('filter-Country')
-    fireEvent.click(within(countryDropdown).getByText('United Kingdom'))
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-
-    // Search for "Securing" (matches Bob's bio)
-    const searchInput = screen.getByPlaceholderText('Search community...')
-    fireEvent.change(searchInput, { target: { value: 'Securing' } })
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('Bob Cyber')).toBeInTheDocument()
-
-    // Search for "Quantum" (Alice, but filtered out by Sector/Country)
-    fireEvent.change(searchInput, { target: { value: 'Quantum' } })
-    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  it('Document contributors is a quick view that writes ?curated=0', () => {
+    renderAt()
+    fireEvent.click(screen.getByRole('button', { name: /^Document contributors/ }))
+    expect(params().get('curated')).toBe('0')
   })
 
-  describe('Phase 3 — semantic search supplement', () => {
-    it('falls back to pure lexical when the runtime is not ready', () => {
-      vi.mocked(useSemanticSearchModule.useSemanticSearch).mockReturnValue({
-        hits: [],
-        mode: 'lexical',
-        loading: false,
-      })
-      render(<LeadersGrid />)
-      const searchInput = screen.getByPlaceholderText(/Search/i)
-      fireEvent.change(searchInput, { target: { value: 'NonExistentTermXYZ' } })
-      expect(screen.queryByRole('article')).not.toBeInTheDocument()
-    })
-
-    it('includes a semantic-only leader in the result set via union', () => {
-      // 'Alice Quant' doesn't match 'paraphrase-only' lexically.
-      // chunkToResource maps Leaders chunks via chunk.title (the leader's name).
-      vi.mocked(useSemanticSearchModule.useSemanticSearch).mockReturnValue({
-        hits: [{ id: 'Alice Quant', score: 0.9 }],
-        mode: 'semantic',
-        loading: false,
-      })
-      render(<LeadersGrid />)
-      const searchInput = screen.getByPlaceholderText(/Search/i)
-      fireEvent.change(searchInput, { target: { value: 'paraphrase-only' } })
-      expect(screen.getByText('Alice Quant')).toBeInTheDocument()
-    })
+  it('a search with no match shows the empty state with Clear filters', () => {
+    renderAt('?q=zzzz-no-such-person')
+    expect(screen.getByText(/No people match these filters/)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Clear filters' }).length).toBeGreaterThan(0)
   })
 
-  describe('curated / auto-imported tiering', () => {
-    it('leads with curated profiles by default, hiding auto-imported stubs', () => {
-      render(<LeadersGrid />)
-      expect(screen.getAllByRole('article')).toHaveLength(3)
-      expect(screen.queryByText('Dana Stub')).not.toBeInTheDocument()
-      expect(screen.getByText(/Show all contributors \(4\)/)).toBeInTheDocument()
-    })
-
-    it('reveals the full corpus, including stubs, once the toggle is used', () => {
-      render(<LeadersGrid />)
-      fireEvent.click(screen.getByText(/Show all contributors \(4\)/))
-      expect(screen.getAllByRole('article')).toHaveLength(4)
-      expect(screen.getByText('Dana Stub')).toBeInTheDocument()
-      expect(screen.getByText(/Curated profiles only \(3\)/)).toBeInTheDocument()
-    })
+  it('an older ?leader= link opens the person with ?open=', () => {
+    renderAt(`?leader=${encodeURIComponent(SOME.leaderId)}`)
+    expect(params().get('open')).toBe(`LDR:${SOME.leaderId}`)
+    expect(params().has('leader')).toBe(false)
   })
 
-  describe('executive sort choice', () => {
-    beforeEach(() => {
-      usePersonaStore.getState().clearPersona()
-    })
-    afterEach(() => {
-      usePersonaStore.getState().clearPersona()
-    })
+  it('an unknown ?leader= link gives a not-found notice', () => {
+    renderAt('?leader=nobody-by-this-name-xyz')
+    expect(screen.getByTestId('deeplink-notice-not-found')).toBeInTheDocument()
+  })
 
-    it('respects an explicit alphabetical sort instead of re-applying the category float', () => {
-      usePersonaStore.getState().setPersona('executive')
-      render(<LeadersGrid />)
+  it('a link to a person the filters hide widens them, with a notice', () => {
+    renderAt(`?q=zzzz-no-such-person&leader=${encodeURIComponent(SOME.leaderId)}`)
+    expect(screen.getByTestId('deeplink-notice-widened')).toBeInTheDocument()
+    expect(params().has('q')).toBe(false)
+  })
 
-      // Open the sort control and explicitly choose "Name A-Z".
-      fireEvent.click(screen.getByText(/By relevance to you|Name A-Z/))
-      fireEvent.click(screen.getByText('Name A-Z'))
-
-      // Wave A2 (2026-09-18): leader names are h2 (page h1 -> card h2); the grid's
-      // own group headings are h2 too, so pick the names out of the cards.
-      const names = screen
-        .getAllByRole('heading', { level: 2 })
-        .map((el) => el.textContent)
-        .filter((t) => ['Alice Quant', 'Bob Cyber', 'Charlie Prof'].includes(t ?? ''))
-      expect(names).toEqual(['Alice Quant', 'Bob Cyber', 'Charlie Prof'])
-    })
+  it('the table view shows a real table whose rows open the viewer', () => {
+    renderAt('?view=table')
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(
+      expect.arrayContaining(['Name', 'Organisation', 'Country', 'Category'])
+    )
   })
 })

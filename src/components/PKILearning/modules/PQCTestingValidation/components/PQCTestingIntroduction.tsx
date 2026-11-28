@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useActiveLearnPathId } from '@/components/PKILearning/common/useLearnPath'
 import {
   Radio,
@@ -99,19 +100,19 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               In GSMA PQ.06 (27 May 2026), enabling hybrid key negotiation with seven additional
               ML-KEM-1024 exchanges raised the average time to establish one IKE SA from 140 ms to
               335 ms. Certificates add a second kind of cost: a pure PQC certificate CHAIN reaches
-              ~17KB by this module&apos;s arithmetic, more than the 14,600-byte initial window of 10
+              ~17KB by this module&apos;s arithmetic, more than the 14,600 B initial window of 10
               segments (RFC 6928), so that flight takes more than one round trip. (One ML-DSA-65
-              certificate is ~5-6KB: a 1,952-byte public key plus a 3,309-byte signature plus X.509
+              certificate is ~5-6KB: a 1,952 B public key plus a 3,309 B signature plus X.509
               overhead. It is the chain that breaks the budget.)
             </p>
           </div>
           <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30">
             <p className="font-semibold text-status-info mb-1">Interop Fragility</p>
             <p className="text-xs">
-              A hybrid ClientHello adds about 1.2 KB (the X25519MLKEM768 key share is 1,216 bytes
-              against 32 bytes for X25519 alone; RFC 10024 §4.1). Faulty server implementations
-              silently reject the larger message. Pure PQC clients fail on servers that accept only
-              hybrid key exchange.
+              A hybrid ClientHello adds about 1.2 KB (the X25519MLKEM768 key share is 1,216 B
+              against 32 B for X25519 alone; RFC 10024 §4.1). Faulty server implementations silently
+              reject the larger message. Pure PQC clients fail on servers that accept only hybrid
+              key exchange.
             </p>
           </div>
           <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/30">
@@ -271,9 +272,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
                 Test Hybrid Configuration First
               </p>
               <p className="text-xs text-muted-foreground">
-                X25519+ML-KEM-768 adds about 1.2 KB to ClientHello (1,216-byte key share vs 32
-                bytes) but minimal compute overhead on modern hardware. The real latency impact is
-                path-, MTU-, and middlebox-dependent, so test the actual network paths.
+                X25519+ML-KEM-768 adds about 1.2 KB to ClientHello (1,216 B key share vs 32 B) but
+                minimal compute overhead on modern hardware. The real latency impact is path-, MTU-,
+                and middlebox-dependent, so test the actual network paths.
               </p>
             </div>
           </div>
@@ -312,6 +313,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
       {/* Section 3b: Enterprise Reality — Hidden Costs */}
       <CollapsibleSection
+        sectionId="enterprise-reality"
         icon={<Building2 size={24} className="text-primary" />}
         title="Enterprise Reality: Hidden Performance Costs"
       >
@@ -716,7 +718,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
                 {
                   dim: 'TLS handshake bytes on the wire',
                   base: '~0.3–1 KB ClientHello',
-                  pqc: 'adds about 1.2 KB with hybrid (1,216-byte X25519MLKEM768 key share = 1,184-byte ML-KEM-768 encapsulation key, FIPS 203, + 32-byte X25519 share); a ClientHello of about 1.5 KB is still inside the 10-segment initial window (RFC 6928)',
+                  pqc: 'adds about 1.2 KB with hybrid (1,216 B X25519MLKEM768 key share = 1,184 B ML-KEM-768 encapsulation key, FIPS 203, + 32 B X25519 share); a ClientHello of about 1.5 KB is still inside the 10-segment initial window (RFC 6928)',
                 },
                 {
                   dim: 'Certificate / chain size',
@@ -789,7 +791,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
       </CollapsibleSection>
 
       {/* CTA */}
-      <div className="glass-panel p-6 flex flex-col sm:flex-row items-center gap-4">
+      <ReaderSection
+        sectionId="end-of-module"
+        kind="end"
+        className="flex flex-col sm:flex-row items-center gap-4"
+      >
         <div className="flex-1">
           <h3 className="font-bold text-foreground">Ready to test your knowledge?</h3>
           <p className="text-sm text-muted-foreground mt-1">
@@ -805,7 +811,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         >
           Start Workshop <ArrowRight size={18} />
         </Button>
-      </div>
+      </ReaderSection>
     </div>
   )
 }

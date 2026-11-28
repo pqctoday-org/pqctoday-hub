@@ -26,7 +26,7 @@ function Field({
         max={max}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-24 min-h-[44px] rounded border border-border bg-transparent px-2 py-1 text-right text-sm text-foreground"
+        className="w-24 min-h-touch rounded border border-border bg-transparent px-2 py-1 text-right text-sm text-foreground"
       />
     </label>
   )

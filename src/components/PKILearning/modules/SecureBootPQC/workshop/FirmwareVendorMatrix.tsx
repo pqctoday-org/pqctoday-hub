@@ -9,7 +9,6 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import type { VendorTier, FirmwareVendorStatus } from '../data/secureBootProviderData'
-import { VendorCoverageNotice } from '@/components/PKILearning/common/VendorCoverageNotice'
 import { Button } from '@/components/ui/button'
 
 const TIER_LABELS: Record<VendorTier, string> = {
@@ -58,7 +57,6 @@ export const FirmwareVendorMatrix: React.FC = () => {
           products matching your infrastructure. Click any vendor to see what its sources state.
         </p>
       </div>
-      <VendorCoverageNotice migrateLayer="Hardware" migrateDomain="codesign" className="mb-2" />
 
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

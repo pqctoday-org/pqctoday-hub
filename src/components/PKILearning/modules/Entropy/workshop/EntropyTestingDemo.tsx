@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback } from 'react'
 import { Link } from 'react-router'
-import {
-  BarChart3,
-  Play,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  ToggleLeft,
-  Activity,
-} from 'lucide-react'
+import { BarChart3, Play, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CopyButton } from '@/components/ui/CopyButton'
+import { OperationBar, PageTabBar, SetupSheet, ValueCard, Verdict } from '@/components/grammar'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { Input } from '@/components/ui/input'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -23,7 +18,7 @@ import {
   SP800_90B_MIN_SEQUENTIAL_SAMPLES,
   type TestResult,
 } from '../utils/entropyTests'
-import { formatHex, binnedFrequency } from '../utils/outputFormatters'
+import { binnedFrequency } from '../utils/outputFormatters'
 import {
   BAD_SAMPLE_ZEROS,
   BAD_SAMPLE_PATTERN_1024,
@@ -55,7 +50,7 @@ const PRIMITIVE_SELF_CHECK_SPECS: KatTestSpec[] = [
   },
   {
     id: 'entropy-sha256-abc',
-    useCase: 'SHA-256 (3-byte input)',
+    useCase: 'SHA-256 (3 B input)',
     standard: 'FIPS 180-4 (ACVP sample vector)',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final',
     libraryRefId: 'FIPS-180-4',
@@ -84,6 +79,14 @@ const PRIMITIVE_SELF_CHECK_SPECS: KatTestSpec[] = [
 type SampleType = 'good' | 'bad-zeros' | 'bad-pattern' | 'bad-increment'
 type TestingMode = 'static' | 'bitflip' | 'streaming'
 
+/** The three views, in the order they are drawn, with the slug of each visible label for ?tab=. */
+const MODE_TABS: { mode: TestingMode; slug: string; label: string }[] = [
+  { mode: 'static', slug: 'static-tests', label: 'Static tests' },
+  { mode: 'bitflip', slug: 'bit-flipper', label: 'Bit flipper' },
+  { mode: 'streaming', slug: 'live-monitor', label: 'Live monitor' },
+]
+const SAMPLE_TYPES: SampleType[] = ['good', 'bad-zeros', 'bad-pattern', 'bad-increment']
+
 const ENTROPY_ASSUMPTIONS = [8, 4, 2, 1].map((bits) => ({
   id: String(bits),
   label: `${bits} ${bits === 1 ? 'bit' : 'bits'} per sample`,
@@ -93,30 +96,52 @@ interface EntropyTestingDemoProps {
   initialSampleType?: SampleType
 }
 
-function resolveInitialSample(type?: SampleType): { data: Uint8Array; label: string } | null {
+type SampleLoad = { data: Uint8Array; label: string } | { error: string }
+
+function loadSampleBytes(type?: SampleType): SampleLoad | null {
   if (!type) return null
   switch (type) {
     case 'good':
-      return { data: getRandomBytes(64), label: 'Random (64 bytes)' }
+      try {
+        return { data: getRandomBytes(64), label: 'Random (64 B)' }
+      } catch (error) {
+        return {
+          error:
+            error instanceof Error ? error.message : 'The browser could not generate random bytes.',
+        }
+      }
     case 'bad-zeros':
-      return { data: new Uint8Array(BAD_SAMPLE_ZEROS), label: 'All Zeros (64 bytes)' }
+      return { data: new Uint8Array(BAD_SAMPLE_ZEROS), label: 'All Zeros (64 B)' }
     case 'bad-pattern':
       return {
         data: new Uint8Array(BAD_SAMPLE_PATTERN_1024),
-        label: 'Repeating Pattern (1,024 bytes)',
+        label: 'Repeating Pattern (1,024 B)',
       }
     case 'bad-increment':
-      return { data: new Uint8Array(BAD_SAMPLE_INCREMENT), label: 'Incrementing (64 bytes)' }
+      return { data: new Uint8Array(BAD_SAMPLE_INCREMENT), label: 'Incrementing (64 B)' }
   }
 }
 
 export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialSampleType }) => {
-  const [mode, setMode] = useState<TestingMode>('static')
-  const [sampleData, setSampleData] = useState<Uint8Array | null>(
-    () => resolveInitialSample(initialSampleType)?.data ?? null
+  // ?tab= is the view and ?alg= the sample that is loaded: both are kept in the address (P3).
+  const [tabParam, setTabParam] = useToolParam('tab', {
+    allowed: MODE_TABS.map((t) => t.slug),
+    initial: 'static-tests',
+  })
+  const [sampleParam, setSampleParam] = useToolParam('alg', { allowed: SAMPLE_TYPES })
+  const mode = MODE_TABS.find((t) => t.slug === tabParam)?.mode ?? 'static'
+  const runOperation = useToolOperation()
+  const [initialSample] = useState(() =>
+    loadSampleBytes((sampleParam as SampleType | undefined) ?? initialSampleType)
   )
-  const [sampleLabel, setSampleLabel] = useState<string>(
-    () => resolveInitialSample(initialSampleType)?.label ?? ''
+  const [sampleData, setSampleData] = useState<Uint8Array | null>(() =>
+    initialSample && 'data' in initialSample ? initialSample.data : null
+  )
+  const [sampleLabel, setSampleLabel] = useState(() =>
+    initialSample && 'label' in initialSample ? initialSample.label : ''
+  )
+  const [sampleError, setSampleError] = useState(() =>
+    initialSample && 'error' in initialSample ? initialSample.error : null
   )
   const [assumedMinEntropy, setAssumedMinEntropy] = useState(8)
   const [testResults, setTestResults] = useState<{
@@ -132,31 +157,24 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
     finishedAt: string
   } | null>(null)
 
-  const loadSample = useCallback((type: SampleType) => {
-    setTestResults(null)
-    setShowPasteInput(false)
-    setPasteHexError(null)
-    switch (type) {
-      case 'good': {
-        const bytes = getRandomBytes(64)
-        setSampleData(bytes)
-        setSampleLabel('Random (64 bytes)')
-        break
+  const loadSample = useCallback(
+    (type: SampleType) => {
+      const sample = loadSampleBytes(type)
+      if (!sample) return
+      if ('error' in sample) {
+        setSampleError(sample.error)
+        return
       }
-      case 'bad-zeros':
-        setSampleData(new Uint8Array(BAD_SAMPLE_ZEROS))
-        setSampleLabel('All Zeros (64 bytes)')
-        break
-      case 'bad-pattern':
-        setSampleData(new Uint8Array(BAD_SAMPLE_PATTERN_1024))
-        setSampleLabel('Repeating Pattern (1,024 bytes)')
-        break
-      case 'bad-increment':
-        setSampleData(new Uint8Array(BAD_SAMPLE_INCREMENT))
-        setSampleLabel('Incrementing (64 bytes)')
-        break
-    }
-  }, [])
+      setSampleError(null)
+      setSampleParam(type)
+      setTestResults(null)
+      setShowPasteInput(false)
+      setPasteHexError(null)
+      setSampleData(sample.data)
+      setSampleLabel(sample.label)
+    },
+    [setSampleParam]
+  )
 
   const handlePasteHex = useCallback(() => {
     const parsed = parseHexBytes(pasteHex)
@@ -164,20 +182,23 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       setPasteHexError(parsed.error)
       return
     }
+    setSampleError(null)
     setSampleData(parsed.bytes)
-    setSampleLabel(`Pasted Hex (${parsed.bytes.length} bytes)`)
+    setSampleLabel(`Pasted Hex (${parsed.bytes.length} B)`)
+    setSampleParam(undefined)
     setTestResults(null)
     setPasteHexError(null)
-  }, [pasteHex])
+  }, [pasteHex, setSampleParam])
 
-  const handleRunTests = useCallback(() => {
+  const handleRunTests = useCallback(async () => {
     if (!sampleData) return
     // Groups are computed and shown separately and never totalled (P0.4).
-    setTestResults({
+    const results = await runOperation('Run the checks', () => ({
       visual: runVisualizationChecks(sampleData),
       health: runHealthTests(sampleData, assumedMinEntropy),
-    })
-  }, [sampleData, assumedMinEntropy])
+    }))
+    setTestResults(results)
+  }, [sampleData, assumedMinEntropy, runOperation])
 
   const handleSelfChecksComplete = useCallback(
     (results: KATResult[], run: { startedAt: string; finishedAt: string }) =>
@@ -217,7 +238,14 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
   // functions that are independent of the active testing mode)
   return (
     <div className="space-y-6">
-      <ModeSelector mode={mode} onChange={setMode} />
+      <PageTabBar
+        label="Testing mode"
+        tabs={MODE_TABS.map((t) => ({ slug: t.slug, label: t.label }))}
+        value={MODE_TABS.find((t) => t.mode === mode)!.slug}
+        onChange={(slug) => setTabParam(slug)}
+        tabId={(slug) => `entropy-tab-${slug}`}
+        panelId={(slug) => `entropy-panel-${slug}`}
+      />
 
       {mode !== 'static' && (
         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -227,19 +255,34 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
         </p>
       )}
 
-      <div className={mode === 'bitflip' ? 'block' : 'hidden'}>
+      <div
+        role="tabpanel"
+        id="entropy-panel-bit-flipper"
+        aria-labelledby="entropy-tab-bit-flipper"
+        className={mode === 'bitflip' ? 'block' : 'hidden'}
+      >
         <div className="space-y-6">
           <BitFlipExperiment />
         </div>
       </div>
 
-      <div className={mode === 'streaming' ? 'block' : 'hidden'}>
+      <div
+        role="tabpanel"
+        id="entropy-panel-live-monitor"
+        aria-labelledby="entropy-tab-live-monitor"
+        className={mode === 'streaming' ? 'block' : 'hidden'}
+      >
         <div className="space-y-6">
           <StreamingEntropyMonitor />
         </div>
       </div>
 
-      <div className={mode === 'static' ? 'block space-y-6' : 'hidden'}>
+      <div
+        role="tabpanel"
+        id="entropy-panel-static-tests"
+        aria-labelledby="entropy-tab-static-tests"
+        className={mode === 'static' ? 'block space-y-6' : 'hidden'}
+      >
         {/* Header */}
         <div>
           <h2 className="text-lg font-bold text-foreground mb-2">Entropy Testing Dashboard</h2>
@@ -251,200 +294,133 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
           </p>
         </div>
 
-        {/* Data source selector */}
-        <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-            Data Source
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="gradient" size="sm" onClick={() => loadSample('good')}>
-              Generate Random
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => loadSample('bad-zeros')}>
-              All Zeros
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => loadSample('bad-pattern')}>
-              Repeating Pattern
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => loadSample('bad-increment')}>
-              Incrementing
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setShowPasteInput(!showPasteInput)
-                if (showPasteInput) {
-                  setPasteHex('')
-                  setPasteHexError(null)
-                }
-              }}
-            >
-              Paste Hex
-            </Button>
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
-            Samples are 64 bytes, except Repeating Pattern: it is 1,024 bytes, so the Adaptive
-            Proportion test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and
-            the 1,024-sample startup minimum (&sect;4.3 item 4) is met.
-          </p>
-
-          {/* Paste hex input */}
-          {showPasteInput && (
-            <div className="mt-3">
-              <div className="flex gap-2">
-                <Input
-                  type="text"
-                  aria-label="Sample bytes in hexadecimal"
-                  value={pasteHex}
-                  onChange={(e) => {
-                    const val = e.target.value
-                    setPasteHex(val)
-                    if (!val.trim()) setPasteHexError(null)
-                    else {
-                      const parsed = parseHexBytes(val)
-                      setPasteHexError(parsed.ok ? null : parsed.error)
-                    }
-                  }}
-                  placeholder="e.g. deadbeef01020304..."
-                  className="flex-1 font-mono"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handlePasteHex}
-                  disabled={pasteHex.length === 0 || pasteHexError !== null}
-                >
-                  Load
-                </Button>
-              </div>
-              {pasteHexError && (
-                <p
-                  role="alert"
-                  className="mt-1.5 text-xs flex items-center gap-1 text-status-error"
-                >
-                  <AlertTriangle size={12} />
-                  {pasteHexError}
-                </p>
-              )}
+        <SetupSheet count={2} current={sampleLabel || 'No sample'}>
+          {/* Data source selector */}
+          <div className="glass-panel p-4">
+            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+              Data Source
             </div>
-          )}
-
-          {sampleData && (
-            <div className="mt-4 max-w-xs space-y-1">
-              <p className="text-xs font-medium">Assumed min-entropy</p>
-              <FilterDropdown
-                noContainer
-                ariaLabel="Assumed min-entropy"
-                hideDefaultOption
-                selectedId={String(assumedMinEntropy)}
-                items={ENTROPY_ASSUMPTIONS}
-                onSelect={(value) => {
-                  const bits = Number(value)
-                  if (bits === assumedMinEntropy) return
-                  setAssumedMinEntropy(bits)
-                  setTestResults(null)
+            <div className="flex flex-wrap gap-2">
+              <Button variant="gradient" size="sm" onClick={() => loadSample('good')}>
+                Generate Random
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => loadSample('bad-zeros')}>
+                All Zeros
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => loadSample('bad-pattern')}>
+                Repeating Pattern
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => loadSample('bad-increment')}>
+                Incrementing
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShowPasteInput(!showPasteInput)
+                  if (showPasteInput) {
+                    setPasteHex('')
+                    setPasteHexError(null)
+                  }
                 }}
-              />
-              <p className="text-xs text-muted-foreground">
-                Use an assumed min-entropy H<sub>min</sub> = &minus;log<sub>2</sub>(max p
-                <sub>i</sub>) to compare cutoffs. The sample does not estimate it.
-              </p>
+              >
+                Paste Hex
+              </Button>
             </div>
-          )}
-          {sampleData && !testResults && (
-            <Button variant="gradient" className="mt-3 w-full" onClick={handleRunTests}>
-              Run the checks
-            </Button>
-          )}
-        </div>
+            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
+              Samples are 64 B, except Repeating Pattern: it is 1,024 B, so the Adaptive Proportion
+              test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and the
+              1,024-sample startup minimum (&sect;4.3 item 4) is met.
+            </p>
+
+            {sampleError && (
+              <PlaygroundToolOutput
+                label="Random sample"
+                state="error"
+                error={sampleError}
+                onRetry={() => loadSample('good')}
+              />
+            )}
+
+            {/* Paste hex input */}
+            {showPasteInput && (
+              <div className="mt-3">
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    aria-label="Sample bytes in hexadecimal"
+                    value={pasteHex}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setPasteHex(val)
+                      if (!val.trim()) setPasteHexError(null)
+                      else {
+                        const parsed = parseHexBytes(val)
+                        setPasteHexError(parsed.ok ? null : parsed.error)
+                      }
+                    }}
+                    placeholder="e.g. deadbeef01020304..."
+                    className="flex-1 font-mono"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePasteHex}
+                    disabled={pasteHex.length === 0 || pasteHexError !== null}
+                  >
+                    Load
+                  </Button>
+                </div>
+                {pasteHexError && (
+                  <p
+                    role="alert"
+                    className="mt-1.5 text-xs flex items-center gap-1 text-status-error"
+                  >
+                    <AlertTriangle size={12} />
+                    {pasteHexError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {sampleData && (
+              <div className="mt-4 max-w-xs space-y-1">
+                <p className="text-xs font-medium">Assumed min-entropy</p>
+                <FilterDropdown
+                  noContainer
+                  ariaLabel="Assumed min-entropy"
+                  hideDefaultOption
+                  selectedId={String(assumedMinEntropy)}
+                  items={ENTROPY_ASSUMPTIONS}
+                  onSelect={(value) => {
+                    const bits = Number(value)
+                    if (bits === assumedMinEntropy) return
+                    setAssumedMinEntropy(bits)
+                    setTestResults(null)
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Use an assumed min-entropy H<sub>min</sub> = &minus;log<sub>2</sub>(max p
+                  <sub>i</sub>) to compare cutoffs. The sample does not estimate it.
+                </p>
+              </div>
+            )}
+          </div>
+        </SetupSheet>
 
         {/* Hex data display + Bit Matrix */}
         {sampleData && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="glass-panel p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  Sample Data
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-primary font-medium">{sampleLabel}</span>
-                  <CopyButton
-                    text={formatHex(sampleData, 4)}
-                    label="Copy"
-                    className="h-6 min-h-[24px] px-2 py-0 text-[10px]"
-                  />
-                </div>
-              </div>
-              <div className="bg-muted rounded-lg p-3 border border-border overflow-x-auto">
-                <pre className="text-xs font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
-                  {formatHex(sampleData, 4)}
-                </pre>
-              </div>
-              <div className="text-[10px] text-muted-foreground mt-1.5">
-                {sampleData.length} bytes ({sampleData.length * 8} bits)
-              </div>
-            </div>
+            <ValueCard
+              label={`Sample data: ${sampleLabel}`}
+              note="Loaded sample bytes from the chosen input (Generate Random, All Zeros, Incrementing, Repeating Pattern, or Paste Hex), treated as raw noise-source output."
+              value={sampleData}
+              onCopy={(full) => void navigator.clipboard?.writeText(full)}
+            />
 
             <div className="glass-panel p-4">
               <BitMatrixGrid data={sampleData} />
             </div>
-          </div>
-        )}
-
-        {/* Test Results — four separate groups, no combined verdict (P0.4) */}
-        {testResults && (
-          <div className="space-y-4">
-            <ResultGroup
-              title={`1. ${TEST_GROUP_LABELS.visualization}`}
-              note="Describe this buffer only. Math.random() or a linear congruential generator usually lands within range here — that is the expected lesson: these statistics cannot tell a predictable generator from an unpredictable one, so no security verdict comes from this group."
-              results={testResults.visual}
-              okLabel="Within range"
-              badLabel="Outside range"
-            />
-            <ResultGroup
-              title={`2. ${TEST_GROUP_LABELS.health}`}
-              note={`SP 800-90B defines these checks on raw noise-source samples before conditioning (§4.3 item 6). This example treats each byte as one sample with assumed H = ${assumedMinEntropy} bits per sample. The checks can flag gross failures. Web Crypto output is DRBG output and serves here as demonstration data.`}
-              results={testResults.health}
-              okLabel="No failure signalled"
-              badLabel="Failure signalled"
-            />
-            <div className="glass-panel p-4 space-y-2">
-              <h3 className="text-sm font-bold text-foreground">
-                3. {TEST_GROUP_LABELS.estimator} — not run here
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                An SP 800-90B entropy estimate needs at least{' '}
-                {SP800_90B_MIN_SEQUENTIAL_SAMPLES.toLocaleString('en-US')} sequential raw
-                noise-source samples taken directly from the noise source (&sect;3.1.1). One
-                estimator on a {sampleData?.length ?? 0}-byte buffer would be a fake result, so this
-                step does not compute one. Run the estimators with the NIST SP 800-90B Entropy
-                Assessment tool (link below) on real raw data; the module&rsquo;s entropy-evidence
-                workshop is where that belongs.
-              </p>
-            </div>
-            <div className="glass-panel p-4 space-y-1">
-              <h3 className="text-sm font-bold text-foreground">4. {TEST_GROUP_LABELS.kat}</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                The primitive self-checks for SHA-256 and HMAC are below; the HMAC_DRBG known-answer
-                check is in the DRBG State Machine step. They show an algorithm is computed
-                correctly and say nothing about entropy.
-              </p>
-            </div>
-
-            {/* Run again button */}
-            <div className="flex justify-center">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setTestResults(null)}
-                className="gap-2"
-              >
-                <Play size={14} />
-                Reset &amp; Choose New Sample
-              </Button>
-            </div>
-            {pasteHexError && <p className="mt-1 text-xs text-status-error">{pasteHexError}</p>}
           </div>
         )}
 
@@ -507,6 +483,80 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
             </div>
           </div>
         )}
+
+        <OperationBar
+          operations={[
+            {
+              id: 'run',
+              label: 'Run the checks',
+              onRun: () => void handleRunTests(),
+              done: testResults !== null,
+              disabled: !sampleData,
+            },
+          ]}
+        />
+
+        <PlaygroundToolOutput
+          state={testResults ? 'done' : 'ready'}
+          label="Check results"
+          firstVerb="Run the checks"
+        >
+          {/* Test Results — four separate groups, no combined verdict (P0.4) */}
+          {testResults && (
+            <div className="space-y-4">
+              <ResultGroup
+                title={`1. ${TEST_GROUP_LABELS.visualization}`}
+                note="Describe this buffer only. Math.random() or a linear congruential generator usually lands within range here — that is the expected lesson: these statistics cannot tell a predictable generator from an unpredictable one, so no security verdict comes from this group."
+                results={testResults.visual}
+                okLabel="Within range"
+                badLabel="Outside range"
+              />
+              <ResultGroup
+                title={`2. ${TEST_GROUP_LABELS.health}`}
+                note={`SP 800-90B defines these checks on raw noise-source samples before conditioning (§4.3 item 6). This example treats each byte as one sample with assumed H = ${assumedMinEntropy} bits per sample. The checks can flag gross failures. Web Crypto output is DRBG output and serves here as demonstration data.`}
+                results={testResults.health}
+                okLabel="No failure signalled"
+                badLabel="Failure signalled"
+              />
+              <div className="glass-panel p-4 space-y-2">
+                <h3 className="text-sm font-bold text-foreground">
+                  3. {TEST_GROUP_LABELS.estimator} — not run here
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  An SP 800-90B entropy estimate needs at least{' '}
+                  {SP800_90B_MIN_SEQUENTIAL_SAMPLES.toLocaleString('en-US')} sequential raw
+                  noise-source samples taken directly from the noise source (&sect;3.1.1). One
+                  estimator on a {sampleData?.length ?? 0} B buffer would be a fake result, so this
+                  step does not compute one. Run the estimators with the NIST SP 800-90B Entropy
+                  Assessment tool (link below) on real raw data; the module&rsquo;s entropy-evidence
+                  workshop is where that belongs.
+                </p>
+              </div>
+              <div className="glass-panel p-4 space-y-1">
+                <h3 className="text-sm font-bold text-foreground">4. {TEST_GROUP_LABELS.kat}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  The primitive self-checks for SHA-256 and HMAC are below; the HMAC_DRBG
+                  known-answer check is in the DRBG State Machine step. They show an algorithm is
+                  computed correctly and say nothing about entropy.
+                </p>
+              </div>
+
+              {/* Run again button */}
+              <div className="flex justify-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setTestResults(null)}
+                  className="gap-2"
+                >
+                  <Play size={14} />
+                  Reset &amp; Choose New Sample
+                </Button>
+              </div>
+              {pasteHexError && <p className="mt-1 text-xs text-status-error">{pasteHexError}</p>}
+            </div>
+          )}
+        </PlaygroundToolOutput>
 
         {/* Educational note */}
         <div className="glass-panel p-4 border-l-4 border-l-warning">
@@ -580,50 +630,6 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
   )
 }
 
-/** Mode selector tabs */
-const ModeSelector: React.FC<{
-  mode: TestingMode
-  onChange: (mode: TestingMode) => void
-}> = ({ mode, onChange }) => (
-  <div className="glass-panel p-2">
-    <div className="flex gap-1" role="group" aria-label="Testing mode">
-      <Button
-        variant={mode === 'static' ? 'secondary' : 'ghost'}
-        size="sm"
-        aria-pressed={mode === 'static'}
-        onClick={() => onChange('static')}
-        className="gap-1.5 flex-1"
-      >
-        <BarChart3 size={14} />
-        <span className="hidden sm:inline">Static Tests</span>
-        <span className="sm:hidden">Tests</span>
-      </Button>
-      <Button
-        variant={mode === 'bitflip' ? 'secondary' : 'ghost'}
-        size="sm"
-        aria-pressed={mode === 'bitflip'}
-        onClick={() => onChange('bitflip')}
-        className="gap-1.5 flex-1"
-      >
-        <ToggleLeft size={14} />
-        <span className="hidden sm:inline">Bit Flipper</span>
-        <span className="sm:hidden">Flip</span>
-      </Button>
-      <Button
-        variant={mode === 'streaming' ? 'secondary' : 'ghost'}
-        size="sm"
-        aria-pressed={mode === 'streaming'}
-        onClick={() => onChange('streaming')}
-        className="gap-1.5 flex-1"
-      >
-        <Activity size={14} />
-        <span className="hidden sm:inline">Live Monitor</span>
-        <span className="sm:hidden">Live</span>
-      </Button>
-    </div>
-  </div>
-)
-
 /** One result group: its own heading, note and cards — never totalled with other groups. */
 const ResultGroup: React.FC<{
   title: string
@@ -654,17 +660,11 @@ const ResultGroup: React.FC<{
           <div className="flex items-center justify-between mb-2 gap-2">
             <span className="text-sm font-bold text-foreground">{result.name}</span>
             {result.insufficientData ? (
-              <span className="text-xs font-medium text-muted-foreground">Insufficient data</span>
+              <Verdict word="Warning" detail="Insufficient data" />
             ) : result.passed ? (
-              <span className="flex items-center gap-1 text-xs font-bold text-success">
-                <CheckCircle size={14} />
-                {okLabel}
-              </span>
+              <Verdict word="Pass" detail={okLabel} />
             ) : (
-              <span className="flex items-center gap-1 text-xs font-bold text-destructive">
-                <XCircle size={14} />
-                {badLabel}
-              </span>
+              <Verdict word="Fail" detail={badLabel} />
             )}
           </div>
           {!result.insufficientData && (

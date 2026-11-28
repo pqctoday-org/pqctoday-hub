@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useCallback, useMemo, useState } from 'react'
-import { Play, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import {
+  DeltaTable,
+  OperationBar,
+  SetupSheet,
+  verbLabel,
+  type VerdictRowData,
+} from '@/components/grammar'
+import { formatBytes, formatRatio } from '@/lib/format'
+import { useToolAddress } from '@/components/Playground/toolFrame/toolAddress'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
+import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
 import { useHSM } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -78,8 +87,18 @@ const ENGINE_OPTIONS = ENGINES.map((e) => ({ value: e.id, label: e.label }))
 
 export const CloudKmsKeyExchange: React.FC = () => {
   const hsm = useHSM()
-  const [providerId, setProviderId] = useState<ProviderId>('aws')
-  const [flowId, setFlowId] = useState<string>('aws-classical')
+  // ?alg= is the provider and ?tab= the flow: both are kept in the address (P3).
+  const address = useToolAddress({
+    alg: PROVIDERS.map((p) => p.id),
+    tab: FLOWS.map((f) => f.id),
+  })
+  const providerId = (address.get('alg') ?? 'aws') as ProviderId
+  const chosenFlow = address.get('tab')
+  const flowId =
+    chosenFlow && flowsFor(providerId).some((f) => f.id === chosenFlow)
+      ? chosenFlow
+      : flowsFor(providerId)[0].id
+  const runOperation = useToolOperation()
   const [engine, setEngine] = useState<HpkeEngine>('v32')
   const [suiteId, setSuiteId] = useState<HpkeImportSuite['id']>('xwing')
   const [senderV32, setSenderV32] = useState(false)
@@ -104,16 +123,21 @@ export const CloudKmsKeyExchange: React.FC = () => {
   const showSenderChoice = isHpke && effective !== 'v32'
   const run = runs[flow.id]
 
-  const selectProvider = useCallback((next: ProviderId) => {
-    setProviderId(next)
-    setFlowId(flowsFor(next)[0].id)
-    setError(null)
-  }, [])
+  const selectProvider = useCallback(
+    (next: ProviderId) => {
+      address.set({ alg: next, tab: undefined })
+      setError(null)
+    },
+    [address]
+  )
 
-  const selectFlow = useCallback((next: string) => {
-    setFlowId(next)
-    setError(null)
-  }, [])
+  const selectFlow = useCallback(
+    (next: string) => {
+      address.set({ tab: next }, true)
+      setError(null)
+    },
+    [address]
+  )
 
   const runSimulation = useCallback(async () => {
     const M = hsm.moduleRef.current
@@ -128,74 +152,92 @@ export const CloudKmsKeyExchange: React.FC = () => {
     // Let the "Running" state paint before the (synchronous) engine calls start.
     await new Promise((resolve) => setTimeout(resolve, 0))
     try {
-      let result: FlowRun
-      switch (flow.kind) {
-        case 'classical': {
-          const r = runClassicalImport(ctx, CLASSICAL_PROFILES[flow.providerId])
-          result = {
-            flowId: flow.id,
-            observations: observeClassical(r),
-            sentBytes: r.wrappedBytes,
-            sentLabel: 'wrapped blob',
-            verified: r.matches && r.structureVerified,
+      const finished = await runOperation(
+        `${verbLabel('run', 'simulation')}: ${flow.title}`,
+        () => {
+          let result: FlowRun
+          switch (flow.kind) {
+            case 'classical': {
+              const r = runClassicalImport(ctx, CLASSICAL_PROFILES[flow.providerId])
+              result = {
+                flowId: flow.id,
+                observations: observeClassical(r),
+                sentBytes: r.wrappedBytes,
+                sentLabel: 'wrapped blob',
+                verified: r.matches && r.structureVerified,
+              }
+              break
+            }
+            case 'hpke': {
+              if (effective === 'v33' && !v33Supported(ctx, hsm.slotRef.current)) {
+                setV33MissingFor(hsm.engine)
+                throw new Error(
+                  'Not in this engine yet: the loaded engine does not advertise CKM_COMP_KEM.'
+                )
+              }
+              const r = runHpkeImport(ctx, {
+                engine,
+                senderEngine: senderV32 && showSenderChoice ? 'v32' : engine,
+                suite,
+              })
+              result = {
+                flowId: flow.id,
+                observations: observeHpke(r),
+                sentBytes: r.wireBytes,
+                sentLabel: 'enc ‖ ciphertext',
+                verified: r.matches,
+                engineLabel: HPKE_ENGINE_LABEL[engine],
+              }
+              break
+            }
+            case 'aws-mlkem': {
+              const r = runAwsMlKemEstablishment(ctx, 768)
+              result = {
+                flowId: flow.id,
+                observations: observeAwsMlKem(r),
+                sentBytes: r.ciphertextBytes + r.wrappedBytes,
+                sentLabel: 'ML-KEM ciphertext + AES-KW output',
+                verified: r.matches && r.secretsMatch,
+              }
+              break
+            }
+            case 'aws-hybrid': {
+              const r = runAwsHybridEstablishment(ctx, 768)
+              result = {
+                flowId: flow.id,
+                observations: observeAwsHybrid(r),
+                sentBytes: r.wrappedBytes,
+                sentLabel: 'AES-KW output (plus the ML-KEM ciphertext and the ECDH public key)',
+                verified: r.matches && r.ecdhSecretsMatch && r.mlkemSecretsMatch,
+              }
+              break
+            }
           }
-          break
+          return result
         }
-        case 'hpke': {
-          if (effective === 'v33' && !v33Supported(ctx, hsm.slotRef.current)) {
-            setV33MissingFor(hsm.engine)
-            throw new Error(
-              'Not in this engine yet: the loaded engine does not advertise CKM_COMP_KEM.'
-            )
-          }
-          const r = runHpkeImport(ctx, {
-            engine,
-            senderEngine: senderV32 && showSenderChoice ? 'v32' : engine,
-            suite,
-          })
-          result = {
-            flowId: flow.id,
-            observations: observeHpke(r),
-            sentBytes: r.wireBytes,
-            sentLabel: 'enc ‖ ciphertext',
-            verified: r.matches,
-            engineLabel: HPKE_ENGINE_LABEL[engine],
-          }
-          break
-        }
-        case 'aws-mlkem': {
-          const r = runAwsMlKemEstablishment(ctx, 768)
-          result = {
-            flowId: flow.id,
-            observations: observeAwsMlKem(r),
-            sentBytes: r.ciphertextBytes + r.wrappedBytes,
-            sentLabel: 'ML-KEM ciphertext + AES-KW output',
-            verified: r.matches && r.secretsMatch,
-          }
-          break
-        }
-        case 'aws-hybrid': {
-          const r = runAwsHybridEstablishment(ctx, 768)
-          result = {
-            flowId: flow.id,
-            observations: observeAwsHybrid(r),
-            sentBytes: r.wrappedBytes,
-            sentLabel: 'AES-KW output (plus the ML-KEM ciphertext and the ECDH public key)',
-            verified: r.matches && r.ecdhSecretsMatch && r.mlkemSecretsMatch,
-          }
-          break
-        }
-      }
-      setRuns((prev) => ({ ...prev, [flow.id]: result }))
+      )
+      setRuns((prev) => ({ ...prev, [flow.id]: finished }))
       hsm.addStepLog(`${flow.title}: simulation run`)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setRunning(false)
     }
-  }, [engine, effective, flow, hsm, showSenderChoice, senderV32, suite])
+  }, [engine, effective, flow, hsm, showSenderChoice, senderV32, suite, runOperation])
 
   const completed = FLOWS.filter((f) => runs[f.id]).map((f) => ({ flow: f, run: runs[f.id] }))
+  const verdictRows: VerdictRowData[] = run
+    ? [
+        {
+          id: 'recovered',
+          label: 'Imported key',
+          word: run.verified ? 'Match' : 'Mismatch',
+          detail: run.verified
+            ? 'Run finished: the imported key matches the original, compared without reading either key.'
+            : 'Run finished, but a check failed. See the measured lines below.',
+        },
+      ]
+    : []
 
   return (
     <div className="space-y-6">
@@ -219,132 +261,130 @@ export const CloudKmsKeyExchange: React.FC = () => {
 
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
-      <div className="glass-panel space-y-4 p-4">
-        <CloudKmsRadioGroup
-          legend="Provider"
-          value={providerId}
-          options={PROVIDERS.map((p) => ({ value: p.id, label: p.name }))}
-          onChange={selectProvider}
-          disabled={running}
-        />
-        <CloudKmsRadioGroup
-          legend="Flow"
-          value={flowId}
-          options={flowOptions}
-          onChange={selectFlow}
-          disabled={running}
-        />
-        {isHpke && (
-          <div className="space-y-4 border-t border-border/40 pt-4">
-            <CloudKmsRadioGroup
-              legend="HPKE suite (KEM with HKDF-SHA256 and AES-256-GCM)"
-              value={suiteId}
-              options={SUITE_OPTIONS}
-              onChange={setSuiteId}
-              disabled={running}
-            />
-            <CloudKmsRadioGroup
-              legend="PKCS#11 engine"
-              value={engine}
-              options={ENGINE_OPTIONS}
-              onChange={(e) => {
-                setEngine(e)
-                setError(null)
-              }}
-              disabled={running}
-            />
-            <div className="space-y-1 text-xs text-muted-foreground">
-              <p>
-                <span className="font-semibold text-foreground">{engineInfo.label}.</span>{' '}
-                {engineInfo.standing}
-              </p>
-              <p>
-                Mechanisms: <span className="font-mono">{engineInfo.mechanisms}</span>
-              </p>
-              {engineNote && <p>{engineNote}</p>}
-              {engine === 'v33' && v33Missing && (
-                <p role="status">
-                  Not in this engine yet: the loaded engine does not advertise CKM_COMP_KEM.
+      <SetupSheet count={isHpke ? 4 : 2} current={`${provider.name} · ${flow.tabLabel}`}>
+        <div className="glass-panel space-y-4 p-4">
+          <CloudKmsRadioGroup
+            legend="Provider"
+            value={providerId}
+            options={PROVIDERS.map((p) => ({ value: p.id, label: p.name }))}
+            onChange={selectProvider}
+            disabled={running}
+          />
+          <CloudKmsRadioGroup
+            legend="Flow"
+            value={flowId}
+            options={flowOptions}
+            onChange={selectFlow}
+            disabled={running}
+          />
+          {isHpke && (
+            <div className="space-y-4 border-t border-border/40 pt-4">
+              <CloudKmsRadioGroup
+                legend="HPKE suite (KEM with HKDF-SHA256 and AES-256-GCM)"
+                value={suiteId}
+                options={SUITE_OPTIONS}
+                onChange={setSuiteId}
+                disabled={running}
+              />
+              <CloudKmsRadioGroup
+                legend="PKCS#11 engine"
+                value={engine}
+                options={ENGINE_OPTIONS}
+                onChange={(e) => {
+                  setEngine(e)
+                  setError(null)
+                }}
+                disabled={running}
+              />
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p>
+                  <span className="font-semibold text-foreground">{engineInfo.label}.</span>{' '}
+                  {engineInfo.standing}
                 </p>
+                <p>
+                  Mechanisms: <span className="font-mono">{engineInfo.mechanisms}</span>
+                </p>
+                {engineNote && <p>{engineNote}</p>}
+                {engine === 'v33' && v33Missing && (
+                  <p role="status">
+                    Not in this engine yet: the loaded engine does not advertise CKM_COMP_KEM.
+                  </p>
+                )}
+              </div>
+              {showSenderChoice && (
+                <label className="flex min-h-touch cursor-pointer items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={senderV32}
+                    disabled={running}
+                    onChange={(e) => setSenderV32(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0"
+                  />
+                  <span>
+                    Interoperability check: the third-party HSM seals with the PKCS#11 v3.2 composed
+                    sequence while the provider opens with the engine selected above.
+                  </span>
+                </label>
               )}
             </div>
-            {showSenderChoice && (
-              <label className="flex min-h-[44px] cursor-pointer items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={senderV32}
-                  disabled={running}
-                  onChange={(e) => setSenderV32(e.target.checked)}
-                  className="mt-1 h-4 w-4 shrink-0"
-                />
-                <span>
-                  Interoperability check: the third-party HSM seals with the PKCS#11 v3.2 composed
-                  sequence while the provider opens with the engine selected above.
-                </span>
-              </label>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </SetupSheet>
 
       <FlowCard flow={flow} observations={run?.observations} />
 
       <div className="space-y-2">
-        <Button
-          onClick={() => void runSimulation()}
-          disabled={running || !hsm.isReady || (isHpke && effective === 'v33' && v33Missing)}
-          className="min-h-[44px]"
-        >
-          {running ? (
-            <Loader2 size={16} className="mr-2 animate-spin" aria-hidden="true" />
-          ) : (
-            <Play size={16} className="mr-2" aria-hidden="true" />
-          )}
-          {running ? 'Running…' : 'Run simulation'}
-        </Button>
+        <OperationBar
+          operations={[
+            {
+              id: 'run',
+              label: verbLabel('run', 'simulation'),
+              onRun: () => void runSimulation(),
+              done: false,
+              disabled: !hsm.isReady || (isHpke && effective === 'v33' && v33Missing),
+            },
+          ]}
+          runningId={running ? 'run' : null}
+        />
         <GateReason when={!hsm.isReady}>
           Enable the HSM above to run the simulation. Nothing is sent anywhere; the in-browser HSM
           does all the work.
         </GateReason>
-        <div role="status" aria-live="polite" className="text-sm">
-          {run && !error && (
-            <p>
-              {run.verified
-                ? 'Run finished: the imported key matches the original, compared without reading either key.'
-                : 'Run finished, but a check failed. See the measured lines below.'}
-            </p>
-          )}
-        </div>
-        {error && (
-          <p role="alert" className="text-sm text-status-error">
-            {error}
-          </p>
-        )}
       </div>
+
+      <PlaygroundToolOutput
+        state={error ? 'error' : running ? 'running' : completed.length > 0 ? 'done' : 'ready'}
+        label="Simulation output"
+        firstVerb={verbLabel('run', 'simulation')}
+        error={error ?? undefined}
+        onRetry={() => void runSimulation()}
+        verdicts={run ? verdictRows : []}
+        tables={
+          completed.length > 0 && (
+            <DeltaTable
+              caption="Measured in your runs"
+              rowHeader="Flow"
+              columns={['Sent', 'What is sent', 'Key recovered intact']}
+              rows={completed.map(({ flow: f, run: r }, i) => ({
+                id: f.id,
+                label: f.title,
+                cells: [
+                  formatBytes(r.sentBytes),
+                  r.engineLabel ? `${r.sentLabel}; engine: ${r.engineLabel}` : r.sentLabel,
+                  r.verified ? 'Yes' : 'No',
+                ],
+                delta: i === 0 ? undefined : formatRatio(r.sentBytes, completed[0].run.sentBytes),
+              }))}
+            />
+          )
+        }
+      />
 
       <CloudKmsFacts
         heading={`What ${provider.name} documents`}
         claimIds={provider.claimIds}
         note={provider.note}
       />
-
-      {completed.length > 0 && (
-        <section aria-label="Measured sizes" className="glass-panel space-y-3 p-4">
-          <h4 className="text-sm font-semibold">Measured in your runs</h4>
-          <ul className="space-y-2">
-            {completed.map(({ flow: f, run: r }) => (
-              <li key={f.id} className="rounded-md border border-border/60 p-2 text-sm">
-                <p className="font-semibold">{f.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {r.sentBytes} bytes sent ({r.sentLabel})
-                  {r.engineLabel ? `; engine: ${r.engineLabel}` : ''}; key recovered intact:{' '}
-                  {r.verified ? 'yes' : 'no'}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {hsm.isReady && (
         <Pkcs11LogPanel

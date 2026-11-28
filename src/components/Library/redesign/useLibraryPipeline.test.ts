@@ -226,3 +226,36 @@ describe('useLibraryPipeline — Certification starter set and role narrowing', 
     expect(result.current.sortedItems.length).toBeLessThan(libraryData.length)
   })
 })
+
+describe('useLibraryPipeline — most linked first', () => {
+  const byCount = (ids: string[]) =>
+    ids.map((id) => libraryData.find((d) => d.referenceId === id)!.citationCount ?? 0)
+
+  it('with the role narrowing off, the list is in most-linked order and a role does not reorder it', () => {
+    // A role's categories used to float to the top even with ?prefs=off, so a list labelled
+    // "most linked first" put FIPS 204 and FIPS 205 below less-linked documents.
+    const plain = sortedIds({ sortBy: 'mostCited' })
+    const withRole = sortedIds({
+      sortBy: 'mostCited',
+      selectedPersona: 'architect',
+      prefsOff: true,
+    })
+    expect(withRole).toEqual(plain)
+    const counts = byCount(plain)
+    for (let i = 1; i < counts.length; i++) expect(counts[i - 1]).toBeGreaterThanOrEqual(counts[i])
+  })
+
+  it('counts every document that names a record in its dependencies, once per document', () => {
+    const top = [...libraryData].sort((a, b) => (b.citationCount ?? 0) - (a.citationCount ?? 0))[0]
+    const named = libraryData.filter(
+      (d) =>
+        d.referenceId !== top.referenceId &&
+        d.dependencies
+          .split(';')
+          .map((x) => x.trim())
+          .includes(top.referenceId)
+    ).length
+    expect(top.citationCount).toBeGreaterThanOrEqual(named)
+    expect(top.citationCount).toBeGreaterThan(0)
+  })
+})

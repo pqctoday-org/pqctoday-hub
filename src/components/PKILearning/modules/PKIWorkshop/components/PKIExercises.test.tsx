@@ -34,8 +34,8 @@ describe('PKI exercises: hash-based root CA', () => {
 
   it('compares signature and public-key sizes at the same security category', () => {
     const text = pageText()
-    expect(text).toContain('29,792-byte signature and a 64-byte public key')
-    expect(text).toContain('4,627 bytes and 2,592 bytes for ML-DSA-87')
+    expect(text).toContain('29,792 B signature and a 64 B public key')
+    expect(text).toContain('4,627 B and 2,592 B for ML-DSA-87')
     expect(text).toMatch(/also category 5/)
     expect(text).toMatch(/128-bit variants .* are not offered by this generator/)
     // the 128s parameter set is no longer the thing the learner is told to generate

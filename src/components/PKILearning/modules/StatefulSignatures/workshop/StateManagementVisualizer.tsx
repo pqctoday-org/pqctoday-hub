@@ -22,6 +22,7 @@ import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Button } from '@/components/ui/button'
 import { StateReviewGuide } from './StateReviewGuide'
 import type { RollbackProbe } from './stateRollbackProbe'
+import { formatSessionTime } from '@/lib/format'
 
 const LIVE_OPERATIONS = ['C_GenerateKeyPair', 'C_SignInit', 'C_Sign']
 
@@ -251,14 +252,14 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
         family: 'hss',
         role: 'private',
         label: `HSS Key (${pkcs11Name})`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
       })
       hsm.registerKey(M!, hSession, {
         handle: pubHandle,
         family: 'hss',
         role: 'public',
         label: `HSS Pubkey (${pkcs11Name})`,
-        generatedAt: new Date().toLocaleTimeString('en-US', { hour12: false }),
+        generatedAt: formatSessionTime(new Date()),
         rawBytes: pubBytes,
       })
       return privHandle
@@ -850,11 +851,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               },
               {
                 label: 'm / n — Output Length',
-                value: `M${lmsM} (${lmsM} bytes = ${lmsM * 8} bits)`,
+                value: `M${lmsM} (${lmsM} B = ${lmsM * 8} bits)`,
                 body:
                   lmsM === 32
-                    ? 'M32: 32-byte hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
-                    : 'M24: 24-byte output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
+                    ? 'M32: 32 B hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
+                    : 'M24: 24 B output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
               },
               {
                 label: 'H — Tree Height',
@@ -1009,7 +1010,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30 animate-pulse">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldAlert size={18} className="text-destructive" />
-                <span className="text-sm font-bold text-destructive">KEY EXHAUSTED</span>
+                <span className="text-sm font-bold text-destructive">Key exhausted</span>
               </div>
               <p className="text-xs text-foreground/80">
                 All {formatSignatureCount(maxSigs)} one-time signature keys have been used. This key
@@ -1045,8 +1046,8 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   {rollbackRefused
                     ? `ROLLBACK REFUSED — the HSM kept the counter at ${rollback.fromIndex}`
                     : rollback.probe.remainingAfter === null
-                      ? 'ROLLBACK COUNTER UNAVAILABLE'
-                      : 'THE ENGINE LET PART OF THE ROLLBACK THROUGH'}
+                      ? 'Rollback counter unavailable'
+                      : 'The engine let part of the rollback through'}
                 </span>
               </div>
               <p className="text-xs text-foreground/80">
@@ -1115,7 +1116,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 className="w-4 h-4 accent-primary"
               />
               <span className="text-xs text-muted-foreground">
-                Pre-hash with SHA-256 (hash-then-sign — reduces input to 32 bytes)
+                Pre-hash with SHA-256 (hash-then-sign — reduces input to 32 B)
               </span>
             </label>
           </div>
@@ -1281,7 +1282,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                 <span>
                                   <span className="text-muted-foreground">Size:</span>{' '}
                                   <span className="text-foreground font-bold">
-                                    {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KB)
+                                    {entry.sigSize} B ({(entry.sigSize / 1024).toFixed(1)} KiB)
                                   </span>
                                 </span>
                                 <span>
@@ -1329,7 +1330,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                               <div>
                                 <div className="flex items-center justify-between mb-1">
                                   <span className="text-muted-foreground">
-                                    Hex — {entry.sigHex.length / 2} bytes
+                                    Hex — {entry.sigHex.length / 2} B
                                   </span>
                                   <Button
                                     variant="ghost"
@@ -1374,7 +1375,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 { label: 'Max Signatures', value: formatSignatureCount(maxSigs) },
                 {
                   label: 'State Storage',
-                  value: '4 bytes (monotonic leaf index counter)',
+                  value: '4 B (monotonic leaf index counter)',
                 },
               ].map((row) => (
                 <div key={row.label} className="flex justify-between text-xs">

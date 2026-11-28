@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
+import { openClosedSections } from '@/test/openClosedSections'
 import { PersonaBoardView } from './PersonaBoardView'
 import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
 import { resolveRoleBoardVariant } from '@/data/personaConfig'
@@ -79,9 +80,7 @@ describe('assessment report and closure board contract', () => {
           )}
         </MemoryRouter>
       )
-      if (shell === 'phone') {
-        fireEvent.click(screen.getByRole('button', { name: /Show 3/ }))
-      }
+      openClosedSections()
       const report = screen.getByText('Sample assessment report')
       expect(report).toBeInTheDocument()
       expect(

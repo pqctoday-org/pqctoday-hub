@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
+import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { Chip, EvidenceChip, PairedSlider, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,6 +11,7 @@ import { ExportableArtifact } from '@/components/PKILearning/common/executive/Ex
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { formatDateStamp } from '@/lib/format'
 
 export type CoverageLevel = 0 | 1 | 2 | 3
 
@@ -240,9 +244,11 @@ export const ManagementToolsAudit: React.FC = () => {
   const savedInputs = useSavedArtifactInputs<{
     levels: Record<string, CoverageLevel>
     sysPct: Record<string, number>
+    sample?: boolean
     inventoryCounts?: Record<string, InventoryCounts>
   }>('management-tools-audit')
 
+  const [sample, setSample] = useState(savedInputs?.sample ?? false)
   const [levels, setLevels] = useState<Record<string, CoverageLevel>>(() => ({
     ...initLevels(),
     ...savedInputs?.levels,
@@ -302,6 +308,7 @@ export const ManagementToolsAudit: React.FC = () => {
   const exportMarkdown = useMemo(() => {
     const lines: string[] = []
     lines.push('# Management Tools Audit')
+    if (sample) lines.push('', 'Sample data')
     lines.push('')
     lines.push(`**Hub tool-category rating:** ${completeness}%`)
     const readiness = coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`
@@ -361,16 +368,44 @@ export const ManagementToolsAudit: React.FC = () => {
       }
     }
     return lines.join('\n')
-  }, [levels, sysPct, inventoryCounts, missingCoverage, completeness, coverageAdjusted, gaps])
+  }, [
+    levels,
+    sysPct,
+    inventoryCounts,
+    missingCoverage,
+    completeness,
+    coverageAdjusted,
+    gaps,
+    sample,
+  ])
 
   return (
     <div className="space-y-6">
-      {savedInputs && (
+      <ToolStartBar
+        loadSample={() => {
+          setLevels({ ...initLevels(), 'crypto-scanner': 3 })
+          setEstimatedPct({ ...initPct(), 'crypto-scanner': 25 })
+          setInventoryCounts({})
+          setSample(true)
+        }}
+      />
+      {sample && (
+        <PreFilledBanner
+          summary="Sample data"
+          onClear={() => {
+            setLevels(initLevels())
+            setEstimatedPct(initPct())
+            setInventoryCounts({})
+            setSample(false)
+          }}
+        />
+      )}
+      {savedInputs && !sample && (
         <p role="status" className="text-sm text-foreground">
           Restored your last saved audit — adjust the controls below to update it.
         </p>
       )}
-      {!savedInputs && myProducts.length > 0 && (
+      {!sample && !savedInputs && myProducts.length > 0 && (
         <p role="status" className="text-sm text-foreground">
           {myProducts.length} selected catalogue product{myProducts.length === 1 ? '' : 's'}{' '}
           available for your review. No implementation ratings or systems coverage inferred.
@@ -402,11 +437,9 @@ export const ManagementToolsAudit: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-bold text-foreground text-sm">{tool.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${LEVEL_COLORS[lvl]}`}
-                    >
-                      {LEVEL_LABELS[lvl]}
-                    </span>
+                    <Chip family="category" word={LEVEL_LABELS[lvl]} />
+                    {/* The reader's own rating is a claim; until they record one it is Unknown. */}
+                    <EvidenceChip word={lvl === 0 ? 'Unknown' : 'Recorded'} />
                   </div>
                   <p className="text-xs text-muted-foreground mb-1">{tool.description}</p>
                   <div className="text-[10px] text-muted-foreground">
@@ -479,22 +512,23 @@ export const ManagementToolsAudit: React.FC = () => {
                         )}
                       </div>
                     ) : (
-                      <input
-                        type="range"
+                      <PairedSlider
+                        id={`mta-pct-${tool.id}`}
+                        label={`Systems covered by ${tool.name}`}
+                        hideLabel
                         min={0}
                         max={100}
                         step={5}
                         value={estimatedPct[tool.id] ?? 0}
-                        onChange={(event) => setPct(tool.id, Number(event.target.value))}
-                        className="w-full h-1.5 accent-primary"
-                        aria-label={`Systems covered by ${tool.name}`}
+                        onChange={(n) => setPct(tool.id, n)}
+                        suffix="%"
                       />
                     )}
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="mt-2 min-h-11 max-w-full whitespace-normal text-left"
+                      className="mt-2 min-h-touch max-w-full whitespace-normal text-left"
                       onClick={() => updateCounts(tool.id, { active: !counts.active })}
                     >
                       {counts.active ? 'Use estimate slider' : 'Enter inventory counts'}
@@ -519,16 +553,24 @@ export const ManagementToolsAudit: React.FC = () => {
 
       {/* Gap Summary */}
       <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-4">
-        <div className="flex justify-between items-center">
-          <div className="font-bold text-foreground">Hub Tool-Category Rating</div>
-          <div className="text-xl font-bold text-primary">{completeness}%</div>
-        </div>
-        <div className="flex justify-between items-center">
-          <div className="font-bold text-foreground">Coverage-Adjusted Readiness</div>
-          <div className="text-xl font-bold text-primary" data-testid="coverage-adjusted">
-            {coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`}
-          </div>
-        </div>
+        <StatTiles
+          title="Readiness summary"
+          tiles={[
+            {
+              id: 'category-rating',
+              label: 'Hub Tool-Category Rating',
+              value: `${completeness}%`,
+              origin: { word: 'Model' },
+            },
+            {
+              id: 'coverage-adjusted',
+              label: 'Coverage-Adjusted Readiness',
+              value: coverageAdjusted === null ? 'Unavailable' : `${coverageAdjusted}%`,
+              valueTestId: 'coverage-adjusted',
+              origin: { word: 'Yours' },
+            },
+          ]}
+        />
 
         {missingCoverage.size > 0 && (
           <p className="text-xs text-status-warning">
@@ -651,12 +693,13 @@ export const ManagementToolsAudit: React.FC = () => {
             id: `management-tools-audit-${Date.now()}`,
             moduleId: 'crypto-mgmt-modernization',
             type: 'management-tools-audit',
-            title: `Management Tools Audit — ${new Date().toLocaleDateString()}`,
+            title: `Management Tools Audit — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: {
               levels,
               sysPct: estimatedPct,
               inventoryCounts,
+              ...(sample ? { sample: true } : {}),
               completeness,
               coverageAdjusted,
             },

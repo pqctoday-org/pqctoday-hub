@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -96,7 +97,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       <HybridPositions />
 
       {/* Hybrid KEMs */}
-      <section data-section-id="kem" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="kem" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={24} className="text-primary" />
@@ -336,7 +337,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             X-Wing and concatenation-only combiners on the same two secrets.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Hybrid KEMs in TLS 1.3 */}
       <section data-section-id="kem-tls" className="glass-panel p-6 scroll-mt-20">
@@ -366,8 +367,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </span>
               </div>
               <div className="pl-24 text-muted-foreground">
-                key_share: ML-KEM-768 encapsulation key || X25519 public key (1,184 + 32 = 1,216
-                bytes)
+                key_share: ML-KEM-768 encapsulation key || X25519 public key (1,184 + 32 = 1,216 B)
               </div>
               <div className="flex items-start gap-3 mt-1.5">
                 <span className="text-success font-bold shrink-0 w-20">Server</span>
@@ -378,14 +378,14 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </span>
               </div>
               <div className="pl-24 text-muted-foreground">
-                key_share: ML-KEM-768 ciphertext || X25519 public key (1,088 + 32 = 1,120 bytes)
+                key_share: ML-KEM-768 ciphertext || X25519 public key (1,088 + 32 = 1,120 B)
               </div>
               <div className="flex items-start gap-3 mt-1.5">
                 <span className="text-foreground font-bold shrink-0 w-20">Both</span>
                 <span className="text-muted-foreground">&rarr;</span>
                 <span>
-                  <strong>Shared secret</strong> = ML-KEM_ss || X25519_ss &rarr; 64 bytes (32 bytes
-                  each) (RFC 10024 §4.3)
+                  <strong>Shared secret</strong> = ML-KEM_ss || X25519_ss &rarr; 64 B (32 B each)
+                  (RFC 10024 §4.3)
                 </span>
               </div>
             </div>
@@ -394,13 +394,12 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-foreground mb-1">Size Impact</div>
               <p className="text-xs text-muted-foreground">
-                Classical X25519 ClientHello key_share is 32 bytes. X25519MLKEM768 is 1,216 bytes
-                (1,184 for ML-KEM plus 32 for X25519) &mdash; a 38&times; increase in the key share.
-                Cloudflare notes that the ClientHello used to almost always fit within a single
-                network packet; with a 1,216-byte key share it may now span more than one. RFC 6928
-                (Experimental) proposes an upper bound of 10 segments for TCP&rsquo;s initial window
-                (min (10*MSS, max (2*MSS, 14600))) in the first round-trip time, and a sender MAY
-                start smaller.
+                Classical X25519 ClientHello key_share is 32 B. X25519MLKEM768 is 1,216 B (1,184 for
+                ML-KEM plus 32 for X25519) &mdash; a 38&times; increase in the key share. Cloudflare
+                notes that the ClientHello used to almost always fit within a single network packet;
+                with a 1,216 B key share it may now span more than one. RFC 6928 (Experimental)
+                proposes an upper bound of 10 segments for TCP&rsquo;s initial window (min (10*MSS,
+                max (2*MSS, 14600))) in the first round-trip time, and a sender MAY start smaller.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -457,9 +456,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </p>
                 <p>
                   <strong className="text-foreground">Input checks can fail.</strong> For example,
-                  an ML-KEM-768 ciphertext must be 1,088 bytes long. A 1,087-byte ciphertext fails
-                  the length check, and decapsulation must not run. FIPS 203 also requires checks on
-                  the decapsulation key. Normal library argument and operational errors still apply.
+                  an ML-KEM-768 ciphertext must be 1,088 B long. A 1,087 B ciphertext fails the
+                  length check, and decapsulation must not run. FIPS 203 also requires checks on the
+                  decapsulation key. Normal library argument and operational errors still apply.
                 </p>
                 <p>
                   <strong className="text-foreground">An internal mismatch is different.</strong>{' '}
@@ -530,7 +529,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="text-xs font-bold text-foreground mb-1">Randomness Requirements</div>
               <p className="text-xs text-muted-foreground">
-                ML-KEM encapsulation requires fresh, unpredictable random input (the 32-byte{' '}
+                ML-KEM encapsulation requires fresh, unpredictable random input (the 32 B{' '}
                 <code className="text-[11px]">m</code>). If an attacker knows that input, they can
                 reproduce the encapsulation using the recipient&rsquo;s public key and recover the
                 same shared secret. FIPS 203 specifies the randomness requirements (§3.3), including
@@ -809,8 +808,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               framework for single-stage KDFs, which is where the SHAKE and TurboSHAKE KDFs from
               draft-ietf-hpke-pq plug in. It also requires that applications not derive an AEAD key
               and nonce from an exported secret without fresh per-derivation input, and it requires
-              implementations to support <code>info</code> values of at least 64 bytes and
-              recommends support for at least 16,384 bytes.
+              implementations to support <code>info</code> values of at least 64 B and recommends
+              support for at least 16,384 B.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">

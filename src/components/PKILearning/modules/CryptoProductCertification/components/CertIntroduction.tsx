@@ -136,7 +136,7 @@ export const CertIntroduction = ({
       )}
       {manifest.id === 'fips-140-3-certification' && <CertificationContextsPointer />}
 
-      {(manifest.learnSections ?? []).map((section, index) => {
+      {(manifest.learnSections ?? []).map((section) => {
         const entry = sections.get(section.id)
         if (!entry) return null
         const { Component, group } = entry
@@ -147,7 +147,6 @@ export const CertIntroduction = ({
             sectionId={section.id}
             title={section.label}
             icon={<Icon size={20} className="text-primary" />}
-            defaultOpen={index === 0}
           >
             <Component />
           </LearnSection>

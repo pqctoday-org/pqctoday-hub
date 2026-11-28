@@ -204,7 +204,7 @@ export const PERSONA_TOURS: Partial<Record<PersonaId, PersonaTour>> = {
         title: 'Conclusions are computed, not typed',
         description:
           'Signature sizes, the Mosca window and the risk score are all derived from their inputs at render time. The score carries a "how this was calculated" table for exactly this reason.',
-        route: '/algorithms',
+        route: '/algorithms?tab=detailed-comparison',
         cta: 'See the derived figures',
       },
       {

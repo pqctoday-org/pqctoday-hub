@@ -80,7 +80,7 @@ describe('reporting measures cannot buy readiness', () => {
     for (const value of [0, 80, 100, 125]) {
       fireEvent.change(budget, { target: { value: String(value) } })
       expect(budget).toHaveValue(value)
-      expect(screen.getByText('50', { selector: 'p' })).toBeInTheDocument()
+      expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^50 \/ 100/)
     }
     fireEvent.click(screen.getByRole('button', { name: 'Customise Weights' }))
     expect(
@@ -89,11 +89,11 @@ describe('reporting measures cannot buy readiness', () => {
     fireEvent.change(screen.getByRole('slider', { name: 'Sample readiness score' }), {
       target: { value: '70' },
     })
-    expect(screen.getByText('70', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^70 \/ 100/)
     fireEvent.change(budget, { target: { value: '' } })
     expect(budget).toHaveValue(null)
     expect(within(screen.getByTestId('kpi-dim-budget')).getByText('Unknown')).toBeInTheDocument()
-    expect(screen.getByText('70', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^70 \/ 100/)
   })
 
   it('does not unlock a headline from finance alone', () => {
@@ -134,7 +134,8 @@ describe('reporting measures cannot buy readiness', () => {
       fireEvent.change(row.getByRole('textbox', { name: 'Reporting scope' }), {
         target: { value: 'Fictional service, A' },
       })
-      fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
       expect(exported?.type).toBe('text/csv')
       const csv = await new Promise<string>((resolve) => {
         const reader = new FileReader()
@@ -155,7 +156,8 @@ describe('reporting measures cannot buy readiness', () => {
         Scope: 'Fictional service, A',
         'Included in overall calculation': 'false',
       })
-      fireEvent.click(screen.getByRole('button', { name: '.md' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Markdown' }))
       const md = await new Promise<string>((resolve) => {
         const reader = new FileReader()
         reader.onload = () => resolve(String(reader.result))
@@ -199,7 +201,8 @@ it('clears a recorded finance value to Unknown while retaining its original snap
     fireEvent.change(input, { target: { value: '' } })
     expect(input).toHaveValue(null)
     expect(within(screen.getByTestId('kpi-dim-budget')).getByText('Unknown')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '.csv' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'CSV' }))
     const csv = await new Promise<string>((resolve) => {
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))
@@ -241,7 +244,8 @@ async function exportAs(button: '.csv' | '.md'): Promise<string> {
   const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   try {
-    fireEvent.click(screen.getByRole('button', { name: button }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download ▾' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: button === '.csv' ? 'CSV' : 'Markdown' }))
     return await readBlob(exported!)
   } finally {
     create.mockRestore()

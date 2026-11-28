@@ -40,6 +40,17 @@ async function seedPersona(page: Page, persona: string, opts: { tabsVisited?: st
   })
 }
 
+/** The page header's "For you, <role>: what this means" line, opened to show the role's note. */
+async function openForYou(page: Page, roleLabel: string) {
+  // The route's loading screen draws the same header (and empty tiles); wait for the page itself,
+  // whose transition rows come with the records, so the line opened is the page's own.
+  await expect(page.locator('tbody tr[data-record-tag]').first()).toBeVisible({ timeout: 15000 })
+  const summary = page.locator('[data-for-you] summary')
+  await expect(summary).toContainText(`For you, ${roleLabel}`, { timeout: 15000 })
+  await summary.click()
+  await expect(page.getByTestId('persona-page-note')).toBeVisible()
+}
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((kv) => localStorage.setItem(kv.key, kv.value), SUPPRESS_WHATS_NEW)
 })
@@ -55,15 +66,17 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await page.waitForLoadState('domcontentloaded')
 
     // Custom tabs.tsx renders <button data-workshop-target="tab-<value>"> with
-    // data-state="active|inactive". Match the stable workshop-target attr.
+    // aria-selected="true|false". Match the stable workshop-target attr.
     await expect(page.locator('[data-workshop-target="tab-transition"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
 
-    // Persona hint specific to executive is present.
-    await expect(page.getByText(/published NIST standards/)).toBeVisible({ timeout: 10000 })
+    // Persona hint specific to executive is present: the page header's "For you" line names the
+    // role and opens its note.
+    await openForYou(page, 'Executive / Business Leader')
+    await expect(page.locator('[data-for-you]').getByText(/published NIST standards/)).toBeVisible()
   })
 
   test('ops lands on Transition with the published-standard preset', async ({ page }) => {
@@ -73,20 +86,29 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
 
     // Transition Guide tab is active.
     await expect(page.locator('[data-workshop-target="tab-transition"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
 
-    // Persona hint specific to ops is present.
+    // The published-standard preset is the ops role default, shown as a removable pill.
     await expect(
-      page.getByText(/specification maturity from reviewed deployment evidence/)
-    ).toBeVisible({
-      timeout: 10000,
-    })
+      page
+        .getByRole('group', { name: 'Active filters' })
+        .getByRole('button', { name: 'Role default: Published standard' })
+    ).toBeVisible({ timeout: 10000 })
+
+    // Persona hint specific to ops is present, behind the header's "For you" line.
+    await openForYou(page, 'IT Ops / DevOps')
+    await expect(page.getByTestId('persona-page-note')).toContainText(
+      /specification maturity from reviewed deployment evidence/
+    )
   })
 
-  test('developer sees the 5-dropdown filter bar inline (no More-filters disclosure)', async ({
+  // Owner decision 63: one filter row and the facet column for every role, nothing hidden behind a
+  // role-specific disclosure. A role narrows the list through the Role lens (decision 47), shown as
+  // a removable "Role default" pill, never by hiding the filters.
+  test('developer sees every filter group inline in the facet column, with no role narrowing', async ({
     page,
   }) => {
     await seedPersona(page, 'developer')
@@ -94,7 +116,7 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await page.waitForLoadState('domcontentloaded')
     // Route-mounted sentinel (same one the persona-landing tests above use,
     // 15 s): without it the toHaveCount(0) below passes trivially on the
-    // still-empty lazy route and the 10 s dropdown wait then absorbs the whole
+    // still-empty lazy route and the 10 s facet wait then absorbs the whole
     // cold load — which it outran under 4 workers on a loaded machine
     // (2026-09-21: passed at 5.9 s in one full run, failed at 11.5 s + 17 s
     // retry in the next).
@@ -102,13 +124,20 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
       timeout: 15000,
     })
 
-    // The "More filters" toggle is only rendered for binary personas.
-    await expect(page.getByRole('button', { name: /More filters/i })).toHaveCount(0)
-    // Dropdowns are visible inline — at least the Family one should render.
-    await expect(page.getByText(/All Families/).first()).toBeVisible({ timeout: 10000 })
+    const facets = page.getByRole('complementary', { name: 'Filter the algorithms' })
+    await expect(facets).toBeVisible({ timeout: 10000 })
+    for (const group of ['Family', 'Function', 'Security level', 'Status']) {
+      await expect(facets.getByRole('button', { name: group, exact: true })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      )
+    }
+    await expect(facets.getByRole('button', { name: /^Lattice \d+$/ })).toBeVisible()
+    // The developer's defaults narrow nothing: no filter is in force.
+    await expect(page.getByRole('group', { name: 'Active filters' })).toHaveCount(0)
   })
 
-  test('binary personas hide the dropdown bar behind the "Filters" disclosure by default', async ({
+  test('binary personas see the same facet column, with the NIST quick views and their role default as a removable pill', async ({
     page,
   }) => {
     await seedPersona(page, 'executive')
@@ -119,14 +148,33 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
       timeout: 15000,
     })
 
-    // The dropdown-bar disclosure toggle (renamed "More filters" → "Filters",
-    // commit ff3f309a) is rendered and starts collapsed for binary personas.
-    const moreFilters = page.getByRole('button', { name: /^Filters/i })
-    await expect(moreFilters).toBeVisible({ timeout: 10000 })
-    // Quick-view presets are rendered above the (collapsed) dropdown bar.
-    await expect(page.getByRole('button', { name: /NIST picks/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Final NIST standards/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Everything$/i })).toBeVisible()
+    // The filter groups are inline, as for the developer — not behind a disclosure.
+    const facets = page.getByRole('complementary', { name: 'Filter the algorithms' })
+    await expect(facets.getByRole('button', { name: 'Family', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+      { timeout: 10000 }
+    )
+    // The quick-view presets sit in the facet column, neither one on by default.
+    const nistPicks = facets.getByRole('button', { name: /^NIST picks \d+$/ })
+    const finalNist = facets.getByRole('button', { name: /^Final NIST standards \d+$/ })
+    await expect(nistPicks).toHaveAttribute('aria-pressed', 'false')
+    await expect(finalNist).toHaveAttribute('aria-pressed', 'false')
+    // The executive's published-standard default is in force, and one click shows everything.
+    const roleDefault = page
+      .getByRole('group', { name: 'Active filters' })
+      .getByRole('button', { name: 'Role default: Published standard' })
+    await expect(roleDefault).toBeVisible()
+    await expect(facets.getByRole('button', { name: /^Published standard \d+$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await roleDefault.click()
+    await expect(page.getByRole('group', { name: 'Active filters' })).toHaveCount(0)
+    await expect(facets.getByRole('button', { name: /^Published standard \d+$/ })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
   })
 
   test('Protocol Support heatmap palette shrinks for binary personas (data-stage-tier)', async ({
@@ -188,8 +236,8 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await page.waitForLoadState('domcontentloaded')
 
     await expect(page.locator('[data-workshop-target="tab-detailed"]')).toHaveAttribute(
-      'data-state',
-      'active',
+      'aria-selected',
+      'true',
       { timeout: 15000 }
     )
   })

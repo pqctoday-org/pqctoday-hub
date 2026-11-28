@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * LiveHSMToggle — opt-in Live HSM Mode toggle for learning module steps.
+ * LiveHSMToggle — the engine bar of a tool that can run on the browser HSM (UX grammar v2.1, T3).
  *
- * Renders a compact status panel showing:
- *  - Which standard PKCS#11 v3.2 functions this step will call
- *  - Current HSM phase (idle / loading / ready / error)
- *  - Enable / Disable button (persisted via useHSMMode store)
+ * Renders the shared EngineBar: the engine and session status, and the switch "Use the browser
+ * HSM" (persisted via the useHSMMode store). Inside a Playground tool frame it draws in the
+ * frame's engine slot; elsewhere it draws where it is placed. A failed start names the cause,
+ * keeps the page usable and offers "Try again" only.
  *
  * Usage:
  *   const hsm = useHSM()
@@ -14,8 +14,9 @@
  *   {hsm.isReady && <Pkcs11LogPanel log={hsm.log} onClear={hsm.clearLog} />}
  */
 import { useEffect } from 'react'
-import { Shield, Loader2, AlertCircle, RotateCcw } from 'lucide-react'
-import { Button } from '../ui/button'
+import { createPortal } from 'react-dom'
+import { EngineBar, RoleButton, verbLabel } from '@/components/grammar'
+import { useToolSession, useToolSessionState } from '@/components/Playground/toolFrame/toolSession'
 import { useHSMMode } from '../../store/useHSMMode'
 import type { UseHSMResult } from '../../hooks/useHSM'
 
@@ -47,6 +48,8 @@ export const LiveHSMToggle = ({
   preventDisableReason = 'Disable is locked while keys generated in this session are still in use.',
 }: LiveHSMToggleProps) => {
   const { liveHsmEnabled, setLiveHsm } = useHSMMode()
+  const toolSession = useToolSession()
+  const { engineBarHost } = useToolSessionState()
 
   // The enabled default starts automatically. An explicit Disable is saved
   // in the existing mode store and must not be undone when finalize returns idle.
@@ -56,158 +59,77 @@ export const LiveHSMToggle = ({
     }
   }, [autoInit, hsm, liveHsmEnabled])
 
-  const handleEnable = () => {
-    setLiveHsm(true)
-    void hsm.initialize()
+  const locked = preventDisable && hsm.phase === 'session_open'
+  const handleUse = (on: boolean) => {
+    if (!on && locked) return
+    if (on) {
+      setLiveHsm(true)
+      void hsm.initialize()
+    } else {
+      setLiveHsm(false)
+      hsm.finalize()
+    }
   }
 
-  const handleDisable = () => {
-    setLiveHsm(false)
-    hsm.finalize()
-  }
+  // On while a session is starting, open or failed; a manual-only consumer is off until asked.
+  const using = hsm.phase !== 'idle' || (autoInit && liveHsmEnabled)
+  const engineName = hsm.engine === 'rust' ? 'Rust' : 'C++'
+  const status =
+    hsm.phase === 'loading'
+      ? 'Initializing SoftHSM…'
+      : hsm.phase === 'error'
+        ? `HSM initialization failed${hsm.error ? `: ${hsm.error}` : ''}`
+        : hsm.phase === 'session_open'
+          ? `SoftHSM3 · PKCS#11 v3.2 · ${engineName} · session open`
+          : `SoftHSM3 · PKCS#11 v3.2 · ${engineName} · session not started`
 
-  const handleRetry = () => {
-    void hsm.initialize()
-  }
-
-  // ── Loading ──────────────────────────────────────────────────────────────────
-
-  if (hsm.phase === 'loading') {
-    return (
-      <div className={`glass-panel rounded-2xl p-3 ${className}`}>
-        <div className="flex items-center gap-2">
-          <Loader2 size={14} className="text-primary animate-spin shrink-0" />
-          <div>
-            <p className="text-sm font-semibold">Initializing SoftHSM…</p>
-            <p className="text-xs text-muted-foreground font-mono mt-0.5">
-              C_Initialize → C_InitToken → C_OpenSession → C_Login
-            </p>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // ── Error ────────────────────────────────────────────────────────────────────
-
-  if (hsm.phase === 'error') {
-    return (
-      <div
-        className={`glass-panel rounded-2xl border-destructive-legible p-3 bg-status-error/5 ${className}`}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-start gap-2 min-w-0">
-            <AlertCircle size={14} className="text-status-error shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-status-error">HSM initialization failed</p>
-              <p className="text-xs text-muted-foreground mt-0.5 break-all line-clamp-2">
-                {hsm.error}
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-2 text-xs shrink-0"
-            onClick={handleRetry}
-          >
-            <RotateCcw size={11} className="mr-1" /> Retry
-          </Button>
-        </div>
-      </div>
-    )
-  }
-
-  // ── Session open (active) ────────────────────────────────────────────────────
-
-  if (hsm.phase === 'session_open') {
-    return (
-      <div
-        className={`glass-panel rounded-2xl border-success-legible p-3 bg-status-success/5 ${className}`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-status-success shrink-0 animate-pulse" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">Live HSM Mode Active</p>
-              <p className="text-xs text-muted-foreground">
-                SoftHSM3 · PKCS#11 v3.2 · {hsm.engine === 'rust' ? 'Rust' : 'C++'} · session open
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs shrink-0 text-muted-foreground"
-            onClick={handleDisable}
-            disabled={preventDisable}
-            title={preventDisable ? preventDisableReason : undefined}
-          >
-            Disable
-          </Button>
-        </div>
-      </div>
-    )
-  }
-
-  // ── Idle — show engine selector + enable prompt ──────────────────────────────
-
-  return (
-    <div className={`glass-panel rounded-2xl p-3 ${className}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2 min-w-0 flex-1">
-          <Shield size={14} className="text-primary shrink-0 mt-0.5" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Live HSM Mode</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Run real PKCS#11 v3.2 operations in SoftHSM3 WASM.
-            </p>
-            {/* Engine selector — shown in idle so user can switch before (re-)enabling */}
-            <div className="flex items-center gap-3 mt-2">
-              <span className="text-xs text-muted-foreground">Engine:</span>
-              {(['rust', 'cpp'] as const).map((mode) => (
-                <label key={mode} className="flex items-center gap-1 cursor-pointer">
-                  <input
-                    type="radio"
-                    name={`hsm-engine-toggle-${operations[0] ?? 'default'}`}
-                    value={mode}
-                    checked={hsm.engine === mode}
-                    onChange={() => hsm.setEngine(mode)}
-                    className="accent-primary w-3 h-3"
-                  />
-                  <span
-                    className={`text-xs ${hsm.engine === mode ? 'text-primary font-semibold' : 'text-muted-foreground'}`}
-                  >
-                    {mode === 'rust' ? 'Rust' : 'C++'}
-                  </span>
-                </label>
-              ))}
-            </div>
-            {operations.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-1.5">
-                {operations.map((op) => (
-                  <span
-                    key={op}
-                    className="text-xs font-mono px-1.5 py-0.5 rounded bg-muted text-foreground/70"
-                  >
-                    {op}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        {(!autoInit || !liveHsmEnabled) && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 px-3 text-xs shrink-0"
-            onClick={handleEnable}
-          >
-            Enable
-          </Button>
-        )}
-      </div>
-    </div>
+  const extra = (
+    <>
+      {hsm.phase === 'error' && (
+        <span className="flex flex-wrap gap-2">
+          <RoleButton dense onClick={() => void hsm.initialize()}>
+            {verbLabel('tryAgain')}
+          </RoleButton>
+        </span>
+      )}
+      {hsm.phase === 'idle' && !using && (
+        <fieldset className="flex items-center gap-3">
+          <legend className="sr-only">Engine</legend>
+          {(['rust', 'cpp'] as const).map((mode) => (
+            <label key={mode} className="flex min-h-[24px] items-center gap-1 type-small">
+              <input
+                type="radio"
+                name={`hsm-engine-toggle-${operations[0] ?? 'default'}`}
+                value={mode}
+                checked={hsm.engine === mode}
+                onChange={() => hsm.setEngine(mode)}
+              />
+              {mode === 'rust' ? 'Rust' : 'C++'}
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </>
   )
+
+  const bar = (
+    <EngineBar
+      className={className}
+      status={status}
+      usingBrowserHsm={using}
+      onUseBrowserHsm={handleUse}
+      extra={extra}
+    />
+  )
+  // The switch stays inert while keys minted from this session are still in use.
+  const node = locked ? (
+    <div title={preventDisableReason} aria-disabled="true">
+      {bar}
+    </div>
+  ) : (
+    bar
+  )
+
+  if (toolSession) return engineBarHost ? createPortal(node, engineBarHost) : null
+  return node
 }

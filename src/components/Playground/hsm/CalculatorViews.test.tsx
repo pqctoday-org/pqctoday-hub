@@ -19,6 +19,26 @@ vi.mock('@/components/BusinessCenter/operationsPack/SaveToOperationsPack', () =>
 beforeEach(() => vi.clearAllMocks())
 
 describe('corrected calculator screens and exports', () => {
+  it.each([
+    [CertCapacityCalculator, 'Leaf renewal interval (days)', '99999'],
+    [HsmCapacityCalculator, 'Number of sites', '0'],
+  ] as const)(
+    'keeps an invalid entry visible without changing the last valid estimate',
+    (Calculator, label, invalid) => {
+      render(<Calculator />)
+      const field = screen.getByRole('spinbutton', { name: label })
+      const original = (field as HTMLInputElement).value
+      const result = screen.getAllByRole('table')[0]
+      const estimate = result.textContent
+      fireEvent.change(field, { target: { value: invalid } })
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+      expect(result.textContent).toBe(estimate)
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(field).not.toHaveAttribute('aria-invalid')
+      expect((field as HTMLInputElement).value).toBe(original)
+    }
+  )
+
   it('keeps fractional certificate renewal values in CSV and saved inputs, without CPU outputs', () => {
     render(<CertCapacityCalculator />)
     expect(screen.getByText('Root CA → intermediate CA → leaf')).toBeInTheDocument()
@@ -27,7 +47,7 @@ describe('corrected calculator screens and exports', () => {
       target: { value: '240' },
     })
     expect(screen.getByText(/1.521 renewals per year/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Export educational estimate (CSV)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download estimate (CSV)' }))
     const csv = spies.download.mock.calls[0][0] as string
     expect(csv).toContain('1.5208333333333333')
     expect(csv).toContain('Certificate-related payload bytes')
@@ -55,7 +75,7 @@ describe('corrected calculator screens and exports', () => {
     expect(saved.inputs.targetUtilizationPct).toBe(70)
     expect(saved.data).toContain('4 / 3 / 3')
     expect(saved.data).toContain('Fictional educational input')
-    fireEvent.click(screen.getByRole('button', { name: 'Export educational estimate (CSV)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download estimate (CSV)' }))
     const csv = spies.download.mock.calls[0][0] as string
     expect(csv).toContain('Transactions/s per site')
     expect(csv).toContain('Transactions/s aggregate')
@@ -74,7 +94,7 @@ describe('corrected calculator screens and exports', () => {
     expect(saved.inputs.scenarios[1].sufficient).toBe(false)
     expect(saved.data).toContain('Unsupported: ML-DSA-65')
     expect(saved.data).not.toContain('Infinity')
-    fireEvent.click(screen.getByRole('button', { name: 'Export educational estimate (CSV)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Download estimate (CSV)' }))
     expect(spies.download.mock.calls[0][0]).toContain('Unsupported')
   })
   it('keeps the displayed selected signing recipe and saved recipe consistent', () => {

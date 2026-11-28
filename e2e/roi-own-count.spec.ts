@@ -2,6 +2,8 @@
 import { expect, type Page } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
+import { chooseDownload } from './helpers/artifactDownload'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 /**
  * ROI calculator: the learner enters their own count of systems or products.
@@ -32,6 +34,8 @@ const horizontalOverflow = (page: Page) =>
 
 async function checkOwnCount(page: Page) {
   await page.goto(ROUTE)
+  // On a phone the inputs are in the Setup sheet (from 768 px they are in the page).
+  await openSetup(page)
   const field = page.getByLabel(COUNT_LABEL)
   await expect(field).toBeVisible({ timeout: 20_000 })
 
@@ -44,7 +48,8 @@ async function checkOwnCount(page: Page) {
   await field.fill('120')
   await expect(page.getByText('Example: change to your own count')).toBeHidden()
   await expect(page.getByText(/Capex: 120 systems or products \(entered by you\)/)).toBeVisible()
-  await expect(page.getByText(/× \$75K = \$9\.0M/)).toBeVisible()
+  // The shared money format drops a trailing .0: 120 × $75K = $9M.
+  await expect(page.getByText(/× \$75K = \$9M /)).toBeVisible()
 
   // A bad entry is explained and the figures keep the last valid count.
   await field.fill('abc')
@@ -66,8 +71,9 @@ async function checkOwnCount(page: Page) {
   await field.fill('120')
 
   // The markdown download carries the count, its unit and its source.
+  await closeSetup(page)
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: '.md', exact: true }).click()
+  await chooseDownload(page, 'md')
   const file = await download
   const stream = await file.createReadStream()
   let text = ''
@@ -79,6 +85,7 @@ async function checkOwnCount(page: Page) {
   // Saved, then restored after a reload.
   await expect(page.getByText(/^Saved/).first()).toBeVisible({ timeout: 10_000 })
   await page.reload()
+  await openSetup(page)
   await expect(page.getByLabel(COUNT_LABEL)).toHaveValue('120')
   await expect(page.getByText('Example: change to your own count')).toBeHidden()
 
@@ -105,6 +112,9 @@ test('phone 375 px: a full-width numeric field, the unit under it and no sideway
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto(ROUTE)
+  // The inputs open from the one Setup row as a bottom sheet.
+  await openSetup(page)
+  await expect(page.getByRole('dialog', { name: 'Setup' })).toBeVisible()
   const field = page.getByLabel(COUNT_LABEL)
   await expect(field).toBeVisible({ timeout: 20_000 })
   const box = await field.boundingBox()
@@ -124,7 +134,7 @@ test('zero breach probability removes breach savings and the export identifies t
   page,
 }) => {
   await page.goto(ROUTE)
-  const slider = page.getByLabel('Annual Breach Probability', { exact: true })
+  const slider = page.getByRole('slider', { name: 'Annual Breach Probability', exact: true })
   const risk = page.locator('details').filter({ has: slider })
   const baseline = await slider.inputValue()
   expect(Number(baseline)).toBeGreaterThan(0)
@@ -145,13 +155,13 @@ test('zero breach probability removes breach savings and the export identifies t
   await expect(comparison.getByRole('status')).toContainText('The report changed')
   await expect(comparison.locator('pre').last()).toContainText('Annual savings: $0')
   const downloaded = page.waitForEvent('download')
-  await page.getByRole('button', { name: '.md', exact: true }).click()
+  await chooseDownload(page, 'md')
   const stream = await (await downloaded).createReadStream()
   let markdown = ''
   for await (const chunk of stream) markdown += chunk.toString()
   expect(markdown).toContain('Annual breach probability: 0% (learner scenario assumption')
   expect(markdown).toContain('**Annual savings: $0**')
-  await risk.getByRole('button', { name: /Average org/ }).click()
+  await risk.getByRole('radio', { name: /Average org/ }).click()
   await expect(slider).toHaveValue(baseline)
   await expect(risk.getByText(/\/year/).last()).toHaveText(baselineOutput)
   await expect(comparison.getByRole('status')).toContainText('matches your baseline')

@@ -1560,7 +1560,7 @@ export const OP_TEMPLATES: OpTemplate[] = [
       },
       {
         key: 'externalMu',
-        label: 'External Mu (Message = 64-byte µ, prehash mode)',
+        label: 'External Mu (Message = 64 B µ, prehash mode)',
         kind: 'bool',
         default: 'false',
       },
@@ -1605,7 +1605,7 @@ export const OP_TEMPLATES: OpTemplate[] = [
       },
       {
         key: 'externalMu',
-        label: 'External Mu (Message = 64-byte µ, prehash mode)',
+        label: 'External Mu (Message = 64 B µ, prehash mode)',
         kind: 'bool',
         default: 'false',
       },

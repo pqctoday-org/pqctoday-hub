@@ -131,7 +131,7 @@ describe('FiveGService', () => {
         files: [],
       })
       await expect(service.computeSharedSecret('C', 'priv.key', 'pub.key', 'pure')).rejects.toThrow(
-        /32 bytes/
+        /32 B/
       )
     })
   })

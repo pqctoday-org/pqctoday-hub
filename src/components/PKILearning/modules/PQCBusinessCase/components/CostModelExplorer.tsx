@@ -16,14 +16,14 @@ import {
   percentile,
   programCostFor,
 } from '@/utils/costModelSim'
-
-function formatCurrency(amount: number): string {
-  const abs = Math.abs(amount)
-  if (abs >= 1_000_000_000) return `$${(abs / 1_000_000_000).toFixed(1)}B`
-  if (abs >= 1_000_000) return `$${(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 1_000) return `$${(abs / 1_000).toFixed(0)}K`
-  return `$${abs.toFixed(0)}`
-}
+import {
+  formatDateStamp,
+  formatDuration,
+  formatMoney,
+  formatMoney as formatCurrency,
+} from '@/lib/format'
+import { ChartPanel, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
 const DRAW_SEED = 42
@@ -41,19 +41,25 @@ interface MethodRow {
   color: string
 }
 
-export const CostModelExplorer: React.FC = () => {
+export const CostModelExplorer: React.FC<{
+  initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+}> = ({ initialModelInput, initialAssumptions }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   // Restore the last-saved scenario so the tool round-trips instead of
   // resetting to defaults on every visit.
-  const savedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
+  const storedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
+  const savedInputs =
+    initialModelInput === undefined && !initialAssumptions ? storedInputs : undefined
   const [inputs, setInputs] = useState<CostModelInputs>(() =>
-    isAutoRunFillActive()
+    isAutoRunFillActive() && !initialModelInput && !initialAssumptions
       ? costingInputsForSector(useSimulationStore.getState().sector)
       : (savedInputs ?? {
-          systems: 250,
+          systems: initialModelInput ? Number(initialModelInput) : 250,
           itBudgetAnnual: 50_000_000,
           complexity: 1.0,
           horizonYears: 5,
+          ...initialAssumptions,
         })
   )
 
@@ -71,11 +77,11 @@ export const CostModelExplorer: React.FC = () => {
   const revealedCount = revealed ?? 0
   const running = revealed !== null && revealed < rawSamples.length
 
-  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears}yr.`
+  const analogicalExplanation = `${formatCurrency(SIM_CONSTANTS.histPerSystem)}/system illustrative anchor × ${inputs.complexity.toFixed(1)}× complexity × ${inputs.systems} systems + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${formatDuration(inputs.horizonYears, 'yr')}.`
 
   const exportMarkdown = useMemo(() => {
     let md = `# Cost Model Comparison\n\n`
-    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${inputs.horizonYears}yr\n\n`
+    md += `**Scenario:** ${inputs.systems} systems · ${formatCurrency(inputs.itBudgetAnnual)} IT budget · ${inputs.complexity.toFixed(1)}× complexity · ${formatDuration(inputs.horizonYears, 'yr')}\n\n`
     md += `| Method | Estimate |\n|--------|----------|\n`
     md += `| Parametric (budget-anchored) | ${formatCurrency(comparison.parametric)} |\n`
     md += `| Bottom-up (activity-based) | ${formatCurrency(comparison.bottomUp)} |\n`
@@ -99,14 +105,14 @@ export const CostModelExplorer: React.FC = () => {
       {
         key: 'parametric',
         label: 'Parametric (budget-anchored)',
-        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${inputs.horizonYears}yr — ignores system count entirely, and is the lens most sensitive to programme duration.`,
+        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to programme duration.`,
         point: comparison.parametric,
         color: 'hsl(var(--primary))',
       },
       {
         key: 'bottomup',
         label: 'Bottom-up (activity-based)',
-        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${inputs.horizonYears}yr.`,
+        why: `${formatCurrency(SIM_CONSTANTS.perSystemBase)}/system × complexity × ${inputs.systems} + ${formatCurrency(programCostFor(inputs.horizonYears))} standing program cost over ${formatDuration(inputs.horizonYears, 'yr')}.`,
         point: comparison.bottomUp,
         color: 'hsl(var(--secondary))',
       },
@@ -193,10 +199,30 @@ export const CostModelExplorer: React.FC = () => {
     return { counts, peak, min, max }
   }, [rawSamples, revealedCount])
 
+  const SAMPLE_INPUTS: CostModelInputs = {
+    systems: 250,
+    itBudgetAnnual: 50_000_000,
+    complexity: 1.0,
+    horizonYears: 5,
+  }
+  const startWith = (next: CostModelInputs) => {
+    setInputs(next)
+    setRevealed(null)
+  }
+
   return (
     <div className="space-y-6">
+      <ToolStartBar
+        loadSample={() => startWith(SAMPLE_INPUTS)}
+        seedFromAssessment={() =>
+          startWith(costingInputsForSector(useSimulationStore.getState().sector))
+        }
+      />
       {savedInputs && (
-        <PreFilledBanner summary="Restored your last saved scenario — adjust the sliders below to update it." />
+        <PreFilledBanner
+          sources={['your last saved scenario']}
+          summary="Restored your last saved scenario — adjust the sliders below to update it."
+        />
       )}
       {/* Framing */}
       <div className="bg-primary/5 rounded-lg p-3 border border-primary/30 flex items-start gap-2">
@@ -216,121 +242,117 @@ export const CostModelExplorer: React.FC = () => {
           <Sliders size={16} className="text-primary" />
           Your scenario
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="cme-systems" className="block text-sm font-medium text-foreground mb-2">
-              Systems in scope
-            </label>
-            <input
+        <SetupSheet
+          count={4}
+          current={`${inputs.systems} systems · ${formatMoney(inputs.itBudgetAnnual)}`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <PairedSlider
               id="cme-systems"
-              type="range"
+              label="Systems in scope"
               min={10}
               max={5000}
               step={10}
               value={inputs.systems}
-              onChange={(e) => update('systems', parseInt(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => update('systems', n)}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>10</span>
-              <span className="text-sm font-mono text-primary">{inputs.systems}</span>
-              <span>5000</span>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="cme-budget" className="block text-sm font-medium text-foreground mb-2">
-              Annual IT budget
-            </label>
-            <input
+            <PairedSlider
               id="cme-budget"
-              type="range"
+              label="Annual IT budget"
               min={5_000_000}
               max={500_000_000}
               step={5_000_000}
               value={inputs.itBudgetAnnual}
-              onChange={(e) => update('itBudgetAnnual', parseInt(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => update('itBudgetAnnual', n)}
+              prefix="$"
+              formatEnd={(v) => formatMoney(v)}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>$5M</span>
-              <span className="text-sm font-mono text-primary">
-                {formatCurrency(inputs.itBudgetAnnual)}
-              </span>
-              <span>$500M</span>
-            </div>
-          </div>
-          <div>
-            <label
-              htmlFor="cme-complexity"
-              className="block text-sm font-medium text-foreground mb-2"
-            >
-              Complexity / legacy factor
-            </label>
-            <input
+            <PairedSlider
               id="cme-complexity"
-              type="range"
+              label="Complexity / legacy factor"
               min={0.5}
               max={2.0}
               step={0.1}
               value={inputs.complexity}
-              onChange={(e) => update('complexity', parseFloat(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => update('complexity', n)}
+              suffix="×"
+              formatEnd={(v) => (v === 0.5 ? '0.5× modern' : '2.0× legacy')}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>0.5 modern</span>
-              <span className="text-sm font-mono text-primary">
-                {inputs.complexity.toFixed(1)}×
-              </span>
-              <span>2.0 legacy</span>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="cme-horizon" className="block text-sm font-medium text-foreground mb-2">
-              Planning horizon (years)
-            </label>
-            <input
+            <PairedSlider
               id="cme-horizon"
-              type="range"
+              label="Planning horizon (years)"
               min={1}
               max={10}
               step={1}
               value={inputs.horizonYears}
-              onChange={(e) => update('horizonYears', parseInt(e.target.value))}
-              className="w-full accent-primary"
+              onChange={(n) => update('horizonYears', n)}
+              suffix="yr"
+              formatEnd={(v) => formatDuration(v, 'yr')}
             />
-            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>1</span>
-              <span className="text-sm font-mono text-primary">{inputs.horizonYears} yr</span>
-              <span>10</span>
-            </div>
           </div>
-        </div>
+        </SetupSheet>
       </div>
 
-      {/* Comparison chart */}
-      <div className="glass-panel p-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="text-sm font-semibold text-foreground">
-            Five ways to price the same migration
-          </div>
-          <div className="text-xs text-muted-foreground">
-            spread{' '}
-            <span className="font-mono font-bold text-status-warning">
-              {comparison.spreadRatio.toFixed(1)}×
-            </span>
-          </div>
-        </div>
+      <StatTiles
+        title="Estimates"
+        tiles={[
+          {
+            id: 'parametric',
+            label: 'Parametric',
+            value: formatCurrency(comparison.parametric),
+            hint: 'Budget-anchored',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'bottom-up',
+            label: 'Bottom-up',
+            value: formatCurrency(comparison.bottomUp),
+            hint: 'Activity-based',
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'monte-carlo',
+            label: 'Monte Carlo P50',
+            value: formatCurrency(comparison.monteCarlo.p50),
+            hint: `P10–P90 ${formatCurrency(comparison.monteCarlo.p10)}–${formatCurrency(comparison.monteCarlo.p90)}`,
+            origin: { word: 'Model' },
+          },
+          {
+            id: 'spread',
+            label: 'Spread across methods',
+            value: `×${comparison.spreadRatio.toFixed(1)}`,
+            hint: `Cost of inaction ${formatCurrency(comparison.aleReference)} is a reference line`,
+            origin: { word: 'Model' },
+          },
+        ]}
+      />
 
+      <ChartPanel
+        title="Five ways to price the same migration"
+        table={{
+          columns: ['Method', 'Estimate', 'Range'],
+          rows: rows.map((row) => [
+            row.label,
+            row.band ? formatCurrency(row.band.mid) : formatCurrency(row.point ?? 0),
+            row.band ? `${formatCurrency(row.band.lo)} – ${formatCurrency(row.band.hi)}` : '',
+          ]),
+        }}
+        source="Hub cost estimates, driven by the sliders above"
+      >
+        <p className="mb-3 flex items-center gap-2 type-small text-status-error">
+          <span
+            aria-hidden="true"
+            className="w-5 border-t-2 border-dashed border-status-error/70"
+          />
+          <span>Cost of inaction {formatCurrency(comparison.aleReference)}</span>
+        </p>
         <div className="relative space-y-3">
-          {/* ALE reference line across the whole chart */}
+          {/* The matching reference line overlays the bars; its label has its own row. */}
           <div
             className="absolute top-0 bottom-6 border-l-2 border-dashed border-status-error/70 z-10 pointer-events-none"
             style={{ left: pct(comparison.aleReference) }}
-          >
-            <span className="absolute -top-1 left-1 text-[10px] text-status-error whitespace-nowrap">
-              Cost of inaction {formatCurrency(comparison.aleReference)}
-            </span>
-          </div>
+            aria-hidden="true"
+          />
 
           {rows.map((row) => (
             <div key={row.key} className="relative">
@@ -369,7 +391,9 @@ export const CostModelExplorer: React.FC = () => {
             </div>
           ))}
         </div>
+      </ChartPanel>
 
+      <div className="glass-panel p-4">
         <p className="text-xs text-foreground/90 mt-4 bg-muted/50 rounded-lg p-3">
           On this scenario the five migration-cost methods range from{' '}
           <strong>
@@ -481,7 +505,7 @@ export const CostModelExplorer: React.FC = () => {
             id: `cost-model-comparison-${Date.now()}`,
             moduleId: 'pqc-business-case',
             type: 'cost-model-comparison',
-            title: `Cost Model Comparison — ${new Date().toLocaleDateString()}`,
+            title: `Cost Model Comparison — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs,
             createdAt: Date.now(),

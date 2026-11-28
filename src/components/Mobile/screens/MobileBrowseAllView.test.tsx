@@ -172,12 +172,8 @@ describe('MobileBrowseAllView — focus is kept when a pressed button goes away'
 describe('MobileBrowseAllView — track chips and the address', () => {
   it('?track= preselects that chip and lists only that track', () => {
     renderBrowse('/learn?mode=browse&track=Protocols')
-    const chip = screen.getByRole('button', { name: /^Protocols · \d+$/ })
+    const chip = screen.getByRole('button', { name: /^Protocols\s*\d+$/ })
     expect(chip).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /^All tracks/ })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
     const protocols = MODULE_TRACKS.find((t) => t.track === 'Protocols')!.modules
     expect(rows().map((a) => a.getAttribute('href'))).toEqual(
       protocols.map((m) => `/learn/${m.id}`)
@@ -186,7 +182,7 @@ describe('MobileBrowseAllView — track chips and the address', () => {
 
   it('a track whose name has spaces and an ampersand is found from its encoded link', () => {
     renderBrowse('/learn?mode=browse&track=Governance%20%26%20Risk')
-    expect(screen.getByRole('button', { name: /^Governance & Risk · \d+$/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Governance & Risk\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -197,19 +193,20 @@ describe('MobileBrowseAllView — track chips and the address', () => {
     (track) => {
       renderBrowse(`/learn?mode=browse&track=${track}`)
       expect(rows()).toHaveLength(TOTAL_MODULE_COUNT)
-      expect(screen.getByRole('button', { name: /^All tracks/ })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      )
+      // The All pill is the one that is on; every track pill is off.
+      for (const pill of within(screen.getByRole('group', { name: 'Filter' })).getAllByRole(
+        'button'
+      ))
+        expect(pill).toHaveAttribute('aria-pressed', pill.textContent === 'All' ? 'true' : 'false')
     }
   )
 
-  it('choosing a chip narrows the list and writes the track to the address; All tracks removes it', () => {
+  it('choosing a chip narrows the list and writes the track to the address; choosing it again removes it', () => {
     renderBrowse()
-    fireEvent.click(screen.getByRole('button', { name: /^Strategy · \d+$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Strategy\s*\d+$/ }))
     expect(where()).toBe('/learn?mode=browse&track=Strategy')
     expect(rows()).toHaveLength(MODULE_TRACKS.find((t) => t.track === 'Strategy')!.modules.length)
-    fireEvent.click(screen.getByRole('button', { name: /^All tracks/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Strategy\s*\d+$/ }))
     expect(where()).toBe('/learn?mode=browse')
     expect(rows()).toHaveLength(TOTAL_MODULE_COUNT)
   })
@@ -221,12 +218,12 @@ describe('MobileBrowseAllView — track chips and the address', () => {
         <Link to="/learn?mode=browse&track=Industries">assistant link</Link>
       </MemoryRouter>
     )
-    expect(screen.getByRole('button', { name: /^Protocols · \d+$/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Protocols\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
     fireEvent.click(screen.getByRole('link', { name: 'assistant link' }))
-    expect(screen.getByRole('button', { name: /^Industries · \d+$/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Industries\s*\d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )

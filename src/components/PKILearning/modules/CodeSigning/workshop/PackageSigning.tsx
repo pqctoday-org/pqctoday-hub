@@ -155,8 +155,8 @@ export const PackageSigning: React.FC = () => {
           ))}
         </div>
         <div className="mt-3 text-xs text-muted-foreground">
-          Signature size: <span className="font-mono">{activeMode.sigSize.toLocaleString()}</span>{' '}
-          bytes &middot; Verification: {activeMode.verifyTime} &middot; Compatibility:{' '}
+          Signature size: <span className="font-mono">{activeMode.sigSize.toLocaleString()}</span> B
+          &middot; Verification: {activeMode.verifyTime} &middot; Compatibility:{' '}
           {activeMode.compatible}
         </div>
       </div>
@@ -250,7 +250,7 @@ export const PackageSigning: React.FC = () => {
               <div className="text-xs">
                 <span className="text-muted-foreground font-medium">Signature Size:</span>{' '}
                 <span className="font-mono text-foreground">
-                  {signingResult.mode.sigSize.toLocaleString()} bytes
+                  {signingResult.mode.sigSize.toLocaleString()} B
                 </span>
               </div>
               <div className="text-xs">
@@ -290,10 +290,10 @@ export const PackageSigning: React.FC = () => {
                       # Composite signature contains both:
                     </div>
                     <div className="ml-4">
-                      <span className="text-success">ML-DSA-87:</span> 4,627 bytes
+                      <span className="text-success">ML-DSA-87:</span> 4,627 B
                     </div>
                     <div className="ml-4">
-                      <span className="text-warning">Ed448:</span> 114 bytes
+                      <span className="text-warning">Ed448:</span> 114 B
                     </div>
                   </>
                 )}

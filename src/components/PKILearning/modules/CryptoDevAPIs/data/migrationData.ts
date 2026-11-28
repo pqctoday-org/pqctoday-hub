@@ -360,7 +360,7 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
       'Check process.versions.node and process.versions.openssl in every target runtime and container image',
       'Upgrade to Node.js 24+ (24.5.0+ enables X25519MLKEM768 by default in node:tls when ecdhCurve is left at auto)',
       'Replace symmetric ECDH key-agreement wrappers with an asymmetric KEM interface (encapsulate / decapsulate)',
-      'Update ML-DSA call sites to pass null as the digest argument to crypto.sign / crypto.verify and resize token/header buffers for 3,309-byte ML-DSA-65 signatures',
+      'Update ML-DSA call sites to pass null as the digest argument to crypto.sign / crypto.verify and resize token/header buffers for 3,309 B ML-DSA-65 signatures',
       'Add negative tests for tampered signatures and implicit-rejection decapsulation (authenticate ciphertext or AEAD-decrypt before trusting the derived key)',
     ],
   },
@@ -533,7 +533,7 @@ fn main() -> Result<(), ml_dsa::Error> {
       'Move to Go 1.24+ for ML-KEM (Go 1.27+ if you also need ML-DSA)',
       'If you set Config.CurvePreferences explicitly, add X25519MLKEM768 — the default list only applies when it is nil',
       'Add ML-KEM encapsulation where you do key agreement today',
-      'Plan for larger keys and ciphertexts (1,184-byte encapsulation key, 1,088-byte ciphertext for ML-KEM-768)',
+      'Plan for larger keys and ciphertexts (1,184 B encapsulation key, 1,088 B ciphertext for ML-KEM-768)',
       'Add cloudflare/circl only if you need SLH-DSA or other algorithms',
     ],
     beforeCode: {
@@ -599,7 +599,7 @@ tlsCfg := &tls.Config{
       'Target .NET 10 and check MLKem.IsSupported / MLDsa.IsSupported on every deployment platform',
       'Acknowledge SYSLIB5006 for MLDsa, SlhDsa, and CompositeMLDsa — those APIs may still change',
       'Create an abstraction interface for signing/KEM operations so the backend can change',
-      'Resize storage and wire formats for larger keys and signatures (ML-DSA-65: 1,952-byte public key, 3,309-byte signature)',
+      'Resize storage and wire formats for larger keys and signatures (ML-DSA-65: 1,952 B public key, 3,309 B signature)',
       'Where IsSupported is false, fall back to Bouncy Castle C# or fail with a clear error',
     ],
     beforeCode: {
@@ -748,9 +748,9 @@ const server = tls.createServer({
       apiShift:
         'KEM is asymmetric (encapsulate/decapsulate) rather than symmetric ECDH, and pure ML-DSA takes null as the digest parameter in crypto.sign/verify because FIPS 204 hashes internally.',
       interopAndFallback:
-        'ML-KEM decapsulation uses implicit rejection: a corrupted ciphertext yields a pseudorandom 32-byte key without throwing, so callers must authenticate the envelope (e.g., AES-GCM tag) before trusting recoveredKey. Keeping X25519 after X25519MLKEM768 preserves TLS fallback for older clients.',
+        'ML-KEM decapsulation uses implicit rejection: a corrupted ciphertext yields a pseudorandom 32 B key without throwing, so callers must authenticate the envelope (e.g., AES-GCM tag) before trusting recoveredKey. Keeping X25519 after X25519MLKEM768 preserves TLS fallback for older clients.',
       verificationScope:
-        'This diff demonstrates the Node.js 24+ API shape; verify runtime OpenSSL version, @types/node typings, HTTP header/cookie size limits for 3,309-byte signatures, and FIPS provider approval in your deployment environment.',
+        'This diff demonstrates the Node.js 24+ API shape; verify runtime OpenSSL version, @types/node typings, HTTP header/cookie size limits for 3,309 B signatures, and FIPS provider approval in your deployment environment.',
     },
   },
 ]

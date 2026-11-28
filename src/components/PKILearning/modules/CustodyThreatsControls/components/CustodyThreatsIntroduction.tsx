@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
   BINANCE_INCIDENT_ATTRIBUTION,
   BINANCE_INCIDENT_CONTAINMENT,
@@ -45,17 +46,19 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
   return (
     <div className="w-full space-y-6">
       {/* Educational Scope & Business-Service Framing */}
-      <ReadingNote title="Educational scope & service-vs-asset boundary">
-        <p>
-          This module uses fictional wallet scenarios and browser-simulated cryptographic runs to
-          teach custody decision-making; completing these lessons or workshops does not verify or
-          certify any deployed custody platform. In institutional custody, distinguish{' '}
-          <strong className="text-foreground">business services</strong> (such as a custody signing
-          service or a long-lived records archiving and retrieval service) from{' '}
-          <strong className="text-foreground">protected assets</strong> (private keys, threshold
-          shares, digital assets, and retained audit records themselves).
-        </p>
-      </ReadingNote>
+      <ReaderSection sectionId="educational-scope" kind="prerequisites" bare>
+        <ReadingNote title="Educational scope & service-vs-asset boundary">
+          <p>
+            This module uses fictional wallet scenarios and browser-simulated cryptographic runs to
+            teach custody decision-making; completing these lessons or workshops does not verify or
+            certify any deployed custody platform. In institutional custody, distinguish{' '}
+            <strong className="text-foreground">business services</strong> (such as a custody
+            signing service or a long-lived records archiving and retrieval service) from{' '}
+            <strong className="text-foreground">protected assets</strong> (private keys, threshold
+            shares, digital assets, and retained audit records themselves).
+          </p>
+        </ReadingNote>
+      </ReaderSection>
 
       {/* §1 signing-authority */}
       <LearnSection
@@ -249,7 +252,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
               <strong className="text-foreground">Maturity &amp; foundational reading:</strong>{' '}
               Agent wallet MCP integrations (such as Coinbase Wallet MCP&rsquo;s scoped agent-wallet
               mode) remain early-deployment capabilities. See{' '}
-              <Link to="/learn/ai-security-pqc" className="text-primary hover:underline">
+              <Link to="/learn/ai-security-pqc" className="text-primary underline">
                 AI Security &amp; PQC (LM-033)
               </Link>{' '}
               for agentic-commerce framing. Post-quantum credential binding for x402 remains an
@@ -488,83 +491,127 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
       {/* §5 combinations */}
       <LearnSection
         sectionId="combinations"
+        steps
         title="5. Control Combinations & Assumptions"
         icon={<Combine size={20} className="text-primary" />}
       >
-        <p className="text-muted-foreground">
-          Effective custody stacks combine components so transaction parsing, policy checks, and
-          quorum verification all execute inside protected boundaries. Each combination below states
-          what it mitigates, its Rule G1 assumptions, and its residual risk.
-        </p>
-
-        <ControlBoundaryDiagram />
-
-        <div className="grid grid-cols-1 gap-2">
-          <ClaimLine id="DA-3.3" chip="In-HSM Policy (SKA)" />
-          <ClaimLine id="DA-3.5" chip="HSM + Trusted Display" />
-          <ClaimLine id="DA-3.15" chip="ERC-7730 Clear Signing" />
-          <ClaimLine id="DA-13.6" chip="ERC-7730 Registry Scope" />
-          <ClaimLine id="DA-13.7" chip="ERC-8176 Expiry & Revocation" />
-          <ClaimLine id="DA-3.6" chip="Enclave Policy Engine" />
-          <ClaimLine id="DA-3.7a" chip="Pattern (i) KMS + Attestation" />
-          <ClaimLine id="DA-3.7b" chip="Nitro Hardware Root" />
-          <ClaimLine id="DA-3.8a" chip="AWS KMS Policy Release" />
-          <ClaimLine id="DA-3.8b" chip="Pattern (ii) Azure SKR" />
-          <ClaimLine id="DA-3.9" chip="MPC + Enclave Co-Signer" />
-          <ClaimLine id="DA-3.11" chip="Air-Gapped OSO + Timelock" />
-          <ClaimLine id="DA-13.5" chip="Google Cloud Reference Architecture" />
-        </div>
-
-        <div
-          className="overflow-x-auto rounded-lg border border-border"
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: scrollable table region must be keyboard-reachable
-          tabIndex={0}
-          role="region"
-          aria-label="Control combinations, G1 authority assumptions, and residual risk"
+        <ReaderSubsection
+          subsectionId="combinations-boundary-map"
+          title="Interactive Boundary Map: Where Parsing, Policy & Signing Sit"
+          className="space-y-4"
         >
-          <table className="w-full text-left text-xs">
-            <thead className="bg-muted/60 text-foreground">
-              <tr>
-                <th className="p-3 font-semibold">Combination</th>
-                <th className="p-3 font-semibold">Mitigates</th>
-                <th className="p-3 font-semibold">Authority Assumptions (Rule G1)</th>
-                <th className="p-3 font-semibold">Residual Risk</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {CONTROL_COMBINATIONS.map((c) => (
-                <tr key={c.id} className="bg-card">
-                  <td className="p-3 align-top">
-                    <span className="font-semibold text-foreground block">{c.name}</span>
-                    <span className="text-muted-foreground">{c.patternSummary}</span>
-                  </td>
-                  <td className="p-3 align-top text-muted-foreground">{c.mitigates.join('; ')}</td>
-                  <td className="p-3 align-top text-muted-foreground">{c.g1Assumptions}</td>
-                  <td className="p-3 align-top text-muted-foreground">{c.residualRisk}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          <p className="text-muted-foreground">
+            Effective custody stacks combine components so transaction parsing, policy checks, and
+            quorum verification all execute inside protected boundaries. Each combination below
+            states what it mitigates, its Rule G1 assumptions, and its residual risk.
+          </p>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateToWorkshop(1)}
-            className="text-xs"
+          <ControlBoundaryDiagram />
+        </ReaderSubsection>
+
+        <ReaderSubsection
+          subsectionId="combinations-claims-in-hsm-policy-ska"
+          title="In-HSM Policy (SKA)"
+        >
+          <div className="grid grid-cols-1 gap-2">
+            <ClaimLine id="DA-3.3" chip="In-HSM Policy (SKA)" />
+            <ClaimLine id="DA-3.5" chip="HSM + Trusted Display" />
+            <ClaimLine id="DA-3.15" chip="ERC-7730 Clear Signing" />
+            <ClaimLine id="DA-13.6" chip="ERC-7730 Registry Scope" />
+          </div>
+        </ReaderSubsection>
+
+        <ReaderSubsection
+          subsectionId="combinations-claims-erc-8176-expiry-revocation"
+          title="ERC-8176 Expiry & Revocation"
+        >
+          <div className="grid grid-cols-1 gap-2">
+            <ClaimLine id="DA-13.7" chip="ERC-8176 Expiry & Revocation" />
+            <ClaimLine id="DA-3.6" chip="Enclave Policy Engine" />
+            <ClaimLine id="DA-3.7a" chip="Pattern (i) KMS + Attestation" />
+            <ClaimLine id="DA-3.7b" chip="Nitro Hardware Root" />
+          </div>
+        </ReaderSubsection>
+
+        <ReaderSubsection
+          subsectionId="combinations-claims-aws-kms-policy-release"
+          title="AWS KMS Policy Release"
+        >
+          <div className="grid grid-cols-1 gap-2">
+            <ClaimLine id="DA-3.8a" chip="AWS KMS Policy Release" />
+            <ClaimLine id="DA-3.8b" chip="Pattern (ii) Azure SKR" />
+            <ClaimLine id="DA-3.9" chip="MPC + Enclave Co-Signer" />
+            <ClaimLine id="DA-3.11" chip="Air-Gapped OSO + Timelock" />
+          </div>
+        </ReaderSubsection>
+
+        <ReaderSubsection
+          subsectionId="combinations-claims-google-cloud-reference-architecture"
+          title="Google Cloud Reference Architecture"
+        >
+          <div className="grid grid-cols-1 gap-2">
+            <ClaimLine id="DA-13.5" chip="Google Cloud Reference Architecture" />
+          </div>
+        </ReaderSubsection>
+
+        <ReaderSubsection
+          subsectionId="combinations-table"
+          title="Control combinations, G1 authority assumptions, and residual risk"
+          className="space-y-4"
+        >
+          <div
+            className="overflow-x-auto rounded-lg border border-border"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: scrollable table region must be keyboard-reachable
+            tabIndex={0}
+            role="region"
+            aria-label="Control combinations, G1 authority assumptions, and residual risk"
           >
-            Try ML-DSA-65 Quorum Gate (Step 2) <ArrowRight size={14} className="ml-1" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateToWorkshop(3)}
-            className="text-xs"
-          >
-            Open Combination Builder (Step 4) <ArrowRight size={14} className="ml-1" />
-          </Button>
-        </div>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-muted/60 text-foreground">
+                <tr>
+                  <th className="p-3 font-semibold">Combination</th>
+                  <th className="p-3 font-semibold">Mitigates</th>
+                  <th className="p-3 font-semibold">Authority Assumptions (Rule G1)</th>
+                  <th className="p-3 font-semibold">Residual Risk</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {CONTROL_COMBINATIONS.map((c) => (
+                  <tr key={c.id} className="bg-card">
+                    <td className="p-3 align-top">
+                      <span className="font-semibold text-foreground block">{c.name}</span>
+                      <span className="text-muted-foreground">{c.patternSummary}</span>
+                    </td>
+                    <td className="p-3 align-top text-muted-foreground">
+                      {c.mitigates.join('; ')}
+                    </td>
+                    <td className="p-3 align-top text-muted-foreground">{c.g1Assumptions}</td>
+                    <td className="p-3 align-top text-muted-foreground">{c.residualRisk}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateToWorkshop(1)}
+              className="text-xs"
+            >
+              Try ML-DSA-65 Quorum Gate (Step 2) <ArrowRight size={14} className="ml-1" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateToWorkshop(3)}
+              className="text-xs"
+            >
+              Open Combination Builder (Step 4) <ArrowRight size={14} className="ml-1" />
+            </Button>
+          </div>
+        </ReaderSubsection>
       </LearnSection>
 
       {/* §5b mpc-plus-hsm */}

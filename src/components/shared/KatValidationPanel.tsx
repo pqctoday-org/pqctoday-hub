@@ -12,7 +12,8 @@ import { useState, lazy, Suspense } from 'react'
 const CryptoTamperExercise = lazy(() =>
   import('./CryptoTamperExercise').then((m) => ({ default: m.CryptoTamperExercise }))
 )
-import { ShieldCheck, Loader2, CheckCircle, XCircle, MinusCircle } from 'lucide-react'
+import { ShieldCheck, Loader2 } from 'lucide-react'
+import { KnownAnswerTable, type KnownAnswerRow } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { useHSM } from '@/hooks/useHSM'
 import { runKAT, advertisedMechanisms, summarizeKatResults } from '@/utils/katRunner'
@@ -32,12 +33,35 @@ import {
 } from '@/utils/katEvidence'
 import { useRestoreFocusAfterRun } from '@/hooks/useRestoreFocusAfterRun'
 import { CaseEvidenceBadge } from '@/components/shared/CaseEvidenceBadge'
-import { KatStatusBadge } from '@/components/shared/KatStatusBadge'
+
+/** The results split into the groups a panel names; a result in no group goes in the last one. */
+function groupedResults(
+  groups: NonNullable<KatValidationPanelProps['groups']>,
+  results: KATResult[]
+): { id: string; heading?: string; results: KATResult[] }[] {
+  const named = new Set(groups.flatMap((g) => g.specIds))
+  return groups
+    .map((g, i) => ({
+      id: g.id,
+      heading: g.heading,
+      results: results.filter(
+        (r) => g.specIds.includes(r.id) || (i === groups.length - 1 && !named.has(r.id))
+      ),
+    }))
+    .filter((g) => g.results.length > 0)
+}
 
 interface KatValidationPanelProps {
   specs: KatTestSpec[]
   label: string
   authorityNote: string
+  /**
+   * One button runs every spec, but the results of unlike kinds are not counted together: each
+   * group has its own table and its own "n of n passed" (a published vector comparison is not
+   * pooled with algorithm tests). A spec in no group goes in the last table. `heading` names the
+   * table.
+   */
+  groups?: { id: string; heading?: string; specIds: string[] }[]
   /** Called once a run finishes without an exception, with every result and the run's start/end times. */
   onComplete?: (results: KATResult[], run: { startedAt: string; finishedAt: string }) => void
 }
@@ -46,6 +70,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   specs,
   label,
   authorityNote,
+  groups,
   onComplete,
 }) => {
   const sampleKind = specs.find((spec) =>
@@ -116,9 +141,12 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
           if (r.status === 'pass') {
             op('success', `Passed ${algorithm} — ${r.details || 'all vectors validated'}`)
           } else if (r.status === 'skip') {
-            op('skipped', `NOT TESTED ${algorithm} — ${r.details}`)
+            op('skipped', `Not tested ${algorithm} — ${r.details}`)
           } else {
-            op('error', `${r.status.toUpperCase()} ${algorithm} — ${r.details || 'no details'}`)
+            op(
+              'error',
+              `${r.status === 'fail' ? 'Failed' : 'Error'} ${algorithm} — ${r.details || 'no details'}`
+            )
           }
         } catch (e) {
           op('error', `${spec.useCase || spec.id} — ${e instanceof Error ? e.message : String(e)}`)
@@ -134,9 +162,38 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   }
 
   const counts = summarizeKatResults(results)
-  const passCount = counts.pass
-  // Skips are their own count: not a pass, not a failure.
-  const failCount = counts.fail + counts.error
+  const toRow = (r: KATResult): KnownAnswerRow => {
+    const spec = specs.find((sp) => sp.id === r.id)
+    const records = spec ? evidenceRecordsForKind(spec.kind) : []
+    return {
+      id: r.id,
+      status: r.status === 'pass' ? 'Pass' : r.status === 'skip' ? 'Warning' : 'Fail',
+      rawStatus: r.status,
+      check: r.useCase,
+      algorithm: r.algorithm,
+      source: r.standard,
+      sourceHref: r.referenceUrl || undefined,
+      detail: r.details,
+      evidence: (
+        <span className="mt-1 flex flex-col gap-0.5">
+          {records.length > 0 ? (
+            <CaseEvidenceBadge records={records} />
+          ) : (
+            <KatEvidenceChip evidence={r.evidence} />
+          )}
+          {r.libraryRefId && (
+            <a
+              href={`/library?ref=${r.libraryRefId}`}
+              className="type-small text-muted-foreground hover:text-primary hover:underline"
+            >
+              View in Library →
+            </a>
+          )}
+        </span>
+      ),
+    }
+  }
+
   const done = results.length === specs.length && !running
   const actionLabel = katActionLabel(specs)
   const evidenceClasses = evidenceClassesFor(specs)
@@ -180,7 +237,13 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         {error
           ? `${label}: the checks could not run. ${error}`
           : done && counts.total > 0
-            ? katRunAnnouncement(label, counts)
+            ? groups
+              ? groupedResults(groups, results)
+                  .map((g) =>
+                    katRunAnnouncement(g.heading ?? label, summarizeKatResults(g.results))
+                  )
+                  .join(' ')
+              : katRunAnnouncement(label, counts)
             : ''}
       </p>
 
@@ -198,101 +261,18 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
       {/* Error banner */}
       {error && <ErrorAlert message={error} onRetry={() => void runKATs()} />}
 
-      {/* Summary badges */}
-      {done && (
-        <div className="flex items-center gap-3 text-xs">
-          {/* Green only when something passed: "0 passed" is not a success */}
-          <span
-            data-testid="kat-pass-count"
-            className={`flex items-center gap-1 font-medium ${
-              passCount > 0 ? 'text-status-success' : 'text-muted-foreground'
-            }`}
-          >
-            {passCount > 0 ? <CheckCircle size={13} /> : <MinusCircle size={13} />}
-            {passCount} passed
-          </span>
-          {failCount > 0 && (
-            <span className="flex items-center gap-1 text-status-error font-medium">
-              <XCircle size={13} />
-              {failCount} failed
-            </span>
-          )}
-          {counts.skip > 0 && (
-            <span
-              data-testid="kat-skip-count"
-              className="flex items-center gap-1 text-status-warning font-medium"
-            >
-              <MinusCircle size={13} />
-              {counts.skip} not tested
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Results table */}
-      {results.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-xs text-left">
-            <thead>
-              <tr className="bg-muted/40 border-b border-border text-muted-foreground uppercase tracking-wider">
-                <th className="px-3 py-2 font-semibold">Use Case</th>
-                <th className="px-3 py-2 font-semibold">Algorithm</th>
-                <th className="px-3 py-2 font-semibold">Standard</th>
-                <th className="px-3 py-2 font-semibold">Evidence</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
-                <th className="px-3 py-2 font-semibold">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40">
-              {results.map((r) => (
-                <tr key={r.id} className="hover:bg-muted/20 transition-colors">
-                  <td className="px-3 py-2 font-medium text-foreground">{r.useCase}</td>
-                  <td className="px-3 py-2 font-mono text-foreground">{r.algorithm}</td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    <span className="flex flex-col gap-0.5">
-                      {r.referenceUrl ? (
-                        <a
-                          href={r.referenceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline"
-                        >
-                          {r.standard}
-                        </a>
-                      ) : (
-                        r.standard
-                      )}
-                      {r.libraryRefId && (
-                        <a
-                          href={`/library?ref=${r.libraryRefId}`}
-                          className="text-[10px] text-muted-foreground hover:text-primary hover:underline"
-                        >
-                          View in Library →
-                        </a>
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 min-w-[9rem]">
-                    {(() => {
-                      const spec = specs.find((s) => s.id === r.id)
-                      const records = spec ? evidenceRecordsForKind(spec.kind) : []
-                      return records.length > 0 ? (
-                        <CaseEvidenceBadge records={records} />
-                      ) : (
-                        <KatEvidenceChip evidence={r.evidence} />
-                      )
-                    })()}
-                  </td>
-                  <td className="px-3 py-2">
-                    <KatStatusBadge status={r.status} />
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground">{r.details}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* Results: the grammar's known-answer table, with "n of n passed" */}
+      {results.length > 0 &&
+        (groups ? (
+          groupedResults(groups, results).map((g) => (
+            <section key={g.id} aria-label={g.heading ?? label} className="space-y-2">
+              {g.heading && <h4 className="text-xs font-semibold text-foreground">{g.heading}</h4>}
+              <KnownAnswerTable rows={g.results.map(toRow)} />
+            </section>
+          ))
+        ) : (
+          <KnownAnswerTable rows={results.map(toRow)} />
+        ))}
 
       {/* Empty state */}
       {results.length === 0 && !running && !error && (

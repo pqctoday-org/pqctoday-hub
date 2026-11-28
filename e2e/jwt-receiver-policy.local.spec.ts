@@ -11,7 +11,7 @@ async function expectNoSeriousAxeViolations(page: import('@playwright/test').Pag
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 }
 
-const routes = ['/learn/api-security-jwt?tab=workshop', '/playground/api-security-jwt?step=1']
+const routes = ['/learn/api-security-jwt?tab=workshop', '/playground/api-security-jwt?step=2']
 for (const route of routes) {
   for (const width of [1280, 390]) {
     test(`JWT receiver checks the configured algorithm at ${width}px on ${route}`, async ({
@@ -32,7 +32,9 @@ for (const route of routes) {
       await page.getByRole('button', { name: 'Generate Keypair', exact: true }).click()
       await page.getByRole('button', { name: 'Sign JWT with ML-DSA-65' }).click()
       await page.getByRole('button', { name: 'Verify (noble)', exact: true }).click()
-      await expect(page.getByText('Signature valid · noble', { exact: true })).toBeVisible()
+      await expect(
+        page.locator('[data-verdict="Valid"]').filter({ hasText: 'noble' })
+      ).toBeVisible()
       const receiver = page.getByRole('region', { name: 'Check the receiver’s signature policy' })
       await expect(receiver).toBeVisible()
       const decision = receiver.getByRole('status', { name: 'Receiver signature decision' })

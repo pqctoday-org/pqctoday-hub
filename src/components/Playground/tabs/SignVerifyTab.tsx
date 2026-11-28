@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { FileSignature, CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Verdict } from '@/components/grammar'
 import { useSettingsContext } from '../contexts/SettingsContext'
 import { useKeyStoreContext } from '../contexts/KeyStoreContext'
 import { useOperationsContext } from '../contexts/OperationsContext'
@@ -30,6 +31,7 @@ import { XmssPanel, LmsPanel } from '../hsm/StatefulHashSignPanels'
 import { HsmReadyGuard } from '../hsm/shared'
 import { HsmKeyInspector } from '../../shared/HsmKeyInspector'
 import { slhDsaParamSetOptions, SLH_DSA_INTERNAL_PARAMS } from './softhsm/SoftHsmUI'
+import { formatSessionTime } from '@/lib/format'
 
 // FIPS 205 §11 HashSLH-DSA approved hash functions only
 const FIPS205_SLH_PREHASH_OPTIONS = [
@@ -219,12 +221,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
           extractable
         )
         setHandles({ pub: pubHandle, priv: privHandle })
-        const ts = new Date().toLocaleTimeString([], {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
+        const ts = formatSessionTime(new Date())
         registerKey(M, hSession, {
           handle: pubHandle,
           family: 'ml-dsa',
@@ -440,7 +437,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
               <label
                 htmlFor="hsm-dsa-context"
                 className="text-muted-foreground"
-                title="FIPS 204 §5.2: 0–255 bytes. Used to domain-separate signatures across protocols or applications."
+                title="FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or applications."
               >
                 Context:
               </label>
@@ -634,12 +631,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
           extractable
         )
         setHandles({ pub: pubHandle, priv: privHandle })
-        const ts = new Date().toLocaleTimeString([], {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
+        const ts = formatSessionTime(new Date())
         registerKey(M, hSession, {
           handle: pubHandle,
           family: 'slh-dsa',
@@ -989,7 +981,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
                 setVerifyResult(null)
               }}
               className="text-sm font-mono"
-              placeholder="Optional domain separator, max 255 bytes (e.g. myapp:codesign)"
+              placeholder="Optional domain separator, max 255 B (e.g. myapp:codesign)"
             />
             <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
               Binds the signature to a specific protocol or application context (domain separation).
@@ -1096,7 +1088,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
                     "{contextStr.slice(0, 32)}
                     {contextStr.length > 32 ? '…' : ''}"
                   </span>{' '}
-                  ({new TextEncoder().encode(contextStr.slice(0, 255)).length}B).
+                  ({new TextEncoder().encode(contextStr.slice(0, 255)).length} B).
                 </>
               )}
             </>
@@ -1637,16 +1629,15 @@ const SignVerifyTabSoftware: React.FC = () => {
                     : 'bg-destructive/10 border-destructive/30 text-destructive'
                 }`}
               >
-                {verificationResult ? <CheckCircle size={24} /> : <XCircle size={24} />}
-                <div>
-                  <div className="font-bold text-lg">
-                    {verificationResult ? 'VERIFICATION OK' : 'VERIFICATION FAILED'}
-                  </div>
-                  <div className="text-xs opacity-80">
-                    {verificationResult
-                      ? 'The signature is valid for this message and public key.'
-                      : 'The signature does NOT match this message and public key.'}
-                  </div>
+                <div role="status">
+                  <Verdict
+                    word={verificationResult ? 'Valid' : 'Invalid'}
+                    detail={
+                      verificationResult
+                        ? 'The signature is valid for this message and public key.'
+                        : 'The signature does NOT match this message and public key.'
+                    }
+                  />
                 </div>
               </div>
             )}

@@ -230,3 +230,14 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
 export function evidenceForTool(toolId: string): ToolEvidenceProfile | undefined {
   return BROWSER_TOOL_EVIDENCE[toolId]
 }
+
+/** Keep the evidence words that the tool-type chip has not already named. */
+export function additionalEvidenceLabels(
+  profile: ToolEvidenceProfile | undefined,
+  chipWord?: string
+): string[] {
+  if (!profile) return []
+  const labels = [EVIDENCE_CLASS_LABEL[profile.primary]]
+  if (profile.secondary) labels.push(EVIDENCE_CLASS_LABEL[profile.secondary])
+  return labels.filter((label) => label !== chipWord)
+}

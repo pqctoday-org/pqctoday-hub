@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { closeSetup, openSetup } from './helpers/toolSetup'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -25,13 +26,14 @@ for (const route of routes) {
         )
       })
       await page.goto(route)
-      await expectNoSeriousAxeViolations(page)
+      // Scan the page once the tool has loaded, not the "Loading Module..." line that comes first.
       const preset = page.getByRole('button', { name: 'Intel SGX + Thales Luna', exact: true })
+      await expect(preset).toBeVisible({ timeout: 20_000 })
+      await expectNoSeriousAxeViolations(page)
       await preset.click({ timeout: 10_000 })
       await page.getByRole('button', { name: 'PQC', exact: true }).click()
-      const enable = page.getByRole('button', { name: 'Enable', exact: true })
-      if (await enable.isVisible()) await enable.click()
-      const execute = page.getByRole('button', { name: 'Execute (Live WASM)', exact: true })
+      await page.getByRole('switch', { name: 'Use the browser HSM' }).check()
+      const execute = page.getByRole('button', { name: 'Run provisioning', exact: true })
       await expect(execute).toBeVisible({ timeout: 20_000 })
       const signer = page.getByRole('combobox', { name: 'Expected sample signer' })
       const outcome = page
@@ -39,22 +41,32 @@ for (const route of routes) {
           exact: true,
         })
         .last()
+      await openSetup(page)
       await expect(signer).toHaveValue('provisioning')
+      await closeSetup(page)
       await execute.click()
       await expect(outcome).toBeVisible({ timeout: 20_000 })
       await expect(
         page.getByText(/the sample uses extractable secrets during derivation/i)
       ).toBeVisible()
 
+      await openSetup(page)
       await signer.selectOption('staging')
+      await closeSetup(page)
       await expect(outcome).toHaveCount(0)
       await execute.click()
+      // A signer other than the expected one is a rejection the learner asked for: it shows as
+      // "Rejected as expected" with the reason, and nothing was unwrapped.
       await expect(
-        page.getByRole('alert').filter({ hasText: 'No provisioning key was unwrapped.' })
+        page
+          .locator('[data-verdict="Rejected as expected"]')
+          .filter({ hasText: 'No provisioning key was unwrapped.' })
       ).toBeVisible()
       await expect(outcome).toHaveCount(0)
 
+      await openSetup(page)
       await signer.selectOption('provisioning')
+      await closeSetup(page)
       await expect(
         page.getByText('No provisioning key was unwrapped.', { exact: false })
       ).toHaveCount(0)

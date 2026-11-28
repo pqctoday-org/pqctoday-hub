@@ -111,7 +111,10 @@ for (const surface of ['learn', 'business'] as const)
       fireEvent.change(row('qrpm'), { target: { value: '0.75' } })
       addExecutiveDocument.mockClear()
       fireEvent.change(row('qrpm'), { target: { value: '' } })
-      expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
+      // The Business tool keeps its record bar with the controls disabled until the inputs are
+      // valid; the Learn calculator offers no export at all.
+      if (surface === 'learn') expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
+      else expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled()
       await new Promise((resolve) => setTimeout(resolve, 900))
       expect(addExecutiveDocument).not.toHaveBeenCalled()
       fireEvent.change(row('qrpm'), { target: { value: '0' } })
@@ -185,7 +188,10 @@ for (const surface of ['learn', 'business'] as const)
         },
       ]
       mount()
-      expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
+      // The Business tool keeps its record bar with the controls disabled until the inputs are
+      // valid; the Learn calculator offers no export at all.
+      if (surface === 'learn') expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
+      else expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled()
       fireEvent.click(screen.getByRole('button', { name: 'Reset sample allocations' }))
       expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
         'Allocated programme FTE: 2.2'

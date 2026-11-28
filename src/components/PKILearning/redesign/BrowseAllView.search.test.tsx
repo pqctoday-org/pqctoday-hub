@@ -39,7 +39,7 @@ describe('BrowseAllView search — match all words + topic keywords', () => {
     renderBrowse()
     search('purdue model for OT')
     expect(await screen.findByText(ot.title)).toBeInTheDocument()
-    expect(screen.queryByText('No modules match your filters.')).not.toBeInTheDocument()
+    expect(screen.queryByText('No modules match these filters.')).not.toBeInTheDocument()
   })
 
   it('finds it for the single word "purdue"', async () => {
@@ -57,6 +57,6 @@ describe('BrowseAllView search — match all words + topic keywords', () => {
   it('shows the empty state when a word matches nothing', async () => {
     renderBrowse()
     search('purdue zzzznotaword')
-    expect(await screen.findByText('No modules match your filters.')).toBeInTheDocument()
+    expect(await screen.findByText('No modules match these filters.')).toBeInTheDocument()
   })
 })

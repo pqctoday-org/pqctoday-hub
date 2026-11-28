@@ -121,7 +121,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
                 #{p.seq} {p.header?.exchangeName ?? 'unparsed'}
               </span>
               <span className="font-mono">
-                {p.srcIp} → {p.destIp} · {p.bytes.length}B
+                {p.srcIp} → {p.destIp} · {p.bytes.length} B
               </span>
             </Button>
           ))
@@ -159,7 +159,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Click a packet on The Wire or in the list above to inspect.
+          Click a packet in the message sequence or in the list above to inspect.
         </p>
       )}
     </div>
