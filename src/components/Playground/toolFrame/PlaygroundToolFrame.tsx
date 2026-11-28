@@ -541,14 +541,13 @@ export function PlaygroundToolFrame({
       panel
     )
   }
-  if (has('T10') && questions.length > 0) {
-    slots.T10 = (
-      <CheckYourself
-        questions={questions}
-        caption="1. Predict before you run it. 2. Run or change the tool above. 3. Explain what the result shows."
-      />
-    )
-  }
+  const checkYourself = questions.length > 0 && (
+    <CheckYourself
+      questions={questions}
+      caption="1. Predict before you run it. 2. Run or change the tool above. 3. Explain what the result shows."
+    />
+  )
+  if (has('T10')) slots.T10 = checkYourself
   if (has('T11')) {
     slots.T11 = (
       <div className="flex flex-col gap-4">
@@ -636,6 +635,14 @@ export function PlaygroundToolFrame({
   }
 
   const sections: ShapeSection[] = []
+  if (meta.archetype === 'fullPlayground' && checkYourself) {
+    sections.push({
+      id: 'workbench-questions',
+      title: 'Check yourself',
+      count: questions.length,
+      content: checkYourself,
+    })
+  }
   if (!exitInLayout && has('T11')) {
     sections.push({
       id: 'next-and-related',
