@@ -29,8 +29,14 @@ export function SimConceptPeek({
   concepts,
   onDismiss,
   onLearnMore,
+  placement = 'floating',
 }: {
   concepts: TourConcept[]
+  /** `floating` (default): a fixed card at the bottom left of the screen, for when an
+   *  embedded resource fills the body. `inline`: an ordinary card in the page flow, placed
+   *  by the parent — on the board it sits in the left column under the Phase journey, so
+   *  it never covers a phase (owner decision, 4.229: "Move the tip clear of the list"). */
+  placement?: 'floating' | 'inline'
   /** Explicit dismiss (WP2.3) — interactive-play cards have no timer, so a manual
    *  close is the only way they leave. Optional: the walkthrough's own cards are
    *  transient (the tour advances past them) and don't need one. */
@@ -49,16 +55,28 @@ export function SimConceptPeek({
   if (!c) return null
   const body = conceptBody(c)
   const moduleId = CONCEPT_LEARN_MODULE[c.id]
+  const inline = placement === 'inline'
   return (
     <div
-      className="pointer-events-none fixed left-4 z-[55] flex max-w-xs flex-col"
-      // Above the desktop play bar while a run is on (it publishes its measured
-      // height); the old fixed bottom-24 otherwise.
-      style={{ bottom: 'max(6rem, calc(var(--sim-transport-h-md, 0px) + 0.75rem))' }}
+      className={
+        inline
+          ? 'flex shrink-0 flex-col'
+          : 'pointer-events-none fixed left-4 z-[55] flex max-w-xs flex-col'
+      }
+      // Floating: above the desktop play bar while a run is on (it publishes its
+      // measured height); the old fixed bottom-24 otherwise.
+      style={
+        inline ? undefined : { bottom: 'max(6rem, calc(var(--sim-transport-h-md, 0px) + 0.75rem))' }
+      }
+      data-concept-peek-placement={placement}
     >
       <div
         key={c.id}
-        className="pointer-events-auto max-h-[calc(100vh-12rem)] overflow-y-auto rounded-lg border border-primary/30 bg-card/95 p-3 shadow-lg backdrop-blur"
+        className={
+          inline
+            ? 'max-h-64 overflow-y-auto rounded-lg border border-primary/30 bg-card p-3'
+            : 'pointer-events-auto max-h-[calc(100vh-12rem)] overflow-y-auto rounded-lg border border-primary/30 bg-card/95 p-3 shadow-lg backdrop-blur'
+        }
         data-testid={`concept-peek-${c.id}`}
       >
         <div className="mb-1 flex items-center gap-1.5">

@@ -92,14 +92,39 @@ test.describe('Simulation — Verification & Closure is played (PR-3)', () => {
     await expect(page.getByRole('button', { name: /End Quarter/i })).toBeVisible({
       timeout: 45_000,
     })
-    // A fresh run opens Phase 0 with its first-entry concept tips (HNDL, Mosca …): one
-    // floating card at the bottom left that a player closes. On the 4.229 full-screen
-    // board it sits over the lower phases of the Phase journey (6, 7 and Verification &
-    // Closure), so close it the way a player does before choosing a phase.
+    // A fresh run opens Phase 0 with its first-entry concept tips (HNDL, Mosca …). The
+    // tip sits in the left column UNDER the Phase journey, never over it (owner decision,
+    // 4.229: "Move the tip clear of the list"), so every phase stays clickable with the
+    // tip open. Proof: the tip shows, with its Hide tips control, and its box starts below
+    // the visible part of the phase list.
     const tip = page.getByTestId(/^concept-peek-/)
     await expect(tip).toBeVisible({ timeout: 15_000 })
-    await tip.getByRole('button', { name: 'Hide tips' }).click()
-    await expect(tip).toHaveCount(0)
+    await expect(tip.getByRole('button', { name: 'Hide tips' })).toBeVisible()
+    const boxes = await page.evaluate(() => {
+      const t = document.querySelector('[data-testid^="concept-peek-"]')!.getBoundingClientRect()
+      const list = Array.from(document.querySelectorAll('ol[aria-label="Phase journey"]')).find(
+        (el) => el.getBoundingClientRect().height > 0
+      )!
+      // The list scrolls inside its card: compare against the part of it on screen.
+      let shown = list.getBoundingClientRect()
+      for (let a = list.parentElement; a; a = a.parentElement) {
+        const o = getComputedStyle(a).overflowY
+        if (o === 'auto' || o === 'scroll' || o === 'hidden') {
+          const r = a.getBoundingClientRect()
+          shown = new DOMRect(
+            shown.left,
+            Math.max(shown.top, r.top),
+            shown.width,
+            Math.max(0, Math.min(shown.bottom, r.bottom) - Math.max(shown.top, r.top))
+          )
+          break
+        }
+      }
+      return { tipTop: t.top, tipHeight: t.height, listTop: shown.top, listBottom: shown.bottom }
+    })
+    expect(boxes.tipHeight).toBeGreaterThan(0)
+    expect(boxes.listBottom).toBeGreaterThan(boxes.listTop)
+    expect(boxes.tipTop).toBeGreaterThanOrEqual(boxes.listBottom)
   })
 
   test('the board counts 9 played phases and ends at the closure band', async ({ page }) => {

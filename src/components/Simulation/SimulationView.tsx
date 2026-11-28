@@ -2782,6 +2782,41 @@ export function SimulationView() {
     }
     return null
   }
+  // The body swaps to an embedded resource (Learn module, tool, reference page …).
+  const simEmbedOpen = Boolean(
+    learnEmbed ||
+    activityEmbed ||
+    assessEmbed ||
+    workshopEmbed ||
+    timelineEmbed ||
+    catalogEmbed ||
+    algorithmTabEmbed ||
+    referenceEmbed ||
+    scenarioEmbed ||
+    architectureEmbed
+  )
+  // The concept tips. On the board they sit in the left column UNDER the Phase journey,
+  // so no phase is ever covered (owner decision, 4.229: "Move the tip clear of the
+  // list"); while an embedded resource fills the body there is no board, so they float.
+  const conceptPeek = (placement: 'floating' | 'inline') => (
+    <SimConceptPeek
+      placement={placement}
+      concepts={conceptPeeks}
+      onDismiss={(id) =>
+        walkthroughConcepts.length > 0
+          ? setDismissedTourPeeks((d) => (d.includes(id) ? d : [...d, id]))
+          : markConceptPeekSeen(id)
+      }
+      onLearnMore={(moduleId) =>
+        openStep({
+          kind: 'learn',
+          label: `Learn: ${moduleId}`,
+          to: `/learn/${moduleId}`,
+          moduleId,
+        })
+      }
+    />
+  )
   return (
     <>
       {/* mobile-ux-layer (WS-1, sim-mobile-full-play): real interactive play
@@ -3858,22 +3893,7 @@ export function SimulationView() {
             publishHeightVar
             heightVarName="--sim-transport-h-md"
           />
-          <SimConceptPeek
-            concepts={conceptPeeks}
-            onDismiss={(id) =>
-              walkthroughConcepts.length > 0
-                ? setDismissedTourPeeks((d) => (d.includes(id) ? d : [...d, id]))
-                : markConceptPeekSeen(id)
-            }
-            onLearnMore={(moduleId) =>
-              openStep({
-                kind: 'learn',
-                label: `Learn: ${moduleId}`,
-                to: `/learn/${moduleId}`,
-                moduleId,
-              })
-            }
-          />
+          {simEmbedOpen && conceptPeek('floating')}
           <SimArtifactReveal type={autoRunPlayer.reveal} onDismiss={autoRunPlayer.dismissReveal} />
           {autoRunPlayer.scenarioIntro && (
             <SimScenarioIntroCard
@@ -3985,16 +4005,7 @@ export function SimulationView() {
         {/* body — swaps to the embedded Learn module / activity tool when one is open.
           The sim header above stays, AND a persistent "Simulation mode" bar sits on
           top of the panel, so the player always knows they haven't left the sim. */}
-        {learnEmbed ||
-        activityEmbed ||
-        assessEmbed ||
-        workshopEmbed ||
-        timelineEmbed ||
-        catalogEmbed ||
-        algorithmTabEmbed ||
-        referenceEmbed ||
-        scenarioEmbed ||
-        architectureEmbed ? (
+        {simEmbedOpen ? (
           <div data-sim-embed-pane className="sim-fade-in flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 border-b-2 border-primary bg-primary/10 px-4 py-2">
               <span className="shrink-0 rounded bg-primary px-2 py-0.5 font-mono text-sim-chip font-extrabold uppercase tracking-[0.14em] text-primary-foreground">
@@ -4451,7 +4462,14 @@ export function SimulationView() {
                 </Button>
               </div>
             )}
-            <div data-sim-board className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 p-4">
+            <div
+              data-sim-board
+              className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 p-4"
+              // While a run plays, the fixed play bar covers the bottom of the screen: keep
+              // the board (and the concept tip under the Phase journey) clear of it. With no
+              // run the variable is unset and this is the usual 1rem (p-4).
+              style={{ paddingBottom: 'calc(var(--sim-transport-h-md, 0px) + 1rem)' }}
+            >
               {/* PR7 — board-main: left (team/journey) + center (active-phase ops)
             stay together as one unit so the rail reflows beside it (lg) or below
             it as a 2-up band (md), instead of being buried under the tall centre
@@ -4483,6 +4501,7 @@ export function SimulationView() {
                       onSelect={(id) => setSel(id as PhaseId)}
                     />
                   </div>
+                  {conceptPeek('inline')}
                 </div>
 
                 {/* center — active phase ops. The phase's identity (badge · name ·
