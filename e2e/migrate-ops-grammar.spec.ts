@@ -158,6 +158,31 @@ test.describe('Migrate: replace what you own and plan', () => {
     await expect(page.locator('aside[data-record-viewer]')).toBeVisible()
   })
 
+  // The whole catalogue is one list: on a phone and on a desktop it shows 25 at a time with the
+  // shared list footer, as the Library, Threats and Timeline lists do. The header gives the total.
+  for (const vp of [
+    { name: 'phone', width: 390, height: 844 },
+    { name: 'desktop', width: 1440, height: 900 },
+  ]) {
+    test(`the product list pages 25 at a time with Show 25 more (${vp.name})`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height })
+      await prepare(page)
+      await page.goto('/migrate')
+      const products = page.getByRole('region', { name: 'Products' })
+      const header = products.getByText(/^[\d,]+ products in [\d,]+ categories$/)
+      await expect(header).toBeVisible()
+      const total = Number((await header.textContent())!.split(' ')[0].replace(/,/g, ''))
+      expect(total).toBeGreaterThan(50)
+      const rows = products.locator('[data-record-tag]')
+      await expect(rows).toHaveCount(25)
+      const fmt = (n: number) => n.toLocaleString('en-GB')
+      await expect(products.getByText(`Showing 1–25 of ${fmt(total)}`)).toBeVisible()
+      await products.getByRole('button', { name: 'Show 25 more' }).click()
+      await expect(rows).toHaveCount(50)
+      await expect(products.getByText(`Showing 1–50 of ${fmt(total)}`)).toBeVisible()
+    })
+  }
+
   for (const theme of ['light', 'dark'] as const) {
     test(`replace tab has no serious accessibility violations (${theme})`, async ({ page }) => {
       await prepare(page, theme)

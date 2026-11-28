@@ -704,8 +704,10 @@ export function ReplaceTab({
             hideTitle={false}
             aside={
               <>
+                {/* The total, not the rows on screen: the list shows 25 at a time and its footer
+                    says "Showing 1–25 of <total>", as on the other list pages. */}
                 <span>
-                  {filtered.length.toLocaleString('en-GB')} shown from{' '}
+                  {filtered.length.toLocaleString('en-GB')} products in{' '}
                   {categoryCount.toLocaleString('en-GB')} categories
                 </span>
                 {deprecatedProductCount > 0 && (
