@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ROICalculator } from './ROICalculator'
 import type { ExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -116,10 +116,11 @@ describe('ROICalculator', () => {
   it('renders the executive framing banner and all four KPI cards', () => {
     renderCalc()
     expect(screen.getByText(/Board-ready business case/i)).toBeInTheDocument()
-    expect(screen.getByText(/Total Cost \(3 yr\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Cost of Inaction \(3 yr\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/NPV @ 10%/i)).toBeInTheDocument()
-    expect(screen.getByText(/Payback Period/i)).toBeInTheDocument()
+    const financialSummary = within(screen.getByRole('region', { name: 'Financial summary' }))
+    expect(financialSummary.getByText(/Total Cost \(3 yr\)/i)).toBeInTheDocument()
+    expect(financialSummary.getByText(/Cost of Inaction \(3 yr\)/i)).toBeInTheDocument()
+    expect(financialSummary.getByText(/NPV @ 10%/i)).toBeInTheDocument()
+    expect(financialSummary.getByText(/Payback Period/i)).toBeInTheDocument()
   })
 
   it('offers markdown, PDF, and DOCX export formats', () => {
