@@ -75,8 +75,10 @@ test('Bitcoin records completion after the live signing and verification journey
     )
   })
   await page.goto('/learn/digital-assets?tab=workshop')
-  // The chain's own Next step and Finish sit beside the workshop's; scope to the chain.
+  // The chain's run buttons sit in the chain; the lesson's one step bar (Back, Skip step, Next
+  // step) walks through the chain's steps first, then on to the next workshop step.
   const chain = page.locator('[data-workshop-step="bitcoin"]')
+  const nextStep = page.getByRole('button', { name: 'Next step', exact: true })
   const bitcoin = page
     .getByRole('list', { name: 'Workshop steps' })
     .getByRole('listitem')
@@ -95,12 +97,14 @@ test('Bitcoin records completion after the live signing and verification journey
     'Sign transaction',
   ]) {
     await chain.getByRole('button', { name: action, exact: true }).click()
-    await chain.getByRole('button', { name: 'Next step', exact: true }).click()
+    await nextStep.click()
   }
   await chain.getByRole('button', { name: 'Verify signature', exact: true }).click()
   await expect(page.getByText('Original sample signature verified.').first()).toBeVisible()
-  await chain.getByRole('button', { name: 'Finish', exact: true }).click()
-  // Finishing a chain records it and opens the next chain's step.
+  await expect(bitcoin).not.toContainText('(done)')
+  // Next step on the chain's last step finishes it: the chain is recorded and the next chain's
+  // step opens.
+  await nextStep.click()
   await expect(bitcoin).toContainText('(done)')
   await expect(page.locator('[data-workshop-step="ethereum"]')).toBeVisible()
 })

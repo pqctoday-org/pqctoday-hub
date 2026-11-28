@@ -33,16 +33,17 @@ const CA_ORDER: NiceCompetencyAreaId[] = [
   'CA-GOVCOMP',
 ]
 
-// Matches the CA_COLORS pattern established in NiceGapReportSection.tsx
+// Matches the CA_COLORS pattern established in NiceGapReportSection.tsx; the text uses the
+// legible tones, which keep 4.5:1 contrast on the tinted badge in both themes.
 const CA_BADGE: Record<NiceCompetencyAreaId, string> = {
-  'CA-CRYPTO': 'bg-primary/10 text-primary border-primary/20',
+  'CA-CRYPTO': 'bg-primary/10 text-primary-legible border-primary/20',
   'CA-SYSARCH': 'bg-muted-foreground/15 text-muted-foreground border-border',
-  'CA-SECPROG': 'bg-success/10 text-success border-success/20',
-  'CA-NETDEF': 'bg-info/10 text-info border-info/20',
-  'CA-IDENT': 'bg-primary/15 text-primary border-primary/20',
-  'CA-DATASEC': 'bg-warning/15 text-warning border-warning/20',
-  'CA-RISK': 'bg-warning/10 text-warning border-warning/20',
-  'CA-GOVCOMP': 'bg-destructive/10 text-destructive border-destructive/20',
+  'CA-SECPROG': 'bg-success/10 text-success-legible border-success/20',
+  'CA-NETDEF': 'bg-info/10 text-info-legible border-info/20',
+  'CA-IDENT': 'bg-primary/15 text-primary-legible border-primary/20',
+  'CA-DATASEC': 'bg-warning/15 text-warning-legible border-warning/20',
+  'CA-RISK': 'bg-warning/10 text-warning-legible border-warning/20',
+  'CA-GOVCOMP': 'bg-destructive/10 text-destructive-legible border-destructive/20',
 }
 
 // Left accent strip color per CA
@@ -342,9 +343,10 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                         const mod = MODULE_CATALOG[ref.moduleId]
                         if (!mod) return null
                         const status = moduleStates[ref.moduleId]?.status ?? 'not-started'
-                        // Dim modules appearing in a "borrowed" CA (their
+                        // Mark modules appearing in a "borrowed" CA (their
                         // primary CA is elsewhere) so the duplicate listing
-                        // reads as secondary. Applies regardless of role.
+                        // reads as secondary: a dashed outline, not faded
+                        // text (faded text fails contrast). Applies regardless of role.
                         const isSecondaryCA = ref.competencyAreas[0] !== caId
                         const officialAreas = getModuleOfficialAreas(ref)
 
@@ -366,7 +368,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                                 : status === 'in-progress'
                                   ? 'border-info/40 bg-info/5 hover:bg-info/10'
                                   : 'border-border bg-muted/20 hover:bg-muted/40',
-                              isSecondaryCA && 'opacity-60'
+                              isSecondaryCA && 'border-dashed'
                             )}
                           >
                             <ModuleStatusIcon status={status} />

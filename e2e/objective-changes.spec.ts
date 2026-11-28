@@ -25,6 +25,16 @@ function tlsSections(): string[] {
     .map((r) => r.id.slice(`${TLS}/s:`.length))
 }
 const SECTIONS = tlsSections()
+/** The section ids 4.229.0 gave to headings TLS Basics already had: not new text, never a "New section". */
+const RETRO: string[] =
+  (
+    JSON.parse(readFileSync('src/data/retroTrackedSections.json', 'utf8')) as {
+      lessons: Record<string, string[]>
+    }
+  ).lessons['tls-basics'] ?? []
+/** A section the lesson gained (no retro id), and one that only got an id in 4.229.0. */
+const NEW_SECTION = SECTIONS.find((s) => !RETRO.includes(s))!
+const RETRO_SECTION = SECTIONS.find((s) => RETRO.includes(s))!
 
 const step = (id: string, n: number, tag: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -55,7 +65,7 @@ const objective = (steps: unknown[], extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
-/** Built on an older curriculum: one section, one tool and two prerequisites it does not have, a tool on an older version, and the lesson on version 0. */
+/** Built on an older curriculum: one new section (and one that only got its id later), one tool and two prerequisites it does not have, a tool on an older version, and the lesson on version 0. */
 const OLD_REVISION = objective([step('o-s1', 1, TLS), outcome(2)], {
   builtOn: {
     origin: 'created',
@@ -64,7 +74,7 @@ const OLD_REVISION = objective([step('o-s1', 1, TLS), outcome(2)], {
     lessons: {
       [TLS]: {
         version: 0,
-        sections: SECTIONS.slice(1),
+        sections: SECTIONS.filter((s) => s !== NEW_SECTION && s !== RETRO_SECTION),
         tools: { 'tls-simulator': '0.9.0', 'sbx-tls': null },
       },
     },
@@ -138,6 +148,14 @@ async function anotherPage(page: Page) {
   return page.context().newPage()
 }
 
+/** Your path keeps the objectives in its closed "Your objectives" section: open it when it is closed. */
+async function openObjectives(page: Page) {
+  const row = page.getByRole('button', { name: /^Your objectives/ })
+  await expect(row).toBeVisible({ timeout: 30_000 })
+  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 const changes = (page: Page) => page.getByTestId('objective-changes')
 const cards = (page: Page) => changes(page).getByTestId('objective-change')
 const barText = (page: Page) => page.getByTestId('journey-step-bar')
@@ -157,6 +175,7 @@ for (const [name, viewport] of [
         comment('c1', `${TLS}/s:${SECTIONS[0]}`, 'check the handshake text', 0),
       ])
       await page.goto('/learn?mode=journey')
+      await openObjectives(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
 
       for (const label of ['New section', 'New tool', 'Lesson revised', 'Tool updated']) {
@@ -164,12 +183,14 @@ for (const [name, viewport] of [
       }
       await expect(cards(page).getByText(/This section may not have changed\./)).toBeVisible()
       await expect(cards(page).getByText('Curriculum changed', { exact: true })).toHaveCount(2)
+      // Only the section the lesson gained is new; a heading that just got its id is not.
+      await expect(cards(page).filter({ hasText: 'New section' })).toHaveCount(1)
       // Each one links to the section or the tool.
       await expect(
         cards(page)
           .filter({ hasText: 'New section' })
           .getByRole('link', { name: /^Open / })
-      ).toHaveAttribute('href', new RegExp(`/learn/tls-basics\\?section=${SECTIONS[0]}$`))
+      ).toHaveAttribute('href', new RegExp(`/learn/tls-basics\\?section=${NEW_SECTION}$`))
       await expect(
         cards(page)
           .filter({ hasText: 'Tool updated' })
@@ -184,6 +205,7 @@ for (const [name, viewport] of [
       await expect(section).toHaveCount(0)
       await expect(changes(page).getByRole('status')).toContainText('marked seen')
       await page.reload()
+      await openObjectives(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       await expect(cards(page).filter({ hasText: 'New section' })).toHaveCount(0)
       // The tools it was built with are not new; the ones it was built without are.
@@ -200,6 +222,7 @@ for (const [name, viewport] of [
       await seedHub(page)
       await seedJourney(page, OLD_REVISION)
       await page.goto('/learn?mode=journey')
+      await openObjectives(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const required = cards(page).filter({ hasText: 'Curriculum changed' })
       await expect(required).toHaveCount(2)
@@ -226,6 +249,7 @@ for (const [name, viewport] of [
         completedAt: new Date(2026, 9, 2, 12).getTime(),
       })
       await page.goto('/learn?mode=journey')
+      await openObjectives(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const required = cards(page).filter({ hasText: 'Curriculum changed' }).first()
       await expect(required).toContainText('You completed this objective on 2 Oct 2026')
@@ -246,6 +270,7 @@ for (const [name, viewport] of [
         'LM-032': { tag: 'LM-032', kind: 'completed', source: 'self', at: 5 },
       })
       await page.goto('/learn?mode=journey')
+      await openObjectives(page)
       await expect(page.getByTestId('objective-workspace')).toBeVisible({ timeout: 30_000 })
       const card = cards(page).filter({ hasText: 'Retired step' })
       await expect(card).toHaveCount(1)
@@ -304,7 +329,8 @@ for (const [name, viewport] of [
       await expect(list.getByRole('heading', { name: /Changes in your objectives/ })).toContainText(
         /\(\d+ new\)/
       )
-      await expect(page.getByRole('tab', { name: /^Updates · \d+/ })).toBeVisible()
+      // The Learn tab bar puts the count after the tab's name.
+      await expect(page.getByRole('tab', { name: /^Updates\s*\d+$/ })).toBeVisible()
     })
   })
 }
@@ -343,6 +369,7 @@ for (const theme of ['light', 'dark'] as const) {
           comment('c1', `${TLS}/s:${SECTIONS[0]}`, 'check the handshake text', 0),
         ])
         await page.goto('/learn?mode=journey')
+        await openObjectives(page)
         await expect(cards(page).first()).toBeVisible({ timeout: 30_000 })
         await scan(page, '[data-testid="objective-changes"]', 'curriculum changes on the objective')
         await page.goto('/learn?mode=journey&jview=updates')
@@ -353,6 +380,7 @@ for (const theme of ['light', 'dark'] as const) {
         await seedHub(retired, { theme })
         await seedJourney(retired, RETIRED)
         await retired.goto('/learn?mode=journey')
+        await openObjectives(retired)
         await expect(retired.getByTestId('objective-change').first()).toBeVisible({
           timeout: 30_000,
         })

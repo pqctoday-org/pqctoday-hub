@@ -60,6 +60,24 @@ describe('part C: tab bar', () => {
     expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '0')
     expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '-1')
   })
+  it('keeps focus on the chosen tab when the page draws a new bar for it', () => {
+    // A page that draws its bar inside each tab's own view (Learn): the bar of the old tab goes,
+    // a new one comes, and the arrow key's focus must land on the new bar's chosen tab.
+    function Page() {
+      const [tab, setTab] = React.useState('a')
+      const bar = <PageTabBar tabs={tabs} value={tab} onChange={setTab} label="Tabs" />
+      return tab === 'a' ? <section key="a">{bar}</section> : <div key={tab}>{bar}</div>
+    }
+    render(<Page />)
+    const alpha = screen.getByRole('tab', { name: 'Alpha' })
+    alpha.focus()
+    fireEvent.keyDown(alpha, { key: 'ArrowRight' })
+    expect(alpha).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus()
+    // A click moves the choice without a remembered keyboard move.
+    fireEvent.click(screen.getByRole('tab', { name: 'Delta' }))
+    expect(screen.getByRole('tab', { name: 'Delta' })).toHaveAttribute('aria-selected', 'true')
+  })
   it('refuses more than 6 tabs in development', () => {
     const seven = Array.from({ length: 7 }, (_, i) => ({ slug: `t${i}`, label: `T${i}` }))
     expect(() =>

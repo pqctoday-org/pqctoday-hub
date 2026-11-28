@@ -56,6 +56,8 @@ export function HeadingLevelBelow({
 export interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   /** Defaults to the level of the place the heading sits in. */
   level?: HeadingLevel
+  /** The heading element, for a part that moves focus to it (with `tabIndex={-1}`). */
+  ref?: React.Ref<HTMLHeadingElement>
 }
 
 /** A heading at the contract's level; the look comes from the class the caller passes (a type style). */

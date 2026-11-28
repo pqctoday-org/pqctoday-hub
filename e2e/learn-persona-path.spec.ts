@@ -2,7 +2,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Learn hub — My Path (persona journey) view.
+ * Learn hub — My Path (persona journey) view, which 4.229 calls "Your path".
  *
  * The /learn page was redesigned (commit 2add4c82) into an explicit "My Path" vs
  * "Browse all" mode switch. My Path is the curated persona journey (the old
@@ -62,9 +62,16 @@ const seedPersona = async (page: Page, persona: PersonaId | null) => {
   )
 }
 
-/** My Path renders a persona's curated journey with an Essentials⇄Full "Path
- * depth" toggle — the reliable "a curated path rendered" signal. */
-const pathDepthToggle = (page: Page) => page.getByRole('tablist', { name: /Path depth/i })
+/** Your path renders a persona's curated journey with an Essentials / Full track "Path depth"
+ * switch (a radio group) — the reliable "a curated path rendered" signal. Since 4.229 the Learn
+ * page has five tabs (Your path, Role map, All modules, My work, Updates); ?mode=mypath opens
+ * Your path. */
+const pathDepthToggle = (page: Page) => page.getByRole('radiogroup', { name: /Path depth/i })
+
+const expectTabSelected = (page: Page, name: string) =>
+  expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true', {
+    timeout: 25000,
+  })
 
 test.describe('Learn — My Path (persona journey) view', () => {
   for (const persona of ['executive', 'developer', 'architect', 'ops'] as const) {
@@ -72,17 +79,25 @@ test.describe('Learn — My Path (persona journey) view', () => {
       await seedPersona(page, persona)
       await page.goto('/learn?mode=mypath')
 
-      // The Path-depth toggle only renders when a curated persona journey is
-      // shown — proving My Path (not the Browse catalog) is the landing view.
+      // The Path-depth switch only renders when a curated persona journey is
+      // shown — proving Your path (not the All modules catalog) is the landing view.
       // The lazy chunk can take a few seconds cold.
       await expect(pathDepthToggle(page)).toBeVisible({ timeout: 25000 })
 
-      // The mode switch exposes both My Path (active) and the Browse escape.
-      await expect(page.getByRole('button', { name: /^Recommended order/ })).toBeVisible()
-      await expect(page.getByRole('button', { name: /^All modules/ })).toBeVisible()
+      // The tab bar exposes both Your path (active) and the All modules escape.
+      await expectTabSelected(page, 'Your path')
+      await expect(page.getByRole('tab', { name: 'All modules', exact: true })).toBeVisible()
 
-      // The meta line summarises the curated path as "<label> · N modules · ~Nh".
-      await expect(page.getByText(/\d+ modules · ~\d+h/).first()).toBeVisible()
+      // Each depth names its own duration: "Essentials 6h 30m", "Full track 12h".
+      await expect(pathDepthToggle(page).getByRole('radio', { name: /^Essentials/ })).toHaveText(
+        /^Essentials \d+(h|m)/
+      )
+      await expect(pathDepthToggle(page).getByRole('radio', { name: /^Full track/ })).toHaveText(
+        /^Full track \d+(h|m)/
+      )
+      // The five stages list the modules of the path.
+      await expect(page.getByTestId('your-path')).toBeVisible()
+      await expect(page.locator('[data-record-tag]').first()).toBeVisible()
     })
   }
 
@@ -93,21 +108,23 @@ test.describe('Learn — My Path (persona journey) view', () => {
     // Same curated-journey affordance as the other personas — proves curious is
     // NOT dumped into the full catalog.
     await expect(pathDepthToggle(page)).toBeVisible({ timeout: 25000 })
+    await expectTabSelected(page, 'Your path')
   })
 
   test('the Browse escape reveals the full catalog', async ({ page }) => {
     // Replaces the old curious "Show me everything" escape (removed in the
-    // redesign): "Browse all" is now the explicit way to leave the curated path
-    // and see the whole catalog.
+    // redesign): the notice's "Open catalog" is the explicit way to leave the
+    // curated path and see the whole catalog (All modules).
     await seedPersona(page, 'curious')
     await page.goto('/learn?mode=mypath')
     await expect(pathDepthToggle(page)).toBeVisible({ timeout: 25000 })
 
-    await page.getByRole('button', { name: /^All modules/ }).click()
+    await page.getByRole('button', { name: /^Open catalog/ }).click()
 
     // Catalog is now shown: its search filter appears and the curated Path-depth
-    // toggle is gone.
-    await expect(page.getByRole('textbox', { name: /Search modules/i })).toBeVisible({
+    // switch is gone.
+    await expectTabSelected(page, 'All modules')
+    await expect(page.getByRole('searchbox', { name: /Search modules/i })).toBeVisible({
       timeout: 8000,
     })
     await expect(pathDepthToggle(page)).toHaveCount(0)
@@ -115,30 +132,31 @@ test.describe('Learn — My Path (persona journey) view', () => {
 
   test('researcher also lands on My Path (the redesign unified the default)', async ({ page }) => {
     // The old behavior — researcher forced onto the stack catalog — no longer
-    // exists; every persona now defaults to My Path.
+    // exists; every persona now defaults to Your path.
     await seedPersona(page, 'researcher')
     await page.goto('/learn?mode=mypath')
 
     await expect(pathDepthToggle(page)).toBeVisible({ timeout: 25000 })
-    await expect(page.getByRole('button', { name: /^All modules/ })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'All modules', exact: true })).toBeVisible()
   })
 
   test('null persona lands on My Path with no curated path yet', async ({ page }) => {
     await seedPersona(page, null)
     await page.goto('/learn?mode=mypath')
 
-    // My Path is the default mode, but with no persona there is no curated path,
-    // so the Path-depth toggle is absent — the user is prompted to pick a role.
-    await expect(page.getByRole('button', { name: /^Recommended order/ })).toBeVisible({
-      timeout: 25000,
-    })
+    // Your path is the tab, but with no persona there is no curated path, so the
+    // Path-depth switch is absent — the user is prompted to pick a role.
+    await expectTabSelected(page, 'Your path')
+    await expect(
+      page.getByText('Pick a role in the top bar for a guided path, or browse every module.')
+    ).toBeVisible()
     await expect(pathDepthToggle(page)).toHaveCount(0)
   })
 
   test('ops My Path shows the curated journey with switchable depth', async ({ page }) => {
     // Replaces the old "Try in playground" per-card test (that affordance was
     // removed from My Path in the redesign). Verifies the curated path renders
-    // and its Essentials⇄Full depth toggle actually switches.
+    // and its Essentials / Full track switch actually switches.
     await seedPersona(page, 'ops')
     await page.goto('/learn?mode=mypath')
 
@@ -146,19 +164,27 @@ test.describe('Learn — My Path (persona journey) view', () => {
     await expect(toggle).toBeVisible({ timeout: 25000 })
 
     // Essentials is the default; switching to Full is honored (reflected in ?tier=).
-    await toggle.getByRole('tab', { name: /Full/i }).click()
+    await expect(toggle.getByRole('radio', { name: /^Essentials/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+    await toggle.getByRole('radio', { name: /^Full track/ }).click()
     await expect(page).toHaveURL(/tier=full/)
+    await expect(toggle.getByRole('radio', { name: /^Full track/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
   })
 
-  test('researcher taxonomy filter lives in Browse’s Advanced tray', async ({ page }) => {
-    // The algorithm/standard taxonomy filter moved from a standalone strip into
-    // the Browse catalog's Advanced tray (BrowseAllView).
+  test('researcher taxonomy filter lives in All modules’ filter column', async ({ page }) => {
+    // The algorithm/standard taxonomy filter is a closed group ("Algorithm and
+    // standard") of the All modules filter column (BrowseAllView).
     await seedPersona(page, 'researcher')
     await page.goto('/learn?mode=browse')
 
-    // Open the Advanced tray, then the taxonomy region appears.
+    // Open the group, then the taxonomy region appears.
     await page
-      .getByRole('button', { name: /Advanced/i })
+      .getByRole('button', { name: /^Algorithm and standard/ })
       .first()
       .click()
     const region = page.getByRole('region', {
