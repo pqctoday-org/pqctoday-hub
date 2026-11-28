@@ -50,10 +50,12 @@ for (const route of BUSINESS_TOOL_ROUTES) {
     // The one-line notice (what the content is and is not) comes before the tool; it replaced the limits card.
     await expect(page.locator('[data-fixed-line="notice"]')).toContainText('About this content')
 
-    const footer = page.getByTestId('business-capability-footer')
-    await expect(footer).not.toHaveAttribute('open', '')
-    await footer.locator('summary').click()
-    await expect(footer).toHaveAttribute('open', '')
+    // 4.229.0: the checklist lives in the tool page's closed "Production tool capabilities" section.
+    const section = page.locator('[data-closed-section="production-tool-capabilities"]')
+    await expect(section).toHaveAttribute('data-open', 'false')
+    await section.getByRole('button', { name: /Production tool capabilities/ }).click()
+    await expect(section).toHaveAttribute('data-open', 'true')
+    const footer = section.getByTestId('business-capability-footer')
     const items = footer.locator('ul > li')
     await expect(items).toHaveCount(spec!.requiredCapabilities.length)
     await expect(items).toHaveText(spec!.requiredCapabilities)

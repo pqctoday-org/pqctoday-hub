@@ -226,9 +226,13 @@ test.describe('registers and matrices', () => {
   test('the catalogue start-here sequence is a row of links', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/business/tools')
-    const strip = page.locator('ol[data-block="12"]').first()
+    // 4.229.0: the start-here sequence is the At a glance tiles; each tile is a link to its tool.
+    const strip = page.getByRole('region', { name: 'At a glance' })
     await expect(strip).toBeVisible({ timeout: 30_000 })
-    expect(await strip.getByRole('link').count()).toBeGreaterThan(2)
-    expect(await strip.getByRole('button').count()).toBe(0)
+    const tiles = strip.locator('[data-stat-tile]')
+    const tileCount = await tiles.count()
+    expect(tileCount).toBeGreaterThan(2)
+    await expect(tiles.locator('a[href^="/business/tools/"]')).toHaveCount(tileCount)
+    expect(await strip.locator('[data-stat-tile] button').count()).toBe(0)
   })
 })

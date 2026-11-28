@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { injectAxe, checkA11y } from 'axe-playwright'
 import { test } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { closeSetup, openSetup } from './helpers/setupSheet'
 
 /**
  * ROI calculator: the learner enters their own count of systems or products.
@@ -33,6 +34,8 @@ const horizontalOverflow = (page: Page) =>
 
 async function checkOwnCount(page: Page) {
   await page.goto(ROUTE)
+  // On a phone the inputs are in the Setup sheet (from 768 px they are in the page).
+  await openSetup(page)
   const field = page.getByLabel(COUNT_LABEL)
   await expect(field).toBeVisible({ timeout: 20_000 })
 
@@ -45,7 +48,8 @@ async function checkOwnCount(page: Page) {
   await field.fill('120')
   await expect(page.getByText('Example: change to your own count')).toBeHidden()
   await expect(page.getByText(/Capex: 120 systems or products \(entered by you\)/)).toBeVisible()
-  await expect(page.getByText(/× \$75K = \$9\.0M/)).toBeVisible()
+  // The shared money format drops a trailing .0: 120 × $75K = $9M.
+  await expect(page.getByText(/× \$75K = \$9M /)).toBeVisible()
 
   // A bad entry is explained and the figures keep the last valid count.
   await field.fill('abc')
@@ -67,6 +71,7 @@ async function checkOwnCount(page: Page) {
   await field.fill('120')
 
   // The markdown download carries the count, its unit and its source.
+  await closeSetup(page)
   const download = page.waitForEvent('download')
   await chooseDownload(page, 'md')
   const file = await download
@@ -80,6 +85,7 @@ async function checkOwnCount(page: Page) {
   // Saved, then restored after a reload.
   await expect(page.getByText(/^Saved/).first()).toBeVisible({ timeout: 10_000 })
   await page.reload()
+  await openSetup(page)
   await expect(page.getByLabel(COUNT_LABEL)).toHaveValue('120')
   await expect(page.getByText('Example: change to your own count')).toBeHidden()
 
@@ -106,6 +112,9 @@ test('phone 375 px: a full-width numeric field, the unit under it and no sideway
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto(ROUTE)
+  // The inputs open from the one Setup row as a bottom sheet.
+  await openSetup(page)
+  await expect(page.getByRole('dialog', { name: 'Setup' })).toBeVisible()
   const field = page.getByLabel(COUNT_LABEL)
   await expect(field).toBeVisible({ timeout: 20_000 })
   const box = await field.boundingBox()

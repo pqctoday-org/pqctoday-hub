@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
 import { AccordionGroup, CardGrid, StatTiles, TimelineLanes } from './blocks'
 
 describe('optional props added for the Threats and Compliance pages', () => {
@@ -17,6 +18,38 @@ describe('optional props added for the Threats and Compliance pages', () => {
     expect(screen.getByText('caveat')).toBeInTheDocument()
     expect(screen.getByText('one')).toBeInTheDocument()
     expect(screen.getByText('B')).toBeInTheDocument()
+  })
+
+  it('StatTile.href makes the tile a link (not a button) that still runs onSelect', () => {
+    const onSelect = vi.fn()
+    render(
+      <MemoryRouter>
+        <StatTiles
+          title="Essentials"
+          tiles={[
+            {
+              id: 'a',
+              label: 'Charter',
+              value: '1',
+              href: '/business/tools/a',
+              action: 'Open ›',
+              onSelect,
+            },
+            { id: 'b', label: 'External', value: '2', href: 'https://example.org/b' },
+          ]}
+        />
+      </MemoryRouter>
+    )
+    const inside = screen.getByRole('link', { name: /Charter/ })
+    expect(inside).toHaveAttribute('href', '/business/tools/a')
+    expect(screen.getByText('Open ›')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /External/ })).toHaveAttribute(
+      'href',
+      'https://example.org/b'
+    )
+    expect(screen.queryByRole('button', { name: /Charter|External/ })).not.toBeInTheDocument()
+    fireEvent.click(inside)
+    expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
   it('LaneItem.chips renders after the label, with and without an open handler', () => {

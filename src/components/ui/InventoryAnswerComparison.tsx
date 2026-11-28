@@ -15,12 +15,11 @@ export function InventoryAnswerComparison({
   const unknown = Boolean(input.currentCryptoUnknown)
   const alternative = unknown ? 'Use a sample RSA-2048 inventory' : 'Mark algorithms as unknown'
 
+  // The report's closed "Compare one assessment answer" section is the only disclosure: a second
+  // toggle with the same name inside it would hide the buttons behind a duplicate control.
   return (
-    <details className="glass-panel mt-4 p-3 text-sm print:hidden">
-      <summary className="flex min-h-[36px] cursor-pointer items-center font-semibold">
-        Compare one assessment answer
-      </summary>
-      <p className="my-2 text-muted-foreground">
+    <div className="text-sm print:hidden">
+      <p className="mb-2 text-muted-foreground">
         See how the recommendations respond to a change in your answer about algorithms in use. This
         comparison keeps every other answer fixed and leaves your saved assessment intact.
       </p>
@@ -72,6 +71,6 @@ export function InventoryAnswerComparison({
           </div>
         )}
       </div>
-    </details>
+    </div>
   )
 }

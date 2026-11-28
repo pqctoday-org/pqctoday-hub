@@ -9,7 +9,7 @@
  */
 import { businessToolsHeading } from './BusinessToolsRouteState'
 import { useMemo, useEffect, useCallback, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
 import { filterBusinessTools } from '@/data/businessToolFilters'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
@@ -89,7 +89,6 @@ const GROUP_MODE_ITEMS: { value: GroupMode; label: string }[] = [
 
 export const BusinessToolsGrid = () => {
   const isMobileShell = useIsMobileShell()
-  const navigate = useNavigate()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const startHere = getBusinessRoleSequence(selectedPersona)
   const savedTools = useBookmarkStore((s) => s.myBusinessTools)
@@ -511,7 +510,9 @@ export const BusinessToolsGrid = () => {
         value: String(st.step),
         hint: BUSINESS_TOOLS.find((t) => t.id === st.id)?.name,
         action: 'Open tool ›',
-        onSelect: () => navigate(`/business/tools/${st.id}`, { state: toolLinkState }),
+        // Each essential opens another page, so it is a link (it can open in a new tab).
+        href: `/business/tools/${st.id}`,
+        hrefState: toolLinkState,
       }))}
     />
   )

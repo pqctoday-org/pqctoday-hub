@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Link } from 'react-router'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { MAX_PRODUCT_COUNT, type ProductCountSource } from './roiProductCount'
 
 interface ProductCountFieldProps {
@@ -47,7 +49,8 @@ export const ProductCountField: React.FC<ProductCountFieldProps> = ({
         </span>
       )}
     </div>
-    <input
+    {/* The shared field (44 px tall on a phone); its message line is this field's own status line. */}
+    <Input
       id="roi-products"
       type="text"
       inputMode="numeric"
@@ -65,11 +68,7 @@ export const ProductCountField: React.FC<ProductCountFieldProps> = ({
         .filter(Boolean)
         .join(' ')}
       maxLength={20}
-      className={`h-11 w-full rounded-md border bg-muted px-3 py-2 font-mono text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 md:h-10 md:text-sm ${
-        error
-          ? 'border-destructive/60 focus-visible:ring-destructive'
-          : 'border-input focus-visible:ring-primary'
-      }`}
+      className={cn('font-mono text-base md:text-sm', error && 'border-destructive')}
     />
     <p id="roi-products-help" className="mt-1.5 text-xs text-muted-foreground">
       Count of product or system instances you plan to migrate (a whole number from 1 to{' '}
