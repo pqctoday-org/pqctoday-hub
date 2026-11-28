@@ -16,6 +16,10 @@ import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
 import { ListPageLoading } from './components/grammar/ListPageLoading'
 import { BusinessToolsRouteState } from './components/BusinessCenter/BusinessToolsRouteState'
+import {
+  SimulationRouteBoundary,
+  SimulationRouteLoading,
+} from './components/Simulation/SimulationRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
@@ -444,7 +448,23 @@ function App() {
         path="report"
         element={
           <ErrorBoundary>
-            <ReportView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Report"
+                  title="PQC Assessment Report"
+                  summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+                  filters={['Filters']}
+                  sections={[
+                    { title: 'Do this first' },
+                    { title: 'CSWP.39 view of this report' },
+                    { title: 'Prioritised backlog' },
+                  ]}
+                />
+              }
+            >
+              <ReportView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -456,7 +476,28 @@ function App() {
           </ErrorBoundary>
         }
       >
-        <Route index element={<BusinessCenterView />} />
+        <Route
+          index
+          element={
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Planning"
+                  title="Command Center"
+                  summary="Your PQC readiness command center."
+                  filters={['Filters']}
+                  showTiles={false}
+                  sections={[
+                    { title: 'CSWP.39 crypto-agility plan' },
+                    { title: 'Architecture pack' },
+                  ]}
+                />
+              }
+            >
+              <BusinessCenterView />
+            </Suspense>
+          }
+        />
         <Route
           path="tools"
           element={
@@ -602,9 +643,11 @@ function App() {
           <Route
             path="/simulation"
             element={
-              <ErrorBoundary>
-                <SimulationView />
-              </ErrorBoundary>
+              <SimulationRouteBoundary>
+                <Suspense fallback={<SimulationRouteLoading />}>
+                  <SimulationView />
+                </Suspense>
+              </SimulationRouteBoundary>
             }
           />
 

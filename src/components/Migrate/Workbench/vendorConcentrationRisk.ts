@@ -150,3 +150,32 @@ export function useVendorConcentrationRisks(): RiskCard[] {
     ]
   }, [selectedIds])
 }
+
+/** How many vendors in scope are headquartered in each country (the same scope as the HQ tile), largest first. */
+export function useVendorHqCounts(): { label: string; value: number }[] {
+  const selectedIds = useSelectedProductIds()
+  return useMemo(() => {
+    const selectedSet = new Set(selectedIds)
+    const vendors =
+      selectedSet.size > 0
+        ? [
+            ...new Set(
+              softwareData
+                .filter((p) => selectedSet.has(p.productId))
+                .map((p) => p.vendorId)
+                .filter((id): id is string => Boolean(id))
+            ),
+          ]
+            .map((id) => vendorMap.get(id))
+            .filter((v): v is NonNullable<typeof v> => Boolean(v))
+        : [...vendorMap.values()].filter((v) => (v.productCount ?? 0) > 0)
+    const byCountry = new Map<string, number>()
+    for (const v of vendors) {
+      if (!v.hqCountry) continue
+      byCountry.set(v.hqCountry, (byCountry.get(v.hqCountry) ?? 0) + 1)
+    }
+    return [...byCountry.entries()]
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+  }, [selectedIds])
+}

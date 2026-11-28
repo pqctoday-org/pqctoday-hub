@@ -91,9 +91,13 @@ import { getScenario } from './autorun/scenarioConfig'
 import { transformationStatus } from './autorun/transformationStatus'
 import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
+import { SimulationStartBar } from './SimulationStartBar'
 import { SimTermsPanel } from './SimTermsPanel'
 import { EmbedLoading } from './EmbedLoading'
 import {
+  BlockFrame,
+  NoticeLine,
+  PageHeader,
   PageTabBar,
   RoleButton,
   StepStrip,
@@ -1820,6 +1824,7 @@ export function SimulationView() {
   const phaseStripSteps: StripStep[] = [
     ...LIFECYCLE.map((p): StripStep => {
       const fp = FRAMEWORK_PHASES[p]
+      const steps = phaseStepStats(p)
       const dlv = frameworkLevelOf(p) // 0–4 on the framework's own ladder
       const owner = Object.values(ROLE_CROSSWALK).some(
         (r) => r.phases.includes(p) && r.persona === seat
@@ -1829,6 +1834,7 @@ export function SimulationView() {
       return {
         id: p,
         label: fp.name,
+        countLabel: `${steps.done}/${steps.total}`,
         mark: String(fp.number ?? '◆'),
         detail: `${standing} · ${MATURITY_LEVEL_NAMES[dlv]}${owner ? ' · you' : ''}`,
         extra:
@@ -1850,7 +1856,7 @@ export function SimulationView() {
       id: 'foundations',
       label: 'Foundations',
       mark: '◆',
-      detail: `${sel === 'foundations' ? 'active' : 'spanning'} · L${levelOf('foundations')}`,
+      detail: `${sel === 'foundations' ? 'active' : 'spanning'} · L${levelOf('foundations')} · maturity · KPIs · agility · reg-mapping · skills`,
     },
   ]
   // The run is COMPLETE only when every phase reaches its own top band (full maturity) — not
@@ -2307,45 +2313,7 @@ export function SimulationView() {
   if (!assessSnap && !hasRestoredRun) {
     return (
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
-        <header className="flex shrink-0 flex-wrap items-center gap-3 bg-foreground px-4 py-2 text-background">
-          {/* NEW-locked-header-clip (mobile-only): this early-return header has
-              no md: gate at all (a visitor with no saved assessment sees it on
-              any viewport), so unlike the desktop full-board header below it
-              must not pin itself to its unwrapped max-content width on phones —
-              that pushed the framework-attribution link off the right edge of a
-              390px viewport with no way to scroll to it. */}
-          <div className="flex shrink-0 items-center gap-2 max-md:shrink max-md:min-w-0">
-            <BrandLogo variant="emblem" size={60} />
-            <div className="max-md:min-w-0">
-              <div className="whitespace-nowrap text-[13.5px] font-extrabold">PQC Today Sim</div>
-              {/* 2026-08-02 — subtitle + framework attribution merged into one line
-                (was 2 lines); the version stays a real link, just compacted. */}
-              <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70 max-md:truncate">
-                Migration Sim ·{' '}
-                <a
-                  href={FRAMEWORK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`${FRAMEWORK_NAME} ${FRAMEWORK_VERSION} — ${FRAMEWORK_AUTHOR} (${FRAMEWORK_LICENSE})`}
-                  className="underline decoration-dotted underline-offset-2 hover:text-background/80"
-                >
-                  {FRAMEWORK_VERSION} ↗
-                </a>
-              </div>
-            </div>
-          </div>
-          <Link
-            to="/"
-            aria-label="Exit to hub"
-            onClick={() => {
-              autoRunPlayer.stop()
-              markSimExited()
-            }}
-            className="ml-auto flex h-auto items-center rounded-full border border-background/20 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background/70 hover:bg-background/10"
-          >
-            ← HUB
-          </Link>
-        </header>
+        <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
         {/* The card is centred with auto margins, not items-center: when it is
             taller than the screen (a phone) auto margins collapse to zero, so it
             starts below the header and the page scrolls, instead of the card
@@ -2356,79 +2324,81 @@ export function SimulationView() {
             className="m-auto w-full max-w-xl text-center"
             data-testid="sim-start-card"
           >
-            <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-primary">
-              Choose how to start
-            </span>
-            <h1 className="type-section-title mt-2">
-              Practise on a sample organization, or run it on your own
-            </h1>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-              Explore migration priorities and delivery choices using a fictional organization, or
-              the sector, size and jurisdiction you entered in an assessment. The simulation is a
-              planning exercise; it does not scan your business or verify its exposure or costs.
-            </p>
-            <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:flex-row sm:justify-center">
-              <Link
-                to="/assess"
-                onClick={() => markSimResume()}
-                className={roleButtonClass('primary')}
-              >
-                Start the assessment
-              </Link>
-              <Link
-                to="/report"
-                onClick={() => markSimResume()}
-                className={roleButtonClass('secondary')}
-              >
-                View report
-              </Link>
-            </div>
-            <div className="mt-3 space-y-2">
-              <RoleButton
-                emphasis="primary"
-                onClick={() => {
-                  loadSampleOrg()
-                  setPlayModalOpen(true)
-                }}
-                className="w-full"
-              >
-                ▶ Watch the full migration (sample org)
-              </RoleButton>
-              {/* W5.3 — an imported run must be reachable BEFORE this gate.
+            <PageHeader
+              eyebrow="Simulation"
+              title="Mission Control"
+              titleClassName="page-title"
+              summary="Practise on a sample organization, or run it on your own"
+            />
+            <NoticeLine
+              className="mt-3"
+              text="The simulation is a planning exercise."
+              more="Explore migration priorities and delivery choices using a fictional organization, or the sector, size and jurisdiction you entered in an assessment. It does not scan your business or verify its exposure or costs."
+            />
+            <BlockFrame title="Choose how to start" className="mt-4">
+              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:justify-center">
+                <Link
+                  to="/assess"
+                  onClick={() => markSimResume()}
+                  className={roleButtonClass('secondary')}
+                >
+                  Start the assessment
+                </Link>
+                <Link
+                  to="/report"
+                  onClick={() => markSimResume()}
+                  className={roleButtonClass('secondary')}
+                >
+                  View report
+                </Link>
+              </div>
+              <div className="mt-3 space-y-2">
+                <RoleButton
+                  emphasis="primary"
+                  onClick={() => {
+                    loadSampleOrg()
+                    setPlayModalOpen(true)
+                  }}
+                  className="w-full"
+                >
+                  ▶ Watch the full migration (sample org)
+                </RoleButton>
+                {/* W5.3 — an imported run must be reachable BEFORE this gate.
                   A save carries its own scenario (size/sector/country), so
                   requiring a fresh assessment first made a shared or restored
                   run unopenable in a clean browser. */}
-              <RoleButton onClick={() => importFileRef.current?.click()} className="w-full">
-                Import a saved run
-              </RoleButton>
-              <input
-                ref={importFileRef}
-                type="file"
-                accept="application/json,.json"
-                aria-label="Saved simulation file"
-                onChange={onImportFile}
-                className="hidden"
-                aria-hidden="true"
-              />
-              <RoleButton onClick={loadSampleOrg} className="w-full">
-                Explore with a sample organization
-              </RoleButton>
-              <p
-                className="mt-2 text-[11px] leading-relaxed text-muted-foreground"
-                data-testid="sim-landing-length"
-              >
-                The Executive Overview takes {fmtMinutes(getLandingMinutes().walkthrough)}, or start
-                with the {fmtMinuteAdj(getLandingMinutes().intro)} intro. The overview explores
-                decisions and sample documents. The full migration game adds a simulation maturity
-                score and run grade. These describe the exercise, not verified organizational
-                readiness.
-              </p>
-              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                “Watch the full migration” loads a sample Finance &amp; Banking · US run — pick how
-                you'd like to play it. Run your own assessment anytime to use your self-reported
-                planning inputs instead.
-              </p>
-            </div>
+                <RoleButton onClick={() => importFileRef.current?.click()} className="w-full">
+                  Import a saved run
+                </RoleButton>
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label="Saved simulation file"
+                  onChange={onImportFile}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+                <RoleButton onClick={loadSampleOrg} className="w-full">
+                  Explore with a sample organization
+                </RoleButton>
+                <p
+                  className="mt-2 text-[11px] leading-relaxed text-muted-foreground"
+                  data-testid="sim-landing-length"
+                >
+                  The Executive Overview takes {fmtMinutes(getLandingMinutes().walkthrough)}, or
+                  start with the {fmtMinuteAdj(getLandingMinutes().intro)} intro. The overview
+                  explores decisions and sample documents. The full migration game adds a simulation
+                  maturity score and run grade. These describe the exercise, not verified
+                  organizational readiness.
+                </p>
+                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                  “Watch the full migration” loads a sample Finance &amp; Banking · US run — pick
+                  how you'd like to play it. Run your own assessment anytime to use your
+                  self-reported planning inputs instead.
+                </p>
+              </div>
+            </BlockFrame>
           </StickerCard>
         </main>
         {importConfirmation}
@@ -2851,15 +2821,9 @@ export function SimulationView() {
               </span>
               {/* 09-28 (WP6.6): End quarter was only on the phone Overview. */}
               {!autoRunPlayer.running && !autoRunPlayer.done && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={endQuarter}
-                  className="h-auto px-2 py-1 text-[11px] font-bold text-foreground"
-                >
+                <RoleButton emphasis="primary" onClick={endQuarter}>
                   End quarter →
-                </Button>
+                </RoleButton>
               )}
               <RunActionsMenu items={phoneMenuItems} triggerClassName={phoneMenuTrigger} />
             </div>
@@ -3483,15 +3447,9 @@ export function SimulationView() {
               phone run's clock only ever moved on a wrong pick — a silent
               difficulty change vs desktop. */}
           {!autoRunPlayer.running && !autoRunPlayer.done && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={endQuarter}
-              className="gap-1.5"
-            >
+            <RoleButton emphasis="primary" onClick={endQuarter}>
               End quarter →
-            </Button>
+            </RoleButton>
           )}
           <Link
             to="/"
@@ -3615,7 +3573,10 @@ export function SimulationView() {
           not incidental flex-wrap — row 1 is identity/context, row 2 is actions,
           so the split is predictable at any viewport width rather than only
           appearing once row 1's content happens to overflow. */}
-        <header className="flex shrink-0 flex-wrap items-center gap-3 bg-foreground px-4 py-2 text-background">
+        <header
+          aria-label="Simulation console"
+          className="flex shrink-0 flex-wrap items-center gap-3 bg-foreground px-4 py-2 text-background"
+        >
           <div className="flex shrink-0 items-center gap-2">
             <BrandLogo variant="emblem" size={60} />
             <div>
@@ -4565,13 +4526,9 @@ export function SimulationView() {
                     <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-muted-foreground">
                       Turn · Q{q} {year}
                     </span>
-                    <Button
-                      type="button"
-                      onClick={endQuarter}
-                      className="h-auto rounded-md bg-primary px-4 py-1.5 text-[12px] font-extrabold text-background"
-                    >
+                    <RoleButton emphasis="primary" onClick={endQuarter}>
                       End Quarter →
-                    </Button>
+                    </RoleButton>
                   </div>
                   <div className="mt-2 flex min-h-0 flex-1 flex-col">
                     <PageTabBar
@@ -4672,7 +4629,7 @@ export function SimulationView() {
                                 ↺ I’ll do it
                               </Button>
                             ) : (
-                              <Button
+                              <RoleButton
                                 type="button"
                                 onClick={delegateToAI}
                                 disabled={!canAffordDelegation}
@@ -4681,10 +4638,9 @@ export function SimulationView() {
                                     ? undefined
                                     : `Needs ${delegationCostM} game units — only ${availableBudgetM} units available. Do it yourself, or free up budget first.`
                                 }
-                                className="h-auto shrink-0 rounded-md bg-secondary px-2.5 py-1 text-[10.5px] font-bold text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 Auto-complete ▸ {delegationCostM} game units
-                              </Button>
+                              </RoleButton>
                             )}
                           </div>
                         )}
@@ -5229,9 +5185,7 @@ export function SimulationView() {
                                   onClick={() => canEmbedStep(ssStep) && openStep(ssStep)}
                                   className="mt-1 flex h-auto w-full items-center gap-2.5 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10"
                                 >
-                                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-primary/60">
-                                    For your sector
-                                  </span>
+                                  <Eyebrow className="shrink-0">For your sector</Eyebrow>
                                   <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
                                     {ss.label}
                                   </span>

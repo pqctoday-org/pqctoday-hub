@@ -5,6 +5,9 @@
 // tabs need.
 import { Suspense } from 'react'
 import { lazyWithRetry } from '@/utils/lazyWithRetry'
+import { FilterRow, ListPage } from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { NotMappedLens, type MigrateFrame } from './migrateFrame'
 
 const CryptoVulnerabilityWatch = lazyWithRetry(() =>
   import('@/components/BusinessCenter/tools/CryptoVulnerabilityWatch').then((m) => ({
@@ -12,10 +15,35 @@ const CryptoVulnerabilityWatch = lazyWithRetry(() =>
   }))
 )
 
-export function VulnerabilitiesTab() {
+export function VulnerabilitiesTab({ frame }: { frame: MigrateFrame }) {
+  const lens = <NotMappedLens />
   return (
-    <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
-      <CryptoVulnerabilityWatch inMigrate />
-    </Suspense>
+    <ListPage
+      className={frame.className}
+      header={frame.header}
+      notice={frame.notice}
+      tabs={frame.tabs}
+      tabPanel={frame.tabPanel}
+      filters={
+        frame.isPhone ? (
+          <div data-filter-part className="flex items-center gap-1.5">
+            <FilterDrawer filterContent={lens} activeFilterCount={0} onClearAll={() => {}} />
+          </div>
+        ) : (
+          <FilterRow
+            facetKey="vulns"
+            facets={[]}
+            value={null}
+            onFacetChange={() => {}}
+            lens={lens}
+          />
+        )
+      }
+      main={
+        <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
+          <CryptoVulnerabilityWatch inMigrate />
+        </Suspense>
+      }
+    />
   )
 }

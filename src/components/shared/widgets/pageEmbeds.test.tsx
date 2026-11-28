@@ -27,9 +27,9 @@ import { PatentsViewRedesign } from '@/components/Patents/redesign/PatentsViewRe
 
 const onLocation = vi.fn<(search: string) => void>()
 function LocationProbe() {
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
   useEffect(() => onLocation(search), [search])
-  return null
+  return <output data-testid="page-embed-location">{pathname}</output>
 }
 const lastSearch = () => onLocation.mock.lastCall?.[0]
 
@@ -125,8 +125,12 @@ describe('pages embedded in the simulation (NAV-2)', () => {
     expect(screen.getByTestId('explore-sim-note')).toBeInTheDocument()
     const notes = screen.getAllByText(/leaves the simulation ↗/)
     expect(notes.length).toBeGreaterThan(0)
-    // Each topic card says it leaves the simulation in its text; its one Open button does the leaving.
-    fireEvent.click(screen.getAllByRole('button', { name: /^Open / })[0]!)
+    const links = screen.getAllByRole('link', { name: /^Open / })
+    expect(links).toHaveLength(notes.length)
+    const timeline = screen.getByRole('link', { name: 'Open Global Migration Timeline' })
+    expect(timeline).toHaveAttribute('href', '/timeline')
+    fireEvent.click(timeline)
+    expect(screen.getByTestId('page-embed-location')).toHaveTextContent('/timeline')
     expect(onLeave).toHaveBeenCalledTimes(1)
   })
 })

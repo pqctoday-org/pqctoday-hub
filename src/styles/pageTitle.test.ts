@@ -42,7 +42,7 @@ describe('page-title style', () => {
     ['src/components/Playground/PlaygroundWorkshop.tsx', /titleClassName="page-title"/],
     // Every Playground page: the tool frame's header names the tool in the shared style.
     ['src/components/Playground/toolFrame/PlaygroundToolFrame.tsx', /titleClassName="page-title"/],
-    ['src/components/Simulation/SimulationView.tsx', /<h1 className="page-title /],
+    ['src/components/Simulation/SimulationView.tsx', /titleClassName="page-title"/],
     ['src/components/PKILearning/common/ModuleShell.tsx', /<h1 className="page-title">/],
     // The quiz setup names the class on the grammar's page header (part A), which draws the H1.
     ['src/components/PKILearning/modules/Quiz/QuizIntro.tsx', /titleClassName="page-title"/],

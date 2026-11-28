@@ -72,9 +72,9 @@ const productRows = () => document.querySelectorAll('[data-page-part="F"][data-r
 /** Open an area from the cards (the page starts on the areas, with none open). */
 const openArea = (label: string) =>
   fireEvent.click(screen.getByRole('button', { name: `Open area ${label}` }))
-/** Open a foundation from its row of choice chips. */
+/** Open a foundation from its facet pill in the left column. */
 const openFoundation = (label: string) =>
-  fireEvent.click(screen.getByRole('radio', { name: new RegExp(label) }))
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }))
 /** The record viewer of a record, by its title. */
 const viewerOf = (title: string) => screen.queryByLabelText(`Record: ${title}`)
 const closeViewer = (title: string) =>
@@ -116,8 +116,8 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add TLS key exchange to plan/i }))
     // The plan's summary is on the Plan tab
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
-    expect(screen.getByText('Planning coverage')).toBeInTheDocument()
-    expect(screen.getByText('0%')).toBeInTheDocument()
+    expect(screen.getByText(/Planning coverage, not readiness/)).toBeInTheDocument()
+    expect(screen.getByText(/^0% have a catalog example selected/)).toBeInTheDocument()
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })
@@ -138,7 +138,9 @@ describe('MigrationWorkbench (integration)', () => {
   it('foundation domains are reachable (catalog not orphaned)', () => {
     renderWorkbench()
     // the Foundations section lists the crypto-libraries bucket
-    expect(screen.getByRole('radio', { name: /Crypto libraries & frameworks/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^Crypto libraries & frameworks/ })
+    ).toBeInTheDocument()
   })
 
   it('Choose records a product in foundation/infrastructure domains (regression)', () => {
@@ -162,7 +164,7 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getAllByText('Foundations & infrastructure').length).toBeGreaterThan(0)
     // category shown as the row caption, with a per-product remove button
-    expect(screen.getByText('Crypto libraries & frameworks')).toBeInTheDocument()
+    expect(screen.getByText(/^Crypto libraries & frameworks/)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Remove .* from plan/i }).length).toBeGreaterThan(
       0
     )
@@ -225,9 +227,10 @@ describe('MigrationWorkbench (integration)', () => {
     useMigrateSelectionStore.setState({ plan: ['tls'], tab: 'plan' })
     renderWorkbench()
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
-    // The plan strip names the stage, and the stage shows its group.
-    expect(screen.getByRole('list', { name: 'Plan stages' })).toBeInTheDocument()
-    expect(screen.getAllByText('External-facing live traffic').length).toBeGreaterThan(1)
+    // The plan is an accordion of stages; the first stage is open and shows its group.
+    expect(
+      screen.getByRole('button', { name: /External-facing live traffic/, expanded: true })
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Export planning draft/i })).toBeInTheDocument()
   })
 
@@ -492,10 +495,10 @@ describe('MigrationWorkbench (integration)', () => {
         )!
         expect(withoutTlsDefault).toBeDefined()
         const { unmount } = renderStandaloneAt('/migrate')
-        fireEvent.click(screen.getByRole('button', { name: 'Filter by hybrid support' }))
-        expect(screen.getByRole('option', { name: 'Hybrid KEM API' })).toBeInTheDocument()
-        expect(screen.getByRole('option', { name: 'Composite signature API' })).toBeInTheDocument()
-        fireEvent.click(screen.getByRole('option', { name: 'Hybrid TLS by default' }))
+        // Hybrid support is a group of the facet column.
+        expect(screen.getByRole('button', { name: /^Hybrid KEM API/ })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /^Composite signature API/ })).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: /^Hybrid TLS by default/ }))
         expect(search()).toContain('facet=hybrid%3Atls-default')
         expect(tableRow(withoutTlsDefault.productId)).toBeNull()
         const reloaded = `/migrate${search()}`

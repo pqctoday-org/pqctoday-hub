@@ -36,7 +36,6 @@ import { ReportLockedOverlay } from './redesign/ReportLockedOverlay'
 import { KpiEmptyState, KpiPreviewSkeleton } from './redesign/ReportKpiStates'
 import { ReportVerdictBlock } from './redesign/ReportVerdictBlock'
 import { ReportUpgradeNudge } from './redesign/ReportUpgradeNudge'
-import { ReportControlDeck } from './redesign/ReportControlDeck'
 import { useThreatsData } from '../../hooks/useThreatsData'
 import { MigrationRoadmap } from './MigrationRoadmap'
 import { MigrationToolkit } from './MigrationToolkit'
@@ -403,20 +402,6 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                         {isComprehensive ? 'Comprehensive Assessment' : 'Quick Assessment'}
                       </span>
                     </div>
-
-                    {/* Control deck (redesign) — derived track label + persona lens.
-                      Hidden on shared/example views: the persona picker mutates the
-                      recipient's own global persona, which must not happen while
-                      they're looking at someone else's report. */}
-                    <ReportControlDeck fullTrack={isComprehensive} shared={shared} />
-                    {shared && (
-                      <p className="glass-panel p-4 text-sm text-muted-foreground">
-                        This shared assessment includes the sender's result and provided profile.
-                        Saved CBOMs, Simulation runs, assessment history, programme ownership,
-                        product selections and interactive ROI scenarios are not included. Current
-                        Hub catalogue examples are reference context, not the sender's inventory.
-                      </p>
-                    )}
 
                     {/* Persona verdict (redesign) — re-leads the result for the active role,
                       above the "Do this first" hero. */}

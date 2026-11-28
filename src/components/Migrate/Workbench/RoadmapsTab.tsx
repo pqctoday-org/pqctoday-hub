@@ -14,11 +14,18 @@ import { formatDate, formatNumberOrMissing } from '@/lib/format'
 import {
   Chip,
   DataTable,
+  FacetColumn,
   FilterRow,
+  ListPage,
   RecordList,
+  StatTiles,
+  ViewSwitch,
   metaDate,
+  type FacetColumnGroup,
   type FacetOption,
 } from '@/components/grammar'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { BARE_FRAME, NotMappedLens, type MigrateFrame } from './migrateFrame'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
 import { resolveProductRef, resolveVendorRef, vendorHasRoadmapCard } from './workbenchCatalog'
@@ -61,6 +68,8 @@ const enrichmentOnlyCount = [...enrichmentByVendorId.keys()].filter(
 ).length
 
 interface RoadmapsTabProps {
+  /** The header, notice band and tab strip the workbench fills once. */
+  frame?: MigrateFrame
   /** ?vendor= deep link: this vendor's record opens in the viewer. */
   focusVendorId?: string
   /** Identity of that link — a second link to the same vendor re-applies. */
@@ -76,6 +85,7 @@ interface RoadmapsTabProps {
 }
 
 export function RoadmapsTab({
+  frame = BARE_FRAME,
   focusVendorId,
   focusKey,
   openRef,
@@ -124,7 +134,11 @@ export function RoadmapsTab({
     else setLocalSupport(slug)
   }
   const [query, setQuery] = useState('')
-  const [view, setView] = useState<'cards' | 'table'>('cards')
+  const [view, setView] = useState<'rows' | 'table'>('rows')
+  // The evidence a vendor's row rests on: a published roadmap, or the analysis of other sources.
+  const [basisFilter, setBasisFilter] = useState<'Published roadmap' | 'Enrichment only' | null>(
+    null
+  )
 
   const myVendorIds = useMemo(() => {
     const ids = new Set<string>()
@@ -150,32 +164,6 @@ export function RoadmapsTab({
   )
   const counts = useMemo(() => supportCounts(all), [all])
 
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return ordered.filter(
-      (e) =>
-        (!supportWord || e.support === supportWord) &&
-        (!q || e.vendorName.toLowerCase().includes(q) || e.vendorId.toLowerCase().includes(q))
-    )
-  }, [ordered, query, supportWord])
-
-  const facets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
-    slug: supportSlug(w),
-    label: w,
-    count: counts[w],
-  }))
-  const activeFilter = [
-    supportWord ? `Support: ${supportWord}` : null,
-    query.trim() ? `Search: ${query.trim()}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const clearFilters = () => {
-    setSupport(null)
-    setQuery('')
-  }
-
-  const openTag = openTarget?.id ?? null
   // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
   // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
   const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null =>
@@ -184,6 +172,37 @@ export function RoadmapsTab({
       : enrichmentByVendorId.has(e.vendorId)
         ? 'Enrichment only'
         : null
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return ordered.filter(
+      (e) =>
+        (!supportWord || e.support === supportWord) &&
+        (!basisFilter || basisOf(e) === basisFilter) &&
+        (!q || e.vendorName.toLowerCase().includes(q) || e.vendorId.toLowerCase().includes(q))
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- basisOf reads module-level maps only
+  }, [ordered, query, supportWord, basisFilter])
+
+  const facets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
+    slug: supportSlug(w),
+    label: w,
+    count: counts[w],
+  }))
+  const activeFilter = [
+    supportWord ? `Support: ${supportWord}` : null,
+    basisFilter ? `Evidence: ${basisFilter}` : null,
+    query.trim() ? `Search: ${query.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const clearFilters = () => {
+    setSupport(null)
+    setBasisFilter(null)
+    setQuery('')
+  }
+
+  const openTag = openTarget?.id ?? null
   const chipsOf = (e: RoadmapEntry) => {
     const basis = basisOf(e)
     return (
@@ -199,48 +218,140 @@ export function RoadmapsTab({
     before: <Chip family="category" word="Vendor" />,
     meta: [
       myVendorIds.has(e.vendorId) ? 'Your vendor' : null,
-      e.empty ? 'No published roadmap or enrichment data yet.' : metaDate('Verified', e.verified),
+      e.empty ? null : metaDate('Verified', e.verified),
       `${e.productCount} ${e.productCount === 1 ? 'product' : 'products'}`,
-    ]
-      .filter((m): m is string => Boolean(m))
-      .slice(0, 2),
+    ].filter((m): m is string => Boolean(m)),
+    metaLimit: 3,
+    // Line 2 ends with the roadmap's own title; a vendor with none says so.
+    summary: e.empty
+      ? 'No published roadmap or enrichment data yet.'
+      : roadmapByVendorId.get(e.vendorId)?.find((r) => r.roadmapTitle)?.roadmapTitle || undefined,
     chips: chipsOf(e),
   })
 
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="type-small text-muted-foreground">
-        <span className="text-foreground">{roadmapByVendorId.size}</span> vendors with a published
-        PQC roadmap
-        {enrichmentOnlyCount > 0 && (
-          <>
-            {' '}
-            · <span className="text-foreground">{enrichmentOnlyCount}</span> more with
-            enrichment-derived info only
-          </>
-        )}
-        {COMMITTED_VENDOR_COUNT > 0 && (
-          <>
-            {' '}
-            · of <span className="text-foreground">{COMMITTED_VENDOR_COUNT}</span> vendors with a
-            stated PQC commitment
-          </>
-        )}
-        . Published-roadmap rows link to public evidence. Enrichment-only cards summarize extracted
-        context and are not themselves vendor roadmaps. Counts describe this catalog—not the whole
-        market—and source claims should be rechecked before use.
-      </p>
+  const searchProps = { value: query, onChange: setQuery, label: 'Filter vendor roadmaps' }
+  const supportRow = (withLens: boolean, withSearch: boolean) => (
+    <FilterRow
+      facetKey="support"
+      label="PQC support"
+      lens={withLens ? <NotMappedLens /> : undefined}
+      facets={facets}
+      value={supportWord ? supportSlug(supportWord) : null}
+      onFacetChange={setSupport}
+      search={withSearch ? searchProps : undefined}
+    />
+  )
+  const evidenceCount = (basis: 'Published roadmap' | 'Enrichment only') =>
+    all.filter((e) => basisOf(e) === basis).length
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'evidence-type',
+      title: 'Evidence type',
+      items: (['Published roadmap', 'Enrichment only'] as const).map((basis) => ({
+        id: basis,
+        label: basis,
+        count: evidenceCount(basis),
+        pressed: basisFilter === basis,
+        onToggle: (on: boolean) => setBasisFilter(on ? basis : null),
+      })),
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the vendors" />
+  const activeChips = [
+    ...(supportWord
+      ? [{ id: 'support', label: `Support: ${supportWord}`, onClear: () => setSupport(null) }]
+      : []),
+    ...(basisFilter
+      ? [{ id: 'basis', label: `Evidence: ${basisFilter}`, onClear: () => setBasisFilter(null) }]
+      : []),
+    ...(query.trim()
+      ? [{ id: 'q', label: `Search: ${query.trim()}`, onClear: () => setQuery('') }]
+      : []),
+  ]
 
-      <FilterRow
-        facetKey="support"
-        label="PQC support"
-        facets={facets}
-        value={supportWord ? supportSlug(supportWord) : null}
-        onFacetChange={setSupport}
-        search={{ value: query, onChange: setQuery, label: 'Filter vendor roadmaps' }}
-        view={{ value: view, onChange: setView }}
+  const filters = frame.isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            <NotMappedLens />
+            {supportRow(false, false)}
+            {facetColumn}
+          </>
+        }
+        activeFilterCount={activeChips.length}
+        onClearAll={clearFilters}
       />
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={searchProps}
+        />
+      </div>
+    </div>
+  ) : (
+    supportRow(true, true)
+  )
 
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="vendors and their roadmaps"
+      info="Published-roadmap rows link to public evidence. Enrichment-only cards summarize extracted context and are not themselves vendor roadmaps. Counts describe this catalog—not the whole market—and source claims should be rechecked before use."
+      tiles={[
+        {
+          id: 'published',
+          value: String(roadmapByVendorId.size),
+          label: 'vendors with a published PQC roadmap',
+          action: 'See the list ›',
+          pressed: basisFilter === 'Published roadmap',
+          onSelect: () =>
+            setBasisFilter(basisFilter === 'Published roadmap' ? null : 'Published roadmap'),
+        },
+        ...(enrichmentOnlyCount > 0
+          ? [
+              {
+                id: 'enrichment',
+                value: String(enrichmentOnlyCount),
+                label: 'more with enrichment-derived info only',
+                action: 'See the list ›',
+                pressed: basisFilter === 'Enrichment only',
+                onSelect: () =>
+                  setBasisFilter(basisFilter === 'Enrichment only' ? null : 'Enrichment only'),
+              },
+            ]
+          : []),
+        ...(COMMITTED_VENDOR_COUNT > 0
+          ? [
+              {
+                id: 'committed',
+                value: String(COMMITTED_VENDOR_COUNT),
+                label: 'vendors with a stated PQC commitment',
+                hint: 'the field this catalogue measures roadmaps against',
+              },
+            ]
+          : []),
+      ]}
+    />
+  )
+
+  const viewTools = (
+    <ViewSwitch
+      options={[
+        { value: 'rows', label: 'Rows' },
+        { value: 'table', label: 'Table' },
+      ]}
+      value={view}
+      onChange={setView}
+    />
+  )
+
+  const main = (
+    <>
       {openNotFound && dismissedNotice !== openToken && (
         <DeepLinkNotice
           kind="not-found"
@@ -249,11 +360,11 @@ export function RoadmapsTab({
         />
       )}
 
-      {view === 'cards' ? (
+      {view === 'rows' ? (
         <RecordList
           title="Vendor roadmaps"
           hideTitle={false}
-          aside={`${rows.length.toLocaleString('en-GB')} vendors`}
+          aside={viewTools}
           rows={rows}
           total={rows.length}
           toRow={rowOf}
@@ -266,7 +377,8 @@ export function RoadmapsTab({
       ) : (
         <DataTable
           title="Vendor roadmaps"
-          hideTitle
+          hideTitle={false}
+          aside={viewTools}
           rows={rows}
           pageSize={25}
           getTag={(e) => e.vendorId}
@@ -299,8 +411,23 @@ export function RoadmapsTab({
           ]}
         />
       )}
+    </>
+  )
 
-      <MigrateRecordViewer tag={openTag} onOpen={setOpen} />
-    </div>
+  return (
+    <ListPage
+      className={frame.className}
+      header={frame.header}
+      notice={frame.notice}
+      tabs={frame.tabs}
+      tabPanel={frame.tabPanel}
+      filters={filters}
+      activeFilters={{ filters: activeChips, onClearAll: clearFilters }}
+      tiles={tiles}
+      facets={frame.isPhone ? undefined : facetColumn}
+      facetsLabel="Filter the vendors"
+      main={main}
+      viewer={<MigrateRecordViewer tag={openTag} onOpen={setOpen} />}
+    />
   )
 }
