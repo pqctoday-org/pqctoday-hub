@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
   version: '1.4.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-25',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),

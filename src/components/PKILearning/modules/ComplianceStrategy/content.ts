@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'compliance-strategy',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
   // IR 8547 added 2026-08-22: relatedStandards asserts a date or version for it, so
   // nothing could check that deprecation-timeline claim without it being declared.
 

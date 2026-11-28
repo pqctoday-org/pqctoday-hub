@@ -10,7 +10,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-pqc-migration',
   version: '1.0.0',
-  lastEdited: '2026-11-21',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('ProjectEleven-Quantum-Threat-Blockchains-2026'),

@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'energy-utilities-pqc',
   version: '1.0.0',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),

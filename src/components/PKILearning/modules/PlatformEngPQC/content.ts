@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'platform-eng-pqc',
   version: '1.0.3',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-26',
+  lastEdited: '2026-11-28',
 
   standards: [
     getStandard('FIPS 203'),

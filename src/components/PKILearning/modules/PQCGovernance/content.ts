@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-governance',
   version: '1.0.1',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-11-28',
 
   standards: [
     // Governance documents first, algorithm specifications after. This module's
