@@ -973,11 +973,13 @@ const sameSet = (a: string[], b: string[]) =>
 /** One card that pages "Question 1 of 2"; options in a fixed order; feedback after choosing. */
 export function CheckYourself({
   questions,
+  caption,
   className,
   controller,
   finish,
 }: {
   questions: CheckQuestion[]
+  caption?: string
   className?: string
   /** Controlled: choose, then Check answer; the options lock once checked. Without it the feedback follows the choice. */
   controller?: CheckYourselfController
@@ -1020,6 +1022,7 @@ export function CheckYourself({
       <p className="type-eyebrow">
         Question {index + 1} of {questions.length}
       </p>
+      {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
       {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
       <p className="type-body font-semibold mt-1">{q.prompt}</p>
       {several && <p className="type-small text-muted-foreground">Select all that apply</p>}
@@ -1174,6 +1177,20 @@ export function RecordExportBar({
   className,
 }: RecordExportBarProps) {
   const [menu, setMenu] = React.useState(false)
+  const [failedFormat, setFailedFormat] = React.useState<string>()
+  const attempt = React.useRef(0)
+  const failed = downloads.find((format) => format.id === failedFormat)
+  const download = async (format: (typeof downloads)[number]) => {
+    const current = ++attempt.current
+    setFailedFormat(undefined)
+    setMenu(false)
+    trigger.current?.focus()
+    try {
+      await format.onSelect()
+    } catch {
+      if (attempt.current === current) setFailedFormat(format.id)
+    }
+  }
   const pinFromFrame = React.useContext(PinSaveOnPhoneContext)
   const pinned = pinSave ?? pinFromFrame
   const root = React.useRef<HTMLDivElement>(null)
@@ -1249,16 +1266,21 @@ export function RecordExportBar({
                   key={d.id}
                   emphasis="quiet"
                   role="menuitem"
-                  onClick={() => {
-                    setMenu(false)
-                    d.onSelect()
-                  }}
+                  onClick={() => void download(d)}
                 >
                   {d.label}
                 </RoleButton>
               ))}
             </div>
           )}
+        </div>
+      )}
+      {failed && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 type-small">
+          <span>The {failed.label} download could not be created.</span>
+          <RoleButton disabled={disabled} onClick={() => void download(failed)}>
+            Try again
+          </RoleButton>
         </div>
       )}
       {onPrint && (
