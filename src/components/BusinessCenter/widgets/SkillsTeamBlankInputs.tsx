@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { FramePanel, PickerField, RoleButton, SwitchField } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   FTE_PER_CRYPTO_INSTANCES,
@@ -41,9 +43,10 @@ export function SkillsTeamBlankInputs({
             value={inputs.sizingPhase ?? ''}
             onChange={(value) => update('sizingPhase', value)}
           />
-          <label className="text-sm font-medium">
+          <label htmlFor="blank-team-estate" className="text-sm font-medium">
             Estate-size estimate
             <Input
+              id="blank-team-estate"
               type="number"
               required
               min={1}
@@ -54,9 +57,10 @@ export function SkillsTeamBlankInputs({
               onChange={(event) => update('estateInstances', event.target.value)}
             />
           </label>
-          <label className="text-sm font-medium">
+          <label htmlFor="blank-team-fte" className="text-sm font-medium">
             {ROLE_CROSSWALK.qrpm.label} allocated FTE
             <Input
+              id="blank-team-fte"
               type="number"
               min={0}
               step={0.01}
@@ -68,18 +72,15 @@ export function SkillsTeamBlankInputs({
             <label className="text-sm font-medium" htmlFor="blank-team-source-role">
               Sourcing per role
             </label>
-            <select
-              id="blank-team-source-role"
-              className="h-11 w-full rounded-md border border-border bg-background px-3 text-sm"
-              value={role}
-              onChange={(event) => setRole(event.target.value as FrameworkRoleId)}
-            >
-              {ALLOCATION_ROLE_ORDER.map((id) => (
-                <option key={id} value={id}>
-                  {ROLE_CROSSWALK[id].label}
-                </option>
-              ))}
-            </select>
+            <FilterDropdown
+              triggerId="blank-team-source-role"
+              ariaLabel="Sourcing per role"
+              items={ALLOCATION_ROLE_ORDER.map((id) => ({ id, label: ROLE_CROSSWALK[id].label }))}
+              selectedId={role}
+              onSelect={(value) => setRole(value as FrameworkRoleId)}
+              hideDefaultOption
+              noContainer
+            />
             <PickerField
               id="blank-team-source"
               label={`${ROLE_CROSSWALK[role].label} sourcing`}
@@ -103,7 +104,8 @@ export function SkillsTeamBlankInputs({
           checked={inputs.otInScope === 'true'}
           onChange={(value) => update('otInScope', String(value))}
         />
-        <button
+        <Button
+          variant="link"
           type="button"
           className="min-h-11 px-2 text-sm text-primary underline"
           onClick={() => {
@@ -112,7 +114,7 @@ export function SkillsTeamBlankInputs({
           }}
         >
           Clear all
-        </button>
+        </Button>
         <RoleButton type="submit" disabled={!inputs.estateInstances}>
           Use these inputs
         </RoleButton>

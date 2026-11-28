@@ -498,23 +498,27 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
     }
   }
 
-  const handleExport = (data: ArtifactFormData) => {
-    const markdown = previewRenderer(data)
-    addExecutiveDocument({
-      id: `compliance-checklist-${Date.now()}`,
-      type: 'compliance-checklist',
-      title: 'PQC Compliance Checklist',
-      data: markdown,
-      inputs: sample ? { ...data, sampleScope: sample } : data,
-      createdAt: Date.now(),
-      moduleId: 'compliance-strategy',
-    })
-  }
-
   const previewRenderer = React.useCallback(
     (data: ArtifactFormData) =>
       (sample ? 'Sample data\n\n' : '') + renderPreview(data, activeFrameworks),
     [activeFrameworks, sample]
+  )
+
+  const handleExport = React.useCallback(
+    (data: ArtifactFormData) => {
+      const createdAt = Date.now()
+      const markdown = previewRenderer(data)
+      addExecutiveDocument({
+        id: `compliance-checklist-${createdAt}`,
+        type: 'compliance-checklist',
+        title: 'PQC Compliance Checklist',
+        data: markdown,
+        inputs: sample ? { ...data, sampleScope: sample } : data,
+        createdAt,
+        moduleId: 'compliance-strategy',
+      })
+    },
+    [addExecutiveDocument, previewRenderer, sample]
   )
 
   const csvRenderer = React.useCallback(

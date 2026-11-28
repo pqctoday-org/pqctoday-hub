@@ -61,7 +61,7 @@ describe('compliance checklist works on a cold start', () => {
   })
 
   it('clears the sample after saving and reopening while keeping reader notes and added frameworks', () => {
-    const first = renderTool()
+    const { unmount } = renderTool()
     fireEvent.click(screen.getByRole('button', { name: 'Load sample frameworks' }))
     fireEvent.change(screen.getByLabelText('Scope & context'), {
       target: { value: 'Reader notes' },
@@ -69,7 +69,7 @@ describe('compliance checklist works on a cold start', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(savedMarkdown()).toContain('Sample data')
     ctx.saved = { ...ctx.add.mock.lastCall![0].inputs, 'fw-FIPS-140-3': { owner: 'Reader' } }
-    first.unmount()
+    unmount()
     renderTool()
     fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     expect(screen.queryByRole('heading', { name: 'CNSA 2.0' })).not.toBeInTheDocument()

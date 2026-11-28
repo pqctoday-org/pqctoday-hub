@@ -316,9 +316,10 @@ export function BlankModelInputs({
           </div>
           {tool === 'cost-of-inaction' && (
             <div className="my-3 space-y-3">
-              <label className="block type-small">
+              <label htmlFor={id + 'migration-cost'} className="block type-small">
                 Migration cost (USD)
                 <Input
+                  id={id + 'migration-cost'}
                   type="number"
                   min={0}
                   step={10000}
@@ -356,9 +357,10 @@ export function BlankModelInputs({
                       min: 0,
                     },
                   ].map((item) => (
-                    <label key={item.key} className="type-small">
+                    <label key={item.key} className="type-small" htmlFor={id + item.key}>
                       {item.label}
                       <Input
+                        id={id + item.key}
                         type="number"
                         min={item.min}
                         max={item.max}
@@ -374,9 +376,10 @@ export function BlankModelInputs({
                       />
                     </label>
                   ))}
-                  <label className="type-small">
+                  <label htmlFor={id + 'consequence-source'} className="type-small">
                     Verified consequence source or owner
                     <Input
+                      id={id + 'consequence-source'}
                       value={choices.verifiedConsequenceSource ?? ''}
                       onChange={(event) => choose('verifiedConsequenceSource', event.target.value)}
                     />
