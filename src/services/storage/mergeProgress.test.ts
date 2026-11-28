@@ -77,6 +77,35 @@ describe('mergeModuleProgress — lossless two-device merge', () => {
     expect(Object.keys(merged).sort()).toEqual(['mod-a', 'mod-b'])
   })
 
+  it('keeps a scoped sample and the legacy unscoped worksheet when merging devices', () => {
+    const own = {
+      id: 'own',
+      moduleId: 'vendor-risk',
+      type: 'vendor-scorecard' as const,
+      title: 'Reader scorecard',
+      data: 'Reader data',
+      createdAt: 1000,
+    }
+    const sample = {
+      ...own,
+      id: 'sample',
+      inputs: { __artifactScope: 'sample' },
+      data: 'Sample data',
+    }
+    const local = base()
+    const remote = base()
+    local.artifacts.executiveDocuments = [own]
+    remote.artifacts.executiveDocuments = [sample]
+    for (const [left, right] of [
+      [local, remote],
+      [remote, local],
+    ]) {
+      expect(mergeModuleProgress(left, right).artifacts.executiveDocuments).toEqual(
+        expect.arrayContaining([own, sample])
+      )
+    }
+  })
+
   it('unions quiz mastery and artifacts by id', () => {
     const local = base({
       quizMastery: { correctQuestionIds: ['x', 'y'] },

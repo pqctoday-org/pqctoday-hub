@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { executiveDocumentKey } from '@/services/storage/executiveDocumentScope'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { guardedJSONStorage } from './guardedStorage'
@@ -477,10 +478,11 @@ export const useModuleStore = create<ModuleState>()(
         logArtifactGenerated('learning', 'executive-document')
         set((state) => {
           const existing = state.artifacts.executiveDocuments ?? []
-          // Replace existing doc of same module+type, or append if new.
+          // Replace only the same module, document type and worksheet scope.
           // updatedAt defaults to createdAt when caller omits it; the field is
           // consumed by ArtifactCard / ArtifactDrawer for audit-trail display.
-          const idx = existing.findIndex((d) => d.moduleId === doc.moduleId && d.type === doc.type)
+          const key = executiveDocumentKey(doc)
+          const idx = existing.findIndex((d) => executiveDocumentKey(d) === key)
           const updated =
             idx >= 0 ? existing.map((d, i) => (i === idx ? doc : d)) : [...existing, doc]
           return {

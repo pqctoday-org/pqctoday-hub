@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+export { scopedArtifactInputs } from '@/services/storage/executiveDocumentScope'
+import { artifactScopeOf } from '@/services/storage/executiveDocumentScope'
 import { useMemo } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
@@ -21,24 +23,6 @@ import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storag
  * (`crypto-champion-roster` / `team-sizing-plan`); this keeps the remaining
  * collisions inert until they follow.
  */
-interface ArtifactScopeMarker {
-  __artifactScope?: unknown
-}
-
-/** Stamp a scope onto an `inputs` blob before saving it. */
-export function scopedArtifactInputs<T extends object>(
-  scope: string,
-  inputs: T
-): T & { __artifactScope: string } {
-  return { ...inputs, __artifactScope: scope }
-}
-
-function artifactScopeOf(inputs: unknown): string | undefined {
-  if (typeof inputs !== 'object' || inputs === null) return undefined
-  const marker = (inputs as ArtifactScopeMarker).__artifactScope
-  return typeof marker === 'string' ? marker : undefined
-}
-
 /**
  * Every saved document of the given executive artifact type that carries an
  * `inputs` blob, newest first. Most tools only need the single latest one —

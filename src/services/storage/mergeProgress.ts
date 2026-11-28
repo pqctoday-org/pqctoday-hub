@@ -15,6 +15,7 @@
  * at the remote-restore seam (the embed sync); manual file import stays an
  * explicit overwrite.
  */
+import { executiveDocumentKey } from './executiveDocumentScope'
 import type { LearningProgress } from './types'
 
 type Modules = LearningProgress['modules']
@@ -98,11 +99,7 @@ function mergeArtifacts(
     keys: unionBy(a?.keys, b?.keys, id),
     certificates: unionBy(a?.certificates, b?.certificates, id),
     csrs: unionBy(a?.csrs, b?.csrs, id),
-    executiveDocuments: unionBy(
-      a?.executiveDocuments,
-      b?.executiveDocuments,
-      (d) => `${d.moduleId}::${d.type}`
-    ),
+    executiveDocuments: unionBy(a?.executiveDocuments, b?.executiveDocuments, executiveDocumentKey),
   }
 }
 

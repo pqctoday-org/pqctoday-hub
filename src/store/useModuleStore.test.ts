@@ -616,6 +616,32 @@ describe('useModuleStore', () => {
     expect(docs).toHaveLength(1)
   })
 
+  it('updates a sample independently of the reader’s own document', () => {
+    const save = useModuleStore.getState().addExecutiveDocument
+    const personal = {
+      id: 'reader',
+      moduleId: 'vendor-risk',
+      type: 'vendor-scorecard' as const,
+      title: 'Reader scorecard',
+      data: 'Reader data',
+      createdAt: 1000,
+    }
+    const sample = {
+      ...personal,
+      id: 'sample',
+      data: 'Sample data',
+      inputs: { __artifactScope: 'sample' },
+    }
+    save(personal)
+    save(sample)
+    save({ ...sample, data: 'Updated sample' })
+    const docs = useModuleStore.getState().artifacts.executiveDocuments ?? []
+    expect(docs.map(({ id, data }) => [id, data])).toEqual([
+      ['reader', 'Reader data'],
+      ['sample', 'Updated sample'],
+    ])
+  })
+
   it('replaces existing document with same moduleId+type instead of appending', () => {
     const doc1 = {
       id: 'scorecard-v1',
