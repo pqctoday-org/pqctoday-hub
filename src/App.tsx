@@ -19,6 +19,12 @@ import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
 import { EmbedNavigationGuard } from './embed/EmbedNavigationGuard'
+import {
+  TimelineRouteLoading,
+  CommunityRouteLoading,
+  PatentsRouteLoading,
+  ThreatsRouteLoading,
+} from './components/CatalogueRouteLoading'
 import { LibraryViewSkeleton } from './components/Library/redesign/LibraryViewSkeleton'
 import { MigrationWorkbenchSkeleton } from './components/Migrate/Workbench/MigrationWorkbenchSkeleton'
 
@@ -273,7 +279,9 @@ function App() {
         path="timeline"
         element={
           <ErrorBoundary>
-            <TimelineView />
+            <Suspense fallback={<TimelineRouteLoading />}>
+              <TimelineView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -336,7 +344,9 @@ function App() {
         path="threats"
         element={
           <ErrorBoundary>
-            <ThreatsDashboard />
+            <Suspense fallback={<ThreatsRouteLoading />}>
+              <ThreatsDashboard />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -344,7 +354,9 @@ function App() {
         path="leaders"
         element={
           <ErrorBoundary>
-            <LeadersGrid />
+            <Suspense fallback={<CommunityRouteLoading />}>
+              <LeadersGrid />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -459,7 +471,9 @@ function App() {
         path="patents"
         element={
           <ErrorBoundary>
-            <PatentsViewRedesign />
+            <Suspense fallback={<PatentsRouteLoading />}>
+              <PatentsViewRedesign />
+            </Suspense>
           </ErrorBoundary>
         }
       />

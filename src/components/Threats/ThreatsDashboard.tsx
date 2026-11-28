@@ -1,16 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Info,
-  Network,
-  Briefcase,
-  ShieldHalf,
-  FileSignature,
-  ShieldAlert,
-  Clock,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 import { useLocation, useSearchParams } from 'react-router'
 import {
   draftThreatIndustries,
@@ -25,7 +15,6 @@ import { FilterDropdown } from '../common/FilterDropdown'
 import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierFilter'
 import { logEvent, personaLabel } from '../../utils/analytics'
 import { usePersonaStore } from '../../store/usePersonaStore'
-import type { PersonaId } from '../../data/learningPersonas'
 import { useBookmarkStore } from '../../store/useBookmarkStore'
 import {
   INDUSTRY_TO_THREATS_MAP,
@@ -37,41 +26,46 @@ import { usePersonaDefaults } from '@/hooks/usePersonaDefaults'
 import {
   CardGrid,
   Chip,
-  ChipRow,
+  ChartPanel,
   DataTable,
-  FacetPill,
+  FacetColumn,
   FilterRow,
-  ListFooter,
+  LensBar,
+  ListPage,
+  NoticeLine,
   PageHeader,
-  RoleButton,
+  RecordList,
+  SortControl,
   StatTiles,
-  chipWordSpec,
+  ViewSwitch,
   verbLabel,
+  type ActiveFilter,
+  type ChipProps,
   type DataColumn,
+  type FacetColumnGroup,
   type GridCard,
+  type ShapeSection,
   type StatTile,
 } from '@/components/grammar'
+import { Button } from '@/components/ui/button'
+import { TrustScoreBadge } from '@/components/ui/TrustScoreBadge'
+import { threatsHeading, threatsNotice } from '@/components/cataloguePageCopy'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { PERSONAS } from '@/data/learningPersonas'
+import { formatDate } from '@/lib/format'
+import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { CollapsibleSection } from '../ui/CollapsibleSection'
 
 // B+ remediation 4.3 (2026-08-10): 'evidence' added. "The researcher corpus
 // sorts by recency rather than evidence strength". Since ruling R2
 // (2026-09-24) the ordering is lineage only — source confirmed, claims the
 // cited document states, trusted-source id (see `evidenceStrength`).
 
-const PERSONA_SHORT_LABELS: Record<PersonaId, string> = {
-  executive: 'Executive',
-  grc: 'GRC',
-  developer: 'Developer',
-  architect: 'Architect',
-  ops: 'IT Ops',
-  researcher: 'Researcher',
-  'cert-engineer': 'Certification',
-  curious: 'Curious',
-}
-
-import { getIndustryIcon } from './threatsHelper'
+import { cryptoFieldDisplay, getIndustryIcon } from './threatsHelper'
 import {
   SEVERITY_WORDS,
   classChipProps,
@@ -94,7 +88,14 @@ import { InlineScopeStep } from '@/components/common/InlineScopeStep'
 import { RetiredThreatNotice } from './RetiredThreatNotice'
 import { DeepLinkNotice } from '../common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
-import { compareThreats, type SortDirection, type SortField } from './threatSort'
+import {
+  compareThreats,
+  DEFAULT_SORT,
+  threatSortDirParam,
+  threatSortFieldParam,
+  type SortDirection,
+  type SortField,
+} from './threatSort'
 import {
   threatExclusions,
   sectorAwaitingSourceMessage,
@@ -104,9 +105,11 @@ import {
 } from './threatDeepLink'
 import {
   canonicalThreatParams,
+  criticalityMatches,
   industryAnchorFromHash,
   industryAnchorSlug,
   isShortThreatQuery,
+  MEDIUM_OR_LOW,
   matchesThreatQuery,
   protocolLensSlug,
   resolveIndustryParam,
@@ -118,11 +121,17 @@ import {
   type ThreatDetailTab,
   type ThreatsViewMode,
 } from './threatsUrlParams'
-import { THREAT_CLASS_DEFS, threatMatchesClass, type ThreatClass } from './threatClassification'
+import {
+  getShorTier,
+  SHOR_TIER_DEFS,
+  THREAT_CLASS_DEFS,
+  threatMatchesClass,
+  type ThreatClass,
+} from './threatClassification'
+import { threatInLens, threatLensOptions } from './threatLens'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
-import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
 import {
   lensProtocolsFor,
   protocolBasisFor,
@@ -210,14 +219,21 @@ export const ThreatsDashboard: React.FC<{
   // the simulation's CRQC-horizon steps (and their navigate-away links) use,
   // which the page used to ignore.
   const horizonRequested = initialTab === 'horizon' || (!simEmbed && wantsHorizonView(searchParams))
+  // The horizon is a closed section after the list; a request for it opens it and lands on it.
+  const [horizonOpen, setHorizonOpen] = useState(horizonRequested)
   useEffect(() => {
     if (!horizonRequested) return
+    setHorizonOpen(true)
     document.getElementById('crqc-threat-horizon')?.scrollIntoView({ block: 'start' })
     // Runs when the request appears (mount, or a same-route link adding
     // ?view=horizon) — an initial scroll position, not a state to keep syncing.
   }, [horizonRequested])
 
   const { selectedIndustries: storeIndustries, selectedPersona } = usePersonaStore()
+  const isPhone = useIsMobileShell()
+  const defaultViewMode: ThreatsViewMode = isPhone ? 'cards' : 'table'
+  // The role's one line under the title (part A); the role is read and changed in the Lens row.
+  const forYou = usePersonaForYou('/threats')
 
   const initialIndustries = useMemo(() => {
     const param = searchParams.get('industry')
@@ -234,6 +250,7 @@ export const ThreatsDashboard: React.FC<{
 
   const {
     myThreats,
+    toggleMyThreat,
     showOnlyThreats: savedShowOnlyThreats,
     setShowOnlyThreats: saveShowOnlyThreats,
   } = useBookmarkStore()
@@ -268,12 +285,16 @@ export const ThreatsDashboard: React.FC<{
   const [includeCrossIndustry, setIncludeCrossIndustry] = useState(
     () => searchParams.get('cross') === '1'
   )
-  const [sortField, setSortField] = useState<SortField>(
-    () => (searchParams.get('sort') as SortField | null) ?? 'industry'
+  // The list opens in severity order, most urgent first (owner decision 54); industry is a sort choice.
+  const [sortField, setSortField] = useState<SortField>(() =>
+    threatSortFieldParam(searchParams.get('sort'))
   )
-  const [sortDirection, setSortDirection] = useState<SortDirection>(
-    () => (searchParams.get('dir') as SortDirection | null) ?? 'asc'
+  const [sortDirection, setSortDirection] = useState<SortDirection>(() =>
+    threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
   )
+  // The lens pills with values on a threat: the NICE area and proficiency of its lessons.
+  const [selectedNice, setSelectedNice] = useState<string | null>(() => searchParams.get('nice'))
+  const [selectedProf, setSelectedProf] = useState<string | null>(() => searchParams.get('prof'))
   const [selectedThreat, setSelectedThreat] = useState<ThreatItem | null>(() => {
     const idParam = threatIdParam(searchParams)
     if (idParam) {
@@ -291,7 +312,7 @@ export const ThreatsDashboard: React.FC<{
   // A bookmarked/shared `?mode=stack` link (the removed Industry Stack view)
   // falls back to Table rather than rendering nothing.
   const [viewMode, setViewMode] = useState<ThreatsViewMode>(() =>
-    threatsViewModeParam(searchParams)
+    threatsViewModeParam(searchParams, defaultViewMode)
   )
   // CRQC Threat Horizon detail toggle (2026-pages Phase 7 item 2): the headline
   // Z-estimate stays always-visible, but the per-source estimate list, the
@@ -352,9 +373,11 @@ export const ThreatsDashboard: React.FC<{
     const nextClass = searchParams.get('class') ?? 'All'
     const nextRecordType = parseThreatRecordType(searchParams.get('type'))
     const nextQ = searchParams.get('q') ?? ''
-    const nextSort = (searchParams.get('sort') as SortField | null) ?? 'industry'
-    const nextDir = (searchParams.get('dir') as SortDirection | null) ?? 'asc'
-    const nextMode = threatsViewModeParam(searchParams)
+    const nextSort = threatSortFieldParam(searchParams.get('sort'))
+    const nextDir = threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
+    const nextNice = searchParams.get('nice')
+    const nextProf = searchParams.get('prof')
+    const nextMode = threatsViewModeParam(searchParams, defaultViewMode)
     const nextLens = resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
     const nextCross = searchParams.get('cross') === '1'
 
@@ -392,10 +415,12 @@ export const ThreatsDashboard: React.FC<{
     setSearchQuery((prev) => (prev !== nextQ ? nextQ : prev))
     setSortField((prev) => (prev !== nextSort ? nextSort : prev))
     setSortDirection((prev) => (prev !== nextDir ? nextDir : prev))
+    setSelectedNice((prev) => (prev !== nextNice ? nextNice : prev))
+    setSelectedProf((prev) => (prev !== nextProf ? nextProf : prev))
     setViewMode((prev) => (prev !== nextMode ? nextMode : prev))
     setProtocolLens((prev) => (prev !== nextLens ? nextLens : prev))
     setIncludeCrossIndustry((prev) => (prev !== nextCross ? nextCross : prev))
-  }, [searchParams])
+  }, [searchParams, defaultViewMode])
 
   /** Write all current filter state back to URL. Call with overrides for the value that just
    *  changed so the URL reflects it immediately. Uses replace:true to avoid history spam. */
@@ -413,6 +438,8 @@ export const ThreatsDashboard: React.FC<{
         mode?: ThreatsViewMode
         protocol?: string | null
         cross?: boolean
+        nice?: string | null
+        prof?: string | null
       },
       { push = false }: { push?: boolean } = {}
     ) => {
@@ -431,6 +458,8 @@ export const ThreatsDashboard: React.FC<{
           const mode = overrides.mode ?? viewMode
           const protocol = overrides.protocol !== undefined ? overrides.protocol : protocolLens
           const cross = overrides.cross ?? includeCrossIndustry
+          const nice = overrides.nice !== undefined ? overrides.nice : selectedNice
+          const prof = overrides.prof !== undefined ? overrides.prof : selectedProf
 
           if (inds.length > 0) next.set('industry', inds.join(','))
           else next.delete('industry')
@@ -444,10 +473,18 @@ export const ThreatsDashboard: React.FC<{
           else next.delete('type')
           if (q) next.set('q', q)
           else next.delete('q')
-          if (sort !== 'industry') next.set('sort', sort)
-          else next.delete('sort')
-          if (dir !== 'asc') next.set('dir', dir)
-          else next.delete('dir')
+          // The default order (severity, most urgent first) has no key; any other order names both.
+          if (sort === DEFAULT_SORT.field && dir === DEFAULT_SORT.dir) {
+            next.delete('sort')
+            next.delete('dir')
+          } else {
+            next.set('sort', sort)
+            next.set('dir', dir)
+          }
+          if (nice) next.set('nice', nice)
+          else next.delete('nice')
+          if (prof) next.set('prof', prof)
+          else next.delete('prof')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
           else next.delete('open')
@@ -458,7 +495,8 @@ export const ThreatsDashboard: React.FC<{
           if (overrides.id !== undefined || !id) next.delete('threattab')
           if (protocol) next.set('protocol', protocolLensSlug(protocol))
           else next.delete('protocol')
-          if (mode !== 'table') next.set('mode', mode)
+          if (mode !== defaultViewMode || (next.has('mode') && overrides.mode === undefined))
+            next.set('mode', mode)
           else next.delete('mode')
           // Only meaningful under a sector filter; dropped with it.
           if (cross && inds.length > 0) next.set('cross', '1')
@@ -479,8 +517,11 @@ export const ThreatsDashboard: React.FC<{
       sortDirection,
       selectedThreat,
       viewMode,
+      defaultViewMode,
       protocolLens,
       includeCrossIndustry,
+      selectedNice,
+      selectedProf,
       setSearchParams,
     ]
   )
@@ -495,33 +536,11 @@ export const ThreatsDashboard: React.FC<{
       })
   }, [])
 
-  // Threat-class items (HNDL decrypt-later vs HNFL/TNFL forge-later) — Threats #2
-  const threatClassItems = useMemo(() => {
-    return [
-      { id: 'All', label: 'All Classes', icon: null },
-      {
-        id: 'hndl',
-        label: THREAT_CLASS_DEFS.hndl.label,
-        icon: <ShieldHalf size={16} className="text-secondary" />,
-      },
-      {
-        id: 'hnfl',
-        label: THREAT_CLASS_DEFS.hnfl.label,
-        icon: <FileSignature size={16} className="text-status-warning" />,
-      },
-    ]
-  }, [])
-
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      const newDir: SortDirection = sortDirection === 'asc' ? 'desc' : 'asc'
-      setSortDirection(newDir)
-      syncFiltersToUrl({ dir: newDir })
-    } else {
-      setSortField(field)
-      setSortDirection('asc')
-      syncFiltersToUrl({ sort: field, dir: 'asc' })
-    }
+  /** One choice of the sort control: a field and its direction. */
+  const chooseSort = (field: SortField, dir: SortDirection) => {
+    setSortField(field)
+    setSortDirection(dir)
+    syncFiltersToUrl({ sort: field, dir })
   }
 
   // Phase 3 — semantic supplement. Queries like "email tampering risk"
@@ -573,86 +592,106 @@ export const ThreatsDashboard: React.FC<{
   ])
   const personaDefaultActive = personaDefaultThreatIndustries.length > 0
 
-  // Every filter except the severity: the severity tiles count over this set, so a tile's number is
-  // the number of rows its press leaves.
-  const filteredBase = useMemo(() => {
-    let data = [...threatsData]
-
-    // Filter by Industry (multi-select: empty = all)
-    if (selectedIndustries.length > 0) {
-      data = data.filter(
-        (item) =>
-          selectedIndustries.includes(item.industry) ||
-          (includeCrossIndustry && item.industry === CROSS_INDUSTRY)
+  // One test for every filter. A count that belongs to a filter (the severity tiles, a facet's rows)
+  // leaves that filter out, so its number is the number of rows its press leaves.
+  const passes = useCallback(
+    (item: ThreatItem, skip?: 'industry' | 'severity' | 'class' | 'type'): boolean => {
+      if (skip !== 'industry') {
+        // Industry (multi-select: empty = all); under a sector, Cross-Industry records join when asked.
+        if (selectedIndustries.length > 0) {
+          if (
+            !selectedIndustries.includes(item.industry) &&
+            !(includeCrossIndustry && item.industry === CROSS_INDUSTRY)
+          )
+            return false
+        } else if (
+          personaDefaultActive &&
+          !personaDefaultThreatIndustries.includes(item.industry)
+        ) {
+          // Persona-default narrowing: only when no industry is picked and ?prefs=off is not set.
+          return false
+        }
+      }
+      // Protocol lens (developer): applied like any other filter so the count the page reports stays true.
+      if (protocolLens && !threatTouchesProtocol(item, protocolLens)) return false
+      if (
+        skip !== 'class' &&
+        selectedClass !== 'All' &&
+        !threatMatchesClass(item, selectedClass as ThreatClass)
       )
-    } else if (personaDefaultActive) {
-      // Persona-default narrowing — applies only when no explicit industry is
-      // picked (above branch) and the user hasn't opted out via ?prefs=off.
-      data = data.filter((item) => personaDefaultThreatIndustries.includes(item.industry))
-    }
-
-    // Protocol lens (developer) — applied like any other filter so the count
-    // the page reports stays true.
-    if (protocolLens) {
-      data = data.filter((item) => threatTouchesProtocol(item, protocolLens))
-    }
-
-    // Filter by Threat Class (HNDL / HNFL-TNFL) — derived dimension, Threats #2
-    if (selectedClass !== 'All') {
-      data = data.filter((item) => threatMatchesClass(item, selectedClass as ThreatClass))
-    }
-
-    if (selectedRecordType) {
-      data = data.filter((item) => getThreatRecordType(item) === selectedRecordType)
-    }
-
-    // Filter by Search Query — lexical floor + semantic supplement
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      data = data.filter((item) => {
-        if (matchesThreatQuery(item, query)) return true
-        if (semanticIdSet && semanticIdSet.has(item.threatId.toLowerCase())) return true
         return false
-      })
-    }
-
-    // Sort
-    data.sort((a, b) => compareThreats(a, b, sortField, sortDirection))
-
-    // My Threats filter
-    if (showOnlyThreats) {
-      data = data.filter((item) => myThreats.includes(item.threatId))
-    }
-
-    // Trust tier filter (multi-select, URL param: tier)
-    if (tierFilter.length > 0) {
-      data = data.filter((item) => matchesTrustTierFilter(tierFilter, 'threats', item.threatId))
-    }
-
-    return data
-  }, [
-    selectedIndustries,
-    selectedClass,
-    selectedRecordType,
-    searchQuery,
-    semanticIdSet,
-    sortField,
-    sortDirection,
-    showOnlyThreats,
-    myThreats,
-    tierFilter,
-    personaDefaultActive,
-    personaDefaultThreatIndustries,
-    protocolLens,
-    includeCrossIndustry,
-  ])
+      if (skip !== 'type' && selectedRecordType && getThreatRecordType(item) !== selectedRecordType)
+        return false
+      if (searchQuery) {
+        // Lexical floor + semantic supplement.
+        const query = searchQuery.toLowerCase()
+        if (
+          !matchesThreatQuery(item, query) &&
+          !(semanticIdSet && semanticIdSet.has(item.threatId.toLowerCase()))
+        )
+          return false
+      }
+      if (!threatInLens(item, 'nice', selectedNice) || !threatInLens(item, 'prof', selectedProf))
+        return false
+      if (showOnlyThreats && !myThreats.includes(item.threatId)) return false
+      // Trust tier filter (multi-select, URL param: tier)
+      if (tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'threats', item.threatId))
+        return false
+      if (skip !== 'severity' && !criticalityMatches(selectedCriticality, item.criticality))
+        return false
+      return true
+    },
+    [
+      selectedIndustries,
+      selectedCriticality,
+      selectedClass,
+      selectedRecordType,
+      searchQuery,
+      semanticIdSet,
+      selectedNice,
+      selectedProf,
+      showOnlyThreats,
+      myThreats,
+      tierFilter,
+      personaDefaultActive,
+      personaDefaultThreatIndustries,
+      protocolLens,
+      includeCrossIndustry,
+    ]
+  )
+  // Every filter except the severity: the severity tiles count over this set.
+  const filteredBase = useMemo(() => threatsData.filter((t) => passes(t, 'severity')), [passes])
   const filteredAndSortedData = useMemo(
     () =>
-      selectedCriticality === 'All'
-        ? filteredBase
-        : filteredBase.filter((item) => item.criticality === selectedCriticality),
-    [filteredBase, selectedCriticality]
+      threatsData
+        .filter((t) => passes(t))
+        .sort((a, b) => compareThreats(a, b, sortField, sortDirection)),
+    [passes, sortField, sortDirection]
   )
+  // The rows each facet group would leave, counted over every other filter.
+  const facetCounts = useMemo(() => {
+    const byIndustry = new Map<string, number>()
+    for (const t of threatsData)
+      if (passes(t, 'industry')) byIndustry.set(t.industry, (byIndustry.get(t.industry) ?? 0) + 1)
+    const byClass = new Map<string, number>()
+    for (const t of threatsData)
+      if (passes(t, 'class'))
+        for (const id of ['hndl', 'hnfl'] as const)
+          if (threatMatchesClass(t, id)) byClass.set(id, (byClass.get(id) ?? 0) + 1)
+    const byType = new Map<ThreatRecordType, number>()
+    for (const t of threatsData)
+      if (passes(t, 'type')) {
+        const kind = getThreatRecordType(t)
+        byType.set(kind, (byType.get(kind) ?? 0) + 1)
+      }
+    return {
+      byIndustry,
+      byClass,
+      byType,
+      allClass: threatsData.filter((t) => passes(t, 'class')).length,
+      allType: threatsData.filter((t) => passes(t, 'type')).length,
+    }
+  }, [passes])
 
   /**
    * How the active lens's matches were arrived at — counted over the rows on
@@ -849,6 +888,8 @@ export const ThreatsDashboard: React.FC<{
       tierExcludes:
         tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'threats', threat.threatId),
       lensExcludes: !!urlLens && !threatTouchesProtocol(threat, urlLens),
+      niceExcludes: !threatInLens(threat, 'nice', searchParams.get('nice')),
+      profExcludes: !threatInLens(threat, 'prof', searchParams.get('prof')),
     })
     if (exclusions.length === 0) {
       setDeepLinkNotice(null)
@@ -890,6 +931,12 @@ export const ThreatsDashboard: React.FC<{
       else if (ex === 'lens') {
         setProtocolLens(null)
         next.delete('protocol')
+      } else if (ex === 'nice') {
+        setSelectedNice(null)
+        next.delete('nice')
+      } else if (ex === 'prof') {
+        setSelectedProf(null)
+        next.delete('prof')
       }
     }
     if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true })
@@ -1000,6 +1047,8 @@ export const ThreatsDashboard: React.FC<{
     setSearchQuery('')
     setProtocolLens(null)
     setIncludeCrossIndustry(false)
+    setSelectedNice(null)
+    setSelectedProf(null)
     syncFiltersToUrl({
       industry: [],
       criticality: 'All',
@@ -1008,6 +1057,8 @@ export const ThreatsDashboard: React.FC<{
       q: '',
       protocol: null,
       cross: false,
+      nice: null,
+      prof: null,
     })
   }
 
@@ -1018,31 +1069,841 @@ export const ThreatsDashboard: React.FC<{
     selectedRecordType ? `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}` : null,
     searchQuery ? `Search: ${searchQuery}` : null,
     protocolLens ? `Protocol: ${protocolLens}` : null,
+    selectedNice ? `NICE area: ${selectedNice}` : null,
+    selectedProf ? `Proficiency: ${selectedProf}` : null,
   ]
     .filter(Boolean)
     .join(' · ')
 
-  // Block 4: the severity tiles. Each counts the rows its press leaves, and is a button.
-  const severityTiles: StatTile[] = [
+  // ── At a glance (block 4): the doors into the list, each counting the rows its press leaves ──
+  const severityCount = (level: string) =>
+    filteredBase.filter((t) => criticalityMatches(level, t.criticality)).length
+  const severityTile = (id: string, level: string, label: string): StatTile => ({
+    id,
+    label,
+    value: severityCount(level).toLocaleString('en-GB'),
+    action: level === 'All' ? 'See the list ›' : 'Filter the list ›',
+    // The All tile is the door that shows when no severity is chosen; the others are quick views.
+    pressed: selectedCriticality === level,
+    onSelect: () => {
+      const next = level !== 'All' && selectedCriticality === level ? 'All' : level
+      setSelectedCriticality(next)
+      syncFiltersToUrl({ criticality: next })
+      logEvent('Threats', 'Filter Criticality', next)
+    },
+  })
+  const glanceTiles: StatTile[] = [
+    severityTile('all', 'All', 'threats'),
+    ...(['Critical', 'High'] as const)
+      .filter((w) => CRITICALITY_LEVELS.includes(w))
+      .map((w) => severityTile(severitySlug(w), w, w)),
+    ...(CRITICALITY_LEVELS.some((c) => c === 'Medium' || c === 'Low')
+      ? [severityTile(severitySlug(MEDIUM_OR_LOW), MEDIUM_OR_LOW, MEDIUM_OR_LOW)]
+      : []),
+  ]
+
+  // ── The severity pills of the one filter row: every level some record has, with its count ──
+  const severityLevels = [
     ...SEVERITY_WORDS.filter((w) => CRITICALITY_LEVELS.includes(w)),
     ...CRITICALITY_LEVELS.filter((c) => !(SEVERITY_WORDS as readonly string[]).includes(c)),
-  ].map((level) => {
-    const glyph = chipWordSpec('severity', level)?.glyph
-    return {
-      id: severitySlug(level),
-      label: glyph ? `${glyph} ${level}` : level,
-      value: String(filteredBase.filter((t) => t.criticality === level).length),
-      pressed: selectedCriticality === level,
-      onSelect: () => {
-        const next = selectedCriticality === level ? 'All' : level
-        setSelectedCriticality(next)
-        syncFiltersToUrl({ criticality: next })
-        logEvent('Threats', 'Filter Criticality', next)
-      },
-    }
-  })
+  ]
+  const severityFacets = severityLevels.map((level) => ({
+    slug: severitySlug(level),
+    label: level,
+    count: severityCount(level),
+  }))
+  const chooseSeverity = (slug: string | null) => {
+    const next = slug ? (severityFromParam(slug, CRITICALITY_LEVELS) ?? 'All') : 'All'
+    setSelectedCriticality(next)
+    syncFiltersToUrl({ criticality: next })
+    logEvent('Threats', 'Filter Criticality', next)
+  }
 
-  // Block 6: the two exposure clocks.
+  const rowTitle = (t: ThreatItem) => threatTitle(t).title
+  const openTag = selectedThreat?.threatId ?? null
+  const openByTag = (tag: string) => {
+    const found = filteredAndSortedData.find((t) => t.threatId === tag)
+    if (found) openThreat(found)
+  }
+  const lensMark = (t: ThreatItem) => {
+    const basis = protocolLens ? protocolBasisFor(t, protocolLens) : null
+    return basis ? <Chip family="category" word={`${protocolLens}: ${basis}`} /> : null
+  }
+  const tierOf = (t: ThreatItem) => SHOR_TIER_DEFS[getShorTier(t)]
+
+  // ── One list, two ways to show it: the rich rows, and the table with its columns ──
+  const threatColumns: DataColumn<ThreatItem>[] = [
+    {
+      key: 'threat',
+      header: 'Threat',
+      render: (t) => (
+        <span className="flex flex-col gap-0.5">
+          <span className="type-body font-semibold break-words">{rowTitle(t)}</span>
+          <code className="type-code text-muted-foreground">{t.threatId}</code>
+          {lensMark(t)}
+        </span>
+      ),
+      phone: 'title',
+      phoneText: (t) => rowTitle(t),
+      className: 'min-w-[190px]',
+    },
+    {
+      key: 'industry',
+      header: 'Industry',
+      render: (t) => (
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">{getIndustryIcon(t.industry, 14)}</span>
+          {t.industry}
+        </span>
+      ),
+      phone: 'meta',
+      phoneText: (t) => t.industry,
+      className: 'min-w-[110px]',
+    },
+    {
+      key: 'severity',
+      header: 'Severity',
+      render: (t) => <Chip {...severityChipProps(t.criticality)} />,
+      phone: 'status',
+    },
+    {
+      key: 'horizon',
+      header: 'Class',
+      render: (t) => <Chip {...classChipProps(t)} />,
+      phone: 'meta',
+      phoneText: (t) => String(classChipProps(t).word),
+    },
+    {
+      key: 'tier',
+      header: 'Tier',
+      render: (t) => <Chip family="category" word={tierOf(t).short} />,
+      phoneText: (t) => tierOf(t).short,
+    },
+    {
+      key: 'response',
+      header: 'Candidate response',
+      render: (t) => (
+        <span className="line-clamp-2 break-words">{t.pqcReplacement || NOT_YET_SPECIFIED}</span>
+      ),
+      className: 'min-w-[150px]',
+    },
+  ]
+  const bookmarkAction = (t: ThreatItem) => {
+    const saved = myThreats.includes(t.threatId)
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        aria-label={saved ? 'Remove from My Threats' : 'Add to My Threats'}
+        aria-pressed={saved}
+        onClick={() => toggleMyThreat(t.threatId)}
+        className="h-auto px-1.5 py-1 max-md:min-h-[44px] max-md:min-w-[44px]"
+      >
+        <Bookmark
+          size={15}
+          aria-hidden="true"
+          className={saved ? 'fill-primary text-primary' : 'text-muted-foreground'}
+        />
+      </Button>
+    )
+  }
+  const richRow = (t: ThreatItem) => {
+    const atRisk = cryptoFieldDisplay(t.cryptoAtRisk, 6)
+    const recordType = THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]
+    const fresh: ChipProps | null =
+      t.status === 'New'
+        ? { family: 'freshness', word: 'New' }
+        : t.status === 'Updated'
+          ? { family: 'freshness', word: 'Updated' }
+          : null
+    return {
+      tag: t.threatId,
+      title: rowTitle(t),
+      titleFromSummary: threatTitle(t).fromSummary,
+      before: <Chip family="category" word={isPhone ? 'Threat' : recordType} />,
+      // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
+      meta: [t.threatId, t.industry],
+      metaLimit: 2,
+      summary: t.description,
+      chips: isPhone ? (
+        <Chip {...severityChipProps(t.criticality)} />
+      ) : (
+        <>
+          {fresh && <Chip {...fresh} />}
+          <Chip {...severityChipProps(t.criticality)} />
+          <Chip {...classChipProps(t)} />
+          {lensMark(t)}
+        </>
+      ),
+      topics: atRisk.kind === 'chips' ? atRisk.visible : [],
+      details: (
+        <>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isPhone && (
+              <>
+                <Chip family="category" word={recordType} />
+                {fresh && <Chip {...fresh} />}
+                <Chip {...classChipProps(t)} />
+                {lensMark(t)}
+              </>
+            )}
+            <Chip family="category" word={tierOf(t).label} />
+            <TrustScoreBadge resourceType="threats" resourceId={t.threatId} size="sm" />
+          </div>
+          <p className="type-small">
+            <span className="font-semibold">Source: </span>
+            {t.mainSource || NOT_YET_SPECIFIED}
+            {t.lastVerified &&
+              ` · Verified ${formatDate(t.lastVerified, 'day', { relative: false })}`}
+          </p>
+          <p className="type-small">
+            <span className="font-semibold">At risk: </span>
+            {t.cryptoAtRisk.trim() || NOT_YET_SPECIFIED}
+          </p>
+          <p className="type-small">
+            <span className="font-semibold">Candidate response: </span>
+            {t.pqcReplacement.trim() || NOT_YET_SPECIFIED}
+          </p>
+        </>
+      ),
+      actions: bookmarkAction(t),
+      dataAttrs: { 'data-deeplink-id': t.threatId },
+    }
+  }
+
+  const sortChoices: { id: string; label: string; field: SortField; dir: SortDirection }[] = [
+    {
+      id: 'criticality:desc',
+      label: 'Severity, most urgent first',
+      field: 'criticality',
+      dir: 'desc',
+    },
+    {
+      id: 'criticality:asc',
+      label: 'Severity, least urgent first',
+      field: 'criticality',
+      dir: 'asc',
+    },
+    { id: 'industry:asc', label: 'Industry A–Z', field: 'industry', dir: 'asc' },
+    { id: 'industry:desc', label: 'Industry Z–A', field: 'industry', dir: 'desc' },
+    { id: 'threatId:asc', label: 'ID A–Z', field: 'threatId', dir: 'asc' },
+    { id: 'threatId:desc', label: 'ID Z–A', field: 'threatId', dir: 'desc' },
+    ...(selectedPersona === 'researcher'
+      ? [
+          {
+            id: 'evidence:desc',
+            label: 'Evidence, strongest first',
+            field: 'evidence' as SortField,
+            dir: 'desc' as SortDirection,
+          },
+          {
+            id: 'evidence:asc',
+            label: 'Evidence, weakest first',
+            field: 'evidence' as SortField,
+            dir: 'asc' as SortDirection,
+          },
+        ]
+      : []),
+  ]
+  const listTools = (
+    <>
+      <SortControl
+        value={`${sortField}:${sortDirection}`}
+        onChange={(id) => {
+          const c = sortChoices.find((o) => o.id === id)
+          if (c) chooseSort(c.field, c.dir)
+        }}
+        options={sortChoices.map((o) => ({ id: o.id, label: o.label }))}
+      />
+      <ViewSwitch
+        options={[
+          { value: 'cards', label: 'Rows' },
+          { value: 'table', label: 'Table' },
+        ]}
+        value={viewMode}
+        onChange={(mode) => {
+          setViewMode(mode)
+          syncFiltersToUrl({ mode })
+        }}
+      />
+    </>
+  )
+  const clearAction = activeFilterWords ? clearAllFilters : undefined
+  const listBlock =
+    viewMode === 'table' ? (
+      <DataTable
+        title="All threats"
+        hideTitle={false}
+        aside={listTools}
+        columns={threatColumns}
+        rows={filteredAndSortedData}
+        getTag={(t) => t.threatId}
+        onOpen={openByTag}
+        openTag={openTag}
+        pageSize={25}
+        rowAttrs={(t) => ({ 'data-deeplink-id': t.threatId })}
+        emptyThing="threats"
+        activeFilter={activeFilterWords || undefined}
+        onClearFilters={clearAction}
+      />
+    ) : (
+      <RecordList
+        title="All threats"
+        hideTitle={false}
+        aside={listTools}
+        rows={filteredAndSortedData}
+        total={filteredAndSortedData.length}
+        groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
+        toRow={richRow}
+        onOpen={openByTag}
+        openTag={openTag}
+        emptyThing="threats"
+        activeFilter={activeFilterWords || undefined}
+        onClearFilters={clearAction}
+      />
+    )
+
+  // ── Threats by industry: the largest eight, every bar a filter; Show as table has all of them ──
+  const industryRows = [...facetCounts.byIndustry.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
+  const industryChartTitle = 'Threats by industry'
+  const showIndustryChart = !simEmbed && industryRows.length > 0
+  const industryChart = (
+    <ChartBlockBoundary
+      title={industryChartTitle}
+      hideTitle={isPhone}
+      errorThing="threats by industry"
+      reportUrl={buildFlagUrl({
+        category: 'threat-endorsement',
+        title: 'Flag: Threats by industry',
+        resourceType: 'Threats Page',
+        resourceId: 'Quantum Threats Dashboard',
+        resourceDetails: 'The Threats by industry chart could not load.',
+        pageUrl: '/threats',
+      })}
+    >
+      <ChartPanel
+        title={industryChartTitle}
+        hideTitle={isPhone}
+        aside="top 8"
+        layout="columns"
+        bars={industryRows.slice(0, 8)}
+        table={{
+          columns: ['Industry', 'Threats'],
+          rows: industryRows.map((r) => [r.label, r.value]),
+        }}
+        source={`Counted from ${industryRows.reduce((n, r) => n + r.value, 0).toLocaleString('en-GB')} threat records`}
+        selectedBar={selectedIndustries.length === 1 ? selectedIndustries[0] : null}
+        onSelectBar={(label) => {
+          const next =
+            selectedIndustries.length === 1 && selectedIndustries[0] === label ? [] : [label]
+          setSelectedIndustries(next)
+          syncFiltersToUrl({ industry: next })
+          logEvent('Threats', 'Filter Industry', next.join(','))
+          if (isPhone) {
+            document.getElementById('threat-catalog')?.scrollIntoView({ block: 'start' })
+          }
+        }}
+        status={industryRows.length === 0 ? 'empty' : 'ready'}
+        emptyThing="threats"
+      />
+    </ChartBlockBoundary>
+  )
+
+  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
+  const lensChoices = {
+    nice: threatLensOptions(threatsData, 'nice'),
+    prof: threatLensOptions(threatsData, 'prof'),
+  }
+  const lensDimension = (key: 'nice' | 'prof', chosen: string | null) => {
+    // eslint-disable-next-line security/detect-object-injection -- key is one of the two lens keys
+    const choices = lensChoices[key]
+    return {
+      available: choices.length > 0,
+      options: choices.map((o) => o.label),
+      value: choices.find((o) => o.id === chosen)?.label ?? null,
+    }
+  }
+  const lensBar = (
+    <LensBar
+      groupNotMapped
+      dimensions={[
+        { dimension: 'NICE area', ...lensDimension('nice', selectedNice) },
+        {
+          dimension: 'Role',
+          available: true,
+          options: [],
+          value: null,
+          // The role is shown here and changed here; the catalog itself is the same for every role.
+          control: (
+            <FilterDropdown
+              pill="Role"
+              hideDefaultOption
+              items={[
+                ...(selectedPersona
+                  ? [{ id: 'role', label: PERSONAS[selectedPersona].label }]
+                  : []),
+                {
+                  id: 'change',
+                  label: selectedPersona ? 'Change role…' : 'Choose your role…',
+                },
+              ]}
+              selectedId={selectedPersona ? 'role' : 'All'}
+              onSelect={() => setPersonaModalOpen(true)}
+              defaultLabel="Choose a role"
+              ariaLabel={
+                selectedPersona
+                  ? `Role: ${PERSONAS[selectedPersona].label}. Change role`
+                  : 'Role. Choose your role'
+              }
+            />
+          ),
+        },
+        {
+          dimension: 'Industry',
+          available: true,
+          options: [],
+          value: null,
+          control: (
+            <FilterDropdown
+              pill="Industry"
+              items={industryItems}
+              selectedId="All"
+              onSelect={() => {}}
+              multiSelectedIds={selectedIndustries}
+              onMultiSelect={(ids) => {
+                setSelectedIndustries(ids)
+                syncFiltersToUrl({ industry: ids })
+                logEvent('Threats', 'Filter Industry', ids.join(','))
+              }}
+              defaultLabel="Industry"
+              ariaLabel="Industry"
+            />
+          ),
+        },
+        { dimension: 'Geography', available: false, options: [], value: null },
+        { dimension: 'Proficiency', ...lensDimension('prof', selectedProf) },
+      ]}
+      onChange={(dimension, label) => {
+        const key = dimension === 'NICE area' ? 'nice' : 'prof'
+        // eslint-disable-next-line security/detect-object-injection -- key is one of the two lens keys
+        const id = lensChoices[key].find((o) => o.label === label)?.id ?? null
+        if (key === 'nice') {
+          setSelectedNice(id)
+          syncFiltersToUrl({ nice: id })
+        } else {
+          setSelectedProf(id)
+          syncFiltersToUrl({ prof: id })
+        }
+      }}
+    />
+  )
+  const threatSearch = {
+    value: searchQuery,
+    onChange: (v: string) => {
+      setSearchQuery(v)
+      syncFiltersToUrl({ q: v })
+    },
+    label: 'Search threats',
+  }
+  // ── The ONE filter row (decision 114): the lens, the severity pills and the search ──
+  const filterRow = (
+    <FilterRow
+      facetKey="severity"
+      allLabel="All severities"
+      lens={lensBar}
+      facets={severityFacets}
+      value={selectedCriticality === 'All' ? null : severitySlug(selectedCriticality)}
+      onFacetChange={chooseSeverity}
+      search={threatSearch}
+    />
+  )
+
+  // ── The left column: the groups with counts; the same groups sit in the Filters sheet on a phone ──
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'class',
+      title: 'Class',
+      active: selectedClass !== 'All',
+      items: [
+        {
+          id: 'All',
+          label: 'All classes',
+          count: facetCounts.allClass,
+          pressed: selectedClass === 'All',
+          onToggle: () => {
+            setSelectedClass('All')
+            syncFiltersToUrl({ threatClass: 'All' })
+          },
+        },
+        ...(['hndl', 'hnfl'] as const).map((id) => ({
+          id,
+          label: THREAT_CLASS_DEFS[id].label,
+          count: facetCounts.byClass.get(id) ?? 0,
+          pressed: selectedClass === id,
+          title: THREAT_CLASS_DEFS[id].full,
+          onToggle: (on: boolean) => {
+            const next = on ? id : 'All'
+            setSelectedClass(next)
+            syncFiltersToUrl({ threatClass: next })
+            logEvent('Threats', 'Filter Class', next)
+          },
+        })),
+      ],
+    },
+    {
+      id: 'record-type',
+      title: 'Record type',
+      active: selectedRecordType !== null,
+      items: [
+        {
+          id: 'All',
+          label: 'All record types',
+          count: facetCounts.allType,
+          pressed: selectedRecordType === null,
+          onToggle: () => {
+            setSelectedRecordType(null)
+            syncFiltersToUrl({ recordType: null })
+          },
+        },
+        ...THREAT_RECORD_TYPES.map((type) => ({
+          id: type,
+          // `type` comes from the governed ThreatRecordType tuple.
+          label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
+          count: facetCounts.byType.get(type) ?? 0,
+          pressed: selectedRecordType === type,
+          onToggle: (on: boolean) => {
+            const next = on ? type : null
+            setSelectedRecordType(next)
+            syncFiltersToUrl({ recordType: next })
+          },
+        })),
+      ],
+    },
+    {
+      id: 'industry',
+      title: 'Industry',
+      active: selectedIndustries.length > 0,
+      items: [
+        ...industryItems.map((ind) => ({
+          id: ind.id,
+          label: ind.label,
+          count: facetCounts.byIndustry.get(ind.id) ?? 0,
+          pressed: selectedIndustries.includes(ind.id),
+          onToggle: (on: boolean) => {
+            const ids = on
+              ? [...selectedIndustries, ind.id]
+              : selectedIndustries.filter((x) => x !== ind.id)
+            setSelectedIndustries(ids)
+            syncFiltersToUrl({ industry: ids })
+            logEvent('Threats', 'Filter Industry', ids.join(','))
+          },
+        })),
+        ...(selectedIndustries.length > 0 &&
+        !selectedIndustries.includes(CROSS_INDUSTRY) &&
+        CROSS_INDUSTRY_COUNT > 0
+          ? [
+              {
+                id: 'cross',
+                label: `${includeCrossIndustry ? 'Including' : '+ Include'} ${CROSS_INDUSTRY_COUNT} Cross-Industry threats`,
+                pressed: includeCrossIndustry,
+                onToggle: (next: boolean) => {
+                  setIncludeCrossIndustry(next)
+                  syncFiltersToUrl({ cross: next })
+                  logEvent('Threats', 'Include Cross-Industry', next ? 'on' : 'off')
+                },
+              },
+            ]
+          : []),
+      ],
+    },
+    // The developer protocol lens: offered to developers, and shown whenever a lens is on (a shared
+    // ?protocol= link), so a reader is never filtered by a lens they cannot see or clear. The corpus
+    // has no protocol column: a match is stated by the record or inferred from its algorithms.
+    ...(selectedPersona === 'developer' || protocolLens
+      ? [
+          {
+            id: 'protocol',
+            title: 'By protocol',
+            active: protocolLens !== null,
+            items: lensProtocols.map((p) => ({
+              id: p,
+              label: p,
+              pressed: protocolLens === p,
+              onToggle: (on: boolean) => {
+                const next = on ? p : null
+                setProtocolLens(next)
+                syncFiltersToUrl({ protocol: next })
+              },
+            })),
+            children: (
+              <>
+                <p className="type-small text-muted-foreground">
+                  This corpus records the cryptography at risk, not the protocol. Some records name
+                  a protocol themselves — those are marked{' '}
+                  <span className="font-semibold text-foreground">stated</span>. The rest name only
+                  an algorithm, and we infer the protocols that algorithm commonly secures — marked{' '}
+                  <span className="font-semibold text-foreground">inferred</span>. Treat an inferred
+                  match as a lead, not a finding.
+                </p>
+                {lensBasisSplit && (
+                  <p className="type-small">
+                    <span className="font-semibold">{protocolLens}:</span> {lensBasisSplit.stated}{' '}
+                    record{lensBasisSplit.stated === 1 ? '' : 's'} name it directly,{' '}
+                    {lensBasisSplit.inferred} inferred from the algorithms they list.
+                  </p>
+                )}
+              </>
+            ),
+          },
+        ]
+      : []),
+    ...(myThreats.length > 0
+      ? [
+          {
+            id: 'mine',
+            title: 'My threats',
+            active: showOnlyThreats,
+            items: [
+              {
+                id: 'mine',
+                label: `My (${myThreats.length})`,
+                pressed: showOnlyThreats,
+                onToggle: setShowOnlyThreats,
+              },
+            ],
+          },
+        ]
+      : []),
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the threats" />
+
+  // ── The filters in force, as removable pills ──
+  const activeFilters: ActiveFilter[] = [
+    ...selectedIndustries.map((ind) => ({
+      id: `industry:${ind}`,
+      label: `Industry: ${ind}`,
+      onClear: () => {
+        const ids = selectedIndustries.filter((x) => x !== ind)
+        setSelectedIndustries(ids)
+        syncFiltersToUrl({ industry: ids })
+      },
+    })),
+    ...(selectedCriticality !== 'All'
+      ? [
+          {
+            id: 'severity',
+            label: `Severity: ${selectedCriticality}`,
+            onClear: () => chooseSeverity(null),
+          },
+        ]
+      : []),
+    ...(selectedClass !== 'All'
+      ? [
+          {
+            id: 'class',
+            label: `Class: ${selectedClass.toUpperCase()}`,
+            onClear: () => {
+              setSelectedClass('All')
+              syncFiltersToUrl({ threatClass: 'All' })
+            },
+          },
+        ]
+      : []),
+    ...(selectedRecordType
+      ? [
+          {
+            id: 'record-type',
+            label: `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}`,
+            onClear: () => {
+              setSelectedRecordType(null)
+              syncFiltersToUrl({ recordType: null })
+            },
+          },
+        ]
+      : []),
+    ...(searchQuery
+      ? [
+          {
+            id: 'q',
+            label: `Search: ${searchQuery}`,
+            onClear: () => {
+              setSearchQuery('')
+              syncFiltersToUrl({ q: '' })
+            },
+          },
+        ]
+      : []),
+    ...(protocolLens
+      ? [
+          {
+            id: 'protocol',
+            label: `Protocol: ${protocolLens}`,
+            onClear: () => {
+              setProtocolLens(null)
+              syncFiltersToUrl({ protocol: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedNice
+      ? [
+          {
+            id: 'nice',
+            label: `NICE area: ${lensChoices.nice.find((o) => o.id === selectedNice)?.label ?? selectedNice}`,
+            onClear: () => {
+              setSelectedNice(null)
+              syncFiltersToUrl({ nice: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedProf
+      ? [
+          {
+            id: 'prof',
+            label: `Proficiency: ${lensChoices.prof.find((o) => o.id === selectedProf)?.label ?? selectedProf}`,
+            onClear: () => {
+              setSelectedProf(null)
+              syncFiltersToUrl({ prof: null })
+            },
+          },
+        ]
+      : []),
+  ]
+
+  const filtersSheet = (
+    <FilterDrawer
+      filterContent={
+        <>
+          {lensBar}
+          <FilterRow
+            facetKey="severity"
+            allLabel="All severities"
+            facets={severityFacets}
+            value={selectedCriticality === 'All' ? null : severitySlug(selectedCriticality)}
+            onFacetChange={chooseSeverity}
+          />
+          {facetColumn}
+        </>
+      }
+      activeFilterCount={activeFilters.length}
+      onClearAll={clearAllFilters}
+    />
+  )
+  // Phone: one row, the Filters sheet and the search; everything else is in the sheet.
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">
+        <FilterRow
+          facetKey="q"
+          facets={[]}
+          value={null}
+          onFacetChange={() => {}}
+          search={threatSearch}
+        />
+      </div>
+    </div>
+  ) : (
+    filterRow
+  )
+
+  // ── The header: eyebrow, title, one line, the count and the For-you line ──
+  const header = simEmbed ? null : (
+    <PageHeader
+      {...threatsHeading}
+      titleClassName="page-title"
+      count={{ value: threatsData.length, unit: 'records' }}
+      forYou={forYou}
+    />
+  )
+
+  // ── The notice band: what the catalog is, with the longer notes behind More ──
+  const notice = simEmbed ? null : (
+    <>
+      <NoticeLine
+        text={threatsNotice}
+        more={
+          <div className="flex flex-col gap-2">
+            <p>
+              <span className="font-semibold text-foreground">What is in this catalog?</span>{' '}
+              Educational records drawn from threat scenarios, policy milestones, implementation
+              weaknesses and migration guidance. A record is not automatically an observed attack, a
+              prediction, or a requirement for your organisation; open its Evidence section to see
+              what the cited source actually supports.
+            </p>
+            <p>
+              The catalog mixes threat scenarios with policy signals, implementation
+              vulnerabilities, migration constraints, milestones, evidence and guidance. Use the
+              record-type filter before comparing the site teaching-priority labels.
+            </p>
+            <p>
+              The catalog stays the same; role selection changes the explanation and suggested path,
+              not the evidence or severity of a record.
+            </p>
+            {personaSummary && <p>{personaSummary}</p>}
+          </div>
+        }
+      />
+      {sectorNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={sectorNotice}
+            onDismiss={() => setSectorNotice(null)}
+          />
+        </div>
+      )}
+      {deepLinkNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind={deepLinkNotice.kind}
+            message={deepLinkNotice.message}
+            onUndo={deepLinkNotice.kind === 'widened' ? handleUndoWiden : undefined}
+            onDismiss={() => {
+              setDeepLinkNotice(null)
+              if (deepLinkNotice.kind === 'not-found') syncFiltersToUrl({ id: null })
+            }}
+          />
+        </div>
+      )}
+      {retiredLinked && (
+        <div data-notice>
+          <RetiredThreatNotice
+            retired={retiredLinked}
+            onDismiss={() => syncFiltersToUrl({ id: null })}
+          />
+        </div>
+      )}
+      {personaDefaultActive && (
+        <div data-notice>
+          <PersonaDefaultsBanner
+            matchedCount={filteredAndSortedData.length}
+            totalCount={threatsData.length}
+            noun="threat"
+            onReset={() => {
+              personaDefaults.resetToFullSet()
+              logEvent('Threats', 'Persona Prefs Off', personaLabel())
+            }}
+          />
+        </div>
+      )}
+    </>
+  )
+
+  const tiles = simEmbed ? null : (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={`${threatsData.length.toLocaleString('en-GB')} threats in the knowledge file`}
+      tiles={glanceTiles}
+    />
+  )
+
+  // ── Closed sections after the list (owner decision 53): the clocks, Your Exposure, the CRQC horizon ──
   const clockCards: GridCard[] = (['hndl', 'hnfl'] as const).map((id) => ({
     id,
     title:
@@ -1063,143 +1924,36 @@ export const ThreatsDashboard: React.FC<{
       },
     },
   }))
-
-  const sortItems = [
-    { id: 'industry', label: 'Sort: Industry' },
-    { id: 'threatId', label: 'Sort: ID' },
-    { id: 'criticality', label: 'Sort: Site priority' },
-    ...(selectedPersona === 'researcher' ? [{ id: 'evidence', label: 'Sort: Evidence' }] : []),
-  ]
-
-  const rowTitle = (t: ThreatItem) => threatTitle(t).title
-  const openTag = selectedThreat?.threatId ?? null
-  const openByTag = (tag: string) => {
-    const found = filteredAndSortedData.find((t) => t.threatId === tag)
-    if (found) openThreat(found)
-  }
-  const lensMark = (t: ThreatItem) => {
-    const basis = protocolLens ? protocolBasisFor(t, protocolLens) : null
-    return basis ? <Chip family="category" word={`${protocolLens}: ${basis}`} /> : null
-  }
-  const threatColumns: DataColumn<ThreatItem>[] = [
+  const sections: ShapeSection[] = [
+    ...(isPhone && showIndustryChart
+      ? [
+          {
+            id: 'threats-by-industry',
+            title: industryChartTitle,
+            count: industryRows.length,
+            content: industryChart,
+          },
+        ]
+      : []),
+    ...(simEmbed
+      ? []
+      : [
+          {
+            id: 'exposure-clocks',
+            title: 'Two exposure clocks, several kinds of record',
+            count: 2,
+            content: <CardGrid title="Two exposure clocks" hideTitle cards={clockCards} />,
+          },
+        ]),
     {
-      key: 'industry',
-      header: 'Industry',
-      render: (t) => (
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true">{getIndustryIcon(t.industry, 14)}</span>
-          {t.industry}
-        </span>
-      ),
-      phone: 'meta',
-      phoneText: (t) => t.industry,
-    },
-    {
-      key: 'threat',
-      header: 'Threat',
-      render: (t) => (
-        <span className="flex flex-col gap-0.5">
-          <span className="type-body font-semibold break-words">{rowTitle(t)}</span>
-          <code className="type-code text-muted-foreground">{t.threatId}</code>
-          {lensMark(t)}
-        </span>
-      ),
-      phone: 'title',
-      phoneText: (t) => rowTitle(t),
-    },
-    {
-      key: 'severity',
-      header: 'Severity',
-      render: (t) => <Chip {...severityChipProps(t.criticality)} />,
-      phone: 'status',
-    },
-    {
-      key: 'horizon',
-      header: 'Horizon',
-      render: (t) => <Chip {...classChipProps(t)} />,
-      phone: 'meta',
-      phoneText: (t) => String(classChipProps(t).word),
-    },
-  ]
-
-  return (
-    <div className={cn('flex flex-col gap-6', phoneGutter)}>
-      {!simEmbed && (
-        <PageHeader
-          title="Quantum Threats"
-          titleClassName="page-title"
-          summary="Educational scenarios, policy signals and technical evidence for understanding quantum-era exposure and candidate responses."
-          count={{ value: threatsData.length, unit: 'threats' }}
-        />
-      )}
-
-      {!simEmbed && selectedPersona && <PersonaPageNote route="/threats" />}
-      {!simEmbed && !selectedPersona && (
-        <section className="glass-panel p-3" aria-label="Role guidance">
-          <p className="text-sm font-semibold text-foreground">
-            Choose a role for focused guidance
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            The catalog stays the same; role selection changes the explanation and suggested path,
-            not the evidence or severity of a record.
-          </p>
-          <RoleButton dense className="mt-2" onClick={() => setPersonaModalOpen(true)}>
-            Choose your role
-          </RoleButton>
-        </section>
-      )}
-
-      {sectorNotice && (
-        <DeepLinkNotice
-          kind="not-found"
-          message={sectorNotice}
-          onDismiss={() => setSectorNotice(null)}
-        />
-      )}
-
-      {deepLinkNotice && (
-        <DeepLinkNotice
-          kind={deepLinkNotice.kind}
-          message={deepLinkNotice.message}
-          onUndo={deepLinkNotice.kind === 'widened' ? handleUndoWiden : undefined}
-          onDismiss={() => {
-            setDeepLinkNotice(null)
-            if (deepLinkNotice.kind === 'not-found') syncFiltersToUrl({ id: null })
-          }}
-        />
-      )}
-
-      {retiredLinked && (
-        <RetiredThreatNotice
-          retired={retiredLinked}
-          onDismiss={() => syncFiltersToUrl({ id: null })}
-        />
-      )}
-
-      {!simEmbed && (
+      id: 'your-exposure',
+      title: 'Your Exposure',
+      count: `${heroApplicable.length} in scope`,
+      defaultOpen: simEmbed,
+      content: (
         <>
-          <StatTiles title="Severity" tiles={severityTiles} />
-          <CardGrid title="Two exposure clocks, several kinds of record" cards={clockCards} />
-          <p className="type-small text-muted-foreground">
-            The catalog mixes threat scenarios with policy signals, implementation vulnerabilities,
-            migration constraints, milestones, evidence and guidance. Use the record-type filter
-            before comparing the site teaching-priority labels.
-          </p>
-        </>
-      )}
-
-      <>
-        {/* Persona-forward exposure hero — your scoped sector's applicable threats
-        AND the CRQC expert forecast window + your per-sector Mosca deadline, together,
-        always, above the fold. Section itself defaults open so that number stays visible on
-        load; collapsible only so users who don't need it can reclaim the space. */}
-        <CollapsibleSection
-          title="Your Exposure"
-          icon={<ShieldAlert size={16} className="text-primary" aria-hidden="true" />}
-          defaultOpen
-        >
-          {/* No sector at all (persona defaults no longer supply one, 2026-10-16):
-              offer the picker instead of an "all sectors" count. */}
+          {/* No sector at all (persona defaults no longer supply one, 2026-10-16): offer the picker
+              instead of an "all sectors" count. */}
           {heroScopedIndustries.length === 0 && (
             <div className="mb-3">
               <InlineScopeStep
@@ -1215,323 +1969,66 @@ export const ThreatsDashboard: React.FC<{
             scopedIndustries={heroScopedIndustries}
             sectorName={heroSectorName}
           />
-        </CollapsibleSection>
+        </>
+      ),
+    },
+    {
+      id: 'crqc-threat-horizon',
+      title: 'CRQC Threat Horizon',
+      // A link to ?view=horizon (or the simulation step) opens it and lands on it.
+      open: horizonOpen,
+      onOpenChange: setHorizonOpen,
+      content: (
+        <div className="space-y-4">
+          <ThreatEconomicsHeader />
+          <CrqcCapabilityStrip expanded={detailOpen} onExpandedChange={setDetailOpen} />
+          {detailOpen && <CrqcTrajectoryChart />}
+        </div>
+      ),
+    },
+  ]
 
-        {/* CRQC Threat Horizon — defaults open, not a click away. The watch (block 4) holds the
-        headline figures; its per-source and per-machine detail sits behind its own Sources row. */}
-        <CollapsibleSection
-          id="crqc-threat-horizon"
-          title="CRQC Threat Horizon"
-          icon={<Clock size={16} className="text-status-warning" aria-hidden="true" />}
-          defaultOpen
-          className="scroll-mt-20"
-        >
-          <div className="space-y-4">
-            <ThreatEconomicsHeader />
-            <CrqcCapabilityStrip expanded={detailOpen} onExpandedChange={setDetailOpen} />
-            {detailOpen && <CrqcTrajectoryChart />}
+  return (
+    <>
+      <ListPage
+        className={cn('animate-fade-in pb-24', phoneGutter)}
+        header={header}
+        notice={notice}
+        filters={filters}
+        activeFilters={{ filters: activeFilters, onClearAll: clearAllFilters }}
+        tiles={tiles}
+        facets={isPhone ? undefined : facetColumn}
+        facetsLabel="Filter the threats"
+        main={
+          <div id="threat-catalog" className="flex scroll-mt-20 flex-col gap-3">
+            {!isPhone && showIndustryChart && industryChart}
+            {listBlock}
           </div>
-        </CollapsibleSection>
-
-        {/* Persona summary card */}
-        {personaSummary && (
-          <div className="glass-panel rounded-2xl p-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <Info size={14} className="text-primary flex-shrink-0" />
-            <span>{personaSummary}</span>
-          </div>
-        )}
-
-        {/* The developer protocol lens: offered to developers, and shown whenever a lens is on (a
-            shared ?protocol= link), so a non-developer is never filtered by a lens they cannot see
-            or clear. The corpus has no protocol column: a match is either stated by the record or
-            inferred from its algorithms, and the line below says which. */}
-        {(selectedPersona === 'developer' || protocolLens) && (
-          <div className="rounded-2xl border border-border bg-muted/20 p-3">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <Network size={14} className="shrink-0 text-primary" aria-hidden="true" />
-              <span className="mr-1 text-xs font-semibold text-foreground">By protocol:</span>
-              {lensProtocols.map((p) => (
-                <FacetPill
-                  key={p}
-                  label={p}
-                  pressed={protocolLens === p}
-                  onToggle={(on) => {
-                    const next = on ? p : null
-                    setProtocolLens(next)
-                    syncFiltersToUrl({ protocol: next })
-                  }}
-                />
-              ))}
-              {protocolLens && (
-                <RoleButton
-                  emphasis="quiet"
-                  dense
-                  onClick={() => {
-                    setProtocolLens(null)
-                    syncFiltersToUrl({ protocol: null })
-                  }}
-                >
-                  clear
-                </RoleButton>
-              )}
-            </div>
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
-              This corpus records the cryptography at risk, not the protocol. Some records name a
-              protocol themselves — those are marked{' '}
-              <span className="font-semibold text-foreground">stated</span>. The rest name only an
-              algorithm, and we infer the protocols that algorithm commonly secures — marked{' '}
-              <span className="font-semibold text-foreground">inferred</span>. Treat an inferred
-              match as a lead, not a finding.
-            </p>
-            {lensBasisSplit && (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-foreground/90">
-                <span className="font-semibold">{protocolLens}:</span> {lensBasisSplit.stated}{' '}
-                record{lensBasisSplit.stated === 1 ? '' : 's'} name it directly,{' '}
-                {lensBasisSplit.inferred} inferred from the algorithms they list.
-              </p>
+        }
+        sections={sections}
+        viewer={
+          <Suspense fallback={null}>
+            {selectedThreat && (
+              <ThreatViewerHost
+                threat={selectedThreat}
+                detailTab={detailTab}
+                onDetailTabChange={handleDetailTabChange}
+                onClose={() => {
+                  setSelectedThreat(null)
+                  syncFiltersToUrl({ id: null })
+                }}
+                onJumpToHorizon={() => {
+                  setSelectedThreat(null)
+                  syncFiltersToUrl({ id: null })
+                  setHorizonOpen(true)
+                  document.getElementById('crqc-threat-horizon')?.scrollIntoView({ block: 'start' })
+                }}
+              />
             )}
-          </div>
-        )}
-
-        {/* Persona-aware default-filter banner — appears when persona has a default-industries set,
-          the user hasn't picked an explicit industry, and hasn't opted out via ?prefs=off. */}
-        {personaDefaultActive && (
-          <PersonaDefaultsBanner
-            matchedCount={filteredAndSortedData.length}
-            totalCount={threatsData.length}
-            noun="threat"
-            onReset={() => {
-              personaDefaults.resetToFullSet()
-              logEvent('Threats', 'Persona Prefs Off', personaLabel())
-            }}
-          />
-        )}
-
-        {/* Threat catalog: the filter row (part E), the industry filters, and one table (block 2)
-          or cards (block 6). */}
-        <section id="threat-catalog" className="flex flex-col gap-3 scroll-mt-20">
-          <div className="rounded-2xl border border-border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-semibold text-foreground">What is in this catalog?</span>{' '}
-            Educational records drawn from threat scenarios, policy milestones, implementation
-            weaknesses and migration guidance. A record is not automatically an observed attack, a
-            prediction, or a requirement for your organisation; open its Evidence section to see
-            what the cited source actually supports.
-          </div>
-
-          <div className="flex flex-col gap-3" data-testid="threats-control-deck">
-            <FilterRow
-              facetKey="severity"
-              facets={[]}
-              value={selectedCriticality === 'All' ? null : severitySlug(selectedCriticality)}
-              onFacetChange={() => undefined}
-              search={{
-                value: searchQuery,
-                onChange: (v) => {
-                  setSearchQuery(v)
-                  syncFiltersToUrl({ q: v })
-                },
-                label: 'Search threats',
-              }}
-              view={{
-                value: viewMode,
-                onChange: (mode) => {
-                  setViewMode(mode)
-                  syncFiltersToUrl({ mode })
-                },
-              }}
-            />
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="type-eyebrow">Your sector</span>
-              <div className="min-w-[180px] max-w-xs flex-1 sm:flex-none">
-                <FilterDropdown
-                  items={industryItems}
-                  selectedId="All"
-                  onSelect={() => {}}
-                  multiSelectedIds={selectedIndustries}
-                  onMultiSelect={(ids) => {
-                    setSelectedIndustries(ids)
-                    syncFiltersToUrl({ industry: ids })
-                    logEvent('Threats', 'Filter Industry', ids.join(','))
-                  }}
-                  defaultLabel="Industry"
-                  defaultIcon={<Briefcase size={14} className="text-primary" />}
-                  opaque
-                  className="mb-0 w-full"
-                  noContainer
-                />
-              </div>
-              <span className="type-small text-muted-foreground">
-                <span className="font-semibold text-foreground">{heroApplicable.length}</span> in
-                scope
-              </span>
-
-              <div
-                role="group"
-                aria-label="Filter by threat class"
-                className="flex items-center gap-1.5"
-              >
-                <span className="type-eyebrow">Class</span>
-                {threatClassItems.map((c) => (
-                  <FacetPill
-                    key={c.id}
-                    label={c.id === 'All' ? 'All' : c.id.toUpperCase()}
-                    pressed={selectedClass === c.id}
-                    onToggle={() => {
-                      setSelectedClass(c.id)
-                      syncFiltersToUrl({ threatClass: c.id })
-                      logEvent('Threats', 'Filter Class', c.id)
-                    }}
-                  />
-                ))}
-              </div>
-
-              <div className="min-w-[190px]">
-                <FilterDropdown
-                  items={[
-                    { id: 'All', label: 'All record types' },
-                    ...THREAT_RECORD_TYPES.map((type) => ({
-                      id: type,
-                      // `type` comes from the governed ThreatRecordType tuple.
-                      label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
-                    })),
-                  ]}
-                  selectedId={selectedRecordType ?? 'All'}
-                  onSelect={(id) => {
-                    const next = id === 'All' ? null : (id as ThreatRecordType)
-                    setSelectedRecordType(next)
-                    syncFiltersToUrl({ recordType: next })
-                  }}
-                  defaultLabel="Record type"
-                  opaque
-                  className="mb-0 w-full"
-                  noContainer
-                />
-              </div>
-
-              {selectedIndustries.length > 0 &&
-                !selectedIndustries.includes(CROSS_INDUSTRY) &&
-                CROSS_INDUSTRY_COUNT > 0 && (
-                  <FacetPill
-                    label={`${includeCrossIndustry ? 'Including' : '+ Include'} ${CROSS_INDUSTRY_COUNT} Cross-Industry threats`}
-                    pressed={includeCrossIndustry}
-                    onToggle={(next) => {
-                      setIncludeCrossIndustry(next)
-                      syncFiltersToUrl({ cross: next })
-                      logEvent('Threats', 'Include Cross-Industry', next ? 'on' : 'off')
-                    }}
-                  />
-                )}
-
-              <div className="flex items-center gap-1">
-                <div className="min-w-[150px]">
-                  <FilterDropdown
-                    items={sortItems}
-                    selectedId={sortField}
-                    onSelect={(id) => {
-                      const field = id as SortField
-                      if (field === sortField) return
-                      setSortField(field)
-                      setSortDirection('asc')
-                      syncFiltersToUrl({ sort: field, dir: 'asc' })
-                    }}
-                    defaultLabel="Sort"
-                    opaque
-                    className="mb-0 w-full"
-                    noContainer
-                  />
-                </div>
-                <RoleButton
-                  emphasis="quiet"
-                  dense
-                  onClick={() => handleSort(sortField)}
-                  aria-label={
-                    sortDirection === 'asc'
-                      ? 'Sorted ascending — reverse'
-                      : 'Sorted descending — reverse'
-                  }
-                >
-                  {sortDirection === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                </RoleButton>
-              </div>
-
-              {myThreats.length > 0 && (
-                <FacetPill
-                  label={`My (${myThreats.length})`}
-                  pressed={showOnlyThreats}
-                  onToggle={setShowOnlyThreats}
-                />
-              )}
-
-              <RoleButton emphasis="quiet" dense onClick={() => setPersonaModalOpen(true)}>
-                {selectedPersona
-                  ? `Viewing as: ${PERSONA_SHORT_LABELS[selectedPersona]} · change` // eslint-disable-line security/detect-object-injection
-                  : 'Set your role'}
-              </RoleButton>
-            </div>
-          </div>
-
-          {viewMode === 'table' ? (
-            <DataTable
-              title="Threat Catalog"
-              columns={threatColumns}
-              rows={filteredAndSortedData}
-              getTag={(t) => t.threatId}
-              onOpen={openByTag}
-              openTag={openTag}
-              emptyThing="threats"
-              activeFilter={activeFilterWords || undefined}
-              onClearFilters={activeFilterWords ? clearAllFilters : undefined}
-            />
-          ) : (
-            <CardGrid
-              title="Threat Catalog"
-              status={filteredAndSortedData.length === 0 ? 'empty' : 'ready'}
-              emptyThing="threats"
-              activeFilter={activeFilterWords || undefined}
-              onClearFilters={activeFilterWords ? clearAllFilters : undefined}
-              cards={filteredAndSortedData.map((t) => ({
-                id: t.threatId,
-                tag: t.threatId,
-                title: rowTitle(t),
-                chips: (
-                  <ChipRow
-                    chips={[
-                      severityChipProps(t.criticality),
-                      classChipProps(t),
-                      { family: 'category', word: t.industry },
-                    ]}
-                  />
-                ),
-                body: lensMark(t),
-                action: { label: verbLabel('open'), onClick: () => openThreat(t) },
-              }))}
-            />
-          )}
-          <ListFooter shown={filteredAndSortedData.length} total={filteredAndSortedData.length} />
-        </section>
-      </>
-
-      {/* The one record viewer: a threat opens here, from the table, a card, or ?open=. */}
-      <Suspense fallback={null}>
-        {selectedThreat && (
-          <ThreatViewerHost
-            threat={selectedThreat}
-            detailTab={detailTab}
-            onDetailTabChange={handleDetailTabChange}
-            onClose={() => {
-              setSelectedThreat(null)
-              syncFiltersToUrl({ id: null })
-            }}
-            onJumpToHorizon={() => {
-              setSelectedThreat(null)
-              syncFiltersToUrl({ id: null })
-              document.getElementById('crqc-threat-horizon')?.scrollIntoView({ block: 'start' })
-            }}
-          />
-        )}
-      </Suspense>
+          </Suspense>
+        }
+      />
       {personaModalOpen && <PersonaSwitchModal onClose={() => setPersonaModalOpen(false)} />}
-    </div>
+    </>
   )
 }

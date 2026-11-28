@@ -3,6 +3,31 @@
  * Which Patents tab a URL lands on (desktop only). The `?patent=` ID helpers
  * shared with the mobile screen live in '@/data/patentsScope'.
  */
+export const PATENT_FILTER_PARAMS = [
+  'search',
+  'assignee',
+  'inventor',
+  'patentIds',
+  'agility',
+  'domain',
+  'impact',
+  'quantumTech',
+  'quantumRelevance',
+  'region',
+  'protocol',
+  'classicalAlgorithm',
+  'hardwareComponent',
+  'nistStatus',
+  'pqc',
+  'fips',
+  'filingYear',
+  'publication',
+  'quantumSafeBasis',
+  'threatModel',
+  'standard',
+  'migrationStrategy',
+]
+
 export const PATENT_TABS = ['insights', 'explore', 'search'] as const
 export type PatentTab = (typeof PATENT_TABS)[number]
 

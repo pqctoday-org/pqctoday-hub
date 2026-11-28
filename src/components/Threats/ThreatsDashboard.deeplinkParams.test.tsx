@@ -105,7 +105,8 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
       await waitFor(() => expect(param('protocol')).toBeNull())
       fireEvent.click(screen.getByRole('button', { name: firstLens }))
       await waitFor(() => expect(param('protocol')).not.toBeNull())
-      fireEvent.click(screen.getByRole('button', { name: 'clear' }))
+      // The lens is one of the filters in force; Clear filters drops it.
+      fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
       await waitFor(() => expect(param('protocol')).toBeNull())
       expect(screen.getByRole('button', { name: firstLens })).toHaveAttribute(
         'aria-pressed',
