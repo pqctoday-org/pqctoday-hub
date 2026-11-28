@@ -530,10 +530,11 @@ export function Pkcs11Panel({
  * (handoff 7.1). The same part inside a Learn workshop is not pinned: the workshop has a bar of its
  * own there. `OperationBar` and `WizardFooter` both use this one class. The height is in pixels,
  * not the rem-based spacing scale: the site's root font size is 14 px, so `min-h-12` came out at
- * 42 px.
+ * 42 px. The plain `pinned-next-on-phone` class marks the pinned button so the achievement toast
+ * can rise above it on a phone instead of covering it (`AchievementToast`).
  */
 export const PINNED_NEXT_ON_PHONE =
-  'max-md:[[data-tool-frame]_&]:fixed max-md:[[data-tool-frame]_&]:inset-x-4 max-md:[[data-tool-frame]_&]:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[[data-tool-frame]_&]:z-40 max-md:[[data-tool-frame]_&]:min-h-[48px] max-md:[[data-tool-frame]_&]:w-full max-md:[[data-tool-frame]_&]:max-w-[calc(100%-2rem)] max-md:[[data-tool-frame]_&]:shadow-lg'
+  'pinned-next-on-phone max-md:[[data-tool-frame]_&]:fixed max-md:[[data-tool-frame]_&]:inset-x-4 max-md:[[data-tool-frame]_&]:bottom-[calc(var(--mobile-nav-height)+8px)] max-md:[[data-tool-frame]_&]:z-40 max-md:[[data-tool-frame]_&]:min-h-[48px] max-md:[[data-tool-frame]_&]:w-full max-md:[[data-tool-frame]_&]:max-w-[calc(100%-2rem)] max-md:[[data-tool-frame]_&]:shadow-lg'
 
 export interface WizardFooterProps {
   step: number

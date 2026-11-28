@@ -83,7 +83,30 @@ describe('Migrate, Replace what you own', () => {
     fireEvent.click(available)
     expect(available).toHaveAttribute('aria-pressed', 'true')
     expect(
-      screen.getByText(new RegExp(`${count.toLocaleString('en-GB')} shown from`))
+      screen.getByText(new RegExp(`${count.toLocaleString('en-GB')} products in`))
+    ).toBeInTheDocument()
+  })
+
+  it('the product list shows 25 at a time with the shared footer and Show 25 more', () => {
+    renderAt()
+    const products = within(screen.getByRole('region', { name: 'Products' }))
+    const total = Number(
+      products
+        .getByText(/^[\d,]+ products in [\d,]+ categories$/)
+        .textContent!.split(' ')[0]
+        .replace(/,/g, '')
+    )
+    expect(total).toBeGreaterThan(50)
+    const rows = () =>
+      products.getAllByRole('listitem').filter((li) => li.querySelector('[data-record-tag]'))
+    expect(rows()).toHaveLength(25)
+    expect(
+      products.getByText(`Showing 1–25 of ${total.toLocaleString('en-GB')}`)
+    ).toBeInTheDocument()
+    fireEvent.click(products.getByRole('button', { name: 'Show 25 more' }))
+    expect(rows()).toHaveLength(50)
+    expect(
+      products.getByText(`Showing 1–50 of ${total.toLocaleString('en-GB')}`)
     ).toBeInTheDocument()
   })
 
