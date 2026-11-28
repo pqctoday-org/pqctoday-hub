@@ -278,6 +278,7 @@ export const HybridSignatures: React.FC = () => {
     }
     toolSession?.publishHsm('hybrid-signatures', {
       log: pkcs11Log,
+      clearLog: () => setPkcs11Log([]),
       keys: [],
       phase: 'session_open',
       engine: 'rust',

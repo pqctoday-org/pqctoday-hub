@@ -9,7 +9,6 @@ import { readAlgorithmLaunch } from '@/data/algorithmLaunch'
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Terminal, Play, RotateCcw, BookOpen, ShieldCheck, Code, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
@@ -20,6 +19,7 @@ import {
   PickerField,
   RoleButton,
   TimelineLanes,
+  ToolOutput,
   verbLabel,
 } from '@/components/grammar'
 import { sshCompareRows, sshSequenceLanes } from './sshWireSequence'
@@ -97,14 +97,11 @@ export function SshSimulationPanel() {
   // reach the panel through the shared HSM context, so they are not sent twice.
   const toolSession = useToolSession()
   useEffect(() => {
-    if (pkcs11Log.length === 0) {
-      toolSession?.removeHsm('ssh-sim')
-      return
-    }
     toolSession?.publishHsm('ssh-sim', {
       log: pkcs11Log,
+      clearLog: () => setPkcs11Log([]),
       keys: [],
-      phase: 'session_open',
+      phase: pkcs11Log.length ? 'session_open' : 'idle',
       engine: 'rust',
       error: null,
     })
@@ -431,7 +428,9 @@ export function SshSimulationPanel() {
       </div>
 
       {/* Error banner */}
-      {errorMsg && <ErrorAlert message={errorMsg} />}
+      {errorMsg && (
+        <ToolOutput label="SSH comparison" state="error" error={errorMsg} onRetry={runHandshakes} />
+      )}
 
       {/* Hybrid KEX rationale (shown for hybrid PQC runs only) */}
       {(phase === 'running-pqc' || phase === 'done') &&

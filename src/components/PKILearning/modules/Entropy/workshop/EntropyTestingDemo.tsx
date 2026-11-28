@@ -96,11 +96,20 @@ interface EntropyTestingDemoProps {
   initialSampleType?: SampleType
 }
 
-function resolveInitialSample(type?: SampleType): { data: Uint8Array; label: string } | null {
+type SampleLoad = { data: Uint8Array; label: string } | { error: string }
+
+function loadSampleBytes(type?: SampleType): SampleLoad | null {
   if (!type) return null
   switch (type) {
     case 'good':
-      return { data: getRandomBytes(64), label: 'Random (64 B)' }
+      try {
+        return { data: getRandomBytes(64), label: 'Random (64 B)' }
+      } catch (error) {
+        return {
+          error:
+            error instanceof Error ? error.message : 'The browser could not generate random bytes.',
+        }
+      }
     case 'bad-zeros':
       return { data: new Uint8Array(BAD_SAMPLE_ZEROS), label: 'All Zeros (64 B)' }
     case 'bad-pattern':
@@ -122,11 +131,18 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
   const [sampleParam, setSampleParam] = useToolParam('alg', { allowed: SAMPLE_TYPES })
   const mode = MODE_TABS.find((t) => t.slug === tabParam)?.mode ?? 'static'
   const runOperation = useToolOperation()
-  const startSample = resolveInitialSample(
-    (sampleParam as SampleType | undefined) ?? initialSampleType
+  const [initialSample] = useState(() =>
+    loadSampleBytes((sampleParam as SampleType | undefined) ?? initialSampleType)
   )
-  const [sampleData, setSampleData] = useState<Uint8Array | null>(() => startSample?.data ?? null)
-  const [sampleLabel, setSampleLabel] = useState<string>(() => startSample?.label ?? '')
+  const [sampleData, setSampleData] = useState<Uint8Array | null>(() =>
+    initialSample && 'data' in initialSample ? initialSample.data : null
+  )
+  const [sampleLabel, setSampleLabel] = useState(() =>
+    initialSample && 'label' in initialSample ? initialSample.label : ''
+  )
+  const [sampleError, setSampleError] = useState(() =>
+    initialSample && 'error' in initialSample ? initialSample.error : null
+  )
   const [assumedMinEntropy, setAssumedMinEntropy] = useState(8)
   const [testResults, setTestResults] = useState<{
     visual: TestResult[]
@@ -143,30 +159,19 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
 
   const loadSample = useCallback(
     (type: SampleType) => {
+      const sample = loadSampleBytes(type)
+      if (!sample) return
+      if ('error' in sample) {
+        setSampleError(sample.error)
+        return
+      }
+      setSampleError(null)
       setSampleParam(type)
       setTestResults(null)
       setShowPasteInput(false)
       setPasteHexError(null)
-      switch (type) {
-        case 'good': {
-          const bytes = getRandomBytes(64)
-          setSampleData(bytes)
-          setSampleLabel('Random (64 B)')
-          break
-        }
-        case 'bad-zeros':
-          setSampleData(new Uint8Array(BAD_SAMPLE_ZEROS))
-          setSampleLabel('All Zeros (64 B)')
-          break
-        case 'bad-pattern':
-          setSampleData(new Uint8Array(BAD_SAMPLE_PATTERN_1024))
-          setSampleLabel('Repeating Pattern (1,024 B)')
-          break
-        case 'bad-increment':
-          setSampleData(new Uint8Array(BAD_SAMPLE_INCREMENT))
-          setSampleLabel('Incrementing (64 B)')
-          break
-      }
+      setSampleData(sample.data)
+      setSampleLabel(sample.label)
     },
     [setSampleParam]
   )
@@ -177,6 +182,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       setPasteHexError(parsed.error)
       return
     }
+    setSampleError(null)
     setSampleData(parsed.bytes)
     setSampleLabel(`Pasted Hex (${parsed.bytes.length} B)`)
     setSampleParam(undefined)
@@ -326,6 +332,15 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
               test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and the
               1,024-sample startup minimum (&sect;4.3 item 4) is met.
             </p>
+
+            {sampleError && (
+              <PlaygroundToolOutput
+                label="Random sample"
+                state="error"
+                error={sampleError}
+                onRetry={() => loadSample('good')}
+              />
+            )}
 
             {/* Paste hex input */}
             {showPasteInput && (

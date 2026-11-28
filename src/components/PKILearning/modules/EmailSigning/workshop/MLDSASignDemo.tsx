@@ -13,10 +13,9 @@ import {
   RefreshCw,
   Lock,
 } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { CopyButton } from '@/components/ui/CopyButton'
@@ -399,7 +398,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               {resultInputs.useHsm ? 'HSM' : 'software'} mode with the previous payload.
             </p>
           )}
-        {error && <ErrorAlert message={error} onRetry={run} />}
+        {error && <ToolOutput label="Email signature" state="error" error={error} onRetry={run} />}
       </div>
 
       {(stage !== 'idle' || result.keyPem) && (

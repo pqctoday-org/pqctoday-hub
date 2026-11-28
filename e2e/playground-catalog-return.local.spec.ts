@@ -31,6 +31,20 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const width of [1280, 390]) {
+  test(`Clear filters restores results and resets the query at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/playground?q=unmatched-catalogue-phrase&difficulty=Advanced&runs=1')
+    const empty = page.getByText('No tools match these filters.', { exact: true }).first()
+    await empty.locator('..').getByRole('button', { name: 'Clear filters' }).click()
+    await expect(page.getByRole('searchbox', { name: 'Search playground' })).toHaveValue('')
+    await expect(page.locator('[data-tool-card]').first()).toBeVisible()
+    const query = new URL(page.url()).searchParams
+    expect(query.has('q')).toBe(false)
+    expect(query.has('difficulty')).toBe(false)
+    expect(query.get('runtime')).toBe('all')
+    expect(query.get('runs')).toBe('0')
+  })
+
   const applicableCases =
     width === 390
       ? [...cases, ['cacp-kmip', 'KMIP Control Plane', 'KMIP Control Plane'] as const]
@@ -41,7 +55,7 @@ for (const width of [1280, 390]) {
     }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/playground?runs=0')
-      const search = page.getByRole('searchbox', { name: 'Search tools' })
+      const search = page.getByRole('searchbox', { name: 'Search playground' })
       await search.fill(query)
       const card = page.locator(`[data-playground-result="${id}"]`)
       // One card, one Open link to the tool's own page, on a phone as well as on a desktop.

@@ -133,7 +133,7 @@ describe('enrollment sample scope labels', () => {
     render(<CmpKemKeyUpdate />)
     fireEvent.click(screen.getByRole('button', { name: 'Run key update' }))
     expect(await screen.findByText('sample engine unavailable')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Retry/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(mocks.executeCmpSignedKeyUpdate).not.toHaveBeenCalled()
   })
 

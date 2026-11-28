@@ -27,11 +27,21 @@ describe('ToolOutput', () => {
   it('Error: names the cause and offers Try again only, no software fallback', () => {
     const retry = vi.fn()
     render(<ToolOutput state="error" error="Session not ready" onRetry={retry} />)
-    expect(screen.getByRole('alert')).toHaveTextContent('Session not ready')
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('The operation did not finish.')
+    expect(alert).toHaveTextContent('Your settings are kept.')
+    expect(alert).toHaveTextContent('Session not ready')
+    expect(alert).toHaveClass('border-chip-critical-border')
     expect(screen.queryByRole('button', { name: 'Run without the HSM' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(retry).toHaveBeenCalled()
     expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('still explains the failure when the caller cannot retry', () => {
+    render(<ToolOutput state="error" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('The operation did not finish.')
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('Done: operation log, then value cards, then verdict rows, then the grid, then tables', () => {

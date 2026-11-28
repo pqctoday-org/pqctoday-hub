@@ -1041,6 +1041,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
 
       {/* ArtifactBuilder */}
       <ArtifactBuilder
+        hasDocumentSeed={seedSources.length > 0}
         sampleFill={GENERAL_POLICY_SAMPLE}
         key={activePolicyType}
         saveRevision={JSON.stringify(activeRuleDraft)}

@@ -108,7 +108,7 @@ export const DockerPlaygroundView = () => {
                   // everyone who has not been granted a container, so this string is
                   // what most people read. It previously printed a maintainer-only
                   // shell command against a local checkout path no visitor has.
-                  'These scenarios need a Docker container rather than the browser, so they are not available here. Request access below to run them on a hosted container.'
+                  'These scenarios need a Docker container rather than the browser, so they are not available here. Use a laptop or desktop with a keyboard and mouse. Request access below to run the hosted container.'
             }
           />
           {availability === 'unavailable' && (

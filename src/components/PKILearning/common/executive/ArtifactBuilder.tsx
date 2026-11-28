@@ -2,6 +2,8 @@
 import React, { useState, useCallback, useEffect, useId, useMemo, useRef } from 'react'
 import {
   AccordionGroup,
+  BlockFrame,
+  SeededFromLine,
   EvidenceChip,
   FramePanel,
   Heading,
@@ -15,6 +17,7 @@ import {
   verbLabel,
 } from '@/components/grammar'
 import { useToolStart, useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -94,6 +97,8 @@ interface ArtifactBuilderProps {
    *  (keyed sectionId → fieldId). Ignored in normal manual use. */
   demoFill?: Record<string, Record<string, string | string[]>>
   /** Fictional form inputs used by a reader who explicitly chooses Load sample. */
+  /** For routed document drafters, distinguishes an untouched template from a seeded document. */
+  hasDocumentSeed?: boolean
   sampleFill?: ArtifactFormData
   /** Restore a previously-saved form snapshot (e.g. from `useSavedArtifactInputs`).
    *  Takes priority over `demoFill` and `field.defaultValue` in the lazy initializer. */
@@ -127,6 +132,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   layout: requestedLayout = 'panels',
   demoFill,
   sampleFill = demoFill,
+  hasDocumentSeed,
   initialData,
   saveRevision,
   controlledForm,
@@ -136,6 +142,16 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // (?mode=, ?group=, ?step=); elsewhere (a Learn module that embeds the tool) the part keeps them itself.
   const routed = useToolStartFrame()
   // Groups and steps are the Business tool layouts; a Learn module that embeds the tool keeps every section in its own panel.
+  const showDocumentState = routed && hasDocumentSeed !== undefined
+  const assessmentReady = useAssessmentStore((state) => state.assessmentStatus === 'complete')
+  const initialRevision = useRef(saveRevision)
+  const [documentStarted, setDocumentStarted] = useState(() =>
+    initialData?.__worksheet?.source === 'blank'
+      ? false
+      : Boolean(initialData || hasDocumentSeed || isAutoRunFillActive())
+  )
+  const emptyDocument =
+    showDocumentState && !documentStarted && initialRevision.current === saveRevision
   const layout = routed ? requestedLayout : 'panels'
   const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
   const mode = urlMode ?? 'edit'
@@ -179,7 +195,10 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           example?.[section.id]?.[field.id] ?? (field.type === 'checklist' ? [] : '')
       }
     }
+    setDocumentStarted(Boolean(example))
+    initialRevision.current = saveRevision
     if (example) next.__worksheet = { source: 'sample' }
+    else if (showDocumentState) next.__worksheet = { source: 'blank' }
     setInternalFormData(next)
   }
 
@@ -187,6 +206,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // tool computes from the reader's own assessment. A tool that holds the draft itself
   // (`controlledForm`) offers its own action.
   const seedFromDefaults = useCallback(() => {
+    setDocumentStarted(true)
     const next: Record<string, Record<string, string | string[]>> = {}
     for (const section of sections) {
       next[section.id] = {}
@@ -196,15 +216,26 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     setInternalFormData(next)
   }, [sections])
   useToolStart({
-    loadSample: sampleFill && !controlledForm ? () => replaceWithExample(sampleFill) : undefined,
-    seedFromAssessment: controlledForm ? undefined : seedFromDefaults,
+    loadSample:
+      sampleFill && !controlledForm && !emptyDocument
+        ? () => replaceWithExample(sampleFill)
+        : undefined,
+    seedFromAssessment: controlledForm || emptyDocument ? undefined : seedFromDefaults,
   })
 
   const formData = controlledForm?.value ?? internalFormData
   const mutateFormData = useCallback(
     (update: (previous: ArtifactFormData) => ArtifactFormData, edit: ArtifactFieldEdit) => {
+      setDocumentStarted(true)
       if (controlledForm) controlledForm.onChange(update, edit)
-      else setInternalFormData(update)
+      else
+        setInternalFormData((previous) => {
+          const next = update(previous)
+          if (next.__worksheet?.source !== 'blank') return next
+          const edited = { ...next }
+          delete edited.__worksheet
+          return edited
+        })
     },
     [controlledForm]
   )
@@ -265,9 +296,14 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
       setLastSavedKey(currentKey)
       setWasSaved(true)
       setSavedAt(Date.now())
-      onExport(formData)
+      if (emptyDocument) onExport({ ...formData, __worksheet: { source: 'blank' } })
+      else if (formData.__worksheet?.source === 'blank') {
+        const edited = { ...formData }
+        delete edited.__worksheet
+        onExport(edited)
+      } else onExport(formData)
     }
-  }, [onExport, formData, currentKey, lastSavedKey])
+  }, [onExport, formData, currentKey, lastSavedKey, emptyDocument])
 
   // --- Debounced autosave (Edit mode) ---------------------------------------
   // ExportableArtifact's own autosave cannot cover this component: it is
@@ -624,6 +660,23 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         )}
       </div>
 
+      {emptyDocument && (
+        <div data-slot-part="empty-document">
+          <BlockFrame
+            title={title}
+            hideTitle
+            status="empty"
+            emptyTitle="The document is empty."
+            emptyNote="Load the sample, seed from your assessment, or start typing."
+          />
+          <SeededFromLine
+            sources={[]}
+            onLoadSample={sampleFill ? () => replaceWithExample(sampleFill) : undefined}
+            onSeedFromAssessment={seedFromDefaults}
+            assessmentReady={assessmentReady}
+          />
+        </div>
+      )}
       {mode === 'edit' && editCopy?.key === currentKey && !editCopy.ok && (
         <p role="status" className="text-sm text-status-error">
           Clipboard access failed. You can download the report using a format button.
@@ -754,10 +807,12 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           wideTable={wideTable}
           csvData={exportCsv}
         >
-          <DraftPreviewStamp />
-          <div className="bg-muted/50 rounded-lg p-4 max-h-[600px] overflow-y-auto">
-            <MarkdownView content={exportMarkdown} />
-          </div>
+          {!emptyDocument && <DraftPreviewStamp />}
+          {!emptyDocument && (
+            <div className="bg-muted/50 rounded-lg p-4 max-h-[600px] overflow-y-auto">
+              <MarkdownView content={exportMarkdown} />
+            </div>
+          )}
         </ExportableArtifact>
       )}
     </div>

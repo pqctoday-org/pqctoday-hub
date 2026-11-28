@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { PenLine, Key, CheckCircle, Copy, Check, ShieldCheck } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import {
   bytesToHex,
@@ -111,7 +111,11 @@ export const PQCJWTSigning: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSigning, setIsSigning] = useState(false)
   const [isVerifying, setIsVerifying] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<
+    | { message: string; operation: 'generate' | 'sign' }
+    | { message: string; operation: 'verify'; backend: JwsBackend }
+    | null
+  >(null)
   const [copied, setCopied] = useState(false)
   const [showJwk, setShowJwk] = useState(false)
 
@@ -161,7 +165,7 @@ export const PQCJWTSigning: React.FC = () => {
       })
       setKeypair(kp)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError({ message: e instanceof Error ? e.message : String(e), operation: 'generate' })
     } finally {
       setIsGenerating(false)
     }
@@ -183,7 +187,7 @@ export const PQCJWTSigning: React.FC = () => {
       })
       setSignedJwt(result)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError({ message: e instanceof Error ? e.message : String(e), operation: 'sign' })
     } finally {
       setIsSigning(false)
     }
@@ -203,8 +207,12 @@ export const PQCJWTSigning: React.FC = () => {
         })
         setVerifyResult({ valid: result.valid, backend: verifyBackend })
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
-        setVerifyResult({ valid: false, backend: verifyBackend })
+        setError({
+          message: e instanceof Error ? e.message : String(e),
+          operation: 'verify',
+          backend: verifyBackend,
+        })
+        setVerifyResult(null)
       } finally {
         setIsVerifying(false)
       }
@@ -472,9 +480,18 @@ export const PQCJWTSigning: React.FC = () => {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg p-3 border border-destructive/50 bg-destructive/10 text-xs text-status-error">
-          {error}
-        </div>
+        <ToolOutput
+          label="JWT operation"
+          state="error"
+          error={error.message}
+          onRetry={
+            error.operation === 'verify'
+              ? () => handleVerify(error.backend)
+              : error.operation === 'sign'
+                ? handleSign
+                : handleGenerateKeypair
+          }
+        />
       )}
 
       {/* Signed JWT Output */}

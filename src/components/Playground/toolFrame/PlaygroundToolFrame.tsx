@@ -10,11 +10,18 @@
  */
 import * as React from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { CopyButton } from '@/components/ui/CopyButton'
+import { formatDuration } from '@/lib/format'
 import { GraduationCap } from 'lucide-react'
+import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
+import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import {
   ARCHETYPE_SLOTS,
   CheckYourself,
-  Expander,
+  EmptyState,
+  ForYouLine,
+  NextCards,
+  NoticeLine,
   HowItRunsChip,
   OperationLog,
   PageHeader,
@@ -22,8 +29,10 @@ import {
   ProvenanceLine,
   RecordExportBar,
   RoleButton,
-  ToolFrame,
+  ToolBriefCard,
+  ToolPage,
   verbLabel,
+  type ShapeSection,
   type OperationEntry,
   type Pkcs11Key,
   type Pkcs11OriginFilter,
@@ -33,7 +42,11 @@ import {
 import { useSaveArtifact } from '@/components/BusinessCenter/architecturePack/saveArtifact'
 import { NextStepCard } from '@/components/shared/NextStepCard'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
+import { PERSONAS } from '@/data/learningPersonas'
+import { personaBlocksFor } from '@/data/personaBlocks'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { RelatedContentPanel } from '@/components/shared/RelatedContentPanel'
+import { RunProvenanceLine } from '@/components/shared/RunRecordActions'
 import { EndorseButton } from '@/components/ui/EndorseButton'
 import { FlagButton } from '@/components/ui/FlagButton'
 import { ToolEvidenceNotice } from '@/components/ui/ToolEvidenceNotice'
@@ -45,11 +58,13 @@ import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
+import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
-import { evidenceForTool } from '../toolEvidence'
+import { additionalEvidenceLabels, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
+import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
-import { ToolRunContext } from './ToolRunContext'
+import { ToolRunContext, ToolRunsLine } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
 import { groupPkcs11Calls, pkcs11CallOrigin } from './pkcs11Calls'
 import { playgroundToolMeta, routeKeyOfTool, type PlaygroundToolMeta } from './toolMeta'
@@ -76,33 +91,78 @@ export interface ToolBriefText {
   runtimeAndPrivacy?: string
 }
 
-function ToolBrief({ brief, evidenceSummary }: { brief: ToolBriefText; evidenceSummary?: string }) {
-  const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
-  const hasMore = Boolean(rest || brief.workedExample || brief.runtimeAndPrivacy || evidenceSummary)
+/** The reader's own note inside the brief card: "For you, <role>: what this means" (or every claimed role when none is set). */
+function ToolForYou({ route }: { route: string }) {
+  const persona = usePersonaStore((st) => st.selectedPersona)
+  const blocks = personaBlocksFor(route)
+  if (!blocks) return null
+  if (!persona) {
+    return (
+      <details className="type-small" data-for-you>
+        <summary className="min-h-[24px] cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
+          For you:{' '}
+          <b className="text-primary">
+            what this means <span aria-hidden="true">▸</span>
+          </b>
+        </summary>
+        <div className="pt-2">
+          <PersonaBlock route={route} bare />
+        </div>
+      </details>
+    )
+  }
+  // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
+  if (!blocks[persona]) return null
   return (
-    <section aria-label="What you will do" data-tool-brief className="flex flex-col gap-2">
-      <p className="type-body">{first}</p>
-      {hasMore && (
-        <Expander title="More">
-          <div className="flex flex-col gap-2 type-small">
+    <ForYouLine
+      // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
+      roleName={PERSONAS[persona].label}
+      content={<PersonaBlock route={route} bare className="type-small" />}
+    />
+  )
+}
+
+function ToolBrief({
+  brief,
+  routeKey,
+  toolId,
+  module,
+}: {
+  brief: ToolBriefText
+  routeKey: string
+  toolId: string
+  module?: { to: string; title: string }
+}) {
+  const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
+  const evidence = evidenceForTool(toolId)
+  const labels = additionalEvidenceLabels(evidence, playgroundToolMeta(routeKey)?.howItRuns)
+  const more = rest || evidence
+  return (
+    <ToolBriefCard
+      whatYouWillDo={first}
+      more={
+        more ? (
+          <>
             {rest && <p>{rest}</p>}
-            {brief.workedExample && (
+            {evidence && (
               <p>
-                <span className="font-semibold">Worked example: </span>
-                {brief.workedExample}
+                {labels.length > 0 && (
+                  <>
+                    <strong>{labels.join(' · ')}</strong>{' '}
+                  </>
+                )}
+                {evidence.summary}
               </p>
             )}
-            {brief.runtimeAndPrivacy && (
-              <p>
-                <span className="font-semibold">Runtime and privacy: </span>
-                {brief.runtimeAndPrivacy}
-              </p>
-            )}
-            {evidenceSummary && <p>{evidenceSummary}</p>}
-          </div>
-        </Expander>
-      )}
-    </section>
+          </>
+        ) : undefined
+      }
+      forYou={<ToolForYou route={`/playground/${routeKey}`} />}
+      workedExample={brief.workedExample}
+      runtimeAndPrivacy={brief.runtimeAndPrivacy}
+      practises={module}
+      runsLine={<ToolRunsLine toolId={toolId} />}
+    />
   )
 }
 
@@ -131,75 +191,76 @@ function ToolHeader({
   back,
   endorse,
 }: ToolHeaderProps) {
-  const { revisions } = useRevisions()
+  const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
   const details = `**Tool:** ${name}\n**Category:** ${category}`
   return (
     <PageHeader
       titleClassName="page-title"
-      breadcrumb={[
-        { label: 'Playground', href: '/playground' },
-        { label: category },
-        { label: name },
-      ]}
+      breadcrumb={[{ label: 'Playground', href: '/playground' }, { label: category }]}
       title={name}
+      titleAside={<HowItRunsChip word={meta.howItRuns} />}
+      actions={
+        module ? (
+          <Link
+            to={module.to}
+            className="inline-flex min-h-[44px] items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+          >
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            Back to {module.title}
+          </Link>
+        ) : undefined
+      }
       meta={
-        <div className="flex flex-col gap-2" data-tool-header>
-          <div className="flex flex-wrap items-center gap-2">
-            <HowItRunsChip word={meta.howItRuns} />
+        <div className="flex flex-wrap items-center gap-2" data-tool-header>
+          {ptId && error && (
+            <RoleButton emphasis="quiet" dense onClick={retry}>
+              Retry loading review history
+            </RoleButton>
+          )}
+          {(!ptId || (!isLoading && !error)) && (
             <ProvenanceLine
               reviewed={Boolean(latest)}
               draftedByAi={latest?.authored_by_llm}
               verified={latest?.merge_timestamp}
               sourceHref={latest ? '/revisions' : undefined}
             />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {back && (
-              <RoleButton emphasis="quiet" dense onClick={back.onBack}>
-                {back.label}
-              </RoleButton>
-            )}
-            {module && (
-              <Link
-                to={module.to}
-                className="inline-flex min-h-[44px] items-center gap-1 type-small text-primary-legible underline underline-offset-2"
-              >
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                Back to {module.title}
-              </Link>
-            )}
-            {endorse && (
-              <span className="ml-auto flex items-center gap-1" data-tool-feedback={routeKey}>
-                <EndorseButton
-                  endorseUrl={buildEndorsementUrl({
-                    category: 'pqc-tool-endorsement',
-                    title: `Endorse: ${name}`,
-                    resourceType: 'Playground Tool',
-                    resourceId: endorse.toolId,
-                    resourceDetails: details,
-                    pageUrl: `/playground/${routeKey}`,
-                  })}
-                  resourceLabel={endorse.toolId}
-                  resourceType="playground-tool"
-                  variant="icon"
-                />
-                <FlagButton
-                  flagUrl={buildFlagUrl({
-                    category: 'pqc-tool-endorsement',
-                    title: `Flag: ${name}`,
-                    resourceType: 'Playground Tool',
-                    resourceId: endorse.toolId,
-                    resourceDetails: details,
-                    pageUrl: `/playground/${routeKey}`,
-                  })}
-                  resourceLabel={endorse.toolId}
-                  resourceType="playground-tool"
-                  variant="icon"
-                />
-              </span>
-            )}
-          </div>
+          )}
+          {back && (
+            <RoleButton emphasis="quiet" dense onClick={back.onBack}>
+              {back.label}
+            </RoleButton>
+          )}
+          {endorse && (
+            <span className="ml-auto flex items-center gap-1" data-tool-feedback={routeKey}>
+              <EndorseButton
+                endorseUrl={buildEndorsementUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Endorse: ${name}`,
+                  resourceType: 'Playground Tool',
+                  resourceId: endorse.toolId,
+                  resourceDetails: details,
+                  pageUrl: `/playground/${routeKey}`,
+                })}
+                resourceLabel={endorse.toolId}
+                resourceType="playground-tool"
+                variant="icon"
+              />
+              <FlagButton
+                flagUrl={buildFlagUrl({
+                  category: 'pqc-tool-endorsement',
+                  title: `Flag: ${name}`,
+                  resourceType: 'Playground Tool',
+                  resourceId: endorse.toolId,
+                  resourceDetails: details,
+                  pageUrl: `/playground/${routeKey}`,
+                })}
+                resourceLabel={endorse.toolId}
+                resourceType="playground-tool"
+                variant="icon"
+              />
+            </span>
+          )}
         </div>
       }
     />
@@ -208,39 +269,14 @@ function ToolHeader({
 
 /* ------------------------------------------------------------------ next steps (T11) */
 
-function NextToolSuggestion({
-  currentToolId,
-  currentCategory,
-}: {
-  currentToolId: string
-  currentCategory: string
-}) {
-  const sameCat = WORKSHOP_TOOLS.filter((t) => t.category === currentCategory && !t.wip)
+/** The next tools after this one in its category (up to two), in the registry's order. */
+function nextToolsInCategory(currentToolId: string, currentCategory: string, sandbox = false) {
+  const sameCat = WORKSHOP_TOOLS.filter((t) =>
+    sandbox ? t.sandbox : !t.wip && t.category === currentCategory
+  )
   const at = sameCat.findIndex((t) => t.id === currentToolId)
   const ordered = at === -1 ? sameCat : [...sameCat.slice(at + 1), ...sameCat.slice(0, at)]
-  const suggestions = ordered.slice(0, 2)
-  if (suggestions.length === 0) return null
-  return (
-    <section aria-label={`Next in ${currentCategory}`} className="flex flex-col gap-2">
-      <h2 className="type-block-title">Next in {currentCategory}</h2>
-      <ul className="flex flex-wrap gap-2">
-        {suggestions.map((t) => {
-          const Icon = t.icon
-          return (
-            <li key={t.id}>
-              <Link
-                to={`/playground/${routeKeyOfTool(t.id)}`}
-                className="flex min-h-[44px] items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 hover:border-primary"
-              >
-                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="type-button">{t.name}</span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
+  return ordered.slice(0, 2)
 }
 
 /* ------------------------------------------------------------------ PKCS#11 (T9) */
@@ -259,6 +295,7 @@ function HsmContextBridge() {
   const keys = ctx?.hsmKeys
   const phase = ctx?.phase
   const mode = ctx?.engineMode
+  const clearLog = ctx?.clearHsmLog
   React.useEffect(() => {
     if (!session || !log || !keys || !phase) return
     if (log.length === 0 && keys.length === 0 && phase === 'idle') {
@@ -267,12 +304,13 @@ function HsmContextBridge() {
     }
     session.publishHsm('hsm-context', {
       log,
+      clearLog,
       keys,
       phase: phase === 'session_open' ? 'session_open' : 'idle',
       engine: mode === 'cpp' ? 'cpp' : 'rust',
       error: null,
     })
-  }, [session, log, keys, phase, mode])
+  }, [session, log, keys, phase, mode, clearLog])
   React.useEffect(() => () => session?.removeHsm('hsm-context'), [session])
   return null
 }
@@ -321,6 +359,7 @@ export function PlaygroundToolFrame({
   const meta = playgroundToolMeta(routeKey)
   const session = useCreateToolSession()
   const [params, setParams] = useSearchParams()
+  const smallViewport = useIsBelowLgViewport()
   const location = useLocation()
   const navigate = useNavigate()
   const startedAt = React.useRef(new Date())
@@ -331,6 +370,7 @@ export function PlaygroundToolFrame({
   const [savedAt, setSavedAt] = React.useState<number | null>(null)
   const [originFilter, setOriginFilter] = React.useState<Pkcs11OriginFilter>('all')
   const saveArtifact = useSaveArtifact()
+  const sandboxStatus = useSandboxStore((st) => st.status)
 
   // The provider below wraps the whole frame, so this component reads the store directly.
   const live = React.useSyncExternalStore(session.subscribe, session.getState, session.getState)
@@ -353,9 +393,13 @@ export function PlaygroundToolFrame({
   const allLog = snapshots.flatMap((s) => s.log)
   // The counts the frame reports are everything the engine recorded; the panel lists what the origin filter keeps.
   const allCalls = groupPkcs11Calls(allLog)
-  const calls = groupPkcs11Calls(
-    originFilter === 'all' ? allLog : allLog.filter((e) => pkcs11CallOrigin(e) === originFilter)
-  )
+  const callCount = allCalls.reduce((total, call) => total + call.count, 0)
+  const displayedLog =
+    originFilter === 'all'
+      ? allLog
+      : allLog.filter((entry) => pkcs11CallOrigin(entry) === originFilter)
+  const calls = groupPkcs11Calls(displayedLog)
+  const sourcesWithCalls = snapshots.filter((snapshot) => snapshot.log.length > 0)
   const keys: Pkcs11Key[] = snapshots.flatMap((s) =>
     s.keys.map((k) => ({
       handle: String(k.handle),
@@ -428,11 +472,14 @@ export function PlaygroundToolFrame({
       endorse={{ toolId }}
     />
   )
+  if (has('B') && !isSandboxAvailable(sandboxStatus))
+    slots.B = (
+      <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it. No scenario inputs are sent until you connect." />
+    )
   slots.T2 = (
     <div className="flex flex-col gap-3">
-      <ToolBrief brief={brief} evidenceSummary={evidenceForTool(toolId)?.summary} />
+      <ToolBrief brief={brief} routeKey={routeKey} toolId={toolId} module={module} />
       <ToolRunContext toolId={toolId} />
-      <PersonaBlock route={`/playground/${routeKey}`} />
       {meta.archetype === 'sandboxScenario' && children}
     </div>
   )
@@ -453,16 +500,22 @@ export function PlaygroundToolFrame({
         {hasEngine && has('T9') && (
           <div
             data-testid="pkcs11-frame"
-            data-pkcs11-calls={allCalls.reduce((n, c) => n + c.count, 0)}
+            data-pkcs11-calls={callCount}
             data-pkcs11-crypto-calls={allCalls
               .filter((c) => c.cryptographic)
               .reduce((n, c) => n + c.count, 0)}
             data-pkcs11-keys={keys.length}
           >
-            {panelTab === null && (
-              <RoleButton onClick={() => setPanel('calls')}>
-                {verbLabel('showPkcs11Calls')}
-              </RoleButton>
+            {(panelTab === null || smallViewport) && (
+              <div className="flex flex-wrap items-center gap-2">
+                <RoleButton onClick={() => setPanel('calls')}>
+                  {verbLabel('showPkcs11Calls')}
+                </RoleButton>
+                <span className="type-small text-muted-foreground">
+                  {callCount} {callCount === 1 ? 'call' : 'calls'} · {keys.length}{' '}
+                  {keys.length === 1 ? 'key' : 'keys'}
+                </span>
+              </div>
             )}
           </div>
         )}
@@ -470,16 +523,15 @@ export function PlaygroundToolFrame({
     )
   }
   if (has('T9') && panelTab !== null) {
-    slots.T9 = (
-      <div
-        data-pkcs11-panel
-        className="flex flex-col gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-t-2xl max-lg:border max-lg:border-border max-lg:bg-background max-lg:p-3"
-      >
-        <div className="flex justify-end">
-          <RoleButton emphasis="quiet" dense onClick={() => setPanel(null)}>
-            {verbLabel('close')}
-          </RoleButton>
-        </div>
+    const panel = (
+      <div data-pkcs11-panel className="flex flex-col gap-2">
+        {!smallViewport && (
+          <div className="flex justify-end">
+            <RoleButton emphasis="quiet" dense onClick={() => setPanel(null)}>
+              {verbLabel('close')}
+            </RoleButton>
+          </div>
+        )}
         <Pkcs11Panel
           calls={calls}
           keys={keys}
@@ -488,27 +540,98 @@ export function PlaygroundToolFrame({
           origin={originFilter}
           onOriginChange={setOriginFilter}
         />
+        {panelTab === 'calls' && calls.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyButton
+              label="Copy displayed calls"
+              text={displayedLog
+                .filter((entry) => !entry.isStepHeader)
+                .map(
+                  (entry) =>
+                    `[${entry.timestamp}] ${entry.fn}(${entry.args}) → ${entry.rvName} ${entry.rvHex} ${formatDuration(entry.ms, 'ms')}`
+                )
+                .join('\n')}
+            />
+            {sourcesWithCalls.every((snapshot) => snapshot.clearLog) && (
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => sourcesWithCalls.forEach((snapshot) => snapshot.clearLog?.())}
+              >
+                Clear call log
+              </RoleButton>
+            )}
+          </div>
+        )}
+        {panelTab === 'keys' && keys.length === 0 && (
+          <EmptyState thing="session keys" reason="not-recorded" />
+        )}
       </div>
     )
+    slots.T9 = smallViewport ? (
+      <MobileSheet open onClose={() => setPanel(null)} title="PKCS#11 calls and keys">
+        {panel}
+      </MobileSheet>
+    ) : (
+      panel
+    )
   }
-  if (has('T10') && questions.length > 0) slots.T10 = <CheckYourself questions={questions} />
+  const checkYourself = questions.length > 0 && (
+    <CheckYourself
+      questions={questions}
+      caption="1. Predict before you run it. 2. Run or change the tool above. 3. Explain what the result shows."
+    />
+  )
+  if (has('T10')) slots.T10 = checkYourself
   if (has('T11')) {
     slots.T11 = (
       <div className="flex flex-col gap-4">
-        {tryInBrowser && (
-          <Link
-            to={tryInBrowser.to}
-            className="inline-flex min-h-[44px] items-center type-button text-primary-legible underline underline-offset-2"
-          >
-            Try it in the browser: {tryInBrowser.name}
-          </Link>
-        )}
-        {!exitInLayout && <NextStepCard route={`/playground/${routeKey}`} />}
-        {!exitInLayout && (
-          <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
-        )}
-        <NextToolSuggestion currentToolId={toolId} currentCategory={category} />
-        {meta.archetype !== 'sandboxScenario' && <PlaygroundCapabilityBanner toolId={toolId} />}
+        <NextCards
+          cards={[
+            ...(tryInBrowser
+              ? [
+                  {
+                    id: 'try-in-browser',
+                    eyebrow: 'Try it in the browser',
+                    title: tryInBrowser.name,
+                    to: tryInBrowser.to,
+                  },
+                ]
+              : []),
+            ...(module
+              ? [
+                  {
+                    id: 'learn',
+                    eyebrow: 'Practise in Learn',
+                    title: module.title,
+                    to: module.to,
+                  },
+                ]
+              : []),
+            ...nextToolsInCategory(toolId, category, meta.archetype === 'sandboxScenario').map(
+              (t) => ({
+                id: t.id,
+                eyebrow:
+                  meta.archetype === 'sandboxScenario'
+                    ? 'Also in the sandbox'
+                    : `Next in ${category}`,
+                title: t.name,
+                to: `/playground/${routeKeyOfTool(t.id)}`,
+              })
+            ),
+            // A full playground has no registry category: its next cards are the other full playgrounds.
+            ...(category === 'Full playgrounds'
+              ? FEATURE_PLAYGROUNDS.filter((f) => f.to !== `/playground/${routeKey}`).map((f) => ({
+                  id: f.to,
+                  eyebrow: `Next in ${category}`,
+                  title: f.title,
+                  to: f.to,
+                }))
+              : []),
+          ]
+            .filter((c, i, all) => all.findIndex((o) => o.to === c.to) === i)
+            .slice(0, 3)}
+        />
       </div>
     )
   }
@@ -516,6 +639,13 @@ export function PlaygroundToolFrame({
     slots.T12 = (
       <div className="flex flex-col gap-2">
         <ToolEvidenceNotice toolId={toolId} resultBoundary boundaryOnly />
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="type-block-title">Run record</h2>
+          <p className="type-small text-muted-foreground">
+            Inputs, outputs, versions and calls of this run
+          </p>
+        </div>
+        {live.manifest && <RunProvenanceLine />}
         <RecordExportBar
           onSave={() => void onSave()}
           saved={
@@ -540,13 +670,58 @@ export function PlaygroundToolFrame({
     if (used.includes(k) && v !== undefined) slots[k] = v
   }
 
+  const sections: ShapeSection[] = []
+  if (meta.archetype === 'fullPlayground' && checkYourself) {
+    sections.push({
+      id: 'workbench-questions',
+      title: 'Check yourself',
+      count: questions.length,
+      content: checkYourself,
+    })
+  }
+  if (!exitInLayout && has('T11')) {
+    sections.push({
+      id: 'next-and-related',
+      title: 'Next step and related content',
+      summary: 'Where this tool leads and what else covers it',
+      content: (
+        <div className="flex flex-col gap-4">
+          <NextStepCard route={`/playground/${routeKey}`} />
+          <RelatedContentPanel id={toolId} entries={playgroundToolRelations(toolId)} />
+        </div>
+      ),
+    })
+  }
+  if (has('T11')) {
+    sections.push({
+      id: 'production-capabilities',
+      title: 'Production tool capabilities and verification',
+      summary: 'What this sample check establishes and what to require in production',
+      content: <PlaygroundCapabilityBanner toolId={toolId} bare />,
+    })
+  }
+
   return (
     <ToolSessionProvider value={session}>
       <HsmContextBridge />
-      <ToolFrame
+      <ToolPage
         archetype={meta.archetype}
-        slots={slots}
-        className="max-md:px-4 [&>[data-tool-slot=T3]:has(>div:empty)]:hidden"
+        header={slots.T1}
+        notice={slots.B}
+        seeded={slots.S}
+        brief={slots.T2}
+        engine={slots.T3}
+        tabs={slots.T4}
+        setup={slots.T5}
+        run={slots.T6}
+        output={slots.T7}
+        checks={slots.T8}
+        panel={slots.T9}
+        checkYourself={slots.T10}
+        next={slots.T11}
+        record={slots.T12}
+        sections={sections}
+        className="max-md:px-4 [&_[data-tool-slot=T3]:has(>div:empty)]:hidden"
       />
     </ToolSessionProvider>
   )

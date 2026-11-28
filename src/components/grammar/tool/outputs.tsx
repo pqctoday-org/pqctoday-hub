@@ -120,13 +120,24 @@ export function ToolOutput({
         </div>
       )}
       {state === 'error' && (
-        <div role="alert" className="flex flex-col items-start gap-2">
-          <p className="type-body font-semibold" data-tool-error>
-            {error}
+        <div
+          role="alert"
+          className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border-2 border-chip-critical-border bg-card px-3 py-2.5"
+        >
+          <p className="type-body">
+            <strong>The operation did not finish.</strong>{' '}
+            <span className="text-muted-foreground">Your settings are kept.</span>
           </p>
-          <div className="flex flex-wrap gap-2">
-            {onRetry && <RoleButton onClick={onRetry}>{verbLabel('tryAgain')}</RoleButton>}
-          </div>
+          {error && (
+            <p className="type-small max-w-full break-words" data-tool-error>
+              {error}
+            </p>
+          )}
+          {onRetry && (
+            <RoleButton emphasis="primary" onClick={onRetry}>
+              {verbLabel('tryAgain')}
+            </RoleButton>
+          )}
         </div>
       )}
       {shown && has(operations) && <OperationLog entries={operations ?? []} onCopy={onCopyLog} />}

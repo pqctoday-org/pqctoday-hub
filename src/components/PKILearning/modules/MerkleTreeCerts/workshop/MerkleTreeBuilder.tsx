@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react'
 import { Plus, TreePine, Loader2, Trash2, Info, AlertTriangle } from 'lucide-react'
+import { ToolOutput } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -76,7 +77,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const buildRevision = useRef(0)
   const busy = useRef(false)
   const mounted = useRef(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ message: string; leaf?: CertLeaf } | null>(null)
   useLayoutEffect(() => {
     mounted.current = true
     return () => {
@@ -99,6 +100,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const handleAddCert = useCallback(() => {
     if (!newSubject.trim()) return
     const algoInfo = algos.find((a) => a.value === newAlgo) ?? algos[0]
+    setError(null)
     const cert: CertLeaf = {
       id: Math.max(0, ...certs.map((c) => c.id)) + 1,
       subject: newSubject.trim(),
@@ -119,6 +121,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
 
   const handleRemoveCert = useCallback(
     (id: number) => {
+      setError(null)
       setCerts((prev) => prev.filter((c) => c.id !== id))
       setLevels(null)
       setAnimationLevel(null)
@@ -130,6 +133,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   )
 
   const handleLoadSample = useCallback(() => {
+    setError(null)
     setCerts([...SAMPLE_CERTS])
     setLevels(null)
     setAnimationLevel(null)
@@ -174,7 +178,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       }
     } catch (e) {
       if (mounted.current && revision === buildRevision.current) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError({ message: e instanceof Error ? e.message : String(e) })
         setLevels(null)
       }
     } finally {
@@ -200,7 +204,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
           setCerts((prev) => prev.map((c) => (c === cert ? replacement : c)))
       } catch (e) {
         if (mounted.current && revision === buildRevision.current)
-          setError(e instanceof Error ? e.message : String(e))
+          setError({ message: e instanceof Error ? e.message : String(e), leaf: cert })
       } finally {
         busy.current = false
         if (mounted.current) setIsBuilding(false)
@@ -240,7 +244,14 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         from the CA signing key. This is an internal teaching encoding, not standard MTC wire format
         or proof of key possession.
       </p>
-      {error && <p role="alert">Incomplete: {error}. Retry the operation.</p>}
+      {error && (
+        <ToolOutput
+          label="Merkle tree operation"
+          state="error"
+          error={`Incomplete: ${error.message}`}
+          onRetry={() => (error.leaf ? handleReplaceKey(error.leaf) : handleBuildTree())}
+        />
+      )}
       {/* Certificate list */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <div className="flex items-center justify-between mb-3">

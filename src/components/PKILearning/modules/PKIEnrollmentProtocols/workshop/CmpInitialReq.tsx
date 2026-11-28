@@ -12,7 +12,7 @@ import {
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import {
   WorkshopOperationLog,
@@ -265,7 +265,9 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
 
       {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
-      {error && <ErrorAlert message={error} onRetry={handleSend} />}
+      {error && (
+        <ToolOutput label="CMP initial request" state="error" error={error} onRetry={handleSend} />
+      )}
 
       {result && (
         <div className="space-y-3">

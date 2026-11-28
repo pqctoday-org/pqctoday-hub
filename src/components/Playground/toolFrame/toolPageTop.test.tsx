@@ -39,11 +39,11 @@ describe('the tool page top', () => {
     useSandboxStore.setState({ probe, status: 'offline' })
     renderTool('sbx-tls')
     const where = screen.getByRole('region', { name: 'Where it runs' })
-    expect(within(where).getByText('Sandbox')).toBeInTheDocument()
+    // The header's tool-type chip says Sandbox only; this region holds the Start action.
+    expect(screen.getByText('Sandbox only')).toBeInTheDocument()
+    // The sentence is the page's notice band (slot B), above the brief.
     expect(
-      within(where).getByText(
-        /Runs in an access-gated Docker container\. Connect the sandbox runtime/
-      )
+      screen.getByText(/Runs in an access-gated Docker container\. Connect the sandbox runtime/)
     ).toBeInTheDocument()
     fireEvent.click(within(where).getByRole('button', { name: 'Start sandbox runtime' }))
     expect(probe).toHaveBeenCalled()

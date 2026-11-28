@@ -5,7 +5,7 @@ import { Loader2, Inbox, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ErrorAlert } from '@/components/ui/error-alert'
+import { ToolOutput } from '@/components/grammar'
 import {
   WorkshopOperationLog,
   type LogEntry,
@@ -240,9 +240,7 @@ export const EstSimpleEnroll: React.FC<EstSimpleEnrollProps> = ({
       {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
       {error && (
-        <div role="alert">
-          <ErrorAlert message={error} onRetry={handleRun} />
-        </div>
+        <ToolOutput label="EST enrollment" state="error" error={error} onRetry={handleRun} />
       )}
 
       {csrPem && (

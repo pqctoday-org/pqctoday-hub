@@ -17,6 +17,20 @@ import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { SANDBOX_ACCESS_URL } from '../cryptoLabMeta'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 
+/**
+ * Where an in-browser tool runs, as one line inside the brief card ("Runs: In-browser"). A tool
+ * that has more to say (a sandbox scenario, a device warning) says it in `ToolRunContext` below.
+ */
+export function ToolRunsLine({ toolId }: { toolId: string }) {
+  const tool = WORKSHOP_TOOLS.find((t) => t.id === toolId)
+  if (!tool || tool.sandbox) return null
+  return (
+    <span role="region" aria-label="Where it runs" data-tool-run-context data-tool-run-line>
+      Runs: <span>In-browser</span>
+    </span>
+  )
+}
+
 export function ToolRunContext({ toolId }: { toolId: string }) {
   const tool = WORKSHOP_TOOLS.find((t) => t.id === toolId)
   const caps = useDeviceCapabilities()
@@ -26,16 +40,15 @@ export function ToolRunContext({ toolId }: { toolId: string }) {
   const runtimeOn = isSandboxAvailable(status)
   const unmet =
     !tool.sandbox && tool.requires.length > 0 ? unmetRequirements(tool.requires, caps) : []
+  // An in-browser tool with nothing to warn about says where it runs inside the brief card.
+  if (!tool.sandbox && unmet.length === 0) return null
   return (
     <section aria-label="Where it runs" data-tool-run-context className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip family="category" word={tool.sandbox ? 'Sandbox' : 'In-browser'} />
-        {tool.sandbox && !runtimeOn && (
-          <p className="type-small">
-            Runs in an access-gated Docker container. Connect the sandbox runtime to launch it.
-          </p>
-        )}
-      </div>
+      {!tool.sandbox && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip family="category" word="In-browser" />
+        </div>
+      )}
       {tool.sandbox && !runtimeOn && (
         <div className="flex flex-wrap items-center gap-3">
           <RoleButton
