@@ -100,10 +100,16 @@ beforeEach(() => {
   phone.mockReturnValue(false)
 })
 
+async function openFullReport() {
+  const toggle = await screen.findByRole('button', { name: /The full report/i })
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle)
+}
+
 describe('shared resolution never performs recipient completion/persistence', () => {
   it('keeps complete recipient work intact across initial and same-route shared snapshots', async () => {
     const before = stores()
     show(url(a))
+    await openFullReport()
     await screen.findByText('Snapshot 17')
     fireEvent.click(screen.getByRole('link', { name: 'Other shared sample' }))
     await screen.findByText('Snapshot 23')
@@ -116,6 +122,7 @@ describe('shared resolution never performs recipient completion/persistence', ()
     phone.mockReturnValue(true)
     const before = stores()
     show(url(a))
+    await openFullReport()
     // The phone shows the whole report, not a shorter brief, so the shared snapshot is drawn in full.
     await screen.findByText('Snapshot 17')
     await new Promise((resolve) => setTimeout(resolve, 40))
@@ -125,6 +132,7 @@ describe('shared resolution never performs recipient completion/persistence', ()
   })
   it('resumes own progress only after leaving the shared route', async () => {
     show(url(a))
+    await openFullReport()
     await screen.findByText('Snapshot 17')
     expect(workflow).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('link', { name: 'Own report' }))
@@ -137,19 +145,25 @@ it('uses the full shared body for print, on a phone as on a wide screen', async 
   phone.mockReturnValue(true)
   const before = stores()
   show(url(a))
-  await screen.findByText('Snapshot 17')
+  await screen.findByRole('button', { name: /The full report/i })
+  expect(screen.queryByText('Snapshot 17')).toBeNull()
   act(() => window.dispatchEvent(new Event('beforeprint')))
   // Printing keeps the one full shared body; it neither swaps in another view nor completes recipient state.
   expect(screen.getByText('Snapshot 17')).toBeTruthy()
   expect(contents.mock.calls.every(([p]) => p.result.riskScore === 17)).toBe(true)
   act(() => window.dispatchEvent(new Event('afterprint')))
-  expect(screen.getByText('Snapshot 17')).toBeTruthy()
+  expect(screen.getByRole('button', { name: /The full report/i })).toHaveAttribute(
+    'aria-expanded',
+    'false'
+  )
+  expect(screen.getByText('Snapshot 17')).not.toBeVisible()
   expect(stores()).toBe(before)
   expect(workflow).not.toHaveBeenCalled()
 })
 
 it('keeps the existing invalid-link fallback to the own report', async () => {
   show('/report?share=not-a-valid-token')
+  await openFullReport()
   await waitFor(() => expect(workflow).toHaveBeenCalledWith('assess'))
   expect(contents.mock.calls.at(-1)![0].sharedView).toBeUndefined()
 })

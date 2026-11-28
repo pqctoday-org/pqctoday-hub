@@ -37,8 +37,10 @@ describe('Plan wave metadata reader', () => {
     expect(
       screen.getByText('Fixture: assess actual exposure before sequencing')
     ).toBeInTheDocument()
-    // The plan shows one stage at a time: the strip names both, and the second is a step away.
-    expect(screen.getAllByText(WAVES_FALLBACK[1].title).length).toBeGreaterThan(1)
+    // The accordion keeps one stage open and exposes its title and state.
+    expect(
+      screen.getByRole('button', { name: new RegExp(WAVES_FALLBACK[1].title) })
+    ).toHaveAttribute('aria-expanded', 'true')
     fireEvent.click(screen.getByRole('button', { name: new RegExp(WAVES_FALLBACK[2].title) }))
     expect(screen.getByText(WAVES_FALLBACK[2].subtitle)).toBeInTheDocument()
     expect(screen.queryByText(/Public TLS & VPN — highest exposure/)).not.toBeInTheDocument()

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReportView } from './ReportView'
+import * as orchestrator from '@/hooks/assessment/orchestrator'
 import { useAssessmentFormStore } from '@/store/useAssessmentFormStore'
 import { useAssessmentResultStore } from '@/store/useAssessmentResultStore'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
@@ -58,12 +59,35 @@ beforeEach(() => {
 })
 
 describe('changing the persona while the report is open', () => {
+  it('offers to retry a failed calculation and keeps the assessment answers', async () => {
+    const compute = vi.spyOn(orchestrator, 'computeAssessmentAsync')
+    compute.mockRejectedValueOnce(new Error('Calculation interrupted'))
+    try {
+      render(
+        <MemoryRouter>
+          <ReportView />
+        </MemoryRouter>
+      )
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        /couldn.t load your assessment report/i
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByText('Do this first')).toBeInTheDocument()
+      expect(useAssessmentFormStore.getState().industry).toBe('Healthcare')
+      expect(compute).toHaveBeenCalledTimes(2)
+    } finally {
+      compute.mockRestore()
+    }
+  })
+
   it('updates in place: no loading screen, the report content is not remounted', async () => {
     render(
       <MemoryRouter initialEntries={['/report']}>
         <ReportView />
       </MemoryRouter>
     )
+    // The report sits in the closed section "The full report": open it first.
+    fireEvent.click(await screen.findByRole('button', { name: /The full report/ }))
     await screen.findByText(/^Snapshot /)
     await waitFor(() =>
       expect(useAssessmentResultStore.getState().sourceInputKey).toBe(currentKey())

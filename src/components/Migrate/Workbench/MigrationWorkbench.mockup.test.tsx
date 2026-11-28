@@ -39,6 +39,25 @@ describe('Migrate, Replace what you own', () => {
     expect(screen.getByText(/About this content: educational/)).toBeInTheDocument()
   })
 
+  it('links each selected tab to its own named panel', () => {
+    renderAt()
+    for (const name of [/^Replace/, /^Plan/, /^Vendor/, /^Evidence/, /^Vulnerabilit/]) {
+      fireEvent.click(screen.getByRole('tab', { name }))
+      const tab = screen.getByRole('tab', { name, selected: true })
+      const panel = screen.getByRole('tabpanel', { name })
+      expect(tab).toHaveAttribute('aria-controls', panel.id)
+      expect(panel).toHaveAttribute('aria-labelledby', tab.id)
+    }
+  })
+
+  it('keeps keyboard focus on the new tab after the tab strip remounts', () => {
+    renderAt()
+    const first = screen.getByRole('tab', { name: /^Replace/ })
+    first.focus()
+    fireEvent.keyDown(first, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: /^Plan/, selected: true })).toHaveFocus()
+  })
+
   it('the lens row names the role pill and, once, what is not mapped', () => {
     renderAt()
     const lens = within(screen.getByRole('group', { name: 'Lens' }))
@@ -56,7 +75,7 @@ describe('Migrate, Replace what you own', () => {
 
   it('stat tiles count the catalogue and filter the list; the pressed tile equals the list', () => {
     renderAt()
-    const tiles = within(screen.getByRole('region', { name: 'PQC support in the catalogue' }))
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
     const available = tiles.getByRole('button', { name: /available/ })
     const count = Number(
       available.querySelector('[data-tile-value]')!.textContent!.replace(/,/g, '')
@@ -77,13 +96,18 @@ describe('Migrate, Replace what you own', () => {
     expect(screen.queryByRole('button', { name: 'None or not determined' })).not.toBeInTheDocument()
   })
 
-  it('areas are compact cards, and the foundations one row of chips', () => {
+  it('areas are compact cards, and the foundations a group of the facet column', () => {
     renderAt()
+    expect(screen.getByText('RSA-2048 / X25519 → X25519 + ML-KEM-768 (example)')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Add TLS key exchange to plan' }))
     expect(
-      screen.getAllByText('Products, actions and evidence for this area.').length
-    ).toBeGreaterThan(0)
+      screen.getByRole('button', { name: 'Remove TLS key exchange from plan' })
+    ).toHaveAttribute('aria-pressed', 'true')
+    // The foundations are a group of the left facet column, not a block of the page.
     expect(
-      screen.getByRole('radiogroup', { name: /Foundations & infrastructure/ })
+      within(screen.getByRole('group', { name: 'Filter the products' })).getByText(
+        'Foundations & infrastructure'
+      )
     ).toBeInTheDocument()
   })
 

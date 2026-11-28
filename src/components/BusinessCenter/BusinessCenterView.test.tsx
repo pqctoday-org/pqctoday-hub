@@ -302,7 +302,10 @@ describe('BusinessCenterView', () => {
       ['Who holds the patents?', '/patents'],
     ]
     for (const [q, href] of expected) {
-      expect(screen.getByText(q).closest('a')).toHaveAttribute('href', href)
+      // Each question is a card; its one action (named by the question) goes to the page.
+      expect(
+        screen.getByRole('link', { name: new RegExp(`: ${q.replace('?', '\\?')}`) })
+      ).toHaveAttribute('href', href)
     }
     expect(screen.queryByText('What will it cost?')).not.toBeInTheDocument()
     expect(screen.queryByText('Who owns it?')).not.toBeInTheDocument()
@@ -312,7 +315,8 @@ describe('BusinessCenterView', () => {
     // The tool row is the researcher's own sequence, not the ROI-first generic one.
     expect(screen.getByText('CRQC Scenario Planner')).toBeInTheDocument()
     expect(screen.queryByText('ROI Calculator')).not.toBeInTheDocument()
-    // The evidence bundle is offered even with nothing saved.
+    // The evidence bundle is offered even with nothing saved (in its closed section).
+    fireEvent.click(screen.getByRole('button', { name: /Evidence bundle and research workspace/ }))
     expect(screen.getByTestId('evidence-bundle-download')).toHaveTextContent(
       'Download evidence bundle'
     )
@@ -355,7 +359,7 @@ describe('BusinessCenterView', () => {
 
     renderView()
 
-    expect(screen.getByRole('heading', { name: 'Command Center at a glance' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'At a glance' })).toBeInTheDocument()
     for (const label of ['Artifacts created', 'Zones started', 'Next steps', 'Risk score'])
       expect(screen.getAllByText(label).length).toBeGreaterThan(0)
   })
@@ -397,7 +401,7 @@ describe('BusinessCenterView', () => {
 
     renderView()
 
-    expect(screen.getByRole('button', { name: 'Start operations learning' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start operations learning' })).toBeInTheDocument()
     expect(screen.queryByText('Start Executive Learning')).not.toBeInTheDocument()
   })
 
@@ -406,7 +410,7 @@ describe('BusinessCenterView', () => {
 
     renderView()
 
-    expect(screen.getByRole('button', { name: 'Start certification learning' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start certification learning' })).toBeInTheDocument()
     expect(screen.getByText('Which scheme applies?')).toBeInTheDocument()
   })
 
@@ -415,8 +419,12 @@ describe('BusinessCenterView', () => {
 
     renderView()
 
-    expect(screen.getByText('Executive Learning Path')).toBeInTheDocument()
-    expect(screen.getByText('0/6 modules')).toBeInTheDocument()
+    // The learning bar is a closed section after the plan: open it.
+    const opener = screen.getByRole('button', { name: /Executive Learning Path/ })
+    expect(within(opener).getByText('0/6 modules')).toBeVisible()
+    fireEvent.click(opener)
+    const panel = document.getElementById(opener.getAttribute('aria-controls')!)!
+    expect(within(panel).getByText('0/6 modules')).toBeVisible()
   })
 
   it('renders a §-reference on the zone panel on show', () => {
@@ -645,6 +653,8 @@ describe('BusinessCenterView empty profile with zone links', () => {
     useCommandCenterOnboardingStore.setState({ hasSeenExecWalkthrough: false })
     renderEmptyAt('/business')
 
+    // The walkthrough is a closed section ("Board pack in 3 steps"): open it, then jump.
+    fireEvent.click(screen.getByRole('button', { name: /Board pack in 3 steps/ }))
     fireEvent.click(
       screen.getByRole('button', { name: 'jump straight to the full zone map below' })
     )
