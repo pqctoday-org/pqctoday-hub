@@ -71,6 +71,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'deadlines',
       'gsort',
       'gdir',
+      'milestoneA',
+      'milestoneB',
+      'sort',
+      'view',
     ],
     description: 'Timeline',
   },
@@ -179,7 +183,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   },
   {
     path: exact('/leaders'),
-    // `mode=cards|table|stack` (NOT `view`); `cat` takes singular category
+    // `view` selects the layout (`mode` is also accepted); `cat` takes singular category
     // values ("Algorithm Inventor").
     queryKeys: [
       'leader',
@@ -190,7 +194,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'q',
       'sort',
       'mode',
-      'all',
+      'curated',
       'layer',
       'open',
       'view',
@@ -234,6 +238,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'lq',
       'open',
       'pillar',
+      'list',
+      'prefs',
     ],
     description: 'Compliance',
   },
