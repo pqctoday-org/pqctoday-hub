@@ -5,6 +5,7 @@
  * one in light and dark and runs an accessibility check on it. A story names the exports it
  * covers; the test fails when an exported component has no story.
  */
+import { formatBytes } from '@/lib/format'
 import * as React from 'react'
 import { MemoryRouter, useInRouterContext } from 'react-router'
 import {
@@ -984,7 +985,7 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
               }
             />
           }
-          workedExample="Generate 128 bytes from the timestamp source and predict its next output."
+          workedExample={`Generate ${formatBytes(128)} from the timestamp source and predict its next output.`}
           runtimeAndPrivacy="Runs in this browser; nothing is sent."
           practises={{ to: '/learn/entropy-randomness', title: 'Entropy & Randomness' }}
           runsLine={<span>Runs: In-browser</span>}
