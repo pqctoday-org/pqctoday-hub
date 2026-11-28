@@ -715,6 +715,7 @@ export const PlaygroundWorkshop = () => {
                 ? indexCategoryName(indexCategoryOf(tool.category) as WorkshopCategory)
                 : null,
               DIFFICULTY_LABEL[tool.difficulty],
+              tool.pt_id,
               tool.sandbox ? 'Sandbox' : 'In-browser',
             ]
               .filter(Boolean)
