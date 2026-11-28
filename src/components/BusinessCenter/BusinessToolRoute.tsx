@@ -424,6 +424,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
               blankModel ? (
                 <BlankModelInputs
                   tool={tool.id}
+                  title={tool.name}
                   starts={
                     <SeededFromLine
                       sources={[]}

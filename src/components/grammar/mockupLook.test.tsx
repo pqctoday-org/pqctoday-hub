@@ -171,4 +171,27 @@ describe('shared parts, mockup look', () => {
       'We couldn’t load documents. The rest of the page still works. Nothing you chose was lost.'
     )
   })
+  it('keeps multiple start actions with their empty message and removes them when populated', () => {
+    const start = vi.fn()
+    const { rerender } = render(
+      <BlockFrame
+        title="Assumptions"
+        status="empty"
+        emptyTitle="No assumptions yet."
+        emptyNote="Load the sample or start typing."
+        emptyActions={
+          <>
+            <button onClick={start}>Load sample</button>
+            <button disabled>Seed from my assessment</button>
+          </>
+        }
+      />
+    )
+    const message = screen.getByText('No assumptions yet.').parentElement!
+    fireEvent.click(within(message).getByRole('button', { name: 'Load sample' }))
+    expect(start).toHaveBeenCalledOnce()
+    expect(within(message).getByRole('button', { name: 'Seed from my assessment' })).toBeDisabled()
+    rerender(<BlockFrame title="Assumptions">Filled</BlockFrame>)
+    expect(screen.queryByRole('button', { name: 'Load sample' })).not.toBeInTheDocument()
+  })
 })
