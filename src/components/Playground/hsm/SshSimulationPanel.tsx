@@ -97,14 +97,10 @@ export function SshSimulationPanel() {
   // reach the panel through the shared HSM context, so they are not sent twice.
   const toolSession = useToolSession()
   useEffect(() => {
-    if (pkcs11Log.length === 0) {
-      toolSession?.removeHsm('ssh-sim')
-      return
-    }
     toolSession?.publishHsm('ssh-sim', {
       log: pkcs11Log,
       keys: [],
-      phase: 'session_open',
+      phase: pkcs11Log.length ? 'session_open' : 'idle',
       engine: 'rust',
       error: null,
     })
