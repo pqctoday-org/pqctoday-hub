@@ -79,6 +79,7 @@ import { RbgConstructionPanel } from './RbgConstructionPanel'
 import { sourceCombiningRunManifest } from '../utils/entropyRunRecords'
 import { downloadRunManifestJson } from '@/services/runRecordExport'
 import { RunRecordActions } from '@/components/shared/RunRecordActions'
+import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 
@@ -245,6 +246,11 @@ export const SourceCombiningDemo: React.FC = () => {
   // Raw sources
   const [conditionA, setConditionA] = useState<RawSourceCondition>('healthy')
   const [conditionB, setConditionB] = useState<RawSourceCondition>('healthy')
+  const [collectionError, setCollectionError] = useState<{
+    a: RawSourceCondition
+    b: RawSourceCondition
+    message: string
+  } | null>(null)
   const [rawA, setRawA] = useState<Uint8Array | null>(null)
   const [rawB, setRawB] = useState<Uint8Array | null>(null)
   const [onDemandA, setOnDemandA] = useState<TestResult[] | null>(null)
@@ -357,8 +363,23 @@ export const SourceCombiningDemo: React.FC = () => {
 
   const collectRaw = useCallback(
     (a: RawSourceCondition, b: RawSourceCondition) => {
-      setRawA(simulateRawSamples(a, TOTAL_SAMPLES, getRandomBytes))
-      setRawB(simulateRawSamples(b, TOTAL_SAMPLES, getRandomBytes))
+      setCollectionError(null)
+      try {
+        const nextA = simulateRawSamples(a, TOTAL_SAMPLES, getRandomBytes)
+        const nextB = simulateRawSamples(b, TOTAL_SAMPLES, getRandomBytes)
+        setRawA(nextA)
+        setRawB(nextB)
+      } catch (error) {
+        setCollectionError({
+          a,
+          b,
+          message:
+            error instanceof Error
+              ? error.message
+              : 'The browser could not collect the requested samples.',
+        })
+        return
+      }
       setCollected({ a, b, at: new Date().toISOString() })
       setOnDemandA(null)
       setOnDemandB(null)
@@ -669,6 +690,14 @@ export const SourceCombiningDemo: React.FC = () => {
           <Play size={16} className="mr-2" />
           Collect raw samples
         </Button>
+        {collectionError && (
+          <PlaygroundToolOutput
+            label="Raw source samples"
+            state="error"
+            error={collectionError.message}
+            onRetry={() => collectRaw(collectionError.a, collectionError.b)}
+          />
+        )}
         {requestA && requestB && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
