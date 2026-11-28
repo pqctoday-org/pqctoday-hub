@@ -44,7 +44,7 @@ export const mobileChip =
 
 /** Bottom-bar tab: active vs inactive treatment (handoff "Navigation shell"). */
 export const mobileNavTab = cva(
-  'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5',
+  'flex h-full flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5',
   {
     variants: {
       active: {
