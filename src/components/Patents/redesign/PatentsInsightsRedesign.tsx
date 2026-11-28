@@ -17,6 +17,8 @@ import { pqcCountingLabel, pqcCountingName } from '@/data/patentFilters'
 import { patentsMetadata } from '@/data/patentsData'
 import { formatDataSourceLine } from '@/lib/format'
 import { ChartPanel } from '@/components/grammar'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
+import { buildFlagUrl } from '@/utils/endorsement'
 
 interface Props {
   patents: PatentItem[]
@@ -86,8 +88,7 @@ function Breakdown({
   )
 }
 
-/** The two charts up front: patents by filing year, and the top assignees. */
-export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }: Props) {
+function FilingYearChart({ patents, onFilter, selectedYear = null }: Props) {
   const total = patents.length
   const yearRows = useMemo(() => {
     const byYear = new Map<number, { pqc: number; classical: number }>()
@@ -107,7 +108,6 @@ export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }
         rows.push({ year: y, ...(byYear.get(y) ?? { pqc: 0, classical: 0 }) })
     return { rows, counted, excluded: patents.length - counted }
   }, [patents])
-  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
   const hasClassical = yearRows.rows.some((r) => r.classical > 0)
   const first = yearRows.rows[0]?.year
   const last = yearRows.rows[yearRows.rows.length - 1]?.year
@@ -121,78 +121,114 @@ export function PatentsInsightsCharts({ patents, onFilter, selectedYear = null }
   )
 
   return (
-    <>
-      <ChartPanel
-        title="Patents by filing year"
-        hideTitle={false}
-        aside={first === last ? first?.toString() : `${first}–${last}`}
-        layout="columns"
-        bars={filingBars}
-        table={
-          hasClassical
-            ? {
-                columns: ['Filing year', 'PQC patents', 'Classical patents', 'Patents'],
-                rows: yearRows.rows.map((r) => [r.year, r.pqc, r.classical, r.pqc + r.classical]),
-              }
-            : {
-                columns: ['Filing year', 'Patents'],
-                rows: yearRows.rows.map((r) => [r.year, r.pqc + r.classical]),
-              }
-        }
-        note={
-          <>
-            {peakCount > 0 && (
-              <>
-                {yearRows.counted.toLocaleString('en-GB')} catalogue record
-                {yearRows.counted === 1 ? '' : 's'} with filing year. The largest single-year count
-                is {peakCount.toLocaleString('en-GB')} ({peakYears}
-                ).{' '}
-              </>
-            )}
-            {yearRows.excluded > 0 && (
-              <>
-                {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
-                {yearRows.excluded === 1 ? ' has' : 's have'} no usable filing year and{' '}
-                {yearRows.excluded === 1 ? 'is' : 'are'} excluded from the chart.{' '}
-              </>
-            )}
-            Selected catalogue records only; not a census of patent filings.
-          </>
-        }
-        source={sourceLine(total)}
-        selectedBar={selectedYear ? String(selectedYear) : null}
-        onSelectBar={(label) =>
-          onFilter({ filingYear: selectedYear === +label ? undefined : label })
-        }
-        status={yearRows.rows.length === 0 ? 'empty' : 'ready'}
-        emptyThing="patents"
-      />
-      <ChartPanel
-        title="Top assignees"
-        hideTitle={false}
-        aside={`${assignees.length.toLocaleString('en-GB')} organisations`}
-        layout="columns"
-        bars={assignees.slice(0, 8).map(({ label, value }) => ({ label, value }))}
-        table={{
-          columns: ['Assignee', 'Patents', 'Share of patents'],
-          rows: assignees.map((a) => [
-            a.label,
-            a.value,
-            `${total ? Math.round((a.value / total) * 100) : 0}%`,
-          ]),
-        }}
-        note={
-          assignees[0] ? (
+    <ChartPanel
+      title="Patents by filing year"
+      hideTitle={false}
+      aside={first === last ? first?.toString() : `${first}–${last}`}
+      layout="columns"
+      bars={filingBars}
+      table={
+        hasClassical
+          ? {
+              columns: ['Filing year', 'PQC patents', 'Classical patents', 'Patents'],
+              rows: yearRows.rows.map((r) => [r.year, r.pqc, r.classical, r.pqc + r.classical]),
+            }
+          : {
+              columns: ['Filing year', 'Patents'],
+              rows: yearRows.rows.map((r) => [r.year, r.pqc + r.classical]),
+            }
+      }
+      note={
+        <>
+          {peakCount > 0 && (
             <>
-              Top assignee: {assignees[0].label}, {assignees[0].value.toLocaleString('en-GB')}
+              {yearRows.counted.toLocaleString('en-GB')} catalogue record
+              {yearRows.counted === 1 ? '' : 's'} with filing year. The largest single-year count is{' '}
+              {peakCount.toLocaleString('en-GB')} ({peakYears}
+              ).{' '}
             </>
-          ) : undefined
-        }
-        source={sourceLine(total)}
-        onSelectBar={(label) => onFilter({ assignee: label })}
-        status={assignees.length === 0 ? 'empty' : 'ready'}
-        emptyThing="assignees"
-      />
+          )}
+          {yearRows.excluded > 0 && (
+            <>
+              {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
+              {yearRows.excluded === 1 ? ' has' : 's have'} no usable filing year and{' '}
+              {yearRows.excluded === 1 ? 'is' : 'are'} excluded from the chart.{' '}
+            </>
+          )}
+          Selected catalogue records only; not a census of patent filings.
+        </>
+      }
+      source={sourceLine(total)}
+      selectedBar={selectedYear ? String(selectedYear) : null}
+      onSelectBar={(label) => onFilter({ filingYear: selectedYear === +label ? undefined : label })}
+      status={yearRows.rows.length === 0 ? 'empty' : 'ready'}
+      emptyThing="patents"
+    />
+  )
+}
+
+function AssigneesChart({ patents, onFilter }: Props) {
+  const total = patents.length
+  const assignees = useMemo(() => countBy(patents, (p) => p.assignee || 'Unknown'), [patents])
+  return (
+    <ChartPanel
+      title="Top assignees"
+      hideTitle={false}
+      aside={`${assignees.length.toLocaleString('en-GB')} organisations`}
+      layout="columns"
+      bars={assignees.slice(0, 8).map(({ label, value }) => ({ label, value }))}
+      table={{
+        columns: ['Assignee', 'Patents', 'Share of patents'],
+        rows: assignees.map((a) => [
+          a.label,
+          a.value,
+          `${total ? Math.round((a.value / total) * 100) : 0}%`,
+        ]),
+      }}
+      note={
+        assignees[0] ? (
+          <>
+            Top assignee: {assignees[0].label}, {assignees[0].value.toLocaleString('en-GB')}
+          </>
+        ) : undefined
+      }
+      source={sourceLine(total)}
+      onSelectBar={(label) => onFilter({ assignee: label })}
+      status={assignees.length === 0 ? 'empty' : 'ready'}
+      emptyThing="assignees"
+    />
+  )
+}
+
+function chartReportUrl(title: string) {
+  return buildFlagUrl({
+    category: 'patent-endorsement',
+    title: `Flag: ${title}`,
+    resourceType: 'Patents Page',
+    resourceId: 'PQC Patents',
+    resourceDetails: `The ${title} chart could not load.`,
+    pageUrl: '/patents',
+  })
+}
+
+/** Each chart recovers independently so the other breakdown stays available. */
+export function PatentsInsightsCharts(props: Props) {
+  return (
+    <>
+      <ChartBlockBoundary
+        title="Patents by filing year"
+        errorThing="patents by filing year"
+        reportUrl={chartReportUrl('Patents by filing year')}
+      >
+        <FilingYearChart {...props} />
+      </ChartBlockBoundary>
+      <ChartBlockBoundary
+        title="Top assignees"
+        errorThing="top assignees"
+        reportUrl={chartReportUrl('Top assignees')}
+      >
+        <AssigneesChart {...props} />
+      </ChartBlockBoundary>
     </>
   )
 }

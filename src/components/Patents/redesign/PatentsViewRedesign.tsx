@@ -48,7 +48,8 @@ import {
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
-import { resolvePatentTab } from '@/components/Patents/patentDeepLink'
+import { patentsHeading, patentsNoticeSubject, patentsTabs } from '@/components/cataloguePageCopy'
+import { PATENT_FILTER_PARAMS, resolvePatentTab } from '@/components/Patents/patentDeepLink'
 import { AGILITY_LABELS } from '@/data/patentAgilityLabels'
 import { formatDate, formatDateStamp } from '@/lib/format'
 import { labelFor } from '@/data/recordTypes'
@@ -93,30 +94,6 @@ const VALID_SORT_DIRS: SortDir[] = ['asc', 'desc']
 // extraction E-4, IMPLEMENTATION-PLAN.md §5.4) so the mobile Patents screen
 // reads/writes the same scope state this page does.
 const SEARCH_QUERY_PARAM = 'sq'
-const FILTER_PARAMS = [
-  'search',
-  'assignee',
-  'inventor',
-  'patentIds',
-  'agility',
-  'domain',
-  'impact',
-  'quantumTech',
-  'quantumRelevance',
-  'region',
-  'protocol',
-  'classicalAlgorithm',
-  'hardwareComponent',
-  'nistStatus',
-  'pqc',
-  'fips',
-  'filingYear',
-  'publication',
-  'quantumSafeBasis',
-  'threatModel',
-  'standard',
-  'migrationStrategy',
-]
 
 function readSavedSort(): { key: SortKey; dir: SortDir } {
   try {
@@ -335,7 +312,7 @@ export function PatentsViewRedesign({
     if (p.get('year') && !p.get('filingYear')) p.set('filingYear', p.get('year')!)
     return p
   }, [rawParams])
-  const activeTab = resolvePatentTab(params, [...FILTER_PARAMS, 'year'])
+  const activeTab = resolvePatentTab(params, [...PATENT_FILTER_PARAMS, 'year'])
   // ?open=PAT:<number> (older ?patent=<number> reads as the same record)
   const selectedPatent = numberOfTag(rawParams.get('open')) ?? rawParams.get('patent')
   const view: 'cards' | 'table' = rawParams.get('view') === 'cards' ? 'cards' : 'table'
@@ -568,7 +545,7 @@ export function PatentsViewRedesign({
     () =>
       update(
         (n) => {
-          for (const k of [...FILTER_PARAMS, 'year']) n.delete(k)
+          for (const k of [...PATENT_FILTER_PARAMS, 'year']) n.delete(k)
           n.delete('from')
         },
         { replace: true }
@@ -682,7 +659,7 @@ export function PatentsViewRedesign({
   ).sort((a, b) => b[0].localeCompare(a[0]))
   // Every filter in force on Explore, as one removable pill each: the facet groups' words, then the rest.
   const facetTitle = new Map(PATENT_FACETS.map((f) => [f.param, f]))
-  const activeFilters: ActiveFilter[] = [...FILTER_PARAMS, 'year']
+  const activeFilters: ActiveFilter[] = [...PATENT_FILTER_PARAMS, 'year']
     .filter((k) => k !== 'search' && k !== 'filingYear' && params.get(k))
     .map((k) => {
       const def = facetTitle.get(k)
@@ -693,11 +670,9 @@ export function PatentsViewRedesign({
         onClear: () => removeFilter(k),
       }
     })
-  const tabs: PageTab[] = [
-    { slug: 'insights', label: 'Insights' },
-    { slug: 'explore', label: 'Explore', count: exploreResults.length },
-    { slug: 'search', label: 'Search' },
-  ]
+  const tabs: PageTab[] = patentsTabs.map((tab) =>
+    tab.slug === 'explore' ? { ...tab, count: exploreResults.length } : tab
+  )
   const tiles = [
     {
       id: 'scope',
@@ -1000,10 +975,8 @@ export function PatentsViewRedesign({
   // ── The header, and the notice band: not legal, IP or freedom-to-operate advice ──
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Patents"
-      title="PQC Patents"
+      {...patentsHeading}
       titleClassName="page-title"
-      summary="Cryptographic patents relevant to post-quantum migration, enriched across 25 technical dimensions."
       count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
       forYou={forYou}
     />
@@ -1011,7 +984,7 @@ export function PatentsViewRedesign({
   const notice = simEmbed ? null : (
     <>
       <NoticeLine
-        notA="legal, IP, or freedom-to-operate (FTO) advice"
+        notA={patentsNoticeSubject}
         more={
           <div className="flex flex-col gap-2">
             <p>

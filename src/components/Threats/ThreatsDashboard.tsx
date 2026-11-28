@@ -49,6 +49,8 @@ import {
 } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { TrustScoreBadge } from '@/components/ui/TrustScoreBadge'
+import { threatsHeading, threatsNotice } from '@/components/cataloguePageCopy'
+import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
@@ -1368,31 +1370,45 @@ export const ThreatsDashboard: React.FC<{
   const industryChartTitle = 'Threats by industry'
   const showIndustryChart = !simEmbed && industryRows.length > 0
   const industryChart = (
-    <ChartPanel
+    <ChartBlockBoundary
       title={industryChartTitle}
       hideTitle={isPhone}
-      aside="top 8"
-      layout="columns"
-      bars={industryRows.slice(0, 8)}
-      table={{
-        columns: ['Industry', 'Threats'],
-        rows: industryRows.map((r) => [r.label, r.value]),
-      }}
-      source={`Counted from ${industryRows.reduce((n, r) => n + r.value, 0).toLocaleString('en-GB')} threat records`}
-      selectedBar={selectedIndustries.length === 1 ? selectedIndustries[0] : null}
-      onSelectBar={(label) => {
-        const next =
-          selectedIndustries.length === 1 && selectedIndustries[0] === label ? [] : [label]
-        setSelectedIndustries(next)
-        syncFiltersToUrl({ industry: next })
-        logEvent('Threats', 'Filter Industry', next.join(','))
-        if (isPhone) {
-          document.getElementById('threat-catalog')?.scrollIntoView({ block: 'start' })
-        }
-      }}
-      status={industryRows.length === 0 ? 'empty' : 'ready'}
-      emptyThing="threats"
-    />
+      errorThing="threats by industry"
+      reportUrl={buildFlagUrl({
+        category: 'threat-endorsement',
+        title: 'Flag: Threats by industry',
+        resourceType: 'Threats Page',
+        resourceId: 'Quantum Threats Dashboard',
+        resourceDetails: 'The Threats by industry chart could not load.',
+        pageUrl: '/threats',
+      })}
+    >
+      <ChartPanel
+        title={industryChartTitle}
+        hideTitle={isPhone}
+        aside="top 8"
+        layout="columns"
+        bars={industryRows.slice(0, 8)}
+        table={{
+          columns: ['Industry', 'Threats'],
+          rows: industryRows.map((r) => [r.label, r.value]),
+        }}
+        source={`Counted from ${industryRows.reduce((n, r) => n + r.value, 0).toLocaleString('en-GB')} threat records`}
+        selectedBar={selectedIndustries.length === 1 ? selectedIndustries[0] : null}
+        onSelectBar={(label) => {
+          const next =
+            selectedIndustries.length === 1 && selectedIndustries[0] === label ? [] : [label]
+          setSelectedIndustries(next)
+          syncFiltersToUrl({ industry: next })
+          logEvent('Threats', 'Filter Industry', next.join(','))
+          if (isPhone) {
+            document.getElementById('threat-catalog')?.scrollIntoView({ block: 'start' })
+          }
+        }}
+        status={industryRows.length === 0 ? 'empty' : 'ready'}
+        emptyThing="threats"
+      />
+    </ChartBlockBoundary>
   )
 
   // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
@@ -1797,10 +1813,8 @@ export const ThreatsDashboard: React.FC<{
   // ── The header: eyebrow, title, one line, the count and the For-you line ──
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Threats"
-      title="Quantum Threats"
+      {...threatsHeading}
       titleClassName="page-title"
-      summary="Educational scenarios, policy signals and technical evidence for understanding quantum-era exposure and candidate responses."
       count={{ value: threatsData.length, unit: 'records' }}
       forYou={forYou}
     />
@@ -1810,7 +1824,7 @@ export const ThreatsDashboard: React.FC<{
   const notice = simEmbed ? null : (
     <>
       <NoticeLine
-        text="About this content: educational — not a risk rating for your organization. Severity is the site's teaching priority."
+        text={threatsNotice}
         more={
           <div className="flex flex-col gap-2">
             <p>

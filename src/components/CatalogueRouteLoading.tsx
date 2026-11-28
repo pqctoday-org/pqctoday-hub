@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { useSearchParams } from 'react-router'
+import { useIsBelowMdViewport } from '@/hooks/useIsBelowMdViewport'
+import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import {
+  patentsHeading,
+  patentsNoticeSubject,
+  patentsTabs,
+  threatsHeading,
+  threatsNotice,
+} from './cataloguePageCopy'
+import { ListPageLoading } from '@/components/grammar/ListPageLoading'
+import { PATENT_FILTER_PARAMS, resolvePatentTab } from '@/components/Patents/patentDeepLink'
+
+export function ThreatsRouteLoading() {
+  const isPhone = useIsBelowMdViewport()
+  const forYou = usePersonaForYou('/threats')
+  return (
+    <ListPageLoading
+      {...threatsHeading}
+      forYou={forYou}
+      notice={threatsNotice}
+      filters={[
+        'NICE area',
+        'Role',
+        'Industry',
+        'Proficiency',
+        'All',
+        'Critical',
+        'High',
+        'Medium',
+        'Low',
+        'Search threats',
+      ]}
+      sections={
+        isPhone
+          ? [{ title: 'All threats' }]
+          : [{ title: 'Threats by industry', rows: 1, height: 104 }, { title: 'All threats' }]
+      }
+    />
+  )
+}
+
+export function PatentsRouteLoading() {
+  const [params] = useSearchParams()
+  const forYou = usePersonaForYou('/patents')
+  const active = resolvePatentTab(params, [...PATENT_FILTER_PARAMS, 'year'])
+  const insights = active === 'insights'
+  return (
+    <ListPageLoading
+      {...patentsHeading}
+      forYou={forYou}
+      notice={`About this content: educational — not ${patentsNoticeSubject}.`}
+      tabs={{ items: patentsTabs, active }}
+      filters={active === 'explore' ? ['Geography', 'Search patents'] : ['Geography']}
+      showTiles={insights}
+      sections={
+        insights
+          ? [
+              { title: 'Patents by filing year', rows: 1, height: 128 },
+              { title: 'Top assignees', rows: 1, height: 104 },
+            ]
+          : [{ title: active === 'search' ? 'Search patents' : 'Patents' }]
+      }
+    />
+  )
+}
