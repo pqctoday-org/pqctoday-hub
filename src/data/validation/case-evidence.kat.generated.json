@@ -2,13 +2,13 @@
   "schema": "pqctoday.case-evidence/v1",
   "inputs": {
     "manifestSha256": "7d17c9bfa6012d22c4a55cdcab36967d85fcaccd6d5bf40fc098cc62f79d2605",
-    "registrySha256": "323d18db2bab232df2aa2f6f26c9979e1f84af1f2dcdbe9e5a24fd4b22e6ffb1"
+    "registrySha256": "b6112577271672cb5d4cfc14977cc6b1f929a8ed3d1af4e22ebc445e9172f1e0"
   },
   "records": {
     "kat.aes-kwp-wrap#local:kat.aes-kwp-wrap/1": {
       "id": "kat.aes-kwp-wrap#local:kat.aes-kwp-wrap/1",
       "test": "kat.aes-kwp-wrap",
-      "title": "AES-KWP-256 wrap + unwrap round-trip (20-byte generic secret)",
+      "title": "AES-KWP-256 wrap + unwrap round-trip (20 B generic secret)",
       "runner": "katRunner",
       "engines": [
         "rust"

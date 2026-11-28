@@ -8,7 +8,7 @@
     "src/data/validation/vector-manifest.json": "a3ae937eaf449b12a8d2823373e37cc679032f2be0259cca6a6bc68442467352",
     "src/data/validation/coverage-waivers.json": "67a60b365bb4b9b55ee7d992f52a02cf59ef8649017d95f5945ad4e6a597fa99",
     "src/data/validation/open-gaps.json": "fdb9f768b8901caf0f5e2f044e00688796bc3d39bfedcb7185f4d00fc0fde7d1",
-    "src/data/validation/testRegistry.ts": "fe3bec3b9d65a92213f30aa495cdfd5707a6cfdbf8640aec8414dd1ffbef64b5"
+    "src/data/validation/testRegistry.ts": "c04e70cca054ef88e7854c72a7aa5a580cc893f08383fa8a874f4d4ee6212070"
   },
   "statuses": [
     "acvts-issued",
