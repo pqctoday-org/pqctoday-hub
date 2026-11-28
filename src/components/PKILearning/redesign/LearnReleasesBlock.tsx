@@ -33,7 +33,7 @@ export function LearnReleasesBlock() {
   )
   return (
     <RecordList
-      title="Releases"
+      title="Updates"
       aside="releases that changed Learn"
       initialSize={8}
       rows={releases}
@@ -42,14 +42,16 @@ export function LearnReleasesBlock() {
         tag: `v${v.version}`,
         title: `PQC Today v${v.version}`,
         before: <Chip family="category" word="Release" />,
-        meta: [formatDate(v.date, 'day', { relative: false })],
-        summary: firstLine(
-          v.sections
-            .flatMap((s) => s.entries)
-            .find((e) => e.meta.views.some((p) => p.startsWith('/learn')))?.title ||
-            v.summary ||
-            ''
-        ),
+        chips: <Chip family="category" word={formatDate(v.date, 'day', { relative: false })} />,
+        meta: [
+          firstLine(
+            v.sections
+              .flatMap((s) => s.entries)
+              .find((e) => e.meta.views.some((p) => p.startsWith('/learn')))?.title ||
+              v.summary ||
+              ''
+          ),
+        ],
       })}
       onOpen={(tag) => navigate(`/changelog#${tag}`)}
     />

@@ -2,9 +2,11 @@
 import { Suspense, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { BlockFrame, ListPage, PageHeader, PageTabBar } from '@/components/grammar'
+import { BlockFrame, BlockSkeleton, ListPage, PageHeader, PageTabBar } from '@/components/grammar'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
+import { buildFlagUrl } from '@/utils/endorsement'
 import { reloadPage } from '@/utils/updateReload'
 import { LEARN_SUMMARY, LEARN_TABS, tabFromParams } from './redesign/learnTabs'
 import { isFirstVisit } from '@/hooks/useJourney'
@@ -25,6 +27,7 @@ function LearnRouteState({ status }: { status: 'loading' | 'error' }) {
           title="Learn"
           titleClassName="page-title"
           summary={LEARN_SUMMARY}
+          count={{ value: LEARN_MODULES.length, unit: 'modules' }}
           forYou={forYou}
         />
       }
@@ -39,12 +42,35 @@ function LearnRouteState({ status }: { status: 'loading' | 'error' }) {
         </div>
       }
       main={
-        <BlockFrame
-          title={tab.label}
-          status={status}
-          errorThing="the learning modules"
-          onRetry={reloadPage}
-        />
+        <>
+          {status === 'loading' && tab.slug === 'path' && (
+            <BlockFrame
+              title={tab.label}
+              status="loading"
+              skeleton={<BlockSkeleton rows={1} height={75} />}
+            />
+          )}
+          <BlockFrame
+            title={tab.slug === 'path' ? 'Modules in this stage' : tab.label}
+            status={status}
+            errorThing="the learning modules"
+            onRetry={reloadPage}
+            onReport={() =>
+              window.open(
+                buildFlagUrl({
+                  category: 'learn-module-endorsement',
+                  title: 'Flag: Learn catalogue',
+                  resourceType: 'Learn page',
+                  resourceId: 'Learn catalogue',
+                  resourceDetails: 'The learning modules could not load.',
+                  pageUrl: '/learn',
+                }),
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
+          />
+        </>
       }
     />
   )

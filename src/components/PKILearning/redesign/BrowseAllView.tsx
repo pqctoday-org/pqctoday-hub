@@ -215,7 +215,12 @@ export const BrowseAllView = ({
 
   const toggleSaved = useBookmarkStore((s) => s.toggleMyLearnModule)
   const rowParts = (id: string) =>
-    moduleRichRow(id, { state: modules[id], saved: savedSet.has(id), onToggleSaved: toggleSaved })
+    moduleRichRow(id, {
+      state: modules[id],
+      saved: savedSet.has(id),
+      onToggleSaved: toggleSaved,
+      onOpenReviews: (id) => navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
+    })
 
   const cards: GridCard[] =
     view !== 'cards'
@@ -464,6 +469,7 @@ export const BrowseAllView = ({
           title="Modules"
           aside={listAside}
           rows={listed}
+          groupBy={sort === 'default' ? (m) => MODULE_TO_TRACK[m.id] ?? 'Other modules' : undefined}
           emptyThing="modules"
           onClearFilters={clearFilters}
           toRow={(m) => ({

@@ -402,7 +402,7 @@ export const MyPathView = ({
         { id: 'togo', label: 'to go', value: String(toGo) },
         {
           id: 'checkpoints',
-          label: 'checkpoints',
+          label: tier === 'essentials' ? 'full track checkpoints' : 'checkpoints',
           value: `${dialProgress.checkpointsPassed}/${dialProgress.checkpointsTotal}`,
         },
         { id: 'pct', label: 'of your path', value: `${dialProgress.pct}%` },
@@ -459,6 +459,8 @@ export const MyPathView = ({
                   state: modules[id],
                   saved: savedModules.includes(id),
                   onToggleSaved: toggleSaved,
+                  onOpenReviews: (id) =>
+                    navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
                   lead: 'roles',
                 }),
                 chips: isDone(id) ? (

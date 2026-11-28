@@ -15,7 +15,7 @@ import { Chip, type RecordRowProps } from '@/components/grammar'
 import { getNiceMapping } from '@/data/niceModuleMapping'
 import { NICE_COMPETENCY_AREAS } from '@/data/niceFramework'
 import { getLearnOrder } from '@/data/learnOrderData'
-import { MODULE_CATALOG, MODULE_TO_TRACK } from './moduleData'
+import { MODULE_CATALOG, MODULE_TO_TRACK, MODULE_STEP_COUNTS } from './moduleData'
 import { moduleMeta } from './redesign/learnPath'
 import { moduleProgress, type ModuleProgressState } from './moduleProgress'
 
@@ -31,6 +31,7 @@ export interface ModuleRowOptions {
   /** Whether the module is in the reader's saved list, and how to toggle it. */
   saved: boolean
   onToggleSaved: (moduleId: string) => void
+  onOpenReviews: (moduleId: string) => void
   /** Roles and workshop steps lead the meta line (Your path), or stage and minutes (All modules). */
   lead?: 'stage' | 'roles'
 }
@@ -56,7 +57,7 @@ export function moduleStatusChip(status: string | undefined) {
 /** The rich Record-row props of one module (without `tag`, `title`, `onOpen`, `selected`). */
 export function moduleRichRow(
   moduleId: string,
-  { state, saved, onToggleSaved, lead = 'stage' }: ModuleRowOptions
+  { state, saved, onToggleSaved, onOpenReviews, lead = 'stage' }: ModuleRowOptions
 ): Omit<RecordRowProps, 'tag' | 'title' | 'onOpen' | 'selected'> {
   const mod = MODULE_CATALOG[moduleId] // eslint-disable-line security/detect-object-injection
   const order = getLearnOrder(moduleId)
@@ -80,6 +81,13 @@ export function moduleRichRow(
     details: (
       <div className="grid gap-1">
         <p>{mod?.description}</p>
+        <p>{MODULE_STEP_COUNTS[moduleId] ?? 0} workshop steps</p>
+        <ReviewedBadge
+          domain="module"
+          entityId={moduleId}
+          showUnreviewed={false}
+          onOpenDrilldown={() => onOpenReviews(moduleId)}
+        />
         <p>
           {[
             order && `Stage ${order.stage} · ${order.stageName}`,
