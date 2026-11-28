@@ -58,8 +58,10 @@ import {
 } from './MotionControls'
 import { TourCaption } from './TourCaption'
 import { Button } from '@/components/ui/button'
-import { NavigateGuide } from './NavigateGuide'
-import { PageHeader } from '@/components/grammar'
+import { NavigateGuide, NavigateRelatedPages } from './NavigateGuide'
+import { NAVIGATE_ROLE_START } from './navigateRoleStart'
+import { PERSONAS } from '@/data/learningPersonas'
+import { BlockFrame, BlockSkeleton, NoticeLine, PageHeader } from '@/components/grammar'
 import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
@@ -865,6 +867,7 @@ export function ForceClusterView() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [graph, setGraph] = useState<ForceClusterGraph | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const selectedNodeIdRef = useRef<string | null>(null)
@@ -1179,6 +1182,8 @@ export function ForceClusterView() {
   }, [graph])
 
   const selectedNode = selectedNodeId ? (nodesById.get(selectedNodeId) ?? null) : null
+  const emptyGraph = graph?.nodes.length === 0
+  const graphReady = Boolean(graph && !emptyGraph && !loading && !error)
   const listOnly = Boolean(error && graph)
   const listRegion = useRef<HTMLElement>(null)
   const closeNode = useCallback(() => {
@@ -1188,14 +1193,16 @@ export function ForceClusterView() {
 
   // Hidden while the filter panel is open: both sit in the left margin, and the guide
   // (about 400 px tall) would cover the top of a tall panel. It returns when the panel closes.
-  const guideVisible = isGuideVisible({
-    loading,
-    error: Boolean(error),
-    hasSelectedNode: Boolean(selectedNode),
-    guideDismissed,
-    touring: motionMode === 'tour',
-    panelOpen,
-  })
+  const guideVisible =
+    graphReady &&
+    isGuideVisible({
+      loading,
+      error: Boolean(error),
+      hasSelectedNode: Boolean(selectedNode),
+      guideDismissed,
+      touring: motionMode === 'tour',
+      panelOpen,
+    })
 
   // Picking a record means the reader has found their way around — the guide
   // should not come back when its drawer closes.
@@ -1378,6 +1385,10 @@ export function ForceClusterView() {
       const builtGraph = await buildForceClusterGraph()
       if (cancelled || !container) return
       setGraph(builtGraph)
+      if (builtGraph.nodes.length === 0) {
+        setLoading(false)
+        return
+      }
 
       const canvas = document.createElement('canvas')
       container.appendChild(canvas)
@@ -2192,7 +2203,7 @@ export function ForceClusterView() {
       focusNodeRef.current = null
       resetViewRef.current = null
     }
-  }, [])
+  }, [loadAttempt])
 
   const detailPanel = selectedNode && (
     <NavigateDetailPanel
@@ -2214,36 +2225,41 @@ export function ForceClusterView() {
         <PageHeader
           eyebrow="Navigate"
           title="Navigate: the PQC Today knowledge graph"
-          summary={
-            <>
-              Each node is a hub record; each line is a declared relationship.
-              {graph && (
-                <span className="md:hidden">
-                  {' '}
-                  {graph.nodes.length.toLocaleString('en-GB')} records.
-                </span>
-              )}
-            </>
-          }
+          summary="Each node is a hub record; each line is a declared relationship."
           count={graph ? { value: graph.nodes.length, unit: 'records' } : undefined}
+          forYou={
+            selectedPersona
+              ? {
+                  role: PERSONAS[selectedPersona].label,
+                  content: NAVIGATE_ROLE_START[selectedPersona],
+                }
+              : undefined
+          }
           titleClassName="page-title"
         />
+        <NoticeLine
+          className="mt-2"
+          text="Darker nodes have more recorded connections in this graph—they are not more important, trustworthy, or mature."
+          more="The density control shows the most-connected records per category, so hidden nodes are not missing evidence."
+        />
+        <BlockFrame
+          className="mt-2"
+          title="Knowledge graph"
+          status={loading ? 'loading' : error && !graph ? 'error' : emptyGraph ? 'empty' : 'ready'}
+          skeleton={<BlockSkeleton rows={1} height={128} />}
+          errorThing="the knowledge graph"
+          emptyThing="graph records"
+          emptyReason="not-recorded"
+          onRetry={() => {
+            setError(null)
+            setLoading(true)
+            setLoadAttempt((attempt) => attempt + 1)
+          }}
+        />
+        {!loading && (!graph || emptyGraph) && <NavigateRelatedPages persona={selectedPersona} />}
       </div>
       <div className="relative min-h-0 flex-1">
         <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
-        {loading && !error && (
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-            <div className="flex flex-col items-center gap-4">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-              <p>Building the graph from live hub data...</p>
-            </div>
-          </div>
-        )}
-        {error && !graph && (
-          <div className="absolute inset-0 flex items-center justify-center text-status-error">
-            Failed to load the graph: {error}
-          </div>
-        )}
         {listOnly && graph ? (
           <section
             ref={listRegion}
@@ -2275,7 +2291,7 @@ export function ForceClusterView() {
         ) : (
           detailPanel
         )}
-        {!loading && !error && (
+        {graphReady && (
           <Button
             variant="secondary"
             size="icon"
@@ -2305,7 +2321,7 @@ export function ForceClusterView() {
             onDismiss={dismissGuide}
           />
         )}
-        {!loading && !error && !panelOpen && (
+        {graphReady && !panelOpen && (
           <div className="absolute bottom-4 left-4 z-10 flex gap-2">
             <Button
               variant="secondary"
@@ -2345,7 +2361,7 @@ export function ForceClusterView() {
             )}
           </div>
         )}
-        {!loading && !error && panelOpen && (
+        {graphReady && panelOpen && (
           <div
             id="navigate-filter-panel"
             className="glass-panel absolute bottom-4 left-3 right-3 z-10 max-h-[55vh] max-w-[440px] space-y-3 overflow-y-auto p-3 sm:left-4 sm:right-auto"
@@ -2578,7 +2594,7 @@ export function ForceClusterView() {
             )}
           </div>
         )}
-        {!loading && !error && clusterSelection && (
+        {graphReady && clusterSelection && (
           <div
             className="glass-panel absolute left-1/2 top-3 z-10 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1 text-xs"
             role="status"
@@ -2597,7 +2613,7 @@ export function ForceClusterView() {
             </Button>
           </div>
         )}
-        {!loading && !error && motionMode === 'tour' && tourCaptionNode && (
+        {graphReady && motionMode === 'tour' && tourCaptionNode && (
           <TourCaption node={tourCaptionNode} panelOpen={!!selectedNode} />
         )}
       </div>

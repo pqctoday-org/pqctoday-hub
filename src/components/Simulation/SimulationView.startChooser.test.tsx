@@ -34,7 +34,7 @@ describe('SimulationView start screen layout', () => {
       )
       const card = screen.getByTestId('sim-start-card')
       const area = screen.getByTestId('sim-start-main')
-      const header = screen.getByRole('banner')
+      const header = screen.getByRole('banner', { name: 'Simulation console' })
 
       // The card is a child of the scrolling area, which comes after the header.
       expect(area).toContainElement(card)

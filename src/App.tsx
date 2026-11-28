@@ -15,6 +15,10 @@ import { AchievementSectionTracker } from './components/AchievementSectionTracke
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
 import { ListPageLoading } from './components/grammar/ListPageLoading'
+import {
+  SimulationRouteBoundary,
+  SimulationRouteLoading,
+} from './components/Simulation/SimulationRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
@@ -592,9 +596,11 @@ function App() {
           <Route
             path="/simulation"
             element={
-              <ErrorBoundary>
-                <SimulationView />
-              </ErrorBoundary>
+              <SimulationRouteBoundary>
+                <Suspense fallback={<SimulationRouteLoading />}>
+                  <SimulationView />
+                </Suspense>
+              </SimulationRouteBoundary>
             }
           />
 
