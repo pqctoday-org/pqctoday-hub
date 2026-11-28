@@ -37,6 +37,9 @@ describe('PKILearning', () => {
   // On a first visit (no role, objective or history) /learn opens on "All modules", the full
   // catalogue; with a role it opens on "Your path". Either way the catalogue is one click away.
   const goToBrowse = () => fireEvent.click(screen.getByRole('tab', { name: 'All modules' }))
+  // The catalogue lists 25 modules at a time, so a module is found by its name.
+  const search = (words: string) =>
+    fireEvent.change(screen.getByLabelText('Search modules'), { target: { value: words } })
 
   it('renders the redesigned Learn header and the module catalog', () => {
     renderWithRouter()
@@ -50,13 +53,16 @@ describe('PKILearning', () => {
 
     // Switch to Browse to see the catalog cards
     goToBrowse()
+    search('Digital Assets')
     expect(screen.getByText('Digital Assets')).toBeInTheDocument()
+    search('PKI')
     expect(screen.getByText('PKI')).toBeInTheDocument() // PKIWorkshop card title
   })
 
   it('navigates to Digital Assets module on click', async () => {
     renderWithRouter()
     goToBrowse()
+    search('Digital Assets')
 
     fireEvent.click(screen.getByText('Digital Assets'))
 
@@ -69,6 +75,7 @@ describe('PKILearning', () => {
   it('navigates to PKI Workshop module on click', async () => {
     renderWithRouter()
     goToBrowse()
+    search('PKI')
 
     fireEvent.click(screen.getByText('PKI'))
 
@@ -105,6 +112,7 @@ describe('PKILearning', () => {
   it('does not render its own back link on a catalog module route', async () => {
     renderWithRouter()
     goToBrowse()
+    search('Digital Assets')
 
     fireEvent.click(screen.getByText('Digital Assets'))
     expect(

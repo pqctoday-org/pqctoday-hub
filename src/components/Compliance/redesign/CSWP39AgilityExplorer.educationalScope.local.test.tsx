@@ -8,7 +8,10 @@ describe('tier navigation is exploration', () => {
   it('does not present the default tier as achieved', () => {
     render(
       <MemoryRouter>
-        <CSWP39AgilityExplorer params={{ cswpview: 'maturity' }} />
+        <CSWP39AgilityExplorer
+          chrome={{ header: null, notice: null, isPhone: false }}
+          params={{ cswpview: 'maturity' }}
+        />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))
@@ -19,7 +22,7 @@ describe('tier navigation is exploration', () => {
   it('clicking the highest tier changes only the explored example', () => {
     render(
       <MemoryRouter>
-        <CSWP39AgilityExplorer />
+        <CSWP39AgilityExplorer chrome={{ header: null, notice: null, isPhone: false }} />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Explore maturity tiers' }))

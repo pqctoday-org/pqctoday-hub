@@ -83,7 +83,7 @@ function driveDesktop(s: Scenario) {
   if (s.search)
     fireEvent.change(screen.getByLabelText('Search modules'), { target: { value: s.search } })
   if (s.track) clickButton(new RegExp(`^${s.track}\\d+$`))
-  if (s.savedOnly) fireEvent.click(screen.getByRole('button', { name: /^Saved \(\d+\)$/ }))
+  if (s.savedOnly) fireEvent.click(screen.getByRole('button', { name: /^Saved/ }))
   if (s.status) {
     // The status tiles are the status filter: "6 completed See the list ›".
     const label = BROWSE_STATUS_ITEMS.find((i) => i.id === s.status)!.label.toLowerCase()
@@ -117,6 +117,8 @@ describe('Browse all: the shared filter gives the same list the desktop catalogu
     })
       .flatMap((g) => g.modules)
       .map((m) => m.title)
+      // A list shows 25 at a time (with the true total and Show 25 more).
+      .slice(0, 25)
     // The desktop view loads topic keywords on the first search, so wait for its list to settle.
     await waitFor(() => expect(readDesktopRows()).toEqual(expected))
   })

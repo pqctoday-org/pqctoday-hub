@@ -56,8 +56,8 @@ describe('impliedTabFor / normalizeTab', () => {
     expect(normalizeTab('sources-practices')).toBe('requirements')
     expect(normalizeTab('for-you')).toBe('foryou')
     expect(urlTabFor('obligations')).toBe('rules-standards')
-    expect(urlTabFor('records')).toBe('products')
-    expect(urlTabFor('cswp39')).toBe('landscape')
+    expect(urlTabFor('records')).toBe('certified-products')
+    expect(urlTabFor('cswp39')).toBe('cswp-39-agility')
     expect(normalizeTab('frameworks')).toBe('standards')
     expect(normalizeTab('records')).toBe('records')
     expect(normalizeTab('bogus')).toBeNull()
@@ -157,11 +157,11 @@ describe('CSWP.39 sub-view params', () => {
     expect(url(result).get('mtier')).toBe('4')
   })
 
-  it('keeps all four on the Landscape tab, which holds the explorer, and leaving it drops them', () => {
+  it('keeps all four on the agility tab and clears them when leaving it', () => {
     const { result } = at(
       '/compliance?tab=cswp39&cswpview=maturity&step=govern&mtier=3&dossier=pci'
     )
-    act(() => result.current.state.syncFiltersToUrl({ tab: 'standards' }))
+    act(() => result.current.state.syncFiltersToUrl({ tab: 'cswp39' }))
     for (const k of ['cswpview', 'step', 'mtier', 'dossier'])
       expect(url(result).get(k)).not.toBeNull()
     act(() => result.current.state.syncFiltersToUrl({ tab: 'progress' }))
@@ -246,7 +246,7 @@ describe('legacy / unknown ?tab=', () => {
     expect(result.current.state.lsOrg).toBe('NIST')
     // A later write treats it as Landscape (not the Records branch).
     act(() => result.current.state.handleLsDeadlineChange('All'))
-    expect(url(result).get('tab')).toBe('landscape')
+    expect(url(result).get('tab')).toBe('progress-landscape')
     expect(url(result).get('org')).toBe('NIST')
   })
 

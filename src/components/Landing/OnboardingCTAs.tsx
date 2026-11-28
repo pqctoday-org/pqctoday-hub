@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { Play, BookOpen, LayoutGrid } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { CardGrid, verbLabel, type GridCard } from '@/components/grammar'
 import type { PersonaId } from '@/data/learningPersonas'
 import { homeFunnelFor } from '@/data/nextSteps'
 import { useWorkshopStore } from '@/store/useWorkshopStore'
@@ -116,58 +115,42 @@ export const OnboardingCTAs = ({ persona, region }: OnboardingCTAsProps) => {
       ? 'Loading…'
       : 'Guided tour'
 
-  return (
-    <div className="glass-panel p-4 sm:p-6">
-      <h3 className="uppercase mb-4 text-center text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        Where would you like to start?
-      </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* CTA 1: Video tour */}
-        <Button
-          variant="outline"
-          onClick={handleVideoTour}
-          disabled={!flowInfo}
-          className="flex flex-col items-center gap-2 h-auto border border-border py-4 px-4 text-left hover:bg-muted transition-colors"
-        >
-          <div className="p-2 rounded-full bg-chip text-chip-foreground">
-            <Play size={18} aria-hidden="true" />
-          </div>
-          <div className="text-center">
-            <p className="text-sm font-semibold text-foreground leading-tight">{videoLabel}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{videoSub}</p>
-          </div>
-        </Button>
+  const cards: GridCard[] = [
+    // CTA 1: Video tour
+    {
+      id: 'video-tour',
+      title: videoLabel,
+      body: videoSub,
+      action: {
+        label: verbLabel('start'),
+        ariaLabel: `${verbLabel('start')} ${videoLabel}`,
+        disabled: !flowInfo,
+        onClick: handleVideoTour,
+      },
+    },
+    // CTA 2: Browse workshops
+    {
+      id: 'browse-workshops',
+      title: 'Browse Workshops',
+      body: 'Find the right guided tour',
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} Browse Workshops`,
+        onClick: () => openPanel('workshop'),
+      },
+    },
+    // CTA 3: Start journey (or the persona's own first stop)
+    {
+      id: 'start-journey',
+      title: startCta.label,
+      body: startCta.sub,
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} ${startCta.label}`,
+        onClick: () => navigate(startCta.to),
+      },
+    },
+  ]
 
-        {/* CTA 2: Browse workshops */}
-        <Button
-          variant="outline"
-          onClick={() => openPanel('workshop')}
-          className="flex flex-col items-center gap-2 h-auto border border-border py-4 px-4 text-left hover:bg-muted transition-colors"
-        >
-          <div className="p-2 rounded-full bg-chip text-chip-foreground">
-            <LayoutGrid size={18} aria-hidden="true" />
-          </div>
-          <div className="text-center">
-            <p className="text-sm font-semibold text-foreground leading-tight">Browse Workshops</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Find the right guided tour</p>
-          </div>
-        </Button>
-
-        {/* CTA 3: Start journey (or the persona's own first stop) */}
-        <Button
-          variant="outline"
-          onClick={() => navigate(startCta.to)}
-          className="flex flex-col items-center gap-2 h-auto border border-border py-4 px-4 text-left hover:bg-muted transition-colors"
-        >
-          <div className="p-2 rounded-full bg-chip text-chip-foreground">
-            <BookOpen size={18} aria-hidden="true" />
-          </div>
-          <div className="text-center">
-            <p className="text-sm font-semibold text-foreground leading-tight">{startCta.label}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{startCta.sub}</p>
-          </div>
-        </Button>
-      </div>
-    </div>
-  )
+  return <CardGrid title="Where would you like to start?" hideTitle cards={cards} />
 }

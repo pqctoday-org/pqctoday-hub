@@ -26,7 +26,12 @@ describe('ProductsTab ?open=', () => {
   it('opens the linked product in the record viewer and marks its row', () => {
     render(
       <MemoryRouter>
-        <ProductsTab openProductId={KEY} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={KEY}
+        />
       </MemoryRouter>
     )
     expect(viewer()).toHaveTextContent(TARGET.softwareName)
@@ -41,7 +46,14 @@ describe('ProductsTab ?open=', () => {
     const onClose = vi.fn()
     const { rerender } = render(
       <MemoryRouter>
-        <ProductsTab openProductId={null} onOpenProduct={onOpen} onCloseProduct={onClose} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={null}
+          onOpenProduct={onOpen}
+          onCloseProduct={onClose}
+        />
       </MemoryRouter>
     )
     expect(viewer()).toBeNull()
@@ -49,7 +61,14 @@ describe('ProductsTab ?open=', () => {
     expect(onOpen).toHaveBeenCalledWith(KEY)
     rerender(
       <MemoryRouter>
-        <ProductsTab openProductId={KEY} onOpenProduct={onOpen} onCloseProduct={onClose} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={KEY}
+          onOpenProduct={onOpen}
+          onCloseProduct={onClose}
+        />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: /Close/ }))
@@ -60,7 +79,12 @@ describe('ProductsTab ?open=', () => {
     const onOpen = vi.fn()
     render(
       <MemoryRouter>
-        <ProductsTab onOpenProduct={onOpen} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          onOpenProduct={onOpen}
+        />
       </MemoryRouter>
     )
     fireEvent.keyDown(row(KEY), { key: 'Enter' })
@@ -70,13 +94,23 @@ describe('ProductsTab ?open=', () => {
   it('closes the viewer when the param goes away (Back)', () => {
     const { rerender } = render(
       <MemoryRouter>
-        <ProductsTab openProductId={KEY} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={KEY}
+        />
       </MemoryRouter>
     )
     expect(viewer()).not.toBeNull()
     rerender(
       <MemoryRouter>
-        <ProductsTab openProductId={null} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={null}
+        />
       </MemoryRouter>
     )
     expect(viewer()).toBeNull()
@@ -87,21 +121,32 @@ describe('ProductsTab ?open=', () => {
     useMigrateSelectionStore.setState({ myProducts: [other.productId] })
     render(
       <MemoryRouter>
-        <ProductsTab openProductId={KEY} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId={KEY}
+        />
       </MemoryRouter>
     )
     expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(TARGET.softwareName)
     expect(viewer()).toHaveTextContent(TARGET.softwareName)
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.queryByTestId('deeplink-notice-widened')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /My products \(1\)/ })).toBeInTheDocument()
+    expect(screen.getByText(/^My products$/i)).toBeInTheDocument()
   })
 
   it('says not-found for an unknown product, and dismissing clears the param', () => {
     const onClose = vi.fn()
     render(
       <MemoryRouter>
-        <ProductsTab openProductId="no-such-product" onCloseProduct={onClose} />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+          openProductId="no-such-product"
+          onCloseProduct={onClose}
+        />
       </MemoryRouter>
     )
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('no-such-product')

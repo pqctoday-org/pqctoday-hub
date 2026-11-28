@@ -3,6 +3,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MobileHomeBoard } from './MobileHomeBoard'
+import { openClosedSections } from '@/test/openClosedSections'
 import { PERSONA_JOURNEY_BOARD_VARIANTS, resolveRoleBoardVariant } from '@/data/personaConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { EXECUTIVE_DECISION_STEPS } from '@/data/executiveDecisionMode'
@@ -10,12 +11,19 @@ import { PERSONAS } from '@/data/learningPersonas'
 
 const DECISION_MODE_FLAG = 'pqc-feature-exec-decision-mode'
 
-function renderBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
+function renderClosedBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
   return render(
     <MemoryRouter>
       <MobileHomeBoard persona="executive" onOpenRoleSwitch={vi.fn()} {...props} />
     </MemoryRouter>
   )
+}
+
+// The board keeps most of its content in closed sections; the tests read them open.
+function renderBoard(props: Partial<React.ComponentProps<typeof MobileHomeBoard>> = {}) {
+  const view = renderClosedBoard(props)
+  openClosedSections()
+  return view
 }
 
 // The full board layout: every role, and executive with decision mode off.
@@ -137,7 +145,7 @@ describe('MobileHomeBoard — executive decision mode (on by default)', () => {
       const step = EXECUTIVE_DECISION_STEPS[variantId]
       const board = resolveRoleBoardVariant('executive', variantId).board
       expect(screen.getByText(board.headline)).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: step.nextLabel })).toBeInTheDocument()
+      expect(screen.getByTestId('exec-next-step-link')).toHaveAccessibleName(step.nextLabel)
       expect(screen.getByRole('link', { name: step.afterLabel })).toHaveAttribute(
         'href',
         step.afterHref
@@ -153,28 +161,23 @@ describe('MobileHomeBoard — executive decision mode (on by default)', () => {
       expect(within(track).getByText(chip)).toBeInTheDocument()
     }
     const fullCount = PERSONAS.executive.recommendedPath.filter((id) => id !== 'quiz').length
-    expect(within(track).getByRole('link')).toHaveTextContent(
+    expect(within(track).getByTestId('exec-full-path-link')).toHaveTextContent(
       `Full path, optional — ${fullCount} modules`
     )
   })
 
-  it('folds CTAs, proof chips, side card, cards and related links under "More"', () => {
-    renderBoard({ persona: 'executive', variantId: 'mandate' })
+  it('keeps CTAs, proof chips, side card, cards and related links in closed sections', () => {
+    renderClosedBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
-    const toggle = screen.getByRole('button', { name: /More for this question/ })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls')
     expect(screen.queryByText(board.sideCard.punchline)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: board.ctaPrimary })).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Proof points' })).not.toBeInTheDocument()
 
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    openClosedSections()
     expect(screen.getByText(board.sideCard.punchline)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: board.ctaPrimary })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Proof points' })).toBeInTheDocument()
-    expect(screen.getByText('Related on this site')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(board.gridTitle) }))
+    expect(screen.getByRole('list', { name: 'Related on this site' })).toBeInTheDocument()
     expect(screen.getByText(board.gridCards[0].title)).toBeInTheDocument()
   })
 

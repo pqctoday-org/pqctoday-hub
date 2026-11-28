@@ -39,13 +39,18 @@ describe('resolveRequirementsPick', () => {
 })
 
 describe('RequirementsTab with ?reqfw=', () => {
-  const heading = (label: string) => screen.getByRole('heading', { level: 3, name: label })
-  const pickers = () => screen.getAllByRole('button', { name: /^Open (?!record)/ })
+  const heading = (label: string) => screen.getByText('Practices read from ' + label)
+  const picker = () => screen.getAllByRole('button', { name: /^Read practices:/ })[0]
 
   it('opens on the linked framework', () => {
     const target = ROWS[1]
     render(
-      <RequirementsTab profile={PROFILE} selectedId={target.framework.id} onSelect={vi.fn()} />
+      <RequirementsTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        rows={ROWS}
+        selectedId={target.framework.id}
+        onSelect={vi.fn()}
+      />
     )
     expect(heading(target.framework.label)).toBeInTheDocument()
     expect(screen.queryByTestId(/deeplink-notice/)).not.toBeInTheDocument()
@@ -53,13 +58,31 @@ describe('RequirementsTab with ?reqfw=', () => {
 
   it('writes the pick through onSelect', () => {
     const onSelect = vi.fn()
-    render(<RequirementsTab profile={PROFILE} selectedId={null} onSelect={onSelect} />)
-    fireEvent.click(pickers()[1])
-    expect(onSelect).toHaveBeenCalledWith(ROWS[1].framework.id)
+    render(
+      <RequirementsTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        rows={ROWS}
+        selectedId={null}
+        onSelect={onSelect}
+      />
+    )
+    const button = picker()
+    const label = button.getAttribute('aria-label')!.slice('Read practices: '.length)
+    fireEvent.click(button)
+    expect(onSelect).toHaveBeenCalledWith(
+      ROWS.find((r) => r.framework.label === label)?.framework.id
+    )
   })
 
   it('shows an out-of-scope framework, with a dismissable note', () => {
-    render(<RequirementsTab profile={PROFILE} selectedId={OUTSIDE.id} onSelect={vi.fn()} />)
+    render(
+      <RequirementsTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        rows={ROWS}
+        selectedId={OUTSIDE.id}
+        onSelect={vi.fn()}
+      />
+    )
     expect(heading(OUTSIDE.label)).toBeInTheDocument()
     expect(screen.getByTestId('deeplink-notice-widened')).toHaveTextContent(OUTSIDE.label)
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
@@ -69,7 +92,14 @@ describe('RequirementsTab with ?reqfw=', () => {
 
   it('says not-found for an unknown id, and dismissing clears it', () => {
     const onSelect = vi.fn()
-    render(<RequirementsTab profile={PROFILE} selectedId="NOPE" onSelect={onSelect} />)
+    render(
+      <RequirementsTab
+        chrome={{ header: null, notice: null, isPhone: false }}
+        rows={ROWS}
+        selectedId="NOPE"
+        onSelect={onSelect}
+      />
+    )
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('NOPE')
     expect(heading(ROWS[0].framework.label)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
@@ -77,8 +107,10 @@ describe('RequirementsTab with ?reqfw=', () => {
   })
 
   it('still works uncontrolled (no URL)', () => {
-    render(<RequirementsTab profile={PROFILE} />)
-    fireEvent.click(pickers()[1])
-    expect(heading(ROWS[1].framework.label)).toBeInTheDocument()
+    render(<RequirementsTab chrome={{ header: null, notice: null, isPhone: false }} rows={ROWS} />)
+    const button = picker()
+    const label = button.getAttribute('aria-label')!.slice('Read practices: '.length)
+    fireEvent.click(button)
+    expect(heading(label)).toBeInTheDocument()
   })
 })

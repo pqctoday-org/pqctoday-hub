@@ -37,19 +37,18 @@ describe('Changelog as a dated list', () => {
   it('has one H1 in the page title style and the kinds as pressed facets', () => {
     open('/changelog?type=fixed')
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Bug Fixes' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-    expect(screen.getByRole('button', { name: 'New Features' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
+    expect(
+      screen.getByRole('button', { name: /^Bug Fixes\s*\d+$/, pressed: true })
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', { name: /^New Features\s*\d+$/, pressed: false })
+    ).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('says so and offers Clear filters when nothing matches', () => {
     open('/changelog?q=deliberately-absent-release-fixture')
     expect(screen.getByText('No releases match these filters.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[0])
+    expect(cards()).toHaveLength(25)
   })
 })

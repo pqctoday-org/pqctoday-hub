@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Progress: two lanes of dated milestones, and one list of the sources with no structured date.
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
+import { buildObligations } from '../obligations/obligationsModel'
 import { ProgressTab } from './ProgressTab'
 
 const EU_FINANCE = { country: 'France', industry: 'Finance & Insurance', region: 'eu' as const }
@@ -12,9 +14,18 @@ describe('ProgressTab lanes', () => {
   it('has the lanes "Dates already passed" and "Ahead", and a list "No structured date recorded"', () => {
     render(
       <MemoryRouter>
-        <ProgressTab profile={EU_FINANCE} onOpenDetail={() => {}} currentYear={2026} />
+        <ProgressTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          landscape={null}
+          landscapeOpen={false}
+          onLandscapeOpenChange={() => {}}
+          rows={buildObligations(EU_FINANCE)}
+          onOpenDetail={() => {}}
+          currentYear={2026}
+        />
       </MemoryRouter>
     )
+    openClosedSections()
     const passed = document.querySelector('[data-lane="passed"]') as HTMLElement
     const ahead = document.querySelector('[data-lane="ahead"]') as HTMLElement
     expect(within(passed).getByText(/Dates already passed/)).toBeInTheDocument()
@@ -35,12 +46,17 @@ describe('ProgressTab lanes', () => {
     render(
       <MemoryRouter>
         <ProgressTab
-          profile={EU_FINANCE}
+          chrome={{ header: null, notice: null, isPhone: false }}
+          landscape={null}
+          landscapeOpen={false}
+          onLandscapeOpenChange={() => {}}
+          rows={buildObligations(EU_FINANCE)}
           onOpenDetail={(fw) => opened.push(fw.id)}
           currentYear={2026}
         />
       </MemoryRouter>
     )
+    openClosedSections()
     const laneButton = document.querySelector('[data-lane="ahead"] button') as HTMLElement
     laneButton.click()
     const row = screen.getAllByRole('button', { name: /^Open / })[0]

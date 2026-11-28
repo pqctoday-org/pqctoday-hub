@@ -31,7 +31,11 @@ const fields = [
   { key: 'milestoneB', label: 'Second milestone' },
 ] as const
 
-export function TimelineMilestoneComparison() {
+/**
+ * `bare`: the comparison's body only, for a closed section that already names it (no second
+ * disclosure, no panel of its own).
+ */
+export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
   const hasSelection = fields.some(({ key }) => params.has(key))
   const [open, setOpen] = useState(hasSelection)
@@ -49,16 +53,10 @@ export function TimelineMilestoneComparison() {
     )
   }
 
-  return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="glass-panel my-4 p-3"
-    >
-      <summary className="min-h-8 cursor-pointer font-semibold text-foreground">
-        Compare published milestones
-      </summary>
-      {open && (
+  const shown = bare || open
+  const body = (
+    <>
+      {shown && (
         <>
           <p className="mb-3 text-sm text-muted-foreground">
             Compare dates, issuers and binding status. Open each source to check which organizations
@@ -168,6 +166,19 @@ export function TimelineMilestoneComparison() {
           )}
         </>
       )}
+    </>
+  )
+  if (bare) return <div data-testid="timeline-comparison">{body}</div>
+  return (
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      className="glass-panel my-4 p-3"
+    >
+      <summary className="min-h-8 cursor-pointer font-semibold text-foreground">
+        Compare published milestones
+      </summary>
+      {body}
     </details>
   )
 }

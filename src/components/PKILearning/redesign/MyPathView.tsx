@@ -6,13 +6,18 @@ import {
   BlockFrame,
   CardGrid,
   Chip,
+  ListPage,
   NoticeLine,
   PickerField,
   RecordList,
   StatTiles,
   StepStrip,
   type GridCard,
+  type ShapeSection,
 } from '@/components/grammar'
+import { YourJourneyView } from '@/components/Journey/YourJourneyView'
+import { WHERE_TO_START_TITLE, WhereToStartContent } from '../WhereToStartTree'
+import { NO_LEARN_FRAME, type LearnFrame } from './learnFrame'
 import {
   PERSONAS,
   capstoneTitle,
@@ -20,6 +25,8 @@ import {
   type PersonaId,
 } from '@/data/learningPersonas'
 import { PERSONA_FIRST_STEP } from '@/data/personaConfig'
+import { moduleRichRow } from '../moduleRowParts'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { MODULE_CATALOG, MODULE_STEP_COUNTS } from '../moduleData'
@@ -36,13 +43,18 @@ import {
 import {
   ALL_LEARN_MODULE_IDS,
   groupByStage,
-  moduleMeta,
   openingStage,
   trackModuleIds,
   type PathTrack,
 } from './learnPath'
 
 interface MyPathViewProps {
+  /** The header, tab bar and lens the Learn page draws on every tab. */
+  frame?: LearnFrame
+  /** A link to an objective, a step or the new-objective form: open the objectives section. */
+  objectiveOpen?: boolean
+  /** A link that asked for the guided view (?mode=guided): open "Where do I start?". */
+  guidedOpen?: boolean
   /** The reader's role while the page narrows to it; null lists every module. */
   personaId: PersonaId | null
   /** Switch the page to the All modules tab (the "open catalog" escape). */
@@ -57,9 +69,18 @@ interface MyPathViewProps {
  * switch picks which modules the stages list (?tier=full); the capstone stays locked until the
  * Essentials are done (A1).
  */
-export const MyPathView = ({ personaId, onOpenCatalog, isVisible }: MyPathViewProps) => {
+export const MyPathView = ({
+  frame = NO_LEARN_FRAME,
+  personaId,
+  onOpenCatalog,
+  isVisible,
+  objectiveOpen = false,
+  guidedOpen = false,
+}: MyPathViewProps) => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const savedModules = useBookmarkStore((s) => s.myLearnModules)
+  const toggleSaved = useBookmarkStore((s) => s.toggleMyLearnModule)
   const modules = useModuleStore((s) => s.modules)
   const checkpointScoringNoticeSeen = useModuleStore((s) => s.checkpointScoringNoticeSeen ?? true)
   const dismissCheckpointScoringNotice = useModuleStore((s) => s.dismissCheckpointScoringNotice)
@@ -95,6 +116,20 @@ export const MyPathView = ({ personaId, onOpenCatalog, isVisible }: MyPathViewPr
     return isVisible ? ids.filter(isVisible) : ids
   }, [personaId, tier, isVisible])
   const groups = useMemo(() => groupByStage(listedIds), [listedIds])
+
+  // The two sections a link can ask for: a link that arrives while the page is open opens its section.
+  const [objectivesOpen, setObjectivesOpen] = useState(objectiveOpen)
+  const [seenObjective, setSeenObjective] = useState(objectiveOpen)
+  if (seenObjective !== objectiveOpen) {
+    setSeenObjective(objectiveOpen)
+    if (objectiveOpen) setObjectivesOpen(true)
+  }
+  const [startOpen, setStartOpen] = useState(guidedOpen)
+  const [seenGuided, setSeenGuided] = useState(guidedOpen)
+  if (seenGuided !== guidedOpen) {
+    setSeenGuided(guidedOpen)
+    if (guidedOpen) setStartOpen(true)
+  }
 
   const [pickedStage, setPickedStage] = useState<number | null>(null)
   const stageN =
@@ -257,97 +292,74 @@ export const MyPathView = ({ personaId, onOpenCatalog, isVisible }: MyPathViewPr
       ]
     : null
 
-  return (
-    <div className="flex flex-col gap-5">
+  const catalogNotice = (
+    <NoticeLine
+      text={
+        personaId
+          ? 'Looking for something outside your path? Browse the full catalog.'
+          : 'Pick a role in the top bar for a guided path, or browse every module.'
+      }
+      onMore={onOpenCatalog}
+      moreLabel="Open catalog ›"
+    />
+  )
+  const notice = (
+    <>
+      {!frame.isPhone && catalogNotice}
       {/* One-time notice: checkpoints now require a passing quiz score */}
       {persona && !checkpointScoringNoticeSeen && (
-        <NoticeLine
-          text={`Checkpoints now require a quiz pass: a checkpoint marks as passed once you score ${CHECKPOINT_PASS_THRESHOLD}% or higher on its quiz. Your module progress is fully preserved.`}
-          onMore={dismissCheckpointScoringNotice}
-          moreLabel="Dismiss"
-        />
-      )}
-
-      <BlockFrame
-        title="Your path"
-        aside={switchOptions ? undefined : 'the five stages'}
-        dataAttrs={{ 'data-testid': 'your-path' }}
-      >
-        <div className="flex flex-col gap-3">
-          {switchOptions && (
-            <PickerField
-              id="learn-path-depth"
-              label="Path depth"
-              value={tier}
-              options={switchOptions}
-              onChange={(v) => setTier(v as PathTrack)}
-            />
-          )}
-          <StepStrip
-            label="The five stages"
-            bare
-            wrap
-            arrows="after"
-            steps={groups.map((g) => ({
-              id: String(g.stage.n),
-              label: g.stage.name,
-              count: g.ids.length,
-              unit: g.ids.length === 1 ? 'module' : 'modules',
-            }))}
-            currentId={String(stageN)}
-            onSelect={(id) => setPickedStage(Number(id))}
+        <div data-notice>
+          <NoticeLine
+            text={`Checkpoints now require a quiz pass: a checkpoint marks as passed once you score ${CHECKPOINT_PASS_THRESHOLD}% or higher on its quiz. Your module progress is fully preserved.`}
+            onMore={dismissCheckpointScoringNotice}
+            moreLabel="Dismiss"
           />
-          <p className="type-small text-muted-foreground">
-            The current stage lists its modules below; finished modules show a tick.
-          </p>
-          {personaId && pathSkipsPqcBasics(personaId) && <NewToPqcNote />}
         </div>
-      </BlockFrame>
-
-      {stage && (
-        <RecordList
-          title={stage.stage.name}
-          aside="modules in this stage"
-          rows={stageIds}
-          emptyThing="modules in this stage"
-          toRow={(id) => ({
-            tag: id,
-            title: MODULE_CATALOG[id]?.title ?? id,
-            meta: moduleMeta(id),
-            before: <Chip family="category" word="Module" />,
-            chips: isDone(id) ? (
-              <Chip family="category" word="Done" />
-            ) : modules[id]?.status === 'in-progress' ? (
-              <Chip family="category" word="In progress" />
-            ) : undefined,
-          })}
-          onOpen={openModule}
-        />
       )}
+    </>
+  )
 
-      {persona && (
-        <StatTiles
-          title="Your progress"
-          hideTitle={false}
-          tiles={[
-            { id: 'done', label: 'done', value: String(dialProgress.doneModules) },
-            { id: 'togo', label: 'to go', value: String(toGo) },
-            {
-              id: 'checkpoints',
-              label: 'checkpoints',
-              value: `${dialProgress.checkpointsPassed}/${dialProgress.checkpointsTotal}`,
-            },
-            { id: 'pct', label: 'of your path', value: `${dialProgress.pct}%` },
-          ]}
-        />
-      )}
-
-      {nextCards.length > 0 && <CardGrid title="Next steps" cards={nextCards} />}
-
-      {checkpointRows.length > 0 && personaId && (
+  const sections: ShapeSection[] = []
+  if (nextCards.length > 0)
+    sections.push({
+      id: 'next-steps',
+      // The call to action of the page (start or resume, the capstone) stays in view, so it opens on arrival.
+      defaultOpen: true,
+      title: 'Next steps',
+      summary: 'Where you are, the capstone and the first steps for your role',
+      count: nextCards.length,
+      content: <CardGrid title="Next steps" hideTitle cards={nextCards} />,
+    })
+  sections.push({
+    id: 'objectives',
+    title: 'Your objectives',
+    summary: 'Your objectives and steps, kept on this device',
+    open: objectivesOpen,
+    onOpenChange: setObjectivesOpen,
+    content: (
+      <div data-testid="objectives-card">
+        <YourJourneyView only="objectives" />
+      </div>
+    ),
+  })
+  sections.push({
+    id: 'where-to-start',
+    title: WHERE_TO_START_TITLE,
+    summary: 'Six statements, each naming the first module',
+    open: startOpen,
+    onOpenChange: setStartOpen,
+    content: <WhereToStartContent />,
+  })
+  if (checkpointRows.length > 0 && personaId)
+    sections.push({
+      id: 'checkpoints',
+      title: 'Checkpoint quizzes',
+      summary: 'One after each phase',
+      count: checkpointRows.length,
+      content: (
         <RecordList
           title="Checkpoint quizzes"
-          aside="one after each phase"
+          hideTitle
           rows={checkpointRows}
           toRow={(phase) => ({
             tag: `checkpoint-${phase.id}`,
@@ -368,17 +380,106 @@ export const MyPathView = ({ personaId, onOpenCatalog, isVisible }: MyPathViewPr
             })
           }}
         />
-      )}
+      ),
+    })
 
-      <NoticeLine
-        text={
-          personaId
-            ? 'Looking for something outside your path? Browse the full catalog.'
-            : 'Pick a role in the top bar for a guided path, or browse every module.'
-        }
-        onMore={onOpenCatalog}
-        moreLabel="Open catalog ›"
-      />
-    </div>
+  const pathDepth = switchOptions ? (
+    <PickerField
+      id="learn-path-depth"
+      label="Path depth"
+      value={tier}
+      options={switchOptions}
+      onChange={(v) => setTier(v as PathTrack)}
+    />
+  ) : undefined
+  const progressTiles = persona ? (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="your progress on this path"
+      tiles={[
+        { id: 'done', label: 'done', value: String(dialProgress.doneModules) },
+        { id: 'togo', label: 'to go', value: String(toGo) },
+        {
+          id: 'checkpoints',
+          label: tier === 'essentials' ? 'full track checkpoints' : 'checkpoints',
+          value: `${dialProgress.checkpointsPassed}/${dialProgress.checkpointsTotal}`,
+        },
+        { id: 'pct', label: 'of your path', value: `${dialProgress.pct}%` },
+      ]}
+    />
+  ) : undefined
+  return (
+    <ListPage
+      header={frame.header}
+      notice={notice}
+      tabs={frame.tabs}
+      filters={frame.lensRow}
+      tiles={frame.isPhone ? undefined : progressTiles}
+      main={
+        <>
+          <BlockFrame
+            title="Your path"
+            aside="the five stages"
+            dataAttrs={{ 'data-testid': 'your-path' }}
+          >
+            <div className="flex flex-col gap-3">
+              {!frame.isPhone && pathDepth}
+              <StepStrip
+                label="The five stages"
+                bare
+                wrap
+                arrows="after"
+                steps={groups.map((g) => ({
+                  id: String(g.stage.n),
+                  label: g.stage.name,
+                  count: g.ids.length,
+                  unit: g.ids.length === 1 ? 'module' : 'modules',
+                }))}
+                currentId={String(stageN)}
+                onSelect={(id) => setPickedStage(Number(id))}
+              />
+              <p className="type-small text-muted-foreground">
+                The current stage lists its modules below; finished modules show a tick.
+              </p>
+              {personaId && pathSkipsPqcBasics(personaId) && <NewToPqcNote />}
+            </div>
+          </BlockFrame>
+          {stage && (
+            <RecordList
+              title={stage.stage.name}
+              aside="modules in this stage"
+              initialSize={12}
+              rows={stageIds}
+              emptyThing="modules in this stage"
+              toRow={(id) => ({
+                tag: id,
+                title: MODULE_CATALOG[id]?.title ?? id,
+                ...moduleRichRow(id, {
+                  state: modules[id],
+                  saved: savedModules.includes(id),
+                  onToggleSaved: toggleSaved,
+                  onOpenReviews: (id) =>
+                    navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
+                  lead: 'roles',
+                }),
+                chips: isDone(id) ? (
+                  <Chip family="category" word="Done" />
+                ) : modules[id]?.status === 'in-progress' ? (
+                  <Chip family="category" word="In progress" />
+                ) : id === resumeId ? (
+                  <Chip family="category" word="Next" />
+                ) : undefined,
+              })}
+              onOpen={openModule}
+            />
+          )}
+          {frame.isPhone && pathDepth}
+          {frame.isPhone && progressTiles}
+          {frame.isPhone && catalogNotice}
+        </>
+      }
+      sections={sections}
+    />
   )
 }

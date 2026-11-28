@@ -19,7 +19,11 @@ describe('ProductsTab table', () => {
   it('is one table with the five columns and no expanders', () => {
     render(
       <MemoryRouter>
-        <ProductsTab />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+        />
       </MemoryRouter>
     )
     const table = screen.getByRole('table')
@@ -28,14 +32,18 @@ describe('ProductsTab table', () => {
       .map((h) => h.textContent)
     expect(heads).toEqual(['Product', 'Vendor', 'Certification', 'Status', 'Verified'])
     // one focusable row per product, and no row is an expander
-    expect(within(table).getAllByRole('row')).toHaveLength(ROWS.length + 1)
+    expect(within(table).getAllByRole('row')).toHaveLength(Math.min(25, ROWS.length) + 1)
     expect(table.querySelectorAll('[aria-expanded]')).toHaveLength(0)
   })
 
   it('shows the lifecycle word as a chip and a FIPS chip only with a recorded FIPS status', () => {
     render(
       <MemoryRouter>
-        <ProductsTab />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+        />
       </MemoryRouter>
     )
     const table = screen.getByRole('table')
@@ -52,12 +60,16 @@ describe('ProductsTab table', () => {
   it('says "Not yet reviewed" for a product the catalogue has no verified date for, and a verified date otherwise', () => {
     render(
       <MemoryRouter>
-        <ProductsTab />
+        <ProductsTab
+          chrome={{ header: null, notice: null, isPhone: false }}
+          certType="all"
+          onCertTypeChange={() => {}}
+        />
       </MemoryRouter>
     )
     const table = screen.getByRole('table')
     const verified = table.querySelectorAll('[data-chip-family="freshness"]')
     const unreviewed = table.querySelectorAll('[data-chip-family="source"]')
-    expect(verified.length + unreviewed.length).toBe(ROWS.length)
+    expect(verified.length + unreviewed.length).toBe(Math.min(25, ROWS.length))
   })
 })

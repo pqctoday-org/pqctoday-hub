@@ -12,7 +12,7 @@
  */
 import type { ThreatItem } from '@/data/threatsData'
 import { threatMatchesClass, type ThreatClass } from './threatClassification'
-import { matchesThreatQuery } from './threatsUrlParams'
+import { criticalityMatches, matchesThreatQuery } from './threatsUrlParams'
 import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
 
 export type ThreatExclusion =
@@ -25,6 +25,8 @@ export type ThreatExclusion =
   | 'mine'
   | 'tier'
   | 'lens'
+  | 'nice'
+  | 'prof'
 
 export interface ThreatScope {
   /** Explicit industries in effect (URL or picked); empty = none picked. */
@@ -40,6 +42,9 @@ export interface ThreatScope {
   /** Caller-evaluated filters that need page state (trust tier, protocol lens). */
   tierExcludes?: boolean
   lensExcludes?: boolean
+  /** The NICE area / proficiency lens pills, evaluated by the caller. */
+  niceExcludes?: boolean
+  profExcludes?: boolean
 }
 
 /** Which active filters hide `threat`. Mirrors the dashboard's filter order. */
@@ -51,7 +56,7 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
     out.push('persona-scope')
   }
   if (scope.lensExcludes) out.push('lens')
-  if (scope.criticality && scope.criticality !== 'All' && threat.criticality !== scope.criticality)
+  if (scope.criticality && !criticalityMatches(scope.criticality, threat.criticality))
     out.push('criticality')
   if (
     scope.threatClass &&
@@ -63,6 +68,8 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
   if (scope.query.trim() && !matchesThreatQuery(threat, scope.query)) out.push('q')
   if (scope.onlyMine && !scope.onlyMine.includes(threat.threatId)) out.push('mine')
   if (scope.tierExcludes) out.push('tier')
+  if (scope.niceExcludes) out.push('nice')
+  if (scope.profExcludes) out.push('prof')
   return out
 }
 
@@ -76,6 +83,8 @@ const EXCLUSION_LABELS: Record<ThreatExclusion, string> = {
   mine: 'turned off “My threats only” for this visit',
   tier: 'cleared the trust-tier filter',
   lens: 'cleared the protocol lens',
+  nice: 'cleared the NICE area lens',
+  prof: 'cleared the proficiency lens',
 }
 
 /** "Filters widened to show FIN-001: added its industry, cleared the search." */

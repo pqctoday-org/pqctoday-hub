@@ -35,21 +35,18 @@ interface WhereToStartTreeProps {
 
 const ITEM_ID = 'where-to-start'
 
-export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen = false }) => {
+/** The title of the "Where do I start?" row, for the accordion item and for a page's closed section. */
+export const WHERE_TO_START_TITLE =
+  'Where do I start? Find the right first module for where you are'
+
+/** The router itself (the six statements, then the first module and the crosswalk): no frame of its own. */
+export const WhereToStartContent: React.FC = () => {
   const navigate = useNavigate()
   const [selected, setSelected] = useState<StartBranch | null>(null)
-  const [openId, setOpenId] = useState<string | null>(defaultOpen ? ITEM_ID : null)
-  // A link that asks for the guided view while this page is open opens the card.
-  const [seenOpen, setSeenOpen] = useState(defaultOpen)
-  if (seenOpen !== defaultOpen) {
-    setSeenOpen(defaultOpen)
-    if (defaultOpen) setOpenId(ITEM_ID)
-  }
-
   const rows = selected ? crosswalkRows(selected.phase) : []
 
-  const content = (
-    <div className="flex flex-col gap-3">
+  return (
+    <div className="flex flex-col gap-3" data-testid="where-to-start">
       {selected === null ? (
         <>
           <p className="type-small text-muted-foreground">
@@ -107,6 +104,16 @@ export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen 
       <p className="type-small text-muted-foreground">{routingSourceNote()}</p>
     </div>
   )
+}
+
+export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen = false }) => {
+  const [openId, setOpenId] = useState<string | null>(defaultOpen ? ITEM_ID : null)
+  // A link that asks for the guided view while this page is open opens the card.
+  const [seenOpen, setSeenOpen] = useState(defaultOpen)
+  if (seenOpen !== defaultOpen) {
+    setSeenOpen(defaultOpen)
+    if (defaultOpen) setOpenId(ITEM_ID)
+  }
 
   return (
     <AccordionGroup
@@ -117,9 +124,8 @@ export const WhereToStartTree: React.FC<WhereToStartTreeProps> = ({ defaultOpen 
       items={[
         {
           id: ITEM_ID,
-          title: 'Where do I start? Find the right first module for where you are',
-          content,
-          dataAttrs: { 'data-testid': 'where-to-start' },
+          title: WHERE_TO_START_TITLE,
+          content: <WhereToStartContent />,
         },
       ]}
     />

@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Transition Guide: one data table (block 2) of classical algorithms and the post-quantum paths
- * a reader can start from. A row opens the one record viewer; a pick box adds a row to the
- * comparison. On a phone the wizard comes first and the full list follows as record cards.
+ * The Transition Guide's main block: one data table (block 2) of classical algorithms and the
+ * post-quantum paths a reader can start from. A row opens the one record viewer; a pick box adds a
+ * row to the comparison. On a phone the same rows are record cards. The page's other parts (header,
+ * filters, tiles, the phone wizard) are slots of the list shape (AlgorithmsView).
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   Chip,
   DataTable,
   KnowledgeRecordViewer,
-  RoleButton,
+  SortControl,
   type DataColumn,
   type ViewerExtra,
 } from '@/components/grammar'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   getTransitionFunctionGroup,
   transitionFunctionLabel,
@@ -25,8 +25,8 @@ import {
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
 import { logEvent } from '../../utils/analytics'
-import { MobileTransitionWizard } from './MobileTransitionWizard'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
+import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingData'
 import { MissingAwareText } from '@/components/ui/NeedsDataCue'
@@ -35,7 +35,6 @@ import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
 import { tierChip } from './algorithmChips'
 import { transitionConsequence } from '@/data/algorithmConsequence'
-import { slugify } from '@/components/grammar'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
   TRANSITION_GUIDANCE_NOTE,
@@ -69,12 +68,7 @@ const HYBRID_FUNCTIONS = new Set<string>([
   'Composite Signature',
 ])
 
-/** The tag a transition has in the knowledge file: the slug of its classical algorithm, key size and function. */
-export function transitionKnowledgeTag(
-  t: Pick<AlgorithmTransition, 'classical' | 'keySize' | 'function'>
-) {
-  return `transition:${slugify([t.classical, t.keySize ?? '', t.function].join(' '))}`
-}
+export { transitionKnowledgeTag } from './transitionGroups'
 
 const pqcNameOf = (t: AlgorithmTransition) => t.pqc.split(/\s*\(/)[0].trim()
 
@@ -83,13 +77,12 @@ interface TransitionRow {
   /** Unique per row: rows that share a classical algorithm and function share a knowledge tag. */
   tag: string
   id: string
+  /** On a classical algorithm with more than one path: its paths, one row each. */
+  kids?: TransitionRow[]
 }
 
 interface AlgorithmComparisonProps {
   highlightAlgorithms?: Set<string>
-  /** True when the highlight came from a ?highlight= link (not a role
-   *  default): on a phone, open the full list on that row instead of the wizard. */
-  highlightFromLink?: boolean
   /** transitionRowId of the ?transition-linked row: marked and opened in the viewer. */
   selectedRowId?: string | null
   filteredData: AlgorithmTransition[]
@@ -100,6 +93,8 @@ interface AlgorithmComparisonProps {
   /** The page keeps the open row in its address (?transition=); without it the open row is local. */
   onOpenRow?: (t: AlgorithmTransition) => void
   onCloseRow?: () => void
+  /** Clears the filters when no row matches them. */
+  onClearFilters?: () => void
 }
 
 /** What the viewer shows for one transition row: its own path, dates, source notes and actions. */
@@ -170,7 +165,6 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
 
 export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   highlightAlgorithms,
-  highlightFromLink = false,
   selectedRowId = null,
   filteredData,
   compareSet,
@@ -179,18 +173,9 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   onToggleTransitionRow,
   onOpenRow,
   onCloseRow,
+  onClearFilters,
 }) => {
   const [pqcDetailMap, setPqcDetailMap] = useState<Map<string, AlgorithmDetail>>(new Map())
-  const [isLoading, setIsLoading] = useState(true)
-  // Phone: the wizard hides every row, so a ?highlight link (search, Learn, role boards) opens the
-  // full list on the highlighted row instead. A new link arriving while mounted does the same.
-  // Role-default highlights (executive/curious) keep the wizard.
-  const [showFullTable, setShowFullTable] = useState(highlightFromLink)
-  const [prevFromLink, setPrevFromLink] = useState(highlightFromLink)
-  if (highlightFromLink !== prevFromLink) {
-    setPrevFromLink(highlightFromLink)
-    if (highlightFromLink) setShowFullTable(true)
-  }
   const [localOpenId, setLocalOpenId] = useState<string | null>(null)
   const openId = onOpenRow ? selectedRowId : localOpenId
 
@@ -200,11 +185,9 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         const map = new Map<string, AlgorithmDetail>()
         details.forEach((d) => map.set(d.name.toLowerCase(), d))
         setPqcDetailMap(map)
-        setIsLoading(false)
       })
       .catch((error) => {
         console.error('Failed to load PQC details:', error)
-        setIsLoading(false)
       })
   }, [])
 
@@ -264,6 +247,27 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
     [sortedData]
   )
 
+  // One row per classical algorithm (key size, function, region) with the paths it can move to.
+  const groups: TransitionRow[] = useMemo(() => {
+    const byKey = new Map<string, TransitionRow[]>()
+    for (const r of rows) {
+      const key = transitionGroupKey(r.t)
+      const list = byKey.get(key)
+      if (list) list.push(r)
+      else byKey.set(key, [r])
+    }
+    return Array.from(byKey.values()).map((kids, i) =>
+      kids.length === 1
+        ? kids[0]
+        : {
+            t: kids[0].t,
+            id: kids[0].id,
+            tag: `${transitionKnowledgeTag(kids[0].t)}~g${i}`,
+            kids,
+          }
+    )
+  }, [rows])
+
   // Cycle through: ascending, descending, unsorted.
   const handleSort = (key: string) => {
     const column = key as SortColumn
@@ -277,30 +281,33 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
     if (next) logEvent('Algorithms', 'Sort', `${column} (${next.dir})`)
   }
 
-  const isMarked = (r: TransitionRow) =>
-    (!!selectedRowId && r.id === selectedRowId) ||
-    (!!highlightAlgorithms &&
-      Array.from(highlightAlgorithms).some((h) => transitionMatchesHighlight(r.t, h)))
+  const isMarked = (r: TransitionRow): boolean =>
+    r.kids
+      ? r.kids.some(isMarked)
+      : (!!selectedRowId && r.id === selectedRowId) ||
+        (!!highlightAlgorithms &&
+          Array.from(highlightAlgorithms).some((h) => transitionMatchesHighlight(r.t, h)))
+
+  /** The distinct successor names of a row with several paths. */
+  const pathNames = (r: TransitionRow) =>
+    Array.from(new Set((r.kids ?? [r]).map((k) => pqcNameOf(k.t)).filter(Boolean)))
 
   const columns: DataColumn<TransitionRow>[] = [
-    {
-      key: 'function',
-      header: 'Function',
-      sortable: true,
-      phone: 'meta',
-      render: (r) => transitionFunctionLabel(r.t.function),
-      phoneText: (r) => transitionFunctionLabel(r.t.function),
-    },
     {
       key: 'classical',
       header: 'Classical algorithm',
       sortable: true,
       phone: 'title',
-      phoneText: (r) => `${r.t.classical} → ${pqcNameOf(r.t) || 'no reviewed replacement'}`,
+      phoneText: (r) =>
+        r.kids
+          ? [r.t.classical, r.t.keySize].filter(Boolean).join(' ')
+          : `${r.t.classical} → ${pqcNameOf(r.t) || 'no reviewed replacement'}`,
       render: (r) => (
         <span className="flex flex-col items-start gap-1">
           <span className="font-semibold">{r.t.classical}</span>
-          {r.t.keySize && <Chip family="category" word={r.t.keySize} />}
+          <span className="type-small text-muted-foreground">
+            {[r.t.keySize, transitionFunctionLabel(r.t.function)].filter(Boolean).join(' · ')}
+          </span>
         </span>
       ),
     },
@@ -308,8 +315,14 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       key: 'pqc',
       header: 'Candidate PQC path',
       sortable: true,
-      className: 'min-w-[14rem]',
       render: (r) => {
+        if (r.kids)
+          return (
+            <span className="flex flex-col gap-1">
+              <span className="font-semibold">{pathNames(r).join(' · ')}</span>
+              <span className="type-small text-muted-foreground">{r.kids.length} paths</span>
+            </span>
+          )
         const detail = pqcDetailMap.get(pqcNameOf(r.t).toLowerCase())
         const consequence = transitionConsequence(r.t.classical, pqcNameOf(r.t))
         return (
@@ -336,6 +349,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       key: 'region',
       header: 'Region',
       sortable: true,
+      className: 'w-[5.5rem]',
       phone: 'meta',
       phoneText: (r) => r.t.region,
       render: (r) => {
@@ -360,38 +374,64 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       key: 'status',
       header: 'Status',
       sortable: true,
+      className: 'w-[5.5rem]',
       phone: 'status',
-      render: (r) =>
-        r.t.status ? (
+      render: (r) => {
+        // A row with several paths shows each distinct status its paths carry.
+        if (r.kids) {
+          const tiers = Array.from(
+            new Map(r.kids.filter((k) => k.t.status).map((k) => [k.t.statusTier, k.t])).values()
+          )
+          return (
+            <span className="hidden flex-col items-start gap-1 md:flex">
+              {tiers.map((t) => (
+                <Chip
+                  key={t.statusTier}
+                  {...tierChip(t.statusTier)}
+                  title={`Catalogue status: ${t.status}`}
+                />
+              ))}
+            </span>
+          )
+        }
+        return r.t.status ? (
           isCertifiedTier(r.t.statusTier) && r.t.statusUrl ? (
-            <a
-              href={r.t.statusUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex"
-            >
-              <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
-            </a>
+            <>
+              <span className="md:hidden">
+                <Chip {...tierChip(r.t.statusTier)} title={r.t.status} />
+              </span>
+              <a
+                href={r.t.statusUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex"
+              >
+                <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+              </a>
+            </>
           ) : (
             <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
           )
-        ) : null,
+        ) : null
+      },
     },
     {
       key: 'deprecation',
       header: 'Transition date',
       sortable: true,
-      className: 'min-w-[14rem]',
+      className: 'min-w-[11rem]',
+      phone: 'meta',
+      phoneText: (r) => r.t.deprecationDate || 'No reviewed transition date recorded',
       render: (r) => {
         const source = transitionDateSource(r.t.deprecationDate, r.t.region)
         return (
           <span className="flex flex-col gap-1">
-            <span>{r.t.deprecationDate || 'No reviewed transition date recorded'}</span>
-            {source === 'nist-ir-8547' && (
-              <span className="type-small text-muted-foreground" title={TRANSITION_GUIDANCE_NOTE}>
-                NIST IR 8547 (final)
-              </span>
-            )}
+            <span title={source === 'nist-ir-8547' ? TRANSITION_GUIDANCE_NOTE : undefined}>
+              {r.t.deprecationDate || 'No reviewed transition date recorded'}
+              {source === 'nist-ir-8547' && (
+                <span className="type-small text-muted-foreground"> · NIST IR 8547 (final)</span>
+              )}
+            </span>
             {source === 'not-recorded' && (
               <span
                 className="type-small text-muted-foreground"
@@ -411,7 +451,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   ]
 
   const openRow = (tag: string) => {
-    const row = rows.find((r) => r.tag === tag)
+    // A row with several paths opens the first of them (the viewer shows the classical algorithm's record).
+    const row = rows.find((r) => r.tag === tag) ?? groups.find((g) => g.tag === tag)?.kids?.[0]
     if (!row) return
     if (onOpenRow) onOpenRow(row.t)
     else setLocalOpenId(row.id)
@@ -419,98 +460,88 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   const closeRow = () => (onCloseRow ? onCloseRow() : setLocalOpenId(null))
   const openRowData = openId ? rows.find((r) => r.id === openId) : undefined
 
+  // The sort choices (view tools): the table headers sort by one column, these also reach Function.
+  const SORT_CHOICES = [
+    { id: 'none-none', label: 'Default order' },
+    { id: 'deprecation-asc', label: 'Urgency (earliest first)' },
+    { id: 'deprecation-desc', label: 'Urgency (latest first)' },
+    { id: 'function-asc', label: 'Function (A to Z)' },
+    { id: 'classical-asc', label: 'Classical algorithm (A to Z)' },
+    { id: 'pqc-asc', label: 'Candidate PQC path (A to Z)' },
+  ]
+  const sortChoice = `${sortColumn ?? 'none'}-${sortDirection ?? 'none'}`
+  const sortTool = (
+    <SortControl
+      value={SORT_CHOICES.some((c) => c.id === sortChoice) ? sortChoice : 'none-none'}
+      options={SORT_CHOICES}
+      onChange={(value) => {
+        const [col, dir] = value.split('-')
+        if (col === 'none') setSort(null)
+        else {
+          setSort({ key: col as SortColumn, dir: dir as 'asc' | 'desc' })
+          logEvent('Algorithms', 'Sort Menu', `${col} (${dir})`)
+        }
+      }}
+    />
+  )
+
   return (
-    <div
-      className="mb-12 flex flex-col gap-3"
-      data-workshop-target="section-algorithm-transition-table"
-    >
-      <p className="type-small text-muted-foreground">
-        <strong>A migration path is not a drop-in replacement.</strong> A KEM establishes key
-        material; it does not encrypt application data by itself. Use these rows to start a
-        comparison, then check the protocol construction, API and object model, key lifecycle,
-        message and certificate sizes, implementation support, and validation needs. Empty cells
-        mean no reviewed path or date is recorded—not “no change required.”
-      </p>
-
-      {/* Phone: the wizard first, the full list on request. */}
-      {!isLoading && !showFullTable && (
-        <div className="md:hidden">
-          <MobileTransitionWizard
-            data={sortedData}
-            pqcDetailMap={pqcDetailMap}
-            onShowFullTable={() => setShowFullTable(true)}
-          />
-        </div>
-      )}
-      {showFullTable && (
-        <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
-          <RoleButton emphasis="quiet" dense onClick={() => setShowFullTable(false)}>
-            ← Back to wizard
-          </RoleButton>
-          <span className="type-small shrink-0 text-muted-foreground">Sort by:</span>
-          <FilterDropdown
-            items={[
-              { id: 'none-none', label: 'Default' },
-              { id: 'deprecation-asc', label: 'Urgency (Earliest first)' },
-              { id: 'deprecation-desc', label: 'Urgency (Latest first)' },
-              { id: 'function-asc', label: 'Function (A-Z)' },
-              { id: 'classical-asc', label: 'Classical Algorithm (A-Z)' },
-              { id: 'pqc-asc', label: 'Candidate PQC path (A-Z)' },
-            ]}
-            selectedId={`${sortColumn || 'none'}-${sortDirection || 'none'}`}
-            onSelect={(value) => {
-              const [col, dir] = value.split('-')
-              if (col === 'none') setSort(null)
-              else {
-                setSort({ key: col as SortColumn, dir: dir as 'asc' | 'desc' })
-                logEvent('Algorithms', 'Sort Mobile', `${col} (${dir})`)
-              }
-            }}
-            ariaLabel="Sort by"
-            hideDefaultOption
-            noContainer
-            className="min-w-0 flex-1"
-          />
-        </div>
-      )}
-
-      <div className={showFullTable ? undefined : 'max-md:hidden'}>
-        <DataTable
-          title="Algorithm transition"
-          caption="Algorithm transition from classical to post-quantum cryptography, showing function type, classical algorithm, PQC alternative, and transition timeline"
-          columns={columns}
-          rows={rows}
-          getTag={(r) => r.tag}
-          onOpen={openRow}
-          openTag={openRowData?.tag ?? null}
-          rowMarked={isMarked}
-          rowAttrs={(r) => ({ 'data-deeplink-id': r.id })}
-          sort={sort ?? undefined}
-          onSort={handleSort}
-          emptyThing="transitions"
-          select={{
-            header: 'Select for comparison',
-            hidden: (r) => getTransitionFunctionGroup(r.t.function) === null || !r.t.pqc,
-            checked: (r) => compareSet.has(pqcNameOf(r.t)),
-            disabled: (r) => {
-              const isSignature = getTransitionFunctionGroup(r.t.function) === 'Signature'
-              return !(
-                !maxCompareReached &&
-                (compareType === null || compareType === (isSignature ? 'Signature' : 'KEM'))
-              )
-            },
-            onToggle: (r) => onToggleTransitionRow(r.t),
-            title: (r) =>
-              compareSet.has(pqcNameOf(r.t))
-                ? 'Remove from comparison'
-                : maxCompareReached
-                  ? 'Maximum reached'
-                  : 'Compare classical + PQC',
-            label: (r) => `Compare ${r.t.classical} → ${r.t.pqc}`,
-          }}
-          cellControls
-        />
-      </div>
+    <>
+      <DataTable
+        title="Algorithm transition"
+        aside={sortTool}
+        info={
+          <>
+            <strong>A migration path is not a drop-in replacement.</strong> A KEM establishes key
+            material; it does not encrypt application data by itself. Use these rows to start a
+            comparison, then check the protocol construction, API and object model, key lifecycle,
+            message and certificate sizes, implementation support, and validation needs. Empty cells
+            mean no reviewed path or date is recorded—not “no change required.”
+          </>
+        }
+        dataAttrs={{ 'data-workshop-target': 'section-algorithm-transition-table' }}
+        caption="Algorithm transition from classical to post-quantum cryptography, showing function type, classical algorithm, PQC alternative, and transition timeline"
+        columns={columns}
+        rows={groups}
+        getTag={(r) => r.tag}
+        getChildren={(r) => r.kids ?? []}
+        childrenLabel={(r, open, n) =>
+          `${open ? 'Hide' : 'Show'} the ${n} paths of ${r.t.classical}${r.t.keySize ? ` ${r.t.keySize}` : ''}`
+        }
+        expandWhen={(r) => Boolean(r.kids?.some(isMarked))}
+        onOpen={openRow}
+        openTag={openRowData?.tag ?? null}
+        rowMarked={isMarked}
+        rowAttrs={(r) => (r.kids ? undefined : { 'data-deeplink-id': r.id })}
+        sort={sort ?? undefined}
+        onSort={handleSort}
+        emptyThing="transitions"
+        onClearFilters={onClearFilters}
+        pageSize={25}
+        flowing
+        select={{
+          header: 'Select for comparison',
+          hidden: (r) =>
+            Boolean(r.kids) || getTransitionFunctionGroup(r.t.function) === null || !r.t.pqc,
+          checked: (r) => compareSet.has(pqcNameOf(r.t)),
+          disabled: (r) => {
+            const isSignature = getTransitionFunctionGroup(r.t.function) === 'Signature'
+            return !(
+              !maxCompareReached &&
+              (compareType === null || compareType === (isSignature ? 'Signature' : 'KEM'))
+            )
+          },
+          onToggle: (r) => onToggleTransitionRow(r.t),
+          title: (r) =>
+            compareSet.has(pqcNameOf(r.t))
+              ? 'Remove from comparison'
+              : maxCompareReached
+                ? 'Maximum reached'
+                : 'Compare classical + PQC',
+          label: (r) => `Compare ${r.t.classical} → ${r.t.pqc}`,
+        }}
+        cellControls
+      />
 
       <KnowledgeRecordViewer
         tag={openRowData ? transitionKnowledgeTag(openRowData.t) : null}
@@ -527,6 +558,6 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         feedbackCategory="algorithm-endorsement"
         pagePath="/algorithms"
       />
-    </div>
+    </>
   )
 }

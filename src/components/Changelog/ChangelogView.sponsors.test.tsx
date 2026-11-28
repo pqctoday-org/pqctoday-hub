@@ -6,7 +6,7 @@
  * "Sponsor" badge, not a hardcoded name.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import type { Sponsor } from '@/data/sponsors'
@@ -90,6 +90,7 @@ describe('ChangelogView sponsor acknowledgment', () => {
     ).toBeInTheDocument()
     // Sync is safe here: the await above already proved the panel committed,
     // and a second retrying role query would rescan the whole release history.
+    fireEvent.click(screen.getByRole('button', { name: /^More/ }))
     const link = screen.getByRole('link', { name: 'Acme HSM Corp' })
     expect(link).toHaveAttribute('href', 'https://acme-hsm.example.com')
   }, 30000)

@@ -18,7 +18,16 @@ vi.mock('@/components/shared/PersonaPageNote', () => ({
 }))
 vi.mock('./AlgorithmComparison', () => ({ AlgorithmComparison: () => <div /> }))
 vi.mock('./AlgorithmDetailedComparison', () => ({ AlgorithmDetailedComparison: () => <div /> }))
-vi.mock('./AlgorithmValidationView', () => ({ AlgorithmValidationView: () => <div /> }))
+vi.mock('./AlgorithmValidationView', async () => {
+  const { AlgorithmsTabFrame } = await import('./AlgorithmsTabFrame')
+  return {
+    AlgorithmValidationView: ({
+      shell,
+    }: {
+      shell?: import('./AlgorithmsTabFrame').AlgorithmsShell
+    }) => <AlgorithmsTabFrame shell={shell} main={<div />} />,
+  }
+})
 
 describe('Algorithms header count', () => {
   it('equals the catalogue the page loads and lists', async () => {

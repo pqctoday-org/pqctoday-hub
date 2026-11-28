@@ -103,7 +103,7 @@ describe('construction usage counts (K11)', () => {
 describe('construction lens deep links (K12)', () => {
   it('?construction= with no id opens the lens with the transition map', () => {
     renderAt('&construction=')
-    expect(screen.getByTestId('construction-chip-rows')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filter by construction' })).toBeInTheDocument()
     expect(screen.getByTestId('transition-map')).toBeInTheDocument()
   })
 
@@ -129,7 +129,7 @@ describe('construction lens deep links (K12)', () => {
   it('an unknown construction id shows a not-found notice instead of a blank page', () => {
     renderAt('&construction=Not-A-Construction')
     expect(screen.getByText(/No construction matches "Not-A-Construction"/)).toBeInTheDocument()
-    expect(screen.getByTestId('construction-chip-rows')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filter by construction' })).toBeInTheDocument()
   })
 
   it('an algorithm card lists the constructions built from it', () => {
@@ -142,12 +142,14 @@ describe('construction lens deep links (K12)', () => {
 describe('construction lens — rendered counts and links (K11, K12)', () => {
   it('each chip shows the same number as a recount from the rows', () => {
     renderAt('&construction=')
-    const rows = screen.getByTestId('construction-chip-rows')
+    const column = screen.getByRole('group', { name: 'Filter by construction' })
     for (const c of CRYPTO_CONSTRUCTIONS) {
-      const chip = within(rows).getByTestId(`construction-chip-${c.id}`)
+      // eslint-disable-next-line testing-library/no-node-access
+      const item = column.querySelector<HTMLElement>(`[data-facet-item="${c.id}"]`)
+      expect(item, c.id).not.toBeNull()
       const r = recount(c.id)
       const total = r.direct + r.standards + r.inside
-      expect(chip, c.id).toHaveTextContent(new RegExp(`${c.id}\\s*${total}$`))
+      expect(item, c.id).toHaveTextContent(new RegExp(`${c.id}\\s*${total}$`))
     }
   })
 

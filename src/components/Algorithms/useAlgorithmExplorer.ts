@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { slugOfTab, IMPLIED_TAB_PARAMS, initialAlgorithmTab, tabIdOfParam } from './algorithmTabs'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -79,22 +80,6 @@ const TAB_PINNING_PARAMS = [
   'matrixAvailability',
   'matrixSort',
 ] as const
-
-/**
- * A link carrying one of these without `?tab` implies the tab its resource
- * lives on (and the tab is pinned into the URL right after first paint).
- * `?algo` is deliberately absent: it opens a page-level drawer (and, on the
- * phone landing screen, a sheet that must not be pushed off that screen), so
- * it only seeds the initial tab and is never pinned.
- */
-const IMPLIED_TAB_PARAMS: ReadonlyArray<[string, AlgorithmTabId]> = [
-  ['protocol', 'support'],
-  ['usecase', 'landscape'],
-  ['attack', 'validation'],
-  ['kat', 'validation'],
-  ['polarity', 'validation'],
-  ['transition', 'transition'],
-]
 
 // True FIPS validation, grounded in the literal NIST FIPS numbering
 // convention: the algorithm's own standards-document field (`fipsStandard` on
@@ -251,8 +236,11 @@ export function passesAlgoFilterState(
 export function passesTransitionFilterState(
   t: AlgorithmTransition,
   f: ExplorerFilterState,
-  semanticAlgoNameSet: Set<string> | null
+  semanticAlgoNameSet: Set<string> | null,
+  successor?: AlgorithmDetail
 ): boolean {
+  if (f.level !== 'All' && successor?.securityLevel !== Number(f.level)) return false
+  if (f.gap && !successor?.hasResearchGap) return false
   if (f.cnsa && !passesCnsa20Filter({ name: t.pqc, family: '' })) return false
   if (f.quickView === 'nist-picks' && !isNistPick(t.status)) return false
   if (f.quickView === 'final-nist-standards' && !isFipsValidated(t.status)) return false
@@ -317,29 +305,9 @@ export function planHighlightWidening<Row>(
   return { unknown, widenTo: WIDE_OPEN_FILTERS }
 }
 
-/** ?cmp after a tray change, which always closes the comparison panel: on
- *  the Transition tab with ≥2 left, cmp=0 so a reload keeps it closed
- *  (an absent cmp would reopen it); otherwise drop cmp. */
-/** The slug of each tab's visible label (handoff 3.2): the URL's `?tab=`. */
-export const ALGORITHM_TAB_SLUGS: Record<AlgorithmTabId, string> = {
-  transition: 'transition-guide',
-  detailed: 'detailed-comparison',
-  support: 'protocol-support',
-  landscape: 'industry-landscape',
-  validation: 'validation',
-}
-const slugOfTab = (t: AlgorithmTabId): string => ALGORITHM_TAB_SLUGS[t] // eslint-disable-line security/detect-object-injection
-/** The tab id a `?tab=` value names: the slug of its label, or an older key. Null for anything else. */
-export function tabIdOfParam(raw: string | null): AlgorithmTabId | null {
-  return (
-    (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find(
-      (k) => k === raw || slugOfTab(k) === raw
-    ) ?? null
-  )
-}
-const tabOfSlug = (slug: string | null): AlgorithmTabId | null =>
-  (Object.keys(ALGORITHM_TAB_SLUGS) as AlgorithmTabId[]).find((k) => slugOfTab(k) === slug) ?? null
+export { ALGORITHM_TAB_SLUGS, tabIdOfParam } from './algorithmTabs'
 
+/** Closing the tray preserves its closed state when at least two transition picks remain. */
 function trayCmp(tab: AlgorithmTabId, remaining: number): string | null {
   return tab === 'transition' && remaining >= 2 ? '0' : null
 }
@@ -387,31 +355,14 @@ export function useAlgorithmExplorer(
 
   // --- Active tab ---
   // The URL carries the slug of the visible tab label; the older keys still read as the same tab.
-  const isAlgorithmTab = (t: string | null): t is AlgorithmTabId =>
-    t === 'transition' ||
-    t === 'detailed' ||
-    t === 'support' ||
-    t === 'landscape' ||
-    t === 'validation'
-  const parseTab = (t: string | null): AlgorithmTabId | null =>
-    isAlgorithmTab(t) ? t : tabOfSlug(t)
 
-  const [activeTab, setActiveTab] = useState<AlgorithmTabId>(() => {
-    const tab = parseTab(searchParams.get('tab'))
-    if (tab) return tab
-    // ?protocol=<id> only means something on Protocol Support (its detail
-    // modal lives there), so a link carrying it without ?tab lands there.
-    // Same for ?usecase (Industry Landscape) and ?attack (Validation).
-    for (const [param, impliedTab] of IMPLIED_TAB_PARAMS) {
-      if (searchParams.get(param)) return impliedTab
-    }
-    if (searchParams.get('highlight') || searchParams.get('algo')) return 'detailed'
-    return personaDefaults.tab
-  })
+  const [activeTab, setActiveTab] = useState<AlgorithmTabId>(() =>
+    initialAlgorithmTab(searchParams, personaDefaults.tab)
+  )
 
   useEffect(() => {
     const tabRaw = searchParams.get('tab')
-    const tab = parseTab(tabRaw)
+    const tab = tabIdOfParam(tabRaw)
     const implied = tabRaw
       ? undefined
       : IMPLIED_TAB_PARAMS.find(([param]) => searchParams.get(param))?.[1]
@@ -465,20 +416,36 @@ export function useAlgorithmExplorer(
   const [transitionData, setTransitionData] = useState<AlgorithmTransition[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
+  const [failedSources, setFailedSources] = useState({ catalogue: false, transitions: false })
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  function retrySources() {
+    setIsLoading(true)
+    setLoadAttempt((n) => n + 1)
+  }
   useEffect(() => {
-    Promise.all([
-      loadPQCAlgorithmsData().then((data) => {
-        setMetadata(loadedFileMetadata)
-        setAlgorithmData(data)
-      }),
-      loadAlgorithmsData().then((data) => {
-        setTransitionMetadata(loadedTransitionMetadata)
-        setTransitionData(data)
-      }),
-    ]).finally(() => {
-      setIsLoading(false)
-    })
-  }, [])
+    let active = true
+    Promise.allSettled([loadPQCAlgorithmsData(), loadAlgorithmsData()]).then(
+      ([catalogue, transitions]) => {
+        if (!active) return
+        if (catalogue.status === 'fulfilled') {
+          setMetadata(loadedFileMetadata)
+          setAlgorithmData(catalogue.value)
+        }
+        if (transitions.status === 'fulfilled') {
+          setTransitionMetadata(loadedTransitionMetadata)
+          setTransitionData(transitions.value)
+        }
+        setFailedSources({
+          catalogue: catalogue.status === 'rejected',
+          transitions: transitions.status === 'rejected',
+        })
+        setIsLoading(false)
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [loadAttempt])
 
   // --- Filter state (synced to URL). URL params win; otherwise the persona's
   //     filter preset applies on first paint — except under an explicit
@@ -529,16 +496,13 @@ export function useAlgorithmExplorer(
   // Family/Function/Status dropdowns (not reverse-derived from them, which is
   // what let these two presets silently drift out of sync with their own
   // labels — see isFipsValidated()/isNistPick() below). Synced to ?quickview=.
-  // Defaults to 'nist-picks' (the three FIPS 203/204/205 standardized
-  // algorithms) rather than 'none' — that's the set almost every visitor
-  // actually wants first; ?quickview=fips-validated or an explicit click on
-  // "Everything" still override it for the rest of the session.
-  // ?quickview=none is "Everything", written explicitly so it survives a
-  // reload/share instead of snapping back to the 'nist-picks' default.
+  // Defaults to 'none' (every algorithm shows; owner decision 63: "default shows everything").
+  // NIST picks and Final NIST standards are quick views in the left facet column, and a link can
+  // carry ?quickview=nist-picks or ?quickview=final-nist-standards.
   const [quickView, setQuickView] = useState<QuickViewId>(() => {
     const qv = searchParams.get('quickview')
     if (qv === 'fips-validated') return 'final-nist-standards'
-    return qv === 'nist-picks' || qv === 'final-nist-standards' || qv === 'none' ? qv : 'nist-picks'
+    return qv === 'nist-picks' || qv === 'final-nist-standards' ? qv : 'none'
   })
 
   // Follow ?cnsa / ?gap / ?quickview when the URL changes under a mounted
@@ -866,6 +830,13 @@ export function useAlgorithmExplorer(
     [handleClearAllFilters, updateSearchParams]
   )
 
+  // One quick view off again (its pill in the facet column was toggled): only the quick view goes,
+  // the other filters stay.
+  const handleQuickViewOff = useCallback(() => {
+    setQuickView('none')
+    updateSearchParams({ quickview: null })
+  }, [updateSearchParams])
+
   // --- Comparison handlers ---
   const handleToggleCompare = useCallback(
     (algoName: string) => {
@@ -987,14 +958,23 @@ export function useAlgorithmExplorer(
   )
 
   // --- Filtered data (Transition Guide) ---
-  // Transition rows ignore the level and research-gap filters (no such
-  // columns), exactly as before the predicate moved to module scope.
-  const filteredTransitions = useMemo(
-    () =>
-      transitionData.filter((t) =>
-        passesTransitionFilterState(t, filterState, semanticAlgoNameSet)
+  const successorByName = useMemo(
+    () => new Map(algorithmData.map((a) => [a.name.toLowerCase(), a])),
+    [algorithmData]
+  )
+  const matchesTransition = useCallback(
+    (t: AlgorithmTransition, f: ExplorerFilterState) =>
+      passesTransitionFilterState(
+        t,
+        f,
+        semanticAlgoNameSet,
+        successorByName.get(t.pqc.split(/\s*\(/)[0].trim().toLowerCase())
       ),
-    [transitionData, filterState, semanticAlgoNameSet]
+    [semanticAlgoNameSet, successorByName]
+  )
+  const filteredTransitions = useMemo(
+    () => transitionData.filter((t) => matchesTransition(t, filterState)),
+    [transitionData, filterState, matchesTransition]
   )
 
   // --- ?highlight deep links ---
@@ -1036,7 +1016,7 @@ export function useAlgorithmExplorer(
             names,
             transitionData,
             filterState,
-            (r, f) => passesTransitionFilterState(r, f, semanticAlgoNameSet),
+            matchesTransition,
             transitionMatchesHighlight
           )
 
@@ -1201,7 +1181,7 @@ export function useAlgorithmExplorer(
       [selectedTransitionId],
       transitionData,
       filterState,
-      (r, f) => passesTransitionFilterState(r, f, semanticAlgoNameSet),
+      matchesTransition,
       (r, id) => transitionRowId(r) === id
     )
     if (plan.widenTo) {
@@ -1269,11 +1249,11 @@ export function useAlgorithmExplorer(
       `quick view=${quickView}`,
       `family=${filterValueLabel('family', filterCryptoFamily)}`,
       `function=${filterValueLabel('fn', filterFunction)}`,
-      ...(isTransition ? [] : [`level=${filterSecurityLevel}`]),
+      `level=${filterSecurityLevel}`,
       `region=${filterValueLabel('region', filterRegion)}`,
       `maturity=${filterValueLabel('status', filterStatus)}`,
       `CNSA lens=${cnsaLens ? 'on' : 'off'}`,
-      ...(isTransition ? [] : [`research gaps=${researchGapOnly ? 'only' : 'all'}`]),
+      `research gaps=${researchGapOnly ? 'only' : 'all'}`,
       `search=${searchQuery ? `"${searchQuery}"` : 'none'}`,
     ].join('; ')
     const roleLine =
@@ -1348,6 +1328,8 @@ export function useAlgorithmExplorer(
     algorithmData,
     transitionData,
     isLoading,
+    failedSources,
+    retrySources,
     // filter state
     filterCryptoFamily,
     filterFunction,
@@ -1372,6 +1354,7 @@ export function useAlgorithmExplorer(
     handleSearchChange,
     handleTabChange,
     handleQuickView,
+    handleQuickViewOff,
     handleClearAllFilters,
     handleToggleCnsaLens,
     handleToggleResearchGapOnly,
@@ -1398,6 +1381,7 @@ export function useAlgorithmExplorer(
     // filtered data
     filteredAlgorithms,
     filteredTransitions,
+    matchesTransition,
     availableLevels,
     // ?highlight deep-link notice (widened filters / unknown name)
     highlightNotice,

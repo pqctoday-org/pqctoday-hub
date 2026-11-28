@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ShieldAlert, FlaskConical, Grid3x3 } from 'lucide-react'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, StatTiles, type StatTile } from '@/components/grammar'
+import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
+import { ATTACK_PROFILES } from '@/data/implementationAttackProfiles'
+import { ALL_KAT_TILES } from './katTileConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ImplementationAttacksView } from './ImplementationAttacksView'
 import { KATView } from './KATView'
 import { getAlgorithmDefaults, type AlgorithmSectionId } from '@/data/personaConfig'
@@ -17,13 +21,6 @@ const CoverageMatrixView = lazy(() =>
 )
 
 type ValidationSection = AlgorithmSectionId | 'coverage'
-
-/** The jump strip at the top of the tab: section id and the words a reader looks for. */
-const JUMP_ITEMS: ReadonlyArray<{ id: ValidationSection; label: string }> = [
-  { id: 'attacks', label: 'Implementation attacks' },
-  { id: 'kat', label: 'Known-answer checks' },
-  { id: 'coverage', label: 'Coverage & open gaps' },
-]
 
 const isSection = (v: string | null | undefined): v is ValidationSection =>
   v === 'attacks' || v === 'kat' || v === 'coverage'
@@ -42,6 +39,8 @@ interface AlgorithmValidationViewProps {
   katParam?: string | null
   /** URL writer (replace). Omitted → the view keeps its state locally. */
   onUpdateParams?: (updates: Record<string, string | null>) => void
+  /** The Algorithms page's header, notice band and tab bar. Without it the tab shows only its own slots. */
+  shell?: AlgorithmsShell
 }
 
 /**
@@ -59,7 +58,9 @@ export function AlgorithmValidationView({
   polarityParam,
   katParam,
   onUpdateParams,
+  shell,
 }: AlgorithmValidationViewProps = {}) {
+  const isPhone = useIsMobileShell()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const attackProfile = matchAttackProfile(attackParam)
   // Params that live inside one section open it, as ?attack opens attacks.
@@ -125,25 +126,6 @@ export function AlgorithmValidationView({
     })
   }
 
-  // The three sections are tall: the coverage matrix and open-gaps register sit far below the
-  // other two, so a strip at the top links straight to each. Opening writes ?section like the
-  // section's own header does.
-  const jumpTo = (id: ValidationSection) => {
-    if (open !== id) change(id)
-    else {
-      setSelfWrittenSection(id)
-      onUpdateParams?.({ section: id })
-    }
-    requestAnimationFrame(() => {
-      const section = document.querySelector<HTMLElement>(deepLinkSelector(`validation-${id}`))
-      const reduceMotion =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      section?.scrollIntoView?.({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' })
-      section?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
-    })
-  }
-
   const sections: Array<{
     id: ValidationSection
     icon: React.ReactNode
@@ -196,56 +178,65 @@ export function AlgorithmValidationView({
     },
   ]
 
+  const tiles: StatTile[] = [
+    {
+      id: 'attacks',
+      label: 'Attack profiles',
+      value: String(ATTACK_PROFILES.length),
+    },
+    {
+      id: 'kat',
+      label: 'Known-answer checks',
+      value: String(ALL_KAT_TILES.length),
+    },
+    {
+      id: 'coverage',
+      label: 'Coverage matrix',
+      value: '2',
+      hint: 'C++ and Rust engines',
+    },
+  ]
+
   return (
-    <div className="min-w-0 max-w-full space-y-3">
-      <nav
-        aria-label="Jump to a section of this tab"
-        data-testid="validation-jump-strip"
-        className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-muted-foreground"
-      >
-        <span>Jump to</span>
-        {JUMP_ITEMS.map(({ id, label }, index) => (
-          <span key={id} className="flex items-center gap-2">
-            {index > 0 && <span aria-hidden="true">&middot;</span>}
-            <a
-              href={`#validation-${id}`}
-              onClick={(event) => {
-                event.preventDefault()
-                jumpTo(id)
-              }}
-              className="font-medium text-primary underline-offset-2 hover:underline focus-visible:underline max-md:inline-flex max-md:min-h-[44px] max-md:items-center"
-            >
-              {label}
-            </a>
-          </span>
-        ))}
-      </nav>
-      <AccordionGroup
-        title="Validation"
-        hideTitle
-        openId={open}
-        onOpenChange={(id) => change(isSection(id) ? id : null)}
-        mountClosed={false}
-        items={sections.map(({ id, icon, label, caption, content }) => ({
-          id,
-          dataAttrs: {
-            'data-deeplink-id': `validation-${id}`,
-            'data-workshop-target': `section-validation-${id}`,
-          },
-          title: (
-            <span className="flex min-w-0 flex-1 items-center gap-2.5">
-              <span className="shrink-0 text-primary">{icon}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="break-words">{label}</span>
-                <span className="type-small whitespace-normal break-words font-normal text-muted-foreground">
-                  {caption}
+    <AlgorithmsTabFrame
+      shell={shell}
+      filters={isPhone ? undefined : <LensOnlyRow />}
+      tiles={
+        <StatTiles
+          title="At a glance"
+          hideTitle={false}
+          columns={3}
+          info="Passing checks is evidence, not a CAVP or CMVP validation."
+          tiles={tiles}
+        />
+      }
+      main={
+        <AccordionGroup
+          title="Validation checks"
+          openId={open}
+          onOpenChange={(id) => change(isSection(id) ? id : null)}
+          mountClosed={false}
+          items={sections.map(({ id, icon, label, caption, content }) => ({
+            id,
+            dataAttrs: {
+              'data-deeplink-id': `validation-${id}`,
+              'data-workshop-target': `section-validation-${id}`,
+            },
+            title: (
+              <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                <span className="shrink-0 text-primary">{icon}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="break-words">{label}</span>
+                  <span className="type-small whitespace-normal break-words font-normal text-muted-foreground">
+                    {caption}
+                  </span>
                 </span>
               </span>
-            </span>
-          ),
-          content: <div className="min-w-0 max-w-full">{content}</div>,
-        }))}
-      />
-    </div>
+            ),
+            content: <div className="min-w-0 max-w-full">{content}</div>,
+          }))}
+        />
+      }
+    />
   )
 }

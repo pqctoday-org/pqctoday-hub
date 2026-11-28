@@ -1,36 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
-import { Construction } from 'lucide-react'
 import { Link } from 'react-router'
+import { NoticeLine } from '@/components/grammar'
 
+/**
+ * The Home page's notice band: what this resource is. The title is the line, the sentences under it
+ * open behind More ›, with the link to the About page's transparency section.
+ */
 export function TransparencyBanner() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
-      className="glass-panel p-4 flex items-start gap-3"
-    >
-      <Construction size={18} className="text-primary mt-0.5 shrink-0" />
-      <div className="flex-1">
-        {/* UX fix (B+ round 8, 2026-09-19): the bouncing "WIP" pill that sat
-            beside this title was a platform-level work-in-progress badge on the
-            site's first screen; the sentence below already says what it needs to.
-            Per-page WIP signals (top-bar chip, module/tool chips) are unchanged. */}
-        <div className="flex items-center gap-2 mb-1">
-          <span className="font-medium text-foreground text-sm">
-            Community-Driven Educational Resource
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          PQC Today is built from publicly available information. Source links and recorded checking
-          dates do not establish independent review of every claim. Content may contain
-          inaccuracies, and inclusion of an organization or source does not imply endorsement.{' '}
-          <Link to="/about#about-transparency" className="text-primary hover:underline">
-            Learn more &rarr;
-          </Link>
-        </p>
-      </div>
-    </motion.div>
+    <div data-testid="transparency-banner">
+      <NoticeLine
+        text={<strong>Community-Driven Educational Resource</strong>}
+        more={
+          <p>
+            PQC Today is built from publicly available information. Source links and recorded
+            checking dates do not establish independent review of every claim. Content may contain
+            inaccuracies, and inclusion of an organization or source does not imply endorsement.{' '}
+            <Link to="/about#about-transparency" className="text-primary-legible hover:underline">
+              Learn more &rarr;
+            </Link>
+          </p>
+        }
+      />
+    </div>
   )
 }

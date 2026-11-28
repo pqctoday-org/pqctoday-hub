@@ -137,6 +137,7 @@ describe('tab export: each tab writes the rows it lists', () => {
         {
           framework: FW,
           tier: 'recognized',
+          scoped: false,
           reason: 'Recognised for your sector',
           requirementCount: 0,
           requirementSources: [],

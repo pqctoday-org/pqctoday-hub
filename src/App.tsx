@@ -14,11 +14,21 @@ import { useAchievementChecker } from './hooks/useAchievementChecker'
 import { AchievementSectionTracker } from './components/AchievementSectionTracker'
 import { lazyWithRetry } from './utils/lazyWithRetry'
 import { PageMeta } from './seo/PageMeta'
+import { ListPageLoading } from './components/grammar/ListPageLoading'
+import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
+import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
 import { NotFoundView } from './components/NotFound/NotFoundView'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
 import { EmbedNavigationGuard } from './embed/EmbedNavigationGuard'
+import {
+  AlgorithmsRouteLoading,
+  TimelineRouteLoading,
+  CommunityRouteLoading,
+  PatentsRouteLoading,
+  ThreatsRouteLoading,
+} from './components/CatalogueRouteLoading'
 import { LibraryViewSkeleton } from './components/Library/redesign/LibraryViewSkeleton'
 import { MigrationWorkbenchSkeleton } from './components/Migrate/Workbench/MigrationWorkbenchSkeleton'
 
@@ -273,7 +283,9 @@ function App() {
         path="timeline"
         element={
           <ErrorBoundary>
-            <TimelineView />
+            <Suspense fallback={<TimelineRouteLoading />}>
+              <TimelineView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -281,7 +293,9 @@ function App() {
         path="algorithms"
         element={
           <ErrorBoundary>
-            <AlgorithmsView />
+            <Suspense fallback={<AlgorithmsRouteLoading />}>
+              <AlgorithmsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -300,9 +314,9 @@ function App() {
       <Route
         path="learn/*"
         element={
-          <ErrorBoundary>
+          <LearnRouteBoundary>
             <PKILearningView />
-          </ErrorBoundary>
+          </LearnRouteBoundary>
         }
       />
       <Route
@@ -336,7 +350,9 @@ function App() {
         path="threats"
         element={
           <ErrorBoundary>
-            <ThreatsDashboard />
+            <Suspense fallback={<ThreatsRouteLoading />}>
+              <ThreatsDashboard />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -344,7 +360,9 @@ function App() {
         path="leaders"
         element={
           <ErrorBoundary>
-            <LeadersGrid />
+            <Suspense fallback={<CommunityRouteLoading />}>
+              <LeadersGrid />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -352,7 +370,20 @@ function App() {
         path="compliance"
         element={
           <ErrorBoundary>
-            <ComplianceView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Compliance"
+                  title="Standardization, Certification & Compliance"
+                  summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+                  filters={['Industry', 'Geography']}
+                  sections={[{ title: 'Compliance records' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <ComplianceView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -360,7 +391,20 @@ function App() {
         path="changelog"
         element={
           <ErrorBoundary>
-            <ChangelogView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Changelog"
+                  title="Changelog"
+                  summary="Release notes and changes by date."
+                  filters={['Role', 'Search changelog entries']}
+                  sections={[{ title: 'Releases' }]}
+                  showTiles={false}
+                />
+              }
+            >
+              <ChangelogView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -451,7 +495,9 @@ function App() {
         path="explore"
         element={
           <ErrorBoundary>
-            <ExploreView />
+            <Suspense fallback={<ExploreRouteLoading />}>
+              <ExploreView />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -459,7 +505,9 @@ function App() {
         path="patents"
         element={
           <ErrorBoundary>
-            <PatentsViewRedesign />
+            <Suspense fallback={<PatentsRouteLoading />}>
+              <PatentsViewRedesign />
+            </Suspense>
           </ErrorBoundary>
         }
       />
@@ -483,7 +531,20 @@ function App() {
         path="revisions"
         element={
           <ErrorBoundary>
-            <RevisionsView />
+            <Suspense
+              fallback={
+                <ListPageLoading
+                  eyebrow="Revisions"
+                  title="Content Revisions"
+                  summary="This feed shows recorded changes to Hub content and data."
+                  filters={['Role', 'Search revisions']}
+                  sections={[{ title: 'Revision log' }]}
+                  showTiles={true}
+                />
+              }
+            >
+              <RevisionsView />
+            </Suspense>
           </ErrorBoundary>
         }
       />

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { openClosedSections } from '@/test/openClosedSections'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -20,10 +21,10 @@ vi.mock('./services', () => ({
   useComplianceRefresh: () => ({
     data: [
       {
-        id: 'fips-1',
+        id: 'A7285',
         type: 'FIPS 140-3',
         vendor: 'Acme Corp',
-        moduleName: 'Acme Crypto Module',
+        productName: 'Acme Crypto Module',
         level: '3',
         status: 'Active',
         certNumber: 'FIPS-001',
@@ -36,7 +37,7 @@ vi.mock('./services', () => ({
         id: 'acvp-1',
         type: 'ACVP',
         vendor: 'Test Labs',
-        moduleName: 'Test Crypto',
+        productName: 'Test Crypto',
         level: '',
         status: 'Active',
         certNumber: 'ACVP-100',
@@ -49,7 +50,7 @@ vi.mock('./services', () => ({
         id: 'cc-1',
         type: 'Common Criteria',
         vendor: 'EU Vendor',
-        moduleName: 'EU HSM',
+        productName: 'EU HSM',
         level: 'EAL4+',
         status: 'Active',
         certNumber: 'CC-500',
@@ -167,7 +168,7 @@ describe('ComplianceView', () => {
     // over an uncurated vocabulary read straight off the CSV (raw NAICS codes
     // '22'/'48'/'52' beside duplicate synonyms), competing with the top bar's
     // curated list for the same concept.
-    expect(screen.getByText(/Finance & Banking/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Finance & Banking/i)[0]).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Sector:/i })).not.toBeInTheDocument()
   }, 15000)
 
@@ -186,7 +187,7 @@ describe('ComplianceView', () => {
     act(() => {
       usePersonaStore.setState({ selectedIndustries: ['Healthcare'] })
     })
-    expect(screen.getByText(/Healthcare/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/Healthcare/i)[0]).toBeInTheDocument()
   }, 15000)
 
   it('offers exactly one scope control on the page — Country', () => {
@@ -199,7 +200,7 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
-    expect(screen.getAllByRole('button', { name: /^Country:/i })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^Geography/i })).toHaveLength(1)
     expect(screen.queryByText(/Trust tier/i)).not.toBeInTheDocument()
   }, 15000)
 
@@ -215,8 +216,8 @@ describe('ComplianceView', () => {
     )
     const selected = screen.getAllByRole('tab', { selected: true })
     // Product Records sit in the Products tab, which opens with the record on screen.
-    expect(selected[0]).toHaveTextContent('Products')
-    expect(screen.getByTestId('compliance-table')).toBeInTheDocument()
+    expect(selected[0]).toHaveTextContent(/Certified products/i)
+    expect(screen.getByRole('table')).toBeInTheDocument()
   }, 15000)
 
   it('no longer stacks onboarding chrome above the tab bar', () => {
@@ -248,10 +249,14 @@ describe('ComplianceView', () => {
       </MemoryRouter>
     )
     // Product Records sit in the Products tab (six tabs in all).
-    const recordsTabs = screen.getAllByRole('tab', { name: 'Products' })
+    const recordsTabs = screen.getAllByRole('tab', { name: /Certified products/i })
     fireEvent.click(recordsTabs[0])
-    expect(recordsTabs[0]).toBeInTheDocument()
-    expect(screen.getByTestId('compliance-table')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: 'Certificates' }))
+    expect(screen.getByRole('tab', { name: /Certified products/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    expect(screen.getByRole('table')).toBeInTheDocument()
   }, 15000)
 
   // WP5.5 — the sim's compliance-cert-check embed can't read the page URL, so
@@ -264,7 +269,9 @@ describe('ComplianceView', () => {
         <ComplianceView simEmbed initialTab="records" initialCert="A7285" />
       </MemoryRouter>
     )
-    expect(screen.getByTestId('compliance-table')).toHaveTextContent('selected: A7285')
+    expect(screen.getByRole('table').querySelector('[aria-current="true"]')).toHaveTextContent(
+      'A7285'
+    )
   }, 15000)
 
   // Owner request U-5 (22 Oct 2026): Product Records opens on the search and the
@@ -275,7 +282,8 @@ describe('ComplianceView', () => {
         <ComplianceView simEmbed initialTab="records" />
       </MemoryRouter>
     )
-    const table = screen.getByTestId('compliance-table')
+    const table = screen.getByRole('table')
+    openClosedSections()
     const aids = screen.getByTestId('records-reading-aids')
     expect(table.compareDocumentPosition(aids) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(aids).toContainElement(screen.getByTestId('pqc-trend-chart-stub'))
@@ -340,6 +348,7 @@ describe('ComplianceView', () => {
         <ComplianceView />
       </MemoryRouter>
     )
+    openClosedSections()
     const exportButtons = screen.queryAllByRole('button', {
       name: /Export learning worksheet/i,
     })
