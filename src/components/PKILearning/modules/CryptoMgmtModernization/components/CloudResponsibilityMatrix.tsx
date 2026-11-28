@@ -1152,6 +1152,7 @@ export const CloudResponsibilityMatrix: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        guidedPlan
         sampleFill={CLOUD_MATRIX_SAMPLE}
         title="Cloud Shared-Responsibility Crypto Matrix"
         layout="steps"

@@ -834,6 +834,7 @@ export const CryptoApiRefactorAudit: React.FC = () => {
       </div>
 
       <ArtifactBuilder
+        guidedPlan
         sampleFill={CRYPTO_API_SAMPLE}
         title="Crypto API Refactor Audit"
         layout="steps"
