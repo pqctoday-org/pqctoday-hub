@@ -27,10 +27,9 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ErrorAlert } from '@/components/ui/error-alert'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   WorkshopOperationLog,
@@ -378,7 +377,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           )}
         {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} />}
 
-        {error && <ErrorAlert message={error} onRetry={run} />}
+        {error && <ToolOutput label="Dual signature" state="error" error={error} onRetry={run} />}
       </div>
 
       {(stage !== 'idle' || result.pqKeyPem) && (

@@ -175,6 +175,10 @@ export const QRNGDemo: React.FC = () => {
   const [sizeParam, setSizeParam] = useToolParam('alg', { allowed: ['64', '128'], initial: '64' })
   const sampleSize: SampleSize = sizeParam === '128' ? 128 : 64
   const runOperation = useToolOperation()
+  const [failure, setFailure] = useState<{
+    operation: 'generate' | 'check'
+    message: string
+  } | null>(null)
   const [round, setRound] = useState(0)
   const take = `${sampleSize}:${round}`
   const qrngSample = useMemo(
@@ -202,19 +206,38 @@ export const QRNGDemo: React.FC = () => {
   const weakResults = current?.weak ?? null
 
   const handleGenerateTRNG = useCallback(async () => {
-    const bytes = await runOperation('Generate CSPRNG', () => getRandomBytes(sampleSize))
-    setTrngRun({ take, data: bytes })
-    setChecked(null)
+    setFailure(null)
+    try {
+      const bytes = await runOperation('Generate CSPRNG', () => getRandomBytes(sampleSize))
+      setTrngRun({ take, data: bytes })
+      setChecked(null)
+    } catch (error) {
+      setFailure({
+        operation: 'generate',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'The browser could not generate a random sample.',
+      })
+    }
   }, [sampleSize, take, runOperation])
 
   const handleCompare = useCallback(async () => {
     if (!trngData) return
-    const all = await runOperation('Run the checks on all three samples', () => ({
-      qrng: runAllTests(qrngSample),
-      trng: runAllTests(trngData),
-      weak: runAllTests(weakSample),
-    }))
-    setChecked({ take, ...all })
+    setFailure(null)
+    try {
+      const all = await runOperation('Run the checks on all three samples', () => ({
+        qrng: runAllTests(qrngSample),
+        trng: runAllTests(trngData),
+        weak: runAllTests(weakSample),
+      }))
+      setChecked({ take, ...all })
+    } catch (error) {
+      setFailure({
+        operation: 'check',
+        message: error instanceof Error ? error.message : 'The sample checks could not finish.',
+      })
+    }
   }, [qrngSample, trngData, weakSample, take, runOperation])
 
   const hasComparison = qrngResults !== null && trngResults !== null && weakResults !== null
@@ -455,6 +478,7 @@ export const QRNGDemo: React.FC = () => {
         onStartOver={
           trngData || hasComparison
             ? () => {
+                setFailure(null)
                 setRound((r) => r + 1)
                 setTrngRun(null)
                 setChecked(null)
@@ -464,7 +488,9 @@ export const QRNGDemo: React.FC = () => {
       />
 
       <PlaygroundToolOutput
-        state={hasComparison ? 'done' : 'ready'}
+        state={failure ? 'error' : hasComparison ? 'done' : 'ready'}
+        error={failure?.message}
+        onRetry={failure?.operation === 'generate' ? handleGenerateTRNG : handleCompare}
         label="Comparison output"
         firstVerb={trngData ? 'Run the checks on all three samples' : 'Generate CSPRNG'}
         grid={

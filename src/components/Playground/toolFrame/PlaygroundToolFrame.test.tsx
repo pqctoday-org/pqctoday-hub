@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable testing-library/no-container -- the chip, slot and verdict marks are data attributes, not roles */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import * as React from 'react'
@@ -37,8 +37,10 @@ describe('PlaygroundToolFrame', () => {
       rest: 'Two things. Three.',
     })
     expect(splitFirstSentence('No stop here')).toEqual({ first: 'No stop here', rest: '' })
-    renderFrame('slh-dsa')
+    renderFrame('firmware-signing')
     expect(screen.getByText('Do the first thing.')).toBeVisible()
+    fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
+    expect(screen.getByText('Deterministic demonstration')).toBeVisible()
   })
 
   it('offers "Download run record (JSON)" on a tool that runs', () => {
@@ -53,6 +55,12 @@ describe('PlaygroundToolFrame', () => {
     expect(container.querySelector('[data-tool-slot="T3"]')).toBeNull()
     expect(container.querySelector('[data-tool-frame="sandboxScenario"]')).not.toBeNull()
     expect(screen.getByText('tool body')).toBeInTheDocument()
+    const capabilities = screen.getByRole('button', {
+      name: /Production tool capabilities and verification/,
+    })
+    expect(capabilities).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(capabilities)
+    expect(screen.getByTestId('playground-capability-banner')).toBeVisible()
   })
 
   it('groups PKCS#11 calls by function with their count', () => {
@@ -69,6 +77,7 @@ describe('PlaygroundToolFrame', () => {
   })
 
   it('the PKCS#11 panel filters calls by origin and keeps the counts of everything the engine recorded', () => {
+    const clearLog = vi.fn()
     const entry = (id: number, fn: string, origin?: string) => ({
       id,
       timestamp: '10:00:0' + id,
@@ -84,6 +93,7 @@ describe('PlaygroundToolFrame', () => {
       const session = useToolSession()
       React.useEffect(() => {
         session?.publishHsm('t', {
+          clearLog,
           log: [
             entry(4, 'C_Sign', 'operate:sign'),
             entry(3, 'C_DeriveKey', 'build:acvp'),
@@ -126,5 +136,8 @@ describe('PlaygroundToolFrame', () => {
     expect(screen.getByText('C_Login')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'All' }))
     expect(screen.getByText('4 calls · 3 cryptographic')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy displayed calls' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear call log' }))
+    expect(clearLog).toHaveBeenCalledOnce()
   })
 })

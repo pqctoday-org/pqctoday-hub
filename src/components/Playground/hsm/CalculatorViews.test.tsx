@@ -19,6 +19,26 @@ vi.mock('@/components/BusinessCenter/operationsPack/SaveToOperationsPack', () =>
 beforeEach(() => vi.clearAllMocks())
 
 describe('corrected calculator screens and exports', () => {
+  it.each([
+    [CertCapacityCalculator, 'Leaf renewal interval (days)', '99999'],
+    [HsmCapacityCalculator, 'Number of sites', '0'],
+  ] as const)(
+    'keeps an invalid entry visible without changing the last valid estimate',
+    (Calculator, label, invalid) => {
+      render(<Calculator />)
+      const field = screen.getByRole('spinbutton', { name: label })
+      const original = (field as HTMLInputElement).value
+      const result = screen.getAllByRole('table')[0]
+      const estimate = result.textContent
+      fireEvent.change(field, { target: { value: invalid } })
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+      expect(result.textContent).toBe(estimate)
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(field).not.toHaveAttribute('aria-invalid')
+      expect((field as HTMLInputElement).value).toBe(original)
+    }
+  )
+
   it('keeps fractional certificate renewal values in CSV and saved inputs, without CPU outputs', () => {
     render(<CertCapacityCalculator />)
     expect(screen.getByText('Root CA → intermediate CA → leaf')).toBeInTheDocument()

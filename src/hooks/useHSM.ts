@@ -140,14 +140,15 @@ export function useHSM(moduleEngine: 'cpp' | 'rust' = 'rust'): UseHSMResult {
   const [error, setError] = useState<string | null>(null)
   const [log, setLog] = useState<Pkcs11LogEntry[]>([])
   const [keys, setKeys] = useState<HsmKey[]>([])
+  const clearLog = useCallback(() => setLog([]), [])
 
   // Inside a Playground tool frame the frame draws the PKCS#11 panel (T9) and the engine bar (T3),
   // so this session hands it the call log, the keys and its state. Outside a frame this does nothing.
   const toolSession = useToolSession()
   const sessionId = useId()
   useEffect(() => {
-    toolSession?.publishHsm(sessionId, { log, keys, phase, engine, error })
-  }, [toolSession, sessionId, log, keys, phase, engine, error])
+    toolSession?.publishHsm(sessionId, { log, keys, phase, engine, error, clearLog })
+  }, [toolSession, sessionId, log, keys, phase, engine, error, clearLog])
   useEffect(() => () => toolSession?.removeHsm(sessionId), [toolSession, sessionId])
 
   const addLog = useCallback((e: Pkcs11LogEntry) => {
@@ -156,8 +157,6 @@ export function useHSM(moduleEngine: 'cpp' | 'rust' = 'rust'): UseHSMResult {
       return next.length > 1000 ? next.slice(0, 1000) : next
     })
   }, [])
-
-  const clearLog = useCallback(() => setLog([]), [])
 
   const addStepLog = useCallback(
     (label: string) => {

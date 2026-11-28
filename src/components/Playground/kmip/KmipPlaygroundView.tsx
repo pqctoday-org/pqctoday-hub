@@ -85,7 +85,6 @@ import { KeyConfigPanel } from './operate/KeyConfigPanel'
 import { GuidedLifecyclePanel } from './operate/GuidedLifecyclePanel'
 import type { OperateContext } from './operate/types'
 import { PersonaPageNote } from '@/components/shared/PersonaPageNote'
-import { ToolExercise } from '@/components/shared/ToolExercise'
 import { OP_TEMPLATES } from '@/wasm/kmip/ttlv/opTemplates'
 
 // Counted from the operation templates and the algorithm list, so the tour's
@@ -1677,8 +1676,6 @@ export function KmipPlaygroundView() {
           onEnd={tour.endTour}
         />
       )}
-
-      {pathname === '/playground/cacp' && <ToolExercise toolId="cacp-kmip" />}
 
       {/* CACP guide overlay — policy language + workbench testing + KMIP 3.0
           hybrid status; content staged beside the policies so it matches the

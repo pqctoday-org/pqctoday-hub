@@ -23,6 +23,7 @@ export interface ToolOperation {
 }
 
 export interface HsmSessionSnapshot {
+  clearLog?: () => void
   log: Pkcs11LogEntry[]
   keys: HsmKey[]
   phase: 'idle' | 'loading' | 'session_open' | 'error'
