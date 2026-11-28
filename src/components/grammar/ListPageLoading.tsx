@@ -2,7 +2,7 @@
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { BlockFrame, BlockSkeleton } from './BlockFrame'
 import { NoticeLine } from './FixedLines'
-import { PageHeader, PageTabBar, type PageTab } from './parts'
+import { PageHeader, PageTabBar, type PageHeaderProps, type PageTab } from './parts'
 import { RoleButton } from './RoleButton'
 import { ListPage } from './shapes'
 
@@ -11,6 +11,7 @@ interface ListPageLoadingProps {
   title: string
   summary: string
   notice?: string
+  forYou?: PageHeaderProps['forYou']
   filters: string[]
   tabs?: { items: PageTab[]; active: string }
   sections: { title: string; rows?: number; height?: number }[]
@@ -23,6 +24,7 @@ export function ListPageLoading({
   title,
   summary,
   notice,
+  forYou,
   filters,
   tabs,
   sections,
@@ -34,7 +36,13 @@ export function ListPageLoading({
     <ListPage
       className={phoneGutter}
       header={
-        <PageHeader eyebrow={eyebrow} title={title} titleClassName="page-title" summary={summary} />
+        <PageHeader
+          eyebrow={eyebrow}
+          title={title}
+          titleClassName="page-title"
+          summary={summary}
+          forYou={forYou}
+        />
       }
       notice={notice && <NoticeLine text={notice} />}
       tabs={
