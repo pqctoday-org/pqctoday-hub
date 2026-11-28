@@ -61,7 +61,7 @@ describe('Studio comparisons follow the current completed attempt', () => {
     expect(screen.queryByText('Compare')).not.toBeInTheDocument()
     run.mockRejectedValueOnce(new Error('Sample engine failure'))
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(screen.queryByText('Compare')).not.toBeInTheDocument()
     rsaLength = 1708
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
@@ -99,7 +99,7 @@ describe('Studio comparisons follow the current completed attempt', () => {
     const run = vi.fn(async () => ({ stdout: '' }))
     show(run)
     fireEvent.click(screen.getByRole('button', { name: 'Run all' }))
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByRole('button', { name: /^Retry step \d+$/ })
     expect(run).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('Compare')).not.toBeInTheDocument()
     expect(screen.queryByText('Notes')).not.toBeInTheDocument()

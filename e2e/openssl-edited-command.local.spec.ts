@@ -19,7 +19,7 @@ for (const width of [1280, 390]) {
       })
       await page.goto(route)
       await page.getByRole('tab', { name: 'Workbench', exact: true }).click()
-      await page.getByText('Edit an OpenSSL digest command', { exact: true }).click()
+      await page.getByText('Digest exercise', { exact: true }).click()
       const form = page.getByRole('form', { name: 'OpenSSL digest command practice' })
       const command = form.getByRole('textbox', { name: 'OpenSSL digest command' })
       const submit = form.getByRole('button', { name: 'Run digest command' })

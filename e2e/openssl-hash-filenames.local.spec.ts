@@ -14,7 +14,7 @@ for (const width of [1280, 390]) {
     })
     await page.goto('/playground/openssl-studio')
     await page.getByRole('tab', { name: 'Workbench', exact: true }).click()
-    await page.getByRole('button', { name: 'Hashing', exact: true }).click()
+    await page.getByRole('radio', { name: 'Hashing', exact: true }).click()
     const run = page.getByRole('button', { name: 'Run Command', exact: true })
     await expect(run).toBeEnabled({ timeout: 25_000 })
     await run.click()
@@ -22,17 +22,25 @@ for (const width of [1280, 390]) {
     const sample = 'Fictional release note for digest comparison\n'
     const inputName = 'release notes | draft.txt'
     const outputName = 'release digest.txt'
+    const files = page.getByRole('button', { name: 'Files', exact: true })
+    await files.click()
     await page.locator('#add-file-input').setInputFiles({
       name: inputName,
       mimeType: 'text/plain',
       buffer: Buffer.from(sample),
     })
+    if (width === 390) await page.keyboard.press('Escape')
     const input = page.getByRole('button', { name: /Input file|Select a file/i })
     await input.click()
     await page.getByRole('option', { name: inputName, exact: true }).click()
     await page.getByLabel('Output File (Optional)').fill(outputName)
     await run.click()
-    const output = page.getByRole('row').filter({ hasText: outputName })
+    if (width === 390) await files.click()
+    const fileList =
+      width === 390
+        ? page.getByRole('dialog', { name: 'Files' })
+        : page.getByRole('group', { name: 'Side panel' })
+    const output = fileList.getByRole('row').filter({ hasText: outputName })
     await expect(output).toBeVisible()
     const download = async () => {
       const [file] = await Promise.all([
@@ -43,10 +51,12 @@ for (const width of [1280, 390]) {
       return text(await file.createReadStream())
     }
     expect(await download()).toContain(createHash('sha256').update(sample).digest('hex'))
+    if (width === 390) await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Hash Algorithm', exact: true }).click()
     await page.getByRole('option', { name: 'SHA-512', exact: true }).click()
     await run.click()
     await expect(page.getByText(`File created: ${outputName}`, { exact: true })).toBeVisible()
+    if (width === 390) await files.click()
     expect(await download()).toContain(createHash('sha512').update(sample).digest('hex'))
   })
 }

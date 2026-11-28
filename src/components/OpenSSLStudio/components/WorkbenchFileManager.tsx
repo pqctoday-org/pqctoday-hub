@@ -21,7 +21,8 @@ import { formatBytes as formatBytesShared, formatDateTime } from '@/lib/format'
 
 export const WorkbenchFileManager: React.FC<{
   executeCommand: (command?: string) => Promise<void>
-}> = ({ executeCommand }) => {
+  onOpenFile?: () => void
+}> = ({ executeCommand, onOpenFile }) => {
   const {
     addLog,
     addFile,
@@ -160,7 +161,7 @@ export const WorkbenchFileManager: React.FC<{
             className="px-3 py-1.5 bg-background hover:bg-muted border border-input rounded text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors flex items-center gap-2"
             onClick={() => document.getElementById('add-file-input')?.click()}
           >
-            <Plus size={14} aria-hidden="true" /> <span className="hidden sm:inline">Add File</span>
+            <Plus size={14} aria-hidden="true" /> <span>Add File</span>
             <input
               id="add-file-input"
               type="file"
@@ -197,7 +198,7 @@ export const WorkbenchFileManager: React.FC<{
             />
           </Button>
           <Button
-            aria-label="Clear All"
+            aria-label={confirmClear ? 'Confirm Clear?' : 'Clear All'}
             variant="ghost"
             onClick={() => {
               if (confirmClear) {
@@ -228,8 +229,7 @@ export const WorkbenchFileManager: React.FC<{
               'Confirm Clear?'
             ) : (
               <>
-                <Trash2 size={14} aria-hidden="true" />{' '}
-                <span className="hidden sm:inline">Clear All</span>
+                <Trash2 size={14} aria-hidden="true" /> <span>Clear All</span>
               </>
             )}
           </Button>
@@ -241,8 +241,7 @@ export const WorkbenchFileManager: React.FC<{
             className="px-3 py-1.5 bg-primary/20 hover:bg-primary/30 disabled:bg-muted disabled:text-muted-foreground border border-primary/40 disabled:border-border rounded text-xs font-medium text-primary disabled:cursor-not-allowed transition-colors flex items-center gap-2"
             title="Backup all files to ZIP"
           >
-            <Archive size={14} aria-hidden="true" />{' '}
-            <span className="hidden sm:inline">Backup All</span>
+            <Archive size={14} aria-hidden="true" /> <span>Backup All</span>
           </Button>
           <Button
             aria-label="Import ZIP"
@@ -250,8 +249,7 @@ export const WorkbenchFileManager: React.FC<{
             className="px-3 py-1.5 bg-background hover:bg-muted border border-input rounded text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors flex items-center gap-2"
             onClick={() => document.getElementById('import-zip-input')?.click()}
           >
-            <Upload size={14} aria-hidden="true" />{' '}
-            <span className="hidden sm:inline">Import ZIP</span>
+            <Upload size={14} aria-hidden="true" /> <span>Import ZIP</span>
             <input
               id="import-zip-input"
               type="file"
@@ -418,6 +416,7 @@ export const WorkbenchFileManager: React.FC<{
                             // console.log('View button clicked:', file.name, 'Setting viewingFile state')
                             setViewingFile({ ...file, content })
                             setEditingFile(null) // Close editor if open
+                            onOpenFile?.()
                           }}
                           className="p-1.5 hover:bg-primary/20 rounded text-muted-foreground hover:text-primary transition-colors"
                           title="View"
@@ -429,6 +428,7 @@ export const WorkbenchFileManager: React.FC<{
                           onClick={() => {
                             setEditingFile(file)
                             setViewingFile(null) // Close viewer if open
+                            onOpenFile?.()
                           }}
                           className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors"
                           title="Edit"
