@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useId } from 'react'
-import { BlockFrame, RoleButton } from '@/components/grammar'
+import { useId, useState, type ReactNode } from 'react'
+import {
+  BlockFrame,
+  FramePanel,
+  PairedSlider,
+  PickerField,
+  RecordExportBar,
+  RoleButton,
+} from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import {
   MIN_PRODUCT_COUNT,
   MAX_PRODUCT_COUNT,
 } from '@/components/PKILearning/modules/PQCBusinessCase/components/roiProductCount'
+import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 import { BREACH_INDUSTRIES } from '../lib/breachIndustries'
 
 interface StarterField {
@@ -36,26 +44,178 @@ const fields: Record<string, StarterField> = {
   'infra-modernization-planner': { label: 'HSM inventory', type: 'text' },
 }
 
+interface NumberAssumption {
+  key: string
+  label: string
+  min: number
+  max: number
+  step: number
+  suffix?: string
+  prefix?: string
+}
+const financialFields: Record<string, NumberAssumption[]> = {
+  'roi-calculator': [
+    {
+      key: 'costPerProduct',
+      label: 'Capex per product',
+      min: 25000,
+      max: 200000,
+      step: 5000,
+      prefix: '$',
+    },
+    {
+      key: 'annualOpexPct',
+      label: 'Annual opex (% of capex)',
+      min: 0,
+      max: 40,
+      step: 1,
+      suffix: '%',
+    },
+    { key: 'hndlExposurePct', label: 'HNDL exposure', min: 0, max: 100, step: 1, suffix: '%' },
+    {
+      key: 'crqcAttackerUpliftPct',
+      label: 'Post-CRQC attacker uplift',
+      min: 0,
+      max: 100,
+      step: 1,
+      suffix: '%',
+    },
+    {
+      key: 'detectionTimelineUpliftPct',
+      label: 'Detection-timeline uplift',
+      min: 0,
+      max: 100,
+      step: 1,
+      suffix: '%',
+    },
+    {
+      key: 'breachProbability',
+      label: 'Annual breach probability',
+      min: 0,
+      max: 50,
+      step: 0.1,
+      suffix: '%',
+    },
+  ],
+  'cost-model-explorer': [
+    { key: 'systems', label: 'Systems in scope', min: 10, max: 5000, step: 10 },
+    {
+      key: 'itBudgetAnnual',
+      label: 'Annual IT budget',
+      min: 5000000,
+      max: 500000000,
+      step: 5000000,
+      prefix: '$',
+    },
+    { key: 'complexity', label: 'Complexity / legacy factor', min: 0.5, max: 2, step: 0.1 },
+    { key: 'horizonYears', label: 'Planning horizon', min: 1, max: 10, step: 1, suffix: 'years' },
+  ],
+}
+export type ModelAssumptions = Record<string, number>
+
 export function BlankModelInputs({
   tool,
   onStart,
+  starts,
 }: {
   tool: string
-  onStart: (value: string) => void
+  starts: ReactNode
+  onStart: (value?: string, assumptions?: ModelAssumptions, tier?: string) => void
 }) {
   const id = useId()
   const field = fields[tool]
+  const [values, setValues] = useState<ModelAssumptions>({})
+  const [primary, setPrimary] = useState('')
+  const [tier, setTier] = useState('')
+  const financial = financialFields[tool]
+  const clear = (key: string) =>
+    setValues((previous) => {
+      const next = { ...previous }
+      delete next[key]
+      return next
+    })
+  const unavailable = () => {}
+  const blankNotice = (
+    <BlockFrame
+      title="Model inputs"
+      hideTitle
+      status="empty"
+      emptyTitle={
+        tool === 'infra-modernization-planner' ? 'Nothing checked yet.' : 'No assumptions yet.'
+      }
+      emptyNote="Load the sample or start typing."
+    />
+  )
+  const record = (
+    <RecordExportBar
+      disabled
+      onSave={unavailable}
+      onCopy={unavailable}
+      onPrint={unavailable}
+      downloads={[{ id: 'markdown', label: 'Markdown', onSelect: unavailable }]}
+    />
+  )
+  if (financial)
+    return (
+      <div className="space-y-3">
+        <FramePanel label="Assumptions" as="section">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              const initial =
+                tool === 'cost-model-explorer' && values.systems !== undefined
+                  ? String(values.systems)
+                  : primary || undefined
+              onStart(initial, values, tier || undefined)
+            }}
+          >
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {tool === 'roi-calculator' && (
+                <label htmlFor={id} className="type-small">
+                  {field.label}
+                  <Input
+                    id={id}
+                    name="initialValue"
+                    type="number"
+                    min={field.min}
+                    max={field.max}
+                    value={primary}
+                    onChange={(event) => setPrimary(event.target.value)}
+                  />
+                </label>
+              )}
+              {financial.map(({ key, ...definition }) => (
+                <PairedSlider
+                  key={key}
+                  id={id + key}
+                  {...definition}
+                  value={values[key] ?? null}
+                  onChange={(value) => setValues((previous) => ({ ...previous, [key]: value }))}
+                  onClear={() => clear(key)}
+                />
+              ))}
+              {tool === 'roi-calculator' && (
+                <PickerField
+                  id={id + 'tier'}
+                  label="Organization size"
+                  value={tier}
+                  options={ORG_SIZE_TIER_OPTIONS.map((item) => ({ ...item }))}
+                  onChange={setTier}
+                />
+              )}
+            </div>
+            <RoleButton type="submit" disabled={!primary && !tier && !Object.keys(values).length}>
+              Use these inputs
+            </RoleButton>
+          </form>
+        </FramePanel>
+        {blankNotice}
+        {starts}
+        {record}
+      </div>
+    )
   return (
     <div className="space-y-3">
-      <BlockFrame
-        title="Model inputs"
-        hideTitle
-        status="empty"
-        emptyTitle={
-          tool === 'infra-modernization-planner' ? 'Nothing checked yet.' : 'No assumptions yet.'
-        }
-        emptyNote="Load the sample or start typing."
-      />
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
@@ -97,6 +257,9 @@ export function BlankModelInputs({
         </div>
         <RoleButton type="submit">Use this input</RoleButton>
       </form>
+      {blankNotice}
+      {starts}
+      {record}
     </div>
   )
 }

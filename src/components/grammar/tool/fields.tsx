@@ -33,7 +33,9 @@ export interface PairedSliderProps {
   min: number
   max: number
   step?: number
-  value: number
+  /** Null leaves the exact-value input empty until the reader supplies an assumption. */
+  value: number | null
+  onClear?: () => void
   onChange: (value: number) => void
   /** Sits inside the number field before the value: "$". */
   prefix?: string
@@ -62,6 +64,7 @@ export function PairedSlider({
   step = 1,
   value,
   onChange,
+  onClear,
   prefix,
   suffix,
   formatEnd,
@@ -71,16 +74,19 @@ export function PairedSlider({
   disabled,
   className,
 }: PairedSliderProps) {
-  const [text, setText] = React.useState(String(value))
+  const [text, setText] = React.useState(value === null ? '' : String(value))
   const [focused, setFocused] = React.useState(false)
   // Follow the value from outside (the slider, a reset) while the number field is not being typed in.
   React.useEffect(() => {
-    if (!focused) setText(String(value))
+    if (!focused) setText(value === null ? '' : String(value))
   }, [value, focused])
 
   const commitText = (raw: string) => {
     setText(raw)
-    if (raw.trim() === '') return
+    if (raw.trim() === '') {
+      onClear?.()
+      return
+    }
     const n = Number(raw)
     // A typed value inside the range is taken as it is typed; out-of-range waits for blur.
     if (Number.isFinite(n) && n >= min && n <= max) onChange(n)
@@ -89,7 +95,7 @@ export function PairedSlider({
     setFocused(false)
     const n = Number(text)
     if (text.trim() === '' || !Number.isFinite(n)) {
-      setText(String(value))
+      setText(value === null ? '' : String(value))
       return
     }
     const next = clamp(n, min, max)
@@ -113,7 +119,8 @@ export function PairedSlider({
             min={min}
             max={max}
             step={step}
-            value={clamp(value, min, max)}
+            value={clamp(value ?? min, min, max)}
+            aria-valuetext={value === null ? 'Not set' : undefined}
             disabled={disabled}
             data-workshop-target={rangeTarget}
             onChange={(e) => onChange(Number(e.target.value))}

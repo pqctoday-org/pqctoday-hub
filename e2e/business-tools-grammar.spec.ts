@@ -134,12 +134,27 @@ for (const model of modelStarts) {
     await page.goto(`/business/tools/${model.slug}`)
     await page.getByRole('button', { name: 'Start blank', exact: true }).first().click()
     const exports = page.locator('[data-slot-part="export-bar"]')
-    await expect(exports).toHaveCount(0)
-    const input = page.locator('form [name="initialValue"]')
+    await expect(exports.first().getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+    const input =
+      model.slug === 'cost-model-explorer'
+        ? page.getByRole('spinbutton', { name: 'Systems in scope', exact: true })
+        : page.locator('form [name="initialValue"]')
     await expect(input).toHaveValue('')
     if (model.slug === 'breach-simulator') await input.selectOption(model.value)
     else await input.fill(model.value)
-    await page.getByRole('button', { name: 'Use this input' }).click()
+    if (model.slug === 'roi-calculator') {
+      await page
+        .getByRole('spinbutton', { name: 'Annual opex (% of capex)', exact: true })
+        .fill('0')
+      await page.getByRole('spinbutton', { name: 'Capex per product', exact: true }).fill('80000')
+    }
+    if (model.slug === 'cost-model-explorer') {
+      await page
+        .getByRole('spinbutton', { name: 'Complexity / legacy factor', exact: true })
+        .fill('1.8')
+      await page.getByRole('spinbutton', { name: 'Planning horizon', exact: true }).fill('8')
+    }
+    await page.getByRole('button', { name: /Use (?:this input|these inputs)/ }).click()
     await exports.first().getByRole('button', { name: 'Save', exact: true }).click()
     const savedValue = () =>
       page.evaluate(({ type, field }) => {
@@ -151,7 +166,7 @@ for (const model of modelStarts) {
       }, model)
     await expect.poll(savedValue).toBe(model.value)
     await page.getByRole('button', { name: 'Start blank', exact: true }).first().click()
-    await expect(exports).toHaveCount(0)
+    await expect(exports.first().getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
     await page.reload()
     await expect(exports.first()).toBeVisible()
     await expect.poll(savedValue).toBe(model.value)

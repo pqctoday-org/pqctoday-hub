@@ -46,7 +46,7 @@ import { businessToolsBackHref } from './lib/businessToolsBackLink'
 import { withFinalStop } from '@/utils/finalStop'
 import { businessCheckQuestions } from './lib/businessCheckQuestions'
 import { ToolSeedContext, useToolSeedStore } from './lib/toolSeedContext'
-import { BlankModelInputs } from './widgets/BlankModelInputs'
+import { BlankModelInputs, type ModelAssumptions } from './widgets/BlankModelInputs'
 import { WorkedExampleText } from './lib/workedExampleText'
 import { businessToolRelations } from '@/data/toolRelations'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
@@ -76,6 +76,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   // registered before unmounting its inputs, calculations and export controls.
   const [blankModel, setBlankModel] = useState<{ assessment: boolean; note?: string } | null>(null)
   const [initialModelInput, setInitialModelInput] = useState<string>()
+  const [initialAssumptions, setInitialAssumptions] = useState<ModelAssumptions>()
+  const [initialTier, setInitialTier] = useState<string>()
   const pendingStart = useRef<'loadSample' | 'seedFromAssessment' | null>(null)
   useEffect(() => {
     const action = pendingStart.current
@@ -153,6 +155,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const clearModel = () =>
     setBlankModel({ assessment: Boolean(seedFromAssessment), note: seedNote })
   const startModel = (method: 'loadSample' | 'seedFromAssessment') => {
+    setInitialAssumptions(undefined)
+    setInitialTier(undefined)
     setInitialModelInput(undefined)
     pendingStart.current = method
     setBlankModel(null)
@@ -394,17 +398,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
             header={header}
             notice={notice || undefined}
             seeded={
-              blankModel ? (
-                <SeededFromLine
-                  sources={[]}
-                  onLoadSample={() => startModel('loadSample')}
-                  onSeedFromAssessment={
-                    blankModel.assessment ? () => startModel('seedFromAssessment') : undefined
-                  }
-                  seedNote={blankModel.note}
-                  assessmentReady={assessmentReady}
-                />
-              ) : seedSources.length > 0 || loadSample || seedFromAssessment ? (
+              !blankModel && (seedSources.length > 0 || loadSample || seedFromAssessment) ? (
                 <SeededFromLine
                   sources={seedSources}
                   details={seedDetails}
@@ -428,7 +422,20 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
               blankModel ? (
                 <BlankModelInputs
                   tool={tool.id}
-                  onStart={(value) => {
+                  starts={
+                    <SeededFromLine
+                      sources={[]}
+                      onLoadSample={() => startModel('loadSample')}
+                      onSeedFromAssessment={
+                        blankModel.assessment ? () => startModel('seedFromAssessment') : undefined
+                      }
+                      seedNote={blankModel.note}
+                      assessmentReady={assessmentReady}
+                    />
+                  }
+                  onStart={(value, assumptions, tier) => {
+                    setInitialAssumptions(assumptions)
+                    setInitialTier(tier)
                     setInitialModelInput(value)
                     setBlankModel(null)
                   }}
@@ -456,7 +463,11 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                   >
                     {Comp && (
                       <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-                        <Comp initialModelInput={initialModelInput} />
+                        <Comp
+                          initialModelInput={initialModelInput}
+                          initialAssumptions={initialAssumptions}
+                          initialTier={initialTier}
+                        />
                       </ScenarioComparisonProvider>
                     )}
                   </Suspense>

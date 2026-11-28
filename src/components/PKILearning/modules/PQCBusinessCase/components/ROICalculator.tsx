@@ -107,10 +107,17 @@ interface TornadoRow {
 
 interface ROICalculatorProps {
   initialModelInput?: string
+  initialAssumptions?: Record<string, number>
+  initialTier?: string
   onOutput?: (output: ROIOutput) => void
 }
 
-export const ROICalculator: React.FC<ROICalculatorProps> = ({ initialModelInput, onOutput }) => {
+export const ROICalculator: React.FC<ROICalculatorProps> = ({
+  initialModelInput,
+  initialAssumptions,
+  initialTier,
+  onOutput,
+}) => {
   const data = useExecutiveModuleData()
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const industryBreachBaseline = resolveIndustryBreachBaseline(data.industry)
@@ -167,12 +174,21 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({ initialModelInput,
     // model saved before a field was added (e.g. orgSizeTier) still round-trips
     // without a crash or an undefined value reaching the UI.
     const defaults = computeDefaultAssumptions()
-    if (initialModelInput)
+    if (initialModelInput || initialAssumptions || initialTier) {
+      const orgSizeTier =
+        ORG_SIZE_TIER_OPTIONS.find((option) => option.value === initialTier)?.value ??
+        defaults.orgSizeTier
       return {
         ...defaults,
-        productsToMigrate: Number(initialModelInput),
-        productsSource: 'entered',
+        ...initialAssumptions,
+        orgSizeTier,
+        breachProbability:
+          initialAssumptions?.breachProbability ?? ANNUAL_BREACH_PROBABILITY_PCT[orgSizeTier],
+        ...(initialModelInput
+          ? { productsToMigrate: Number(initialModelInput), productsSource: 'entered' as const }
+          : {}),
       }
+    }
     if (!savedAssumptions) return defaults
     const merged = { ...defaults, ...savedAssumptions }
     const savedCount = savedAssumptions.productsToMigrate
