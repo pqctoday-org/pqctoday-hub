@@ -14,6 +14,7 @@ import {
   MAX_PRODUCT_COUNT,
 } from '@/components/PKILearning/modules/PQCBusinessCase/components/roiProductCount'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
+import { CrqcBlankInputs } from './CrqcBlankInputs'
 import { SkillsTeamBlankInputs } from './SkillsTeamBlankInputs'
 import { InfrastructureBlankInputs } from './InfrastructureBlankInputs'
 import { BREACH_INDUSTRIES } from '../lib/breachIndustries'
@@ -168,6 +169,14 @@ export function BlankModelInputs({
       />
     </FramePanel>
   )
+  if (tool === 'crqc-scenario')
+    return (
+      <div className="space-y-3">
+        <CrqcBlankInputs onStart={(choices) => onStart(undefined, undefined, undefined, choices)} />
+        {blankNotice}
+        {record}
+      </div>
+    )
   if (tool === 'skills-team-plan')
     return (
       <div className="space-y-3">
