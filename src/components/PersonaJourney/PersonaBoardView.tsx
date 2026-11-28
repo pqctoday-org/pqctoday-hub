@@ -220,7 +220,12 @@ export function PersonaBoardView({
   // The one filter row: the role's steps, one chosen (they switch the whole board).
   const stepChoice = (
     <div data-filter-part className="flex flex-col gap-1.5">
-      <h2 className="type-block-title">Your path as {persona.label}</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+        <h2 className="type-block-title">Your path as {persona.label}</h2>
+        <span className="type-small hidden text-muted-foreground md:inline">
+          Role-board steps, by phase
+        </span>
+      </div>
       <ChoiceChips
         arrows={!phone}
         className="gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5"
@@ -302,11 +307,16 @@ export function PersonaBoardView({
       <div className="flex flex-col gap-3">
         {phone && (
           <>
+            <p className="type-eyebrow">{board.heroEyebrow}</p>
             {forYou?.content}
             <p>{board.sub}</p>
           </>
         )}
-        {liveBadgeText && <Chip family="category" word={liveBadgeText} />}
+        {liveBadgeText && (
+          <div className="w-fit">
+            <Chip family="category" word={liveBadgeText} />
+          </div>
+        )}
         {personaId === 'developer' && <DeveloperPythonEntry />}
         {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
         {proofChips}
