@@ -3,8 +3,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { vi } from 'vitest'
 
-/** The two knowledge files the Assistant may fetch, and nothing else. */
-export const KNOWLEDGE_URLS = ['/data/knowledge-core.json', '/data/knowledge-text.json']
+/** The knowledge files the Assistant may fetch (base core, text, and patents shard), and nothing else. */
+export const KNOWLEDGE_URLS = [
+  '/data/knowledge-core.json',
+  '/data/knowledge-core-patents.json',
+  '/data/knowledge-text.json',
+]
 
 export interface FetchLog {
   urls: string[]

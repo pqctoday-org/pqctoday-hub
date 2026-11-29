@@ -16,7 +16,7 @@ import {
   type AssistantRowAction,
   type AssistantSource,
 } from './contract'
-import { loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
 import { buildEngineInput } from './buildEngine'
 import patternFile from './data/answer.generated.json'
@@ -79,6 +79,10 @@ export function directValueFits(
 
 async function load(): Promise<Loaded> {
   const [reader, text] = await Promise.all([loadKnowledgeReader(), loadKnowledgeText()])
+  // Load the patents shard lazily for the Assistant (questions and releases are omitted from Assistant answers).
+  if (reader.core.shards?.patents) {
+    await ensureKnowledgeShard('patents').catch(() => undefined)
+  }
   const { model, catalogue, statements } = buildEngineInput(reader.core, text)
   class GuardedAnswerer extends Answerer {
     override direct(question: string, reading: Reading) {
