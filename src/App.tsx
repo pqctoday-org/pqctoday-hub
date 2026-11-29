@@ -25,7 +25,7 @@ import { LearningActivityBoundary } from './components/PKILearning/LearningActiv
 import { ReadingRouteLoading } from './components/ReadingRouteLoading'
 import { ExploreRouteLoading } from './components/Explore/ExploreRouteLoading'
 import { LearnRouteBoundary } from './components/PKILearning/LearnRouteBoundary'
-import { NotFoundView } from './components/NotFound/NotFoundView'
+import { HtmlSuffixFallback } from './components/NotFound/HtmlSuffixFallback'
 import { PrerenderRouteState } from './seo/PrerenderRouteState'
 import { EmbedLayout } from './components/Layout/EmbedLayout'
 import { EmbedRouteGuard } from './embed/EmbedRouteGuard'
@@ -677,8 +677,8 @@ function App() {
               }
             />
             {commonRoutes}
-            {/* An address with no page: say so (noindex), instead of silently showing the home page. */}
-            <Route path="*" element={<NotFoundView />} />
+            {/* Redirect prerendered *.html paths (e.g. /changelog.html) to their SPA route; otherwise render NotFoundView (noindex). */}
+            <Route path="*" element={<HtmlSuffixFallback />} />
           </Route>
         </Routes>
       </Suspense>
