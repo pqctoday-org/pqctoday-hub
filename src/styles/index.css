@@ -192,7 +192,9 @@
      inset. Single source of truth — MobileWorkshopDock's two `bottom:
      var(--mobile-nav-height)` offsets and MainLayout's scroll clearance
      both read this same var, so fixing it here keeps all three in sync. */
-  --mobile-nav-height: calc(55px + max(22px, env(safe-area-inset-bottom)));
+  /* The bottom gap is only what the phone itself needs (the iPhone home bar), with a
+     4 px floor; the old 22 px floor left an empty strip under the tabs on every phone. */
+  --mobile-nav-height: calc(55px + max(4px, env(safe-area-inset-bottom)));
 }
 
 /* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar

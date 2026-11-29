@@ -71,6 +71,12 @@ export interface RetainOptions {
   maxBytes?: number
   dryRun?: boolean
   log?: (message: string) => void
+  /**
+   * The site version being deployed (package.json). Written into the list; when the live
+   * list names the same version, this deploy is a redeploy of the live release, so the
+   * files that release was carrying are carried again instead of being dropped.
+   */
+  version?: string
 }
 
 export interface RetainResult {
@@ -193,8 +199,13 @@ function readOwnManifest(dist: string): { built: string[]; carried: string[] } |
   }
 }
 
-function writeManifest(dist: string, built: string[], carried: string[]): void {
-  const body = { schema: 1, built: [...built].sort(), carried: [...carried].sort() }
+function writeManifest(dist: string, built: string[], carried: string[], version?: string): void {
+  const body = {
+    schema: 1,
+    ...(version ? { version } : {}),
+    built: [...built].sort(),
+    carried: [...carried].sort(),
+  }
   writeFileSync(join(dist, MANIFEST_NAME), JSON.stringify(body, null, 2) + '\n')
 }
 
@@ -226,7 +237,7 @@ export async function retainLiveAssets(opts: RetainOptions): Promise<RetainResul
   result.built = built
   if (!dryRun) {
     try {
-      writeManifest(dist, built, priorCarried)
+      writeManifest(dist, built, priorCarried, opts.version)
     } catch (err) {
       log(`retain-live-assets: could not write ${MANIFEST_NAME}: ${String(err)}`)
     }
@@ -255,11 +266,25 @@ export async function retainLiveAssets(opts: RetainOptions): Promise<RetainResul
   let previous: string[] | null = null
   if (manifestRes && manifestRes.status === 200) {
     try {
-      const parsed = JSON.parse(manifestRes.text) as { built?: unknown }
+      const parsed = JSON.parse(manifestRes.text) as {
+        built?: unknown
+        carried?: unknown
+        version?: unknown
+      }
       if (Array.isArray(parsed.built)) {
-        previous = parsed.built.filter(
-          (n): n is string => typeof n === 'string' && SAFE_ASSET.test(n)
-        )
+        const safe = (v: unknown[]) =>
+          v.filter((n): n is string => typeof n === 'string' && SAFE_ASSET.test(n))
+        previous = safe(parsed.built)
+        // A redeploy of the same release (for example a hand-started deploy followed by the
+        // one main-branch CI starts): the live release's own carried files are the release
+        // before it, which visitors may still hold, so they stay.
+        if (opts.version && parsed.version === opts.version && Array.isArray(parsed.carried)) {
+          const again = safe(parsed.carried)
+          previous.push(...again)
+          log(
+            `retain-live-assets: redeploy of ${opts.version}; keeping its ${again.length} carried files`
+          )
+        }
       }
     } catch {
       previous = null
@@ -373,7 +398,7 @@ export async function retainLiveAssets(opts: RetainOptions): Promise<RetainResul
 
   if (!dryRun) {
     try {
-      writeManifest(dist, built, [...new Set([...priorCarried, ...result.carried])])
+      writeManifest(dist, built, [...new Set([...priorCarried, ...result.carried])], opts.version)
     } catch (err) {
       log(`retain-live-assets: could not update ${MANIFEST_NAME}: ${String(err)}`)
     }
@@ -391,8 +416,18 @@ function arg(name: string, fallback: string): string {
 
 async function main(): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url))
+  let version: string | undefined
+  try {
+    const pkg = JSON.parse(readFileSync(join(here, '..', '..', 'package.json'), 'utf8')) as {
+      version?: unknown
+    }
+    if (typeof pkg.version === 'string') version = pkg.version
+  } catch {
+    version = undefined
+  }
   try {
     await retainLiveAssets({
+      version,
       site: arg('--site', 'https://www.pqctoday.com'),
       dist: arg('--dist', join(here, '..', '..', 'dist')),
       maxBytes: Number(arg('--max-mb', '150')) * 1024 * 1024,
