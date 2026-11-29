@@ -19,7 +19,12 @@ import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
 import { CheckYourself, ContentsRail, ProvenanceLine, RoleButton } from '@/components/grammar'
-import { FOLD_VIEW_ENABLED, READER_ATTR, READER_MAP_TOP_CLASS } from './readerConfig'
+import {
+  FOLD_VIEW_ENABLED,
+  READER_ATTR,
+  READER_MAP_TOP_CLASS,
+  READER_SCROLL_MARGIN_PX,
+} from './readerConfig'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { SECTION_SLOTS, sectionSlotsFor, type SectionSlotTable } from './sectionSlots'
@@ -87,8 +92,15 @@ export function LearnReader({
     let raf = 0
     const measure = () => {
       raf = 0
-      // the line a section's top crosses to become the current one: a little under the top of the page
-      const line = 160
+      // The line a section's top crosses to become the current one: a little under the place where a
+      // jump lands a section (the top of the page's own scroll area, which starts below the app header,
+      // plus the sections' scroll margin), so a section brought in by a link or the rail is current.
+      let area: HTMLElement | null = root.parentElement
+      while (area && !/(auto|scroll)/.test(getComputedStyle(area).overflowY)) {
+        area = area.parentElement
+      }
+      const areaTop = area ? Math.max(area.getBoundingClientRect().top, 0) : 0
+      const line = areaTop + READER_SCROLL_MARGIN_PX + 64
       let current = -1
       sections.forEach((s, i) => {
         const el = sectionElement(root, s.id)
@@ -195,7 +207,10 @@ export function LearnReader({
       if (!el) continue
       const host = document.createElement('div')
       host.setAttribute('data-section-slots', id)
-      const tick = el.querySelector('[data-section-control]')
+      // The tick of a plain anchored section sits in a host injected by LearnSection
+      // (`data-section-read="injected"`, a separate root that may not have drawn the tick yet): the
+      // slots go in front of that host, so the tick stays the last thing in the section.
+      const tick = el.querySelector('[data-section-read="injected"], [data-section-control]')
       const parent = tick?.parentElement ?? el
       parent.insertBefore(host, tick ?? null)
       made.push({ id, host })

@@ -121,7 +121,11 @@ test('save → reload the page → load the saved pipeline → run green', async
 
   const uniqueName = `e2e-kmip-save-${Date.now()}`
   await page.getByLabel('Pipeline name').fill(uniqueName)
-  await page.getByRole('button', { name: 'Save' }).click()
+  // The pipeline's own Save sits in the Developer panel; the tool frame's run record has another.
+  await page
+    .getByRole('tabpanel', { name: 'Developer' })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
   await expect(page.getByText(`Saved "${uniqueName}"`)).toBeVisible()
 
   // Reload preserves ?tab=dev (URL-synced) — Dev is a top-level tab now.

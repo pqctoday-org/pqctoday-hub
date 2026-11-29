@@ -32,7 +32,7 @@ for (const width of [1280, 390]) {
     })
     await page.goto('/playground/lms-hss')
     await expect(
-      page.getByRole('heading', { name: 'Stateful Hash Signatures', exact: true })
+      page.getByRole('heading', { level: 1, name: 'Stateful Hash Signatures', exact: true })
     ).toBeVisible({ timeout: 30_000 })
     await expectNoSeriousAxeViolations(page)
 

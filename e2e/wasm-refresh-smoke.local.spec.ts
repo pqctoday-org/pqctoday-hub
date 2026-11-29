@@ -64,7 +64,7 @@ test('KMIP3.0 Command Lab + Policy plane render cleanly on the refreshed bundle'
   // The OASIS corpus is a palette source inside the Dev tab's pipeline
   // builder (2026-09-01 restructure — see
   // kmip3-corpus-palette-plan-09012026.md), not its own sub-tab any more.
-  await tabs.getByRole('tab', { name: 'Dev', exact: true }).click()
+  await tabs.getByRole('tab', { name: 'Developer', exact: true }).click()
   // 2026-09-02: the palette source is a 2-way toggle (Standard/Corpus), not
   // a dropdown any more — one click on its own tab, not open-then-select.
   await page

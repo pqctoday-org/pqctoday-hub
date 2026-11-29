@@ -21,6 +21,7 @@ import { ClaimLine, AnalysisLine, ReadingNote } from './ClaimLine'
 import {
   ASSURANCE_REGIMES,
   CONTROL_ROWS,
+  type ControlRow,
   EVALUATION_QUESTIONS,
   INSURER_AUDITOR_MATRIX,
   JURISDICTION_PROFILES,
@@ -30,6 +31,76 @@ import {
 interface IntroductionProps {
   onNavigateToWorkshop: (stepIndex?: number) => void
 }
+
+/**
+ * The takeaways matrix, in two halves of six controls: at the reader's width the whole matrix is
+ * taller than a section may be (decision D2), so each half is a step of the section.
+ */
+const TAKEAWAY_GROUPS: readonly (readonly ControlRow[])[] = [
+  CONTROL_ROWS.slice(0, 6),
+  CONTROL_ROWS.slice(6),
+]
+
+const TakeawaysTable: React.FC<{ rows: readonly ControlRow[] }> = ({ rows }) => (
+  <div className="overflow-x-auto rounded-lg border border-border">
+    <table className="w-full text-xs text-left">
+      <thead className="bg-muted/70 text-foreground border-b border-border">
+        <tr>
+          <th className="p-2.5 font-semibold">Control (Module Link)</th>
+          <th className="p-2.5 font-semibold">EU (MiCA + DORA)</th>
+          <th className="p-2.5 font-semibold">HK (SFC)</th>
+          <th className="p-2.5 font-semibold">Insurer Asks (Market Practice)</th>
+          <th className="p-2.5 font-semibold">Auditor Tests (Market Practice)</th>
+          <th className="p-2.5 font-semibold">Example Evidence</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">
+        {rows.map((ctrl) => {
+          const euCell = JURISDICTION_PROFILES[0].cells[ctrl.id]
+          const hkCell = JURISDICTION_PROFILES[1].cells[ctrl.id]
+          const mp = INSURER_AUDITOR_MATRIX[ctrl.id]
+          return (
+            <tr key={ctrl.id} className="align-top">
+              <td className="p-2.5 font-medium text-foreground">
+                <div>{ctrl.label}</div>
+                <div className="text-[11px] text-muted-foreground">{ctrl.moduleLink}</div>
+              </td>
+              <td className="p-2.5 text-muted-foreground">
+                {euCell.notStated ? (
+                  <span className="italic">Not stated</span>
+                ) : (
+                  <>
+                    <span className="font-medium text-foreground">{euCell.citation}:</span>{' '}
+                    {euCell.text}
+                  </>
+                )}
+              </td>
+              <td className="p-2.5 text-muted-foreground">
+                {hkCell.notStated ? (
+                  <span className="italic">Not stated</span>
+                ) : (
+                  <>
+                    <span className="font-medium text-foreground">{hkCell.citation}:</span>{' '}
+                    {hkCell.text}
+                  </>
+                )}
+              </td>
+              <td className="p-2.5 text-muted-foreground">
+                <span className="font-medium text-foreground">{mp.insurerAsks.sourceLabel}:</span>{' '}
+                {mp.insurerAsks.text}
+              </td>
+              <td className="p-2.5 text-muted-foreground">
+                <span className="font-medium text-foreground">{mp.auditorTests.sourceLabel}:</span>{' '}
+                {mp.auditorTests.text}
+              </td>
+              <td className="p-2.5 text-muted-foreground">{mp.evidenceExample}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  </div>
+)
 
 export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
   onNavigateToWorkshop,
@@ -408,86 +479,35 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
       </section>
 
       {/* Section 9C: Takeaways Matrix */}
-      <section id="takeaways" data-learn-section="takeaways" className="glass-panel p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <ClipboardList size={20} aria-hidden="true" />
+      <section id="takeaways" data-learn-section="takeaways" className="glass-panel p-6">
+        <SubsectionSteps steps="auto" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <ClipboardList size={20} aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-foreground">
+                9C. Takeaways: Control × Regulatory Anchors × Market-Practice Assurance
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Compact reference mapping each custody control across representative regulatory
+                anchors (EU MiCA/DORA &amp; HK SFC shown; compare all 8 profiles side by side in
+                W11), insurer questions (market practice), auditor tests (market practice), and
+                typical evidence artifacts.
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-foreground">
-              9C. Takeaways: Control × Regulatory Anchors × Market-Practice Assurance
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Compact reference mapping each custody control across representative regulatory
-              anchors (EU MiCA/DORA &amp; HK SFC shown; compare all 8 profiles side by side in W11),
-              insurer questions (market practice), auditor tests (market practice), and typical
-              evidence artifacts.
-            </p>
-          </div>
-        </div>
 
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-muted/70 text-foreground border-b border-border">
-              <tr>
-                <th className="p-2.5 font-semibold">Control (Module Link)</th>
-                <th className="p-2.5 font-semibold">EU (MiCA + DORA)</th>
-                <th className="p-2.5 font-semibold">HK (SFC)</th>
-                <th className="p-2.5 font-semibold">Insurer Asks (Market Practice)</th>
-                <th className="p-2.5 font-semibold">Auditor Tests (Market Practice)</th>
-                <th className="p-2.5 font-semibold">Example Evidence</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {CONTROL_ROWS.map((ctrl) => {
-                const euCell = JURISDICTION_PROFILES[0].cells[ctrl.id]
-                const hkCell = JURISDICTION_PROFILES[1].cells[ctrl.id]
-                const mp = INSURER_AUDITOR_MATRIX[ctrl.id]
-                return (
-                  <tr key={ctrl.id} className="align-top">
-                    <td className="p-2.5 font-medium text-foreground">
-                      <div>{ctrl.label}</div>
-                      <div className="text-[11px] text-muted-foreground">{ctrl.moduleLink}</div>
-                    </td>
-                    <td className="p-2.5 text-muted-foreground">
-                      {euCell.notStated ? (
-                        <span className="italic">Not stated</span>
-                      ) : (
-                        <>
-                          <span className="font-medium text-foreground">{euCell.citation}:</span>{' '}
-                          {euCell.text}
-                        </>
-                      )}
-                    </td>
-                    <td className="p-2.5 text-muted-foreground">
-                      {hkCell.notStated ? (
-                        <span className="italic">Not stated</span>
-                      ) : (
-                        <>
-                          <span className="font-medium text-foreground">{hkCell.citation}:</span>{' '}
-                          {hkCell.text}
-                        </>
-                      )}
-                    </td>
-                    <td className="p-2.5 text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {mp.insurerAsks.sourceLabel}:
-                      </span>{' '}
-                      {mp.insurerAsks.text}
-                    </td>
-                    <td className="p-2.5 text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {mp.auditorTests.sourceLabel}:
-                      </span>{' '}
-                      {mp.auditorTests.text}
-                    </td>
-                    <td className="p-2.5 text-muted-foreground">{mp.evidenceExample}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+          {TAKEAWAY_GROUPS.map((rows) => (
+            <ReaderSubsection
+              key={rows[0].id}
+              subsectionId={`takeaways-${rows[0].id}`}
+              title={`${rows[0].label} to ${rows[rows.length - 1].label}`}
+            >
+              <TakeawaysTable rows={rows} />
+            </ReaderSubsection>
+          ))}
+        </SubsectionSteps>
       </section>
     </div>
   )

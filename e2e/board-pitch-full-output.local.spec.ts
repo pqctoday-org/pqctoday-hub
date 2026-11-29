@@ -42,7 +42,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText(/Saved to Command Center/)).toBeVisible()
 
-    await page.getByRole('button', { name: 'Preview', exact: true }).click()
+    await page.getByRole('radio', { name: 'Preview', exact: true }).click()
     const preview = page.getByText(/Approve a two-gateway pilot with a capped \$240,000 budget\./)
     await expect(preview).toBeVisible()
     await expect(

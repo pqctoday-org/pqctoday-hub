@@ -26,11 +26,11 @@ for (const width of [1280, 390]) {
 
     await refresh.fill(String(year + 4))
     await expect(action).toBeVisible()
-    await expect(page.getByText(/1 still needs an interim action/)).toBeVisible()
+    await expect(page.getByText(/1 late refresh needs an interim action/)).toBeVisible()
     expect(await download()).toContain('Data center hardware: Interim action needed.')
 
     await action.fill(plan)
-    await expect(page.getByText(/1 still needs an interim action/)).toHaveCount(0)
+    await expect(page.getByText(/1 late refresh needs an interim action/)).toHaveCount(0)
     expect(await download()).toContain(`Data center hardware: ${plan}`)
 
     await refresh.fill(String(year + 3))

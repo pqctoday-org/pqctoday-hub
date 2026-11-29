@@ -55,13 +55,23 @@ for (const width of [1280, 390]) {
       } else {
         await actionButton.click()
       }
+      // The step's PKCS#11 calls sit behind "Show PKCS#11 calls" under the operation log.
+      const showCalls = page.getByRole('button', { name: 'Show PKCS#11 calls', exact: true })
+      const opened = await showCalls.isVisible()
+      if (opened) await showCalls.click()
       await expect(
         page.getByText(/C_GenerateKeyPair|C_DeriveKey|C_EncapsulateKey|C_DecapsulateKey/).first()
       ).toBeVisible({
         timeout: 30_000,
       })
+      // On a phone the calls open in a bottom sheet: close it before moving on.
+      const sheet = page.locator('[role="dialog"][aria-labelledby="mobile-sheet-title"]')
+      if (opened && width === 390) {
+        await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+        await expect(sheet).toBeHidden()
+      }
       if (index < actions.length - 1) {
-        await page.getByRole('button', { name: 'Next step' }).click()
+        await page.getByRole('button', { name: 'Next step', exact: true }).click()
       }
     }
 

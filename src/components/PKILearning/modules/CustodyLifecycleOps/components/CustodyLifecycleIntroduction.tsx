@@ -15,7 +15,11 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
-import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import {
+  ReaderSection,
+  ReaderSubsection,
+  SubsectionSteps,
+} from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, ReadingNote } from './ClaimLine'
 import { TAKEAWAYS_MATRIX } from '../data/lifecycleOpsData'
 
@@ -95,101 +99,118 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
       </section>
 
       {/* §5e. Rotation & Revocation */}
-      <section id="rotation-and-revocation" className="glass-panel p-6 space-y-4">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
-            <RefreshCw size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
-              5e. Rotation &amp; Revocation Across Key Types
-            </h2>
+      <section id="rotation-and-revocation" className="glass-panel p-6">
+        <SubsectionSteps steps="auto" className="space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3">
+              <RefreshCw size={22} className="text-primary shrink-0" aria-hidden="true" />
+              <h2 className="text-xl font-bold text-foreground">
+                5e. Rotation &amp; Revocation Across Key Types
+              </h2>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateToWorkshop(0)}
+              className="flex items-center gap-1.5"
+            >
+              Open W9 Matrix <ArrowRight size={14} aria-hidden="true" />
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateToWorkshop(0)}
-            className="flex items-center gap-1.5"
+          <ReaderSubsection
+            subsectionId="rotation-and-revocation-by-layer"
+            title="5e. Rotation & Revocation Across Key Types"
+            className="space-y-4"
           >
-            Open W9 Matrix <ArrowRight size={14} aria-hidden="true" />
-          </Button>
-        </div>
-        <p className="text-sm text-foreground/90">
-          Foundational digital-asset key concepts are in{' '}
-          <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
-          </Link>{' '}
-          and generic KMIP / SP 800-57 key-lifecycle states are in{' '}
-          <Link to="/learn/kms-pqc" className="text-primary hover:underline">
-            KMS &amp; PQC (LM-016)
-          </Link>
-          . In custody operations, revocation and rotation behave very differently depending on the
-          layer:
-        </p>
-        <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1.5">
-          <li>
-            <strong>Ordinary chain keys (Bitcoin UTXO &amp; Ethereum EOA):</strong> no revocation
-            exists. A key remains valid for as long as funds sit at its address. “Rotation” means
-            sweeping funds to pre-generated destination keys — which costs fees, takes time, becomes
-            a race after compromise, cannot move locked/staked assets until transferable, and cannot
-            stop future deposits to the old address. Pre-plan destination keys, sweep templates, and
-            quorum-protected emergency-sweep rules.
-          </li>
-          <li>
-            <strong>Revocable on-chain authorizations:</strong> ERC-20 allowances (
-            <code>approve</code>, EIP-2612 <code>permit</code>, Permit2) and EIP-7702 delegations
-            must be revoked on-chain — pausing off-chain withdrawals does not invalidate existing
-            on-chain authorizations.
-          </li>
-          <li>
-            <strong>Multisig &amp; smart accounts:</strong> Safe <code>OwnerManager.sol</code> and
-            ERC-4337 smart accounts rotate owners on-chain without moving funds (an account-design
-            property, not an ERC-4337 default). <em>Rule G1:</em> modules, guards, and upgrade keys
-            can bypass owner quorum unless equally constrained.
-          </li>
-          <li>
-            <strong>MPC share refresh is not key rotation:</strong> proactive refresh keeps the same
-            public key and address, so it does nothing against a compromised or quantum-exposed key
-            (which still needs a sweep). Refresh security assumes old-epoch shares are erased (§5k);
-            a retained threshold of old shares can still sign.
-          </li>
-          <li>
-            <strong>Removing a person or device:</strong> remove the approver from the quorum
-            (on-chain owner removal, MPC membership-change reshare, or HSM approver-key removal),
-            revoke device/API credentials, and re-verify threshold and separation rules.
-          </li>
-          <li>
-            <strong>Control-plane keys &amp; descriptors:</strong> approver keys, policy-signing
-            keys, TLS/mTLS certs, and HSM wrapping keys rotate via KMS/PKI (CRL per RFC 5280; OCSP
-            per RFC 6960 reports certificate status, not chain key status; platform attestation
-            roots are vendor-controlled). Rotating a wrapping key re-wraps data keys and is the
-            moment to upgrade backup envelopes. Clear-signing descriptors rely on wallet registry
-            freshness and ERC-8176 EAS revocation/expiry because ERC-7730 defines no expiry.
-          </li>
-          <li>
-            <strong>Incident-response order (Module A1 §3):</strong> stop the signing path → revoke
-            credentials and sessions → revoke on-chain allowances/delegations and sweep reachable
-            funds with pre-approved tooling → contact issuers/exchanges for freezes → rotate the
-            control plane.
-          </li>
-        </ul>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <ClaimLine id="DA-16.1a" chip="UTXO Keys" />
-          <ClaimLine id="DA-16.1b" chip="EOA Keys" />
-          <ClaimLine id="DA-16.2" chip="Smart-Account Rotation" />
-          <ClaimLine id="DA-16.4" chip="Old-Epoch Erasure" />
-          <ClaimLine id="DA-16.8a" chip="EIP-2612 Permits" />
-          <ClaimLine id="DA-16.8b" chip="EIP-7702 Delegations" />
-          <ClaimLine id="DA-16.8c" chip="Incident Evidence" />
-          <ClaimLine id="DA-16.5a" chip="RFC 5280 CRL" />
-          <ClaimLine id="DA-16.5b" chip="RFC 6960 OCSP" />
-          <ClaimLine id="DA-16.6a" chip="SP 800-57 R5 (Final)" />
-          <ClaimLine id="DA-16.6b" chip="SP 800-57 R6 (Draft)" />
-          <ClaimLine id="DA-17.9" chip="ERC-7730 Scope" />
-          <ClaimLine id="DA-13.7" chip="ERC-8176 Revocation" />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Quantum view: changing the signature algorithm and moving backup envelopes to post-quantum
-          wrapping are covered in Module B (Custody PQC Migration, optional further reading).
-        </p>
+            <p className="text-sm text-foreground/90">
+              Foundational digital-asset key concepts are in{' '}
+              <Link to="/learn/digital-assets" className="text-primary hover:underline">
+                Digital Assets (LM-045)
+              </Link>{' '}
+              and generic KMIP / SP 800-57 key-lifecycle states are in{' '}
+              <Link to="/learn/kms-pqc" className="text-primary hover:underline">
+                KMS &amp; PQC (LM-016)
+              </Link>
+              . In custody operations, revocation and rotation behave very differently depending on
+              the layer:
+            </p>
+            <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1.5">
+              <li>
+                <strong>Ordinary chain keys (Bitcoin UTXO &amp; Ethereum EOA):</strong> no
+                revocation exists. A key remains valid for as long as funds sit at its address.
+                “Rotation” means sweeping funds to pre-generated destination keys — which costs
+                fees, takes time, becomes a race after compromise, cannot move locked/staked assets
+                until transferable, and cannot stop future deposits to the old address. Pre-plan
+                destination keys, sweep templates, and quorum-protected emergency-sweep rules.
+              </li>
+              <li>
+                <strong>Revocable on-chain authorizations:</strong> ERC-20 allowances (
+                <code>approve</code>, EIP-2612 <code>permit</code>, Permit2) and EIP-7702
+                delegations must be revoked on-chain — pausing off-chain withdrawals does not
+                invalidate existing on-chain authorizations.
+              </li>
+              <li>
+                <strong>Multisig &amp; smart accounts:</strong> Safe <code>OwnerManager.sol</code>{' '}
+                and ERC-4337 smart accounts rotate owners on-chain without moving funds (an
+                account-design property, not an ERC-4337 default). <em>Rule G1:</em> modules,
+                guards, and upgrade keys can bypass owner quorum unless equally constrained.
+              </li>
+              <li>
+                <strong>MPC share refresh is not key rotation:</strong> proactive refresh keeps the
+                same public key and address, so it does nothing against a compromised or
+                quantum-exposed key (which still needs a sweep). Refresh security assumes old-epoch
+                shares are erased (§5k); a retained threshold of old shares can still sign.
+              </li>
+              <li>
+                <strong>Removing a person or device:</strong> remove the approver from the quorum
+                (on-chain owner removal, MPC membership-change reshare, or HSM approver-key
+                removal), revoke device/API credentials, and re-verify threshold and separation
+                rules.
+              </li>
+              <li>
+                <strong>Control-plane keys &amp; descriptors:</strong> approver keys, policy-signing
+                keys, TLS/mTLS certs, and HSM wrapping keys rotate via KMS/PKI (CRL per RFC 5280;
+                OCSP per RFC 6960 reports certificate status, not chain key status; platform
+                attestation roots are vendor-controlled). Rotating a wrapping key re-wraps data keys
+                and is the moment to upgrade backup envelopes. Clear-signing descriptors rely on
+                wallet registry freshness and ERC-8176 EAS revocation/expiry because ERC-7730
+                defines no expiry.
+              </li>
+              <li>
+                <strong>Incident-response order (Module A1 §3):</strong> stop the signing path →
+                revoke credentials and sessions → revoke on-chain allowances/delegations and sweep
+                reachable funds with pre-approved tooling → contact issuers/exchanges for freezes →
+                rotate the control plane.
+              </li>
+            </ul>
+          </ReaderSubsection>
+          <ReaderSubsection
+            subsectionId="rotation-and-revocation-sources"
+            title="Sources"
+            className="space-y-4"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <ClaimLine id="DA-16.1a" chip="UTXO Keys" />
+              <ClaimLine id="DA-16.1b" chip="EOA Keys" />
+              <ClaimLine id="DA-16.2" chip="Smart-Account Rotation" />
+              <ClaimLine id="DA-16.4" chip="Old-Epoch Erasure" />
+              <ClaimLine id="DA-16.8a" chip="EIP-2612 Permits" />
+              <ClaimLine id="DA-16.8b" chip="EIP-7702 Delegations" />
+              <ClaimLine id="DA-16.8c" chip="Incident Evidence" />
+              <ClaimLine id="DA-16.5a" chip="RFC 5280 CRL" />
+              <ClaimLine id="DA-16.5b" chip="RFC 6960 OCSP" />
+              <ClaimLine id="DA-16.6a" chip="SP 800-57 R5 (Final)" />
+              <ClaimLine id="DA-16.6b" chip="SP 800-57 R6 (Draft)" />
+              <ClaimLine id="DA-17.9" chip="ERC-7730 Scope" />
+              <ClaimLine id="DA-13.7" chip="ERC-8176 Revocation" />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Quantum view: changing the signature algorithm and moving backup envelopes to
+              post-quantum wrapping are covered in Module B (Custody PQC Migration, optional further
+              reading).
+            </p>
+          </ReaderSubsection>
+        </SubsectionSteps>
       </section>
 
       {/* §5f. Recovery & Inheritance */}

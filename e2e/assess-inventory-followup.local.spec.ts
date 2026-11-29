@@ -18,52 +18,49 @@ for (const width of [1280, 390]) {
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto('/assess?mode=quick')
-    const isPhone = width === 390
-    if (isPhone) await page.getByRole('button', { name: /^Fast track/ }).click()
-    const next = page.getByRole('button', { name: isPhone ? 'Next' : 'Continue', exact: true })
-    const optionRole = isPhone ? 'button' : 'radio'
-    await page.getByRole(optionRole, { name: /Finance & Banking/i }).click()
+    // Phone and computer share one wizard: the Fast track tab, radio choices, Continue and Skip step.
+    await expect(page.getByRole('tab', { name: /^Fast track/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    const next = page.getByRole('button', { name: 'Continue', exact: true })
+    await page.getByRole('radio', { name: /Finance & Banking/i }).click()
     await next.click()
-    await page.getByRole(optionRole, { name: 'United States', exact: true }).click()
+    await page.getByRole('radio', { name: 'United States', exact: true }).click()
     await next.click()
     await expect(page.getByRole('heading', { name: /what kinds of cryptography/i })).toBeVisible()
     await page.getByRole('button', { name: /not sure — help me choose/i }).click()
     await expect(page.getByText(/Your inventory is recorded as unknown/)).toBeVisible()
     await next.click()
-    if (isPhone) {
-      await page.getByRole('button', { name: 'High', exact: true }).click()
-    } else {
-      await page
-        .getByRole('group', { name: 'Data sensitivity levels' })
-        .getByRole('button', { name: /^High / })
-        .click()
-    }
-    await next.click()
-    if (isPhone) await next.click()
-    else await page.getByRole('button', { name: 'Skip', exact: true }).click()
-    await page.getByRole(optionRole, { name: /^Planning to Start/ }).click()
     await page
-      .getByRole('button', { name: isPhone ? 'Finish' : 'Review answers', exact: true })
+      .getByRole('group', { name: 'Data sensitivity levels' })
+      .getByRole('button', { name: /^High / })
       .click()
+    await next.click()
+    await page.getByRole('button', { name: 'Skip step', exact: true }).click()
+    await page.getByRole('radio', { name: /^Planning to Start/ }).click()
+    await page.getByRole('button', { name: 'Review answers', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Review your answers' })).toBeVisible()
+    // The Crypto in use answer (a table row on a computer, a card on a phone) with its Edit button.
     const cryptoRow = page
       .getByRole('button', { name: 'Edit Crypto in use', exact: true })
-      .locator('..')
+      .locator('xpath=ancestor::*[contains(normalize-space(.), "What kinds of cryptography")][1]')
     await expect(cryptoRow).toContainText('Unknown — inventory needed')
     await expect(cryptoRow).not.toContainText('Recommended')
 
     await page.getByRole('button', { name: 'Generate my report', exact: true }).click()
-    const followup = page.getByRole('region', { name: 'Cryptographic inventory follow-up' })
+    // Before the report opens, the completion page says the inventory is needed and why.
+    const followup = page.getByRole('region', { name: 'Before you open the report' })
+    await expect(
+      followup.getByRole('heading', { name: 'Cryptographic inventory needed' })
+    ).toBeVisible()
     await expect(followup).toContainText('conservative exposure assumptions')
-    await page
-      .getByRole(isPhone ? 'link' : 'button', {
-        name: isPhone ? 'View report' : 'View my risk report',
-        exact: true,
-      })
-      .click()
+    await page.getByRole('button', { name: 'View my risk report', exact: true }).click()
     await expect(page).toHaveURL(/\/report$/)
     const start = page.getByRole('link', { name: 'Start a sample inventory', exact: true })
-    if (!isPhone) {
+    // The report's sections sit in the closed section "The full report" on every width.
+    await page.getByRole('button', { name: /^The full report/ }).click()
+    {
       const section = page.locator('#report-section-recommendedActions')
       const toggle = section.getByRole('button', { name: /^Recommended Actions/ })
       await expect(toggle).toBeVisible()

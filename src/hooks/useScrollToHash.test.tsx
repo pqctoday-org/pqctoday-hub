@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { useScrollToHash } from './useScrollToHash'
 
-function Page({ showTarget = true }: { showTarget?: boolean }) {
-  useScrollToHash({ timeoutMs: 200 })
+function Page({
+  showTarget = true,
+  focusTarget = false,
+}: {
+  showTarget?: boolean
+  focusTarget?: boolean
+}) {
+  useScrollToHash({ timeoutMs: 200, focusTarget })
   return (
     <div>
       <section id="about-vision">Vision</section>
@@ -35,6 +41,29 @@ describe('useScrollToHash', () => {
     await vi.waitFor(() => expect(scroll).toHaveBeenCalledTimes(1))
     expect(scroll).toHaveBeenCalledWith({ block: 'start' })
     expect(scroll.mock.contexts[0]).toHaveProperty('id', 'about-data-foundation')
+  })
+
+  it('moves focus to a plain section when asked to, without making it a tab stop', async () => {
+    render(
+      <MemoryRouter initialEntries={['/sponsor#about-data-foundation']}>
+        <Page focusTarget />
+      </MemoryRouter>
+    )
+    const target = screen.getByText('Platform Data')
+    await vi.waitFor(() => expect(target).toHaveFocus())
+    expect(target).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('leaves focus alone unless asked to', async () => {
+    render(
+      <MemoryRouter initialEntries={['/about#about-data-foundation']}>
+        <Page />
+      </MemoryRouter>
+    )
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledTimes(1))
+    const target = screen.getByText('Platform Data')
+    expect(target).not.toHaveFocus()
+    expect(target).not.toHaveAttribute('tabindex')
   })
 
   it('does nothing without a hash', async () => {

@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { ArrowRight, ShieldCheck, Server, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export const IdentityProxySimulator: React.FC = () => {
   const [proxyEnabled, setProxyEnabled] = useState(false)
@@ -37,9 +38,7 @@ export const IdentityProxySimulator: React.FC = () => {
           <ShieldCheck size={48} className="text-primary" />
           <h3 className="font-bold">Modern IdP</h3>
           <div className="text-sm text-center">
-            <span className="bg-primary/20 text-primary px-2 py-1 rounded text-xs">
-              PQC Enabled
-            </span>
+            <TagChip>PQC Enabled</TagChip>
             <p className="mt-2 text-muted-foreground text-xs">
               Signs SAML with ML-DSA-65 (3,309 B FIPS 204 signature)
             </p>

@@ -48,7 +48,7 @@ for (const [tool, field, fieldKind, setup] of samples) {
       }
 
       if (tool === 'compliance-checklist' || tool === 'audit-checklist') {
-        await page.getByRole('button', { name: 'Preview', exact: true }).click()
+        await page.getByRole('radio', { name: 'Preview', exact: true }).click()
       }
       const [file] = await Promise.all([
         page.waitForEvent('download'),

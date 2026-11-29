@@ -32,7 +32,7 @@ for (const width of [1280, 390]) {
     const conflict = 'Schedule conflict. The PKI cutover precedes its HSM readiness date.'
     await expect(schedule).toHaveText(conflict)
 
-    await page.getByRole('button', { name: 'Capacity Plan' }).click()
+    await page.getByRole('button', { name: 'Capacity Plan', exact: true }).click()
     await cpu.fill('5% at 100 requests/s')
     await expect(page.getByText(/CPU impact is unassessed/)).toBeVisible()
     await expect(page.getByText(/High CPU impact/)).toHaveCount(0)

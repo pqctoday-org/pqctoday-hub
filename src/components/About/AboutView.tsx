@@ -289,28 +289,37 @@ export function AboutView() {
         sections={extraSections}
         related={
           <div className="flex flex-col gap-6 md:gap-8">
+            {/* Each card's Open names its card, so the four links are told apart out of context. */}
             <CardGrid
               title="Project sources and policies"
               cards={[
                 {
                   id: 'sbom',
                   title: 'Find a software component',
-                  action: { label: 'Open', href: '#about-sbom' },
+                  action: {
+                    label: 'Open',
+                    href: '#about-sbom',
+                    ariaLabel: 'Open Find a software component',
+                  },
                 },
                 {
                   id: 'editorial',
                   title: 'Editorial independence',
-                  action: { label: 'Open', href: '/editorial-independence' },
+                  action: {
+                    label: 'Open',
+                    href: '/editorial-independence',
+                    ariaLabel: 'Open Editorial independence',
+                  },
                 },
                 {
                   id: 'terms',
                   title: 'Terms of service',
-                  action: { label: 'Open', href: '/terms' },
+                  action: { label: 'Open', href: '/terms', ariaLabel: 'Open Terms of service' },
                 },
                 {
                   id: 'sponsor',
                   title: 'Sponsorship',
-                  action: { label: 'Open', href: '/sponsor' },
+                  action: { label: 'Open', href: '/sponsor', ariaLabel: 'Open Sponsorship' },
                 },
               ]}
             />

@@ -44,7 +44,8 @@ for (const width of [1280, 390]) {
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
       .toBeLessThanOrEqual(1)
 
-    const reset = page.getByRole('button', { name: /reset/i })
+    // The run controls clear results with the shared Start over verb.
+    const reset = page.getByRole('button', { name: 'Start over', exact: true })
     await reset.focus()
     await page.keyboard.press('Space')
     await expect(page.getByText('Comparison runs finished')).toHaveCount(0)

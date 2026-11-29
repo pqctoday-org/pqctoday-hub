@@ -75,7 +75,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           It does not answer <em>what cryptography is inside it?</em> — that is the{' '}
-          <Link to="/learn/cbom" className="text-primary hover:underline">
+          <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
             CBOM module
           </Link>
           &apos;s job, one layer up. An SBOM lists software components. A CBOM records cryptographic
@@ -100,7 +100,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           CycloneDX includes a cryptographic-asset model; the extension and the SPDX-vs-CycloneDX
           trade-off <em>for a crypto inventory specifically</em> are covered in the CBOM module.
           CycloneDX&apos;s own cross-tool algorithm/curve naming registry is covered in the{' '}
-          <Link to="/learn/crypto-registry" className="text-primary hover:underline">
+          <Link to="/learn/crypto-registry" className="text-primary underline underline-offset-2">
             CycloneDX Cryptography Registry module
           </Link>
           .
@@ -247,7 +247,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             Need to know <em>what cryptographic algorithms, keys, and certificates</em> a component
             uses? That&apos;s the{' '}
-            <Link to="/learn/cbom" className="text-primary hover:underline">
+            <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
               CBOM module
             </Link>
             .
@@ -255,7 +255,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             Need to resolve <em>the same mechanism named differently</em> across an HSM, a
             certificate, and a library string? That&apos;s the{' '}
-            <Link to="/learn/crypto-registry" className="text-primary hover:underline">
+            <Link to="/learn/crypto-registry" className="text-primary underline underline-offset-2">
               CycloneDX Cryptography Registry module
             </Link>
             .

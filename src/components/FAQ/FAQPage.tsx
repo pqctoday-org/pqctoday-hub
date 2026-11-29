@@ -150,6 +150,8 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
     )
   }, [legacySearch, setParams])
 
+  // Raised by Clear filters (below) to move focus to the search box.
+  const [searchFocus, setSearchFocus] = useState(0)
   const routeSearch = useUrlBackedText(
     inDrawer ? '' : (params.get('search') ?? legacySearch),
     (next) => {
@@ -228,9 +230,11 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
     if (item) logFaqExpand(item.question)
   }
 
+  // Clear filters removes the empty list (and its button), so focus moves to the search box.
   const clearFilters = () => {
     setSearch('')
     setCategory(null)
+    setSearchFocus((n) => n + 1)
   }
   const activeFilter = [
     search.trim() ? `Search: “${search.trim()}”` : null,
@@ -314,7 +318,12 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
             }))}
             value={category}
             onFacetChange={setCategory}
-            search={{ value: search, onChange: setSearch, label: 'Search questions' }}
+            search={{
+              value: search,
+              onChange: setSearch,
+              label: 'Search questions',
+              focusToken: searchFocus,
+            }}
           />
 
           {filteredData.length > 0 ? (

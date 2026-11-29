@@ -63,6 +63,18 @@ const opened = (page: Page, text: string) =>
 const notice = (page: Page, kind: 'widened' | 'not-found' | 'moved') =>
   page.getByTestId(`deeplink-notice-${kind}`).first()
 
+/** A Migrate ?domain=hsm link opens the HSM area, whose product list holds SoftHSM2. */
+async function expectHsmAreaListsSoftHsm(page: Page) {
+  const products = page.getByRole('region', { name: 'Products that replace this' })
+  const softhsm = products.getByRole('button', { name: /^Open SoftHSM2?\b/ }).first()
+  for (let i = 0; i < 5 && !(await softhsm.isVisible()); i++) {
+    const more = products.getByRole('button', { name: /^Show \d+ more$/ })
+    if (!(await more.isVisible())) break
+    await more.click()
+  }
+  await expect(softhsm).toBeVisible()
+}
+
 test.describe.configure({ mode: 'parallel' })
 test.setTimeout(90_000)
 
@@ -74,8 +86,11 @@ test.describe('desktop — resource links open the resource', () => {
     url: string
     open?: string
     visible?: string
-    notice?: 'widened' | 'not-found' | 'moved'
+    /** 'none': the record was never hidden, so no widened notice is shown. */
+    notice?: 'widened' | 'not-found' | 'moved' | 'none'
     storage?: Record<string, string>
+    /** A further check of where the link landed. */
+    then?: (page: Page) => Promise<void>
   }[] = [
     {
       name: 'library ?ref',
@@ -111,10 +126,16 @@ test.describe('desktop — resource links open the resource', () => {
       notice: 'widened',
     },
     {
-      name: 'algorithms highlight hidden by NIST picks',
+      // 4.229 (owner decision 63): Algorithms shows everything by default and NIST picks is a
+      // facet, so an alternate is never hidden and nothing needs widening.
+      name: 'algorithms highlight of an alternate shows its row without widening',
       url: '/algorithms?tab=detailed&highlight=FrodoKEM-640',
-      visible: 'FrodoKEM-640',
-      notice: 'widened',
+      notice: 'none',
+      then: async (page) => {
+        await expect(
+          page.getByRole('row', { name: /Add to comparison: FrodoKEM-640 FrodoKEM-640/ })
+        ).toBeVisible()
+      },
     },
     {
       name: 'algorithms protocol without tab',
@@ -138,10 +159,12 @@ test.describe('desktop — resource links open the resource', () => {
       notice: 'not-found',
     },
     {
-      name: 'community contributor behind the curated-only default (%20)',
+      // 4.229 (owner decision 60): Community lists all people by default; Curated profiles is
+      // a chip, so a community contributor is never hidden and nothing needs widening.
+      name: 'community contributor opens from a name link (%20) without widening',
       url: '/leaders?leader=Aaron%20Voisine',
-      visible: 'Aaron Voisine',
-      notice: 'widened',
+      open: 'Aaron Voisine',
+      notice: 'none',
     },
     { name: 'compliance framework', url: '/compliance?framework=CNSA-2', open: 'CNSA 2.0' },
     {
@@ -189,7 +212,12 @@ test.describe('desktop — resource links open the resource', () => {
       url: '/migrate?vendor=VND-001',
       visible: 'AWS post-quantum cryptography migration plan',
     },
-    { name: 'migrate ?domain selects the domain', url: '/migrate?domain=hsm', visible: 'SoftHSM2' },
+    {
+      name: 'migrate ?domain selects the domain',
+      url: '/migrate?domain=hsm',
+      visible: 'HSM-protected keys',
+      then: expectHsmAreaListsSoftHsm,
+    },
     {
       name: 'migrate legacy ?q= from search resolves the product',
       url: '/migrate?q=SoftHSM2',
@@ -214,7 +242,13 @@ test.describe('desktop — resource links open the resource', () => {
     {
       name: 'migrate ?domain lands on Replace even when the reader was last on Plan',
       url: '/migrate?domain=hsm',
-      visible: 'SoftHSM2',
+      visible: 'HSM-protected keys',
+      then: async (page) => {
+        await expect(
+          page.getByRole('tab', { name: 'Replace what you own', exact: true })
+        ).toHaveAttribute('aria-selected', 'true')
+        await expectHsmAreaListsSoftHsm(page)
+      },
       storage: {
         'pqc-migrate-selection': JSON.stringify({
           state: { plan: [], choice: {}, tab: 'plan' },
@@ -231,7 +265,9 @@ test.describe('desktop — resource links open the resource', () => {
       if (c.open) await expect(opened(page, c.open)).toBeVisible({ timeout: 30_000 })
       if (c.visible)
         await expect(page.getByText(c.visible).first()).toBeVisible({ timeout: 30_000 })
-      if (c.notice) await expect(notice(page, c.notice)).toBeVisible({ timeout: 30_000 })
+      if (c.notice === 'none') await expect(page.getByTestId(/^deeplink-notice-/)).toHaveCount(0)
+      else if (c.notice) await expect(notice(page, c.notice)).toBeVisible({ timeout: 30_000 })
+      await c.then?.(page)
     })
   }
 
@@ -248,19 +284,20 @@ test.describe('desktop — resource links open the resource', () => {
     await expect(page.locator('input[value="lattice"]').first()).toBeVisible()
   })
 
-  test('compliance evref without a tab lands on the Landscape tab, which holds CSWP.39', async ({
-    page,
-  }) => {
+  // 4.229 (owner decision 70): CSWP.39 is its own Compliance tab again.
+  test('compliance evref without a tab lands on the CSWP.39 tab', async ({ page }) => {
     await seed(page, 'returning')
     await page.goto('/compliance?evref=CMMC-2.0-MODEL')
-    await expect(page.getByRole('tab', { name: 'Landscape' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: 'CSWP.39 agility' })).toHaveAttribute(
       'aria-selected',
       'true',
       {
         timeout: 30_000,
       }
     )
-    await expect(page.getByText(/CSWP\.39/).first()).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Operational playbook based on NIST CSWP 39' })
+    ).toBeVisible()
   })
 
   test('compliance landscape is not empty for a reader with a saved region', async ({ page }) => {
@@ -280,9 +317,24 @@ test.describe('desktop — resource links open the resource', () => {
     // Was seeded as a RETURNING visitor despite its name (refresh audit 2026-10-02).
     await seed(page, 'first-visit')
     await page.goto('/timeline')
-    await expect
-      .poll(async () => page.locator('tr[data-deeplink-id]').count(), { timeout: 30_000 })
-      .toBeGreaterThan(20)
+    // 4.229: the region facet starts on All regions and the event list holds every record.
+    const header = page.getByText(/^\d+ records$/).first()
+    await expect(header).toBeVisible({ timeout: 30_000 })
+    const total = (await header.textContent())!.split(' ')[0]
+    expect(Number(total)).toBeGreaterThan(100)
+    const regions = page.getByRole('complementary', { name: 'Filter the timeline' })
+    await expect(regions.getByRole('button', { name: `All regions ${total}` })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await expect(page.getByText(new RegExp(`^Showing 1–\\d+ of ${total}$`))).toBeVisible()
+    await expect(page.getByRole('button', { name: /^\d+ countries and bodies/ })).toBeVisible()
+    const countries = Number(
+      (await page.getByRole('button', { name: /^\d+ countries and bodies/ }).textContent())!.match(
+        /\d+/
+      )![0]
+    )
+    expect(countries).toBeGreaterThan(20)
   })
 })
 
@@ -359,45 +411,52 @@ test.describe('phone — newer item links (deep-link refresh, 2026-10-02)', () =
   }) => {
     await seed(page, 'returning')
     await page.goto('/algorithms?tab=transition&highlight=3des')
-    await expect(page.getByText('← Back to wizard')).toBeVisible({ timeout: 30_000 })
+    // 4.229: the phone wizard is the closed "What are you replacing?" section under the list.
+    await expect(page.getByRole('button', { name: /^What are you replacing\?/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+      { timeout: 30_000 }
+    )
     await expect(page.locator('div[data-deeplink-id*="3DES"]:visible').first()).toBeVisible()
   })
 })
 
 // PR 4 — while an item drawer / modal / sheet is open, the overlay covers the
 // top-bar Share, so each item overlay carries its own. It must copy the CLEAN
-// item link (page + item param, no filters) and leave the overlay open.
+// item link (no filters) and leave the overlay open. Since 4.229 the one record
+// viewer's Copy link copies the universal address /go/<tag> where the record has
+// one, and that address must open the same record again.
 test.describe('share from inside an open item overlay', () => {
   const cases: { name: string; url: string; open: string; expected: string }[] = [
     {
       name: 'library drawer',
       url: '/library?ref=KpqC-Competition-Results&sort=newest',
       open: 'Korean Post-Quantum',
-      expected: '/library?ref=KpqC-Competition-Results',
+      expected: '/go/LIB%3AKpqC-Competition-Results',
     },
     {
       name: 'patent drawer',
       url: '/patents?patent=US12676741',
       open: 'Key exchange system',
-      expected: '/patents?patent=US12676741',
+      expected: '/go/PAT%3A12676741',
     },
     {
       name: 'algorithm drawer',
       url: '/algorithms?algo=ml-kem-768',
       open: 'ML-KEM-768',
-      expected: '/algorithms?algo=ml-kem-768',
+      expected: '/go/ALG%3Aml-kem-768',
     },
     {
       name: 'protocol viewer',
       url: '/algorithms?tab=support&protocol=ssh',
       open: 'SSH',
-      expected: '/algorithms?tab=support&protocol=ssh',
+      expected: '/go/protocol%3Assh',
     },
     {
       name: 'compliance framework drawer',
       url: '/compliance?framework=CNSA-2',
       open: 'CNSA 2.0',
-      expected: '/compliance?framework=CNSA-2',
+      expected: '/go/CMP%3ACNSA-2',
     },
     {
       name: 'compliance record',
@@ -428,17 +487,13 @@ test.describe('share from inside an open item overlay', () => {
           await page.goto(c.url)
           const overlay = opened(page, c.open)
           await expect(overlay).toBeVisible({ timeout: 30_000 })
-          await overlay
-            .getByRole('button', { name: /^Share / })
-            .first()
-            .click()
-          await page
-            .getByRole('menu')
-            .getByRole('button', { name: /Copy link/ })
-            .click()
+          await overlay.getByRole('button', { name: 'Copy link', exact: true }).click()
           await expect(overlay).toBeVisible()
           const copied = await page.evaluate(() => navigator.clipboard.readText())
           expect(new URL(copied).pathname + new URL(copied).search).toBe(c.expected)
+          // The copied link opens the same record for whoever receives it.
+          await page.goto(copied)
+          await expect(opened(page, c.open)).toBeVisible({ timeout: 30_000 })
         })
       }
     })

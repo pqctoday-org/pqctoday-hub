@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { reveal } from './helpers/reveal'
 
 const cases = [
   ['playground', 'slh-dsa', /requires update-v2/, /fails under update-v2/],
@@ -138,25 +139,42 @@ for (const [family, toolId, prompt, correct] of cases) {
         localStorage.setItem('pqc-tour-completed', 'true')
       })
       await page.goto(family === 'business' ? `/business/tools/${toolId}` : `/playground/${toolId}`)
-      const exercise = page.getByTestId('tool-exercise')
-      const scenario = exercise.getByRole('group', { name: prompt })
-      const answers = scenario.getByRole('group', { name: 'Answers' })
-      const right = answers.getByRole('button', { name: correct })
-      const wrong = answers.getByRole('button').filter({ hasNotText: correct }).first()
-      const feedback = scenario.getByRole('status')
-      await expect(scenario).toBeVisible()
-      const originalQuestion = exercise.locator('[role="group"][aria-labelledby]').first()
-      if ((await exercise.locator('[role="group"][aria-labelledby]').count()) > 1) {
-        await originalQuestion.getByRole('button').first().press('Space')
-        await expect(originalQuestion.getByRole('status')).toBeVisible()
+      // The role decision is the last question of the tool's Check yourself card, which shows one
+      // question at a time ("Question 2 of 2"). In a full playground the card sits in a closed section.
+      const card = page.getByRole('region', { name: 'Check yourself' })
+      await reveal(page, card)
+      await expect(card).toBeVisible()
+      const counter = card.getByText(/^Question \d+ of \d+$/)
+      const total = Number((await counter.textContent())?.match(/of (\d+)/)?.[1])
+      expect(total).toBeGreaterThan(0)
+      // Earlier questions are answered first: Next question opens once a question has an answer,
+      // and each answer stays with its own question.
+      for (let earlier = 1; earlier < total; earlier++) {
+        await card.getByRole('radio').first().check()
+        await expect(card.getByRole('status')).toBeVisible()
+        await card.getByRole('button', { name: 'Next question', exact: true }).click()
       }
+      await expect(counter).toHaveText(`Question ${total} of ${total}`)
+
+      const scenario = card.getByRole('radiogroup', { name: prompt })
+      const right = scenario.getByRole('radio', { name: correct })
+      const wrong = scenario
+        .locator('label')
+        .filter({ hasNotText: correct })
+        .first()
+        .getByRole('radio')
+      const feedback = card.getByRole('status')
+      await expect(scenario).toBeVisible()
+      await expect(scenario.getByRole('radio')).toHaveCount(3)
       await expect(feedback).toHaveCount(0)
+      await wrong.focus()
       await wrong.press('Space')
       await expect(feedback).toContainText('Not quite')
+      await right.focus()
       await right.press('Space')
-      await expect(feedback).toContainText('Right.')
-      await expect(right).toHaveAttribute('aria-pressed', 'true')
-      await expect(wrong).toHaveAttribute('aria-pressed', 'false')
+      await expect(feedback).toContainText('Correct.')
+      await expect(right).toBeChecked()
+      await expect(wrong).not.toBeChecked()
     })
   }
 }

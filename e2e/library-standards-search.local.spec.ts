@@ -27,7 +27,7 @@ for (const width of [1280, 390]) {
     await expect(search).toHaveValue('RFC 10073')
     await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'RFC 10073')
 
-    const item = page.getByRole('button', { name: /^RFC 10073: Composite ML-DSA/ }).first()
+    const item = page.getByRole('button', { name: /^Open RFC 10073: Composite ML-DSA/ }).first()
     await item.click()
     const document = page
       .locator('[data-record-viewer]')
@@ -47,6 +47,6 @@ for (const width of [1280, 390]) {
     await search.fill('zzz document not in catalogue 6457')
     await expect(item).toHaveCount(0)
     await search.fill('RFC 10024')
-    await expect(page.getByRole('button', { name: /^RFC 10024/ }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Open RFC 10024/ }).first()).toBeVisible()
   })
 }

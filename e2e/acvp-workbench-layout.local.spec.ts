@@ -55,8 +55,12 @@ test.describe('ACVP workbench results table layout', () => {
       }))
       // eslint-disable-next-line no-console
       console.log(`1440x${height}: results table clientHeight ${box.client}px of ${box.scroll}px`)
-      // 28rem floor = 448 px at the default font size; the old layout gave 134 px at 900.
-      expect(box.client).toBeGreaterThanOrEqual(440)
+      // The 28rem floor follows the root font size (14 px on the design boards: 392 px, less the
+      // border); the old layout gave 134 px at 900.
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize)
+      )
+      expect(box.client).toBeGreaterThanOrEqual(28 * rem - 4)
 
       // At least three whole rows fit in the table's visible area.
       const fitting = await scroller.evaluate((el) => {

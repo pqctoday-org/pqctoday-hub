@@ -268,7 +268,7 @@ for (const c of cases) {
       })
       await page.goto(`/business/tools/${c.tool}`)
       await c.setUp(page)
-      const preview = page.getByRole('button', { name: 'Preview', exact: true })
+      const preview = page.getByRole('radio', { name: 'Preview', exact: true })
       if (c.preview) await preview.click()
       const panel = page
         .locator('details')
@@ -287,14 +287,14 @@ for (const c of cases) {
         'The current report matches your baseline.'
       )
 
-      if (c.preview) await page.getByRole('button', { name: 'Edit', exact: true }).click()
+      if (c.preview) await page.getByRole('radio', { name: 'Edit', exact: true }).click()
       await c.revise(page)
       if (c.preview) await preview.click()
       await ensureOpen()
       await expect(panel.getByRole('status')).toContainText('The report changed')
       await note.fill(c.decision)
       if (c.preview) {
-        await page.getByRole('button', { name: 'Edit', exact: true }).click()
+        await page.getByRole('radio', { name: 'Edit', exact: true }).click()
         await preview.click()
         await ensureOpen()
         await expect(note).toHaveValue(c.decision)

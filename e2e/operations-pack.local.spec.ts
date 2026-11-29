@@ -41,6 +41,14 @@ test('ops user builds an operations pack from saved tool results', async ({ page
   await seedOps(page)
 
   await page.goto('/business', { waitUntil: 'domcontentloaded' })
+  // The pack is a closed section on the Command Center: open its row (the #operations-pack
+  // address below opens it on arrival).
+  const packRow = page.locator(
+    '[data-closed-section="operations-pack"] > :is(h2, h3, h4) > button[aria-expanded]'
+  )
+  await expect(packRow).toHaveAttribute('aria-expanded', 'false', { timeout: 30_000 })
+  await packRow.click()
+  await expect(packRow).toHaveAttribute('aria-expanded', 'true')
   const count = page.getByTestId('operations-pack-count')
   await expect(count).toContainText('0 of 12 sections saved', { timeout: 30_000 })
 
@@ -55,6 +63,7 @@ test('ops user builds an operations pack from saved tool results', async ({ page
   await expect(page.getByTestId('vpn-sim-save-to-pack')).toBeDisabled({ timeout: 30_000 })
 
   await page.goto('/business#operations-pack', { waitUntil: 'domcontentloaded' })
+  await expect(packRow).toHaveAttribute('aria-expanded', 'true', { timeout: 30_000 })
   await expect(count).toContainText('2 of 12 sections saved', { timeout: 30_000 })
 
   const download = page.waitForEvent('download')

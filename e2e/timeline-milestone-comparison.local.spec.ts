@@ -20,9 +20,12 @@ for (const width of [1280, 390]) {
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto('/timeline?country=Canada&milestoneA=unavailable')
-    const comparison = page.locator('details').filter({
-      has: page.getByText('Compare published milestones', { exact: true }),
-    })
+    // 4.229: the comparison is the closed section "Compare published milestones" (#compare); a
+    // link that names a milestone opens it.
+    const comparison = page.locator('[data-closed-section="compare"]')
+    await expect(
+      comparison.getByRole('button', { name: /^Compare published milestones/ })
+    ).toHaveAttribute('aria-expanded', 'true')
     const first = comparison.getByRole('combobox', { name: 'First milestone' })
     const second = comparison.getByRole('combobox', { name: 'Second milestone' })
     await expect(comparison.getByRole('status')).toContainText('This milestone is unavailable')
@@ -32,8 +35,12 @@ for (const width of [1280, 390]) {
     const us = await second
       .getByRole('option', { name: /Federal Agencies.*Key-Establishment Migration Deadline/ })
       .getAttribute('value')
+    // Back-to-back choices: the second must not put the first back (4.229 regression).
     await first.selectOption(uk!)
     await second.selectOption(us!)
+    await expect.poll(() => new URL(page.url()).searchParams.get('milestoneB')).toBe(us)
+    expect(new URL(page.url()).searchParams.get('milestoneA')).toBe(uk)
+    await expect(first).toHaveValue(uk!)
     await expect(comparison.getByRole('status')).toHaveCount(0)
     const ukDetails = comparison.getByRole('article', { name: 'First milestone details' })
     const usDetails = comparison.getByRole('article', { name: 'Second milestone details' })

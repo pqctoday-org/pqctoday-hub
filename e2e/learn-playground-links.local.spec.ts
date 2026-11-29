@@ -1,6 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import type { Page } from '@playwright/test'
 import { TOOLS_BY_MODULE_ID, TOOL_TITLE_BY_ID } from '../src/data/moduleToolLinks'
+
+/** The tool frame names its lesson twice: "Back to <lesson>" and "Practises <lesson>". */
+const lessonBackName = /^Back to (?!tool results)/
+
+async function openToolsTab(page: Page) {
+  const tab = page.getByRole('tab', { name: 'Tools & Products', exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+}
+
+async function expectLessonLinks(page: Page, modulePath: string) {
+  const lessonHref = new RegExp(`^${modulePath}(?:[?#].*)?$`)
+  await expect(page.getByRole('link', { name: lessonBackName })).toHaveAttribute('href', lessonHref)
+  const practises = page.getByText('Practises', { exact: false }).getByRole('link')
+  await expect(practises.first()).toHaveAttribute('href', lessonHref)
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -23,25 +40,27 @@ for (const [module, tools] of TOOLS_BY_MODULE_ID) {
     await page.setViewportSize({ width: 1280, height: 900 })
     const modulePath = `/learn/${module}`
     await page.goto(modulePath)
-    const navigation = page.getByRole('navigation', { name: 'Playground tools for this module' })
-    await expect(navigation).toBeVisible({ timeout: 8000 })
+    // 4.229 (owner decision 86): the lesson's Playground tools live in Tools & Products, as
+    // "Practice in Playground" rows that open the tool.
+    await openToolsTab(page)
+    const practice = page.getByRole('region', { name: 'Practice in Playground' })
+    await expect(practice).toBeVisible({ timeout: 8000 })
     await expect(page.getByText('Module complete — keep your momentum')).toHaveCount(0)
     for (const tool of tools) {
-      const toolLink = navigation.getByRole('link', {
-        name: TOOL_TITLE_BY_ID.get(tool),
-        exact: true,
-      })
-      await expect(toolLink).toHaveAttribute('href', `/playground/${tool}`)
+      await expect(
+        practice.getByRole('button', { name: `Open ${TOOL_TITLE_BY_ID.get(tool)}`, exact: true })
+      ).toBeVisible()
     }
-    await navigation
-      .getByRole('link', { name: TOOL_TITLE_BY_ID.get(tools[0]), exact: true })
+    await expect(practice.getByRole('button', { name: /^Open / })).toHaveCount(tools.length)
+    await practice
+      .getByRole('button', { name: `Open ${TOOL_TITLE_BY_ID.get(tools[0])}`, exact: true })
       .click()
     await expect(page).toHaveURL(new RegExp(`/playground/${tools[0]}(?:[?#].*)?$`))
-    const reciprocal = page.getByRole('link', { name: /^Learn with / })
-    await expect(reciprocal).toHaveAttribute('href', new RegExp(`^${modulePath}(?:[?#].*)?$`))
-    await reciprocal.click()
+    await expectLessonLinks(page, modulePath)
+    await page.getByRole('link', { name: lessonBackName }).click()
     await expect(page).toHaveURL(new RegExp(`${modulePath}(?:[?#].*)?$`))
-    await expect(navigation).toBeVisible()
+    await openToolsTab(page)
+    await expect(practice).toBeVisible()
   })
 }
 
@@ -57,18 +76,19 @@ for (const [module, tool] of mobileSamples) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/learn/${module}`)
+    // 4.229 (owner decision 87): phones keep all six lesson tabs; the tool that works on a
+    // phone is the Practice in Playground row marked "Works on a phone".
     await expect(page.getByRole('tab', { name: 'Workshop', exact: true })).toBeVisible()
-    const practice = page.getByRole('link', {
-      name: `Practice on your phone ${TOOL_TITLE_BY_ID.get(tool)}`,
-      exact: true,
-    })
+    await openToolsTab(page)
+    const practice = page
+      .getByRole('region', { name: 'Practice in Playground' })
+      .getByRole('button', { name: `Open ${TOOL_TITLE_BY_ID.get(tool)}`, exact: true })
     await expect(practice).toBeVisible()
-    await expect(practice).toHaveAttribute('href', `/playground/${tool}`)
+    await expect(practice).toContainText('Works on a phone')
     await practice.click()
     await expect(page).toHaveURL(new RegExp(`/playground/${tool}(?:[?#].*)?$`))
-    const reciprocal = page.getByRole('link', { name: /^Learn with / })
-    await expect(reciprocal).toHaveAttribute('href', new RegExp(`^/learn/${module}(?:[?#].*)?$`))
-    await reciprocal.click()
+    await expectLessonLinks(page, `/learn/${module}`)
+    await page.getByRole('link', { name: lessonBackName }).click()
     await expect(page).toHaveURL(new RegExp(`/learn/${module}(?:[?#].*)?$`))
     await expect(page.getByRole('tab', { name: 'Workshop', exact: true })).toBeVisible()
   })

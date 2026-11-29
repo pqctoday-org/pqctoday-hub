@@ -64,10 +64,15 @@ for (const width of [1280, 390]) {
     test(`${module} shows the current TLS scope at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(`/learn/${module}?tab=learn`)
-      if (module === 'secrets-management-pqc') {
-        await page
-          .getByRole('button', { name: 'HNDL Risk for Secrets in Transit and at Rest' })
-          .click()
+      // The lesson reads one part at a time: go to the section that holds the correction. A section
+      // header that is already open (aria-expanded) is left open.
+      const section = {
+        'secrets-management-pqc': 'HNDL Risk for Secrets in Transit and at Rest',
+        'email-signing': 'Migration Challenges',
+      }[module as string]
+      if (section) {
+        const go = page.getByRole('button', { name: section, exact: true }).first()
+        if ((await go.getAttribute('aria-expanded')) !== 'true') await go.click()
       }
       await expect(page.getByText(correction)).toBeVisible()
     })

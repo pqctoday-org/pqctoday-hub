@@ -50,7 +50,9 @@ for (const [name, viewport] of [
       drawer,
       'Which certificate can authenticate a hybrid TLS 1.3 handshake?'
     )
-    await expect(answer.getByRole('group', { name: 'Hub resources in this answer' })).toBeVisible()
+    // The resources sit in tabs by type, one panel showing.
+    await expect(answer.getByRole('tablist', { name: 'Resource types' })).toBeVisible()
+    await expect(answer.getByRole('tabpanel')).toBeVisible()
     await expect(page).toHaveURL(/\/leaders\?q=Bill\+Newhouse/)
 
     await page.keyboard.press('Escape')

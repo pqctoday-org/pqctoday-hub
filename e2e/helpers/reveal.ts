@@ -36,11 +36,14 @@ export async function reveal(page: Page, target: Locator): Promise<void> {
 
 /** After a reload the Edit or Preview lens is still in the address: return to the form if it is not showing. */
 export async function backToEdit(page: Page): Promise<void> {
-  // A tool without the lens has no Edit button: nothing to return from.
+  // A tool without the lens has no Edit choice: nothing to return from.
   // The record bar is drawn once the tool has loaded.
   await page.locator('[data-slot-part="export-bar"]').first().waitFor()
-  const edit = page.getByRole('button', { name: 'Edit', exact: true })
-  if ((await edit.count()) > 0 && (await edit.getAttribute('aria-pressed')) === 'false') {
+  // The lens is the "Document" choice: Edit and Preview are radios.
+  const edit = page
+    .getByRole('radiogroup', { name: 'Document', exact: true })
+    .getByRole('radio', { name: 'Edit', exact: true })
+  if ((await edit.count()) > 0 && !(await edit.isChecked())) {
     await edit.click()
   }
 }

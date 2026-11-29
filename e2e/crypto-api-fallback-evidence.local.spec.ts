@@ -26,8 +26,8 @@ for (const width of [1280, 390]) {
     }
     const chooseEvidence = (option: string) => choose('Alternate provider evidence', option)
     const choosePolicy = (option: string | RegExp) => choose('Runtime fallback policy', option)
-    const edit = page.getByRole('button', { name: 'Edit', exact: true })
-    const preview = page.getByRole('button', { name: 'Preview', exact: true })
+    const edit = page.getByRole('radio', { name: 'Edit', exact: true })
+    const preview = page.getByRole('radio', { name: 'Preview', exact: true })
     const verifyPreview = async (text: string) => {
       await preview.click()
       await expect(page.getByText(text, { exact: false }).filter({ visible: true })).toBeVisible()

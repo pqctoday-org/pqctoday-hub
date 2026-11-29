@@ -19,18 +19,14 @@ for (const width of [1280, 390]) {
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto('/migrate?tab=replace')
-    const search = page.getByLabel(/Search (?:all products|products, assets, and categories)/i)
+    const search = page.getByRole('searchbox', { name: 'Search migrate', exact: true })
     await search.fill('OpenSSL 3.6.50')
-    const product = page.getByRole('button', { name: /^OpenSSL 3\.6\b/ }).first()
+    // A product is a whole-row button that opens its record (the detail with the release check).
+    const product = page.getByRole('button', { name: /^Open OpenSSL 3\.6\b/ }).first()
     await expect(product).toHaveCount(0)
     await search.fill('OpenSSL 3.6.5')
     await product.click()
-    if (width === 1280) {
-      await page
-        .getByRole('button', { name: 'Expand details for OpenSSL 3.6', exact: true })
-        .click()
-    }
-    await expect(page).toHaveURL((url) => url.searchParams.get('product') === 'openssl-3-6')
+    await expect(page).toHaveURL((url) => url.searchParams.get('open') === 'openssl-3-6')
     const scope = page.locator('details').filter({ hasText: 'Compare your deployed version' })
     await scope.getByText('Compare your deployed version', { exact: true }).click()
     const deployed = scope.getByLabel('Deployed version')

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures/blockAnalytics'
 
 test.beforeEach(async ({ page }) => {
@@ -15,6 +16,40 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+/**
+ * 4.229: the Release picker and the Role lens pill (the old "For me" toggle, owner decision 47)
+ * sit in the facet column and filter row on a laptop, and in the Filters sheet on a phone.
+ */
+async function inFilters(page: Page, act: (scope: Page | Locator) => Promise<void>) {
+  // The search box shows in both layouts once the page has loaded; only then is the layout known.
+  await expect(page.getByRole('searchbox', { name: 'Search changelog entries' })).toBeVisible()
+  const sheetButton = page.getByRole('button', { name: /^Filters\b/ })
+  if (await sheetButton.isVisible()) {
+    await sheetButton.click()
+    const sheet = page.getByRole('dialog', { name: 'Filter options' })
+    await act(sheet)
+    await sheet.getByRole('button', { name: 'Apply' }).click()
+    await expect(sheet).toBeHidden()
+  } else {
+    await act(page)
+  }
+}
+
+async function chooseRole(page: Page, role: string) {
+  await inFilters(page, async (scope) => {
+    await scope.getByRole('group', { name: 'Lens' }).getByRole('button', { name: 'Role' }).click()
+    await page.getByRole('listbox', { name: 'Role' }).getByRole('option', { name: role }).click()
+  })
+}
+
+async function expectRolePill(page: Page, text: RegExp) {
+  await inFilters(page, async (scope) => {
+    await expect(
+      scope.getByRole('group', { name: 'Lens' }).getByRole('button', { name: 'Role' })
+    ).toHaveText(text)
+  })
+}
+
 for (const width of [1280, 390]) {
   test(`Changelog retains the named historical release and role at ${width}px`, async ({
     page,
@@ -23,11 +58,15 @@ for (const width of [1280, 390]) {
     await page.goto('/')
     await page.getByRole('button', { name: /^Security Architect/ }).press('Enter')
     await page.goto('/changelog')
-    const release = page.getByRole('combobox', { name: 'Release', exact: true })
-    await release.selectOption('4.213.0')
-    const role = page.getByRole('button', { name: 'For me', exact: true })
-    await role.press('Enter')
-    await expect(role).toHaveAttribute('aria-pressed', 'true')
+    await inFilters(page, (scope) =>
+      scope.getByRole('combobox', { name: 'Release', exact: true }).selectOption('4.213.0')
+    )
+    const releaseChip = page
+      .getByRole('group', { name: 'Active filters' })
+      .getByRole('button', { name: 'Release: v4.213.0' })
+    await expect(releaseChip).toBeVisible()
+    await chooseRole(page, 'Security Architect')
+    await expectRolePill(page, /Role: Security Architect/)
     await expect(page.getByText('v4.213.0', { exact: true }).last()).toBeVisible()
     await expect(page.locator('[data-chip-family="lifecycle"]')).toHaveCount(0)
     await expect(page.getByText(/explicitly tagged for your role/)).toBeVisible()
@@ -38,14 +77,21 @@ for (const width of [1280, 390]) {
     ).toBeVisible()
     await query.fill('deliberately-absent-release-fixture')
     await expect(page.getByText('No releases match these filters.')).toBeVisible()
-    await page.getByRole('button', { name: 'Clear filters' }).press('Enter')
+    await page
+      .getByRole('group', { name: 'Active filters' })
+      .getByRole('button', { name: 'Clear filters' })
+      .press('Enter')
     await expect(query).toHaveValue('')
-    await expect(role).toHaveAttribute('aria-pressed', 'false')
+    await expect(releaseChip).toHaveCount(0)
+    await expectRolePill(page, /^Role(?!:)/)
+    await expect(page.getByText(/explicitly tagged for your role/)).toHaveCount(0)
     await expect(page).toHaveURL(/\/changelog$/)
-    await release.selectOption('4.213.0')
+    await inFilters(page, (scope) =>
+      scope.getByRole('combobox', { name: 'Release', exact: true }).selectOption('4.213.0')
+    )
     await expect(page).toHaveURL(/release=4\.213\.0/)
-    await role.press('Enter')
-    await expect(role).toHaveAttribute('aria-pressed', 'true')
+    await chooseRole(page, 'Security Architect')
+    await expectRolePill(page, /Role: Security Architect/)
     await query.fill('Common Criteria Security Target')
     const link = page.getByRole('link', {
       name: 'Common Criteria, EUCC & eIDAS Certification',
@@ -55,9 +101,12 @@ for (const width of [1280, 390]) {
     await link.press('Enter')
     await expect(page).toHaveURL(/\/learn\/cc-eucc-certification/)
     await page.goBack()
-    await expect(release).toHaveValue('4.213.0')
-    await expect(role).toHaveAttribute('aria-pressed', 'true')
+    await expect(releaseChip).toBeVisible()
+    await expectRolePill(page, /Role: Security Architect/)
     await expect(query).toHaveValue('Common Criteria Security Target')
+    await inFilters(page, (scope) =>
+      expect(scope.getByRole('combobox', { name: 'Release', exact: true })).toHaveValue('4.213.0')
+    )
   })
 
   test(`Explore opens the named certificate comparison and requirements source at ${width}px`, async ({
@@ -65,23 +114,32 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/explore')
+    await expect(page.getByRole('region', { name: 'All topics' })).toBeVisible()
+    // 4.229: the task shortcuts sit in the header's For-you line ("what this means ▸").
+    const forYou = page.locator('[data-for-you]')
     const tasks = page.getByRole('navigation', { name: 'Try a specific task' })
+    // The header is drawn once while the page loads and again when it is ready; open the line on
+    // the header that stays.
+    const openTasks = async () => {
+      await expect(async () => {
+        if (!(await tasks.isVisible())) await forYou.locator('summary').click()
+        await expect(tasks).toBeVisible({ timeout: 2000 })
+      }).toPass({ timeout: 30_000 })
+    }
+    await openTasks()
     await tasks
       .getByRole('link', { name: 'Compare TLS certificates and key exchange' })
       .press('Enter')
     await expect(page).toHaveURL(/\/playground\/hybrid-certs/)
     await expect(page.getByText(/certificate.to.TLS/i).first()).toBeVisible()
     await page.goBack()
+    await openTasks()
     await tasks.getByRole('link', { name: 'Look up a requirement and its source' }).press('Enter')
     await expect(page).toHaveURL(/\/compliance\?tab=requirements/)
-    if (width === 390)
-      await expect(
-        page.getByRole('button', { name: 'Sources & Practices', exact: true })
-      ).toHaveAttribute('aria-pressed', 'true')
-    else
-      await expect(page.getByRole('tab', { name: /Sources & Practices/ })).toHaveAttribute(
-        'aria-selected',
-        'true'
-      )
+    // Phones keep the same tab row since 4.229.
+    await expect(page.getByRole('tab', { name: /Sources & practices/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 }

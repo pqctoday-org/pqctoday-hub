@@ -81,6 +81,8 @@ test.describe('CBOM Report section', () => {
     // Scoped to the report body, not the TOC sidebar — both render a button
     // accessibly named after the section title (found via a real strict-mode
     // violation the first time this spec ran unscoped).
+    // The report's sections sit in the closed section "The full report": open it first.
+    await page.getByRole('button', { name: /^The full report/ }).click()
     const content = page.getByTestId('report-content-ready')
     const heading = content.getByRole('button', { name: 'Cryptographic Bill of Materials (CBOM)' })
     await expect(heading).toBeVisible({ timeout: 15_000 })
@@ -105,10 +107,15 @@ test.describe('CBOM Report section', () => {
     const saveButton = page.locator('[data-workshop-target="executive-artifact-save"]')
     await expect(saveButton).toBeVisible({ timeout: 15_000 })
     await saveButton.click()
-    await expect(saveButton).toHaveText(/Saved/i)
+    // The record bar confirms the save beside the button.
+    await expect(
+      page.getByRole('status').filter({ hasText: /^Saved to Command Center/ })
+    ).toBeVisible()
 
     // 3. /report should now render the populated CBOM section.
     await page.goto('/report')
+    // The report's sections sit in the closed section "The full report": open it first.
+    await page.getByRole('button', { name: /^The full report/ }).click()
     const content = page.getByTestId('report-content-ready')
     const heading = content.getByRole('button', { name: 'Cryptographic Bill of Materials (CBOM)' })
     await expect(heading).toBeVisible({ timeout: 15_000 })

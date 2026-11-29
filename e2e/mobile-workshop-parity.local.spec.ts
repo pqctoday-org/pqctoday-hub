@@ -33,16 +33,30 @@ for (const id of candidates) {
     const workshop = page.getByRole('tab', { name: 'Workshop', exact: true })
     await expect(workshop).toBeVisible()
     await workshop.click()
-    await expect(page.locator('#mobile-workshop')).toBeVisible()
-    for (let state = 0; state < 30; state++) {
+    // The phone uses the same lesson shell: the Workshop tab's panel holds the real stepper.
+    const panel = page.getByRole('tabpanel', { name: 'Workshop' })
+    await expect(panel).toBeVisible()
+    const count = panel.getByText(/^\d+ workshop steps?\./)
+    await expect(count).toBeVisible()
+    // The step strip shows when a workshop has more than one step.
+    if (Number((await count.textContent())?.match(/\d+/)?.[0]) > 1)
+      await expect(panel.getByRole('list', { name: 'Workshop steps' })).toBeVisible()
+    await expect(panel.getByRole('heading', { level: 2 }).first()).toBeVisible()
+    await expect(panel.getByTestId('workshop-on-computer')).toHaveCount(0)
+    // A guided flow's own steps count as states too (Digital Assets walks about 50).
+    const maxStates = 100
+    for (let state = 0; state < maxStates; state++) {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         .toBe(true)
       const next = page.locator('[data-workshop-target="learn-stepper-next"]')
       if (!(await next.count())) break
-      await next.click()
+      // A guided flow inside a step hands its own steps to the lesson's bar: Next step waits until
+      // the flow's step has run, so walk on with Skip step there (it moves without marking done).
+      if (await next.isEnabled()) await next.click()
+      else await page.locator('[data-workshop-target="learn-stepper-skip"]').click()
       await page.keyboard.press('Escape')
-      if (state === 29) throw new Error('Workshop did not reach its final step')
+      if (state === maxStates - 1) throw new Error('Workshop did not reach its final step')
     }
     expect(errors).toEqual([])
   })

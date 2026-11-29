@@ -24,6 +24,9 @@ export const FOLD_VIEW_ENABLED = false
  */
 export const READER_SCROLL_MARGIN_CLASS = 'scroll-mt-24'
 
+/** The same margin in pixels (`scroll-mt-24` is 6rem), for code that measures where a section lands. */
+export const READER_SCROLL_MARGIN_PX = 96
+
 /** The sticky module map sits at the top of the page's scroll area. */
 export const READER_MAP_TOP_CLASS = 'top-2'
 

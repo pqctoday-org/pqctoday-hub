@@ -6,9 +6,13 @@
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
  *   step fits. Every lesson is checked; the lessons that are not among the 38 and still hold a tall
  *   section are listed in `TALL_OUTSIDE_THE_38` so the list can only shrink.
- * - The sticky module map says "Section n of N" from the scroll position; Back and Next jump.
- * - Links land: `?section=<id>` and `/go/<section tag>` bring the section into view below the map.
- * - One notice line replaces the product-coverage box in 24 lessons.
+ * - The module map is the contents rail (page mockup): it lists the sections, marks the one in view
+ *   from the scroll position, and an entry jumps to its section. It sits beside the lesson from
+ *   1,024 px (sticky) and above it on a phone.
+ * - Links land: `?section=<id>` and `/go/<section tag>` bring the section into view, below the top of
+ *   the page's scroll area and below the map where the map sits above the lesson.
+ * - One notice line replaces the product-coverage box in 24 lessons; it sits in the closed "About
+ *   this lesson" section (decision 86).
  * - Sections open by default; the takeaway and check slots and the "One section at a time" view are hidden.
  * - axe is clean in both themes, on a desktop and a phone.
  *
@@ -87,6 +91,13 @@ async function readerReport(page: Page) {
   })
 }
 
+/** The contents rail inside the module map: one entry per counted section. */
+const railOf = (page: Page) =>
+  page.getByTestId('module-map').getByRole('navigation', { name: 'Contents' })
+
+/** The rail entry marked as the section the reader is in. */
+const currentEntryOf = (page: Page) => railOf(page).locator('button[aria-current="location"]')
+
 /** The height of a stepped section at each of its steps. */
 async function stepHeights(page: Page, id: string): Promise<number[]> {
   const sel = `[data-section-id="${id}"]`
@@ -132,9 +143,7 @@ test.describe('the 38 essential lessons: no heading outside a section', () => {
       const counted = sections.filter((s) => s.kind === '')
       const map = page.getByTestId('module-map')
       if ((await map.count()) === 0) return
-      await map.getByRole('button', { name: 'Sections' }).click()
-      const names = await map
-        .getByRole('list', { name: 'Sections' })
+      const names = await railOf(page)
         .getByRole('listitem')
         .evaluateAll((items) => items.map((i) => (i.textContent ?? '').replace(/\s+/g, ' ').trim()))
       expect(names.length).toBe(counted.length)
@@ -237,22 +246,27 @@ test.describe('approved takeaways: each shows once, at the end of its own sectio
 })
 
 test.describe('the sticky module map', () => {
-  test('says "Section n of N", follows the scroll, and Back and Next jump', async ({ page }) => {
+  test('the contents rail marks the section in view, follows the scroll, and an entry jumps', async ({
+    page,
+  }) => {
     test.setTimeout(90_000)
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'hybrid-crypto')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
-    const position = page.getByTestId('module-map-position')
-    await expect(position).toContainText(/Section \d+ of 11/)
+    // one entry per section, numbered, and exactly one marked as the current one
+    await expect(railOf(page).getByRole('listitem')).toHaveCount(11)
+    const current = currentEntryOf(page)
+    await expect(current).toHaveCount(1)
+    await expect(current).toHaveText(/^1\. /)
 
-    // Scroll to the fifth section: the map follows and stays at the top of the scroll area.
+    // Scroll to the fifth section: the rail follows and stays at the top of the scroll area.
     await page.evaluate(() =>
       [...document.querySelectorAll('[data-learn-reader] [data-section-id]')]
         .filter((s) => !s.parentElement?.closest('[data-section-id]'))[4]
         ?.scrollIntoView({ block: 'start' })
     )
-    await expect(position).toContainText('Section 5 of 11', { timeout: 10_000 })
+    await expect(current).toHaveText(/^5\. /, { timeout: 10_000 })
     const top = await map.evaluate((m) => Math.round(m.getBoundingClientRect().top))
     const scrollTop = await map.evaluate((m) => {
       let e: HTMLElement | null = m.parentElement
@@ -261,47 +275,70 @@ test.describe('the sticky module map', () => {
     })
     expect(top - scrollTop).toBeLessThan(40)
 
-    await map.getByRole('button', { name: 'Next' }).click()
-    await expect(position).toContainText('Section 6 of 11', { timeout: 10_000 })
-    await map.getByRole('button', { name: 'Back' }).click()
-    await map.getByRole('button', { name: 'Back' }).click()
-    await expect(position).toContainText('Section 4 of 11', { timeout: 10_000 })
-
-    // The list of sections: one entry per section; the read ones carry a tick.
-    await map.getByRole('button', { name: 'Sections' }).click()
-    await expect(map.getByRole('list', { name: 'Sections' }).getByRole('listitem')).toHaveCount(11)
-    await page.keyboard.press('Escape')
-    await expect(map.getByRole('list', { name: 'Sections' })).toHaveCount(0)
+    // An entry jumps to its section, which then is the current one.
+    const entries = railOf(page).getByRole('listitem').getByRole('button')
+    await entries.nth(5).click()
+    await expect(current).toHaveText(/^6\. /, { timeout: 10_000 })
+    await entries.nth(3).click()
+    await expect(current).toHaveText(/^4\. /, { timeout: 10_000 })
+    const fourth = await page.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>('[data-learn-reader] [data-section-id]')].filter(
+          (s) => !s.parentElement?.closest('[data-section-id]')
+        )[3]?.dataset.sectionId
+    )
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (id) =>
+            Math.round(
+              document.querySelector(`[data-section-id="${id}"]`)?.getBoundingClientRect().top ?? -1
+            ),
+          fourth
+        )
+      )
+      .toBeLessThan(400)
   })
 
-  test('Back is off on the first section and Next is off on the last', async ({ page }) => {
+  test('the first entry is current on arrival, and the last entry brings the last section in', async ({
+    page,
+  }) => {
     test.setTimeout(90_000)
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'tls-basics')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
-    await expect(map.getByRole('button', { name: 'Back' })).toBeDisabled()
-    // jump to the end through the list
-    await map.getByRole('button', { name: 'Sections' }).click()
-    await map
-      .getByRole('list', { name: 'Sections' })
-      .getByRole('listitem')
-      .last()
-      .getByRole('button')
-      .click()
-    await expect(map.getByRole('button', { name: 'Next' })).toBeDisabled({ timeout: 10_000 })
+    await expect(currentEntryOf(page)).toHaveText(/^1\. /)
+    const entries = railOf(page).getByRole('listitem')
+    const count = await entries.count()
+    expect(count).toBeGreaterThan(1)
+    await entries.last().getByRole('button').click()
+    await expect(currentEntryOf(page)).toHaveText(new RegExp(`^${count}\\. `), {
+      timeout: 10_000,
+    })
   })
 
-  test('on a phone it stays one row and the page does not scroll sideways', async ({ page }) => {
+  test('on a phone it sits above the lesson, scrolls within itself, and the page does not scroll sideways', async ({
+    page,
+  }) => {
     test.setTimeout(90_000)
     await page.setViewportSize(PHONE)
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'hybrid-crypto')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
-    await expect(page.getByTestId('module-map-position')).toContainText(/Section \d+ of 11/)
+    await expect(railOf(page).getByRole('listitem')).toHaveCount(11)
+    await expect(currentEntryOf(page)).toHaveCount(1)
     const box = await map.boundingBox()
-    expect(box?.height ?? 999).toBeLessThan(120)
+    // the rail is capped at 60 % of the screen; a longer list scrolls inside it
+    expect(box?.height ?? 999).toBeLessThanOrEqual(PHONE.height * 0.6 + 2)
+    const firstSectionTop = await page.evaluate(() =>
+      Math.round(
+        document.querySelector('[data-learn-reader] [data-section-id]')?.getBoundingClientRect()
+          .top ?? -1
+      )
+    )
+    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBeLessThanOrEqual(firstSectionTop)
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     )
@@ -319,7 +356,7 @@ test.describe('the sticky module map', () => {
     ).toHaveCount(1)
     const { sections } = await readerReport(page)
     const counted = sections.filter((s) => s.kind === '').length
-    await expect(page.getByTestId('module-map-position')).toContainText(`of ${counted}`)
+    await expect(railOf(page).getByRole('listitem')).toHaveCount(counted)
 
     await openLesson(page, 'hsm-pqc')
     await expect(
@@ -333,7 +370,11 @@ test.describe('the sticky module map', () => {
 })
 
 test.describe('links land on the section, below the map', () => {
-  /** True when the section's top is in view and not under the sticky map. */
+  /**
+   * True when the section's top is in view: below the top of the page's own scroll area (so not
+   * under the app header) and, where the map sits above the lesson rather than beside it, below the
+   * map.
+   */
   async function lands(page: Page, id: string) {
     const sel = `[data-section-id="${id}"], section[id="${id}"]`
     await expect
@@ -343,10 +384,14 @@ test.describe('links land on the section, below the map', () => {
             const el = document.querySelector(s) as HTMLElement | null
             if (!el) return 'missing'
             const r = el.getBoundingClientRect()
+            let area: HTMLElement | null = el.parentElement
+            while (area && getComputedStyle(area).overflowY !== 'auto') area = area.parentElement
+            const areaTop = area ? area.getBoundingClientRect().top : 0
             const map = document
               .querySelector('[data-testid="module-map"]')
               ?.getBoundingClientRect()
-            const floor = map ? map.bottom - 4 : 0
+            const mapAbove = !!map && map.right > r.left && map.left < r.right
+            const floor = Math.max(areaTop - 4, mapAbove && map ? map.bottom - 4 : 0)
             return r.top >= floor && r.top < window.innerHeight - 40
               ? 'ok'
               : `top ${Math.round(r.top)}`
@@ -414,36 +459,51 @@ test.describe('one notice line replaces the product-coverage box', () => {
   test('24 lessons are listed', () => {
     expect(NOTICE_LESSONS.length).toBe(24)
   })
+  /** Decision 86: the lesson's notice line sits in the closed "About this lesson" section; open it. */
+  async function openAbout(page: Page) {
+    const about = page.locator('[data-closed-section="about-this-lesson"]')
+    await expect(about).toHaveCount(1)
+    const row = about.locator('button[aria-expanded]').first()
+    if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click()
+    await expect(row).toHaveAttribute('aria-expanded', 'true')
+    return about
+  }
+  /** The product notice line, told apart from the journey's notice lines (outside your path, resume). */
+  const productNotice = (page: Page) =>
+    page.locator('[data-fixed-line="notice"]', { hasText: 'About this content' })
+
   for (const slug of NOTICE_LESSONS) {
-    test(`${slug}: exactly one notice line in the header, and no old box`, async ({ page }) => {
+    test(`${slug}: exactly one notice line in About this lesson, and no old box`, async ({
+      page,
+    }) => {
       test.setTimeout(90_000)
       await seedHub(page, { persona: 'developer' })
       await openLesson(page, slug)
-      const notice = page.locator('[data-fixed-line="notice"]')
+      const about = await openAbout(page)
+      const notice = productNotice(page)
       await expect(notice).toHaveCount(1)
-      await expect(notice).toContainText('About this content: educational')
+      await expect(notice).toContainText(
+        'About this content: educational — not an exhaustive list of products.'
+      )
+      await expect(about.locator('[data-fixed-line="notice"]')).toHaveCount(1)
       await expect(page.getByText('representative selection')).toHaveCount(0)
-      // it sits above the tab bar: part B comes after the header and before the tabs
-      const above = await page.evaluate(() => {
-        const n = document.querySelector('[data-fixed-line="notice"]')
-        const t = document.querySelector('[role="tablist"]')
-        return !!n && !!t && !!(n.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)
-      })
-      expect(above).toBe(true)
     })
   }
 
   test('More › opens the Migrate catalog', async ({ page }) => {
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'hsm-pqc')
-    await page.locator('[data-fixed-line="notice"]').getByRole('button', { name: 'More ›' }).click()
+    await openAbout(page)
+    await productNotice(page).getByRole('button', { name: 'More ›' }).click()
     await expect(page).toHaveURL(/\/migrate\?domain=hsm/)
   })
 
   test('a lesson that lists no products has no notice line', async ({ page }) => {
     await seedHub(page, { persona: 'developer' })
     await openLesson(page, 'quantum-threats')
-    await expect(page.locator('[data-fixed-line="notice"]')).toHaveCount(0)
+    const about = await openAbout(page)
+    await expect(about.locator('[data-fixed-line="notice"]')).toHaveCount(0)
+    await expect(productNotice(page)).toHaveCount(0)
   })
 })
 
@@ -549,10 +609,10 @@ test.describe('axe, both themes, desktop and phone', () => {
           await openLesson(page, slug)
           await injectAxe(page)
           await checkA11y(page, '[data-learn-reader]', AXE)
-          // with the list of sections open
+          // the contents rail, on its own (it is always open)
           const map = page.getByTestId('module-map')
           if (await map.count()) {
-            await map.getByRole('button', { name: 'Sections' }).click()
+            await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             await checkA11y(page, '[data-testid="module-map"]', AXE)
           }
         })
@@ -592,30 +652,48 @@ test.describe('the Visual tab: "✓ Reviewed by PQC Today" under the summary', (
 })
 
 test.describe('the Learn page: ?tab= opens the same view as ?mode=', () => {
+  // Five tabs (page mockup); the older view names open the tab that holds them.
   for (const [mode, name] of [
     ['browse', 'All modules'],
-    ['guided', 'Guided routing'],
-    ['mypath', 'Recommended order'],
-    ['journey', 'Your journey'],
+    ['guided', 'Your path'],
+    ['mypath', 'Your path'],
+    ['journey', 'Your path'],
   ] as const) {
     test(`?tab=${mode} and ?mode=${mode} both open ${name}`, async ({ page }) => {
       test.setTimeout(90_000)
       await seedHub(page, { persona: 'developer' })
       for (const key of ['tab', 'mode']) {
         await page.goto(`/learn?${key}=${mode}`)
-        await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true', {
+        await expect(page.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true', {
           timeout: 60_000,
         })
       }
     })
   }
 
+  test('?tab=guided and ?mode=guided also open the "Where do I start?" card', async ({ page }) => {
+    test.setTimeout(90_000)
+    await seedHub(page, { persona: 'developer' })
+    for (const key of ['tab', 'mode']) {
+      await page.goto(`/learn?${key}=guided`)
+      await expect(page.getByRole('button', { name: /Where do I start/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+        { timeout: 60_000 }
+      )
+    }
+  })
+
   test('choosing a view from ?tab= writes ?mode= and no ?tab=', async ({ page }) => {
     test.setTimeout(90_000)
     await seedHub(page, { persona: 'developer' })
     await page.goto('/learn?tab=journey')
-    await page.getByRole('button', { name: 'All modules' }).click({ timeout: 60_000 })
+    await page.getByRole('tab', { name: 'All modules' }).click({ timeout: 60_000 })
     await expect(page).toHaveURL(/[?&]mode=browse/)
     expect(new URL(page.url()).searchParams.has('tab')).toBe(false)
+    await expect(page.getByRole('tab', { name: 'All modules' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 })

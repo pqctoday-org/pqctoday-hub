@@ -66,7 +66,7 @@ for (const [moduleId, step, scenario, correct] of cases) {
         const allocation = page.getByRole('region', { name: 'Staffing allocation' })
         await expect(allocation).toHaveCount(1)
         page.once('dialog', (dialog) => dialog.accept())
-        await page.getByRole('button', { name: 'Reset', exact: true }).click()
+        await page.getByRole('button', { name: 'Start over', exact: true }).click()
         await expect(allocation).toHaveCount(1)
         await page.getByRole('switch', { name: 'OT in scope' }).click()
         await allocation.getByRole('button', { name: 'Reset sample allocations' }).click()
