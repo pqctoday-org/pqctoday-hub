@@ -29,6 +29,26 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.230.0] - 2026-11-28
+
+The PQC Today Hub makes the Assistant more accurate and easier to follow across multi-turn questions, trims the initial knowledge download by 21%, and completes plain-language summaries, source deduplication, and vocabulary cleanup across the catalog.
+
+### Added
+
+- **Follow-up questions in the Assistant carry your topic forward** [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Short follow-up questions such as "and for banks?" or "what about Europe?" now carry forward the subject of your previous answer, shown in a "Following up on" context pill with an "Ask standalone" button to reset. Starting a new standalone question resets the context automatically, with all processing staying local in your browser.
+- **Guided planners start from clear empty states and blank CRQC assumptions** [view:/business/tools] [view:/learn/quantum-threats] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Guided business planners now display a clear starting state before you begin drafting a document, and the CRQC timeline estimator starts with blank user assumptions rather than pre-filled figures.
+
+### Changed
+
+- **Faster initial loads with on-demand knowledge shards** [view:/] [view:/learn] [view:/navigate] [view:/patents] [view:/changelog] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: The core knowledge file downloaded on page load is 21% smaller (1.83 MB compressed, down from 2.31 MB), with patents, quiz questions, and release notes loading on demand when needed.
+- **More accurate Assistant answers across all five filter dimensions** [view:/learn] [view:/business/tools] [view:/compliance] [view:/timeline] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Assistant answers now rank strong matches more reliably, sort dates and deadlines chronologically, surface matching Business Tools directly on planning questions, apply all five dimensions (industry, geography, role, NICE work role across all 16 paths, and proficiency), recognize more plain-English phrasings and common typos, and never display raw compliance status codes on yes/no questions.
+- **Every active Hub record now carries a clean one-line summary** [view:/library] [view:/migrate] [view:/compliance] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Filled in plain-language one-line summaries for 1,884 active records that previously had none and removed 160 raw template placeholders from lesson and workshop text.
+
+### Fixed
+
+- **Merged 11 duplicate trusted sources and aligned industry and country tags** [view:/sources] [view:/library] [view:/migrate] [view:/learn/quiz] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Merged 11 exact-URL duplicate trusted sources into their canonical entries, renamed PQCrypto (pqcrypto.org) so it is clearly distinct from the Post-Quantum Cryptography Alliance, normalized 78 quiz industry tags, and aligned every active record's industry and country tags to canonical vocabularies.
+- **Lesson reader rail, takeaways placement, focus, contrast, and Migrate wording** [view:/learn] [view:/migrate] [view:/timeline] [view:/about] [view:/faq] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: The lesson contents rail now highlights the active section accurately and tall sections paginate into steps again, section takeaways appear before "Mark section as read", hash links on About, Sponsor, and Terms move keyboard focus to the target section, About source links carry distinct accessible names, Timeline comparison keeps the first selected milestone, 5G SUCI choices and HPKE/Identity Proxy badges meet contrast targets, SBOM lesson links are underlined, and Migrate's Replace tab uses plain-English wording for PQC support levels.
+
 ## [4.229.0] - 2026-11-28
 
 The PQC Today Hub brings shared controls and a common record viewer to its redesigned pages on desktop and phone. This release rebuilds the Library, Compliance, Timeline, Algorithms, Threats, Community, Patents, Migrate, Assess, Report, Command Center, Playground, OpenSSL Studio, Simulation, Navigate, About, FAQ, Terms, Sponsor, and Changelog pages on those parts, adds section takeaways and steps to lessons, and fixes 75 threat titles and the FIPS status of 963 products.
