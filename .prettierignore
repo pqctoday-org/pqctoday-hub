@@ -148,3 +148,6 @@ src/wasm/lmsArtifact.generated.ts
 # make them differ from the copy they come from.
 src/services/assistant/engine/
 src/services/assistant/data/
+
+# Knowledge core on-demand shards: byte-exact generated outputs, never reformatted.
+public/data/knowledge-core-*.json
