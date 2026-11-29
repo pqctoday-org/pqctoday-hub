@@ -159,7 +159,7 @@ test('Reset on the first workshop step clears its existing practice answer', asy
   await expect(exercise.getByRole('status')).toHaveText(/^Right\./)
   await exercise.getByRole('button', { name: 'Apply it to another case' }).click()
   page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await page.getByRole('button', { name: 'Start over', exact: true }).click()
   await expect(exercise.getByText(/Set 2,000 instances/)).toBeVisible()
   await expect(exercise.getByRole('status')).toHaveCount(0)
   await expect(exercise.getByRole('button', { name: 'Apply it to another case' })).toHaveCount(0)

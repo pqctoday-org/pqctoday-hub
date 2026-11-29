@@ -18,7 +18,7 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/hybrid-transition-planner')
     const peer = 'Sample TLS peer capability'
     const fallback = 'Classical fallback policy'
-    const preview = page.getByRole('button', { name: 'Preview', exact: true })
+    const preview = page.getByRole('radio', { name: 'Preview', exact: true })
     const choose = (control: string, option: string) => choosePicker(page, control, option)
 
     await choose(peer, 'Supports selected hybrid group')
@@ -27,7 +27,7 @@ for (const width of [1280, 390]) {
       page.getByText('Shared hybrid group is eligible for the modeled exchange.')
     ).toBeVisible()
 
-    const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    const edit = page.getByRole('radio', { name: 'Edit', exact: true })
     await edit.click()
     await choose(peer, 'Classical group only')
     await preview.click()

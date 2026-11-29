@@ -82,6 +82,16 @@ function stepLabels(titles: string[], sectionTitle: string): { label: string; in
   })
 }
 
+/**
+ * A body close to the budget, or one whose whole section (its heading row and reading tick included)
+ * is over it.
+ */
+function isTall(body: HTMLElement): boolean {
+  if (body.getBoundingClientRect().height > SECTION_BUDGET_PX - 200) return true
+  const section = body.closest<HTMLElement>('[data-section-id], section[id]')
+  return (section?.getBoundingClientRect().height ?? 0) > SECTION_BUDGET_PX
+}
+
 const blockHeight = (nodes: HTMLElement[]) =>
   nodes.reduce((sum, n) => sum + n.getBoundingClientRect().height, 0)
 
@@ -208,20 +218,42 @@ export function SubsectionSteps({
       (el) => el.closest('[data-steps-host]') === root
     )
 
-  // 'auto': look once, while every part is on screen, whether this body needs steps.
+  // 'auto': whether this body needs steps, measured while every part is on screen.
+  const decide = (root: HTMLElement): 'subsections' | 'headings' | false => {
+    if (!isTall(root)) return false
+    if (subsectionsIn(root).length >= 2) return 'subsections'
+    groupsRef.current = groupByHeadings(root)
+    return groupsRef.current.length >= 2 ? 'headings' : false
+  }
   React.useLayoutEffect(() => {
     if (steps !== 'auto' || auto !== null) return
     const root = ref.current
     if (!root) return
-    if (root.getBoundingClientRect().height <= SECTION_BUDGET_PX - 200) {
-      setAuto(false)
-    } else if (subsectionsIn(root).length >= 2) {
-      setAuto('subsections')
-    } else {
-      groupsRef.current = groupByHeadings(root)
-      setAuto(groupsRef.current.length >= 2 ? 'headings' : false)
-    }
+    setAuto(decide(root))
   })
+
+  // A body that fitted when it first drew can grow afterwards: the contents rail arrives beside the
+  // lesson once its sections are found, and the narrower column makes the text taller. While every
+  // part still shows, look again each time the body grows past the budget.
+  React.useEffect(() => {
+    if (steps !== 'auto' || auto !== false) return
+    const root = ref.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    // The observer reports the size once when it starts: a body that grew between the first look and
+    // now is looked at again then.
+    let wasTall = false
+    const observer = new ResizeObserver(() => {
+      const tall = isTall(root)
+      if (tall && !wasTall) {
+        const next = decide(root)
+        if (next) setAuto(next)
+      }
+      wasTall = tall
+    })
+    observer.observe(root)
+    return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- decide only reads the DOM under `ref`
+  }, [steps, auto])
 
   // The subsections that belong to this body, in page order, named by their first heading.
   React.useLayoutEffect(() => {

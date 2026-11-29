@@ -83,7 +83,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/AES-128 key search as its Category 1 reference/)).toBeVisible()
     await expect(page.getByText(/Category 2 to 256-bit hash collision search/)).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'NIST IR 8547, Table 1 and §4.1.3' })
+      page.getByRole('link', { name: 'NIST IR 8547, Table 1 and Section 4.1.3' })
     ).toHaveAttribute('href', 'https://csrc.nist.gov/pubs/ir/8547/final')
 
     const [file] = await Promise.all([page.waitForEvent('download'), chooseDownload(page, 'md')])

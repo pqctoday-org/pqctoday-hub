@@ -142,13 +142,17 @@ for (const module of modules) {
         page.getByRole('button', { name: 'Keep going', exact: true }),
         (button) => button.click()
       )
-      const navigation = page.getByRole('navigation', { name: 'Workshop steps' })
+      // The step strip is a labelled list of step buttons; the current one carries aria-current.
+      const navigation = page.getByRole('list', { name: 'Workshop steps' })
       await expect(
         navigation.getByRole('button', { name: new RegExp(`^${module.steps[0]}`) })
       ).toBeVisible()
-      const last = navigation.getByRole('button', { name: new RegExp(`^${module.steps.at(-1)}`) })
-      await last.click()
-      await expect(last).toHaveAttribute('aria-current', 'step')
+      // The strip marks the current step on its list item (aria-current="step").
+      const stepItem = (name: RegExp) =>
+        navigation.getByRole('listitem').filter({ has: page.getByRole('button', { name }) })
+      const lastName = new RegExp(`^${module.steps.at(-1)}`)
+      await navigation.getByRole('button', { name: lastName }).click()
+      await expect(stepItem(lastName)).toHaveAttribute('aria-current', 'step')
       const before = await page.evaluate((id) => {
         const stored = localStorage.getItem('pki-module-storage')
         return stored ? (JSON.parse(stored).state.modules[id]?.completedSteps ?? []) : []
@@ -159,11 +163,10 @@ for (const module of modules) {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
       })
       expect(initial.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
-      await navigation.getByRole('button', { name: module.steps[0], exact: true }).click()
+      // A step may carry a " · Start here" suggestion after its name.
+      await navigation.getByRole('button', { name: new RegExp(`^${module.steps[0]}`) }).click()
       for (let index = 0; index < module.steps.length; index++) {
-        const current = navigation.getByRole('button', {
-          name: new RegExp(`^${module.steps[index]}`),
-        })
+        const current = stepItem(new RegExp(`^${module.steps[index]}`))
         await expect(current).toHaveAttribute('aria-current', 'step')
         await expect(
           page.getByRole('main').locator('h1, h2, h3, input, button').first()
@@ -182,7 +185,9 @@ for (const module of modules) {
             .last()
             .click()
       }
-      const finish = page.getByRole('button', { name: 'Complete Module', exact: true })
+      // The last step's footer says Finish once; it records the module as completed.
+      const finish = page.locator('[data-workshop-target="learn-stepper-complete"]')
+      await expect(finish).toHaveText('Finish')
       await expect(finish).toBeEnabled()
       await finish.click()
       const stored = await page.evaluate((id) => {

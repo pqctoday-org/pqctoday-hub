@@ -66,6 +66,13 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+/** The feed's day format: "15 Nov 2026", "27 Sep 2026". */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const shownDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${d} ${MONTHS[m - 1]} ${y}`
+}
+
 for (const width of [1280, 390]) {
   for (const { domain, id, scope, date, name, path } of records) {
     test(`trace the ${id} revision to an active record at ${width}px`, async ({ page }) => {
@@ -75,20 +82,23 @@ for (const width of [1280, 390]) {
       const revisionUrl =
         domain === 'tool' ? `?entity=${entity}` : `?domain=${domain}&entity=${entity}`
       await page.goto(`/revisions${revisionUrl}`)
+      // 4.229: the revision log is a table (cards on a phone); a revision opens in the record
+      // viewer, which holds its date, review line and the link to the current record.
       const entry = page
-        .getByRole('article')
+        .locator('[data-record-tag]:visible')
         .filter({ hasText: scope })
-        .filter({ has: page.locator(`time[datetime^="${date}T"]`) })
-      const disclosure = entry.getByRole('button', { name: 'Inspect revision scope' })
-      await expect(entry.locator('time')).toHaveText(date)
-      await expect(entry.locator('time')).toHaveAttribute('datetime', new RegExp(`^${date}T`))
+        .filter({ hasText: shownDay(date) })
+      await expect(entry).toHaveCount(1)
+      await entry.press('Enter')
+      const viewer = page.locator('aside[data-record-viewer]:visible')
+      await expect(viewer).toBeVisible()
+      await expect(viewer.getByRole('heading', { level: 2 })).toContainText(scope)
+      await expect(viewer.getByText(`Published ${shownDay(date)}`)).toBeVisible()
       await expect(
-        entry.getByText(/Recorded reviewer:|Reviewer not recorded|Review metadata not recorded/)
+        viewer.getByText(/Recorded reviewer:|Reviewer not recorded|Review metadata not recorded/)
       ).toBeVisible()
-      await disclosure.press('Enter')
-      const link = entry.getByRole('link', { name }).filter({ hasText: 'Open current record for' })
+      const link = viewer.getByRole('link', { name }).filter({ hasText: 'Open current record for' })
       await expect(link).toHaveAttribute('href', path)
-      await expect(entry.getByRole('button', { name: 'Hide revision scope' })).toBeFocused()
       await link.press('Enter')
       await expect(page).toHaveURL(new URL(path, page.url()).href)
       if (domain === 'tool') {
@@ -99,6 +109,7 @@ for (const width of [1280, 390]) {
         ).toBeVisible()
       }
       await page.goBack()
+      await expect(viewer.getByRole('heading', { level: 2 })).toContainText(scope)
       await expect(entry).toBeVisible()
       expect(new URL(page.url()).searchParams.get('entity')).toBe(id)
     })
@@ -106,8 +117,9 @@ for (const width of [1280, 390]) {
   test(`an unknown revision scope recovers at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/revisions?entity=fictional-missing-record')
-    await expect(page.getByText('No revision records match this scope.')).toBeVisible()
+    await expect(page.getByText('No revision records match these filters.')).toBeVisible()
     await page.getByRole('button', { name: '← All revisions' }).press('Enter')
-    await expect(page.getByRole('article').first()).toBeVisible()
+    await expect(page.locator('[data-record-tag]:visible').first()).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('entity')).toBeNull()
   })
 }

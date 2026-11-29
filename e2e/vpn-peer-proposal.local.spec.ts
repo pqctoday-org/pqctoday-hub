@@ -15,6 +15,8 @@ for (const width of [1280, 390]) {
   test(`strongSwan peers require the same ML-KEM proposal at ${width}px`, async ({ page }) => {
     test.setTimeout(145_000)
     await page.setViewportSize({ width, height: 900 })
+    // The page fades in on arrival; the scan measures the settled page, not the fade.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.addInitScript(() => {
       localStorage.setItem(
         'pqc-disclaimer-storage',
@@ -26,6 +28,9 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/playground/vpn-sim?vpnMode=pure-pqc&vpnAuth=psk')
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'PQC VPN Simulator', exact: true })
+    ).toBeVisible()
     await expectNoSeriousAxeViolations(page)
     const peer = page.getByRole('combobox', { name: 'Responder ML-KEM requirement' })
     const start = page.getByTestId('vpn-start-daemon')

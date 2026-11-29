@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
+import { CLOUD_MATRIX_SAMPLE } from '@/components/PKILearning/common/executive/toolSamples'
 import { render, screen } from '@testing-library/react'
 import {
   CloudResponsibilityMatrix,
@@ -41,6 +42,13 @@ describe('CloudResponsibilityMatrix - component', () => {
 })
 
 describe('buildCloudResponsibilityMatrix - matrix shape', () => {
+  it('includes real provider and asset matrix cells for the sample loaded in the planner', () => {
+    const view = renderCloudMatrixMarkdown(CLOUD_MATRIX_SAMPLE)
+    expect(view).not.toContain('No matrix cells')
+    expect(view).toContain('TLS termination')
+    expect(view).toContain('KMS-backed keys')
+  })
+
   it('returns one cell per (assetClass x serviceModel) pair when applicable', () => {
     const rec = buildCloudResponsibilityMatrix({
       ...baseInputs,

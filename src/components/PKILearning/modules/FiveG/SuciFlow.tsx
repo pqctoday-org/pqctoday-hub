@@ -1576,15 +1576,17 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                   wizard.reset()
                   changePqcMode('hybrid')
                 }}
+                aria-pressed={pqcMode === 'hybrid'}
                 className={clsx(
                   'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'hybrid'
-                    ? 'border-tertiary bg-tertiary/20 text-tertiary-foreground'
-                    : 'border-border text-muted-foreground hover:bg-muted'
+                    ? 'border-highlight-border bg-highlight text-foreground'
+                    : 'border-border text-foreground hover:bg-muted'
                 )}
               >
                 <div className="font-bold">Hybrid (Transition)</div>
-                <div className="text-xs opacity-70">X25519 + ML-KEM-768</div>
+                <div className="text-xs text-muted-foreground">X25519 + ML-KEM-768</div>
               </Button>
               <Button
                 variant="ghost"
@@ -1592,15 +1594,17 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                   wizard.reset()
                   changePqcMode('pure')
                 }}
+                aria-pressed={pqcMode === 'pure'}
                 className={clsx(
                   'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'pure'
-                    ? 'border-tertiary bg-tertiary/20 text-tertiary-foreground'
-                    : 'border-border text-muted-foreground hover:bg-muted'
+                    ? 'border-highlight-border bg-highlight text-foreground'
+                    : 'border-border text-foreground hover:bg-muted'
                 )}
               >
                 <div className="font-bold">Pure PQC (Target)</div>
-                <div className="text-xs opacity-70">ML-KEM-768 Only</div>
+                <div className="text-xs text-muted-foreground">ML-KEM-768 Only</div>
               </Button>
             </div>
           </div>

@@ -56,15 +56,20 @@ for (const route of routes) {
       await expect(generate).toBeDisabled()
       await expect(page.getByText('Reseed required.', { exact: true })).toBeVisible()
 
-      const output = page.getByRole('textbox', { name: 'Last generated DRBG bytes' })
-      const oldOutput = await output.inputValue()
+      // The last output is a value card: its heading names it, its hex sits in the card's value block.
+      const outputCard = page
+        .getByRole('article')
+        .filter({ has: page.getByRole('heading', { name: 'Last generated output', exact: true }) })
+      const output = outputCard.locator('pre[data-value]')
+      const oldOutput = (await output.textContent()) ?? ''
+      expect(oldOutput).toMatch(/[0-9a-f]{8}/)
       await page.getByRole('button', { name: 'Reseed', exact: true }).click()
-      await expect(output).toHaveCount(0)
+      await expect(outputCard).toHaveCount(0)
       await expect(page.getByText(/Reseeded — reseed_counter reset to 1/)).toBeVisible()
       await expect(generate).toBeEnabled()
       await generate.click()
-      await expect(output).not.toHaveValue(oldOutput)
-      await expect(output).toHaveValue(/[0-9a-f]{2}/i)
+      await expect(output).toHaveText(/[0-9a-f]{8}/)
+      await expect(output).not.toHaveText(oldOutput)
     })
   }
 }

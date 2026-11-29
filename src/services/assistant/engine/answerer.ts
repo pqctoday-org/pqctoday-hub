@@ -15,14 +15,14 @@ export interface Catalogue {
   curriculum: { modules: Record<string, any>; stages: Record<string, string> } | null
   paid?: string[]                                                    // library documents marked as paid standards: linked, never quoted
   rolePaths?: Record<string, { first: string[]; rest: string[] }>   // the core's `PATH:<role>` records: the lessons of the path and those under "more"
-  dims: Record<string, { industry: string[]; place: string[] }>
+  dims: Record<string, { industry: string[]; place: string[]; nice?: string[]; role?: string[]; prof?: string[] }>
   inputs: string[]            // the data files the model was read from (for the evidence line)
   filePrefix: Record<string, string | null>
 }
 type Item = Record<string, any>
 const GROUPS = ['Learn', 'References', 'Tools', 'Data pages']
 const PER_GROUP = 3
-const STRONG = 2.0
+const STRONG = 0.75
 /** A row the plain text match adds beside the finders' rows must hold this many different words of the question: one rare word alone ("ok", "new") is not a match. */
 const PLAIN_MIN_WORDS = 2
 /** The reader's confidence when it recognised nothing in the question (no name, no shape): the reading is broad by default, not because the question is. */
@@ -527,10 +527,25 @@ export class Answerer {
       }
     })
     const out: Record<string, Item[]> = {}
-    const cfg0 = this.cfg(intents[0])
+    const lead = intents[0]
+    const cfg0 = this.cfg(lead)
+    const hasNamedBtool = [...items.entries()].some(([ln, it]) => Boolean(it.named) && ln.startsWith('/business/tools'))
+    const dateYear = (it: Item): number => {
+      const matches = `${it.title ?? ''} ${it.extract ?? ''}`.match(/\b(202[4-9]|203\d|204\d)\b/g)
+      return matches ? Math.min(...matches.map(Number)) : 9999
+    }
     for (const g of GROUPS) {
-      const ranked = [...merged[g].entries()].sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))
-      ;((cfg0.pin[g] ?? []) as string[]).forEach((ln, k) => {
+      const ranked = [...merged[g].entries()].sort((a, b) => {
+        if (lead === 'dates' && g === 'Data pages') {
+          const rb = round(b[1], 1) - round(a[1], 1)
+          if (rb !== 0) return rb
+          const yd = dateYear(items.get(a[0])!) - dateYear(items.get(b[0])!)
+          if (yd !== 0) return yd
+        }
+        return b[1] - a[1] || cmpStr(a[0], b[0])
+      })
+      const pins = lead === 'planning' && g === 'Tools' && hasNamedBtool ? [] : ((cfg0.pin[g] ?? []) as string[])
+      pins.forEach((ln, k) => {
         const idx = ranked.findIndex((x) => x[0] === ln)
         if (idx >= 0) { const [hit] = ranked.splice(idx, 1); ranked.splice(k, 0, [hit[0], hit[1] + 100]) }
       })
@@ -674,6 +689,7 @@ export class Answerer {
     if ((value === null || value === undefined || value === '') && intent === 'people' && String(res.text || '').split(/\s+/).filter(Boolean).length >= 5 && ['person', 'vendor', 'source'].includes(rec.type)) value = res.text
     if ((value === null || value === undefined || value === '') && intent === 'currency' && res.answer) value = res.answer.label || res.answer.key
     if (value === null || value === undefined || value === '') return null
+    if (res.field === 'requires_pqc' && !/^(?:yes|no)$/i.test(String(value).trim())) return null
     if (spec.direct_field_rx && !linked && (!res.field || !new RegExp(spec.direct_field_rx.replace(/^\(\?i\)/, ''), spec.direct_field_rx.startsWith('(?i)') ? 'i' : '').test(String(res.field)))) return null
     if (spec.one_of_kind && !linked && reading.names.length && reading.names[0].ids.filter((i) => spec.one_of_kind.includes(this.rec(i).type)).length > 1) return null
     for (const n of reading.names.slice(0, 1)) {

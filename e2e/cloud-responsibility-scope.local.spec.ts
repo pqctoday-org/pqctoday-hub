@@ -25,8 +25,8 @@ for (const width of [1280, 390]) {
     const assets = page.getByRole('group', { name: 'Asset classes in scope' })
     const caas = models.getByRole('checkbox', { name: /Container-as-a-service/ })
     const faas = models.getByRole('checkbox', { name: /FaaS/ })
-    const preview = page.getByRole('button', { name: 'Preview', exact: true })
-    const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    const preview = page.getByRole('radio', { name: 'Preview', exact: true })
+    const edit = page.getByRole('radio', { name: 'Edit', exact: true })
 
     // The planner shows one step at a time: the service models and the asset classes are on different steps.
     await reveal(page, caas)

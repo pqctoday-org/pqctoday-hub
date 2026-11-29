@@ -331,6 +331,29 @@ describe('takeaway and check slots', () => {
       )
     ).toBeNull()
   })
+
+  it('puts the takeaway in front of an injected tick host, even before the tick is drawn', () => {
+    // A plain anchored section gets its "Mark section as read" tick in a host that LearnSection
+    // injects and fills from a separate root, so the tick itself may not exist yet.
+    const slots = { [MODULE_ID]: { hndl: { takeaway: 'written takeaway' } } }
+    renderReader(
+      <LearnReader moduleId={MODULE_ID} slots={slots}>
+        <ReaderSection sectionId="crqc">
+          <h2>First heading</h2>
+        </ReaderSection>
+        <ReaderSection sectionId="hndl">
+          <h2>Second heading</h2>
+          <p>Body</p>
+          <div data-section-read="injected" />
+        </ReaderSection>
+      </LearnReader>
+    )
+    const section = document.querySelector('[data-section-id="hndl"]') as HTMLElement
+    const slotHost = section.querySelector('[data-section-slots="hndl"]') as HTMLElement
+    const tickHost = section.querySelector('[data-section-read="injected"]') as HTMLElement
+    expect(slotHost).not.toBeNull()
+    expect(slotHost.nextElementSibling).toBe(tickHost)
+  })
 })
 
 describe('fold view (D4), built and switched off', () => {

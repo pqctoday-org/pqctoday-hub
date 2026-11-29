@@ -54,6 +54,8 @@ async function openHpke(page: Page): Promise<void> {
 }
 
 async function prepare(page: Page): Promise<void> {
+  // Reduced motion skips the route's fade-in, so axe never reads half-faded text.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     localStorage.setItem(
       'pqc-version-storage',
@@ -353,7 +355,15 @@ test.describe('composite certificate screen — both ways to sign', () => {
       { width: 390, height: 844 },
     ]) {
       await page.setViewportSize(size)
-      await expect(page.getByText('Before 3.3 (standard, today)').first()).toBeVisible()
+      // On a phone the composite card's settings sit in its Setup sheet: open the sheet that
+      // holds the signing-way chooser.
+      const before = page.getByText('Before 3.3 (standard, today)').first()
+      const sheetId =
+        size.width === 390
+          ? await before.evaluate((e) => e.closest('[data-slot-part="setup"] > [id]')?.id ?? '')
+          : ''
+      if (sheetId) await page.locator(`button[aria-controls="${sheetId}"]`).click()
+      await expect(before).toBeVisible()
       await expect(page.getByText('After 3.3 (working draft)').first()).toBeVisible()
       if (SHOTS) {
         const chooser = page
@@ -361,6 +371,13 @@ test.describe('composite certificate screen — both ways to sign', () => {
           .locator('xpath=ancestor::div[2]')
         await chooser.scrollIntoViewIfNeeded()
         await chooser.screenshot({ path: path.join(SHOTS, `cert-ways-${size.width}.png`) })
+      }
+      if (sheetId) {
+        await page
+          .getByRole('dialog', { name: 'Setup' })
+          .getByRole('button', { name: 'Close' })
+          .click()
+        await expect(before).toBeHidden()
       }
     }
     await page.setViewportSize({ width: 1280, height: 900 })

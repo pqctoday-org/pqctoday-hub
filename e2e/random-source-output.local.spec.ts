@@ -17,6 +17,8 @@ for (const width of [1280, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
+    // The page fades in on arrival; the scan measures the settled page, not the fade.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.addInitScript(() => {
       localStorage.setItem(
         'pqc-disclaimer-storage',
@@ -24,6 +26,9 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/playground/rng-demo')
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Random Generation', exact: true })
+    ).toBeVisible()
     await expectNoSeriousAxeViolations(page)
     await openSetup(page)
     await page.getByRole('button', { name: 'Explore more sources', exact: true }).click()

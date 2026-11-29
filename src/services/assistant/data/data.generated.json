@@ -188,6 +188,98 @@
      "Hardware Security Modules",
      "Semiconductors / Secure Elements"
     ]
+   },
+   {
+    "cues": [
+     "software",
+     "tech",
+     "technology",
+     "it",
+     "saas",
+     "developer",
+     "developers"
+    ],
+    "match": [
+     "IT Industry / Software"
+    ]
+   },
+   {
+    "cues": [
+     "education",
+     "university",
+     "universities",
+     "academic",
+     "academia",
+     "research",
+     "school"
+    ],
+    "match": [
+     "Education / Research"
+    ]
+   },
+   {
+    "cues": [
+     "supply chain",
+     "logistics",
+     "shipping",
+     "freight",
+     "rail",
+     "transit",
+     "transport",
+     "transportation"
+    ],
+    "match": [
+     "Supply Chain / Logistics",
+     "Rail / Transit"
+    ]
+   },
+   {
+    "cues": [
+     "legal",
+     "notary",
+     "esignature",
+     "e-signature",
+     "law firm",
+     "eidas"
+    ],
+    "match": [
+     "Legal / Notary / eSignature"
+    ]
+   },
+   {
+    "cues": [
+     "media",
+     "entertainment",
+     "drm",
+     "streaming",
+     "broadcast"
+    ],
+    "match": [
+     "Media / Entertainment / DRM"
+    ]
+   },
+   {
+    "cues": [
+     "water",
+     "wastewater"
+    ],
+    "match": [
+     "Water / Wastewater"
+    ]
+   },
+   {
+    "cues": [
+     "passport",
+     "passports",
+     "travel document",
+     "travel documents",
+     "eid",
+     "national id",
+     "identity document"
+    ],
+    "match": [
+     "Government Identity & Travel Documents"
+    ]
    }
   ],
   "places": [
@@ -202,6 +294,7 @@
      "EU",
      "PQC-REGION-EU",
      "PQC-REGION-EUROPE",
+     "PQC-REGION-EMEA",
      "European Union",
      "Europe",
      "DE",
@@ -232,6 +325,7 @@
     "match": [
      "US",
      "PQC-REGION-US",
+     "PQC-REGION-AMERICAS",
      "United States"
     ]
    },
@@ -368,6 +462,38 @@
     "match": [
      "NZ",
      "New Zealand"
+    ]
+   },
+   {
+    "cues": [
+     "apac",
+     "asia",
+     "asia-pacific"
+    ],
+    "match": [
+     "PQC-REGION-APAC",
+     "JP",
+     "KR",
+     "AU",
+     "SG",
+     "NZ",
+     "CN",
+     "IN",
+     "TW",
+     "HK"
+    ]
+   },
+   {
+    "cues": [
+     "africa",
+     "african"
+    ],
+    "match": [
+     "PQC-REGION-AFRICA",
+     "ZA",
+     "NG",
+     "KE",
+     "EG"
     ]
    },
    {
@@ -1462,6 +1588,14 @@
      "T"
     ]
    },
+   "control-assessor": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
    "curious": {
     "order": [
      "L",
@@ -1486,12 +1620,44 @@
      "T"
     ]
    },
+   "executive-leader": {
+    "order": [
+     "L",
+     "R",
+     "D",
+     "T"
+    ]
+   },
    "grc": {
     "order": [
      "R",
      "D",
      "L",
      "T"
+    ]
+   },
+   "iam-specialist": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "is-security-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "network-security-specialist": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
     ]
    },
    "ops": {
@@ -1502,11 +1668,99 @@
      "R"
     ]
    },
+   "ot-security-engineer": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "policy-planner": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "rd-specialist": {
+    "order": [
+     "R",
+     "L",
+     "D",
+     "T"
+    ]
+   },
    "researcher": {
     "order": [
      "R",
      "L",
      "D",
+     "T"
+    ]
+   },
+   "risk-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "security-architect": {
+    "order": [
+     "L",
+     "T",
+     "R",
+     "D"
+    ]
+   },
+   "security-developer": {
+    "order": [
+     "T",
+     "L",
+     "R",
+     "D"
+    ]
+   },
+   "software-security-assessor": {
+    "order": [
+     "T",
+     "L",
+     "R",
+     "D"
+    ]
+   },
+   "supply-chain-risk-manager": {
+    "order": [
+     "R",
+     "D",
+     "L",
+     "T"
+    ]
+   },
+   "system-administrator": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "systems-security-analyst": {
+    "order": [
+     "T",
+     "D",
+     "L",
+     "R"
+    ]
+   },
+   "validation-engineer": {
+    "order": [
+     "R",
+     "D",
+     "L",
      "T"
     ]
    }
@@ -1678,7 +1932,7 @@
   "intents": {
    "business_tool": [
     {
-     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|executive|vendor risk|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|inventory of (?:crypto|cryptographic))\\b",
+     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|tco|total cost|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|board deck|exec(?:utive)? summary|executive|vendor risk|vendor questionnaire|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|crypto(?:graphic)? bill of materials|inventory of (?:crypto|cryptographic))\\b",
      "w": 2
     },
     {
@@ -2272,7 +2526,7 @@
    "site",
    "concept"
   ],
-  "scope_rx": "\\b(?:quant\\w*|pqc|crypt\\w*|cipher\\w*|encrypt\\w*|decrypt\\w*|hybrid\\w*|handshake\\w*|rollout\\w*|sign(?:ing|ature|atures|ed|s|er)?|keys?|keypair\\w*|keygen\\w*|cert(?:s|ificate|ificates|ification|ified)?|hash(?:es|ing)?|kems?|dsa|rsa|ecc|ecdh|ecdsa|eddsa|ed25519|x25519|secp\\w*|aes|chacha\\w*|sha\\d*|shake\\d*|tls|mtls|dtls|ssh|vpn|ipsec|ikev2|wireguard|quic|https|hsm\\w*|pki|kms|pkcs\\w*|kmip|fips|nist|ietf|rfc|etsi|iso|iec|anssi|bsi|ncsc|cisa|nsa|enisa|cnsa|dora|nis2|eidas|hipaa|fedramp|fisma|pci|gdpr|sox|cbom\\w*|sbom\\w*|oscal|lattice\\w*|isogen\\w*|code[- ]based|multivariate|stateless|stateful|shor\\w*|grover\\w*|crqc\\w*|hndl|y2q|migrat\\w*|agilit\\w*|readiness|posture|mandat\\w*|compli\\w*|regulat\\w*|standard\\w*|algorithm\\w*|protocol\\w*|vendor\\w*|supplier\\w*|product\\w*|patent\\w*|threat\\w*|vulnerab\\w*|attack\\w*|breach\\w*|side[- ]channel\\w*|deadlin\\w*|mileston\\w*|timeline\\w*|roadmap\\w*|assess\\w*|playbook\\w*|scorecard\\w*|worksheet\\w*|register|charter|policy|policies|govern\\w*|raci|roi|kpis?|contingenc\\w*|firmware|boot|uefi|tpm|tee|enclave\\w*|smart[- ]?card\\w*|sim|esim|5g|6g|iot|ot|scada|avionics|aerospace|automotive|satellit\\w*|orbit|banking|banks|financial|healthcare|telecom\\w*|openssl|liboqs|boringssl|wolfssl|cloudflare|sphincs\\w*|kyber\\w*|dilithium\\w*|falcon\\w*|mceliece|frodokem|hqc|bike|ntru\\w*|saber|mayo|hawk|sqisign|faest|sdith|mqom|gemss|rainbow|xmss\\w*|lms|hss|wots\\w*|ascon|passkey\\w*|webauthn|fido\\w*|jwt|jws|jwe|jose|cose|oauth\\w*|oidc|saml|kerberos|ldap|dnssec|bgpsec|rpki|mls|signal|openpgp|pgp|smime|cms|x\\.?509|crl|ocsp|qkd|qrng|puf|trng|drbg|random\\w*|entropy|noise|tamper\\w*|security|secure|cyber\\w*|hardware|software|token\\w*|custody|rulebook|website|glossary|faq|changelog|revisions?|playground|studio|simulation|simulator|sandbox|workbench|explore|navigate|browse|landed|3d|graph\\w*|sponsor\\w*|editorial|independ\\w*|licen[cs]\\w*|open[- ]source|privacy|terms|role|roles|persona\\w*|module\\w*|lesson\\w*|course\\w*|quiz\\w*|track\\w*|bookmark\\w*|progress|site|hub|page|zxwidget|zebra|zork|testland|acme)\\b",
+  "scope_rx": "\\b(?:quant\\w*|pqc|postquantum|quantum[- ]?proof|crypt\\w*|crytpo\\w*|cipher\\w*|encrypt\\w*|decrypt\\w*|hybrid\\w*|handshake\\w*|rollout\\w*|cutover\\w*|sign(?:ing|ature|atures|ed|s|er)?|keys?|keypair\\w*|keygen\\w*|cert(?:s|ificate|ificates|ification|ified)?|hash(?:es|ing)?|kems?|mlkem\\w*|mldsa\\w*|slhdsa\\w*|dsa|rsa|ecc|ecdh|ecdsa|eddsa|ed25519|x25519\\w*|secp\\w*|aes|chacha\\w*|sha\\d*|shake\\d*|tls|mtls|dtls|ssh|vpn|ipsec|ikev2|wireguard|quic|https|hsm\\w*|pki|kms|pkcs\\w*|kmip|fips\\w*|acvp|cmvp|eucc|nist|ietf|rfc|etsi|iso|iec|anssi|bsi|ncsc|cisa|nsa|enisa|cnsa\\w*|dora|nis2|eidas|hipaa|fedramp|fisma|pci|gdpr|sox|cbom\\w*|sbom\\w*|oscal|kat|kats|lattice\\w*|isogen\\w*|code[- ]based|multivariate|stateless|stateful|shor\\w*|grover\\w*|crqc\\w*|hndl|y2q|migrat\\w*|agilit\\w*|readiness|posture|mandat\\w*|compli\\w*|regulat\\w*|standard\\w*|algorithm\\w*|protocol\\w*|vendor\\w*|supplier\\w*|product\\w*|patent\\w*|threat\\w*|vulnerab\\w*|attack\\w*|breach\\w*|side[- ]channel\\w*|deadlin\\w*|mileston\\w*|timeline\\w*|roadmap\\w*|assess\\w*|playbook\\w*|scorecard\\w*|worksheet\\w*|register|charter|policy|policies|govern\\w*|raci|roi|tco|kpis?|contingenc\\w*|firmware|boot|uefi|tpm|tee|enclave\\w*|smart[- ]?card\\w*|sim|esim|5g|6g|iot|ot|scada|avionics|aerospace|automotive|satellit\\w*|orbit|banking|banks|financial|healthcare|telecom\\w*|openssl|liboqs|boringssl|wolfssl|cloudflare|sphincs\\w*|kyber\\w*|kybr\\w*|dilithium\\w*|dillithium\\w*|falcon\\w*|mceliece|frodokem|hqc|bike|ntru\\w*|saber|mayo|hawk|sqisign|faest|sdith|mqom|gemss|rainbow|xmss\\w*|lms|hss|wots\\w*|ascon|passkey\\w*|webauthn|fido\\w*|jwt|jws|jwe|jose|cose|oauth\\w*|oidc|saml|kerberos|ldap|dnssec|bgpsec|rpki|mls|signal|openpgp|pgp|smime|cms|x\\.?509|crl|ocsp|qkd|qrng|puf|trng|drbg|random\\w*|entropy|noise|tamper\\w*|security|secure|cyber\\w*|hardware|software|token\\w*|custody|rulebook|website|glossary|faq|changelog|revisions?|playground|studio|simulation|simulator|sandbox|workbench|explore|navigate|browse|landed|3d|graph\\w*|sponsor\\w*|editorial|independ\\w*|licen[cs]\\w*|open[- ]source|privacy|terms|role|roles|persona\\w*|module\\w*|lesson\\w*|course\\w*|quiz\\w*|track\\w*|bookmark\\w*|progress|site|hub|page|zxwidget|zebra|zork|testland|acme)\\b",
   "second_ratio": 0.8,
   "strip_prefix": [
    "^(?:hi|hello|hey|ok|okay|so)[,!. ]+",

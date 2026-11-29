@@ -40,6 +40,7 @@ import { SourceFreshnessBadge } from '../SourceFreshnessBadge'
 import { FrameworkConceptGraphModal } from '../FrameworkConceptGraphModal'
 import { frameworkPageLinks, frameworkTimelineEntries } from '../frameworkLinks'
 import { copyRecordLink, useViewerFeedback } from '../useViewerFeedback'
+import { instrumentReadingNotes } from '../requirements/requirementsModel'
 import {
   buildDrawerDetail,
   NO_STRUCTURED_DATE_LABEL,
@@ -192,6 +193,34 @@ function SourceAndTrust({
         />
       )}
     </>
+  )
+}
+
+/**
+ * The reading guide checked against the instrument itself (scope, dates, where to read), for the
+ * instruments that have one. Opening the record shows it, as opening the instrument always did; the
+ * Requirements tab's practices section shows the same guide.
+ */
+function FrameworkReadingGuide({ framework }: { framework: ComplianceFramework }) {
+  const notes = instrumentReadingNotes.get(framework.id)
+  if (!notes) return null
+  return (
+    <BlockFrame title="How to read it">
+      <dl className="grid gap-2 type-small">
+        <div>
+          <dt className="type-eyebrow">In scope under the source</dt>
+          <dd>{notes.scope}</dd>
+        </div>
+        <div>
+          <dt className="type-eyebrow">Dates to check</dt>
+          <dd>{notes.dates}</dd>
+        </div>
+        <div>
+          <dt className="type-eyebrow">Where to read</dt>
+          <dd>{notes.locator}</dd>
+        </div>
+      </dl>
+    </BlockFrame>
   )
 }
 
@@ -469,6 +498,7 @@ function OpenFramework({
             {d.publishedByLine}
           </p>
         )}
+        <FrameworkReadingGuide framework={framework} />
         <FrameworkPages framework={framework} />
         <SourcePassagesDrawer chunkId={`compliance-${framework.id}`} />
         <Cswp39Requirements

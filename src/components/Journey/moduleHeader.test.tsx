@@ -91,6 +91,25 @@ describe('the module page header (P4)', () => {
     expect(screen.queryByTestId('resume-line')).not.toBeInTheDocument()
   })
 
+  it('does not show the resume line during a first visit when reading marks a section', () => {
+    renderAt(<ModuleJourneyHeader moduleId="pqc-101" />, '/learn/pqc-101')
+    act(() => {
+      useModuleStore.setState({
+        modules: {
+          'pqc-101': {
+            status: 'in-progress',
+            lastVisited: 1,
+            timeSpent: 0,
+            completedSteps: [],
+            quizScores: {},
+            learnSectionChecks: { 'quantum-threat': true },
+          },
+        },
+      })
+    })
+    expect(screen.queryByTestId('resume-line')).not.toBeInTheDocument()
+  })
+
   it('adds nothing to a page that is not a lesson (the quiz)', () => {
     renderAt(<ModuleJourneyHeader moduleId="quiz" />, '/learn/quiz')
     expect(screen.queryByTestId('module-journey-header')).not.toBeInTheDocument()

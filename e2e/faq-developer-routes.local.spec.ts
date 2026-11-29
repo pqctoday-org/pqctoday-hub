@@ -42,7 +42,10 @@ for (const width of [1280, 390]) {
     await expect(search).toHaveValue('certificate for hybrid TLS?')
 
     await search.fill('python in the browser')
-    await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'python in the browser')
+    // The FAQ keeps its search in ?search= (the older ?q= links still open it).
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get('search') === 'python in the browser'
+    )
     const python = page.getByRole('button', { name: /Where can I edit and run Python crypto code/ })
     await expect(python).toHaveAttribute('aria-expanded', 'false')
     await python.press('Space')
@@ -56,8 +59,11 @@ for (const width of [1280, 390]) {
     await page.goBack()
     await expect(search).toHaveValue('python in the browser')
     await search.fill('no such FAQ 7294')
-    await expect(page.getByRole('status').filter({ hasText: 'No questions match' })).toBeVisible()
-    await page.getByRole('button', { name: 'Clear search' }).click()
+    // The empty list says so in the Questions region and offers Clear filters, which clears the search.
+    const questions = page.getByRole('region', { name: 'Questions', exact: true })
+    await expect(questions.getByText('No questions match these filters.')).toBeVisible()
+    await expect(questions.getByText('Search: “no such FAQ 7294”')).toBeVisible()
+    await questions.getByRole('button', { name: 'Clear filters', exact: true }).click()
     await expect(search).toBeFocused()
     await expect(search).toHaveValue('')
   })

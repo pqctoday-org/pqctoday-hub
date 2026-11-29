@@ -34,7 +34,12 @@ export function useScrollToHash({
       const el = document.getElementById(id)
       if (el && el.getClientRects().length > 0) {
         el.scrollIntoView({ block: 'start' })
-        if (focusTarget) el.focus({ preventScroll: true })
+        if (focusTarget) {
+          // A section is not focusable by itself: make it a programmatic focus target, so
+          // keyboard and screen-reader users continue from the section the link named.
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+          el.focus({ preventScroll: true })
+        }
         return
       }
       if (Date.now() - started < timeoutMs) frame = requestAnimationFrame(tick)

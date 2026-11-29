@@ -617,7 +617,7 @@ export function ReplaceTab({
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside="grouped from each product's pqc_support text"
+      aside="grouped by each product's stated PQC support level"
       tiles={tiles}
     />
   )

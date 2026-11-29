@@ -32,32 +32,38 @@ for (const width of [1280, 390]) {
     })
 
     await page.goto('/migrate?domain=tls')
+    // The notice band says what the page is not; its More opens the education scope note.
+    await expect(
+      page.getByText('About this content: educational — not a readiness or compliance assessment.')
+    ).toBeVisible()
+    const more = page.getByRole('button', { name: 'More ›', exact: true })
+    await more.click()
+    await expect(more).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByText(/Educational planning exercise/i)).toBeVisible()
-    await expect(page.getByText(/not a readiness or compliance assessment/i)).toBeVisible()
-    if (width === 390) {
-      await page.getByRole('button', { name: 'Add to plan', exact: true }).click()
-    } else {
-      await page.getByRole('checkbox', { name: /Add TLS key exchange to plan/i }).click()
-    }
-    if (width === 390) {
-      await expect(page.getByRole('button', { name: 'In your plan' })).toBeVisible()
-    } else {
-      await expect(page.getByText('Planning coverage')).toBeVisible()
-    }
+    await expect(
+      page.getByText(/Educational planning exercise — not a readiness or compliance assessment/i)
+    ).toBeVisible()
+    const add = page.getByRole('button', { name: 'Add TLS key exchange to plan', exact: true })
+    await expect(add).toHaveText('Add to plan')
+    await add.click()
+    const inPlan = page.getByRole('button', {
+      name: 'Remove TLS key exchange from plan',
+      exact: true,
+    })
+    await expect(inPlan).toHaveAttribute('aria-pressed', 'true')
+    await expect(inPlan).toHaveText('In your plan')
 
+    // The Plan & sequence tab is a tab at every width; it counts the assets in the plan.
+    const planTab = page.getByRole('tab', { name: /^Plan & sequence/ })
     const openPlan = async () => {
-      if (width === 390) await page.getByRole('button', { name: /^Plan/ }).click()
-      else await page.getByRole('tab', { name: /Plan/ }).click()
+      await expect(planTab).toHaveText(/1$/)
+      await planTab.click()
+      await expect(planTab).toHaveAttribute('aria-selected', 'true')
     }
     await openPlan()
-    const planPanel =
-      width === 390
-        ? page
-            .locator('main')
-            .filter({ has: page.getByRole('button', { name: /Export planning draft/ }) })
-        : page
-            .getByRole('tabpanel')
-            .filter({ has: page.getByRole('button', { name: /Export planning draft/ }) })
+    const planPanel = page
+      .getByRole('tabpanel')
+      .filter({ has: page.getByRole('button', { name: /Export planning draft/ }) })
     await expect(planPanel.getByText('TLS key exchange', { exact: true })).toBeVisible()
 
     const [download] = await Promise.all([
@@ -74,7 +80,8 @@ for (const width of [1280, 390]) {
     await page.reload()
     await openPlan()
     await expect(
-      (width === 390 ? page.locator('main') : page.getByRole('tabpanel'))
+      page
+        .getByRole('tabpanel')
         .filter({ has: page.getByRole('button', { name: /Export planning draft/ }) })
         .getByText('TLS key exchange', { exact: true })
     ).toBeVisible()

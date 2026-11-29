@@ -43,7 +43,7 @@ for (const width of [1280, 390]) {
     ).toHaveCount(2)
 
     await page
-      .getByRole('navigation', { name: 'Workshop steps' })
+      .getByRole('list', { name: 'Workshop steps' })
       .getByRole('button', { name: /Priority Map/ })
       .click()
     const [report] = await Promise.all([

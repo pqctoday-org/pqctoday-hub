@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
 
@@ -33,12 +34,14 @@ for (const width of [1280, 390]) {
       page.getByRole('button', { name: 'Keep going', exact: true }),
       (button) => button.click()
     )
-    const navigation = page.getByRole('navigation', { name: 'Workshop steps' })
+    // The step strip is a numbered list: the current step is marked on its list item.
+    const navigation = page.getByRole('list', { name: 'Workshop steps', exact: true })
+    const stepItem = (button: Locator) => button.locator('xpath=ancestor::li[1]')
     await expect(navigation.getByRole('button', { name: stepName(steps[0]) })).toBeVisible()
-    const finish = page.getByRole('button', { name: 'Complete Module', exact: true })
+    const finish = page.getByRole('button', { name: 'Finish', exact: true })
     const finalStep = navigation.getByRole('button', { name: stepName(steps[5]) })
     await finalStep.click()
-    await expect(finalStep).toHaveAttribute('aria-current', 'step')
+    await expect(stepItem(finalStep)).toHaveAttribute('aria-current', 'step')
     const skippedProgress = await page.evaluate(() => {
       const stored = localStorage.getItem('pki-module-storage')
       return stored ? JSON.parse(stored).state.modules['ot-pqc'] : undefined
@@ -54,7 +57,7 @@ for (const width of [1280, 390]) {
     await navigation.getByRole('button', { name: stepName(steps[0]) }).click()
     for (let index = 0; index < steps.length; index++) {
       const current = navigation.getByRole('button', { name: stepName(steps[index]) })
-      await expect(current).toHaveAttribute('aria-current', 'step')
+      await expect(stepItem(current)).toHaveAttribute('aria-current', 'step')
       if (index < steps.length - 1)
         await page
           .getByRole('button', { name: /Next step/ })

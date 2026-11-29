@@ -19,8 +19,8 @@ for (const width of [1280, 390]) {
     const initiative = 'the fictional gateway migration pilot'
     const subject = page.getByRole('textbox', { name: 'Initiative for the decision request' })
     const recipient = page.getByRole('radiogroup', { name: 'Recipient for the decision request' })
-    const preview = page.getByRole('button', { name: 'Preview', exact: true })
-    const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    const preview = page.getByRole('radio', { name: 'Preview', exact: true })
+    const edit = page.getByRole('radio', { name: 'Edit', exact: true })
     const boardDecision = `Approve the funding and name the accountable sponsor for ${initiative}.`
     const partnerDecision = `Confirm supported profiles, the test endpoint and a joint interoperability test date for ${initiative}.`
 

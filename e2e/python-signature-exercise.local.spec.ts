@@ -21,9 +21,17 @@ for (const width of [1280, 390]) {
         )
         localStorage.setItem('pqc-tour-completed', 'true')
       })
+      // The role board keeps its step actions in a closed section; open it when it is closed.
+      const openBoardStep = async () => {
+        const toggle = page.locator('[data-closed-section="this-step"] button[aria-expanded]')
+        await expect(toggle).toBeVisible()
+        if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.press('Enter')
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      }
       if (entry === 'Developer home') {
         await page.goto('/')
         await page.getByRole('button', { name: /^Developer \/ Engineer/ }).press('Enter')
+        await openBoardStep()
         await page.getByRole('link', { name: 'Run Python in your browser' }).press('Enter')
       } else if (entry === 'Developer navigation') {
         await page.goto('/')
@@ -45,6 +53,15 @@ for (const width of [1280, 390]) {
         }
       } else if (entry === 'Explore') {
         await page.goto('/explore')
+        // The task shortcuts sit in the header's "For you … what this means" note. The page swaps
+        // its loading layout for the real one, so open the note once the real one is there.
+        const task = page.getByRole('link', { name: 'Edit and run a Python signature check' })
+        await expect(async () => {
+          const note = page.locator('[data-for-you]')
+          if ((await note.getAttribute('open')) === null)
+            await note.locator('summary').press('Enter')
+          await expect(task).toBeVisible({ timeout: 2_000 })
+        }).toPass({ timeout: 20_000 })
         await page
           .getByRole('link', { name: 'Edit and run a Python signature check' })
           .press('Enter')
@@ -89,7 +106,9 @@ for (const width of [1280, 390]) {
       const changedLine = originalLine.replace(', pipeline_input,', ", b'changed message',")
       const replaceVerification = async (line: string) => {
         await editor.locator('.view-lines').click()
-        await page.keyboard.press('ControlOrMeta+Home')
+        // Ctrl+Home goes to the document start on every platform here; Cmd+Home on macOS does not.
+        await page.keyboard.press('Control+Home')
+        await expect(editor.locator('.active-line-number')).toHaveText('1')
         for (let i = 0; i < verifyLine; i++) await page.keyboard.press('ArrowDown')
         await page.keyboard.press('End')
         await page.keyboard.press('Shift+Home')
@@ -111,8 +130,10 @@ for (const width of [1280, 390]) {
         await page.goBack()
         await expect(page).toHaveURL(/\/$/)
         const link = page.getByRole('link', { name: 'Run Python in your browser' })
+        await openBoardStep()
         await expect(link).toBeVisible()
         await page.reload()
+        await openBoardStep()
         await expect(link).toBeVisible()
       }
     })

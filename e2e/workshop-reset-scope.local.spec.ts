@@ -31,12 +31,18 @@ for (const width of [1280, 390]) {
 
     await page.goto('/learn/pki-workshop?tab=workshop')
     const select = (name: string) => page.getByRole('button', { name, exact: true }).first()
+    // The step strip is a numbered list: the current step is marked on its list item.
+    const step = (name: string) =>
+      page
+        .getByRole('list', { name: 'Workshop steps', exact: true })
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('button', { name, exact: true }) })
     await select('Step 2: Create Root CA').click()
-    await expect(select('Step 2: Create Root CA')).toHaveAttribute('aria-current', 'step')
+    await expect(step('Step 2: Create Root CA')).toHaveAttribute('aria-current', 'step')
     expect(await stored()).toEqual([fixture])
     page.once('dialog', (dialog) => dialog.accept())
-    await select('Reset').click()
-    await expect(select('Step 1: Generate CSR')).toHaveAttribute('aria-current', 'step')
+    await select('Start over').click()
+    await expect(step('Step 1: Generate CSR')).toHaveAttribute('aria-current', 'step')
     expect(await stored()).toEqual([fixture])
 
     await page.goto('/learn/digital-id?tab=workshop')
@@ -45,9 +51,9 @@ for (const width of [1280, 390]) {
     await select('Proceed with Authentication').click()
     await expect(page.getByText(/PID has been securely stored/)).toBeVisible({ timeout: 25_000 })
     page.once('dialog', (dialog) => dialog.accept())
-    await select('Reset').click()
-    await expect(select('Step 1: EUDI Wallet')).toHaveAttribute('aria-current', 'step')
-    await expect(select('Reset')).toHaveCount(0)
+    await select('Start over').click()
+    await expect(step('Step 1: EUDI Wallet')).toHaveAttribute('aria-current', 'step')
+    await expect(select('Start over')).toHaveCount(0)
     expect(await stored()).toEqual([fixture])
 
     await select('Step 2: PID Issuer').click()

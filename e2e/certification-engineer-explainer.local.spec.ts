@@ -91,8 +91,8 @@ test('certification engineer explainer journey is recordable end to end', async 
   await page.goto('/algorithms')
   await page.locator('[data-workshop-target="tab-validation"]').click()
   await expect(page.locator('[data-workshop-target="tab-validation"]')).toHaveAttribute(
-    'data-state',
-    'active',
+    'aria-selected',
+    'true',
     { timeout: 20_000 }
   )
   await expect(page.getByText('Implementation Attacks', { exact: true })).toBeVisible()
@@ -139,7 +139,12 @@ test('certification engineer explainer journey is recordable end to end', async 
   await expect(page.getByRole('heading', { name: 'Certification schemes' })).toBeVisible()
   await page.getByRole('link', { name: 'Open the Records tab', exact: true }).click()
   await expect(page).toHaveURL(/\/compliance\?tab=records/)
-  await expect(page.getByRole('heading', { name: 'Product Certification Records' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Certification records', exact: true })
+  ).toBeVisible()
+  // The record stages are explained beside the products list, in "What the evidence proves".
+  await page.goto('/compliance?tab=certified-products')
+  await page.getByRole('button', { name: /^What the evidence proves/ }).click()
   await expect(page.getByText('Algorithm validation', { exact: true }).first()).toBeVisible()
   await expect(page.getByText(/passed CAVP testing, commonly through ACVP/i).first()).toBeVisible()
   await expect(page.getByText('Module validation', { exact: true }).first()).toBeVisible()
@@ -221,7 +226,10 @@ test('critical certification screens expose accessible structure and official so
   await expect(page.getByText('Loading compliance data')).toHaveCount(0, { timeout: 60_000 })
   // The CSWP 39 explorer renders only once the compliance data has loaded,
   // which can take longer than the default expect timeout under gate load.
-  const officialPdf = page.getByRole('link', { name: 'Official PDF' })
+  // The explorer's source link sits in the closed "About this playbook" section; it reads
+  // "Source ›" and is named for the PDF it opens.
+  await page.getByRole('button', { name: /^About this playbook/ }).click()
+  const officialPdf = page.getByRole('link', { name: 'Source ›: Official PDF', exact: true })
   await expect(officialPdf).toHaveAttribute(
     'href',
     'https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.39-upd1.pdf',

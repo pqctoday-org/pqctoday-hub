@@ -61,7 +61,9 @@ for (const width of [1280, 390]) {
     await editor.click()
     const activateLine = original.split('\n').findIndex((line) => line.includes(activate))
     expect(activateLine).toBeGreaterThan(0)
-    await page.keyboard.press('ControlOrMeta+Home')
+    // Ctrl+Home goes to the document start on every platform here; Cmd+Home on macOS does not.
+    await page.keyboard.press('Control+Home')
+    await expect(page.locator('.monaco-editor .active-line-number')).toHaveText('1')
     for (let i = 0; i < activateLine; i++) await page.keyboard.press('ArrowDown')
     await page.keyboard.press('End')
     await page.keyboard.press('ArrowLeft')

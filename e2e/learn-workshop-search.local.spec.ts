@@ -22,7 +22,10 @@ for (const width of [1280, 390]) {
     await page.goto('/learn?mode=browse&persona=developer')
     const search = page.getByLabel('Search modules', { exact: true })
     const results = page.getByRole('region', { name: 'Matching workshop steps' })
-    const back = page.getByRole('link', { name: 'Back to workshop search' })
+    // The way back to the search is the lesson's breadcrumb: Learn › Workshop search › lesson.
+    const back = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Workshop search', exact: true })
 
     await search.fill('response artifact')
     await results.getByRole('link', { name: /^Response Artifact Lab/ }).click()
@@ -52,37 +55,42 @@ for (const width of [1280, 390]) {
 
     await search.fill('no such workshop 7142')
     await expect(results).toHaveCount(0)
-    await expect(page.getByText('No modules match your filters.')).toBeVisible()
+    await expect(page.getByText('No modules match these filters.')).toBeVisible()
     await page.getByRole('button', { name: 'Clear filters' }).click()
     await expect(search).toHaveValue('')
-    await expect(page.getByText('No modules match your filters.')).toHaveCount(0)
+    await expect(page.getByText('No modules match these filters.')).toHaveCount(0)
 
     await search.fill('cryptography bill of materials')
-    const cbomLink =
-      width === 390
-        ? page.getByRole('link', { name: /Cryptography Bill of Materials \(CBOM\)/ })
-        : page.getByRole('link', { name: 'Open Cryptography Bill of Materials (CBOM)' })
-    if (width === 1280) {
-      await expect(
-        page.getByRole('heading', { name: 'Cryptography Bill of Materials (CBOM)' })
-      ).toBeVisible()
-    }
+    // A module is a whole-row button in the Modules list at every width.
+    const cbomLink = page
+      .getByRole('region', { name: 'Modules' })
+      .getByRole('button', { name: 'Open Cryptography Bill of Materials (CBOM)', exact: true })
+    await expect(cbomLink).toContainText('Cryptography Bill of Materials (CBOM)')
     await cbomLink.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/learn\/cbom(?:\?|$)/)
     await expect(
       page.getByRole('heading', { name: 'Cryptography Bill of Materials (CBOM)' })
     ).toBeVisible()
-    const roleGuidance = page.getByRole('region', { name: 'For your role' })
-    await expect(roleGuidance).toContainText('Source Coverage Mapper')
+    // The role guidance is the header's closed "For you" line, which names the role.
+    const roleGuidance = page
+      .locator('details[data-for-you]')
+      .filter({ hasText: 'For you, Developer / Engineer:' })
+    await roleGuidance.locator('summary').click()
+    await expect(roleGuidance.getByTestId('persona-block')).toContainText('Source Coverage Mapper')
     if (width === 390) {
-      await page.getByRole('button', { name: 'Open this step' }).click()
+      // The lesson's Try it list opens a workshop step directly.
+      await page
+        .getByRole('region', { name: 'Try it' })
+        .getByRole('button', { name: 'Try it here, step 1', exact: true })
+        .click()
     } else {
       await page.getByRole('button', { name: /Try the Source Coverage Mapper/i }).click()
     }
     await expect(
-      page.getByRole('heading', { name: /Step 1: Source Coverage Mapper/i })
+      page.getByRole('heading', { level: 2, name: /Step 1: Source Coverage Mapper/i })
     ).toBeVisible()
+    await expect(page).toHaveURL((url) => url.searchParams.get('tab') === 'workshop')
     const coverage = page.getByText(/\d+\/\d+ assets discovered/)
     const before = await coverage.textContent()
     await page.getByRole('button', { name: /SBOM \/ SCA pipeline/ }).click()

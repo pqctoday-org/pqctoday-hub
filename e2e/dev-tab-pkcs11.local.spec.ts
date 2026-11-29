@@ -65,7 +65,12 @@ test('save → reload the page → load the saved pipeline → run green', async
   await page.getByRole('button', { name: 'ML-KEM round trip' }).click()
   const uniqueName = `e2e-save-${Date.now()}`
   await page.getByLabel('Pipeline name').fill(uniqueName)
-  await page.getByRole('button', { name: 'Save' }).click()
+  // The pipeline's own Save sits in its toolbar (the run record bar below has another Save).
+  await page
+    .getByLabel('Pipeline name')
+    .locator('xpath=ancestor::*[.//button[normalize-space()="Export .py"]][1]')
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
   await expect(page.getByText(`Saved "${uniqueName}"`)).toBeVisible()
 
   await page.reload()
@@ -574,7 +579,10 @@ test('an expired Python await cannot overlap a new script, and the workbench rec
 
   async function replaceCode(source: string) {
     await editor.locator('.view-lines').click()
-    await page.keyboard.press('ControlOrMeta+a')
+    // Select everything with Ctrl+Home then Ctrl+Shift+End: the editor's bindings here take Ctrl
+    // on every platform (Cmd+A on macOS left the old code in place).
+    await page.keyboard.press('Control+Home')
+    await page.keyboard.press('Control+Shift+End')
     await page.keyboard.insertText(source)
   }
 

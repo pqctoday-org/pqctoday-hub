@@ -57,9 +57,15 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/each leaf averages 1\.521 renewals per year/)).toBeVisible()
 
     // A rejected renewal interval must preserve the last valid estimate.
+    // The rejected draft stays in the field, marked invalid, with the estimate unchanged; Try again
+    // returns the field to the value the estimate uses.
     await renewal.fill('0')
-    await expect(renewal).toHaveValue('240')
+    await expect(renewal).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByText(/The estimate still uses 240\./)).toBeVisible()
     await expect(row).toContainText('5,795')
+    await page.getByRole('button', { name: 'Try again', exact: true }).click()
+    await expect(renewal).toHaveValue('240')
+    await expect(renewal).not.toHaveAttribute('aria-invalid', 'true')
 
     await closeSetup(page)
     const download = page.waitForEvent('download')

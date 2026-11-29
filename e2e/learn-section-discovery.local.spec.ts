@@ -56,16 +56,16 @@ for (const [persona, moduleId, query, stepLabel, step] of workshops) {
           url.searchParams.get('tab') === 'workshop' &&
           Number(url.searchParams.get('step') ?? 0) === step
       )
-      const stepper = page.getByRole('navigation', {
-        name: moduleId === 'pki-workshop' ? 'PKI workshop steps' : 'Workshop steps',
-        exact: true,
-      })
-      await expect(stepper.locator('[aria-current="step"]')).toHaveAccessibleName(stepLabel, {
+      // 4.229: every workshop (PKI included) draws the shared step strip, a list named "Workshop
+      // steps" whose current item carries aria-current="step" and holds that step's button.
+      const stepper = page.getByRole('list', { name: 'Workshop steps', exact: true })
+      const currentStep = stepper.locator('[aria-current="step"]').getByRole('button')
+      await expect(currentStep).toHaveAccessibleName(stepLabel, {
         timeout: 10_000,
       })
       if (moduleId === 'pki-workshop') {
         await page.reload()
-        await expect(stepper.locator('[aria-current="step"]')).toHaveAccessibleName(stepLabel)
+        await expect(currentStep).toHaveAccessibleName(stepLabel)
       }
       const evidenceButton = page.getByRole('button', { name: 'Record production evidence' })
       const evidence = page.locator('#production-evidence-worksheet')
@@ -78,12 +78,16 @@ for (const [persona, moduleId, query, stepLabel, step] of workshops) {
       await expect(evidence.getByRole('status')).toHaveText(/^Evidence missing/)
       await evidence.getByRole('button', { name: 'Return to workshop' }).press('Enter')
       await expect(evidenceButton).toBeFocused()
-      await expect(stepper.locator('[aria-current="step"]')).toHaveAccessibleName(stepLabel)
+      await expect(currentStep).toHaveAccessibleName(stepLabel)
       await evidenceButton.press('Space')
       await expect(evidenceHeading).toBeFocused()
       await expect(scopeInput).toHaveValue(sampleScope)
       await evidence.getByRole('button', { name: 'Return to workshop' }).press('Enter')
-      await page.getByRole('link', { name: 'Back to workshop search' }).click()
+      // 4.229: the way back is the breadcrumb above the title (Learn › Workshop search).
+      await page
+        .getByRole('navigation', { name: 'Breadcrumb' })
+        .getByRole('link', { name: 'Workshop search', exact: true })
+        .click()
       await expect(input).toHaveValue(query)
       await expect(page).toHaveURL(
         (url) => url.pathname === '/learn' && url.searchParams.get('mode') === 'browse'

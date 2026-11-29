@@ -29,7 +29,9 @@ test('hybrid certificate playground is accessible at desktop and phone widths', 
     })
     const exercise = page.getByRole('region', { name: 'Certificate-to-TLS exercise' })
     await expect(exercise).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Pure PQC (ML-DSA-65)' })).toBeVisible()
+    await expect(
+      page.getByRole('region', { name: 'Pure PQC (ML-DSA-65)', exact: true })
+    ).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Advanced examples' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Historical designs' })).toBeVisible()
 

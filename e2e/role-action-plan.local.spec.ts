@@ -55,7 +55,7 @@ for (const guide of guides) {
       expect(await download()).toContain(`- [x] ${actionText}`)
 
       page.once('dialog', (dialog) => dialog.accept())
-      await page.getByRole('button', { name: 'Reset', exact: true }).click()
+      await page.getByRole('button', { name: 'Start over', exact: true }).click()
       await page.goto(planUrl)
       await expect(action).not.toBeChecked()
       expect(await download()).toContain(`- [ ] ${actionText}`)

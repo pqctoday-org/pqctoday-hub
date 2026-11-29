@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs'
 import { test, expect } from './fixtures/blockAnalytics'
+
+const HUB_VERSION = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    version: string
+  }
+).version
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -19,7 +26,7 @@ for (const width of [1280, 390]) {
   test(`About shows traceable software evidence at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/about')
-    await page.getByRole('link', { name: 'Find a software component' }).press('Enter')
+    await page.getByRole('link', { name: 'Open Find a software component' }).press('Enter')
     await expect(page).toHaveURL(/\/about#about-sbom$/)
     const search = page.getByRole('searchbox', { name: 'Search SBOM components' })
     await search.fill('openssl studio')
@@ -29,7 +36,8 @@ for (const width of [1280, 390]) {
     expect(response.ok()).toBeTruthy()
     const report = await response.json()
     expect(report.bomFormat).toBe('CycloneDX')
-    expect(report.metadata.component.version).toBe('4.214.0')
+    // The SBOM describes the release being served.
+    expect(report.metadata.component.version).toBe(HUB_VERSION)
     const component = report.components.find(
       ({ name }: { name: string }) => name === 'OpenSSL WASM (OpenSSL Studio)'
     )
@@ -54,7 +62,10 @@ for (const width of [1280, 390]) {
   test(`Readers reach sponsorship terms and correction sources at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/about')
-    await page.getByRole('link', { name: 'Sponsorship', exact: true }).press('Enter')
+    await page.getByRole('link', { name: 'Open Sponsorship', exact: true }).press('Enter')
+    await expect(page).toHaveURL(/\/sponsor$/)
+    // 4.229: the tiers link sits in the notice band's More (owner decisions 40 and 115).
+    await page.getByRole('button', { name: 'More ›' }).first().click()
     await page.getByRole('link', { name: 'Compare sponsorship tiers' }).press('Enter')
     const tiers = page.locator('#sponsorship-tiers')
     await expect(tiers).toBeFocused()
@@ -108,7 +119,7 @@ for (const width of [1280, 390]) {
   test(`Terms lands at license and privacy details at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/about')
-    await page.getByRole('link', { name: 'Terms of service', exact: true }).first().press('Enter')
+    await page.getByRole('link', { name: 'Open Terms of service', exact: true }).press('Enter')
     const contents = page.getByRole('navigation', { name: 'Contents' })
     // On a phone the contents are a sheet: open it first.
     if (width < 768)

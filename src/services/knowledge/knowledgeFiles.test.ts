@@ -5,12 +5,13 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { validateDeepLink } from '@/services/search/deepLinkGrammar'
 import { KnowledgeReader, normName } from './knowledgeReader'
-import type { KnowledgeCore } from './knowledgeTypes'
+import type { KnowledgeCore, KnowledgeCoreShard } from './knowledgeTypes'
 
 /**
- * The two knowledge files the Hub serves (`public/data/knowledge-core.json`, `knowledge-text.json`), checked as the
- * site uses them: every tag resolves to its record, every address is one the Hub's link grammar accepts (bar the listed
- * forms whose pages do not read them yet), and no Hub file they were built from has changed since.
+ * The knowledge files the Hub serves (`public/data/knowledge-core.json`, its on-demand shards, and
+ * `knowledge-text.json`), checked as the site uses them: every tag resolves to its record, every address is one the
+ * Hub's link grammar accepts (bar the listed forms whose pages do not read them yet), and no Hub file they were built
+ * from has changed since.
  */
 const ROOT = process.cwd()
 const core = JSON.parse(
@@ -20,6 +21,14 @@ const text = JSON.parse(readFileSync(join(ROOT, 'public/data/knowledge-text.json
   entries: Record<string, unknown>
 }
 const reader = new KnowledgeReader(core)
+const allRecords = [...core.records]
+for (const [name, entry] of Object.entries(core.shards ?? {})) {
+  const shard = JSON.parse(
+    readFileSync(join(ROOT, 'public/data', entry.file), 'utf8')
+  ) as KnowledgeCoreShard
+  reader.mergeShard(name, shard)
+  allRecords.push(...shard.records)
+}
 
 /** Kinds whose address the Hub's pages do not read yet (plan step 3.3, forms still to build): kind -> records. */
 const FORMS_NOT_READ_YET: Record<string, number> = {
@@ -31,18 +40,18 @@ const FORMS_NOT_READ_YET: Record<string, number> = {
 describe('the knowledge core file', () => {
   it('is the schema this reader reads, with one record per tag', () => {
     expect(core.schema).toBe('knowledge-core/1')
-    expect(new Set(core.records.map((r) => r.id)).size).toBe(core.records.length)
-    expect(core.meta.counts.records).toBe(core.records.length)
+    expect(new Set(allRecords.map((r) => r.id)).size).toBe(allRecords.length)
+    expect(core.meta.counts.records).toBe(allRecords.length)
   })
 
   it('opens every tag, and every tag kind approved on 24 and 25 Nov 2026 has records', () => {
-    for (const r of core.records) {
+    for (const r of allRecords) {
       const got = reader.lookup(r.id)
       expect(got.found && got.record.id, r.id).toBe(r.id)
       expect(r.link.startsWith('/'), r.id).toBe(true)
     }
     const prefix = (id: string) => id.split('/')[0].split(':')[0].replace(/-.*$/, '')
-    const have = new Set(core.records.map((r) => prefix(r.id)))
+    const have = new Set(allRecords.map((r) => prefix(r.id)))
     for (const kind of [
       'QZ',
       'CERT',

@@ -42,7 +42,7 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/business')
-    // The belt score, phases and milestones now sit at the top of Learn › Your journey › Role map.
+    // The belt score, phases and milestones sit in Learn › Your journey › Role map.
     const journey = page.getByRole('region', { name: 'Your progress' })
     const openJourney = async () => {
       if (width === 390) {
@@ -58,6 +58,11 @@ for (const width of [1280, 390]) {
       } else {
         await page.goto('/learn?view=journey&jview=role-map')
       }
+      // The belt score, phases and milestones sit in the closed "Belt, phases and recent events"
+      // section of the role map: open it when it is closed.
+      const belt = page.locator('[data-closed-section="belt-and-phases"] button[aria-expanded]')
+      await expect(belt).toBeVisible()
+      if ((await belt.getAttribute('aria-expanded')) !== 'true') await belt.click()
       await expect(journey).toBeVisible()
     }
     const milestone = (id: number) =>
@@ -77,7 +82,7 @@ for (const width of [1280, 390]) {
     // The checklist opens one group at a time: open the one that holds the field.
     await reveal(page, owner)
     await owner.fill('Sample compliance owner')
-    await page.getByRole('button', { name: 'Preview', exact: true }).click()
+    await page.getByRole('radio', { name: 'Preview', exact: true }).click()
     expect(await downloadMarkdown(page)).toContain('Sample compliance owner')
 
     await openJourney()

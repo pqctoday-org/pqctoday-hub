@@ -423,7 +423,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       </section>
 
       {/* Implementation and validation (SP 800-227, FIPS 140-3 IG D.S) */}
-      <section data-section-id="kem-implementation" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="kem-implementation" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
@@ -444,9 +444,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-4 border border-border md:col-span-2">
-              <div className="text-xs font-bold text-foreground mb-1">
+              <h3 className="type-small mb-1 font-bold text-foreground">
                 ML-KEM Decapsulation and Implicit Rejection
-              </div>
+              </h3>
               <div className="space-y-3 text-sm text-muted-foreground">
                 <p>
                   ML-KEM is the key-encapsulation algorithm defined in FIPS 203. Alice uses
@@ -511,9 +511,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="text-xs font-bold text-foreground mb-1">
+              <h3 className="type-small mb-1 font-bold text-foreground">
                 Constant-Time Decapsulation
-              </div>
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Correct results alone do not show that an implementation protects its secrets.
                 Attackers may learn information by measuring execution time or observing memory
@@ -527,7 +527,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="text-xs font-bold text-foreground mb-1">Randomness Requirements</div>
+              <h3 className="type-small mb-1 font-bold text-foreground">Randomness Requirements</h3>
               <p className="text-xs text-muted-foreground">
                 ML-KEM encapsulation requires fresh, unpredictable random input (the 32 B{' '}
                 <code className="text-[11px]">m</code>). If an attacker knows that input, they can
@@ -537,9 +537,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="text-xs font-bold text-foreground mb-1">
+              <h3 className="type-small mb-1 font-bold text-foreground">
                 Side-Channel &amp; Fault Resistance
-              </div>
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Consider X25519 and ML-KEM combined to derive a session key. If a leak exposes only
                 the X25519 shared secret, a suitable combiner can still protect the session key
@@ -695,7 +695,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             choose to combine keying material securely.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* Section: HPKE */}
       <section data-section-id="hpke" className="glass-panel p-6 scroll-mt-20">

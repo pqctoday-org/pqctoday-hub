@@ -68,9 +68,8 @@ export const HpkeDiagram: React.FC<HpkeDiagramProps> = ({ stage, modeLabel, kemL
           </span>
         </div>
         <div className="absolute bottom-1/3 w-full text-center px-2">
-          <span className="text-[11px] text-muted-foreground animate-pulse">
-            {STAGE_LABEL[stage]}
-          </span>
+          {/* No pulse: the fade took this muted caption below 4.5:1 contrast at its dimmest. */}
+          <span className="text-[11px] text-muted-foreground">{STAGE_LABEL[stage]}</span>
         </div>
       </div>
 

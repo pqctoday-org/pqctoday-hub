@@ -15,6 +15,7 @@ import { NICE_WORK_ROLES, NICE_COMPONENTS_VERSION } from '@/data/niceFramework'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { AppliedQuantumCredit } from '@/components/PKILearning/common/FrameworkCredit'
 import {
   ROLE_CROSSWALK,
@@ -36,169 +37,173 @@ interface IntroductionProps {
 const Step1ChallengeAndRoles: React.FC = () => (
   <div className="space-y-8 w-full">
     {/* Section 1: The Skills Challenge */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-primary/10">
-          <Users size={24} className="text-primary" />
+    <ReaderSubsection subsectionId="challenge-skills">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Users size={24} className="text-primary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">The Skills Challenge</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">The Skills Challenge</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip> migration requires a
-          combination of skills that rarely coexists in a single team: deep cryptographic knowledge
-          (algorithms, protocols, PKI architecture), enterprise program management at scale
-          (governance, stakeholder management, multi-year planning), and domain-specific technical
-          expertise (network security, application security, OT engineering, cloud architecture).
-          The market for professionals who combine even two of these is thin.
-        </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
-          <p className="text-sm text-foreground/90">
-            The realistic approach is <strong>not</strong> to hire a complete team of PQC
-            specialists. It is to build the program around a small core of cryptographic expertise,
-            supplement it with existing enterprise security and IT staff upskilled on PQC-relevant
-            topics, and augment with external specialists for capabilities the organization cannot
-            develop internally in the required timeframe.
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip> migration requires a
+            combination of skills that rarely coexists in a single team: deep cryptographic
+            knowledge (algorithms, protocols, PKI architecture), enterprise program management at
+            scale (governance, stakeholder management, multi-year planning), and domain-specific
+            technical expertise (network security, application security, OT engineering, cloud
+            architecture). The market for professionals who combine even two of these is thin.
           </p>
+          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+            <p className="text-sm text-foreground/90">
+              The realistic approach is <strong>not</strong> to hire a complete team of PQC
+              specialists. It is to build the program around a small core of cryptographic
+              expertise, supplement it with existing enterprise security and IT staff upskilled on
+              PQC-relevant topics, and augment with external specialists for capabilities the
+              organization cannot develop internally in the required timeframe.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-primary mb-1">Build a small core</div>
+              <p className="text-xs text-muted-foreground">
+                A dedicated nucleus of cryptographic expertise: program management, architecture,
+                and PMO that exists regardless of estate size.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-primary mb-1">Upskill existing staff</div>
+              <p className="text-xs text-muted-foreground">
+                Most engineering capacity comes from security and IT staff you already have, trained
+                on PQC-relevant topics.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-primary mb-1">Augment externally</div>
+              <p className="text-xs text-muted-foreground">
+                Buy in scarce specialists (OT, strategic quantum CTI) you cannot develop in the
+                required timeframe.
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-xs font-bold text-primary mb-1">Build a small core</div>
-            <p className="text-xs text-muted-foreground">
-              A dedicated nucleus of cryptographic expertise: program management, architecture, and
-              PMO that exists regardless of estate size.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-xs font-bold text-primary mb-1">Upskill existing staff</div>
-            <p className="text-xs text-muted-foreground">
-              Most engineering capacity comes from security and IT staff you already have, trained
-              on PQC-relevant topics.
-            </p>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-xs font-bold text-primary mb-1">Augment externally</div>
-            <p className="text-xs text-muted-foreground">
-              Buy in scarce specialists (OT, strategic quantum CTI) you cannot develop in the
-              required timeframe.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </ReaderSubsection>
 
     {/* Section 2: Core Roles + FTE table */}
-    <section className="glass-panel p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-secondary/10">
-          <UserCog size={24} className="text-secondary" />
+    <ReaderSubsection subsectionId="challenge-core-roles">
+      <section className="glass-panel p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <UserCog size={24} className="text-secondary" />
+          </div>
+          <h2 className="text-xl font-bold text-gradient">Core Roles &amp; FTE Allocation</h2>
         </div>
-        <h2 className="text-xl font-bold text-gradient">Core Roles &amp; FTE Allocation</h2>
-      </div>
-      <div className="space-y-4 text-sm text-foreground/80">
-        <p>
-          Seven core roles carry a PQC program. The{' '}
-          <strong>Quantum-Readiness Program Manager (QRPM)</strong>, the{' '}
-          <strong>Cryptographic Architect</strong>, and the <strong>PMO Analyst</strong> are
-          dedicated overhead &mdash; you staff them regardless of how large the cryptographic estate
-          is. The remaining roles scale with the work the phases generate.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr>
-                <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
-                  Role
-                </th>
-                <th className="text-left p-2 border-b border-border text-foreground font-semibold">
-                  Skills Required
-                </th>
-                <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[180px]">
-                  Source
-                </th>
-                {/* ADDED 2026-08-22. roleCrosswalk.ts has carried `niceRoles` per role all
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Seven core roles carry a PQC program. The{' '}
+            <strong>Quantum-Readiness Program Manager (QRPM)</strong>, the{' '}
+            <strong>Cryptographic Architect</strong>, and the <strong>PMO Analyst</strong> are
+            dedicated overhead &mdash; you staff them regardless of how large the cryptographic
+            estate is. The remaining roles scale with the work the phases generate.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
+                    Role
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold">
+                    Skills Required
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[180px]">
+                    Source
+                  </th>
+                  {/* ADDED 2026-08-22. roleCrosswalk.ts has carried `niceRoles` per role all
                     along and the footnote below has cited NICE v2.2.0 since 2026-08-09, but
                     nothing on the page showed WHICH work role each program role maps to —
                     the reader was asked to take the anchoring on trust. Rendering the
                     official codes also means a re-vendored components version that renames
                     or retires a role becomes visible here, not just in the drift guard. */}
-                <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[190px]">
-                  NICE work role (v{NICE_COMPONENTS_VERSION})
-                </th>
-                <th className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[110px]">
-                  Typical FTE
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {CORE_ROLE_ORDER.map((roleId) => {
-                const role = ROLE_CROSSWALK[roleId]
-                const detail = ROLE_DETAIL[roleId]
-                return (
-                  <tr key={roleId} className="hover:bg-muted/30 transition-colors align-top">
-                    <td className="p-2 border-b border-border text-foreground font-medium text-xs">
-                      {role.label}
-                      {detail.dedicatedOverhead && (
-                        <span className="ml-1 inline-block text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
-                          core
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
-                      {detail.skills.join('; ')}
-                    </td>
-                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
-                      {detail.source}
-                    </td>
-                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
-                      {role.niceRoles.map((nr) => (
-                        <span key={nr} className="block">
-                          <span className="font-mono text-[10px] text-accent">
-                            {NICE_WORK_ROLES[nr].niceCode}
-                          </span>{' '}
-                          {NICE_WORK_ROLES[nr].officialName}
-                        </span>
-                      ))}
-                    </td>
-                    <td className="p-2 border-b border-border text-center text-xs font-bold text-primary">
-                      {role.typicalFte}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          The <span className="text-accent font-semibold">core</span> badge marks the three
-          dedicated-overhead roles &mdash; they are staffed regardless of estate size.
-        </p>
-        {/* The Source column above is the STAFFING source (where the person comes
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[190px]">
+                    NICE work role (v{NICE_COMPONENTS_VERSION})
+                  </th>
+                  <th className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[110px]">
+                    Typical FTE
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {CORE_ROLE_ORDER.map((roleId) => {
+                  const role = ROLE_CROSSWALK[roleId]
+                  const detail = ROLE_DETAIL[roleId]
+                  return (
+                    <tr key={roleId} className="hover:bg-muted/30 transition-colors align-top">
+                      <td className="p-2 border-b border-border text-foreground font-medium text-xs">
+                        {role.label}
+                        {detail.dedicatedOverhead && (
+                          <span className="ml-1 inline-block text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                            core
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                        {detail.skills.join('; ')}
+                      </td>
+                      <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                        {detail.source}
+                      </td>
+                      <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                        {role.niceRoles.map((nr) => (
+                          <span key={nr} className="block">
+                            <span className="font-mono text-[10px] text-accent">
+                              {NICE_WORK_ROLES[nr].niceCode}
+                            </span>{' '}
+                            {NICE_WORK_ROLES[nr].officialName}
+                          </span>
+                        ))}
+                      </td>
+                      <td className="p-2 border-b border-border text-center text-xs font-bold text-primary">
+                        {role.typicalFte}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            The <span className="text-accent font-semibold">core</span> badge marks the three
+            dedicated-overhead roles &mdash; they are staffed regardless of estate size.
+          </p>
+          {/* The Source column above is the STAFFING source (where the person comes
             from). Until 2026-08-09 nothing on this page said where the role model
             itself came from. Cited once rather than per row because all eight
             roles share the same two documents — and deliberately worded so the
             role list and FTE figures are not attributed to NIST, which does not
             publish them. */}
-        <p className="text-xs text-muted-foreground">
-          Role &rarr; skill-set mappings are anchored to{' '}
-          {ROLE_SOURCES.map((s, i) => (
-            <span key={s.url}>
-              {i > 0 && ' and '}
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                {s.label.split(' — ')[0]}
-              </a>
-            </span>
-          ))}
-          . The role list itself and the FTE figures are this site&rsquo;s own Skills &amp; Team
-          model, not a NIST publication.
-        </p>
-      </div>
-    </section>
+          <p className="text-xs text-muted-foreground">
+            Role &rarr; skill-set mappings are anchored to{' '}
+            {ROLE_SOURCES.map((s, i) => (
+              <span key={s.url}>
+                {i > 0 && ' and '}
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {s.label.split(' — ')[0]}
+                </a>
+              </span>
+            ))}
+            . The role list itself and the FTE figures are this site&rsquo;s own Skills &amp; Team
+            model, not a NIST publication.
+          </p>
+        </div>
+      </section>
+    </ReaderSubsection>
   </div>
 )
 
@@ -425,6 +430,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       id: 'challenge',
       label: 'Skills & Core Roles',
       content: <Step1ChallengeAndRoles />,
+      steps: 'auto' as const,
     },
     {
       id: 'sizing',

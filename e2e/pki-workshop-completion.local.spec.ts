@@ -55,10 +55,16 @@ for (const sample of cases) {
       (button) => button.click()
     )
     await expectNoSeriousAxeViolations(page)
-    const steps = page.getByRole('navigation', { name: 'PKI workshop steps' })
-    const first = steps.getByRole('button', { name: 'Step 1: Generate CSR', exact: true })
-    const last = steps.getByRole('button', { name: sample.final, exact: true })
-    const finish = page.getByRole('button', { name: /^(Finish workshop|Complete Module)/ })
+    // The step strip is the labelled "Workshop steps" list; the current step's item has aria-current.
+    const steps = page.getByRole('list', { name: 'Workshop steps' })
+    const first = steps.getByRole('button', { name: /^Step 1: Generate CSR/ })
+    const lastName = new RegExp(`^${sample.final.replace(/[()]/g, '\\$&')}`)
+    const last = steps.getByRole('button', { name: lastName })
+    const lastItem = steps
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('button', { name: lastName }) })
+    // The last step's footer button says Finish once.
+    const finish = page.locator('[data-workshop-target="learn-stepper-complete"]')
     const readProgress = () =>
       page.evaluate(() => {
         const stored = localStorage.getItem('pki-module-storage')
@@ -66,19 +72,22 @@ for (const sample of cases) {
       })
 
     await last.click()
-    await expect(last).toHaveAttribute('aria-current', 'step')
+    await expect(lastItem).toHaveAttribute('aria-current', 'step')
+    await expect(finish).toHaveText('Finish')
     await expect(finish).toBeDisabled()
     expect((await readProgress())?.completedSteps ?? []).toEqual([])
 
     await first.click()
-    const next = page.getByRole('button', { name: /Next step/ }).last()
+    // The footer's Next step (a closed "Next step and related content" section shares the words).
+    const next = page.locator('[data-workshop-target="learn-stepper-next"]')
     for (let i = 1; i < sample.steps; i++) {
       await next.click()
-      await expect(steps.getByRole('button').nth(i)).toHaveAttribute('aria-current', 'step')
+      await expect(steps.getByRole('listitem').nth(i)).toHaveAttribute('aria-current', 'step')
     }
     await expect(finish).toBeEnabled()
     await finish.click()
-    await expect(page.getByRole('button', { name: 'Workshop steps recorded' })).toBeDisabled()
+    // Once recorded, Finish stays off: the completion cannot be recorded twice.
+    await expect(finish).toBeDisabled()
     expect(await readProgress()).toMatchObject({
       status: sample.state,
       completedSteps: expect.arrayContaining(['csr', sample.id]),

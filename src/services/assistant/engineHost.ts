@@ -16,7 +16,7 @@ import {
   type AssistantRowAction,
   type AssistantSource,
 } from './contract'
-import { loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
 import { buildEngineInput } from './buildEngine'
 import patternFile from './data/answer.generated.json'
@@ -72,13 +72,17 @@ export function directValueFits(
   if (!text || text.endsWith('…')) return false
   const yesNo = YES_NO_QUESTION.test(question)
   if (YES_NO_VALUE.test(text) && !yesNo) return false
-  // a record's "requires post-quantum cryptography" mark (yes, no, expected, guidance) says whether, never what
-  if (field === 'requires_pqc' && !yesNo) return false
+  // a record's "requires post-quantum cryptography" mark never emits raw enum strings ("expected", "guidance") as a direct fact
+  if (field === 'requires_pqc' && (!yesNo || !YES_NO_VALUE.test(text))) return false
   return true
 }
 
 async function load(): Promise<Loaded> {
   const [reader, text] = await Promise.all([loadKnowledgeReader(), loadKnowledgeText()])
+  // Load the patents shard lazily for the Assistant (questions and releases are omitted from Assistant answers).
+  if (reader.core.shards?.patents) {
+    await ensureKnowledgeShard('patents').catch(() => undefined)
+  }
   const { model, catalogue, statements } = buildEngineInput(reader.core, text)
   class GuardedAnswerer extends Answerer {
     override direct(question: string, reading: Reading) {

@@ -23,7 +23,7 @@ for (const width of [1280, 390]) {
 
     await rotation.getByRole('radio', { name: '1 year', exact: true }).click()
     await expect(rotation.getByRole('radio', { name: '1 year', exact: true })).toBeChecked()
-    await page.getByRole('button', { name: /Preview/i }).click()
+    await page.getByRole('radio', { name: 'Preview', exact: true }).click()
     await expect(page.getByText(/Rotation Period/)).toBeVisible()
     await expect(page.getByText(/Rotation Period:\s*1 year/)).toBeVisible()
   })

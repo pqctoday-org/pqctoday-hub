@@ -41,6 +41,7 @@ import { CitedText } from '@/components/common/CitedText'
 import { formatDateStamp } from '@/lib/format'
 import { copyToClipboard } from '@/utils/clipboard'
 import { markSampleReport } from './toolSamples'
+import { EmptyToolExport } from '@/components/BusinessCenter/widgets/EmptyToolExport'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 
@@ -99,6 +100,8 @@ interface ArtifactBuilderProps {
   /** Fictional form inputs used by a reader who explicitly chooses Load sample. */
   /** For routed document drafters, distinguishes an untouched template from a seeded document. */
   hasDocumentSeed?: boolean
+  /** A routed guided planner stays blank until an edit, a real sample, or a restored plan. */
+  guidedPlan?: boolean
   sampleFill?: ArtifactFormData
   /** Restore a previously-saved form snapshot (e.g. from `useSavedArtifactInputs`).
    *  Takes priority over `demoFill` and `field.defaultValue` in the lazy initializer. */
@@ -119,6 +122,17 @@ interface ArtifactBuilderProps {
 
 const MODES = ['edit', 'preview'] as const
 
+// Clearing an open plan keeps historical Command Center records. A tab-local flag prevents
+// the last saved record from immediately reappearing after reload.
+function rememberBlankPlan(key: string, blank: boolean) {
+  try {
+    if (blank) sessionStorage.setItem(key, '1')
+    else sessionStorage.removeItem(key)
+  } catch {
+    // Storage can be unavailable in a private browser; the current form still works.
+  }
+}
+
 export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   title,
   description,
@@ -133,6 +147,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   demoFill,
   sampleFill = demoFill,
   hasDocumentSeed,
+  guidedPlan = false,
   initialData,
   saveRevision,
   controlledForm,
@@ -143,14 +158,24 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   const routed = useToolStartFrame()
   // Groups and steps are the Business tool layouts; a Learn module that embeds the tool keeps every section in its own panel.
   const showDocumentState = routed && hasDocumentSeed !== undefined
+  const showPlanState = routed && guidedPlan
+  const blankPlanKey = 'pqc-blank-plan:' + exportFilename
+  const [ignoreSavedPlan] = useState(() => {
+    try {
+      return showPlanState && sessionStorage.getItem(blankPlanKey) === '1'
+    } catch {
+      return false
+    }
+  })
   const assessmentReady = useAssessmentStore((state) => state.assessmentStatus === 'complete')
   const [initialRevision, setInitialRevision] = useState(saveRevision)
   const [documentStarted, setDocumentStarted] = useState(() =>
-    initialData?.__worksheet?.source === 'blank'
+    initialData?.__worksheet?.source === 'blank' || ignoreSavedPlan
       ? false
       : Boolean(initialData || hasDocumentSeed || isAutoRunFillActive())
   )
   const emptyDocument = showDocumentState && !documentStarted && initialRevision === saveRevision
+  const emptyPlan = showPlanState && !documentStarted
   const layout = routed ? requestedLayout : 'panels'
   const [urlMode, setUrlMode] = useToolUrlParamOrLocal('mode', MODES, routed)
   const mode = urlMode ?? 'edit'
@@ -174,13 +199,17 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     for (const section of sections) {
       initial[section.id] = {}
       for (const field of section.fields) {
-        const saved = initialData?.[section.id]?.[field.id]
+        const saved = ignoreSavedPlan ? undefined : initialData?.[section.id]?.[field.id]
         const demo = fill?.[section.id]?.[field.id]
         initial[section.id][field.id] =
-          saved ?? demo ?? field.defaultValue ?? (field.type === 'checklist' ? [] : '')
+          saved ??
+          demo ??
+          (emptyPlan ? undefined : field.defaultValue) ??
+          (field.type === 'checklist' ? [] : '')
       }
     }
-    if (initialData?.__worksheet?.source === 'sample') initial.__worksheet = { source: 'sample' }
+    if (!ignoreSavedPlan && initialData?.__worksheet?.source === 'sample')
+      initial.__worksheet = { source: 'sample' }
     return initial
   })
 
@@ -193,6 +222,13 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         next[section.id][field.id] =
           example?.[section.id]?.[field.id] ?? (field.type === 'checklist' ? [] : '')
       }
+    }
+    if (showPlanState) {
+      rememberBlankPlan(blankPlanKey, !example)
+      cancelPendingAutoSave()
+      setWasSaved(false)
+      setLastSavedKey(null)
+      setUrlStep(null)
     }
     setDocumentStarted(Boolean(example))
     setInitialRevision(saveRevision)
@@ -216,16 +252,18 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   }, [sections])
   useToolStart({
     loadSample:
-      sampleFill && !controlledForm && !emptyDocument
+      sampleFill && !controlledForm && !emptyDocument && !emptyPlan
         ? () => replaceWithExample(sampleFill)
         : undefined,
-    seedFromAssessment: controlledForm || emptyDocument ? undefined : seedFromDefaults,
+    seedFromAssessment:
+      controlledForm || emptyDocument || showPlanState ? undefined : seedFromDefaults,
   })
 
   const formData = controlledForm?.value ?? internalFormData
   const mutateFormData = useCallback(
     (update: (previous: ArtifactFormData) => ArtifactFormData, edit: ArtifactFieldEdit) => {
       setDocumentStarted(true)
+      if (showPlanState) rememberBlankPlan(blankPlanKey, false)
       if (controlledForm) controlledForm.onChange(update, edit)
       else
         setInternalFormData((previous) => {
@@ -236,7 +274,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           return edited
         })
     },
-    [controlledForm]
+    [controlledForm, showPlanState, blankPlanKey]
   )
 
   const updateField = useCallback(
@@ -291,7 +329,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   // export-format button. Saves only when the form changed since the last save,
   // which keeps the persistent done-state honest and avoids duplicate docs.
   const handleExport = useCallback(() => {
-    if (onExport && (lastSavedKey === null || currentKey !== lastSavedKey)) {
+    if (!emptyPlan && onExport && (lastSavedKey === null || currentKey !== lastSavedKey)) {
       setLastSavedKey(currentKey)
       setWasSaved(true)
       setSavedAt(Date.now())
@@ -302,7 +340,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         onExport(edited)
       } else onExport(formData)
     }
-  }, [onExport, formData, currentKey, lastSavedKey, emptyDocument])
+  }, [onExport, formData, currentKey, lastSavedKey, emptyDocument, emptyPlan])
 
   // --- Debounced autosave (Edit mode) ---------------------------------------
   // ExportableArtifact's own autosave cannot cover this component: it is
@@ -335,7 +373,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
       mountedOnceRef.current = true
       return
     }
-    if (!onExport) return
+    if (!onExport || emptyPlan) return
     // Only a real edit — not a re-seed from freshly-resolved upstream data.
     if (!userInteracted.current) return
     autoSavePendingRef.current = true
@@ -352,7 +390,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
         autoSaveTimerRef.current = null
       }
     }
-  }, [currentKey, onExport, userInteracted])
+  }, [currentKey, onExport, userInteracted, emptyPlan])
 
   // Flush a pending write when the builder unmounts — navigating away inside
   // the debounce window would otherwise lose the last edit.
@@ -600,10 +638,56 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
     </div>
   )
 
+  const lensAndExports = (
+    <div className="flex items-center gap-3 flex-wrap">
+      {/* The Edit | Preview lens (slot T4): one joined segmented control named Document. */}
+      <span id={`${fieldNamespace}-document-lens`} className="type-eyebrow">
+        Document
+      </span>
+      <SegmentedControl
+        labelledBy={`${fieldNamespace}-document-lens`}
+        options={[
+          { value: 'edit', label: 'Edit' },
+          { value: 'preview', label: 'Preview' },
+        ]}
+        value={mode}
+        onChange={(v) => handleSetMode(v as 'edit' | 'preview')}
+      />
+      {/* In preview mode, ExportableArtifact below renders the export bar — only show this one
+            in edit mode so there is exactly one bar (T12) at a time. */}
+      {mode === 'edit' && !emptyPlan && (
+        <RecordExportBar
+          className="ml-auto"
+          onSave={onExport ? handleSaveClick : undefined}
+          saveTarget="artifact-builder-save"
+          saved={
+            wasSaved && savedAt !== null
+              ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+              : undefined
+          }
+          editedSinceSave={editedSince}
+          onCopy={handleEditCopy}
+          copied={editCopy?.key === currentKey && editCopy.ok}
+          onPrint={() => {
+            printPreview.current = true
+            handleSetMode('preview')
+          }}
+          downloads={downloadMenuFormats(exportFormats, { csv: exportCsv }).map((d) => ({
+            ...d,
+            onSelect: () => handleEditDownload(d.id),
+          }))}
+        />
+      )}
+    </div>
+  )
+
   return (
     <div className="space-y-6">
       {formData.__worksheet?.source === 'sample' && (
         <PreFilledBanner summary="Sample data" onClear={() => replaceWithExample()} />
+      )}
+      {showPlanState && documentStarted && formData.__worksheet?.source !== 'sample' && (
+        <SeededFromLine sources={[]} onStartBlank={() => replaceWithExample()} />
       )}
       {unresolved.length > 0 && (
         <div
@@ -618,46 +702,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           {unresolved.length > 6 && ` +${unresolved.length - 6} more`}.
         </div>
       )}
-      <div className="flex items-center gap-3 flex-wrap">
-        {/* The Edit | Preview lens (slot T4): one joined segmented control named Document. */}
-        <span id={`${fieldNamespace}-document-lens`} className="type-eyebrow">
-          Document
-        </span>
-        <SegmentedControl
-          labelledBy={`${fieldNamespace}-document-lens`}
-          options={[
-            { value: 'edit', label: 'Edit' },
-            { value: 'preview', label: 'Preview' },
-          ]}
-          value={mode}
-          onChange={(v) => handleSetMode(v as 'edit' | 'preview')}
-        />
-        {/* In preview mode, ExportableArtifact below renders the export bar — only show this one
-            in edit mode so there is exactly one bar (T12) at a time. */}
-        {mode === 'edit' && (
-          <RecordExportBar
-            className="ml-auto"
-            onSave={onExport ? handleSaveClick : undefined}
-            saveTarget="artifact-builder-save"
-            saved={
-              wasSaved && savedAt !== null
-                ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
-                : undefined
-            }
-            editedSinceSave={editedSince}
-            onCopy={handleEditCopy}
-            copied={editCopy?.key === currentKey && editCopy.ok}
-            onPrint={() => {
-              printPreview.current = true
-              handleSetMode('preview')
-            }}
-            downloads={downloadMenuFormats(exportFormats, { csv: exportCsv }).map((d) => ({
-              ...d,
-              onSelect: () => handleEditDownload(d.id),
-            }))}
-          />
-        )}
-      </div>
+      {(!showPlanState || mode === 'preview') && lensAndExports}
 
       {emptyDocument && (
         <div data-slot-part="empty-document">
@@ -767,18 +812,26 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                 />
               )}
             </div>
-            <aside
-              aria-label={`${title} document`}
-              data-slot-part="document-panel"
-              className="hidden min-w-0 lg:block"
-            >
-              <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
-                <p className="type-eyebrow mb-2">{title}</p>
-                <div className="max-h-[70vh] overflow-y-auto">
-                  <MarkdownView content={exportMarkdown} headingOffset={2} />
+            {!emptyPlan && (
+              <aside
+                aria-label={`${title} document`}
+                data-slot-part="document-panel"
+                className="hidden min-w-0 lg:block"
+              >
+                <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
+                  <p className="type-eyebrow mb-2">{title}</p>
+                  <div
+                    className="max-h-[70vh] overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring"
+                    role="region"
+                    aria-label={title + ' preview'}
+                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable preview region needs keyboard focus
+                    tabIndex={0}
+                  >
+                    <MarkdownView content={exportMarkdown} headingOffset={2} />
+                  </div>
                 </div>
-              </div>
-            </aside>
+              </aside>
+            )}
           </div>
         ) : (
           // One document panel: every section a heading over its fields (not a card per section).
@@ -796,7 +849,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             ))}
           </FramePanel>
         )
-      ) : (
+      ) : emptyPlan ? null : (
         <ExportableArtifact
           title={title}
           exportData={exportMarkdown}
@@ -813,6 +866,25 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
             </div>
           )}
         </ExportableArtifact>
+      )}
+      {showPlanState && mode === 'edit' && !emptyPlan && lensAndExports}
+      {emptyPlan && (
+        <>
+          <BlockFrame
+            title={title}
+            hideTitle
+            status="empty"
+            emptyTitle="No plan yet."
+            emptyNote="Load the sample or start typing."
+            emptyActions={
+              <SeededFromLine
+                sources={[]}
+                onLoadSample={sampleFill ? () => replaceWithExample(sampleFill) : undefined}
+              />
+            }
+          />
+          <EmptyToolExport title={title} />
+        </>
       )}
     </div>
   )

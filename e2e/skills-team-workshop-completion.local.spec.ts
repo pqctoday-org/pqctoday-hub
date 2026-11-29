@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { Locator } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
 
@@ -26,11 +27,13 @@ for (const width of [1280, 390]) {
       page.getByRole('button', { name: 'Keep going', exact: true }),
       (button) => button.click()
     )
-    const navigation = page.getByRole('navigation', { name: 'Workshop steps' })
-    const finish = page.getByRole('button', { name: 'Complete Module', exact: true })
+    // The step strip is a numbered list: the current step is marked on its list item.
+    const navigation = page.getByRole('list', { name: 'Workshop steps', exact: true })
+    const stepItem = (button: Locator) => button.locator('xpath=ancestor::li[1]')
+    const finish = page.getByRole('button', { name: 'Finish', exact: true })
     const finalStep = navigation.getByRole('button', { name: stepName(steps[1]) })
     await finalStep.click()
-    await expect(finalStep).toHaveAttribute('aria-current', 'step')
+    await expect(stepItem(finalStep)).toHaveAttribute('aria-current', 'step')
     const progressBefore = await page.evaluate(() => {
       const stored = localStorage.getItem('pki-module-storage')
       return stored ? JSON.parse(stored).state.modules['skills-team-structure'] : undefined
@@ -42,15 +45,14 @@ for (const width of [1280, 390]) {
     })
     expect(early.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
     await navigation.getByRole('button', { name: stepName(steps[0]) }).click()
-    await expect(navigation.getByRole('button', { name: stepName(steps[0]) })).toHaveAttribute(
-      'aria-current',
-      'step'
-    )
+    await expect(
+      stepItem(navigation.getByRole('button', { name: stepName(steps[0]) }))
+    ).toHaveAttribute('aria-current', 'step')
     await page
       .getByRole('button', { name: /Next step/ })
       .last()
       .click()
-    await expect(finalStep).toHaveAttribute('aria-current', 'step')
+    await expect(stepItem(finalStep)).toHaveAttribute('aria-current', 'step')
     await expect(finish).toBeEnabled()
     await finish.click()
     const record = await page.evaluate(() => {

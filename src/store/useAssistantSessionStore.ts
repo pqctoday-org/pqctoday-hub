@@ -8,15 +8,24 @@
 import { create } from 'zustand'
 import type { AssistantAnswer, AssistantContext, AssistantRow } from '@/services/assistant/contract'
 import { askAssistant } from '@/components/Assistant/assistantClient'
+import { resolveFollowUp } from '@/services/assistant/followUp'
 import { useAchievementStore } from '@/store/useAchievementStore'
 import { logChatQuestion } from '@/utils/analytics'
 import type { CardNav } from '@/components/Assistant/resourceTabs'
 
 export type AssistantTurn =
-  | { id: string; question: string; status: 'loading' }
   | {
       id: string
       question: string
+      carriedSubject?: string | null
+      rootSubject?: string
+      status: 'loading'
+    }
+  | {
+      id: string
+      question: string
+      carriedSubject?: string | null
+      rootSubject?: string
       status: 'done'
       answer: Exclude<AssistantAnswer, { state: 'data-not-loaded' }>
     }
@@ -47,7 +56,11 @@ interface AssistantSessionState {
   /** The question held after the data did not load. */
   failedQuestion: string | null
   setDraft: (text: string) => void
-  ask: (question: string, context: AssistantContext) => Promise<void>
+  ask: (
+    question: string,
+    context: AssistantContext,
+    options?: { standalone?: boolean }
+  ) => Promise<void>
   /** Send the held question again. */
   retry: (context: AssistantContext) => Promise<void>
   /** Remove one response from the conversation; if it was open, the newest remaining response opens. */
@@ -73,7 +86,7 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
 
   setDraft: (text) => set({ draft: text }),
 
-  ask: async (rawQuestion, context) => {
+  ask: async (rawQuestion, context, options) => {
     const question = rawQuestion.trim()
     if (!question) return
     // The one place every question passes through (typed, suggested, "more questions", handed over
@@ -82,15 +95,36 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
     if (question !== get().failedQuestion) {
       useAchievementStore.getState().recordAssistantQuestion()
     }
+    const prevTurns = get().turns
+    let prior: { question: string; rootSubject?: string; state?: string } | null = null
+    if (!options?.standalone) {
+      for (let i = prevTurns.length - 1; i >= 0; i--) {
+        const t = prevTurns[i]
+        if (t.status === 'done') {
+          prior = { question: t.question, rootSubject: t.rootSubject, state: t.answer.state }
+          break
+        }
+      }
+    }
+    const resolved = resolveFollowUp(question, prior)
     const id = `turn-${Date.now()}-${++counter}`
     const request = ++latestRequest
     set((s) => ({
-      turns: [...s.turns, { id, question, status: 'loading' }],
+      turns: [
+        ...s.turns,
+        {
+          id,
+          question,
+          carriedSubject: resolved.carriedSubject,
+          rootSubject: resolved.rootSubject,
+          status: 'loading',
+        },
+      ],
       openTurnId: id,
       draft: '',
       failedQuestion: null,
     }))
-    const answer = await askAssistant(question, context)
+    const answer = await askAssistant(resolved.effectiveQuestion, context)
     if (answer.state === 'data-not-loaded') {
       // Data did not load: no answer and no resources; the question goes back in the box, unless
       // a newer question has been asked since (its own outcome then decides what the box holds).
@@ -106,7 +140,18 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       return
     }
     set((s) => ({
-      turns: s.turns.map((t) => (t.id === id ? { id, question, status: 'done', answer } : t)),
+      turns: s.turns.map((t) =>
+        t.id === id
+          ? {
+              id,
+              question,
+              carriedSubject: resolved.carriedSubject,
+              rootSubject: resolved.rootSubject,
+              status: 'done',
+              answer,
+            }
+          : t
+      ),
     }))
     // Recorded once per answered question, scrubbed; the answer itself is built on the device.
     logChatQuestion(question, answer.state)

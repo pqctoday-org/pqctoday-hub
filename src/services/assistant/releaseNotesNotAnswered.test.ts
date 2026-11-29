@@ -18,6 +18,11 @@ const ROOT = process.cwd()
 const core = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-core.json'), 'utf8')
 ) as KnowledgeCore
+const releaseShard = core.shards?.releases?.file
+  ? (JSON.parse(readFileSync(join(ROOT, 'public/data', core.shards.releases.file), 'utf8')) as {
+      records: KnowledgeCore['records']
+    })
+  : null
 const text = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-text.json'), 'utf8')
 ) as KnowledgeTextFile
@@ -39,7 +44,8 @@ const offered = (a: ReturnType<Answerer['ask']>): string[] =>
 
 describe('release notes are not offered by the Assistant', () => {
   it('the knowledge files do hold releases, so the check means something', () => {
-    expect(core.records.filter((r) => r.family === 'changelog').length).toBeGreaterThan(100)
+    const allRecords = [...core.records, ...(releaseShard?.records ?? [])]
+    expect(allRecords.filter((r) => r.family === 'changelog').length).toBeGreaterThan(100)
   })
 
   it('no release record, name or passage reaches the engine', () => {

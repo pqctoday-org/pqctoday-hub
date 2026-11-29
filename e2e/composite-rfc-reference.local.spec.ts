@@ -36,9 +36,13 @@ for (const width of [1280, 390]) {
       },
     ]) {
       await page.goto(`/algorithms?mobileUx=1&tab=detailed&algo=${profile.id}`)
-      const details = page.getByRole('dialog', { name: profile.name, exact: true })
+      // The record opens in the record viewer beside (or, on a phone, over) the list.
+      const details = page.getByRole('complementary', {
+        name: `Record: ${profile.name}`,
+        exact: true,
+      })
       await expect(
-        details.getByRole('link', { name: 'Status source', exact: true })
+        details.getByRole('link', { name: 'Spec / status source', exact: true })
       ).toHaveAttribute('href', source)
       for (const size of profile.sizes) {
         await expect(details.getByText(size, { exact: true })).toBeVisible()

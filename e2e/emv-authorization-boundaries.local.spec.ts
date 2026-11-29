@@ -19,7 +19,7 @@ for (const width of [1280, 390]) {
     })
     await page.goto('/learn/emv-payment-pqc?tab=workshop')
     await page
-      .getByRole('navigation', { name: 'Workshop steps' })
+      .getByRole('list', { name: 'Workshop steps' })
       .getByRole('button', { name: /Transaction Simulator/ })
       .press('Enter')
     const exercise = page.getByRole('region', {

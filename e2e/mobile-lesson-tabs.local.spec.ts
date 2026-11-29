@@ -27,15 +27,31 @@ for (const id of modules) {
       await button.click()
     })
 
-    const tabs = page.getByRole('tablist', { name: 'Module view' })
+    // 4.229: a phone shows the same lesson tabs as a wide screen (Learn, Visual, Workshop, …), one
+    // tablist named "Module sections"; arrow keys move and select, and one panel shows at a time.
+    const tabs = page.getByRole('tablist', { name: 'Module sections' })
     const learn = tabs.getByRole('tab', { name: 'Learn', exact: true })
     const workshop = tabs.getByRole('tab', { name: 'Workshop', exact: true })
     await expect(learn).toHaveAttribute('aria-selected', 'true')
-    await learn.press('ArrowRight')
+    const names = await tabs.getByRole('tab').allInnerTexts()
+    const workshopIndex = names.findIndex((n) => n.trim() === 'Workshop')
+    expect(workshopIndex, `Workshop tab in ${JSON.stringify(names)}`).toBeGreaterThan(0)
+    let focused = learn
+    for (let i = 1; i <= workshopIndex; i++) {
+      await focused.press('ArrowRight')
+      // eslint-disable-next-line security/detect-object-injection
+      focused = tabs.getByRole('tab', { name: names[i].trim(), exact: true })
+      await expect(focused).toBeFocused()
+      await expect(focused).toHaveAttribute('aria-selected', 'true')
+    }
     await expect(workshop).toBeFocused()
-    await expect(workshop).toHaveAttribute('aria-selected', 'true')
     await expect(learn).toHaveAttribute('tabindex', '-1')
-    await expect(page.getByRole('tabpanel', { name: 'Workshop', exact: true })).toBeVisible()
+    await expect(learn).toHaveAttribute('aria-selected', 'false')
+    const workshopPanel = page.getByRole('tabpanel', { name: 'Workshop', exact: true })
+    await expect(workshopPanel).toBeVisible()
+    expect(await workshop.getAttribute('aria-controls')).toBe(
+      await workshopPanel.getAttribute('id')
+    )
     await expect(page).toHaveURL(/tab=workshop/)
 
     await workshop.press('Home')

@@ -11,6 +11,14 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/business/tools/deployment-playbook')
+    // The exercise sits in a closed section above the playbook: open it.
+    const opener = page.getByRole('button', {
+      name: 'Decide whether to roll back the canary',
+      exact: true,
+    })
+    await expect(opener).toHaveAttribute('aria-expanded', 'false')
+    await opener.click()
+    await expect(opener).toHaveAttribute('aria-expanded', 'true')
     const exercise = page.getByRole('region', { name: 'Decide whether to roll back the canary' })
     await expect(exercise).toBeVisible()
     const probes = exercise.getByLabel('Canary probe results')

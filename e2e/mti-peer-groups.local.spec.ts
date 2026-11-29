@@ -29,8 +29,8 @@ for (const width of [1280, 390]) {
       name: 'Server supports SecP256r1MLKEM768',
       exact: true,
     })
-    const preview = page.getByRole('button', { name: 'Preview', exact: true })
-    const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    const preview = page.getByRole('radio', { name: 'Preview', exact: true })
+    const edit = page.getByRole('radio', { name: 'Edit', exact: true })
     // The planner shows one step at a time: go to the step that holds the peer groups.
     await reveal(page, client)
     await expect(client).toBeVisible()

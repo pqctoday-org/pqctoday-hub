@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { eventLinkKey, timelineData, timelineEventPageUrl } from '@/data/timelineData'
@@ -41,17 +41,25 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
   const [open, setOpen] = useState(hasSelection)
   const firstSelect = useRef<HTMLSelectElement>(null)
 
-  const setMilestone = (key: (typeof fields)[number]['key'], value: string) => {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        if (value) next.set(key, value)
-        else next.delete(key)
-        return next
-      },
-      { replace: true, preventScrollReset: true }
-    )
+  // The router hands a write the address of the last render. On a heavy page the second choice can
+  // come before the first has rendered, and would then put the first choice back: each write starts
+  // from the address the previous write asked for, until a render shows it.
+  const pending = useRef<URLSearchParams | null>(null)
+  useEffect(() => {
+    pending.current = null
+  }, [params])
+  const writeParams = (change: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(pending.current ?? params)
+    change(next)
+    pending.current = next
+    setParams(next, { replace: true, preventScrollReset: true })
   }
+
+  const setMilestone = (key: (typeof fields)[number]['key'], value: string) =>
+    writeParams((next) => {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    })
 
   const shown = bare || open
   const body = (
@@ -150,14 +158,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
               variant="outline"
               className="mt-3 min-h-touch"
               onClick={() => {
-                setParams(
-                  (previous) => {
-                    const next = new URLSearchParams(previous)
-                    fields.forEach(({ key }) => next.delete(key))
-                    return next
-                  },
-                  { replace: true, preventScrollReset: true }
-                )
+                writeParams((next) => fields.forEach(({ key }) => next.delete(key)))
                 firstSelect.current?.focus()
               }}
             >

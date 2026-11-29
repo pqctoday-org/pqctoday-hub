@@ -81,7 +81,14 @@ for (const width of [1280, 390]) {
     await expect(log).toContainText('C_GenerateKeyPair')
     await expect(log).toContainText('C_Sign')
     await expect(log).toContainText('C_Verify')
-    await page.getByRole('button', { name: 'Start Over' }).click()
+    if (width === 390) {
+      // On a phone the calls open in a bottom sheet over the lab: close it to go back.
+      const sheet = page.getByRole('dialog').filter({ has: log })
+      await expect(sheet).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toHaveCount(0)
+    }
+    await page.getByRole('button', { name: 'Start over', exact: true }).click()
     await expect(page.locator('[data-verdict="Invalid"]')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '3. Verify' })).toBeDisabled()
     await expect

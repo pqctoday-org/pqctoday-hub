@@ -20,17 +20,28 @@ for (const route of routes) {
       const algorithm = page.getByRole('button', { name: /^Algorithm:/ })
       const enroll = page.getByRole('button', { name: 'Run simpleenroll (CSR → PKCS#7)' })
       const response = page.getByText(/-----BEGIN PKCS7-----/)
+      // The lesson's steps are "Step n: …"; the Playground tool's step strip names each step by
+      // its operation (Generate end-entity key, CMP Initial Request, EST simpleenroll, …).
+      const toolStep: Record<number, string> = {
+        1: 'Generate end-entity key',
+        3: 'EST simpleenroll',
+      }
       const next = (number: number) =>
-        page
-          .getByRole('button', { name: new RegExp(`^Step ${number}\\b`) })
-          .first()
-          .click()
+        learn
+          ? page
+              .getByRole('button', { name: new RegExp(`^Step ${number}\\b`) })
+              .first()
+              .click()
+          : page
+              .getByRole('list', { name: 'PKI enrollment steps', exact: true })
+              .getByRole('button', { name: new RegExp(`^${toolStep[number]}`) })
+              .click()
 
       await algorithm.click()
       await page.getByRole('option', { name: /^ML-KEM-768/ }).click()
       await generate.click()
       await expect(page.getByText(/Keypair ready: ML-KEM-768/)).toBeVisible({ timeout: 20_000 })
-      if (learn) await next(3)
+      await next(3)
       await enroll.click()
       await expect(page.getByRole('alert')).toContainText(
         'ML-KEM cannot sign the request. No certificate was issued.'
@@ -38,12 +49,12 @@ for (const route of routes) {
       await expect(page.getByText(/Request PEM — verified PKCS#10 self-signature/)).toHaveCount(0)
       await expect(response).toHaveCount(0)
 
-      if (learn) await next(1)
+      await next(1)
       await algorithm.click()
       await page.getByRole('option', { name: /^ML-DSA-65/ }).click()
       await generate.click()
       await expect(page.getByText(/Keypair ready: ML-DSA-65/)).toBeVisible()
-      if (learn) await next(3)
+      await next(3)
       await enroll.click()
       await expect(response).toBeVisible({ timeout: 35_000 })
       await expect(page.getByText(/Request PEM — verified PKCS#10 self-signature/)).toBeVisible()

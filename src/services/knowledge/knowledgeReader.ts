@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { KnowledgeCore, KnowledgeLink, KnowledgeRecord } from './knowledgeTypes'
+import type {
+  KnowledgeCore,
+  KnowledgeCoreShard,
+  KnowledgeLink,
+  KnowledgeRecord,
+} from './knowledgeTypes'
 
 /**
  * A name as the generator keys its alias table: accents and case folded away, every run of other characters one space.
@@ -37,28 +42,75 @@ export class KnowledgeReader {
   private readonly linksTo = new Map<string, KnowledgeLink[]>()
 
   readonly core: KnowledgeCore
+  readonly loadedShards = new Set<string>()
 
   constructor(core: KnowledgeCore) {
     this.core = core
-    for (const r of core.records) {
+    this.indexRecords(core.records)
+    this.indexLinks(core.links)
+  }
+
+  private indexRecords(records: KnowledgeRecord[]): void {
+    const touchedParents = new Set<string>()
+    for (const r of records) {
+      if (this.byTag.has(r.id)) continue
       this.byTag.set(r.id, r)
       const list = this.byLink.get(r.link) ?? []
       list.push(r)
       this.byLink.set(r.link, list)
-    }
-    for (const r of core.records) {
       if (r.parent) {
-        const list = this.children.get(r.parent) ?? []
-        list.push(r)
-        this.children.set(r.parent, list)
+        const kids = this.children.get(r.parent) ?? []
+        kids.push(r)
+        this.children.set(r.parent, kids)
+        touchedParents.add(r.parent)
       }
     }
-    for (const list of this.children.values()) {
-      list.sort((a, b) => Number(a.pos ?? 0) - Number(b.pos ?? 0) || (a.id < b.id ? -1 : 1))
+    for (const par of touchedParents) {
+      this.children
+        .get(par)
+        ?.sort((a, b) => Number(a.pos ?? 0) - Number(b.pos ?? 0) || (a.id < b.id ? -1 : 1))
     }
-    for (const l of core.links) {
-      this.linksFrom.set(l[0], [...(this.linksFrom.get(l[0]) ?? []), l])
-      this.linksTo.set(l[2], [...(this.linksTo.get(l[2]) ?? []), l])
+  }
+
+  private indexLinks(links: KnowledgeLink[]): void {
+    for (const l of links) {
+      const fromList = this.linksFrom.get(l[0]) ?? []
+      fromList.push(l)
+      this.linksFrom.set(l[0], fromList)
+      const toList = this.linksTo.get(l[2]) ?? []
+      toList.push(l)
+      this.linksTo.set(l[2], toList)
+    }
+  }
+
+  /** Merge a lazy-loaded family shard into this reader in place (idempotent). */
+  mergeShard(name: string, shard: KnowledgeCoreShard): void {
+    if (this.loadedShards.has(name)) return
+    this.loadedShards.add(name)
+    const addedRecords: KnowledgeRecord[] = []
+    for (const r of shard.records) {
+      if (!this.byTag.has(r.id)) {
+        this.core.records.push(r)
+        addedRecords.push(r)
+      }
+    }
+    this.indexRecords(addedRecords)
+    for (const [alias, entries] of Object.entries(shard.aliases)) {
+      const existing = Object.hasOwn(this.core.aliases, alias) ? this.core.aliases[alias] : [] // eslint-disable-line security/detect-object-injection
+      const seen = new Set(existing.map((e) => `${e[0]}|${e[1]}`))
+      const merged = [...existing]
+      for (const e of entries) {
+        const key = `${e[0]}|${e[1]}`
+        if (!seen.has(key)) {
+          seen.add(key)
+          merged.push(e)
+        }
+      }
+      this.core.aliases[alias] = merged // eslint-disable-line security/detect-object-injection
+    }
+    if (shard.links.length) {
+      this.core.links.push(...shard.links)
+      this.indexLinks(shard.links)
     }
   }
 
@@ -147,6 +199,7 @@ export class KnowledgeReader {
 
 let corePromise: Promise<KnowledgeReader> | null = null
 let loadedReader: KnowledgeReader | null = null
+const shardPromises = new Map<string, Promise<void>>()
 
 /** The reader if the core file has already loaded, else null: for a screen that can use it at once without waiting. */
 export function loadedKnowledgeReader(): KnowledgeReader | null {
@@ -164,4 +217,45 @@ export function loadKnowledgeReader(url = '/data/knowledge-core.json'): Promise<
     corePromise = null
   })
   return corePromise
+}
+
+/** Map a record tag prefix to its on-demand shard name when sharded out of base `knowledge-core.json`. */
+export function shardForTag(tag: string): string | null {
+  if (tag.startsWith('PAT:')) return 'patents'
+  if (tag.startsWith('QZ:')) return 'questions'
+  if (tag.startsWith('CHG:')) return 'releases'
+  return null
+}
+
+/** Load a single named family shard on demand and merge it into the shared reader (cached once loaded). */
+export async function ensureKnowledgeShard(
+  name: string,
+  baseUrl = '/data/'
+): Promise<KnowledgeReader> {
+  const reader = await loadKnowledgeReader(`${baseUrl}knowledge-core.json`)
+  const meta = reader.core.shards?.[name] // eslint-disable-line security/detect-object-injection
+  if (!meta || reader.loadedShards.has(name)) return reader
+  let pending = shardPromises.get(name)
+  if (!pending) {
+    pending = fetch(`${baseUrl}${meta.file}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`knowledge shard ${name}: ${res.status}`)
+        reader.mergeShard(name, (await res.json()) as KnowledgeCoreShard)
+      })
+      .catch((err) => {
+        shardPromises.delete(name)
+        throw err
+      })
+    shardPromises.set(name, pending)
+  }
+  await pending
+  return reader
+}
+
+/** Load every declared family shard (e.g. for `/go/<tag>` fallback lookup on a sharded alias or record). */
+export async function ensureAllKnowledgeShards(baseUrl = '/data/'): Promise<KnowledgeReader> {
+  const reader = await loadKnowledgeReader(`${baseUrl}knowledge-core.json`)
+  const names = Object.keys(reader.core.shards ?? {})
+  await Promise.all(names.map((name) => ensureKnowledgeShard(name, baseUrl)))
+  return reader
 }

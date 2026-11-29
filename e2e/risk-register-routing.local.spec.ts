@@ -36,15 +36,16 @@ for (const width of [1280, 390]) {
     await page.goto('/business/tools/risk-register')
 
     const summary = page.getByRole('heading', { name: 'Risk Summary' }).locator('..')
+    // Each summary tile reads value, level, then where the count comes from ("Yours").
     const critical = summary.getByText('Critical', { exact: true }).locator('..')
     const owner = page.getByRole('textbox', { name: 'Owner role' })
     const review = page.getByLabel('Next review date', { exact: true })
-    await expect(critical).toHaveText('Critical0Yours')
+    await expect(critical).toHaveText('0CriticalYours')
     await expect(summary).toContainText('Notes, not yet risks: 1')
     await owner.fill('Release engineering lead')
-    await expect(critical).toHaveText('Critical0Yours')
+    await expect(critical).toHaveText('0CriticalYours')
     await review.fill('2027-03-31')
-    await expect(critical).toHaveText('Critical1Yours')
+    await expect(critical).toHaveText('1CriticalYours')
     await expect(summary).toContainText('Notes, not yet risks: 0')
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -61,10 +62,10 @@ for (const width of [1280, 390]) {
     expect(csv).toContain('summary.notes,0')
 
     await page.reload()
-    await expect(critical).toHaveText('Critical1Yours')
+    await expect(critical).toHaveText('1CriticalYours')
     await expect(review).toHaveValue('2027-03-31')
     await review.fill('')
-    await expect(critical).toHaveText('Critical0Yours')
+    await expect(critical).toHaveText('0CriticalYours')
     await expect(summary).toContainText('Notes, not yet risks: 1')
   })
 }

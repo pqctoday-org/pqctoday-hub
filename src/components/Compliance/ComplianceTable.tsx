@@ -720,7 +720,6 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
   // Report the rows the table shows, so the page's Export CSV exports exactly these.
   useEffect(() => {
     onVisibleRecordsChange?.(filteredAndSortedData)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reports on each change of the filtered rows only
   }, [filteredAndSortedData, onVisibleRecordsChange])
 
   const rowVirtualizer = useVirtualizer({
@@ -1044,7 +1043,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
         )}
 
         {totalActiveFilters > 0 && (
-          <div className="hidden md:flex flex-wrap gap-2 items-center mt-1">
+          <div className="flex flex-wrap gap-2 items-center mt-1">
             <span className="text-xs font-semibold text-muted-foreground mr-1">
               Active Filters:
             </span>

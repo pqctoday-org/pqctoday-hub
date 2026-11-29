@@ -28,10 +28,10 @@ for (const { toolId, exercise, index } of scenarios) {
       const card = page.getByRole('region', { name: 'Check yourself' })
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(card).toBeVisible()
-      // Earlier questions are answered first: Next opens once a question has an answer.
+      // Earlier questions are answered first: Next question opens once a question has an answer.
       for (let earlier = 0; earlier < index; earlier++) {
         await card.getByRole('radio').first().check()
-        await card.getByRole('button', { name: 'Next', exact: true }).click()
+        await card.getByRole('button', { name: 'Next question', exact: true }).click()
       }
       await expect(card).toContainText(`Question ${index + 1} of`)
 
