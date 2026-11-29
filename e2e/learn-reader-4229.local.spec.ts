@@ -609,9 +609,13 @@ test.describe('axe, both themes, desktop and phone', () => {
           await openLesson(page, slug)
           await injectAxe(page)
           await checkA11y(page, '[data-learn-reader]', AXE)
-          // the contents rail, on its own (it is always open)
+          // the contents rail (starts collapsed on phone behind its Contents toggle)
           const map = page.getByTestId('module-map')
           if (await map.count()) {
+            if (name === 'phone') {
+              await checkA11y(page, '[data-testid="module-map"]', AXE)
+              await map.getByRole('button', { name: /^Contents\s*\(/ }).click()
+            }
             await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             await checkA11y(page, '[data-testid="module-map"]', AXE)
           }
