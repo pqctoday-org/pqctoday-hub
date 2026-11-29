@@ -824,6 +824,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                     className="max-h-[70vh] overflow-y-auto focus-visible:outline-2 focus-visible:outline-ring"
                     role="region"
                     aria-label={title + ' preview'}
+                    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable preview region needs keyboard focus
                     tabIndex={0}
                   >
                     <MarkdownView content={exportMarkdown} headingOffset={2} />

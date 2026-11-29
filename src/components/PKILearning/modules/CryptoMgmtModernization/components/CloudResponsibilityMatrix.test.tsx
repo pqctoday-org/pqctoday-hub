@@ -43,10 +43,10 @@ describe('CloudResponsibilityMatrix - component', () => {
 
 describe('buildCloudResponsibilityMatrix - matrix shape', () => {
   it('includes real provider and asset matrix cells for the sample loaded in the planner', () => {
-    const report = renderCloudMatrixMarkdown(CLOUD_MATRIX_SAMPLE)
-    expect(report).not.toContain('No matrix cells')
-    expect(report).toContain('TLS termination')
-    expect(report).toContain('KMS-backed keys')
+    const view = renderCloudMatrixMarkdown(CLOUD_MATRIX_SAMPLE)
+    expect(view).not.toContain('No matrix cells')
+    expect(view).toContain('TLS termination')
+    expect(view).toContain('KMS-backed keys')
   })
 
   it('returns one cell per (assetClass x serviceModel) pair when applicable', () => {
