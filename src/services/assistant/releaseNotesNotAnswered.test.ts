@@ -19,9 +19,7 @@ const core = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-core.json'), 'utf8')
 ) as KnowledgeCore
 const releaseShard = core.shards?.releases?.file
-  ? (JSON.parse(
-      readFileSync(join(ROOT, 'public/data', core.shards.releases.file), 'utf8')
-    ) as {
+  ? (JSON.parse(readFileSync(join(ROOT, 'public/data', core.shards.releases.file), 'utf8')) as {
       records: KnowledgeCore['records']
     })
   : null

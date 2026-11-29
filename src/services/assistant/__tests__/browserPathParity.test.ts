@@ -30,7 +30,11 @@ describe('Hub 4.230 Gate 1: browser-path parity', () => {
     const core = JSON.parse(
       readFileSync(join(process.cwd(), 'public/data/knowledge-core.json'), 'utf8')
     ) as KnowledgeCore
-    const { catalogue } = buildEngineInput(core, { schema: 'knowledge-text/1', defaults: {}, entries: {} })
+    const { catalogue } = buildEngineInput(core, {
+      schema: 'knowledge-text/1',
+      defaults: {},
+      entries: {},
+    })
     const allDims = Object.values(catalogue.dims)
     const hasInd = allDims.some((d) => (d.industry?.length ?? 0) > 0)
     const hasPlace = allDims.some((d) => (d.place?.length ?? 0) > 0)
@@ -70,6 +74,7 @@ describe('Hub 4.230 Gate 1: browser-path parity', () => {
   it('answers through the real browser adapter with zero raw template leaks in rows', async () => {
     const res = await answer('What is ML-KEM?', { persona: 'architect' })
     expect(res.state).not.toBe('data-not-loaded')
+    if (res.state === 'data-not-loaded') return
     expect(res.groups.length).toBeGreaterThan(0)
     for (const g of res.groups) {
       for (const row of g.rows) {
@@ -80,6 +85,8 @@ describe('Hub 4.230 Gate 1: browser-path parity', () => {
 
   it('surfaces Business Tools directly when a named tool is asked in a planning question', async () => {
     const res = await answer('How do I build a PQC risk register?', { persona: 'executive' })
+    expect(res.state).not.toBe('data-not-loaded')
+    if (res.state === 'data-not-loaded') return
     expect(res.groups.length).toBeGreaterThan(0)
     const toolsGroup = res.groups.find((g) => g.name === 'Tools')
     expect(toolsGroup).toBeDefined()
