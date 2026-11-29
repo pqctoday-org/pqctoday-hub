@@ -44,6 +44,10 @@ const NO_ASSESSMENT_INPUT = new Set([
   'refresh-cycle-alignment',
   'accelerated-execution-profile',
   'data-at-rest-strategy',
+  'hybrid-transition-planner',
+  'mti-negotiator',
+  'crypto-api-refactor-audit',
+  'cloud-responsibility-matrix',
 ])
 
 /** Tools that show an evidence chip on every checklist item. */
@@ -325,6 +329,13 @@ test.describe('phone', () => {
   }
 })
 
+const GUIDED_PLANNER_TOOLS = new Set([
+  'hybrid-transition-planner',
+  'mti-negotiator',
+  'crypto-api-refactor-audit',
+  'cloud-responsibility-matrix',
+])
+
 test.describe('archetype address keys', () => {
   for (const tool of MODE_TOOLS) {
     test(`${tool}: ?mode=preview shows the preview lens and Edit returns`, async ({ page }) => {
@@ -333,6 +344,11 @@ test.describe('archetype address keys', () => {
       await expect(page.getByRole('radio', { name: 'Preview', exact: true })).toBeChecked()
       await page.getByRole('radio', { name: 'Edit', exact: true }).click()
       await expect(page).not.toHaveURL(/mode=/)
+      if (GUIDED_PLANNER_TOOLS.has(tool)) {
+        // Blank guided planners hide the Edit/Preview lens until a choice or sample starts the plan.
+        await expect(page.getByText('No plan yet.')).toBeVisible()
+        await page.getByRole('button', { name: 'Load sample' }).click()
+      }
       await expect(page.getByRole('radio', { name: 'Edit', exact: true })).toBeChecked()
     })
   }

@@ -15,10 +15,19 @@ import {
   typesOfTab,
 } from './recordTypes'
 
-const core = JSON.parse(
-  readFileSync(resolve(__dirname, '../../public/data/knowledge-core.json'), 'utf8')
-) as { records: { type: string; status?: string }[] }
-const typesInFile = [...new Set(core.records.map((r) => r.type))].sort()
+const KNOWLEDGE_FILES = [
+  'knowledge-core.json',
+  'knowledge-core-patents.json',
+  'knowledge-core-questions.json',
+  'knowledge-core-releases.json',
+]
+const allRecords = KNOWLEDGE_FILES.flatMap((file) => {
+  const parsed = JSON.parse(
+    readFileSync(resolve(__dirname, '../../public/data', file), 'utf8')
+  ) as { records: { type: string; status?: string }[] }
+  return parsed.records
+})
+const typesInFile = [...new Set(allRecords.map((r) => r.type))].sort()
 
 describe('recordTypes', () => {
   it('maps every record.type in the knowledge file (an unmapped type fails here)', () => {

@@ -161,6 +161,8 @@ test.describe('scorecard, timeline and guided planners', () => {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(`/business/tools/${tool}`)
       await expect(page.getByText(/^Step 1 of \d+$/)).toBeVisible({ timeout: 30_000 })
+      await expect(page.getByText('No plan yet.')).toBeVisible()
+      await page.getByRole('button', { name: 'Load sample' }).click()
       await expect(page.locator('[data-slot-part="document-panel"]')).toBeVisible()
       await page.getByRole('button', { name: 'Continue' }).click()
       await expect(page.getByText(/^Step 2 of \d+$/)).toBeVisible()

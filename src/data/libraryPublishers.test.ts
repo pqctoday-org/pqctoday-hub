@@ -87,9 +87,9 @@ const CORRECTED_LINKS: [string, string][] = [
   ['CZ-NUKIB-Crypto-Requirements-2023', 'nukib'],
   ['USENIX-2024-HQC-Division-Timing', 'usenix-security'],
   ['ref-kim-ecdlp', 'iacr-eprint'],
-  ['CC-2022-PART2', 'common-criteria-portal'],
-  ['CC-2022-PART3', 'common-criteria-portal'],
-  ['CC-2022-CEM', 'common-criteria-portal'],
+  ['CC-2022-PART2', 'commoncriteriaportal'],
+  ['CC-2022-PART3', 'commoncriteriaportal'],
+  ['CC-2022-CEM', 'commoncriteriaportal'],
   ['PCI-DSS-QRG', 'pci-ssc'],
   ['PQShield-4-Quantum-Threats-Enterprises-2026', 'quantum-zeitgeist'],
   ['EO-14028', 'the-white-house-executive-orde'],
@@ -113,7 +113,7 @@ const FILLED_FROM_LINK: [string, string][] = [
 /** Entries that named a publisher the registry did not have. */
 const NAMED_UNREGISTERED: [string, string][] = [
   ['Samsung-Thales-ML-KEM-eSE-2026', 'thales-group'],
-  ['Agile-Post-Quantum-Secure-Cryptography-in-Avionics', 'springer'],
+  ['DLR-CEAS-Agile-Post-Quantum-Secure-Cryptography-in-Avionics', 'springer'],
   ['Evaluation-of-Time-Critical-Communications-for-IEC-61850-Sub', 'arxiv-crypto'],
 ]
 
