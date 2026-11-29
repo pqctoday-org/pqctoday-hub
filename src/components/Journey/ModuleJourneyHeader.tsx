@@ -37,7 +37,9 @@ interface ModuleJourneyHeaderProps {
 }
 
 function ResumeLine({ moduleId }: { moduleId: string }) {
-  const progress = useModuleStore((s) => s.modules[moduleId]) // eslint-disable-line security/detect-object-injection
+  // Where the learner left off is read from the progress saved BEFORE this visit, once. Reading it
+  // live made the line appear during a first visit, as soon as scrolling marked the first section read.
+  const [progress] = useState(() => useModuleStore.getState().modules[moduleId]) // eslint-disable-line security/detect-object-injection
   const location = useLocation()
   const navigate = useNavigate()
   const [dismissed, setDismissed] = useState(false)
