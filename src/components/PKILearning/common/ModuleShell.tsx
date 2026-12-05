@@ -31,6 +31,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   CardGrid,
   Chip,
+  NextAction,
   PageTabBar,
   ReadingPage,
   RecordList,
@@ -38,6 +39,7 @@ import {
   type GridCard,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_PQC_101 } from '@/data/pilotGrammarCopy'
 import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
 import { LessonStepBarHost } from './lessonStepBar'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
@@ -963,6 +965,14 @@ export const ModuleShell = ({
               </div>
             </div>
           </div>
+        }
+        nextAction={
+          showAside && manifest.id === 'pqc-101' ? (
+            <NextAction
+              hubStep={PILOT_PQC_101.nextAction.hubStep}
+              ownToolsStep={PILOT_PQC_101.nextAction.ownToolsStep}
+            />
+          ) : undefined
         }
         sections={sections}
         related={

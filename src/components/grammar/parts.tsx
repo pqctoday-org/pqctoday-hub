@@ -80,6 +80,10 @@ export interface PageHeaderProps {
   titleAside?: React.ReactNode
   /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
   actions?: React.ReactNode
+  /** R-Header: the decision this role is making ("Your decision: …"), always visible on desktop and phone. */
+  decision?: React.ReactNode
+  /** R-Header: one-line takeaway with a 3 px heading-colour bar on the left, always visible on desktop and phone. */
+  takeaway?: React.ReactNode
   className?: string
   /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
   headingId?: string
@@ -98,6 +102,8 @@ export function PageHeader({
   meta,
   titleAside,
   actions,
+  decision,
+  takeaway,
   className,
   headingId,
 }: PageHeaderProps) {
@@ -181,6 +187,19 @@ export function PageHeader({
         </Title>
       )}
       {meta}
+      {decision && (
+        <p data-page-part="decision" className="type-body font-bold text-foreground">
+          {decision}
+        </p>
+      )}
+      {takeaway && (
+        <p
+          data-page-part="takeaway"
+          className="type-body border-l-[3px] border-heading pl-3 text-foreground"
+        >
+          {takeaway}
+        </p>
+      )}
       {summary && actions ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="type-body text-muted-foreground">{summary}</p>
@@ -697,6 +716,8 @@ export interface RecordRowProps {
   trailing?: React.ReactNode
   /** A hover note on the row: why the record is listed. */
   hint?: string
+  /** R-Order: title + status on line 1, summary on line 2, muted metadata on line 3. */
+  ladderOrder?: boolean
 }
 
 /** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
@@ -736,6 +757,7 @@ export function RecordRow({
   trailing,
   hint,
   progress,
+  ladderOrder = false,
 }: RecordRowProps) {
   const [expanded, setExpanded] = React.useState(false)
   const panelId = React.useId()
@@ -785,8 +807,10 @@ export function RecordRow({
           className
         )}
       >
-        {/* On a phone the type chip leads line 2 instead (two lines, decision 118). */}
-        {before && <div className="shrink-0 self-start pt-0.5 max-md:hidden">{before}</div>}
+        {/* On a phone the type chip leads line 2 instead (two lines, decision 118). Under R-Order (`ladderOrder`), type moves to metadata line 3. */}
+        {!ladderOrder && before && (
+          <div className="shrink-0 self-start pt-0.5 max-md:hidden">{before}</div>
+        )}
         <div className="min-w-0 flex-1">
           <p
             className={cn(
@@ -802,25 +826,51 @@ export function RecordRow({
               </span>
             )}
           </p>
-          {line2.length > 0 && (
-            <p
-              className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
-              data-row-line2
-            >
-              {line2.join(' · ')}
-            </p>
-          )}
-          {(before || (meta && meta.length > 0)) && (
-            // Phone line 2: the type chip, then the last two meta fields (publisher, date).
-            <div
-              className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground md:hidden"
-              data-row-line2-phone
-            >
-              {before && <span className="shrink-0">{before}</span>}
-              <span className="truncate">
-                {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
-              </span>
-            </div>
+          {ladderOrder ? (
+            <>
+              {summary && (
+                <p
+                  className="mt-0.5 line-clamp-2 text-[13px] leading-[1.35] text-foreground"
+                  data-row-summary
+                >
+                  {summary}
+                </p>
+              )}
+              {(before || (meta && meta.length > 0)) && (
+                <div
+                  className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground"
+                  data-row-metadata
+                >
+                  {before && <span className="shrink-0">{before}</span>}
+                  {meta && meta.length > 0 && (
+                    <span className="truncate">{meta.slice(0, metaLimit).join(' · ')}</span>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {line2.length > 0 && (
+                <p
+                  className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
+                  data-row-line2
+                >
+                  {line2.join(' · ')}
+                </p>
+              )}
+              {(before || (meta && meta.length > 0)) && (
+                // Phone line 2: the type chip, then the last two meta fields (publisher, date).
+                <div
+                  className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground md:hidden"
+                  data-row-line2-phone
+                >
+                  {before && <span className="shrink-0">{before}</span>}
+                  <span className="truncate">
+                    {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </div>
         {progress && progress.length > 0 && (

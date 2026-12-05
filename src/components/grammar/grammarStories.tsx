@@ -13,11 +13,14 @@ import {
   CardGrid,
   ChartPanel,
   LanesChart,
+  LearningFrame,
+  NextAction,
   CheckYourself,
   Chip,
   ChipRow,
   ToneDot,
   CompareBlock,
+  CompletionLine,
   DataSourceLine,
   CodeSection,
   DeltaTable,
@@ -1247,6 +1250,45 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           language="javascript"
         />
       </div>
+    ),
+  },
+  {
+    id: 'evolution-parts',
+    covers: ['LearningFrame', 'NextAction', 'CompletionLine'],
+    render: () => (
+      <InRouter>
+        <div className="flex flex-col gap-4">
+          <PageHeader
+            title="ML-KEM key exchange"
+            decision="Your decision: whether ML-KEM-768 sizes fit your protocol messages."
+            takeaway="ML-KEM-768 adds a 1,184-byte public key and a 1,088-byte ciphertext to each key exchange."
+          />
+          <NoticeLine compact text="Educational sample: test keys in your browser." />
+          <LearningFrame
+            shows="Both sides derive the same 32-byte shared secret using test keys in your browser."
+            limits="Does not establish side-channel resistance or FIPS 140-3 validation of your module."
+            withYourTools="Check ML-KEM-768 support in your TLS library or HSM release notes."
+          />
+          <LearningFrame
+            variant="light"
+            establishes="Which standards exist, who published them, and their status."
+            doesNot="That a standard applies to your organisation or that a product complies."
+            defaultOpen
+          />
+          <NextAction
+            hubStep={{ label: 'Open the lesson: Key encapsulation', href: '/learn/hybrid-crypto' }}
+            ownToolsStep="Check your TLS library release notes for X25519MLKEM768."
+          />
+          <CompletionLine text="Step done: key exchange run" progress="3 of 5 in this path" />
+          <ShapeSections
+            sections={[
+              { id: 'rel', level: 'related', title: 'Related tools', content: <p>Hybrid TLS</p> },
+              { id: 'ev', level: 'evidence', title: 'Operation log', content: <p>3 steps</p> },
+              { id: 'lim', level: 'limits', title: 'Sources', content: <p>FIPS 203</p> },
+            ]}
+          />
+        </div>
+      </InRouter>
     ),
   },
 ]
