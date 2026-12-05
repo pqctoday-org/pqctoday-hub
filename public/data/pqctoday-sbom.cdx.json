@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:24efed56-a282-5300-afce-46e98009bf99",
+  "serialNumber": "urn:uuid:38d0a5de-7afe-5489-9998-2b5695da0913",
   "version": 1,
   "metadata": {
     "component": {
@@ -3662,8 +3662,8 @@
     {
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.17",
-      "purl": "pkg:npm/dompurify@3.4.17",
+      "version": "3.5.1",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
@@ -3672,7 +3672,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "07fa52958547439f24a88483ff20e3b89d727f3237e26d60178940a1dd9bc1246188de0ae429771fc01fee1a81d8f9932fdd75b5d12e7679d79f9167851a33d3"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
         }
       ],
       "properties": [
@@ -7754,8 +7754,8 @@
     {
       "type": "library",
       "name": "react-router",
-      "version": "8.4.0",
-      "purl": "pkg:npm/react-router@8.4.0",
+      "version": "8.5.3",
+      "purl": "pkg:npm/react-router@8.5.3",
       "licenses": [
         {
           "license": {
@@ -7766,7 +7766,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "26dc9d02406f53d51311ee6a342f8f3a1bbe64134ceeb94a63621e8305dcec8763ef17d11b5eb1e5166bc379a3bbe5e5a81c5fbdbda4cbd3f78d4a7d5b2582d6"
+          "content": "a0f6033051f8085789f27d9d2af2873c00726108448a4baf51fe8eaee34cbb182bab686f667ee3cf470efc87455bffc41f56bf55cc22f38bf8d3907643f8314f"
         }
       ],
       "properties": [
