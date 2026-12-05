@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { PQC101Module } from './PQC101Module'
-import { AlgorithmComparisonTable } from './AlgorithmComparisonTable'
 import { PQC101Exercises } from './PQC101Exercises'
 
 const renderModule = () =>
@@ -50,14 +49,54 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     expect(flat(container)).toMatch(/NIST finalizes IR 8547 \(October 2026\)/)
   })
 
-  it('shows accurate classical and PQC roles, standards, and Exercise 6/7 callouts in AlgorithmComparisonTable', () => {
-    const { container } = render(<AlgorithmComparisonTable />)
+  it('says a quantum computer could break RSA and ECC and that none is publicly known, not that one can', () => {
+    const t = flat(renderModule().container)
+    expect(t).toMatch(/sufficiently large, fault-tolerant quantum computer/)
+    expect(t).toMatch(/No such machine is publicly known to exist/)
+    expect(t).not.toMatch(/can solve these problems exponentially faster/)
+    expect(t).not.toMatch(/classified data encrypted with RSA/)
+  })
+
+  it('reports the 2026 documents with their sources and the joint statement without naming an algorithm', () => {
+    const { container } = renderModule()
+    fireEvent.click(screen.getByText('Why Now'))
     const t = flat(container)
-    expect(t).toMatch(/RSA-2048.*Key Transport \/ Sig.*FIPS 186-5 \/ SP 800-56B/)
-    expect(t).toMatch(/ECC P-256.*Key Agreement \/ Sig.*FIPS 186-5 \/ SP 800-56A/)
-    expect(t).toMatch(/SLH-DSA-SHA2-128s/)
-    expect(t).toMatch(/Exercise 7 preview:/)
-    expect(t).toMatch(/91 B when wrapped in an X\.509 SubjectPublicKeyInfo DER container/)
+    expect(t).toMatch(/Executive Order 14412/)
+    expect(t).toMatch(/December 31, 2030/)
+    expect(t).toMatch(/harvest now, decrypt later/)
+    expect(t).toMatch(/trust now, exploit later/)
+    expect(t).toMatch(/do not present an immediate and widespread threat/)
+    const claims = screen.getAllByRole('listitem').filter((el) => el.hasAttribute('data-claim'))
+    expect(claims).toHaveLength(10)
+    const statement = claims
+      .filter((el) => /^WN-0[6-9]$/.test(el.getAttribute('data-claim') ?? ''))
+      .map((el) => el.textContent ?? '')
+      .join(' ')
+    expect(statement).not.toMatch(/ML-KEM|ML-DSA|SLH-DSA|RSA|AES|quantum computer/)
+  })
+
+  it('lists the six NSA actions in the advisory order, each with its source', () => {
+    const { container } = renderModule()
+    fireEvent.click(screen.getByText('Where to Start'))
+    const actions = screen
+      .getAllByRole('listitem')
+      .map((el) => el.getAttribute('data-claim'))
+      .filter((id): id is string => Boolean(id))
+      .filter((id) => id !== 'FA-00')
+    expect(actions).toEqual(['FA-01', 'FA-02', 'FA-03', 'FA-04', 'FA-05', 'FA-06'])
+    expect(flat(container)).toMatch(/1\. Inventory where cryptography is currently used/)
+    expect(flat(container)).toMatch(/PP-26-4956/)
+  })
+
+  it('keeps each deadline with its own scope on the timeline', () => {
+    const { container } = renderModule()
+    fireEvent.click(screen.getByText('The Timeline'))
+    const t = flat(container)
+    expect(t).toMatch(/new national security system acquisitions \(from 1 January 2027\)/)
+    expect(t).toMatch(/EO 14412: U\.S\. federal high value assets and high impact systems/)
+    expect(t).toMatch(/Outside the United States/)
+    expect(t).toMatch(/indicative targets/)
+    expect(t).not.toMatch(/Many compliance frameworks already require/)
   })
 
   it('renders the 5 real-world decision scenarios in PQC101Exercises', () => {
