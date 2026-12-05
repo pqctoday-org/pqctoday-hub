@@ -114,18 +114,4 @@ for (const width of [1280, 390]) {
       await expect(category).toContainText(ref)
     }
   })
-
-  test(`PQC 101 labels the SHA-256 comparison as specified-target search at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/learn/pqc-101?tab=workshop')
-    await page.getByRole('button', { name: /^Hash-Based/ }).press('Enter')
-    const example = page.getByText('Ideal Grover preimage queries for a specified SHA-256 digest')
-    await expect(example).toBeVisible()
-    await expect(example.locator('..')).toContainText('2^128')
-    await expect(
-      page.getByText(/Finding any pair with the same digest is a different problem/)
-    ).toBeVisible()
-  })
 }

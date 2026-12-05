@@ -1,47 +1,57 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
-import { BarChart3, KeyRound, PenLine, Shapes } from 'lucide-react'
+import { CalendarClock, Hourglass, KeyRound, ListOrdered, ShieldCheck } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { PQC101Module } from './PQC101Module'
-import { AlgorithmFamilyWorkshop } from './AlgorithmFamilyWorkshop'
-import { AlgorithmComparisonTable } from './AlgorithmComparisonTable'
-import { KeyGenWorkshop } from './KeyGenWorkshop'
-import { SignatureDemo } from './SignatureDemo'
+import { ExposureStep } from './workshop/ExposureStep'
+import { LocksStep } from './workshop/LocksStep'
+import { ReplacementStep } from './workshop/ReplacementStep'
+import { ClockStep } from './workshop/ClockStep'
+import { ActionsStep } from './workshop/ActionsStep'
+import { LESSON_TEXT } from './data/lessonText'
 import { PQC101Exercises } from './PQC101Exercises'
 import { Button } from '@/components/ui/button'
 import manifest from './manifest'
 
 const MODULE_ID = 'pqc-101'
 
+const W = LESSON_TEXT.workshop
+
 const PARTS: WorkshopPart[] = [
   {
-    id: 'algorithm-families',
-    title: 'Step 1: Why PQC Works',
-    description:
-      'Explore why lattice, hash-based, and code-based algorithms resist quantum computers.',
-    icon: Shapes,
+    id: 'harvest-exposure',
+    title: `Step 1: ${W.exposure.title}`,
+    description: W.exposure.description,
+    icon: Hourglass,
   },
   {
-    id: 'algorithm-comparison',
-    title: 'Step 2: Algorithm Comparison',
-    description: 'Compare classical and post-quantum algorithms side-by-side.',
-    icon: BarChart3,
-  },
-  {
-    id: 'key-generation',
-    title: 'Step 3: Key Generation',
-    description: 'Generate a real key pair with OpenSSL and observe size differences.',
+    id: 'which-locks-break',
+    title: `Step 2: ${W.locks.title}`,
+    description: W.locks.description,
     icon: KeyRound,
   },
   {
-    id: 'signature-demo',
-    title: 'Step 4: Signature Demo',
-    description:
-      'Generate sample signatures and compare their sizes. This step does not verify them.',
-    icon: PenLine,
+    id: 'replacement-in-action',
+    title: `Step 3: ${W.replacement.title}`,
+    description: W.replacement.description,
+    icon: ShieldCheck,
+  },
+  {
+    id: 'which-deadline',
+    title: `Step 4: ${W.clock.title}`,
+    description: W.clock.description,
+    icon: CalendarClock,
+  },
+  {
+    id: 'first-six-actions',
+    title: `Step 5: ${W.actions.title}`,
+    description: W.actions.description,
+    icon: ListOrdered,
   },
 ]
+
+const STEPS = [ExposureStep, LocksStep, ReplacementStep, ClockStep, ActionsStep]
 
 export const Module1: FC = () => {
   // Migrated onto ModuleShell (the shared stepper). The bespoke "curious mode"
@@ -53,7 +63,7 @@ export const Module1: FC = () => {
     <ModuleShell
       manifest={manifest}
       title="PQC 101: Introduction"
-      description="Understand the quantum threat, explore NIST PQC standards, and compare classical vs post-quantum cryptography."
+      description="Understand the quantum threat, the new standards, the dates that apply, and the first actions to take."
       learn={(api) => (
         <>
           <PQC101Module />
@@ -76,33 +86,17 @@ export const Module1: FC = () => {
       )}
       workshopParts={PARTS}
       renderWorkshopStep={(index, configKey) => {
-        switch (index) {
-          case 0:
-            return (
-              <AlgorithmFamilyWorkshop
-                key={`families-${configKey}`}
-                onComplete={() => markStepComplete(MODULE_ID, 'algorithm-families')}
-              />
-            )
-          case 1:
-            return <AlgorithmComparisonTable key={`comparison-${configKey}`} />
-          case 2:
-            return (
-              <KeyGenWorkshop
-                key={`keygen-${configKey}`}
-                onComplete={() => markStepComplete(MODULE_ID, 'key-generation')}
-              />
-            )
-          case 3:
-            return (
-              <SignatureDemo
-                key={`sigdemo-${configKey}`}
-                onComplete={() => markStepComplete(MODULE_ID, 'signature-demo')}
-              />
-            )
-          default:
-            return null
-        }
+        // eslint-disable-next-line security/detect-object-injection -- index is the shell's own step number
+        const Step = STEPS[index]
+        // eslint-disable-next-line security/detect-object-injection -- index is the shell's own step number
+        const part = PARTS[index]
+        if (!Step || !part) return null
+        return (
+          <Step
+            key={`${part.id}-${configKey}`}
+            onComplete={() => markStepComplete(MODULE_ID, part.id)}
+          />
+        )
       }}
     />
   )

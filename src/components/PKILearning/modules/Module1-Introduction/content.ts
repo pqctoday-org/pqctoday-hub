@@ -6,17 +6,22 @@
  * Narrative text is explicitly labeled and separated from facts.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
-import { CNSA_2_0, NIST_DEPRECATION, FIPS_STANDARDS } from '@/data/regulatoryTimelines'
+import { CNSA_2_0, EO_14412, NIST_DEPRECATION, FIPS_STANDARDS } from '@/data/regulatoryTimelines'
 import {
-  CNSA_2022_PREFERRED_LABEL,
   CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
+  CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
+import { LESSON_TEXT } from './data/lessonText'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
 
+/** EO 14412's key-establishment year; the order states 31 December 2030. */
+const EO_KEY_ESTABLISHMENT = EO_14412.keyEstablishment ?? 2030
+
 export const content: ModuleContent = {
   moduleId: 'pqc-101',
-  version: '1.0.3',
+  version: '2.0.0',
   lastReviewed: '2026-10-28',
   lastEdited: '2026-11-23',
 
@@ -51,6 +56,16 @@ export const content: ModuleContent = {
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('SEC2-v2'), // m-pqc-101: secp256k1
     getStandard('A-Public-Key-Cryptosystem-Based-On-Algebraic-Coding-Theory'), // m-pqc-101: 1978
+    // 2026-12 refresh: the documents behind "Why the pace changed in 2026", the timeline and
+    // "Where to start".
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('NSA-Announces-Post-Quantum-Cryptography-Measures-to-Safeguar'),
+    getStandard('Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'),
+    getStandard('Immediate-Actions-to-Push-Toward-Post-Quantum'),
+    getStandard('RFC-10024'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('CA-TBS-SPIN-PQC-2025'),
   ],
 
   algorithms: [
@@ -66,8 +81,24 @@ export const content: ModuleContent = {
       source: 'NIST',
     },
     {
-      label: CNSA_2022_PREFERRED_LABEL,
-      year: CNSA_2_0.softwarePreferred,
+      label: CNSA_ACQUISITION_LABEL,
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
+    {
+      label:
+        'EO 14412: PQC key establishment on U.S. federal high value assets and high impact systems',
+      year: EO_KEY_ESTABLISHMENT,
+      source: 'EO 14412',
+    },
+    {
+      label: 'EO 14412: PQC digital signatures on the same systems',
+      year: EO_14412.digitalSignatures,
+      source: 'EO 14412',
+    },
+    {
+      label: CNSA_MANDATE_LABEL,
+      year: CNSA_2_0.networkingExclusive,
       source: 'CNSA 2.0',
     },
     {
@@ -150,19 +181,43 @@ export const timelineMilestones = [
       'EO 14412 sets U.S. federal civilian PQC deadlines (key establishment 2030, digital signatures 2031) and NIST finalizes IR 8547 (October 2026)',
     phase: 'Policy',
   },
+  { year: '2026', event: LESSON_TEXT.timeline.events['2026-10'], phase: 'Policy' },
+  { year: '2026', event: LESSON_TEXT.timeline.events['2026-12'], phase: 'Policy' },
   {
     year: String(CNSA_2_0.networkingRequired),
     event: CNSA_ACQUISITION_LABEL,
     phase: 'Policy',
   },
   {
+    year: String(CNSA_2_0.softwareExclusive),
+    event: CNSA_PHASE_OUT_LABEL,
+    phase: 'Deadline',
+  },
+  {
+    year: String(EO_KEY_ESTABLISHMENT),
+    event:
+      'EO 14412: U.S. federal high value assets and high impact systems use PQC for key establishment (31 December 2030)',
+    phase: 'Deadline',
+  },
+  {
     year: String(NIST_DEPRECATION.deprecateClassical),
-    event: 'NIST target: deprecate RSA, ECC and DH (all key sizes, 112-bit security and up)',
+    event: 'NIST: RSA, ECC and DH deprecated after 2030 (all key sizes, 112-bit security and up)',
     phase: 'Deprecation',
   },
   {
+    year: String(CNSA_2_0.networkingExclusive),
+    event: CNSA_MANDATE_LABEL,
+    phase: 'Deadline',
+  },
+  {
+    year: String(EO_14412.digitalSignatures),
+    event: 'EO 14412: the same federal systems use PQC for digital signatures (31 December 2031)',
+    phase: 'Deadline',
+  },
+  {
     year: String(NIST_DEPRECATION.disallowClassical),
-    event: 'NIST target: disallow all classical public-key crypto',
+    event:
+      'NIST: quantum-vulnerable public-key cryptography disallowed under NIST standards and guidelines after 2035',
     phase: 'Deadline',
   },
 ]
