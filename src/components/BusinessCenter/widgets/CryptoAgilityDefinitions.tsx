@@ -5,7 +5,8 @@
 // once on the Command Center landing so users encountering the term in-app can
 // quickly see how the wider literature frames it. Uses semantic <details> /
 // <summary> so the accordion works without JS.
-import { ChevronDown, BookOpen, ExternalLink } from 'lucide-react'
+import { BookOpen, ExternalLink } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   CSWP39_PRIMARY_DEFINITION,
   CSWP39_APPENDIX_B_DEFINITIONS,
@@ -28,26 +29,24 @@ function ExternalSourceLink({ url, label }: { url: string; label: string }) {
 
 export function CryptoAgilityDefinitions() {
   return (
-    <details className="glass-panel group [&[open]>summary>svg.chev]:rotate-180">
-      <summary className="flex items-start gap-3 p-4 cursor-pointer list-none select-none">
-        <BookOpen size={18} className="text-primary shrink-0 mt-0.5" aria-hidden />
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-foreground">
-            How does NIST CSWP 39 define crypto agility? How do other frameworks define it?
+    <Expander
+      title={
+        <div className="flex items-start gap-3">
+          <BookOpen size={18} className="text-primary shrink-0 mt-0.5" aria-hidden />
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-semibold text-foreground">
+              How does NIST CSWP 39 define crypto agility? How do other frameworks define it?
+            </div>
+            <p className="text-xs font-normal text-muted-foreground mt-0.5">
+              NIST CSWP 39’s definition and four alternatives reproduced in Appendix B, followed by
+              a separately labelled Hub teaching synthesis.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            NIST CSWP 39’s definition and four alternatives reproduced in Appendix B, followed by a
-            separately labelled Hub teaching synthesis.
-          </p>
         </div>
-        <ChevronDown
-          size={18}
-          className="chev text-muted-foreground shrink-0 mt-0.5 transition-transform"
-          aria-hidden
-        />
-      </summary>
-
-      <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
+      }
+      className="glass-panel border-b-0 px-4 py-1"
+    >
+      <div className="pb-1 space-y-4 border-t border-border pt-4">
         {/* Primary NIST CSWP 39 definition - highlighted */}
         <section
           className="rounded-md border border-primary/40 bg-primary/5 p-3 space-y-1.5"
@@ -111,6 +110,6 @@ export function CryptoAgilityDefinitions() {
           </ul>
         </section>
       </div>
-    </details>
+    </Expander>
   )
 }

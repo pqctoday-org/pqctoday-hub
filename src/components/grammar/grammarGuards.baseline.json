@@ -711,23 +711,6 @@
     "components/ui/WhatsNewModal.tsx": 1
   },
   "rawDetails": {
-    "components/About/sections/SbomSection.tsx": 1,
-    "components/Algorithms/HardwareBenchmarkEvidence.tsx": 1,
-    "components/Algorithms/KATView.tsx": 1,
-    "components/BusinessCenter/CompactLearningBar.tsx": 1,
-    "components/BusinessCenter/common/BusinessCapabilityFooter.tsx": 1,
-    "components/BusinessCenter/widgets/BlankModelInputs.tsx": 1,
-    "components/BusinessCenter/widgets/CryptoAgilityDefinitions.tsx": 1,
-    "components/Compliance/AboutThisPageStrip.tsx": 1,
-    "components/Compliance/CertificateViewerHost.tsx": 2,
-    "components/Compliance/ConceptLinkLegend.tsx": 1,
-    "components/PKILearning/PersonaPathPhase.tsx": 1,
-    "components/PKILearning/common/HsmCapabilityEvidence.tsx": 1,
-    "components/PKILearning/common/ProductionCapabilityChecklist.tsx": 1,
-    "components/PKILearning/common/ProductionEvidenceWorksheet.tsx": 1,
-    "components/PKILearning/common/executive/BreachCostModel.tsx": 6,
-    "components/PKILearning/common/executive/DataDrivenScorecard.tsx": 1,
-    "components/PKILearning/common/executive/ScenarioComparison.tsx": 3,
     "components/PKILearning/modules/AICryptoAttacks/components/ClaimLine.tsx": 1,
     "components/PKILearning/modules/AISecurityPQC/workshop/ScaleEncryptionPlanner.tsx": 1,
     "components/PKILearning/modules/APISecurityJWT/components/DPoPProofSizeExample.tsx": 1,
@@ -794,7 +777,6 @@
     "components/PKILearning/modules/TLSBasics/components/TLSExercises.tsx": 1,
     "components/PKILearning/modules/VPNSSHModule/simulate/MeasuredSshSamples.tsx": 1,
     "components/PKILearning/modules/VPNSSHModule/simulate/ProtocolComparisonTable.tsx": 1,
-    "components/Patents/PatentDetail.tsx": 1,
     "components/Playground/TpmPlayground/AttestationPanel.tsx": 1,
     "components/Playground/acvpio/AcvpFormatPrototypePanel.tsx": 1,
     "components/Playground/common/PlaygroundCapabilityBanner.tsx": 1,
@@ -812,15 +794,6 @@
     "components/Playground/toolFrame/PlaygroundToolFrame.tsx": 1,
     "components/Simulation/SimRunComplete.tsx": 1,
     "components/Simulation/SimulationView.tsx": 3,
-    "components/Simulation/autorun/SimPhaseIntroModal.tsx": 1,
-    "components/Timeline/TimelineMilestoneComparison.tsx": 1,
-    "components/common/ClaimCard.tsx": 2,
-    "components/common/EstimateClaims.tsx": 1,
-    "components/shared/CaseEvidenceBadge.tsx": 1,
-    "components/shared/CryptoTamperExercise.tsx": 1,
-    "components/shared/PolicyScopeExercise.tsx": 2,
-    "components/shared/research/CollectionsList.tsx": 1,
-    "components/ui/CatalogReleaseCheck.tsx": 1,
-    "components/ui/KeyEncodingSizingExercise.tsx": 1
+    "components/Simulation/autorun/SimPhaseIntroModal.tsx": 1
   }
 }

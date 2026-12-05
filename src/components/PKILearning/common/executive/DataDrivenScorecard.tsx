@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
+import { Expander, OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -792,11 +792,13 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                   )}
                 </div>
               )}
-              <details className="mt-3 rounded-md border border-border/70 bg-muted/20 p-3">
-                <summary className="cursor-pointer text-xs font-medium text-foreground">
-                  Sample measure notes
-                </summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Expander
+                title={
+                  <span className="text-xs font-medium text-foreground">Sample measure notes</span>
+                }
+                className="mt-3 rounded-md border border-border/70 bg-muted/20 px-3 py-1"
+              >
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   {(d.reportingOnly || d.id === SYSTEMS_INVENTORIED) && (
                     <label className="space-y-1 text-xs text-muted-foreground">
                       <span>Reporting scope</span>
@@ -891,7 +893,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                   These optional fictional measure notes and review labels do not affect
                   scored-value coverage. The Hub does not verify them or assess a deployed system.
                 </p>
-              </details>
+              </Expander>
             </div>
           )
         })}

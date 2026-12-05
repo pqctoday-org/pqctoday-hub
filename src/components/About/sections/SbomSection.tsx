@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import clsx from 'clsx'
 import { Info, Link2, ChevronDown, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   SBOM_GROUPS,
   sbomGroupMembers,
@@ -46,10 +47,13 @@ function SbomRow({ component }: { component: SbomComponent }) {
         <p className="basis-full text-xs text-muted-foreground/80">{component.note}</p>
       )}
       {members.length > 0 && (
-        <details className="basis-full text-xs text-muted-foreground">
-          <summary className="cursor-pointer">Show the {members.length} crates</summary>
+        <Expander
+          compact
+          title={`Show the ${members.length} crates`}
+          className="basis-full text-xs text-muted-foreground"
+        >
           <p className="mt-1 font-mono break-words">{members.join(' · ')}</p>
-        </details>
+        </Expander>
       )}
     </li>
   )

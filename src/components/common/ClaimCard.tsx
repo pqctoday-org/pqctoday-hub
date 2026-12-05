@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { Expander } from '@/components/grammar'
 import React, { useId } from 'react'
 import { CheckCircle2, ExternalLink, HelpCircle, History, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -130,33 +131,39 @@ const Sources: React.FC<{ claim: OpenClaim; level: HeadingLevel }> = ({ claim, l
 }
 
 const WhatChanged: React.FC<{ changes: ClaimChange[] }> = ({ changes }) => (
-  <details
+  <div
     data-testid="claim-what-changed"
-    className="rounded-md border border-border bg-muted/20 text-xs"
+    className="rounded-md border border-border bg-muted/20 px-3 text-xs"
   >
-    <summary className="cursor-pointer rounded-md px-3 py-2 font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-      What changed ({changes.length} {changes.length === 1 ? 'point' : 'points'})
-    </summary>
-    <ul className="space-y-3 px-3 pb-3 pt-1">
-      {changes.map((c, i) => (
-        <li key={`${i}|${c.point}`} className="space-y-1.5">
-          <p className="font-medium text-foreground">{c.point}</p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="space-y-1 rounded border border-border bg-card p-2">
-              <p className="font-semibold text-muted-foreground">Earlier</p>
-              <p className="text-foreground">{c.before.text}</p>
-              <Quote>{c.before.quote}</Quote>
+    <Expander
+      title={
+        <span className="text-xs font-semibold text-foreground">
+          What changed ({changes.length} {changes.length === 1 ? 'point' : 'points'})
+        </span>
+      }
+      className="border-b-0"
+    >
+      <ul className="space-y-3 pt-1">
+        {changes.map((c, i) => (
+          <li key={`${i}|${c.point}`} className="space-y-1.5">
+            <p className="font-medium text-foreground">{c.point}</p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="space-y-1 rounded border border-border bg-card p-2">
+                <p className="font-semibold text-muted-foreground">Earlier</p>
+                <p className="text-foreground">{c.before.text}</p>
+                <Quote>{c.before.quote}</Quote>
+              </div>
+              <div className="space-y-1 rounded border border-border bg-card p-2">
+                <p className="font-semibold text-muted-foreground">Newer</p>
+                <p className="text-foreground">{c.after.text}</p>
+                <Quote>{c.after.quote}</Quote>
+              </div>
             </div>
-            <div className="space-y-1 rounded border border-border bg-card p-2">
-              <p className="font-semibold text-muted-foreground">Newer</p>
-              <p className="text-foreground">{c.after.text}</p>
-              <Quote>{c.after.quote}</Quote>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </details>
+          </li>
+        ))}
+      </ul>
+    </Expander>
+  </div>
 )
 
 interface EarlierProps {
@@ -176,23 +183,29 @@ const EarlierStatement: React.FC<EarlierProps> = ({ link, headingLevel, lookup, 
       </p>
       {link.changes && link.changes.length > 0 && <WhatChanged changes={link.changes} />}
       {older && (
-        <details
+        <div
           data-testid="claim-earlier-statement"
-          className="rounded-md border border-border bg-muted/20"
+          className="rounded-md border border-border bg-muted/20 px-3"
         >
-          <summary className="cursor-pointer rounded-md px-3 py-2 font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            Read the earlier statement by {link.madeBy}
-          </summary>
-          <div className="p-3">
-            <ClaimCard
-              claim={older}
-              headingLevel={Math.min(6, headingLevel + 2) as HeadingLevel}
-              lookup={lookup}
-              path={[...path, link.claim]}
-              className="border-dashed"
-            />
-          </div>
-        </details>
+          <Expander
+            title={
+              <span className="text-xs font-semibold text-foreground">
+                Read the earlier statement by {link.madeBy}
+              </span>
+            }
+            className="border-b-0"
+          >
+            <div className="pt-1">
+              <ClaimCard
+                claim={older}
+                headingLevel={Math.min(6, headingLevel + 2) as HeadingLevel}
+                lookup={lookup}
+                path={[...path, link.claim]}
+                className="border-dashed"
+              />
+            </div>
+          </Expander>
+        </div>
       )}
       {!older && link.url && (
         <p>

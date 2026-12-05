@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { Check, ChevronRight, Circle, FlaskConical } from 'lucide-react'
+import { Check, Circle, FlaskConical } from 'lucide-react'
 import clsx from 'clsx'
+import { Expander } from '@/components/grammar'
 import { MODULE_CATALOG } from './moduleData'
 import { ModuleCard } from './ModuleCard'
 import { Button } from '../ui/button'
@@ -53,63 +53,50 @@ export const PersonaPathPhase = ({
   expandedOverride,
 }: PersonaPathPhaseProps) => {
   const navigate = useNavigate()
-  const ref = useRef<HTMLDetailsElement>(null)
   const isComplete = totalCount > 0 && completedCount === totalCount
 
-  // Sync open state with override when provided
-  useEffect(() => {
-    if (!ref.current) return
-    const desired = expandedOverride ?? defaultExpanded
-    if (ref.current.open !== desired) {
-      ref.current.open = desired
-    }
-  }, [expandedOverride, defaultExpanded])
-
-  const handleToggle = () => {
-    if (!ref.current) return
-    const next = ref.current.open
+  const handleToggle = (next: boolean) => {
     if (onToggle) onToggle(next)
     logEvent('Learning', 'Path Phase Toggle', `${personaLabel(title)} · ${next ? 'open' : 'close'}`)
   }
 
   return (
-    <details
-      ref={ref}
-      open={expandedOverride ?? defaultExpanded}
-      onToggle={handleToggle}
-      className="glass-panel border-border/60 rounded-xl overflow-hidden group"
-    >
-      <summary className="flex items-center gap-3 px-4 py-3 cursor-pointer list-none hover:bg-muted/40 transition-colors">
-        <ChevronRight
-          size={16}
-          className="text-muted-foreground shrink-0 transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        />
-        <span
-          className={clsx(
-            'shrink-0 rounded-full p-1',
-            isComplete
-              ? 'bg-status-success/15 text-status-success'
-              : 'bg-muted text-muted-foreground'
-          )}
-        >
-          <span className="sr-only">{isComplete ? 'Phase complete: ' : 'Phase in progress: '}</span>
-          {isComplete ? (
-            <Check size={14} aria-hidden="true" />
-          ) : (
-            <Circle size={14} aria-hidden="true" />
-          )}
-        </span>
-        <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-semibold text-foreground line-clamp-1" title={title}>
-            {title}
+    <Expander
+      defaultOpen={defaultExpanded}
+      open={expandedOverride}
+      onOpenChange={handleToggle}
+      className="glass-panel border-border/60 rounded-xl overflow-hidden px-4 py-1 border-b-0"
+      title={
+        <div className="flex items-center gap-3 w-full">
+          <span
+            className={clsx(
+              'shrink-0 rounded-full p-1',
+              isComplete
+                ? 'bg-status-success/15 text-status-success'
+                : 'bg-muted text-muted-foreground'
+            )}
+          >
+            <span className="sr-only">
+              {isComplete ? 'Phase complete: ' : 'Phase in progress: '}
+            </span>
+            {isComplete ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Circle size={14} aria-hidden="true" />
+            )}
+          </span>
+          <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-semibold text-foreground line-clamp-1" title={title}>
+              {title}
+            </span>
+          </div>
+          <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
+            {completedCount} / {totalCount}
           </span>
         </div>
-        <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
-          {completedCount} / {totalCount}
-        </span>
-      </summary>
-      <div className="px-4 pb-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+      }
+    >
+      <div className="pb-1 pt-1 grid grid-cols-1 md:grid-cols-2 gap-4">
         {moduleIds.map((id) => {
           const mod = MODULE_CATALOG[id]
           if (!mod) return null
@@ -152,6 +139,6 @@ export const PersonaPathPhase = ({
           )
         })}
       </div>
-    </details>
+    </Expander>
   )
 }
