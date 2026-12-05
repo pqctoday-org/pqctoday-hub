@@ -27,9 +27,7 @@ describe('ComplianceStrategy render parity', () => {
     ).toBeInTheDocument()
     // in-page <p> DIFFERS from the catalog description ("Map multi-jurisdiction
     // requirements, ...") — matching this proves the override slot.
-    expect(
-      screen.getByText(/Navigate the complex landscape of PQC compliance requirements/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

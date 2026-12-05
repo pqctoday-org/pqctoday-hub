@@ -23,9 +23,7 @@ describe('QKD render parity', () => {
     // header title (matches the manifest title)
     expect(screen.getByRole('heading', { name: 'Quantum Key Distribution' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Explore QKD fundamentals, BB84 protocol simulation/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

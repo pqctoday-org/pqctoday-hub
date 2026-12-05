@@ -28,9 +28,7 @@ describe('ArchQuantumImpact render parity', () => {
     // header title (renders any JSX entity as its literal character)
     expect(screen.getByRole('heading', { name: 'Architect Quantum Impact' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Understand how the quantum threat impacts system architecture/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

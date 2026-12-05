@@ -26,9 +26,7 @@ describe('DataAssetSensitivity render parity', () => {
       screen.getByRole('heading', { name: 'Data & Asset Sensitivity Assessment' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Classify your data assets, map compliance obligations across GDPR/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

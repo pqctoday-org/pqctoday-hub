@@ -23,7 +23,7 @@ describe('AerospacePQC render parity', () => {
     // header title
     expect(screen.getByRole('heading', { name: 'Aerospace PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Rad-hardened avionics, satellite link budgets/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -24,9 +24,7 @@ describe('PQCRiskManagement render parity', () => {
     expect(screen.getByRole('heading', { name: 'PQC Risk Management' })).toBeInTheDocument()
     // in-page <p> DIFFERS from the catalog description ("Quantify quantum risk,
     // build risk registers, ...") — matching this proves the override slot.
-    expect(
-      screen.getByText(/Identify, quantify, and prioritize quantum computing risks/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

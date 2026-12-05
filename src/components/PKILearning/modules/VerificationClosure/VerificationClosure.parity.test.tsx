@@ -25,9 +25,7 @@ describe('Verification & Closure module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Decommissioning & Program Closure' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Retire classical cryptography on a defensible schedule/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

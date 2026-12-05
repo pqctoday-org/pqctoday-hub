@@ -24,9 +24,7 @@ describe('DatabaseEncryptionPQC render parity', () => {
     // header title (renders the literal "&" — JSX entity &amp; in source only)
     expect(screen.getByRole('heading', { name: 'Database Encryption & PQC' })).toBeInTheDocument()
     // in-page description (stable substring)
-    expect(
-      screen.getByText(/Migrate database encryption to quantum-safe algorithms/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

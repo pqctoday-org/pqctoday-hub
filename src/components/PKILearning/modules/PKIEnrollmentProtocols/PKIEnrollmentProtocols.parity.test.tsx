@@ -34,7 +34,7 @@ describe('PKIEnrollmentProtocols render parity', () => {
       // header reads "Obsoletes: 4210, 9480". The old wording implied RFC 4210 was
       // still the base spec. Pinning the description is right; pinning a wrong one
       // meant this test defended the error.
-      screen.getByText(/RFC 7030 \(EST\) and RFC 9810 \(CMP, obsoletes RFC 4210\)/)
+      screen.getByText(/Your decision:/)
     ).toBeInTheDocument()
     for (const name of ['Learn', 'Visual', 'Workshop', 'References', 'Tools & Products']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()

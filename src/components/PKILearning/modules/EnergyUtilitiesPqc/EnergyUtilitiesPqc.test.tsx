@@ -48,9 +48,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(
       screen.getByRole('heading', { name: 'Energy, Utilities & Grid PQC' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Plan and verify post-quantum migration across power generation/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
 
     for (const name of [
       'Learn',

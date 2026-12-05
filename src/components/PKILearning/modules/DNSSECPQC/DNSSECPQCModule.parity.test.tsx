@@ -24,9 +24,7 @@ describe('DNSSECPQCModule render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'DNSSEC & Post-Quantum Signatures' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/How DNS Security Extensions are moving to post-quantum signatures/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

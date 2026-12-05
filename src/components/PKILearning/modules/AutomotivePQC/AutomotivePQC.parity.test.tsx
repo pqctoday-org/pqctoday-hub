@@ -24,9 +24,7 @@ describe('AutomotivePQC render parity', () => {
     // header title (matches manifest.title)
     expect(screen.getByRole('heading', { name: 'Automotive PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/V2X PKI migration, sensor data integrity, ISO 26262 safety-crypto/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

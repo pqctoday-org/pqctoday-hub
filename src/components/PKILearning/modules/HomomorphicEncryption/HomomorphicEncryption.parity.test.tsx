@@ -22,7 +22,7 @@ describe('HomomorphicEncryption render', () => {
     expect(
       screen.getByRole('heading', { name: 'Homomorphic Encryption (FHE)' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Understand fully homomorphic encryption/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }

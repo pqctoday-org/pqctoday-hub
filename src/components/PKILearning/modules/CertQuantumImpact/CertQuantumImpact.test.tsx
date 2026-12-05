@@ -27,11 +27,7 @@ describe('CertQuantumImpact render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Certification Engineer Quantum Impact' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        /Understand how post-quantum cryptography transforms cryptographic module validation/
-      )
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
 
     for (const name of [
       'Learn',

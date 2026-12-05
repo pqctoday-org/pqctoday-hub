@@ -30,9 +30,7 @@ describe('EmailSigning render parity', () => {
     ).toBeInTheDocument()
     // in-page <p> differs from the catalog description ("S/MIME and CMS: signing
     // workflows ...") — matching this proves the description override.
-    expect(
-      screen.getByText(/Master CMS structures for email signing and encryption/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

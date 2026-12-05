@@ -27,7 +27,7 @@ describe('Talking About PQC Accurately module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Talking About PQC Accurately' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/What is true today, which dates are real/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

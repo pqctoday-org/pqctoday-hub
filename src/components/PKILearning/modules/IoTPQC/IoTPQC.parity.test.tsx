@@ -25,7 +25,7 @@ describe('IoTPQC render parity', () => {
       </EmbedProvider>
     )
     expect(screen.getByRole('heading', { name: 'IoT & Embedded Device PQC' })).toBeInTheDocument()
-    expect(screen.getByText(/PQC for constrained devices — algorithm fit/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

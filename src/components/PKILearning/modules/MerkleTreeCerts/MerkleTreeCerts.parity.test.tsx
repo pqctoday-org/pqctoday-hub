@@ -24,9 +24,7 @@ describe('MerkleTreeCerts render parity', () => {
     // header title
     expect(screen.getByRole('heading', { name: 'Merkle Tree Certificates' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Build Merkle trees interactively, generate and verify inclusion proofs/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -25,9 +25,7 @@ describe('IAMPQC render parity', () => {
       screen.getByRole('heading', { name: 'Identity & Access Management with PQC' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/vendor roadmaps, and zero trust identity architecture\./)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

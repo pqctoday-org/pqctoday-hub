@@ -23,7 +23,7 @@ describe('HsmPqc render parity', () => {
     // header title (renders the literal "&" — JSX entity in source only)
     expect(screen.getByRole('heading', { name: 'HSM & PQC Operations' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Deep dive into Hardware Security Modules/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

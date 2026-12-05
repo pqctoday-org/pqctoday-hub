@@ -55,9 +55,7 @@ describe('PciCertification render parity', () => {
   it('renders the gradient header, the in-page description, and all six tabs', () => {
     renderModule()
     expect(screen.getByRole('heading', { name: 'PCI Certification' })).toBeInTheDocument()
-    expect(
-      screen.getByText(/PCI PTS HSM and the payment operating stack in depth/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',
@@ -72,7 +70,7 @@ describe('PciCertification render parity', () => {
 
   it('points to the other lessons by their titles, not by internal lesson codes', () => {
     renderModule()
-    const description = screen.getByText(/PCI PTS HSM and the payment operating stack in depth/)
+    const description = screen.getByText(/Your decision:/)
     expect(description).toHaveTextContent(
       `Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`
     )

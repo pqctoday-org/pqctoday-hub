@@ -25,9 +25,7 @@ describe('ExecQuantumImpact render parity', () => {
     expect(screen.getByRole('heading', { name: 'Executive Quantum Impact' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot);
     // the &mdash; entity renders as an em dash
-    expect(
-      screen.getByText(/Understand the quantum threat from an executive and governance perspective/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

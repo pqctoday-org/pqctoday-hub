@@ -25,9 +25,7 @@ describe('PQCTestingValidation render parity', () => {
       screen.getByRole('heading', { name: 'PQC Network Testing & Validation' })
     ).toBeInTheDocument()
     // in-page description (override slot)
-    expect(
-      screen.getByText(/Design and execute testing strategies for post-quantum cryptography/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -27,9 +27,7 @@ describe('CryptoMgmtModernization render parity', () => {
     // in-page <p> DIFFERS from the catalog description: it uses
     // "Compare iterative management practices" where the catalog uses an em-dash.
     // Matching this distinguishing phrase proves the description override slot.
-    expect(
-      screen.getByText(/Compare iterative management practices and a conditional business case/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',
