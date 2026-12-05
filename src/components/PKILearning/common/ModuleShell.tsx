@@ -39,7 +39,7 @@ import {
   type GridCard,
   type ShapeSection,
 } from '@/components/grammar'
-import { PILOT_PQC_101 } from '@/data/pilotGrammarCopy'
+import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
 import { LessonStepBarHost } from './lessonStepBar'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
@@ -967,10 +967,11 @@ export const ModuleShell = ({
           </div>
         }
         nextAction={
-          showAside && manifest.id === 'pqc-101' ? (
+          showAside && Object.hasOwn(LESSON_GRAMMAR_COPY, manifest.id) ? (
             <NextAction
-              hubStep={PILOT_PQC_101.nextAction.hubStep}
-              ownToolsStep={PILOT_PQC_101.nextAction.ownToolsStep}
+              hubStep={LESSON_GRAMMAR_COPY[manifest.id].nextAction.hubStep}
+
+              ownToolsStep={LESSON_GRAMMAR_COPY[manifest.id].nextAction.ownToolsStep}
             />
           ) : undefined
         }

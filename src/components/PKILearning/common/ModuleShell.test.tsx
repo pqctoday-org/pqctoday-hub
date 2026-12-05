@@ -46,7 +46,7 @@ describe('ModuleShell', () => {
   it('renders the header, the Learn slot, and standard tabs', () => {
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByRole('heading', { name: 'Test Module' })).toBeInTheDocument()
-    expect(screen.getByText('Catalog description')).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
   })
@@ -96,9 +96,13 @@ describe('ModuleShell', () => {
     expect(screen.getByText(/^foundations$/i)).toBeInTheDocument()
   })
 
-  it('lets the header description be overridden (it often differs from the catalog)', () => {
+  it('lets the header description be overridden for non-catalog modules', () => {
     renderShell(
-      <ModuleShell manifest={base} description="Overridden header" learn={<div>L</div>} />
+      <ModuleShell
+        manifest={{ ...base, id: 'custom-test-module' }}
+        description="Overridden header"
+        learn={<div>L</div>}
+      />
     )
     expect(screen.getByText('Overridden header')).toBeInTheDocument()
     expect(screen.queryByText('Catalog description')).not.toBeInTheDocument()

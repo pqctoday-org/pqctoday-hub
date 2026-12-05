@@ -18,6 +18,7 @@ import {
   roleButtonClass,
   verbLabel,
 } from '@/components/grammar'
+import { SPONSOR_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 
 export const SPONSORSHIP_EMAIL = 'sponsor@pqctoday.com'
 const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
@@ -170,14 +171,15 @@ function Hero() {
   return (
     <section className="flex flex-col gap-3">
       <PageHeader
-        eyebrow="Sponsor program"
         title="Sponsor PQC Today"
         titleClassName="page-title"
+        decision={SPONSOR_GRAMMAR_COPY.decision}
+        takeaway={SPONSOR_GRAMMAR_COPY.takeaway}
         count={{ value: TIERS.length, unit: 'tiers' }}
         forYou={forYou}
-        summary="Help fund the independent reference platform for post-quantum cryptography migration."
       />
       <NoticeLine
+        compact
         text="Sponsorship does not change catalogue positions or algorithm assessments."
         more={
           <>
