@@ -35,6 +35,7 @@ import {
 import { NavigateDetailPanel } from './NavigateDetailPanel'
 import { NavigateSearch } from './NavigateSearch'
 import { GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
+import { resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
 import {
   buildVisibleSubgraph,
   DEFAULT_MAX_NODES,
@@ -80,16 +81,13 @@ import {
 import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
-function resolveGraphColor(varName: string, fallback: string): THREE.Color {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
-  if (!raw) return new THREE.Color(fallback)
-  // The design tokens store channels in the modern space-separated CSS4 form
-  // ("200 75% 32%"), but three.js's Color.setStyle() hsl parser only matches
-  // the legacy comma-separated form ("200, 75%, 32%") — without commas it
-  // silently fails to match and leaves the color unset (found via real
-  // browser verification, 2026-08-28: every node rendered flat gray).
-  const commaSeparated = raw.trim().split(/\s+/).join(', ')
-  return new THREE.Color().setStyle(`hsl(${commaSeparated})`)
+function resolveGraphColor(token: ChartTokenSpec): THREE.Color {
+  const isDark = document.documentElement.classList.contains('dark')
+  const cssColor = resolveChartColor(
+    token.varName,
+    isDark ? token.fallback.dark : token.fallback.light
+  )
+  return new THREE.Color().setStyle(cssColor)
 }
 
 /** Evenly distributes `count` points on a sphere of the given radius (golden-angle spiral). */
@@ -651,7 +649,7 @@ function buildScene(
     for (const [type, nodes] of byType) {
       // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union, not user input
       const token = GRAPH_TOKEN[type]
-      const baseColor = resolveGraphColor(token.varName, token.fallback)
+      const baseColor = resolveGraphColor(token)
 
       const nodesByTier = new Map<number, ForceClusterNode[]>()
       for (const node of nodes) {
@@ -734,7 +732,7 @@ function buildScene(
     )
     edgeGeometry.setAttribute('position', edgePositionAttr)
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: resolveGraphColor('--muted-foreground', '#8a8f98'),
+      color: new THREE.Color().setStyle(resolveChartColor('--muted-foreground', [220, 10, 48])),
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
