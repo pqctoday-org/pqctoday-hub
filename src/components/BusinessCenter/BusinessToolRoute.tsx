@@ -372,7 +372,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'production-tool-capabilities',
-            level: 'limits',
+            level: 'limits' as const,
             title: 'Production tool capabilities',
             summary: `What to require when you evaluate ${capability.productionToolCategory}`,
             content: <BusinessCapabilityFooter toolId={tool.id} bare />,
@@ -383,7 +383,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'related-content',
-            level: 'related',
+            level: 'related' as const,
             title: 'Related content',
             summary: 'Neighbouring tools and the lesson for this phase',
             count: related.length,
