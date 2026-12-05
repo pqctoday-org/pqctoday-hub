@@ -23,6 +23,7 @@ import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
 import { relatedFromLinks, relationTableOf } from './relatedAdapter'
 import type { ChipProps } from './Chip'
+import type { NextActionProps } from './LearningFrame'
 import {
   RecordViewer,
   type ViewerFact,
@@ -46,6 +47,8 @@ export interface ViewerExtra {
   chips?: ChipProps[]
   /** V4: the summary, for a record whose file entry has none. */
   summary?: string
+  /** Ladder level 3: optional next action (one Hub step + one own-tools step). */
+  nextAction?: NextActionProps
   /** V3: one more line under the identity line. */
   identityNote?: string
   /** V9: whether the page already keeps this record (Save then shows as pressed). */
@@ -156,6 +159,7 @@ export function toViewerRecord(
     saved: extra?.saved,
     // The page's own summary wins when it gives one (a page holds the full text; the file's extract is cut short).
     summary: extra?.summary || rec.extract,
+    nextAction: extra?.nextAction,
     provenance: {
       reviewed: Boolean(rec.verified),
       verified: rec.verified ?? null,

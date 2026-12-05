@@ -178,7 +178,7 @@ describe('ThreatViewerHost — blank fields and internal notes (UX-5 / UX-6 / UX
     expect(screen.queryByText(/Maintenance note/)).not.toBeInTheDocument()
     expect(screen.queryByText(/intake queue/)).not.toBeInTheDocument()
     // The rest of the evidence panel still renders.
-    expect(screen.getByText('Evidence')).toBeInTheDocument()
+    expect(screen.getAllByText('Evidence').length).toBeGreaterThan(0)
   })
 })
 
