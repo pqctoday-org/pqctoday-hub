@@ -42,8 +42,11 @@ export const OutputKindChip = familyChip('outputKind', 'OutputKindChip')
 /* ------------------------------------------------------------------ the brief card (T2) */
 
 export interface ToolBriefCardProps {
-  /** The one sentence that says what the reader will do. */
-  whatYouWillDo: React.ReactNode
+  /**
+   * The one sentence that says what the reader will do. Leave it out when the page header's
+   * decision line already says it, so the first screen does not repeat the sentence.
+   */
+  whatYouWillDo?: React.ReactNode
   /** The rest of the description, behind "More". */
   more?: React.ReactNode
   /** The reader's own note: a `ForYouLine`, or a "For your role" disclosure. */
@@ -83,9 +86,11 @@ export function ToolBriefCard({
         className
       )}
     >
-      <p className="type-body">
-        <b>What you will do:</b> {whatYouWillDo}
-      </p>
+      {whatYouWillDo && (
+        <p className="type-body">
+          <b>What you will do:</b> {whatYouWillDo}
+        </p>
+      )}
       {more && (
         <details className="type-small" data-brief-more>
           <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">

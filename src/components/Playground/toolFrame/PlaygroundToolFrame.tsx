@@ -132,11 +132,14 @@ function ToolBrief({
   routeKey,
   toolId,
   module,
+  headerSaysFirst,
 }: {
   brief: ToolBriefText
   routeKey: string
   toolId: string
   module?: { to: string; title: string }
+  /** The page header's decision line already shows the first sentence: do not repeat it here. */
+  headerSaysFirst?: boolean
 }) {
   const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
   const evidence = evidenceForTool(toolId)
@@ -144,7 +147,7 @@ function ToolBrief({
   const more = rest || evidence
   return (
     <ToolBriefCard
-      whatYouWillDo={first}
+      whatYouWillDo={headerSaysFirst ? undefined : first}
       more={
         more ? (
           <>
@@ -500,7 +503,13 @@ export function PlaygroundToolFrame({
     )
   slots.T2 = (
     <div className="flex flex-col gap-3">
-      <ToolBrief brief={brief} routeKey={routeKey} toolId={toolId} module={module} />
+      <ToolBrief
+        brief={brief}
+        routeKey={routeKey}
+        toolId={toolId}
+        module={module}
+        headerSaysFirst={!pilotHybrid}
+      />
       <ToolRunContext toolId={toolId} />
       {meta.archetype === 'sandboxScenario' && children}
     </div>

@@ -277,7 +277,6 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
     (selectedPersona ? Boolean(personaBlocksFor(route)?.[selectedPersona]) : true)
   const brief = (
     <ToolBriefCard
-      whatYouWillDo={withFinalStop(tool.description)}
       forYou={
         hasRoleNote ? (
           <ForYouLine
