@@ -33,18 +33,6 @@ const MIGRATED_ROUTES: Array<{ name: string; path: string; persona: string | nul
     path: '/business/tools/vendor-scorecard',
     persona: 'grc',
   },
-  {
-    name: 'Business Tool: ROI Calculator',
-    path: '/business/tools/roi-calculator',
-    persona: 'executive',
-  },
-  { name: 'Business Tool: Board Pitch', path: '/business/tools/board-pitch', persona: 'executive' },
-  { name: 'Business Tool: RACI Builder', path: '/business/tools/raci-builder', persona: 'grc' },
-  {
-    name: 'Business Tool: Vendor Scorecard',
-    path: '/business/tools/vendor-scorecard',
-    persona: 'grc',
-  },
   { name: 'Assess', path: '/assess', persona: 'architect' },
   { name: 'Learn: PQC 101', path: '/learn/pqc-101', persona: 'architect' },
   { name: 'Threats', path: '/threats', persona: 'architect' },
