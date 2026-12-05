@@ -7,6 +7,17 @@
 // Element rules
 export { Chip, ChipRow, ToneDot, chipLabel, type ChipProps } from './Chip'
 export {
+  GRAPH_SERIES_TOKENS,
+  buildMermaidClassDef,
+  chartCssColor,
+  formatHslCss,
+  readCssHslChannels,
+  resolveChartColor,
+  type ChartBorderStyle,
+  type ChartTokenSpec,
+  type HslTriple,
+} from './chartTokens'
+export {
   CHIP_FAMILIES,
   CHIP_FAMILY_NUMBER,
   EXCLUSIVE_FAMILIES,
@@ -101,6 +112,8 @@ export {
   type PageTab,
   type PageTabBarProps,
   type RecordRowProps,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
 } from './parts'
 export {
   RecordViewer,

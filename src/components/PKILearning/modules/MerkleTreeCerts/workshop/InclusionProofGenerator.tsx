@@ -107,19 +107,12 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
     if (!proof || !levels) return new Set<string>()
     const hashes = new Set<string>()
     // Add the selected leaf
-    hashes.add(levels[0][proof.leafIndex].hash)
-    // Add sibling nodes in the proof
-    let idx = proof.leafIndex
-    for (let lvl = 0; lvl < proof.siblings.length; lvl++) {
-      const siblingIdx = idx % 2 === 0 ? idx + 1 : idx - 1
-      hashes.add(levels[lvl][siblingIdx].hash)
-      // Add the parent (computed node)
-      const parentIdx = Math.floor(idx / 2)
-      if (lvl + 1 < levels.length) {
-        hashes.add(levels[lvl + 1][parentIdx].hash)
-      }
-      idx = parentIdx
-    }
+    // Keyed by position, not hash: a carried node shares its child's hash.
+    hashes.add(`0-${proof.leafIndex}`)
+    // Sibling nodes supplied by the proof
+    for (const sibling of proof.siblings) hashes.add(`${sibling.level}-${sibling.index}`)
+    // Nodes the verifier computes (or carries up) on the way to the root
+    for (const node of proof.path.slice(1)) hashes.add(`${node.level}-${node.index}`)
     return hashes
   }, [proof, levels])
 
@@ -135,29 +128,26 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
       label: 'Start',
     })
 
-    let idx = proof.leafIndex
-    for (let lvl = 0; lvl < proof.siblings.length; lvl++) {
-      const siblingIdx = idx % 2 === 0 ? idx + 1 : idx - 1
-      const parentIdx = Math.floor(idx / 2)
-
-      // Sibling is "provided" (part of the proof)
-      annotations.set(`${lvl}-${siblingIdx}`, {
+    // Siblings are "provided" by the proof
+    proof.siblings.forEach((sibling, i) => {
+      annotations.set(`${sibling.level}-${sibling.index}`, {
         type: 'provided',
-        order: lvl + 1,
+        order: i + 1,
         label: 'Provided',
       })
+    })
 
-      // Parent is "computed" (hash of current + sibling)
-      const isRoot = lvl + 1 === levels.length - 1
-      if (lvl + 1 < levels.length) {
-        annotations.set(`${lvl + 1}-${parentIdx}`, {
-          type: isRoot ? 'root' : 'computed',
-          order: lvl + 1,
-          label: isRoot ? 'Root' : `Step ${lvl + 1}`,
-        })
-      }
-
-      idx = parentIdx
+    // Path nodes are "computed" (hash of current + sibling), or "carried" up
+    // unchanged when the level below had no sibling (RFC 9162 trees)
+    let step = 0
+    for (const node of proof.path.slice(1)) {
+      if (!node.carried) step++
+      const isRoot = node.level === levels.length - 1
+      annotations.set(`${node.level}-${node.index}`, {
+        type: isRoot ? 'root' : 'computed',
+        order: step,
+        label: isRoot ? 'Root' : node.carried ? 'Carried up' : `Step ${step}`,
+      })
     }
 
     return annotations
@@ -200,9 +190,9 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Copy exports a version1 public-leaf/SPKI envelope. The receiver recomputes the exact SPKI
-        digest and escaped leaf hash before checking its path. Old metadata-only proof JSON must be
-        rebuilt.
+        Copy exports a version 2 public-leaf/SPKI envelope, which carries the tree size. The
+        receiver recomputes the exact SPKI digest and escaped leaf hash before checking its path.
+        Old metadata-only proof JSON must be rebuilt.
       </p>
       {error && <p role="alert">Incomplete: {error}. Retry the operation.</p>}
       {/* Build tree */}
@@ -281,7 +271,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                     </div>
                     <div className="flex justify-center gap-1 flex-wrap">
                       {level.map((node) => {
-                        const isOnPath = authPathHashes.has(node.hash)
+                        const isOnPath = authPathHashes.has(`${levelIdx}-${node.index}`)
                         const isSelected = isLeaf && selectedLeaf === node.index
                         const annotation = pathAnnotations.get(`${levelIdx}-${node.index}`)
 
@@ -348,7 +338,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                               </span>
                             )}
                             <div className="text-[9px] text-muted-foreground mb-0.5">
-                              {node.label}
+                              {node.carried ? `${node.label} ↑` : node.label}
                             </div>
                             <div>{truncateHash(node.hash, 6)}</div>
                             {isLeaf && node.index < certs.length && (
@@ -453,9 +443,10 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                   <div className="text-[10px] text-muted-foreground">MTC inclusion proof</div>
                 </div>
                 <div className="bg-destructive/10 rounded-lg p-3 border border-destructive/20 text-center">
-                  <div className="text-lg font-bold text-destructive">{formatBytes(2420 * 3)}</div>
+                  <div className="text-lg font-bold text-destructive">{formatBytes(2420 * 2)}</div>
                   <div className="text-[10px] text-muted-foreground">
-                    3&times; ML-DSA-44 sigs (Root&nbsp;CA + Intermediate&nbsp;CA + EE)
+                    2&times; ML-DSA-44 certificate sigs it replaces (leaf + intermediate;
+                    CertificateVerify is still sent)
                   </div>
                 </div>
               </div>

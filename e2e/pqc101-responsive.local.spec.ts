@@ -4,7 +4,7 @@ import { injectAxe, getViolations } from 'axe-playwright'
 
 const routes = [
   '/learn/pqc-101',
-  ...Array.from({ length: 4 }, (_, step) => `/learn/pqc-101?tab=workshop&step=${step}`),
+  ...Array.from({ length: 5 }, (_, step) => `/learn/pqc-101?tab=workshop&step=${step}`),
 ]
 
 for (const width of [1280, 390]) {

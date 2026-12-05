@@ -16,6 +16,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { ExternalLink } from 'lucide-react'
+import { chartCssColor, type ChartBorderStyle } from '@/components/grammar'
 import { buildConceptGraph } from '@/utils/conceptXwalkGraph'
 import {
   NODE_WIDTH,
@@ -38,57 +39,63 @@ interface FrameworkConceptGraphProps {
 const NODE_MIN_HEIGHT = 56
 
 /**
- * Maps each source_type to a semantic-token colour pair. Avoids raw palette
- * classes per ux-standard. Centre node uses a stronger fill; neighbours use
- * the muted tone.
+ * Maps each source_type to a semantic-token colour pair and non-colour border style
+ * so categories remain distinguishable in light/dark mode and without colour.
  */
 function colorsFor(
   sourceType: ConceptSourceType,
   isCenter: boolean
-): { fill: string; border: string; text: string } {
+): { fill: string; border: string; text: string; borderStyle: ChartBorderStyle } {
   if (isCenter) {
     return {
-      fill: 'var(--color-primary, #2563eb)',
-      border: 'var(--color-primary, #2563eb)',
-      text: '#ffffff',
+      fill: chartCssColor('--primary'),
+      border: chartCssColor('--primary'),
+      text: chartCssColor('--primary-foreground'),
+      borderStyle: 'solid',
     }
   }
   switch (sourceType) {
     case 'framework':
       return {
-        fill: 'rgba(37,99,235,0.10)',
-        border: 'var(--color-primary, #2563eb)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--primary', 0.12),
+        border: chartCssColor('--primary'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'solid',
       }
     case 'guidance':
       return {
-        fill: 'rgba(220,38,38,0.10)',
-        border: 'var(--color-status-error, #dc2626)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--destructive', 0.12),
+        border: chartCssColor('--destructive'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'dashed',
       }
     case 'standard':
       return {
-        fill: 'rgba(22,163,74,0.10)',
-        border: 'var(--color-status-success, #16a34a)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--success', 0.12),
+        border: chartCssColor('--success'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'solid',
       }
     case 'algorithm':
       return {
-        fill: 'rgba(168,85,247,0.10)',
-        border: 'rgba(168,85,247,0.6)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--graph-mechanism', 0.12),
+        border: chartCssColor('--graph-mechanism'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'dotted',
       }
     case 'timeline':
       return {
-        fill: 'rgba(202,138,4,0.10)',
-        border: 'var(--color-status-warning, #ca8a04)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--warning', 0.12),
+        border: chartCssColor('--warning'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'dashed',
       }
     default:
       return {
-        fill: 'var(--color-muted, #f3f4f6)',
-        border: 'var(--color-border, #e5e7eb)',
-        text: 'var(--color-foreground, #111827)',
+        fill: chartCssColor('--muted'),
+        border: chartCssColor('--border'),
+        text: chartCssColor('--foreground'),
+        borderStyle: 'solid',
       }
   }
 }
@@ -115,7 +122,7 @@ function ConceptNode({ data }: NodeProps) {
         width: NODE_WIDTH,
         minHeight: NODE_MIN_HEIGHT,
         background: colors.fill,
-        border: `2px solid ${colors.border}`,
+        border: `2px ${colors.borderStyle} ${colors.border}`,
         borderRadius: 6,
         padding: '6px 10px',
         fontSize: 12,
@@ -271,8 +278,8 @@ export function FrameworkConceptGraph({
             : undefined,
           data: { label } satisfies ConceptEdgeData,
           style: e.isSynthetic
-            ? { stroke: 'var(--color-muted-foreground, #6b7280)', strokeDasharray: '4 4' }
-            : { stroke: 'var(--color-muted-foreground, #6b7280)' },
+            ? { stroke: chartCssColor('--muted-foreground'), strokeDasharray: '4 4' }
+            : { stroke: chartCssColor('--muted-foreground') },
         },
       ]
     })

@@ -2,13 +2,17 @@
 import React, { useState } from 'react'
 import { ListChecks, CheckCircle2, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CLAIM_SORTER_ITEMS } from '../data/claimSorterData'
+import {
+  CLAIM_SORTER_ITEMS,
+  CLAIM_SORTER_SCOPES,
+  type ClaimSorterScope,
+} from '../data/claimSorterData'
 import type { ClaimMaturity } from '../data/sourceClaims'
 import { ClaimLine } from '../components/ClaimLine'
 
 interface AnswerState {
   maturity?: ClaimMaturity
-  scope?: 'full' | 'reduced'
+  scope?: ClaimSorterScope
   revealed?: boolean
 }
 
@@ -42,13 +46,16 @@ export const ClaimSorter: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-gradient">
-                Step 4: Claim &amp; Rubric Sorter (12 Statements)
+                Step 4: Claim &amp; Rubric Sorter ({CLAIM_SORTER_ITEMS.length} Statements)
               </h3>
               <p className="text-sm text-muted-foreground">
                 Classify each statement by evidence maturity (<code>demonstrated</code>,{' '}
-                <code>reported</code>, or <code>hypothesised</code>) and target scope (
-                <code>full</code> vs <code>reduced</code>), then check your classification against
-                the primary source and Capability Rubric.
+                <code>reported</code>, or <code>hypothesised</code>) and target scope:{' '}
+                <code>full</code> (a complete production target), <code>reduced</code>{' '}
+                (round-reduced, sparse-secret or test-range variants), <code>conceptual</code> (an
+                asymptotic result with no practical attack at standard parameters), or{' '}
+                <code>synthesis</code> (an analyst view built from several claims). Then check your
+                classification against the primary source and Capability Rubric.
               </p>
             </div>
           </div>
@@ -101,11 +108,11 @@ export const ClaimSorter: React.FC = () => {
                   <div className="space-y-1">
                     <span className="text-[11px] text-muted-foreground block">Target scope</span>
                     <div
-                      className="flex gap-1.5"
+                      className="flex flex-wrap gap-1.5"
                       role="group"
                       aria-label={`Target scope ${idx + 1}`}
                     >
-                      {(['full', 'reduced'] as const).map((sc) => (
+                      {CLAIM_SORTER_SCOPES.map((sc) => (
                         <Button
                           key={sc}
                           type="button"

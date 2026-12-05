@@ -63,7 +63,7 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     explanation:
       'Even when the HSM keeps raw key bytes non-extractable, combining operator key-use permissions with policy-administration permissions lets a stolen session mutate key policies, bypass dual control, and operate without tamper-evident signed audit records.',
     remediation:
-      'Separate IAM key-policy administration from operational callers, require dual control for policy changes or key deletion, and enable signed HSM operation audit logs (AI-5.3).',
+      'Separate IAM key-policy administration from operational callers, require dual control for policy changes or key deletion, and enable tamper-evident HSM operation audit logs where the product offers them (Azure Cloud HSM, for example, signs each batch of HsmOperations records with the partition certificate key; AI-5.3).',
     claimIds: ['AI-5.3', 'AI-5.4'],
   },
   {
@@ -156,6 +156,7 @@ export const POLICY_SETTING_META: readonly PolicySettingMeta[] = [
     key: 'signedAuditLogsEnabled',
     label: 'Tamper-Evident Signed HSM Audit Logs',
     expectedSafeValue: true,
-    meaning: 'Emits HSM-signed management records (e.g., HsmOperations) for forensic audit.',
+    meaning:
+      'Emits HSM-signed management records for forensic audit (e.g., the signed HsmOperations batches of Azure Cloud HSM).',
   },
 ] as const

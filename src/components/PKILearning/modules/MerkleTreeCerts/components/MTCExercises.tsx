@@ -31,7 +31,7 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
       badge: 'Build',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Note that changing any single certificate leaf (even one character in the subject) completely changes the root hash. This is the avalanche effect — the foundation of Merkle tree security. Also notice how padding works when the number of leaves is not a power of two.',
+        'Note that changing any single certificate leaf (even one character in the subject) completely changes the root hash. This is the avalanche effect — the foundation of Merkle tree security. Then remove a leaf so the count is odd (say 7): there is no padding. The last node of an odd level is carried up unchanged (marked ↑), exactly as in an MTC issuance log (RFC 9162), so the right edge of the tree is shorter.',
       workshopStep: 0,
     },
     {
@@ -42,14 +42,14 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
       badge: 'Proof',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Each proof contains exactly log2(N) sibling hashes, where N is the number of leaves. For 8 leaves, every proof has 3 siblings. Notice that the proof size is the same regardless of which leaf you select — the path length is always equal to the tree height.',
+        'With 8 leaves every proof has 3 sibling hashes, because 8 is a power of two and the tree is perfectly balanced. Now try 5 leaves in Step 1: leaves 1–4 still need 3 siblings, but leaf 5 needs only 1, because it is carried up the short right edge. A proof has at most ⌈log₂ N⌉ hashes, and its exact length depends on the leaf and the tree size, which is why a verifier needs both (RFC 9162 §2.1.3.2).',
       workshopStep: 1,
     },
     {
       id: 'tamper-test',
       title: '3. Tamper with a Proof and Observe Failure',
       description:
-        'First verify a valid proof to see the step-by-step hash recomputation succeed. Then verify the tampered proof to see how a single flipped bit causes complete verification failure.',
+        'First verify a valid proof to see the step-by-step hash recomputation succeed. Then verify the tampered proof to see how changing a single hex character causes complete verification failure.',
       badge: 'Tamper',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
@@ -69,13 +69,13 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
     },
     {
       id: 'ct-log-consistency',
-      title: '5. Verify Append-Only CT Log Consistency & Misissuance Detection',
+      title: '5. Run an Issuance Log: Checkpoints, Cosigners and Append-Only Growth',
       description:
-        'Open the CT Log Simulator, sign a Tree Head with ML-DSA-65 via SoftHSMv3, append new certificates, and generate a consistency proof between tree sizes. Then inspect how a monitor detects an unauthorized certificate leaf.',
-      badge: 'CT Log',
+        'Open the Issuance Log Simulator, generate the CA and cosigner keys (ML-DSA-65 via SoftHSMv3) and load the samples. Look at what the CA signed: a checkpoint for the whole log and the subtrees covering the new entries. Issue more certificates, then freeze a snapshot at 5 entries, grow the log to 9 and generate a consistency proof. Finally, edit an entry in the audit tab and re-audit.',
+      badge: 'Issuance Log',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'An RFC 9162 consistency proof proves that the newer tree is an append-only extension of the older tree without modifying historical leaves. One ML-DSA-65 signature over the Signed Tree Head covers the entire batch, and any unauthorized leaf is visible to independent monitors auditing the log.',
+        'An RFC 9162 consistency proof shows that the newer tree is an append-only extension of the older one: no earlier entry was changed. The external cosigner runs that check before it signs, and this sample relying party accepts a checkpoint only with both the CA and the cosigner signatures. Each signature covers a CosignedSubtree (draft §5.3.1). An altered entry no longer matches the signed checkpoint, but a monitor can only notice it if it can read the log: the draft also allows private logs.',
       workshopStep: 4,
     },
   ]

@@ -184,6 +184,9 @@ describe('the move changed nothing a page shows', () => {
     'web-gateway-pqc',
   ]
 
+  // Lessons whose content changed again in 4.231 (one recorded update each).
+  const REVISED_IN_4231 = ['merkle-tree-certs']
+
   const now = captureLessonFacts()
   const before = golden as unknown as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
@@ -200,6 +203,7 @@ describe('the move changed nothing a page shows', () => {
     }
     if (key === 'contentVersions') {
       for (const id of REVIEWED_IN_4229) expected[id] += 1
+      for (const id of REVISED_IN_4231) expected[id] += 1
     }
     return expected
   }

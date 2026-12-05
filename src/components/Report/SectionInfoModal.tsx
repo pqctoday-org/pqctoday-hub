@@ -5,6 +5,7 @@ import { Button } from '../ui/button'
 import { X, Sliders, Brain, Users, Database } from 'lucide-react'
 import { SECTION_INFO } from './sectionInfoContent'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface SectionInfoModalProps {
   isOpen: boolean
@@ -15,6 +16,7 @@ interface SectionInfoModalProps {
 export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModalProps) {
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(isOpen, onClose)
+  const focusTrapRef = useFocusTrap(isOpen)
 
   // eslint-disable-next-line security/detect-object-injection
   const info = SECTION_INFO[sectionId]
@@ -34,6 +36,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
 
           <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 print:hidden">
             <motion.div
+              ref={focusTrapRef}
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}

@@ -57,16 +57,16 @@ for (const width of [1280, 390]) {
     await page.goto('/learn/pqc-101?tab=learn')
     // The heading now sits in its own section (the module's introduction), so the reading is the reader.
     const reading = page.locator('[data-learn-reader]')
-    await reading.getByRole('button', { name: /Your Next Steps$/ }).click()
+    await reading.getByRole('button', { name: /Where to Start$/ }).click()
     await expect(reading.getByRole('button', { name: 'Why PQC?', exact: true })).toBeVisible()
-    await page.getByRole('checkbox', { name: 'Mark section as read: Your Next Steps' }).check()
+    await page.getByRole('checkbox', { name: 'Mark section as read: Where to Start' }).check()
     await expect(
-      reading.getByRole('button', { name: 'Your Next Steps (read)', exact: true })
+      reading.getByRole('button', { name: 'Where to Start (read)', exact: true })
     ).toBeVisible()
     await expect(reading.getByRole('button', { name: 'The Timeline', exact: true })).toBeVisible()
     await page.reload()
     await expect(
-      reading.getByRole('button', { name: 'Your Next Steps (read)', exact: true })
+      reading.getByRole('button', { name: 'Where to Start (read)', exact: true })
     ).toBeVisible()
     await expect(reading.getByRole('button', { name: 'Why PQC?', exact: true })).toBeVisible()
   })

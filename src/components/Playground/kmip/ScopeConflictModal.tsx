@@ -19,6 +19,8 @@
 // it from scratch under time pressure.
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
 export interface ScopeConflictDetails {
   /** The scope both modules claim, e.g. `"encryption"`. */
@@ -39,10 +41,13 @@ export function ScopeConflictModal({
   onDeactivateIncumbent: () => void
   onCancel: () => void
 }) {
+  const focusTrapRef = useFocusTrap(true)
+  useOverlayEscape(true, onCancel)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" aria-hidden="true" onClick={onCancel} />
+      <div className="absolute inset-0 bg-scrim/60" aria-hidden="true" onClick={onCancel} />
       <div
+        ref={focusTrapRef}
         className="relative w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-xl"
         role="dialog"
         aria-modal="true"

@@ -23,13 +23,13 @@ describe('MTC learning surfaces use the existing authentication component model'
   it('states the current draft version and bounds client-impact claims', () => {
     const { container } = intro()
     const text = container.textContent ?? ''
-    expect(text).toContain('draft-ietf-plants-merkle-tree-certs-08')
+    expect(text).toContain('draft-ietf-plants-merkle-tree-certs-09')
     expect(text).toContain('intended for the Standards Track')
-    expect(text).toContain('wire format remains compatible with version 07')
+    expect(text).toContain('Version 09 is a cleanup')
     expect(text).toContain('Google, Apple, Cloudflare, and Geomys')
     expect(text).toContain('not measured connection times or a universal client-size limit')
     expect(text).not.toMatch(/10 KB limit some constrained clients/)
-    expect(summary).toContain('draft-ietf-plants-merkle-tree-certs-08')
+    expect(summary).toContain('draft-ietf-plants-merkle-tree-certs-09')
     expect(summary).not.toMatch(
       /not yet proposed for publication|10 KB limit some constrained clients/
     )
@@ -37,7 +37,9 @@ describe('MTC learning surfaces use the existing authentication component model'
 
   it('derives the visible default table and advantage from the real model, with explicit denominator', () => {
     const { container } = intro()
-    fireEvent.click(screen.getByRole('button', { name: /Deep Dive: Landmark Certificates/ }))
+    fireEvent.click(
+      screen.getByRole('button', { name: /Deep Dive: Landmark-relative Certificates/ })
+    )
     const table = screen.getByRole('table')
     const traditional = within(table).getByRole('row', { name: /Traditional X.509/ })
     const standalone = within(table).getByRole('row', { name: /Standalone MTC/ })

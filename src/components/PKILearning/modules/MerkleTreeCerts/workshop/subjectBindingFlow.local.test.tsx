@@ -223,7 +223,7 @@ describe('subject-bound workshop state and public proof receiver', () => {
       target: { value: 'fictional.example' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-    expect(await screen.findByText(/Unsigned sample tree head.*1 cert/)).toBeInTheDocument()
+    expect(await screen.findByText(/Unsigned sample checkpoint.*1 cert/)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(bindSubjectKeys).toHaveBeenCalledTimes(1)
   })
@@ -243,16 +243,31 @@ describe('subject-bound workshop state and public proof receiver', () => {
     control.engineModule = {}
     view.rerender(<CTLogSimulator />)
     finish([fixture(submitted)])
-    expect(await screen.findByText(/Unsigned sample tree head.*1 cert/)).toBeInTheDocument()
+    expect(await screen.findByText(/Unsigned sample checkpoint.*1 cert/)).toBeInTheDocument()
     expect(screen.getByText('No CA signature created')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(hsm_signBytesMLDSA).not.toHaveBeenCalled()
   })
+  it('signs a draft-09 checkpoint and the covering subtrees, then the external cosigner cosigns', async () => {
+    control.engineReady = true
+    render(<CTLogSimulator />)
+    fireEvent.click(screen.getByRole('button', { name: 'Generate ML-DSA-65 CA + Cosigner Keys' }))
+    await screen.findByText(/ML-DSA-65 CA and cosigner keys ready/)
+    fireEvent.click(screen.getByRole('button', { name: 'Load 5 samples' }))
+    expect(await screen.findByText(/Signed checkpoint/)).toHaveTextContent('[0, 5)')
+    expect(screen.getByText('External cosigner signed')).toBeInTheDocument()
+    // §4.5.1: entries [0, 5) are covered by the subtrees [0, 4) and [4, 5).
+    expect(screen.getByText(/\[0, 4\).*\[4, 5\)/)).toBeInTheDocument()
+    // CA: checkpoint + 2 subtrees; cosigner: the same 3.
+    expect(hsm_signBytesMLDSA).toHaveBeenCalledTimes(6)
+    const firstPayload = vi.mocked(hsm_signBytesMLDSA).mock.calls[0][3] as Uint8Array
+    expect(new TextDecoder().decode(firstPayload.slice(0, 12))).toBe('subtree/v1\n\0')
+  })
   it('withholds publication and requires retry after the actual selected CA session changes', async () => {
     control.engineReady = true
     const view = render(<CTLogSimulator />)
-    fireEvent.click(screen.getByRole('button', { name: 'Generate ML-DSA-65 CA Key' }))
-    await screen.findByText(/ML-DSA-65 CA key ready/)
+    fireEvent.click(screen.getByRole('button', { name: 'Generate ML-DSA-65 CA + Cosigner Keys' }))
+    await screen.findByText(/ML-DSA-65 CA and cosigner keys ready/)
     let finish!: (certs: CertLeaf[]) => void
     control.pending = new Promise((resolve) => {
       finish = resolve
@@ -268,8 +283,8 @@ describe('subject-bound workshop state and public proof receiver', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'selected CA signing context changed'
     )
-    expect(screen.queryByText(/Signed Tree Head \(STH\)/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Unsigned sample tree head/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Signed checkpoint/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Unsigned sample checkpoint/)).not.toBeInTheDocument()
     expect(hsm_signBytesMLDSA).not.toHaveBeenCalled()
   })
   it.each(['edit', 'restore'] as const)(
@@ -277,7 +292,7 @@ describe('subject-bound workshop state and public proof receiver', () => {
     async (action) => {
       render(<CTLogSimulator />)
       fireEvent.click(screen.getByRole('button', { name: 'Load 5 samples' }))
-      await screen.findByText(/Unsigned sample tree head/)
+      await screen.findByText(/Unsigned sample checkpoint/)
       fireEvent.click(screen.getByRole('button', { name: '3. Misissuance Audit' }))
       const edit = () => fireEvent.click(screen.getAllByTitle('Edit to simulate misissuance')[0])
       const commit = (value: string) => {
@@ -312,7 +327,7 @@ describe('subject-bound workshop state and public proof receiver', () => {
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
     }
   )
-  it('copies a version1 actual-public-leaf envelope and receiver rejects the same-size changed key', async () => {
+  it('copies a version 2 actual-public-leaf envelope and receiver rejects the same-size changed key', async () => {
     const leaves = [fixture(meta), fixture({ ...meta, id: 2 })],
       tree = await buildMerkleTree(leaves)
     const view = render(<InclusionProofGenerator sharedCerts={leaves} sharedLevels={tree.levels} />)
@@ -322,10 +337,11 @@ describe('subject-bound workshop state and public proof receiver', () => {
     const copied = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0]
     const envelope = JSON.parse(copied)
     expect(envelope.leaf.publicKeySpki).toBe(leaves[0].publicKeySpki)
-    expect(envelope.version).toBe(1)
+    expect(envelope.version).toBe(2)
+    expect(envelope.proof.treeSize).toBe(2)
     view.unmount()
     render(<ProofVerifier />)
-    const input = screen.getByLabelText('Copied version1 public proof envelope')
+    const input = screen.getByLabelText('Copied version 2 public proof envelope')
     fireEvent.change(input, { target: { value: copied } })
     fireEvent.click(screen.getByRole('button', { name: 'Verify copied public proof' }))
     expect(await screen.findByRole('status')).toHaveTextContent('leaf/key hash and path match')
@@ -340,7 +356,7 @@ describe('subject-bound workshop state and public proof receiver', () => {
     const leaves = [fixture(meta), fixture({ ...meta, id: 2 })],
       tree = await buildMerkleTree(leaves)
     const view = render(<ProofVerifier sharedLevels={tree.levels} sharedCerts={leaves} />)
-    fireEvent.change(screen.getByLabelText('Copied version1 public proof envelope'), {
+    fireEvent.change(screen.getByLabelText('Copied version 2 public proof envelope'), {
       target: { value: JSON.stringify(getInclusionProof(tree.levels, 0)) },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Verify copied public proof' }))

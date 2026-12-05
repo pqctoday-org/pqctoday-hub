@@ -37,7 +37,7 @@ const PARTS: WorkshopPart[] = [
     id: 'claim-sorter',
     title: 'Step 4: Claim & Rubric Sorter',
     description:
-      'Classify 12 statements about AI and cryptography into demonstrated, reported, or hypothesised and full vs reduced scope, revealing the primary source and rubric.',
+      'Classify 17 statements about AI and cryptography into demonstrated, reported, or hypothesised and full, reduced, conceptual or synthesis scope, revealing the primary source and rubric.',
     icon: ListChecks,
   },
   {
@@ -52,7 +52,7 @@ const PARTS: WorkshopPart[] = [
 export const AICryptoAttacksModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="Evidence-bounded assessment of AI threats across software secret leakage, cryptographic implementation flaws, side-channel trace learning, KMS/HSM policy, and mathematical cryptanalysis as of 2026-11-21."
+    description="Evidence-bounded assessment of AI threats across software secret leakage, cryptographic implementation flaws, side-channel trace learning, KMS/HSM policy, and mathematical cryptanalysis as of 2026-12-05."
     learn={(api) => <AICryptoAttacksIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <AICryptoAttacksExercises

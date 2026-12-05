@@ -250,7 +250,7 @@ const cases: Case[] = [
     file: 'Module1-Introduction/rag-summary.md',
     gone: ['mandates phased PQC adoption for U.S. national security systems starting 2025'],
     present: [
-      'sets dates for U.S. national security systems: new acquisitions from 1 January 2027',
+      'new acquisitions from 1 January 2027; phase-out by 31 December 2030; mandated by 31 December 2031 unless otherwise noted',
     ],
   },
 ]
