@@ -77,22 +77,47 @@ export function faceCameraQuaternion(
   return out.copy(groupWorldQuaternion).invert().multiply(camera.quaternion).multiply(SHOWCASE_TILT)
 }
 
+/**
+ * How much bigger the shapes draw in the overview when the camera is far
+ * out (ForceClusterView applies it only with no spotlight or selection). At
+ * the default overview distance a radius-0.4 shape is a few pixels wide and
+ * its form is lost; zoomed in it reads well. So the scale is OVERVIEW_SHAPE_SCALE from
+ * SHAPE_SCALE_FAR_DISTANCE out, 1 from SHAPE_SCALE_NEAR_DISTANCE in (where
+ * node labels start to show), and eases between the two.
+ */
+export const OVERVIEW_SHAPE_SCALE = 1.4
+export const SHAPE_SCALE_NEAR_DISTANCE = 20
+export const SHAPE_SCALE_FAR_DISTANCE = 55
+
+/** The shape scale for a camera this far from what it looks at. */
+export function shapeScaleForDistance(distance: number): number {
+  const t = THREE.MathUtils.smoothstep(
+    distance,
+    SHAPE_SCALE_NEAR_DISTANCE,
+    SHAPE_SCALE_FAR_DISTANCE
+  )
+  return 1 + (OVERVIEW_SHAPE_SCALE - 1) * t
+}
+
 const composeScale = new THREE.Vector3()
 const composeMatrix = new THREE.Matrix4()
 
 /**
  * Rewrites every instance matrix of a node layer from its layout positions:
  * visible instances get `orientation`, hidden ones (outside a spotlight) a
- * zero scale. Expects `userData.positions` (Vector3[]), `userData.radius`
- * (number) and `userData.hidden` (boolean[]), set when the layer is built.
+ * zero scale. `scale` multiplies the layer's radius (see
+ * shapeScaleForDistance). Expects `userData.positions` (Vector3[]),
+ * `userData.radius` (number) and `userData.hidden` (boolean[]), set when the
+ * layer is built.
  */
 export function writeNodeLayerMatrices(
   mesh: THREE.InstancedMesh,
-  orientation: THREE.Quaternion
+  orientation: THREE.Quaternion,
+  scale = 1
 ): void {
   const positions = mesh.userData.positions as (THREE.Vector3 | undefined)[]
   const hidden = mesh.userData.hidden as boolean[]
-  const radius = mesh.userData.radius as number
+  const radius = (mesh.userData.radius as number) * scale
   for (let i = 0; i < positions.length; i++) {
     // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index, not user input
     const pos = positions[i]

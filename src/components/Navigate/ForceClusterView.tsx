@@ -22,6 +22,7 @@ import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRe
 import {
   faceCameraQuaternion,
   loadNodeShapes,
+  shapeScaleForDistance,
   writeNodeLayerMatrices,
   type NodeShapeGeometries,
 } from './nodeShapes'
@@ -553,10 +554,15 @@ function buildScene(
   shapes: NodeShapeGeometries
 ): BuiltScene {
   const scene = new THREE.Scene()
-  scene.add(new THREE.AmbientLight(0xffffff, 0.6))
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8)
+  // Sky/ground fill plus a key and a rim light, so the node shapes' bevels and
+  // raised details read as solid forms; flat ambient light hid them.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 0.75))
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9)
   dirLight.position.set(30, 40, 20)
   scene.add(dirLight)
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.35)
+  rimLight.position.set(-25, 10, -30)
+  scene.add(rimLight)
 
   // Sizing stays keyed to each node's degree in the FULL graph (not the
   // filtered subgraph) so a node's size doesn't jump around just because
@@ -1764,17 +1770,37 @@ export function ForceClusterView() {
       }
 
       // Every node shape faces the camera (a gear or a page seen edge-on is
-      // a line). The orientation only changes when the camera or the graph
-      // turns; layers are rewritten when it does, or when a re-filter adds
-      // new ones (their orientedVersion doesn't match yet).
+      // a line). In the overview (no spotlight, no selected node) shapes
+      // draw bigger the further out the camera is, so they stay readable
+      // (shapeScaleForDistance); a spotlight or a selection frames a tight
+      // cluster, where that would make shapes overlap, so they ease back to
+      // their own size there. Layers are rewritten only when the orientation
+      // or scale changes, or when a re-filter adds new ones (their
+      // orientedVersion doesn't match yet).
       const shapeOrientation = new THREE.Quaternion()
       const nextShapeOrientation = new THREE.Quaternion()
+      let shapeScale = 1
       let shapeOrientationVersion = 0
       function orientNodeShapes() {
         if (!rotatingGroup) return
         faceCameraQuaternion(camera, rotatingGroup, nextShapeOrientation)
-        if (shapeOrientation.angleTo(nextShapeOrientation) > 1e-4) {
+        const overview = !clusterSelectionRef.current && !selectedNodeIdRef.current
+        const targetScale = overview
+          ? shapeScaleForDistance(
+              controls ? camera.position.distanceTo(controls.target) : camera.position.length()
+            )
+          : 1
+        // Ease toward the target so entering or leaving a spotlight never jumps.
+        const nextScale =
+          Math.abs(targetScale - shapeScale) < 2e-3
+            ? targetScale
+            : shapeScale + (targetScale - shapeScale) * 0.15
+        if (
+          shapeOrientation.angleTo(nextShapeOrientation) > 1e-4 ||
+          Math.abs(nextScale - shapeScale) > 1e-3
+        ) {
           shapeOrientation.copy(nextShapeOrientation)
+          shapeScale = nextScale
           shapeOrientationVersion += 1
         }
         for (const child of rotatingGroup.children) {
@@ -1782,7 +1808,7 @@ export function ForceClusterView() {
             child instanceof THREE.InstancedMesh &&
             child.userData.orientedVersion !== shapeOrientationVersion
           ) {
-            writeNodeLayerMatrices(child, shapeOrientation)
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
             child.userData.orientedVersion = shapeOrientationVersion
           }
         }
@@ -1797,7 +1823,7 @@ export function ForceClusterView() {
           if (child instanceof THREE.InstancedMesh) {
             const nodes = child.userData.nodes as ForceClusterNode[]
             child.userData.hidden = nodes.map((node) => !matches(node.type, node.sub))
-            writeNodeLayerMatrices(child, shapeOrientation)
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
           } else if (child.name === 'graph-edges' && child instanceof THREE.LineSegments) {
             const edgeMeta = child.userData.edgeMeta as {
               fromType: ForceClusterNodeType
