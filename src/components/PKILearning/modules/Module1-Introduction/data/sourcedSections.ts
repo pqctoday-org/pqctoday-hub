@@ -80,6 +80,9 @@ const PLACES: Record<string, Place> = {
   'FA-04': { ...NSA_ADVISORY, locator: 'Action 4, page 3' },
   'FA-05': { ...NSA_ADVISORY, locator: 'Action 5, pages 3-4' },
   'FA-06': { ...NSA_ADVISORY, locator: 'Action 6, page 4' },
+  'FA-07': { ...NSA_ADVISORY, locator: 'Action 1, page 1' },
+  'FA-08': { ...NSA_ADVISORY, locator: 'Action 2, page 2, and Action 6, page 4' },
+  'FA-09': { ...NSA_ADVISORY, locator: 'Appendix, Table II, page 7' },
 }
 
 const placed = (id: string, text: string): SourcedSentence => {
@@ -114,6 +117,11 @@ export const FIRST_ACTIONS_SECTION: SourcedSectionData = {
       sentences: LESSON_TEXT.firstActions.actions.map((action, index) =>
         placed(action.id, `${index + 1}. ${action.label}. ${action.text}`)
       ),
+    },
+    {
+      heading: LESSON_TEXT.firstActions.interim.heading,
+      bridge: LESSON_TEXT.firstActions.interim.bridge,
+      sentences: LESSON_TEXT.firstActions.interim.sentences.map((s) => placed(s.id, s.text)),
     },
   ],
 }

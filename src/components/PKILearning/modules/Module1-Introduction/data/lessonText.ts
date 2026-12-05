@@ -196,6 +196,25 @@ export const LESSON_TEXT = {
         text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's sixth action is to build mitigation plans for non-upgradable systems, isolate them where practical, and deploy live traffic detection for lingering weak cryptography.",
       },
     ],
+    interim: {
+      heading: 'Weak algorithms and interim classical hardening',
+      bridge:
+        'Moving to PQC is not all-or-nothing: teams can flag weak algorithms now and strengthen classical settings where PQC is not yet available.',
+      sentences: [
+        {
+          id: 'FA-07',
+          text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA advises checking in particular for algorithms not approved in CNSA 2.0 or CNSA 1.0, such as DSA, elliptic curves other than P-384 or P-521 for ECDH or ECDSA, EdDSA, deprecated Diffie-Hellman (DH) groups, and pairing-based cryptography.",
+        },
+        {
+          id: 'FA-08',
+          text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA advises configuring the strongest approved classical options when TLS 1.3 PQC settings are unavailable, and removing weaker elliptic-curve and deprecated DH options. Where TLS 1.3 is not possible, it says to use TLS 1.2 following CNSA 1.0 guidelines; for systems that cannot currently be upgraded, an interim solution may be to update to CNSA 1.0 algorithms.",
+        },
+        {
+          id: 'FA-09',
+          text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA lists CNSA 1.0 parameters as AES with 256-bit keys, ECDH and ECDSA with Curve P-384, SHA-384, and DH and RSA with a minimum 3072-bit modulus.",
+        },
+      ],
+    },
     closing:
       "Outside U.S. NSS, 'approved algorithms' means the algorithms required by your own regulator or applicable standards. To go deeper on planning and inventory, see the Migration program and Cryptographic bill of materials (CBOM) lessons.",
   },
