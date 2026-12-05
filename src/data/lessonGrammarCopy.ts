@@ -378,7 +378,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
     decision:
       'Your decision: what PCI PTS HSM approvals (including v5.0) and payment operating stacks (PIN, P2PE, KMO) currently require — and do not yet require — for PQC.',
     takeaway:
-      'PCI PTS HSM approval validates physical and logical payment-device security; track PCI SSC updates alongside card-network roadmaps rather than assuming PQC is already mandated in PTS.',
+      'PCI PTS HSM approval validates physical and logical payment-device security rather than mandating PQC today. Start with Cryptographic Product Certification: Fundamentals for what every scheme shares; FIPS 140-3 is covered in FIPS 140-3 Certification.',
     nextAction: {
       hubStep: { label: 'Filter payment standards in Compliance', href: '/compliance' },
       ownToolsStep:
