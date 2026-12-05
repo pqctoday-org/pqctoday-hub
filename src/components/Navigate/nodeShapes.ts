@@ -85,7 +85,7 @@ export function faceCameraQuaternion(
  * SHAPE_SCALE_FAR_DISTANCE out, 1 from SHAPE_SCALE_NEAR_DISTANCE in (where
  * node labels start to show), and eases between the two.
  */
-export const OVERVIEW_SHAPE_SCALE = 2
+export const OVERVIEW_SHAPE_SCALE = 1.4
 export const SHAPE_SCALE_NEAR_DISTANCE = 20
 export const SHAPE_SCALE_FAR_DISTANCE = 55
 
