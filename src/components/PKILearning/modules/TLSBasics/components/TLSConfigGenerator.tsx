@@ -7,6 +7,7 @@ import {
 } from '@/components/PKILearning/common/OpsConfigGenerator'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import { CodeBlock } from '@/components/ui/code-block'
+import { Expander } from '@/components/grammar'
 import type { KatTestSpec } from '@/utils/katRunner'
 
 const TLS_KAT_SPECS: KatTestSpec[] = [
@@ -463,13 +464,7 @@ export const TLSConfigGenerator: React.FC = () => {
         pack={TLS_PACK}
       />
 
-      <details className="glass-panel p-4 group">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground flex items-center gap-2 select-none list-none">
-          <span className="text-primary group-open:rotate-90 transition-transform inline-block">
-            ▶
-          </span>
-          Debugging — SSLKEYLOGFILE &amp; Client Examples
-        </summary>
+      <Expander title="Debugging — SSLKEYLOGFILE & Client Examples" className="glass-panel px-4">
         <div className="mt-4 space-y-4">
           <p className="text-xs text-muted-foreground">
             Use <code className="font-mono bg-muted px-1 rounded">SSLKEYLOGFILE</code> to log TLS
@@ -507,7 +502,7 @@ export const TLSConfigGenerator: React.FC = () => {
             outweighs the reduced forgery resistance.
           </p>
         </div>
-      </details>
+      </Expander>
 
       <KatValidationPanel
         specs={TLS_KAT_SPECS}

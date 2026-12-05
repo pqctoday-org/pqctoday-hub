@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { Play, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import { assessProtectionWindows, describeWindowCounts } from '../utils/protectionWindows'
 
@@ -132,11 +133,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
 
           <p className="text-sm text-muted-foreground">{scenario.description}</p>
 
-          <details className="group">
-            <summary className="cursor-pointer text-xs font-medium text-primary hover:opacity-80 flex items-center gap-1">
-              <ArrowRight size={12} className="transition-transform group-open:rotate-90" />
-              Reveal expected findings
-            </summary>
+          <Expander title="Reveal expected findings" compact>
             <div className="mt-3 p-3 rounded-lg bg-status-success/10 border border-status-success/20">
               <p className="text-xs text-muted-foreground">{scenario.observe}</p>
               {scenario.id === 'capacity-impact' && (
@@ -150,7 +147,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
                 </a>
               )}
             </div>
-          </details>
+          </Expander>
 
           <Button
             variant="ghost"

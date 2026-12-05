@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import type { ProtocolSizeEntry } from '../data/protocolSizeComparisons'
 import { sshSample } from '../data/measuredSshHandshake'
 
@@ -44,10 +45,11 @@ export function MeasuredSshSamples({ entries }: { entries: ProtocolSizeEntry[] }
       {entries.map((entry) => {
         const sample = sshSample(entry.mode)
         return (
-          <details key={entry.mode} className="rounded-lg border border-border p-3">
-            <summary className="cursor-pointer text-xs font-semibold text-foreground">
-              {entry.modeLabel}: {sample.totalBytes.toLocaleString()} B
-            </summary>
+          <Expander
+            key={entry.mode}
+            title={`${entry.modeLabel}: ${sample.totalBytes.toLocaleString()} B`}
+            className="rounded-lg border border-border px-3"
+          >
             <p className="mt-2 text-xs text-muted-foreground">
               Client key share: {sample.clientShareBytes.toLocaleString()} B. Server key share:{' '}
               {sample.serverShareBytes.toLocaleString()} B. ML-KEM ciphertext component:{' '}
@@ -102,7 +104,7 @@ export function MeasuredSshSamples({ entries }: { entries: ProtocolSizeEntry[] }
                 </tr>
               </tfoot>
             </table>
-          </details>
+          </Expander>
         )
       })}
       <p className="text-xs text-muted-foreground">

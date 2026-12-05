@@ -16,6 +16,7 @@ import {
   DEFAULT_MLDSA87_CLIENT_KEY,
 } from './utils/defaultCertificates'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { initialSampleCertificateSelection } from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
@@ -400,10 +401,11 @@ export const TLSClientPanel: React.FC = () => {
                 onChange={(groups) => setClientConfig({ groups })}
               />
               {/* Key share size reference */}
-              <details className="mt-2 text-xs">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground list-none select-none py-0.5">
-                  ▸ Key share size reference (FIPS 203, RFC 9846)
-                </summary>
+              <Expander
+                title="Key share size reference (FIPS 203, RFC 9846)"
+                compact
+                className="mt-2"
+              >
                 <div className="mt-1 rounded-lg border border-border overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-[10px]">
@@ -439,7 +441,7 @@ export const TLSClientPanel: React.FC = () => {
                     </table>
                   </div>
                 </div>
-              </details>
+              </Expander>
             </div>
 
             <hr className="border-border" />

@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import type { DecodedHssSignature, DecodedLmsSignature, EncodedField } from './hssSignatureDecode'
 function Field({ name, field }: { name: string; field: EncodedField }) {
   return (
-    <details className="rounded border border-border p-2">
-      <summary className="break-words">
-        {name}: offset {field.offset}, {field.length} B (end {field.offset + field.length},
-        exclusive)
-      </summary>
+    <Expander
+      title={`${name}: offset ${field.offset}, ${field.length} B (end ${field.offset + field.length}, exclusive)`}
+      compact
+      className="rounded border border-border px-2 py-1"
+    >
       <pre className="mt-1 whitespace-pre-wrap break-all text-[10px]">{field.hex}</pre>
-    </details>
+    </Expander>
   )
 }
 function Signature({ signature, level }: { signature: DecodedLmsSignature; level: number }) {
@@ -29,27 +30,28 @@ function Signature({ signature, level }: { signature: DecodedLmsSignature; level
         name={`LMOTS y payload (${signature.lmots.type.p} × ${signature.lmots.type.n} B)`}
         field={signature.lmots.payload}
       />
-      <details>
-        <summary>Inspect each of the {signature.lmots.y.length} Winternitz chain values</summary>
+      <Expander
+        title={`Inspect each of the ${signature.lmots.y.length} Winternitz chain values`}
+        compact
+      >
         <div className="space-y-1">
           {signature.lmots.y.map((field, i) => (
             <Field key={field.offset} name={`y[${i}]`} field={field} />
           ))}
         </div>
-      </details>
+      </Expander>
       <Field name="LMS type (u32 big-endian)" field={signature.typeField} />
       <Field
         name={`Authentication path (${signature.lms.h} × ${signature.lms.m} B)`}
         field={signature.authPathBytes}
       />
-      <details>
-        <summary>Inspect {signature.authPath.length} authentication-path nodes</summary>
+      <Expander title={`Inspect ${signature.authPath.length} authentication-path nodes`} compact>
         <div className="space-y-1">
           {signature.authPath.map((field, i) => (
             <Field key={field.offset} name={`path[${i}]`} field={field} />
           ))}
         </div>
-      </details>
+      </Expander>
     </section>
   )
 }

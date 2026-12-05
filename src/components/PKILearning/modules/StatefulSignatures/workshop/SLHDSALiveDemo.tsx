@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  Expander,
   OperationBar,
   RoleButton,
   SetupSheet,
@@ -987,11 +988,10 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                     investigation; this comparison does not prove randomness quality, attack
                     resistance or certification compliance.
                   </p>
-                  <details>
-                    <summary>Inspect both signatures (hex)</summary>
+                  <Expander title="Inspect both signatures (hex)" compact>
                     <p className="break-all font-mono">First: {toHex(comparison.first)}</p>
                     <p className="break-all font-mono">Second: {toHex(comparison.second)}</p>
-                  </details>
+                  </Expander>
                 </section>
               )
             }

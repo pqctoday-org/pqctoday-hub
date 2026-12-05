@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import {
   CERT_MANAGER_SAMPLE,
   CERT_MANAGER_CI_MLDSA_MANIFESTS,
@@ -73,16 +74,13 @@ export function CertManagerSampleLab() {
           </a>
         ))}
       </div>
-      <details open>
-        <summary>Inspect the complete fictional manifests</summary>
+      <Expander title="Inspect the complete fictional manifests" defaultOpen>
         <pre className="text-xs overflow-x-auto">{CERT_MANAGER_MLDSA_MANIFESTS}</pre>
-      </details>
-      <details>
-        <summary>Inspect both feature gates</summary>
+      </Expander>
+      <Expander title="Inspect both feature gates">
         <pre className="text-xs overflow-x-auto">{CERT_MANAGER_ALPHA_GATE_VALUES}</pre>
-      </details>
-      <details>
-        <summary>Inspect and evaluate the companion Rego v1 policy</summary>
+      </Expander>
+      <Expander title="Inspect and evaluate the companion Rego v1 policy">
         <pre className="text-xs overflow-x-auto">{CERT_MANAGER_MLDSA_POLICY}</pre>
         <pre className="text-xs overflow-x-auto">
           {
@@ -95,7 +93,7 @@ export function CertManagerSampleLab() {
           default. The native API also validates the rest of the resource schema and feature-gate
           state; this companion policy does not replace it.
         </p>
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         A SelfSigned certificate is not automatically trusted elsewhere. This sample checks
         certificate signing keys, not TLS key exchange, ACME support or compatibility with every TLS

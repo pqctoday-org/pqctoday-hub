@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   TLS_CAPTURE_SAMPLES,
   TLS_SAMPLE_ALERT_RULES,
@@ -87,16 +88,13 @@ export function TlsObservationLab() {
         Prometheus. Editing an observation immediately changes the result. A missing group never
         becomes a guess from the cipher suite.
       </p>
-      <details open>
-        <summary>Derived sample metric (schema 1)</summary>
+      <Expander title="Derived sample metric (schema 1)" defaultOpen>
         <pre className="text-xs overflow-x-auto">{tlsObservationMetric(observation)}</pre>
-      </details>
-      <details>
-        <summary>Copy sample-rules.yml</summary>
+      </Expander>
+      <Expander title="Copy sample-rules.yml">
         <pre className="text-xs overflow-x-auto">{TLS_SAMPLE_ALERT_RULES}</pre>
-      </details>
-      <details>
-        <summary>Copy sample-tests.yml and run promtool</summary>
+      </Expander>
+      <Expander title="Copy sample-tests.yml and run promtool">
         <pre className="text-xs overflow-x-auto">{JSON.stringify(TLS_PROMTOOL_TESTS, null, 2)}</pre>
         <pre className="text-xs overflow-x-auto">
           {'promtool check rules sample-rules.yml\npromtool test rules sample-tests.yml'}
@@ -107,7 +105,7 @@ export function TlsObservationLab() {
           collection. Only the first two inputs are captured connections; the other cases are
           authored tests.
         </p>
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         For your production tools, establish an exporter contract for these separate fields, verify
         peer validation and group collection, bound target labels, replace old observations on each

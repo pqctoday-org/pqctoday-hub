@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { EDUCATION_NOTICE } from '@/data/educationNotice'
 import {
   CHAIN_SAMPLE,
@@ -83,10 +84,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
         equal security categories. Both transmit the leaf and intermediate; the root is supplied
         only to the sample verification as a local trust anchor.
       </p>
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium">
-          Fictional metadata and encoding boundaries
-        </summary>
+      <Expander title="Fictional metadata and encoding boundaries" compact>
         <p className="mt-2 break-words">
           CNs: SampleRoot, SampleIntermediate, SampleLeaf. Serials: 1, 2, 3. Validity:{' '}
           {CHAIN_SAMPLE.notBefore} to {CHAIN_SAMPLE.notAfter}. Verification instant:{' '}
@@ -100,7 +98,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
           exchange, CertificateVerify, compression, connection or server acceptance is measured.
           Sample private keys are not displayed, downloaded or added to your artifact store.
         </p>
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground" data-testid="chain-example-notice">
         {EDUCATION_NOTICE} The downloads are binary sample files and cannot carry this notice
         themselves.

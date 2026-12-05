@@ -5,7 +5,7 @@ import { Loader2, Inbox, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import {
   WorkshopOperationLog,
   type LogEntry,
@@ -244,27 +244,37 @@ export const EstSimpleEnroll: React.FC<EstSimpleEnrollProps> = ({
       )}
 
       {csrPem && (
-        <details open className="rounded border border-border bg-muted/30 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground flex items-center gap-2">
-            <CheckCircle2 size={14} className="text-status-success" /> Request PEM — verified
-            PKCS#10 self-signature ({eeKeyAlgorithm})
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} className="text-status-success" /> Request PEM — verified
+              PKCS#10 self-signature ({eeKeyAlgorithm})
+            </span>
+          }
+          defaultOpen
+          className="rounded border border-border bg-muted/30 px-3"
+        >
           <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
             {csrPem}
           </pre>
-        </details>
+        </Expander>
       )}
 
       {pkcs7Pem && (
-        <details open className="rounded border border-border bg-muted/30 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground flex items-center gap-2">
-            <CheckCircle2 size={14} className="text-status-success" /> Response body — base64(PKCS#7
-            SignedData) containing 1 cert
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} className="text-status-success" /> Response body —
+              base64(PKCS#7 SignedData) containing 1 cert
+            </span>
+          }
+          defaultOpen
+          className="rounded border border-border bg-muted/30 px-3"
+        >
           <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
             {pkcs7Pem}
           </pre>
-        </details>
+        </Expander>
       )}
     </div>
   )
