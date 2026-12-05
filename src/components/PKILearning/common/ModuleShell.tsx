@@ -32,6 +32,7 @@ import {
   CardGrid,
   Chip,
   NextAction,
+  CompletionLine,
   PageTabBar,
   ReadingPage,
   RecordList,
@@ -339,6 +340,14 @@ function WorkshopStepperBody({
           stepId={parts[currentPart].id}
         />
       </div>
+
+      {/* R-Restraint / V6-5: quiet inline confirmation where a workshop step completes */}
+      {completedSteps.includes(parts[currentPart].id) && (
+        <CompletionLine
+          text={`Step done: ${parts[currentPart].title}`}
+          progress={`${visibleIndices.filter((i) => completedSteps.includes(parts[i].id)).length} of ${visibleIndices.length} in this workshop`}
+        />
+      )}
 
       {/* Back · Skip step · Next, and Finish on the last step (said once). Back and Next complete the
           step you leave as they always did; Skip step moves on without marking it done. */}
