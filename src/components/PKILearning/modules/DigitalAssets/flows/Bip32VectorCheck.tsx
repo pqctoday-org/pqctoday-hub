@@ -4,6 +4,7 @@ import { HDKey } from '@scure/bip32'
 import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import type { UseHSMResult } from '@/hooks/useHSM'
 import { hsm_extractKeyValue, hsm_importGenericSecret, type SoftHSMModule } from '@/wasm/softhsm'
@@ -94,76 +95,75 @@ export function Bip32VectorCheck({ hsm }: { hsm: UseHSMResult }) {
   }
 
   return (
-    <details className="glass-panel mb-4 p-4">
-      <summary className="cursor-pointer text-sm font-semibold text-foreground">
-        Compare a published BIP 32 example
-      </summary>
-      <div className="mt-3 space-y-3">
-        <p className="text-sm text-muted-foreground">
-          Use the public test seed from BIP 32. Index 1 has a published expected key. For other
-          non-hardened indices, the reference starts from the published parent public key.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          The software-token path reads the sample child scalar into JavaScript to compute its
-          compressed public key. The fixture uses publicly known keys.
-        </p>
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label htmlFor={inputId} className="mb-1 block text-sm font-medium">
-              Non-hardened child index
-            </label>
-            <Input
-              id={inputId}
-              inputMode="numeric"
-              value={indexText}
-              aria-invalid={!valid}
-              aria-describedby={!valid ? `${inputId}-range` : undefined}
-              onChange={(event) => {
-                setIndexText(event.target.value)
-                setResult(null)
-                setError('')
-              }}
-            />
-          </div>
-          <Button type="button" disabled={!valid} onClick={compare}>
-            Compare public keys
-          </Button>
-        </div>
-        {!valid && (
-          <p id={`${inputId}-range`} className="text-sm text-status-error">
-            Enter a whole index from 0 to 2,147,483,647.
+    <div className="glass-panel mb-4 p-4">
+      <Expander title="Compare a published BIP 32 example" className="border-b-0">
+        <div className="mt-3 space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Use the public test seed from BIP 32. Index 1 has a published expected key. For other
+            non-hardened indices, the reference starts from the published parent public key.
           </p>
-        )}
-        {error && <p role="alert">{error}</p>}
-        {result && (
-          <div role="status" className="space-y-2 rounded-lg border border-border p-3 text-sm">
-            <p className="font-semibold">
-              {result.matches ? 'Public keys match' : 'Public key comparison failed'}
-            </p>
-            <p>
-              Path {result.path} · {result.engine}
-            </p>
-            <dl className="space-y-1">
-              <dt>
-                {result.published
-                  ? 'Published child key'
-                  : 'Reference derived from the published parent'}
-              </dt>
-              <dd className="break-all font-mono text-xs">{result.expected}</dd>
-              <dt>Sample compressed public key</dt>
-              <dd className="break-all font-mono text-xs">{result.actual}</dd>
-            </dl>
+          <p className="text-xs text-muted-foreground">
+            The software-token path reads the sample child scalar into JavaScript to compute its
+            compressed public key. The fixture uses publicly known keys.
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label htmlFor={inputId} className="mb-1 block text-sm font-medium">
+                Non-hardened child index
+              </label>
+              <Input
+                id={inputId}
+                inputMode="numeric"
+                value={indexText}
+                aria-invalid={!valid}
+                aria-describedby={!valid ? `${inputId}-range` : undefined}
+                onChange={(event) => {
+                  setIndexText(event.target.value)
+                  setResult(null)
+                  setError('')
+                }}
+              />
+            </div>
+            <Button type="button" disabled={!valid} onClick={compare}>
+              Compare public keys
+            </Button>
           </div>
-        )}
-        <a
-          href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki#test-vector-1"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-primary underline"
-        >
-          BIP 32 test vector 1
-        </a>
-      </div>
-    </details>
+          {!valid && (
+            <p id={`${inputId}-range`} className="text-sm text-status-error">
+              Enter a whole index from 0 to 2,147,483,647.
+            </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {result && (
+            <div role="status" className="space-y-2 rounded-lg border border-border p-3 text-sm">
+              <p className="font-semibold">
+                {result.matches ? 'Public keys match' : 'Public key comparison failed'}
+              </p>
+              <p>
+                Path {result.path} · {result.engine}
+              </p>
+              <dl className="space-y-1">
+                <dt>
+                  {result.published
+                    ? 'Published child key'
+                    : 'Reference derived from the published parent'}
+                </dt>
+                <dd className="break-all font-mono text-xs">{result.expected}</dd>
+                <dt>Sample compressed public key</dt>
+                <dd className="break-all font-mono text-xs">{result.actual}</dd>
+              </dl>
+            </div>
+          )}
+          <a
+            href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki#test-vector-1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-primary underline"
+          >
+            BIP 32 test vector 1
+          </a>
+        </div>
+      </Expander>
+    </div>
   )
 }

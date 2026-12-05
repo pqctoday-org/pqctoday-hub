@@ -410,7 +410,9 @@ describe('Overlap picture', () => {
   it('keeps the table out of the text version of the diagram', () => {
     renderStep()
     const figure = screen.getByTestId('trust-venn')
-    const details = within(figure).getByText('Read the diagram as text').closest('details')!
+    const details = within(figure)
+      .getByRole('button', { name: /Read the diagram as text/ })
+      .closest('[data-fixed-line="expander"]')! as HTMLElement
     expect(within(details).queryByText(/PKCS#11/)).not.toBeInTheDocument()
   })
 

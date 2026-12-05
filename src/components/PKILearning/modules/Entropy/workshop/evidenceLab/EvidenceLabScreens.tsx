@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import type { Sp80090bResultRecord } from '@/wasm/entropy90b/resultRecord'
@@ -718,33 +719,35 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           results below show the other recorded conditions for the selected device.
         </p>
       </section>
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-semibold text-foreground cursor-pointer">
-          Other conditions for this device — precomputed native results (data not shipped)
-        </summary>
-        <p className="text-xs text-muted-foreground mt-2">
-          Native NIST tool ({manifest.nativeReference.platform}), parity run{' '}
-          {manifest.nativeReference.parityRunAt.slice(0, 10)}. These datasets stay in the private
-          evidence cache to keep the page small; the values are shown for comparison only.
-        </p>
-        <ul className="mt-2 space-y-2">
-          {rows.map((r) => (
-            <li key={r.parityId} className="text-xs">
-              <span className="text-foreground font-medium">
-                {r.kind} · {r.condition}
-              </span>
-              {r.source && <span className="text-muted-foreground"> · {r.source}</span>}
-              <span className="block font-mono text-foreground">
-                {comparisonValue(
-                  r,
-                  r.reducedSha256 ? manifest.nativeReference.bySha256[r.reducedSha256] : undefined
-                )}
-              </span>
-              <span className="block text-muted-foreground">{r.note}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <div className="glass-panel p-4">
+        <Expander
+          title="Other conditions for this device — precomputed native results (data not shipped)"
+          className="border-b-0"
+        >
+          <p className="text-xs text-muted-foreground mt-2">
+            Native NIST tool ({manifest.nativeReference.platform}), parity run{' '}
+            {manifest.nativeReference.parityRunAt.slice(0, 10)}. These datasets stay in the private
+            evidence cache to keep the page small; the values are shown for comparison only.
+          </p>
+          <ul className="mt-2 space-y-2">
+            {rows.map((r) => (
+              <li key={r.parityId} className="text-xs">
+                <span className="text-foreground font-medium">
+                  {r.kind} · {r.condition}
+                </span>
+                {r.source && <span className="text-muted-foreground"> · {r.source}</span>}
+                <span className="block font-mono text-foreground">
+                  {comparisonValue(
+                    r,
+                    r.reducedSha256 ? manifest.nativeReference.bySha256[r.reducedSha256] : undefined
+                  )}
+                </span>
+                <span className="block text-muted-foreground">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+        </Expander>
+      </div>
     </>
   )
 }
@@ -1223,17 +1226,17 @@ export const EsvReference: FC = () => (
           <p className="text-xs text-muted-foreground">
             Validation dates: {c.validationDates.join(', ')} · Lab: {c.lab}
           </p>
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer">
-              {c.operatingEnvironments.length} operating environments listed — show OS/hardware
-              combinations
-            </summary>
+          <Expander
+            compact
+            title={`${c.operatingEnvironments.length} operating environments listed — show OS/hardware combinations`}
+            className="text-xs text-muted-foreground"
+          >
             <ul className="list-disc pl-4 mt-2 space-y-1">
               {c.operatingEnvironments.map((environment) => (
                 <li key={environment}>{environment}</li>
               ))}
             </ul>
-          </details>
+          </Expander>
           {c.sourceNote && (
             <p className="text-xs text-muted-foreground">
               Source note: {c.sourceNote} See both public sources below.

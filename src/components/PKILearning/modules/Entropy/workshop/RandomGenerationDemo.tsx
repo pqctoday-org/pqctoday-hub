@@ -12,7 +12,14 @@ import {
   BookOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { NO_CHOICE_LABEL, OperationBar, SetupSheet, ValueCard, Verdict } from '@/components/grammar'
+import {
+  Expander,
+  NO_CHOICE_LABEL,
+  OperationBar,
+  SetupSheet,
+  ValueCard,
+  Verdict,
+} from '@/components/grammar'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { useToolParam } from '@/components/Playground/toolFrame/toolAddress'
 import { useToolOperation } from '@/components/Playground/toolFrame/toolSession'
@@ -273,15 +280,20 @@ const SourceCard: React.FC<{
           onCopy={(full) => void navigator.clipboard?.writeText(full)}
         />
         <BitMatrixGrid data={result.data} compact />
-        <details className="text-[10px] text-muted-foreground">
-          <summary className="cursor-pointer inline-flex items-center gap-1">
-            <Clock size={11} /> Generation timing
-          </summary>
+        <Expander
+          compact
+          title={
+            <span className="inline-flex items-center gap-1">
+              <Clock size={11} /> Generation timing
+            </span>
+          }
+          className="text-[10px] text-muted-foreground"
+        >
           <p className="mt-1">
             Observed in this browser: {formatTiming(result.timeMs)}. Speed does not establish
             unpredictability or security.
           </p>
-        </details>
+        </Expander>
       </>
     ) : (
       <div className="h-24 flex items-center justify-center text-muted-foreground text-sm">
@@ -794,72 +806,73 @@ export const RandomGenerationDemo: React.FC = () => {
             </div>
 
             {/* LCG parameter + seed breakdown */}
-            <details className="bg-muted/30 rounded-lg p-3">
-              <summary className="cursor-pointer text-xs font-medium text-foreground">
-                Inspect LCG parameters and exposed state
-              </summary>
-              <div className="mt-3 space-y-2">
-                <div className="flex items-baseline justify-between flex-wrap gap-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                    Recurrence: state = (a × state + c) mod m
-                  </p>
-                  <span className="text-[10px] text-muted-foreground italic">
-                    Numerical Recipes parameters (Knuth, The Art of Computer Programming, Volume 2 —
-                    Seminumerical Algorithms, 3rd ed., 1997)
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] text-muted-foreground uppercase">
-                      a (multiplier)
+            <div className="bg-muted/30 rounded-lg p-3">
+              <Expander compact title="Inspect LCG parameters and exposed state">
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-baseline justify-between flex-wrap gap-2">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      Recurrence: state = (a × state + c) mod m
+                    </p>
+                    <span className="text-[10px] text-muted-foreground italic">
+                      Numerical Recipes parameters (Knuth, The Art of Computer Programming, Volume 2
+                      — Seminumerical Algorithms, 3rd ed., 1997)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+                    <div className="space-y-0.5">
+                      <div className="text-[10px] text-muted-foreground uppercase">
+                        a (multiplier)
+                      </div>
+                      <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
                     </div>
-                    <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
+                    <div className="space-y-0.5">
+                      <div className="text-[10px] text-muted-foreground uppercase">
+                        c (increment)
+                      </div>
+                      <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="text-[10px] text-muted-foreground uppercase">m (modulus)</div>
+                      <div className="text-foreground">2³²</div>
+                    </div>
                   </div>
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] text-muted-foreground uppercase">c (increment)</div>
-                    <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] text-muted-foreground uppercase">m (modulus)</div>
-                    <div className="text-foreground">2³²</div>
-                  </div>
-                </div>
-                <p className="text-[10px] text-muted-foreground leading-snug border-t border-border/40 pt-2">
-                  NIST SP 800-90A Rev. 1 §10 specifies three DRBG mechanisms:{' '}
-                  <strong className="text-foreground">Hash_DRBG</strong>,{' '}
-                  <strong className="text-foreground">HMAC_DRBG</strong> and{' '}
-                  <strong className="text-foreground">CTR_DRBG</strong>. An LCG is not one of them,
-                  so it is not an approved DRBG. Each state is a fixed linear function of the
-                  previous one, so anyone who learns the state can compute every later output.
-                </p>
-                <div className="border-t border-border/50 pt-2 space-y-1.5">
-                  <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
-                    <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
-                      Seed
-                    </span>
-                    <span className="text-warning">
-                      0x{lcgState.seed.toString(16).padStart(8, '0')}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      = Date.now() &amp; 0xFFFFFFFF
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-warning leading-snug">
-                    Date.now() has ~1ms resolution — an attacker who knows the approximate
-                    generation time can enumerate ≤ 86,400,000 candidates per day, making
-                    brute-force trivial on any modern CPU.
+                  <p className="text-[10px] text-muted-foreground leading-snug border-t border-border/40 pt-2">
+                    NIST SP 800-90A Rev. 1 §10 specifies three DRBG mechanisms:{' '}
+                    <strong className="text-foreground">Hash_DRBG</strong>,{' '}
+                    <strong className="text-foreground">HMAC_DRBG</strong> and{' '}
+                    <strong className="text-foreground">CTR_DRBG</strong>. An LCG is not one of
+                    them, so it is not an approved DRBG. Each state is a fixed linear function of
+                    the previous one, so anyone who learns the state can compute every later output.
                   </p>
-                  <div className="flex items-baseline gap-2 text-xs font-mono">
-                    <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
-                      State
-                    </span>
-                    <span className="text-foreground">
-                      0x{lcgState.finalState.toString(16).padStart(8, '0')}
-                    </span>
+                  <div className="border-t border-border/50 pt-2 space-y-1.5">
+                    <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
+                      <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
+                        Seed
+                      </span>
+                      <span className="text-warning">
+                        0x{lcgState.seed.toString(16).padStart(8, '0')}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        = Date.now() &amp; 0xFFFFFFFF
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-warning leading-snug">
+                      Date.now() has ~1ms resolution — an attacker who knows the approximate
+                      generation time can enumerate ≤ 86,400,000 candidates per day, making
+                      brute-force trivial on any modern CPU.
+                    </p>
+                    <div className="flex items-baseline gap-2 text-xs font-mono">
+                      <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
+                        State
+                      </span>
+                      <span className="text-foreground">
+                        0x{lcgState.finalState.toString(16).padStart(8, '0')}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </details>
+              </Expander>
+            </div>
 
             {!showPrediction ? (
               <Button variant="outline" size="sm" onClick={handlePredictNext}>

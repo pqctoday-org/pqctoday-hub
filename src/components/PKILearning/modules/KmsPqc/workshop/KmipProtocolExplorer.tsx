@@ -637,7 +637,9 @@ const ReadinessChecklist: React.FC = () => {
               >
                 <div
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                    checked.has(item.id) ? 'bg-success border-success text-black' : 'border-border'
+                    checked.has(item.id)
+                      ? 'bg-success border-success text-success-foreground'
+                      : 'border-border'
                   }`}
                 >
                   {checked.has(item.id) && <CheckCircle2 size={12} />}

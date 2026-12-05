@@ -674,8 +674,8 @@ const SolanaHardProblem: React.FC = () => (
         and said it would be reopened if there is more demand, pointing to an existing Falcon
         implementation that runs as an on-chain (SBF) programme. A commenter in the thread says
         Falcon-512 and Hawk-512 verifiers already exist as on-chain programmes and work without
-        protocol changes, and that a Keccak-p1600 syscall (#563) is planned instead to speed up many
-        such signature schemes. (HAWK has since been withdrawn from the NIST process after a
+        protocol changes, and that a Keccak-p1600 syscall (no. 563) is planned instead to speed up
+        many such signature schemes. (HAWK has since been withdrawn from the NIST process after a
         key-recovery attack.) Approaches that have been discussed include:
       </p>
       <ul className="text-xs text-muted-foreground space-y-2">

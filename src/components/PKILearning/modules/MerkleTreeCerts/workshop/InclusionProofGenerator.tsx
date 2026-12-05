@@ -335,10 +335,10 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                                   annotation.type === 'selected'
                                     ? 'bg-primary text-primary-foreground'
                                     : annotation.type === 'provided'
-                                      ? 'bg-warning text-black'
+                                      ? 'bg-warning text-warning-foreground'
                                       : annotation.type === 'root'
                                         ? 'bg-accent text-accent-foreground'
-                                        : 'bg-success text-black'
+                                        : 'bg-success text-success-foreground'
                                 }`}
                                 title={annotation.label}
                               >

@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react'
 import { Calculator, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   estimateDEKCount,
   estimateKEKCount,
@@ -285,10 +286,11 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           after 2035 is High. These are illustrative bands, not a quantum-arrival forecast or an
           organization-specific HNDL risk assessment.
         </p>
-        <details className="text-xs text-muted-foreground mt-3">
-          <summary className="cursor-pointer font-medium">
-            Illustrative calculation assumptions
-          </summary>
+        <Expander
+          compact
+          title="Illustrative calculation assumptions"
+          className="text-xs text-muted-foreground mt-3"
+        >
           <p className="mt-2">
             The existing model assigns one DEK per decimal GB plus ten shards per model; KEKs are
             one root per region plus one per model per region. Daily KMS operations add one per
@@ -301,7 +303,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             production tools, inventory actual shards and key hierarchy, and measure caching,
             rotation and connection reuse before sizing.
           </p>
-        </details>
+        </Expander>
       </div>
 
       {/* Migration phases */}

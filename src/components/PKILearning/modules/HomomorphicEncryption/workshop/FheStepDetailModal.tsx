@@ -108,7 +108,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
             exit={{ opacity: 0 }}
             onClick={onClose}
             aria-hidden="true"
-            className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 embed-backdrop bg-black/60 backdrop-blur-sm`}
+            className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 embed-backdrop bg-scrim/60 backdrop-blur-sm`}
             style={{ zIndex: 9998 }}
           />
           <div

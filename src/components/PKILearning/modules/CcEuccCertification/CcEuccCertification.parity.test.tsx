@@ -129,10 +129,11 @@ describe('CcEuccCertification scaffold contract (build spec §4)', () => {
         <CcEuSections.CcContinuity />
       </MemoryRouter>
     )
-    const history = screen
-      .getByText('Optional history: why EN 419221-5 appears as both v0.15 and v1.0')
-      .closest('details')
-    expect(history).not.toHaveAttribute('open')
+    const toggle = screen.getByRole('button', {
+      name: 'Optional history: why EN 419221-5 appears as both v0.15 and v1.0',
+    })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    const history = toggle.closest('[data-fixed-line="expander"]')! as HTMLElement
     expect(history).toHaveTextContent('16 December 2016')
     expect(history).toHaveTextContent('18 May 2020')
     expect(history).toHaveTextContent('not a particular HSM product')

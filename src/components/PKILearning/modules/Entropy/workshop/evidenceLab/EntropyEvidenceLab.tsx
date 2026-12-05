@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { ChevronLeft, ChevronRight, Microscope } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { runSp80090b } from '@/wasm/entropy90b/estimatorClient'
 import type { DatasetProvenance } from '@/wasm/entropy90b/resultRecord'
@@ -666,24 +667,28 @@ export const EntropyEvidenceLab: FC = () => {
       </header>
 
       {noteDrafts.length > 0 && (
-        <details className="rounded border border-border p-3">
-          <summary>Previous conclusion drafts ({noteDrafts.length})</summary>
-          <p className="text-sm">
-            These drafts belong to their original datasets and tracks. They are not conclusions for
-            the current case. Drafts remain available in this open lab session.
-          </p>
-          {noteDrafts.map((draft, index) => (
-            <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
-              <h4>
-                {draft.title} — {draft.track ?? 'Track not selected'}
-              </h4>
-              <p className="break-all text-xs">
-                Dataset SHA-256: {draft.datasetSha256 ?? 'Not loaded when drafted'}
-              </p>
-              <pre className="whitespace-pre-wrap text-sm">{draft.note}</pre>
-            </article>
-          ))}
-        </details>
+        <div className="rounded border border-border p-3">
+          <Expander
+            title={`Previous conclusion drafts (${noteDrafts.length})`}
+            className="border-b-0"
+          >
+            <p className="text-sm">
+              These drafts belong to their original datasets and tracks. They are not conclusions
+              for the current case. Drafts remain available in this open lab session.
+            </p>
+            {noteDrafts.map((draft, index) => (
+              <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
+                <h4>
+                  {draft.title} — {draft.track ?? 'Track not selected'}
+                </h4>
+                <p className="break-all text-xs">
+                  Dataset SHA-256: {draft.datasetSha256 ?? 'Not loaded when drafted'}
+                </p>
+                <pre className="whitespace-pre-wrap text-sm">{draft.note}</pre>
+              </article>
+            ))}
+          </Expander>
+        </div>
       )}
       <nav aria-label="Evidence lab steps">
         <ol className="flex flex-wrap gap-1.5">
