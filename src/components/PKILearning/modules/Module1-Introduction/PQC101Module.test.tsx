@@ -83,7 +83,19 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
       .map((el) => el.getAttribute('data-claim'))
       .filter((id): id is string => Boolean(id))
       .filter((id) => id !== 'FA-00')
-    expect(actions).toEqual(['FA-01', 'FA-02', 'FA-03', 'FA-04', 'FA-05', 'FA-06'])
+    expect(actions).toEqual([
+      'FA-01',
+      'FA-02',
+      'FA-03',
+      'FA-04',
+      'FA-05',
+      'FA-06',
+      'FA-07',
+      'FA-08',
+      'FA-09',
+    ])
+    expect(flat(container)).toMatch(/pairing-based cryptography/)
+    expect(flat(container)).toMatch(/minimum 3072-bit modulus/)
     expect(flat(container)).toMatch(/1\. Inventory where cryptography is currently used/)
     expect(flat(container)).toMatch(/PP-26-4956/)
   })
