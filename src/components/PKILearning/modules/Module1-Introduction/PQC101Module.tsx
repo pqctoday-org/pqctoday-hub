@@ -4,19 +4,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { usePersonaStore } from '@/store/usePersonaStore'
 import { timelineMilestones } from './content'
-import {
-  AlertTriangle,
-  ArrowRight,
-  Shield,
-  Users,
-  GraduationCap,
-  Lightbulb,
-  ChevronRight,
-  UserCircle,
-  Pencil,
-} from 'lucide-react'
+import { AlertTriangle, Shield, Lightbulb, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChoosePqcOperation } from './ChoosePqcOperation'
 import { useDeepLinkTarget } from '@/components/PKILearning/common/LearnSection'
@@ -442,209 +431,6 @@ const Step4WhoNeedsToAct: React.FC = () => {
   )
 }
 
-const PERSONA_LABELS: Record<string, string> = {
-  executive: 'Executive / Business Leader',
-  grc: 'GRC / Risk & Compliance',
-  developer: 'Developer / Engineer',
-  architect: 'Security Architect',
-  researcher: 'Researcher / Academic',
-  ops: 'IT Ops / DevOps',
-  curious: 'Curious / General Reader',
-  'cert-engineer': 'Certification / Validation Engineer',
-}
-const LEVEL_LABELS: Record<string, string> = {
-  new: 'New to PQC',
-  basics: 'Know the Basics',
-  expert: 'Expert',
-}
-const REGION_LABELS: Record<string, string> = {
-  americas: 'Americas',
-  eu: 'Europe',
-  apac: 'Asia-Pacific',
-  global: 'Global',
-}
-
-const Step5NextSteps: React.FC = () => {
-  const { selectedPersona, experienceLevel, selectedRegion, selectedIndustries } = usePersonaStore()
-  const hasProfile = !!(selectedPersona || experienceLevel)
-
-  const paths = [
-    {
-      role: 'Security Engineer',
-      icon: Shield,
-      description: 'Hands-on algorithm testing and OpenSSL operations',
-      links: [
-        { label: 'PQC algorithms lesson', path: '/learn/pqc-algorithms' },
-        { label: 'Crypto Playground', path: '/playground' },
-        { label: 'OpenSSL Studio', path: '/openssl' },
-      ],
-    },
-    {
-      role: 'Risk / Compliance Officer',
-      icon: AlertTriangle,
-      description: 'Compliance tracking, threat analysis, and migration planning',
-      links: [
-        { label: 'Compliance Tracker', path: '/compliance' },
-        { label: 'Migration program lesson', path: '/learn/migration-program' },
-        { label: 'Migration Guide', path: '/migrate' },
-      ],
-    },
-    {
-      role: 'Student / Learner',
-      icon: GraduationCap,
-      description: 'Deep-dive courses on PKI, TLS, 5G, digital identity',
-      links: [
-        { label: 'Quantum threats lesson', path: '/learn/quantum-threats' },
-        { label: 'PQC algorithms lesson', path: '/learn/pqc-algorithms' },
-        { label: 'TLS 1.3 Basics', path: '/learn/tls-basics' },
-      ],
-    },
-    {
-      role: 'Manager / Executive',
-      icon: Users,
-      description: 'High-level overview, timelines, and industry impacts',
-      links: [
-        { label: 'Migration Timeline', path: '/timeline' },
-        { label: 'Threat Dashboard', path: '/threats' },
-        { label: 'Industry Leaders', path: '/leaders' },
-      ],
-    },
-  ]
-
-  return (
-    <div className="space-y-6">
-      {/* Persona profile card */}
-      {hasProfile ? (
-        <div className="glass-panel p-5 border border-primary/20 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <UserCircle size={18} className="text-primary" />
-              <span className="font-semibold text-foreground text-sm">Your Profile</span>
-            </div>
-            <Link
-              to="/?picker=open"
-              className="flex items-center gap-1.5 text-xs text-primary hover:underline"
-            >
-              <Pencil size={12} />
-              Update profile
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            {selectedPersona && (
-              <div className="flex flex-col gap-0.5">
-                <span className="text-muted-foreground">Role</span>
-                <span className="text-foreground font-medium">
-                  {PERSONA_LABELS[selectedPersona]}
-                </span>
-              </div>
-            )}
-            {experienceLevel && (
-              <div className="flex flex-col gap-0.5">
-                <span className="text-muted-foreground">Level</span>
-                <span className="text-foreground font-medium">{LEVEL_LABELS[experienceLevel]}</span>
-              </div>
-            )}
-            {selectedRegion && selectedRegion !== 'global' && (
-              <div className="flex flex-col gap-0.5">
-                <span className="text-muted-foreground">Region</span>
-                <span className="text-foreground font-medium">{REGION_LABELS[selectedRegion]}</span>
-              </div>
-            )}
-            {selectedIndustries[0] && (
-              <div className="flex flex-col gap-0.5">
-                <span className="text-muted-foreground">Industry</span>
-                <span className="text-foreground font-medium">{selectedIndustries[0]}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="glass-panel p-4 border border-border flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <UserCircle size={16} className="text-muted-foreground" />
-            <span>No profile set — personalise your learning journey</span>
-          </div>
-          <Link
-            to="/?picker=open"
-            className="flex items-center gap-1.5 text-xs text-primary hover:underline shrink-0"
-          >
-            <Pencil size={12} />
-            Set profile
-          </Link>
-        </div>
-      )}
-
-      <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.nextSteps.intro}</p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {paths.map((p) => (
-          <div key={p.role} className="glass-panel p-5 hover:border-primary/30 transition-colors">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 rounded-full bg-primary/10">
-                <p.icon className="text-primary" size={20} />
-              </div>
-              <h4 className="font-semibold text-foreground">{p.role}</h4>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">{p.description}</p>
-            <div className="space-y-2">
-              {p.links.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className="flex items-center gap-2 text-sm text-primary hover:underline"
-                >
-                  <ArrowRight size={14} />
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Deep Dive Topics */}
-      <div className="glass-panel p-5">
-        <h4 className="font-semibold text-foreground mb-3">Deep Dive Topics</h4>
-        <div className="space-y-2">
-          <Link
-            to="/learn/quantum-threats"
-            className="flex items-center gap-2 text-sm text-primary hover:underline"
-          >
-            <ArrowRight size={14} />
-            Deep dive into quantum attack mechanics
-          </Link>
-          <Link
-            to="/learn/hybrid-crypto"
-            className="flex items-center gap-2 text-sm text-primary hover:underline"
-          >
-            <ArrowRight size={14} />
-            Learn hybrid/composite cryptography
-          </Link>
-          <Link
-            to="/learn/crypto-agility"
-            className="flex items-center gap-2 text-sm text-primary hover:underline"
-          >
-            <ArrowRight size={14} />
-            Master crypto-agile architecture
-          </Link>
-          <Link
-            to="/learn/ai-crypto-attacks"
-            className="flex items-center gap-2 text-sm text-primary hover:underline"
-          >
-            <ArrowRight size={14} />
-            Follow what AI models can and cannot do against cryptography
-          </Link>
-        </div>
-      </div>
-
-      <div className="glass-panel p-5 border-l-4 border-l-status-success text-center">
-        <p className="text-status-success font-semibold mb-1">You have completed PQC 101</p>
-        <p className="text-sm text-muted-foreground">{LESSON_TEXT.nextSteps.done}</p>
-      </div>
-    </div>
-  )
-}
-
 /** Learn sections in step order; must match the manifest's `learnSections[].id`. */
 const STEP_SECTIONS = [
   'quantum-threat',
@@ -654,7 +440,6 @@ const STEP_SECTIONS = [
   'timeline',
   'readiness',
   'first-actions',
-  'next-steps',
 ] as const
 
 export const PQC101Module: React.FC = () => {
@@ -737,12 +522,6 @@ export const PQC101Module: React.FC = () => {
       section: STEP_SECTIONS[6],
       title: 'Where to Start',
       component: <StepFirstActions />,
-    },
-    {
-      id: 'next-steps',
-      section: STEP_SECTIONS[7],
-      title: 'Your Next Steps',
-      component: <Step5NextSteps />,
     },
   ]
 

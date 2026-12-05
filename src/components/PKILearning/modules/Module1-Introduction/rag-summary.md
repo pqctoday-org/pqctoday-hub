@@ -2,7 +2,7 @@
 
 ## Overview
 
-PQC 101 is the introductory learning module for PQC, updated for late 2026. It explains why current public-key algorithms (RSA, Diffie-Hellman (DH), ECDH, ECDSA, and EdDSA) are vulnerable to a sufficiently large, fault-tolerant quantum computer, introduces the NIST PQC standards, summarizes the 2026 policy and advisory shifts, and outlines a practical starting order. The lesson is organized into eight sections: Quantum Threat, The Building Blocks, PQC Algorithms, Why the pace changed in 2026, Global Migration Timeline, Organizational Readiness, Where to start, and Your Next Steps.
+PQC 101 is the introductory learning module for PQC, updated for late 2026. It explains why current public-key algorithms (RSA, Diffie-Hellman (DH), ECDH, ECDSA, and EdDSA) are vulnerable to a sufficiently large, fault-tolerant quantum computer, introduces the NIST PQC standards, summarizes the 2026 policy and advisory shifts, and outlines a practical starting order. The lesson is organized into seven sections: Quantum Threat, The Building Blocks, PQC Algorithms, Why the pace changed in 2026, Global Migration Timeline, Organizational Readiness, and Where to start.
 
 ## Key Concepts
 

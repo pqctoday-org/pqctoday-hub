@@ -1818,10 +1818,6 @@
       {
         "id": "first-actions",
         "label": "Where to Start"
-      },
-      {
-        "id": "next-steps",
-        "label": "Your Next Steps"
       }
     ],
     "network-security-pqc": [

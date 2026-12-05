@@ -26,8 +26,8 @@ const lessonOfLm = new Map(Object.entries(LM_ID_MAP).map(([lesson, lm]) => [lm, 
 const entries = Object.entries(LEARN_TAKEAWAYS)
 
 describe('approved Learn takeaways', () => {
-  it('has the 181 approved sentences', () => {
-    expect(entries).toHaveLength(181)
+  it('has the 180 approved sentences', () => {
+    expect(entries).toHaveLength(180)
   })
 
   it('every key names a section record of the knowledge file, in a lesson that has that section', () => {
@@ -63,7 +63,7 @@ describe('approved Learn takeaways', () => {
       expect(SECTION_SLOTS[lesson]?.[section]?.takeaway, key).toBe(text)
       count++
     }
-    expect(count).toBe(181)
+    expect(count).toBe(180)
   })
 
   it('a key that names no lesson is left out, never guessed at', () => {
