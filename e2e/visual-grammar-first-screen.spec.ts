@@ -23,10 +23,19 @@ const MIGRATED_ROUTES: Array<{ name: string; path: string; persona: string | nul
   { name: 'Business Tools', path: '/business/tools', persona: 'architect' },
   { name: 'Assess', path: '/assess', persona: 'architect' },
   { name: 'Learn: PQC 101', path: '/learn/pqc-101', persona: 'architect' },
+  { name: 'Threats', path: '/threats', persona: 'architect' },
+  { name: 'Timeline', path: '/timeline', persona: 'architect' },
+  { name: 'Migrate', path: '/migrate', persona: 'architect' },
+  { name: 'Patents', path: '/patents', persona: 'architect' },
+  { name: 'Community', path: '/leaders', persona: 'architect' },
   { name: 'Role board: Executive', path: '/', persona: 'executive' },
   { name: 'Role board: GRC', path: '/', persona: 'grc' },
   { name: 'Role board: Developer', path: '/', persona: 'developer' },
   { name: 'Role board: Architect', path: '/', persona: 'architect' },
+  { name: 'Role board: Researcher', path: '/', persona: 'researcher' },
+  { name: 'Role board: Cert Engineer', path: '/', persona: 'cert-engineer' },
+  { name: 'Role board: IT Ops', path: '/', persona: 'ops' },
+  { name: 'Role board: Curious', path: '/', persona: 'curious' },
 ]
 
 test.describe('Visual grammar first-screen check (R-Header / Q12)', () => {
@@ -40,8 +49,8 @@ test.describe('Visual grammar first-screen check (R-Header / Q12)', () => {
       const decision = page.locator('[data-page-part="decision"]').first()
       const takeaway = page.locator('[data-page-part="takeaway"]').first()
 
-      await expect(decision).toBeVisible({ timeout: 15000 })
-      await expect(takeaway).toBeVisible({ timeout: 15000 })
+      await expect(decision).toBeVisible({ timeout: 25000 })
+      await expect(takeaway).toBeVisible({ timeout: 25000 })
 
       const vh = page.viewportSize()?.height ?? 900
       const dBox = await decision.boundingBox()

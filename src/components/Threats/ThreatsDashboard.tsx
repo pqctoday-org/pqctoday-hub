@@ -39,6 +39,8 @@ import {
   StatTiles,
   ViewSwitch,
   verbLabel,
+  LearningFrame,
+  NextAction,
   type ActiveFilter,
   type ChipProps,
   type DataColumn,
@@ -50,6 +52,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { TrustScoreBadge } from '@/components/ui/TrustScoreBadge'
 import { threatsHeading, threatsNotice } from '@/components/cataloguePageCopy'
+import { PILOT_THREATS } from '@/data/pilotGrammarCopy'
 import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -1830,7 +1833,9 @@ export const ThreatsDashboard: React.FC<{
   // ── The header: eyebrow, title, one line, the count and the For-you line ──
   const header = simEmbed ? null : (
     <PageHeader
-      {...threatsHeading}
+      title={threatsHeading.title}
+      decision={PILOT_THREATS.decision}
+      takeaway={PILOT_THREATS.takeaway}
       titleClassName="page-title"
       count={{ value: threatsData.length, unit: 'records' }}
       forYou={forYou}
@@ -1841,6 +1846,7 @@ export const ThreatsDashboard: React.FC<{
   const notice = simEmbed ? null : (
     <>
       <NoticeLine
+        compact
         text={threatsNotice}
         more={
           <div className="flex flex-col gap-2">
@@ -2010,6 +2016,15 @@ export const ThreatsDashboard: React.FC<{
         className={cn('animate-fade-in pb-24', phoneGutter)}
         header={header}
         notice={notice}
+        learningFrame={
+          simEmbed ? undefined : (
+            <LearningFrame
+              variant="light"
+              establishes={PILOT_THREATS.learningFrame.establishes}
+              doesNot={PILOT_THREATS.learningFrame.doesNot}
+            />
+          )
+        }
         filters={filters}
         activeFilters={{ filters: activeFilters, onClearAll: clearAllFilters }}
         roleNarrowing={
@@ -2030,6 +2045,14 @@ export const ThreatsDashboard: React.FC<{
             {!isPhone && showIndustryChart && industryChart}
             {listBlock}
           </div>
+        }
+        nextAction={
+          simEmbed ? undefined : (
+            <NextAction
+              hubStep={PILOT_THREATS.nextAction.hubStep}
+              ownToolsStep={PILOT_THREATS.nextAction.ownToolsStep}
+            />
+          )
         }
         sections={sections}
         viewer={

@@ -215,3 +215,89 @@ export const PILOT_ROLE_BOARDS: Record<
       'Check whether your browser, password manager or workplace has a post-quantum migration plan.',
   },
 }
+
+export const PILOT_THREATS = {
+  decision:
+    'Your decision: which quantum threat scenarios and sector exposures warrant immediate planning.',
+  takeaway:
+    'Filter by record type and sector first to separate harvest-now-decrypt-later risks from policy milestones and implementation weaknesses.',
+  learningFrame: {
+    establishes:
+      'Documented threat scenarios, policy signals and implementation weaknesses linked to cited sources.',
+    doesNot: 'Prove an active exploit against your systems or replace an internal threat model.',
+  },
+  nextAction: {
+    hubStep: { label: 'Open the lesson: Quantum threats', href: '/learn/quantum-threats' },
+    ownToolsStep:
+      'Map your longest-lived confidential data stores against the sector threats listed here.',
+  },
+} as const
+
+export const PILOT_TIMELINE = {
+  decision: 'Your decision: which regulatory and standards milestones set your migration deadline.',
+  takeaway:
+    'Compare published national and international timelines side by side; open any milestone to verify its source and binding status.',
+  learningFrame: {
+    establishes:
+      'Published post-quantum migration milestones, deprecation targets and standardisation dates by jurisdiction.',
+    doesNot:
+      'Determine legal enforcement dates for your specific organisation or replace legal counsel.',
+  },
+  nextAction: {
+    hubStep: { label: 'Open Compliance rules & standards', href: '/compliance' },
+    ownToolsStep:
+      'Align your internal refresh calendar with the earliest binding milestone in your operating jurisdictions.',
+  },
+} as const
+
+export const PILOT_MIGRATE = {
+  decision:
+    'Your decision: which PQC-capable products exist for your stack and what proof backs each claim.',
+  takeaway:
+    'Filter by layer and status to check documented PQC support and verification evidence before sequencing replacements.',
+  learningFrame: {
+    establishes:
+      'Catalogued product PQC support claims, cited vendor documentation and illustrative migration sequences.',
+    doesNot:
+      'Constitute product endorsement, procurement approval or verified interoperability in your environment.',
+  },
+  nextAction: {
+    hubStep: { label: 'Open PQC Risk Assessment', href: '/assess' },
+    ownToolsStep:
+      'Request FIPS 140-3 / ACVP validation status and PQC roadmaps directly from your incumbent vendors.',
+  },
+} as const
+
+export const PILOT_PATENTS = {
+  decision:
+    'Your decision: where post-quantum patent filings concentrate across algorithm families and offices.',
+  takeaway:
+    'Review sourced patent publications by algorithm family and filing office; treat counts as bibliography, not legal clearance.',
+  learningFrame: {
+    establishes:
+      'Sourced patent publication and application records grouped by algorithm family and filing office.',
+    doesNot: 'Provide legal advice, patent-validity analysis or freedom-to-operate clearance.',
+  },
+  nextAction: {
+    hubStep: { label: 'Compare algorithms & standards', href: '/algorithms' },
+    ownToolsStep:
+      'Consult IP counsel before adopting non-standardised or encumbered post-quantum constructions.',
+  },
+} as const
+
+export const PILOT_COMMUNITY = {
+  decision:
+    'Your decision: which researchers, standards authors and practitioners publish in the areas you track.',
+  takeaway:
+    'Browse people cited in post-quantum standards, research and implementation sources, filtered by sector and region.',
+  learningFrame: {
+    establishes:
+      'Publicly cited contributors in PQC standards, research and implementations, with opt-in consent controls.',
+    doesNot: 'Imply endorsement of PQC Today or represent a complete directory of the field.',
+  },
+  nextAction: {
+    hubStep: { label: 'Explore the PQC Library', href: '/library' },
+    ownToolsStep:
+      'Follow the working-group mailing lists (IETF PQUIP, NIST PQC Forum) relevant to your stack.',
+  },
+} as const
