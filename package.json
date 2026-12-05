@@ -132,13 +132,14 @@
     "audit:vector-reachability": "tsx scripts/ci/check-vector-reachability.ts"
   },
   "overrides": {
+    "ws": "^8.23.1",
     "adm-zip": "^0.6.1",
     "esbuild": "^0.28.1",
     "serialize-javascript": ">=7.0.3",
     "uuid": "^14.0.0",
     "sharp": "^0.35.5",
     "monaco-editor": {
-      "dompurify": "3.4.17"
+      "dompurify": "3.5.1"
     },
     "mermaid": {
       "katex": "0.18.2"
@@ -190,7 +191,7 @@
     "react-ga4": "^2.1.0",
     "react-hot-toast": "^2.6.1",
     "react-markdown": "^10.1.0",
-    "react-router": "^8.4.0",
+    "react-router": "^8.5.3",
     "recharts": "^3.10.1",
     "reflect-metadata": "^0.2.2",
     "remark-gfm": "^4.0.1",
