@@ -5,7 +5,6 @@ import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { NIST_DEPRECATION } from '@/data/regulatoryTimelines'
 import { timelineMilestones } from './content'
 import {
   AlertTriangle,
@@ -24,6 +23,8 @@ import { useDeepLinkTarget } from '@/components/PKILearning/common/LearnSection'
 import { SectionReadControl } from '@/components/PKILearning/common/SectionReadControl'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { BUILDING_BLOCKS_SECTION } from './data/buildingBlocksSection'
+import { FIRST_ACTIONS_SECTION, WHY_NOW_SECTION } from './data/sourcedSections'
+import { LESSON_TEXT } from './data/lessonText'
 
 const MODULE_ID = 'pqc-101'
 
@@ -35,17 +36,7 @@ const Step1WhyPQC: React.FC = () => {
           <AlertTriangle className="text-destructive shrink-0 mt-1" size={24} />
           <div>
             <h3 className="text-lg font-bold text-foreground mb-2">The Quantum Threat</h3>
-            <p className="text-muted-foreground leading-relaxed">
-              Today&apos;s most widely used encryption —{' '}
-              <InlineTooltip term="RSA">RSA</InlineTooltip> and{' '}
-              <InlineTooltip term="Elliptic Curve Cryptography">ECC</InlineTooltip> — relies on math
-              problems that are extremely hard for classical computers. But{' '}
-              <strong>quantum computers</strong> using an algorithm called{' '}
-              <strong>
-                <InlineTooltip term="Shor's Algorithm">Shor&apos;s Algorithm</InlineTooltip>
-              </strong>{' '}
-              can solve these problems exponentially faster.
-            </p>
+            <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.threat.intro}</p>
           </div>
         </div>
       </div>
@@ -57,32 +48,14 @@ const Step1WhyPQC: React.FC = () => {
             What&apos;s at risk?
           </h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-start gap-2">
-              <ChevronRight size={14} className="shrink-0 mt-1 text-primary" />
-              <span>
-                <strong>Online banking & payments</strong> — TLS connections use RSA/ECC
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <ChevronRight size={14} className="shrink-0 mt-1 text-primary" />
-              <span>
-                <strong>Government & military secrets</strong> — classified data encrypted with RSA
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <ChevronRight size={14} className="shrink-0 mt-1 text-primary" />
-              <span>
-                <strong>Medical records & personal data</strong> — long-lived data at risk from
-                &ldquo;Harvest Now, Decrypt Later&rdquo;
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <ChevronRight size={14} className="shrink-0 mt-1 text-primary" />
-              <span>
-                <strong>Digital signatures & code signing</strong> — firmware and software updates{' '}
-                <em>(HNFL risk)</em>
-              </span>
-            </li>
+            {LESSON_TEXT.threat.riskBullets.map((bullet) => (
+              <li key={bullet.bold} className="flex items-start gap-2">
+                <ChevronRight size={14} className="shrink-0 mt-1 text-primary" />
+                <span>
+                  <strong>{bullet.bold}</strong> {bullet.rest}
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
         <div className="flex flex-col gap-4">
@@ -142,9 +115,12 @@ const Step1WhyPQC: React.FC = () => {
               that evidence proves depends on what was preserved and on the relying party&apos;s
               policy, so old signatures do not all become forgeable or repudiable automatically.
             </p>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               HNDL targets <em>confidentiality</em>; signature attacks target{' '}
               <em>authenticity and integrity</em>.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {LESSON_TEXT.threat.nsaNote}
             </p>
           </div>
         </div>
@@ -186,16 +162,7 @@ const Step2WhatsChanging: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground leading-relaxed">
-        <InlineTooltip term="NIST">NIST</InlineTooltip> (the U.S. National Institute of Standards
-        and Technology) has been running a multi-year competition to standardize{' '}
-        <strong>
-          <InlineTooltip term="Post-Quantum Cryptography">Post-Quantum Cryptography</InlineTooltip>{' '}
-          (PQC)
-        </strong>{' '}
-        algorithms designed to resist known attacks by classical and quantum computers. The first
-        standards were published in <strong>August 2024</strong>.
-      </p>
+      <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.algorithms.intro}</p>
 
       <div className="glass-panel p-5">
         <h4 className="font-semibold text-foreground mb-4">The Transition at a Glance</h4>
@@ -261,12 +228,59 @@ const Step2WhatsChanging: React.FC = () => {
         ))}
       </div>
 
+      <div className="glass-panel p-5 space-y-3 text-sm text-muted-foreground">
+        <p>{LESSON_TEXT.algorithms.statusNote}</p>
+        <p>
+          {LESSON_TEXT.algorithms.hybridNote}{' '}
+          <Link to="/learn/hybrid-crypto" className="text-primary hover:underline">
+            Open the Hybrid cryptography lesson
+          </Link>
+        </p>
+        <p>
+          {LESSON_TEXT.algorithms.deeperNote}{' '}
+          <Link to="/learn/pqc-algorithms" className="text-primary hover:underline">
+            Open the PQC algorithms lesson
+          </Link>
+        </p>
+      </div>
+
       <p className="text-sm text-muted-foreground text-right mt-4">
         Use the <strong>Next →</strong> button below to continue.
       </p>
     </div>
   )
 }
+
+const StepWhyNow: React.FC = () => (
+  <div className="space-y-6">
+    <SourcedSectionBody section={WHY_NOW_SECTION} />
+    <div className="glass-panel p-4 border-l-4 border-l-status-warning">
+      <p className="text-sm text-muted-foreground">
+        {LESSON_TEXT.whyNow.readingNote}{' '}
+        <Link to="/learn/ai-crypto-attacks" className="text-primary hover:underline">
+          Open the AI as an attacker of cryptography lesson
+        </Link>
+      </p>
+    </div>
+  </div>
+)
+
+const StepFirstActions: React.FC = () => (
+  <div className="space-y-6">
+    <SourcedSectionBody section={FIRST_ACTIONS_SECTION} />
+    <div className="glass-panel p-4 space-y-2 text-sm text-muted-foreground">
+      <p>{LESSON_TEXT.firstActions.closing}</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link to="/learn/migration-program" className="text-primary hover:underline">
+          Open the Migration program lesson
+        </Link>
+        <Link to="/learn/cbom" className="text-primary hover:underline">
+          Open the CBOM lesson
+        </Link>
+      </p>
+    </div>
+  </div>
+)
 
 const Step3Timeline: React.FC = () => {
   // Rendered from the module's own content.ts rather than a second hardcoded
@@ -275,14 +289,10 @@ const Step3Timeline: React.FC = () => {
   // duplicate list, which had silently fallen three milestones behind.)
   const milestones = timelineMilestones
   const thisYear = new Date().getFullYear()
-  const yearsToDeprecation = NIST_DEPRECATION.deprecateClassical - thisYear
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground leading-relaxed">
-        PQC migration is not a future concern — it&apos;s happening <strong>now</strong>. Here are
-        the key milestones:
-      </p>
+      <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.timeline.intro}</p>
 
       <div className="relative">
         {/* Timeline line */}
@@ -319,12 +329,22 @@ const Step3Timeline: React.FC = () => {
         </div>
       </div>
 
+      <div className="glass-panel p-5 space-y-3">
+        <h4 className="font-semibold text-foreground">Outside the United States</h4>
+        <p className="text-sm text-muted-foreground">{LESSON_TEXT.timeline.outsideUsIntro}</p>
+        <ul className="space-y-2 text-sm text-muted-foreground">
+          {LESSON_TEXT.timeline.outsideUs.map((entry) => (
+            <li key={entry.who}>
+              <strong className="text-foreground">{entry.who}:</strong> {entry.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className="glass-panel p-4 border-l-4 border-l-status-warning">
         <p className="text-sm text-muted-foreground">
-          <strong className="text-status-warning">Key takeaway:</strong> With NIST targeting{' '}
-          {NIST_DEPRECATION.deprecateClassical} for RSA deprecation, organizations have roughly{' '}
-          {yearsToDeprecation} years to migrate. Many compliance frameworks already require PQC
-          readiness assessments.
+          <strong className="text-status-warning">Key takeaway:</strong>{' '}
+          {LESSON_TEXT.timeline.takeaway}
         </p>
       </div>
 
@@ -451,9 +471,9 @@ const Step5NextSteps: React.FC = () => {
       icon: Shield,
       description: 'Hands-on algorithm testing and OpenSSL operations',
       links: [
+        { label: 'PQC algorithms lesson', path: '/learn/pqc-algorithms' },
         { label: 'Crypto Playground', path: '/playground' },
         { label: 'OpenSSL Studio', path: '/openssl' },
-        { label: 'PKI Workshop', path: '/learn/pki-workshop' },
       ],
     },
     {
@@ -462,7 +482,7 @@ const Step5NextSteps: React.FC = () => {
       description: 'Compliance tracking, threat analysis, and migration planning',
       links: [
         { label: 'Compliance Tracker', path: '/compliance' },
-        { label: 'Threat Dashboard', path: '/threats' },
+        { label: 'Migration program lesson', path: '/learn/migration-program' },
         { label: 'Migration Guide', path: '/migrate' },
       ],
     },
@@ -471,9 +491,9 @@ const Step5NextSteps: React.FC = () => {
       icon: GraduationCap,
       description: 'Deep-dive courses on PKI, TLS, 5G, digital identity',
       links: [
-        { label: 'PKI Workshop', path: '/learn/pki-workshop' },
+        { label: 'Quantum threats lesson', path: '/learn/quantum-threats' },
+        { label: 'PQC algorithms lesson', path: '/learn/pqc-algorithms' },
         { label: 'TLS 1.3 Basics', path: '/learn/tls-basics' },
-        { label: 'Digital Assets', path: '/learn/digital-assets' },
       ],
     },
     {
@@ -551,9 +571,7 @@ const Step5NextSteps: React.FC = () => {
         </div>
       )}
 
-      <p className="text-muted-foreground leading-relaxed">
-        You&apos;ve completed PQC 101! Choose your path based on your role:
-      </p>
+      <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.nextSteps.intro}</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {paths.map((p) => (
@@ -606,15 +624,19 @@ const Step5NextSteps: React.FC = () => {
             <ArrowRight size={14} />
             Master crypto-agile architecture
           </Link>
+          <Link
+            to="/learn/ai-crypto-attacks"
+            className="flex items-center gap-2 text-sm text-primary hover:underline"
+          >
+            <ArrowRight size={14} />
+            Follow what AI models can and cannot do against cryptography
+          </Link>
         </div>
       </div>
 
       <div className="glass-panel p-5 border-l-4 border-l-status-success text-center">
-        <p className="text-status-success font-semibold mb-1">🎉 You&apos;ve completed PQC 101!</p>
-        <p className="text-sm text-muted-foreground">
-          You now understand the quantum threat, the PQC solution, and the timeline. Explore the
-          modules above or use the Glossary button (bottom right) for any term you encounter.
-        </p>
+        <p className="text-status-success font-semibold mb-1">You have completed PQC 101</p>
+        <p className="text-sm text-muted-foreground">{LESSON_TEXT.nextSteps.done}</p>
       </div>
     </div>
   )
@@ -625,8 +647,10 @@ const STEP_SECTIONS = [
   'quantum-threat',
   'building-blocks',
   'algorithms',
+  'why-now',
   'timeline',
   'readiness',
+  'first-actions',
   'next-steps',
 ] as const
 
@@ -688,20 +712,32 @@ export const PQC101Module: React.FC = () => {
       component: <Step2WhatsChanging />,
     },
     {
-      id: 'the-timeline',
+      id: 'why-now',
       section: STEP_SECTIONS[3],
+      title: 'Why Now',
+      component: <StepWhyNow />,
+    },
+    {
+      id: 'the-timeline',
+      section: STEP_SECTIONS[4],
       title: 'The Timeline',
       component: <Step3Timeline />,
     },
     {
       id: 'who-acts',
-      section: STEP_SECTIONS[4],
+      section: STEP_SECTIONS[5],
       title: 'Who Needs to Act',
       component: <Step4WhoNeedsToAct />,
     },
     {
+      id: 'first-actions',
+      section: STEP_SECTIONS[6],
+      title: 'Where to Start',
+      component: <StepFirstActions />,
+    },
+    {
       id: 'next-steps',
-      section: STEP_SECTIONS[5],
+      section: STEP_SECTIONS[7],
       title: 'Your Next Steps',
       component: <Step5NextSteps />,
     },
@@ -714,7 +750,8 @@ export const PQC101Module: React.FC = () => {
           PQC 101 — The Quantum Threat & What To Do About It
         </h2>
         <p className="text-muted-foreground mb-8">
-          A beginner-friendly introduction to Post-Quantum Cryptography in 5 steps.
+          A beginner-friendly introduction to post-quantum cryptography: the threat, the new
+          standards, the dates and where to start.
         </p>
       </section>
 

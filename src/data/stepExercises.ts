@@ -23,8 +23,19 @@ export interface StepExercise {
 }
 
 export const STEP_EXERCISES: Record<string, StepExercise> = {
-  // ── PQC 101 (batch 1, 2026-09-19; written from the step components) ──
-  'pqc-101/algorithm-families': {
+  // ── PQC 101 (workshop rebuilt 2026-12; the Shor question is kept from batch 1) ──
+  'pqc-101/harvest-exposure': {
+    prompt:
+      "In Mosca's inequality, which of the three numbers can an organization directly control?",
+    options: [
+      'The number of years its migration takes',
+      'The year a sufficiently large, fault-tolerant quantum computer is built',
+      'The legal secrecy period required for past medical records',
+    ],
+    answer: 0,
+    why: 'Migration time is the only variable an organization controls directly. Data secrecy lifetimes are set by sensitivity or rules, and the quantum timeline is unknown.',
+  },
+  'pqc-101/which-locks-break': {
     prompt:
       "Which problem does Shor's algorithm solve in polynomial time on a large quantum computer?",
     options: [
@@ -35,33 +46,38 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     answer: 0,
     why: "That is why RSA and ECC are marked broken. No efficient quantum algorithm is known for the lattice problems behind ML-KEM and ML-DSA, and hash-based signatures rest on hash-function security. Quantum-resistant does not mean no quantum speedup at all: generic quantum search (Grover's algorithm) still gives a quadratic speedup against brute-force key or preimage search, so parameters are chosen with it in mind.",
   },
-  'pqc-101/algorithm-comparison': {
-    prompt: 'ML-KEM is quantum-resistant because its security rests on which problem?',
+  'pqc-101/replacement-in-action': {
+    prompt:
+      'What happens when a single byte of a sample update signed with ML-DSA-65 is altered before verification?',
     options: [
-      'Module Learning With Errors (M-LWE)',
-      'Integer factorisation',
-      'The discrete logarithm',
+      'Signature verification fails immediately',
+      'Verification succeeds if the key size is large enough',
+      'ML-DSA-65 repairs the altered byte automatically',
     ],
     answer: 0,
-    why: 'The comparison table gives M-LWE as the basis: no known quantum or classical algorithm solves it efficiently, unlike factoring and discrete logs.',
+    why: 'Changing even one byte of a signed message causes ML-DSA verification to fail. That property protects software and firmware updates from tampering and forgery.',
   },
-  'pqc-101/key-generation': {
+  'pqc-101/which-deadline': {
     prompt:
-      'After generating an RSA-2048 key and an ML-KEM-768 key, what does the step call the main migration cost of PQC?',
+      'Which document sets 31 December 2030 for key establishment and 31 December 2031 for digital signatures on U.S. federal civilian high value assets?',
     options: [
-      'The larger public key',
-      'A slower key-generation command',
-      'A new file format for private keys',
+      'Executive Order 14412',
+      'UK NCSC PQC migration timelines',
+      'NSA CNSA 2.0 FAQ version 2.2',
     ],
     answer: 0,
-    why: 'Both keys come out of the same openssl genpkey command; what changes is the size of the public key, which is what certificates, handshakes and storage must carry.',
+    why: 'Executive Order 14412 (22 June 2026) sets those two deadlines for U.S. federal civilian high value assets and high impact systems, excluding NSS.',
   },
-  'pqc-101/signature-demo': {
+  'pqc-101/first-six-actions': {
     prompt:
-      'Which signature scheme in the demo is hash-based, with tiny keys but large signatures?',
-    options: ['SLH-DSA-SHA2-128s', 'ML-DSA-65', 'ED25519'],
+      'Why does the NSA December 2026 advisory place cryptographic inventory before moving TLS services or replacing certificates?',
+    options: [
+      'The inventory gives every later action a target list and helps prioritize the broadest-reach systems',
+      'TLS 1.3 cannot be configured until every non-upgradable device is retired',
+      'Certificate authorities require a completed live traffic audit before issuing keys',
+    ],
     answer: 0,
-    why: 'SLH-DSA security rests only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1) and pays for that conservative assumption with signature size; ML-DSA is lattice-based, and ED25519 is classical elliptic-curve.',
+    why: 'The NSA advisory starts with visibility so teams know where vulnerable algorithms live, who owns them, and which high-impact systems to address first.',
   },
   // ── Quantum Threats ──
   'quantum-threats/security-levels': {
