@@ -101,6 +101,8 @@ export {
   type PageTab,
   type PageTabBarProps,
   type RecordRowProps,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
 } from './parts'
 export {
   RecordViewer,
