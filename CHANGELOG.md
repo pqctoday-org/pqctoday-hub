@@ -44,6 +44,10 @@ Every page, Learn lesson, Business Tool and Playground tool now opens with what 
 
 - **A clearer, calmer first screen on 32 pages** [view:/] [view:/learn] [view:/assess] [view:/report] [view:/library] [view:/compliance] [view:/algorithms] [view:/threats] [view:/timeline] [view:/migrate] [view:/patents] [view:/leaders] [view:/changelog] [view:/about] [view:/faq] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Home, the eight role boards, the main catalog pages, the Changelog, About, FAQ and more now start with what the page helps you decide and its key takeaway, use shorter notices, and point to a clear next step. Filter rows only show the lenses that apply, the Changelog groups each release into collapsible cards by kind of change, and achievement pop-ups no longer interrupt your reading.
 
+### Fixed
+
+- **Your role's Home page fits a phone screen** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: On phones, your next step now appears on the first screen, the path steps sit in one row you can swipe instead of three stacked rows, the role is named once instead of twice, and section titles such as "Your next step" no longer break onto three lines.
+
 ### Data
 
 - **Three new US government post-quantum documents in the Library** [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Added NSA's December 2026 advisory "Immediate Actions to Push Toward Post-Quantum", the 2 December 2026 joint statement by ONCD, NSA and CISA on recent advances in cryptographic and cybersecurity capabilities, and NSA's 1 October 2026 announcement of post-quantum measures for National Security Systems.
