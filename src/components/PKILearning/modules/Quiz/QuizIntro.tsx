@@ -15,7 +15,6 @@ import {
   type GridCard,
   type ShapeSection,
 } from '@/components/grammar'
-import { QUIZ_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { QUIZ_ICON_MAP } from '../../common/quizTopicIcons'
@@ -399,10 +398,10 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       header={
         <PageHeader
           breadcrumb={[{ label: 'Learn', href: '/learn' }]}
+          eyebrow="Learn"
           title="PQC Knowledge Quiz"
           titleClassName="page-title"
-          decision={QUIZ_GRAMMAR_COPY.decision}
-          takeaway={`Quiz scores check recall across ${categories.length} topic areas — they measure study progress, not production readiness.`}
+          summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
           count={
             totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined
           }
@@ -414,7 +413,6 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           <>
             {quizMetadata && (
               <NoticeLine
-                compact
                 more={`Source file: ${quizMetadata.filename}`}
                 text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
               />

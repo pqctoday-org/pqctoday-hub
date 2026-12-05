@@ -38,7 +38,6 @@ const MIGRATED_ROUTES: Array<{ name: string; path: string; persona: string | nul
   { name: 'Terms', path: '/terms', persona: 'architect' },
   { name: 'Editorial Independence', path: '/editorial-independence', persona: 'architect' },
   { name: 'Sponsor', path: '/sponsor', persona: 'executive' },
-  { name: 'Learn: Quiz', path: '/learn/quiz', persona: 'architect' },
   { name: 'Learn: TLS Basics', path: '/learn/tls-basics', persona: 'developer' },
   { name: 'Learn: HSM & PQC Operations', path: '/learn/hsm-pqc', persona: 'ops' },
   { name: 'Learn: Compliance Strategy', path: '/learn/compliance-strategy', persona: 'grc' },
