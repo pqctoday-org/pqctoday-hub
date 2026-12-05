@@ -27,14 +27,14 @@ describe('PageHeader.actions', () => {
   })
 })
 
-describe('LensBar order and groupNotMapped', () => {
+describe('LensBar order and unmapped lens handling (R-Ladder Level 7)', () => {
   const dims = [
     { dimension: 'NICE area' as const, available: true, options: ['A'], value: null },
     { dimension: 'Proficiency' as const, available: true, options: ['B'], value: null },
     { dimension: 'Industry' as const, available: false, options: [], value: null },
     { dimension: 'Geography' as const, available: false, options: [], value: null },
   ]
-  it('draws the pills in the order asked and one dashed pill for what is not mapped', () => {
+  it('draws mapped pills in the order asked and hides unmapped dimensions by default', () => {
     render(
       <LensBar
         dimensions={dims}
@@ -49,12 +49,23 @@ describe('LensBar order and groupNotMapped', () => {
       .map((b) => b.textContent)
     expect(buttons[0]).toMatch(/^Proficiency/)
     expect(buttons[1]).toMatch(/^NICE area/)
-    expect(within(lens).getByText('Not mapped: Industry, Geography')).toBeInTheDocument()
+    expect(within(lens).queryByText(/Not mapped:/)).toBeNull()
   })
-  it('without the prop the unmapped dimensions share one dashed pill (the shared default)', () => {
-    render(<LensBar dimensions={dims} onChange={vi.fn()} />)
+  it('returns nothing when no lens dimensions are available', () => {
+    const { container } = render(
+      <LensBar
+        dimensions={[
+          { dimension: 'Industry', available: false, options: [], value: null },
+          { dimension: 'Geography', available: false, options: [], value: null },
+        ]}
+        onChange={vi.fn()}
+      />
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
+  it('shows unmapped dimensions only when showNotMapped is explicitly requested', () => {
+    render(<LensBar dimensions={dims} onChange={vi.fn()} showNotMapped />)
     expect(screen.getByText('Not mapped: Industry, Geography')).toBeInTheDocument()
-    expect(screen.queryByText(/^Industry: Not mapped/)).toBeNull()
   })
 })
 

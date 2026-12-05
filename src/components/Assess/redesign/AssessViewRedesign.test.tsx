@@ -147,7 +147,7 @@ describe('AssessViewRedesign resume banner', () => {
 
 describe('AssessViewRedesign fits one screen (decision 25)', () => {
   const title = () => screen.getByRole('heading', { level: 1, name: /PQC Risk Assessment/i })
-  const SUMMARY = /Explore how self-reported inputs can shape PQC priorities/i
+  const SUMMARY = /Your decision:/i
 
   it('keeps the full header and a closed one-line sample-estate section on the first question', async () => {
     const user = userEvent.setup()

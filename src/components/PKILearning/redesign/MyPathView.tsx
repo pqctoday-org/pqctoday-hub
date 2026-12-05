@@ -7,6 +7,7 @@ import {
   CardGrid,
   Chip,
   ListPage,
+  NextAction,
   NoticeLine,
   PickerField,
   RecordList,
@@ -31,6 +32,7 @@ import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { MODULE_CATALOG, MODULE_STEP_COUNTS } from '../moduleData'
+import { PILOT_LEARN } from '@/data/pilotGrammarCopy'
 import { usePersonaPathItems } from '../usePersonaPathItems'
 import { computeNextIncompleteModuleId } from '../PersonaPathView'
 import { NewToPqcNote } from '../common/NewToPqcNote'
@@ -466,6 +468,7 @@ export const MyPathView = ({
               toRow={(id) => ({
                 tag: id,
                 title: MODULE_CATALOG[id]?.title ?? id,
+                ladderOrder: true,
                 ...moduleRichRow(id, {
                   state: modules[id],
                   saved: savedModules.includes(id),
@@ -489,6 +492,13 @@ export const MyPathView = ({
           {frame.isPhone && progressTiles}
           {frame.isPhone && catalogNotice}
         </>
+      }
+      nextAction={
+        <NextAction
+          hubStep={PILOT_LEARN.nextAction.hubStep}
+          secondaryStep={PILOT_LEARN.nextAction.secondaryStep}
+          ownToolsStep={PILOT_LEARN.nextAction.ownToolsStep}
+        />
       }
       sections={sections}
     />

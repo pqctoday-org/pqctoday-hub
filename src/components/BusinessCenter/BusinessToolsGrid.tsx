@@ -24,9 +24,11 @@ import {
   Chip,
   FacetColumn,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   OutputKindChip,
   PageHeader,
   StatTiles,
@@ -36,6 +38,7 @@ import {
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PERSONAS } from '@/data/learningPersonas'
+import { PILOT_BUSINESS_TOOLS } from '@/data/pilotGrammarCopy'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
@@ -572,7 +575,9 @@ export const BusinessToolsGrid = () => {
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
       header={
         <PageHeader
-          {...businessToolsHeading}
+          title={businessToolsHeading.title}
+          decision={PILOT_BUSINESS_TOOLS.decision}
+          takeaway={PILOT_BUSINESS_TOOLS.takeaway}
           titleClassName="page-title"
           count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
           forYou={
@@ -585,12 +590,25 @@ export const BusinessToolsGrid = () => {
           }
         />
       }
+      learningFrame={
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_BUSINESS_TOOLS.learningFrame.establishes}
+          doesNot={PILOT_BUSINESS_TOOLS.learningFrame.doesNot}
+        />
+      }
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
       tiles={activeFilterChips.length === 0 ? tiles : undefined}
       facets={isMobileShell ? undefined : facetColumn}
       facetsLabel="Filter the tools"
       main={main}
+      nextAction={
+        <NextAction
+          hubStep={PILOT_BUSINESS_TOOLS.nextAction.hubStep}
+          ownToolsStep={PILOT_BUSINESS_TOOLS.nextAction.ownToolsStep}
+        />
+      }
     />
   )
 }

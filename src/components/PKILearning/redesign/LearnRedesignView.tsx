@@ -17,7 +17,8 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { MyPathView } from './MyPathView'
 import { BrowseAllView } from './BrowseAllView'
 import { RoleMapPage, JourneyPanelPage } from './JourneyPages'
-import { LEARN_TABS, LEARN_SUMMARY, tabFromParams, type Tab } from './learnTabs'
+import { LEARN_TABS, tabFromParams, type Tab } from './learnTabs'
+import { PILOT_LEARN } from '@/data/pilotGrammarCopy'
 import type { LearnFrame } from './learnFrame'
 import { lessonHasFacets, parseFacets } from '@/data/learnFacets'
 import { PERSONA_ORDER, TOTAL_MODULE_COUNT } from './learnRedesign.helpers'
@@ -243,10 +244,10 @@ export const LearnRedesignView = () => {
 
   const header = isEmbed ? null : (
     <PageHeader
-      eyebrow="Learn"
       title="Learn"
       titleClassName="page-title"
-      summary={LEARN_SUMMARY}
+      decision={PILOT_LEARN.decision}
+      takeaway={PILOT_LEARN.takeaway}
       count={{ value: TOTAL_MODULE_COUNT, unit: 'modules' }}
       forYou={forYou}
       actions={

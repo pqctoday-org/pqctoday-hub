@@ -83,6 +83,8 @@ export interface NoticeLineProps {
   action?: { label: string; href?: string; onClick?: () => void }
   /** With `onMore`: whether what More opens is showing now (written as `aria-expanded` on More). */
   expanded?: boolean
+  /** R-Header: compact one-line text notice without the thick pill banner. */
+  compact?: boolean
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
@@ -133,13 +135,21 @@ export function NoticeLine({
   className,
   actions,
   expanded,
+  compact = false,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
   const foldId = React.useId()
   const label = moreLabel ?? 'More ›'
   return (
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
-      <div className="flex min-h-[32px] items-center gap-2 rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]">
+      <div
+        className={cn(
+          'flex items-center gap-2',
+          compact
+            ? 'min-h-[24px] py-0.5'
+            : 'min-h-[32px] rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]'
+        )}
+      >
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
           ⓘ
         </span>

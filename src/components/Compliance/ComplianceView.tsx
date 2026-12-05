@@ -29,7 +29,8 @@ import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierF
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import { LensBar, PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
+import { LearningFrame, LensBar, PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
+import { PILOT_COMPLIANCE } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { certificateTag } from './certRecordLinks'
@@ -838,10 +839,10 @@ export const ComplianceView = ({
   const recordCount = catalogueFrameworks.length + data.length
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Compliance"
       title="Standardization, Certification & Compliance"
       titleClassName="page-title"
-      summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+      decision={PILOT_COMPLIANCE.decision}
+      takeaway={PILOT_COMPLIANCE.takeaway}
       count={
         recordCount > 0
           ? {
@@ -860,6 +861,13 @@ export const ComplianceView = ({
   const notice = simEmbed ? null : (
     <>
       <LearningFrameBanner />
+      <div data-notice>
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_COMPLIANCE.learningFrame.establishes}
+          doesNot={PILOT_COMPLIANCE.learningFrame.doesNot}
+        />
+      </div>
       {frameworkNotFoundMessage && (
         <div data-notice>
           <DeepLinkNotice

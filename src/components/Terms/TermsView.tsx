@@ -11,6 +11,7 @@ import {
   PageHeader,
   ReadingPage,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
@@ -28,9 +29,10 @@ export function TermsView() {
       className={cn('gap-6 md:gap-8', phoneGutter)}
       header={
         <PageHeader
-          eyebrow="Terms"
           title="Terms of Service"
           titleClassName="page-title"
+          decision={PILOT_SITE_PAGES.terms.decision}
+          takeaway={PILOT_SITE_PAGES.terms.takeaway}
           count={{
             value: TERMS_SECTION_COUNT,
             unit: 'sections',
@@ -38,18 +40,15 @@ export function TermsView() {
           }}
           forYou={forYou}
           summary={
-            <>
-              Legal terms governing the use of PQC Today and its embedded cryptographic software
-              {' · '}
-              <span>
-                Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
-              </span>
-            </>
+            <span>
+              Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
+            </span>
           }
         />
       }
       notice={
         <NoticeLine
+          compact
           text="This document is updated when the platform's terms materially change; see the date above."
           moreHref="#terms-license-note"
           moreLabel="License note"

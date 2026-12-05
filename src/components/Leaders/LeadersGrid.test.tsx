@@ -95,7 +95,15 @@ describe('LeadersGrid (Community)', () => {
     const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
       e.getAttribute('data-shape-slot')
     )
-    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main'])
+    expect(slots).toEqual([
+      'header',
+      'notice',
+      'learningFrame',
+      'filters',
+      'tiles',
+      'main',
+      'nextAction',
+    ])
     expect(root.querySelectorAll('[data-shape-slot="filters"] [data-page-part="E"]')).toHaveLength(
       1
     )
