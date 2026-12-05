@@ -34211,6 +34211,21 @@
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "AMD-Custom-ASIC-CD1624",
+      "refId": "AMD-Custom-ASIC-CD1624",
+      "file": "AMD-Custom-ASIC-CD1624-9cf3fc55.html",
+      "sizeBytes": 45922,
+      "content_type": "text/html",
+      "url": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22045",
+      "sha256": "4e2ae7f359b69ab050d6d43ebb225e92f90276f63ff21d1e87733231c4e7e97d",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T21:46:14.317885+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "SKIPPED",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
