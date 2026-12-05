@@ -706,8 +706,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           </a>{' '}
           (2 December 2026). This active working-group Internet-Draft is intended for the Standards
           Track, but it is not a published RFC. Version 09 is a cleanup: it fixes the ASN.1 module,
-          addresses IANA feedback and moves the landmark publishing format to a companion document.
-          The draft has five authors across Google, Apple, Cloudflare, and Geomys.{' '}
+          addresses IANA feedback and moves the landmark publishing format to a separate C2SP
+          specification for tiled transparency logs. The draft has five authors across Google,
+          Apple, Cloudflare, and Geomys.{' '}
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning/20 text-warning border border-warning/40">
             Draft — not yet an RFC
           </span>
