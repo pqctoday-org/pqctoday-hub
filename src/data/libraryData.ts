@@ -3,6 +3,7 @@ import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { MOCK_LIBRARY_CSV_CONTENT } from './mockTimelineData'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
+import { parseEmphasisPersonas, type EmphasisPersona } from './emphasisPersonas'
 import { parseResearchTopics } from './researchTopics'
 import { resolveLifecycleLabel, type LifecycleLabel } from '../utils/libraryLifecycle'
 import {
@@ -118,6 +119,8 @@ export interface LibraryItem {
    *  multi-label), keeping only ids in `research_topics_vocabulary.json`. Empty
    *  when the column is absent or blank — most rows are not tagged yet. */
   researchTopics: string[]
+  /** Optional role-relevance tags (`emphasis_personas`, written `persona:rank`). */
+  emphasisPersonas?: EmphasisPersona[]
   /** Number of other library items that name this item in their `dependencies`
    *  field. Derived in a single pass over `libraryData` at module load and
    *  used by the "Most referenced in this catalog" sort. This is internal
@@ -367,6 +370,8 @@ export interface RawLibraryRow {
   /** Optional research-topic ids, `;`-separated (see `researchTopics.ts`). Older
    *  CSVs have no such column; the loader then gives every row no topics. */
   research_topics?: string
+  /** Optional role-relevance tags (`persona:rank`, `;`-separated). */
+  emphasis_personas?: string
 }
 
 /**
@@ -519,6 +524,7 @@ export function transformLibraryRow(row: RawLibraryRow): LibraryItem | null {
       row.math_family && row.math_family.trim() ? splitSemicolon(row.math_family) : undefined,
     pqcRound: row.pqc_round?.trim() || undefined,
     researchTopics: parseResearchTopics(row.research_topics),
+    emphasisPersonas: parseEmphasisPersonas(row.emphasis_personas),
   }
 
   // Multi-category Logic: Combine manual_category WITH auto-detected categories

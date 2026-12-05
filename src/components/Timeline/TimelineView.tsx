@@ -104,6 +104,7 @@ import {
 } from './timelinePresenter'
 import { timelineViewerExtra } from './timelineViewerExtra'
 import { PERSONAS } from '@/data/learningPersonas'
+import { hasEmphasisPersonaData } from '@/data/emphasisPersonas'
 
 export const TIMELINE_PERSONA_HINTS: Record<string, string> = {
   executive:
@@ -423,7 +424,15 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     () => eventsInView(viewData).filter((e) => kindMatches(e, etype)),
     [viewData, etype]
   )
-  const sortedEvents = useMemo(() => sortEvents(events, sort), [events, sort])
+  const hasRoleTags = useMemo(
+    () => hasEmphasisPersonaData(events, selectedPersona),
+    [events, selectedPersona]
+  )
+  const effectiveSort: TimelineSort = sort === 'roleRelevance' && !hasRoleTags ? 'newest' : sort
+  const sortedEvents = useMemo(
+    () => sortEvents(events, effectiveSort, selectedPersona),
+    [events, effectiveSort, selectedPersona]
+  )
 
   // ?open= (or an older ?event=, rewritten to it): one tag, resolved against the unscoped data.
   // ?event= is rewritten to ?open= on arrival (the grammar hook), so the open value is the one to read.
@@ -1054,9 +1063,16 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         Export CSV
       </RoleButton>
       <SortControl
-        value={sort}
+        value={effectiveSort}
         onChange={setSort}
-        options={TIMELINE_SORTS.map((id) => ({ id, label: TIMELINE_SORT_LABELS[id] }))}
+        options={TIMELINE_SORTS.filter((id) => id !== 'roleRelevance' || hasRoleTags).map((id) => ({
+          id,
+          label:
+            id === 'roleRelevance' && selectedPersona
+              ? // eslint-disable-next-line security/detect-object-injection -- selectedPersona is typed PersonaId
+                `Most relevant to ${PERSONAS[selectedPersona]?.label ?? selectedPersona}, then newest`
+              : TIMELINE_SORT_LABELS[id],
+        }))}
       />
     </>
   )

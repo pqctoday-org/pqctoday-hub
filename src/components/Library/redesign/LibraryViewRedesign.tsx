@@ -45,8 +45,10 @@ import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import {
   LIBRARY_SEARCH_SORT_OPTIONS,
   LIBRARY_SORT_OPTIONS,
+  roleRelevanceSortLabel,
   type SortOption,
 } from '@/components/Library/SortControl'
+import { hasEmphasisPersonaData } from '@/data/emphasisPersonas'
 import { libraryDefaultSortForPersona } from '@/data/libraryPersonaConfig'
 import { parseLifecycleParam } from '@/utils/libraryLifecycle'
 import { useLibraryPipeline, libraryCanonicalOrgs, ORG_OTHER } from './useLibraryPipeline'
@@ -264,15 +266,20 @@ export function LibraryViewRedesign({
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
   // default order then.
   const hasQuery = filterText.trim() !== ''
+  const hasRoleTags = useMemo(
+    () => !prefsOff && hasEmphasisPersonaData(libraryData, selectedPersona),
+    [prefsOff, selectedPersona]
+  )
   // An unknown ?sort is ignored (the default order applies), not applied.
   const sortParam = params.get('sort')
-  const requestedSort: SortOption | null = [
-    ...LIBRARY_SORT_OPTIONS,
-    ...LIBRARY_SEARCH_SORT_OPTIONS,
-  ].some((o) => o.id === sortParam)
-    ? (sortParam as SortOption)
-    : null
-  const defaultSort = libraryDefaultSortForPersona(selectedPersona)
+  const requestedSort: SortOption | null =
+    (sortParam === 'roleRelevance' && hasRoleTags) ||
+    [...LIBRARY_SORT_OPTIONS, ...LIBRARY_SEARCH_SORT_OPTIONS].some((o) => o.id === sortParam)
+      ? (sortParam as SortOption)
+      : null
+  const defaultSort: SortOption = hasRoleTags
+    ? 'roleRelevance'
+    : libraryDefaultSortForPersona(selectedPersona)
   const sortBy: SortOption =
     requestedSort === 'relevance' && !hasQuery
       ? defaultSort
@@ -766,7 +773,18 @@ export function LibraryViewRedesign({
     },
   ]
   const purposes: LibraryPurposeSelection[] = ['education', 'reference', 'planning']
-  const sortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
+  const baseSortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
+  const sortOptions =
+    hasRoleTags && selectedPersona
+      ? [
+          {
+            id: 'roleRelevance' as SortOption,
+            // eslint-disable-next-line security/detect-object-injection -- selectedPersona is typed PersonaId
+            label: roleRelevanceSortLabel(PERSONAS[selectedPersona]?.label ?? selectedPersona),
+          },
+          ...baseSortOptions,
+        ]
+      : baseSortOptions
   const total = displayedItems.length
   const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
   const recordCount = libraryData.length
