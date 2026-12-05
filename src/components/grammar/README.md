@@ -41,6 +41,83 @@ viewer. One chip shape per row: registry words use `Chip`, free words `TagChip`.
 Rows/Cards/Table, Advanced search) change how the list shows, not what it holds: `SortControl`,
 `ViewSwitch` and `ViewToggle` in the muted view-tool look, in the main block's heading `aside`.
 
+## Approved evolution rules (owner decisions, 29 Nov and 4 Dec 2026)
+
+These rules govern the next evolution of the UX grammar. They roll out in phases (shared grammar
+parts, four-page pilot, then wave rollout); existing pages stay on decisions 113–118 until
+migrated.
+
+**Six goals.** Consistency · no clutter · progressive disclosure · restrained enjoyment (clarity is
+the enjoyment) · educational feeling · most important information first.
+
+**Importance ladder (`R-Ladder`).** At every level (page, section, block, row and record viewer),
+information appears in one fixed order:
+
+| Level | What | Default visibility |
+| ----- | ---- | ------------------ |
+| 1 | **Decision and takeaway** for the learner's role | Always visible, without a click |
+| 2 | **The answer**: main list, tool, step or text | Visible |
+| 3 | **Next action** (`R-Next`): one Hub step and one "with your own tools" step | Visible |
+| 4 | **Evidence**: details, breakdowns, tables | Depth ① inline expand or ② closed section |
+| 5 | **Limits and provenance**: what this does not establish, sources, trust | Depth ② closed section or viewer Source & trust |
+| 6 | **Related** records and reading | Depth ② closed section or viewer Related |
+| 7 | **Metadata**: ID, type, dates, revision, unmapped lenses | Last, in small muted text |
+
+**First screen (`R-Header`, amends 114).** The header holds the decision line ("Your decision: …")
+and a one-line takeaway (3 px heading-colour bar on the left) on desktop and phone. Area eyebrows
+drop where the navigation already names the area (Home keeps its role eyebrow). The notice line
+(`NoticeLine`) renders only when it says something specific to the page, as one short line under
+the header — never a generic educational banner. Filters come after.
+
+**Three disclosure depths (`R-Depth`).** Content reveals in three ranked depths only: ① inline
+expand (`Expander`, one or two lines; tooltips hold glossary definitions only — icon-only buttons
+keep `aria-label`), ② closed section (`ClosedSection` / `AccordionGroup`, sorted by ladder level
+with ties keeping the page's order), ③ the one record viewer (`RecordViewer`). Dialogs confirm
+actions only and never hold content. Raw `<details>` outside the grammar, content dialogs and
+non-glossary tooltips are ratcheted to zero.
+
+**Density (`R-Density`).** The full sticker look (2 px ink outline + offset edge) applies to
+top-level cards and primary actions only. Nested cards, summary tiles, table rows, card-grid links
+(where the whole card is the link) and dense data blocks use the plain bordered look with no offset
+edge.
+
+**Rows and record viewer (`R-Order`, amends 118 and viewer slots V1–V3).** Title and one-line
+summary come first, with status chips beside the title. Next action follows the summary in the
+viewer. Evidence, limits and related fold in ladder order. ID, type, publisher and dates move to
+the bottom as muted metadata.
+
+**List sorting (`R-Sort`).** Lists default to **most relevant to the chosen role, then newest**,
+with the active sort shown and changeable. Catalogues without role tags fall back to **newest
+first** until tagged.
+
+**Learning frame (`R-Frame`).** Every Playground tool, Business tool and workshop sample includes a
+shared `LearningFrame` directly under its result with three required fields drawn from the tool's
+real sample and checks: *What this shows* · *Its limits* · *With your own tools* (never boilerplate;
+missing text is flagged as a gap). Catalogue pages (`ListPage`) carry a light variant — one closed
+line under the header/notice: *What this list establishes · What it does not*.
+
+**Restraint (`R-Restraint`).** Pop-up achievement and phase-completion toasts are replaced by an
+inline `CompletionLine` where the step finishes; badges and path progress stay. No decorative
+motion; `prefers-reduced-motion` is honoured globally.
+
+**Exempt pages (`R-Exempt`).** Simulation, Navigate and the printable board brief stay outside the
+four page shapes and follow element rules only (tokens, chips, buttons, typography). OpenSSL Studio
+follows `ToolPage` with framed panels.
+
+### Evaluation rubric
+
+Every migrated page is scored in light and dark, desktop (1440 px) and phone (390 px):
+
+| # | Criterion | Target |
+| - | --------- | ------ |
+| 1 | Decision and takeaway visible without a click | 100 % of migrated pages |
+| 2 | Disclosure uses the three depths only (0 raw `<details>`, 0 content dialogs, 0 non-glossary tooltips) | 0 violations |
+| 3 | Clutter (0 sticker-in-sticker nesting; first-screen slots match `R-Header`) | 0 violations |
+| 4 | Restraint (0 pop-up toasts, 0 decorative motion, reduced motion honoured) | 0 violations |
+| 5 | Learning frame present and filled from real sample/checks (0 gap markers) | 100 % of tools/samples; light frame on catalogues |
+| 6 | Ladder order (0 metadata-before-summary or out-of-order section inversions) | 0 inversions |
+| 7 | Task test: automated first-screen check (decision + takeaway inside first viewport, no click) + owner 10-second review of the 16 baseline pages | Passes on all migrated routes; ≤ 10 s |
+
 ## The four shapes (decision 116)
 
 Every page is one shape (`shapes.tsx`), with one fixed order. A shape takes named slots only; it
