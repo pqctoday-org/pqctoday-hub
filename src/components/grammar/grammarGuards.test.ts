@@ -13,12 +13,17 @@ import {
   colourFindings,
   duplicateWindows,
   headingSizeFindings,
+  rawDetailsFindings,
   recordViewerExports,
   sourceFiles,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
-type Baseline = { colours: Record<string, number>; headings: Record<string, number> }
+type Baseline = {
+  colours: Record<string, number>
+  headings: Record<string, number>
+  rawDetails?: Record<string, number>
+}
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
 const outsideFiles = sourceFiles(path.join(SRC_ROOT, 'components')).filter(
@@ -38,14 +43,17 @@ describe('(a) no hard-coded colours or heading sizes', () => {
   it('the rest of the components add none (a ratchet: a file may not exceed its baseline)', () => {
     const colours: Record<string, number> = {}
     const headings: Record<string, number> = {}
+    const rawDetails: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
+      const d = rawDetailsFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
+      if (d.length) rawDetails[d[0].file] = d.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
-      fs.writeFileSync(BASELINE, JSON.stringify({ colours, headings }, null, 2) + '\n')
+      fs.writeFileSync(BASELINE, JSON.stringify({ colours, headings, rawDetails }, null, 2) + '\n')
     }
     const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as Baseline
     const over = (now: Record<string, number>, was: Record<string, number>) =>
@@ -60,17 +68,24 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       over(headings, base.headings),
       'heading size set by hand: use a type-* class from the grammar'
     ).toEqual([])
+    if (base.rawDetails) {
+      expect(
+        over(rawDetails, base.rawDetails),
+        'raw <details> added outside the grammar: use Expander or ClosedSection (R-Depth)'
+      ).toEqual([])
+    }
   })
 
   it('catches what it should', () => {
     const tmp = path.join(GRAMMAR_DIR, '__guard_probe__.tsx')
     fs.writeFileSync(
       tmp,
-      `export const A = () => <h2 className="text-xl font-bold text-red-500 bg-[#ff0000]">x</h2>\nexport const c = 'rgb(1,2,3)'\n`
+      `export const A = () => <details><h2 className="text-xl font-bold text-red-500 bg-[#ff0000]">x</h2><CardTitle className="text-lg">y</CardTitle></details>\nexport const c = 'rgb(1,2,3)'\n`
     )
     try {
       expect(colourFindings(tmp).length).toBeGreaterThanOrEqual(2)
-      expect(headingSizeFindings(tmp)).toHaveLength(1)
+      expect(headingSizeFindings(tmp)).toHaveLength(2)
+      expect(rawDetailsFindings(tmp)).toHaveLength(1)
     } finally {
       fs.unlinkSync(tmp)
     }

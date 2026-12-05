@@ -23,6 +23,7 @@ import {
   type ActiveFilter,
   type FacetColumnGroup,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { RevisionEntry } from '@/hooks/useRevisions'
@@ -113,18 +114,19 @@ export function RevisionsView() {
 
   const header = (
     <PageHeader
-      eyebrow="Revisions"
       forYou={forYou}
       title="Content Revisions"
       titleClassName="page-title"
+      decision={PILOT_SITE_PAGES.revisions.decision}
+      takeaway={PILOT_SITE_PAGES.revisions.takeaway}
       count={revisions.length > 0 ? { value: revisions.length, unit: 'revisions' } : undefined}
-      summary="This feed shows recorded changes to Hub content and data."
     />
   )
 
   const notice = (
     <>
       <NoticeLine
+        compact
         text="A named reviewer, recorded approval method or source link alone does not establish an independent human review or confirm that the changed claim is accurate."
         more={
           <div className="flex flex-col gap-2">

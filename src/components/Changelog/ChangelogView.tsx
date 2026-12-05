@@ -54,6 +54,7 @@ import {
   type FacetOption,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -444,10 +445,11 @@ export const ChangelogView = () => {
 
   const header = (
     <PageHeader
-      eyebrow="Changelog"
       forYou={forYou}
       title="Changelog"
       titleClassName="page-title"
+      decision={PILOT_SITE_PAGES.changelog.decision}
+      takeaway={PILOT_SITE_PAGES.changelog.takeaway}
       summary={
         <>
           Current version:{' '}
@@ -464,6 +466,7 @@ export const ChangelogView = () => {
     <>
       {newestData && (
         <NoticeLine
+          compact
           text={<>Data last updated {formatDate(newestData, 'day', { relative: false })}</>}
           more={
             <div className="flex flex-col gap-3">

@@ -301,3 +301,58 @@ export const PILOT_COMMUNITY = {
       'Follow the working-group mailing lists (IETF PQUIP, NIST PQC Forum) relevant to your stack.',
   },
 } as const
+
+export const PILOT_SITE_PAGES = {
+  report: {
+    decision:
+      'Your decision: which PQC migration priorities, timelines and evidence gaps to act on first.',
+    takeaway:
+      'Derived from your self-reported assessment answers and stated defaults; verify against your real asset inventory before presenting to stakeholders.',
+  },
+  commandCenter: {
+    decision:
+      'Your decision: how to sequence governance, discovery, mitigation and vendor workstreams across a PQC programme.',
+    takeaway:
+      'Organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan; use it as an educational reference to shape your own off-platform programme.',
+  },
+  explore: {
+    decision: 'Your decision: which post-quantum topic to explore first, with no prior background.',
+    takeaway:
+      'Every topic opens directly to plain-language explanations, live examples and cited standards.',
+  },
+  changelog: {
+    decision:
+      'Your decision: what changed in the Hub’s data, tools and lessons since your last visit.',
+    takeaway:
+      'Every release records its version, data refresh dates and content updates in chronological order.',
+  },
+  revisions: {
+    decision:
+      'Your decision: whether a specific Hub record was updated, how it was approved, and what sources support it.',
+    takeaway:
+      'Inspect authorship, reviewer and approval metadata per change; open the cited source to verify claims independently.',
+  },
+  about: {
+    decision:
+      'Your decision: how PQC Today builds, verifies and governs its educational catalogues and tools.',
+    takeaway:
+      'Free, open-source educational platform with transparent source tiers, trust scoring and browser-local privacy.',
+  },
+  faq: {
+    decision: 'Your decision: quick answers to common post-quantum cryptography and Hub questions.',
+    takeaway:
+      'Browse by topic or search directly; every answer links to the underlying standards, lessons or interactive tools.',
+  },
+  terms: {
+    decision:
+      'Your decision: how you may use PQC Today, its educational content and its embedded cryptographic tools.',
+    takeaway:
+      'Educational use with AGPL-3.0 open-source licensing; browser labs use test keys and are not production security certifications.',
+  },
+  editorial: {
+    decision:
+      'Your decision: how sponsorship and editorial content are kept strictly separate at PQC Today.',
+    takeaway:
+      'Binding policy: sponsors never review, approve or influence technical ratings, catalogues or recommendations.',
+  },
+} as const

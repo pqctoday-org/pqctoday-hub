@@ -26,6 +26,7 @@ import {
   useGrammarUrl,
   verbLabel,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 
 /** Answers that quote a CRQC year or a qubit count; each carries the open-estimates notice. */
 export const FAQ_ESTIMATE_QUESTIONS: readonly string[] = [
@@ -248,11 +249,16 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
       className={cn('gap-5', inDrawer ? 'px-4 py-8' : phoneGutter)}
       header={
         <PageHeader
-          eyebrow={inDrawer ? undefined : 'FAQ'}
           title="PQC Frequently Asked Questions"
           titleClassName={inDrawer ? 'type-section-title text-heading' : 'page-title'}
           headingLevel={inDrawer ? 2 : 1}
-          summary={`Answers about post-quantum cryptography — algorithms, NIST standards, migration timelines, compliance, ${Object.keys(PERSONAS).length} role learning paths, interactive labs, and governance tools.`}
+          decision={inDrawer ? undefined : PILOT_SITE_PAGES.faq.decision}
+          takeaway={inDrawer ? undefined : PILOT_SITE_PAGES.faq.takeaway}
+          summary={
+            inDrawer
+              ? `Answers about post-quantum cryptography — algorithms, NIST standards, migration timelines, compliance, ${Object.keys(PERSONAS).length} role learning paths, interactive labs, and governance tools.`
+              : undefined
+          }
           count={{ value: totalQuestions, unit: 'questions' }}
           forYou={inDrawer ? undefined : forYou}
         />
@@ -260,6 +266,7 @@ export function FAQPage({ inDrawer = false }: { inDrawer?: boolean } = {}) {
       notice={
         <>
           <NoticeLine
+            compact
             text="Have a question not listed here? Ask the PQC Assistant for real-time answers."
             action={{ label: 'Learn about the PQC Assistant', href: '/about' }}
           />

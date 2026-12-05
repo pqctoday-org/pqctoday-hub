@@ -87,7 +87,7 @@ export function headingSizeFindings(file: string): Finding[] {
   const visit = (node: ts.Node) => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(sf)
-      if (/^h[1-3]$/.test(tag)) {
+      if (/^h[1-3]$/.test(tag) || tag === 'CardTitle') {
         for (const attr of node.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) continue
           const name = attr.name.getText(sf)
@@ -105,6 +105,26 @@ export function headingSizeFindings(file: string): Finding[] {
           }
         }
       }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** Raw `<details>` elements outside the grammar (R-Depth: use Expander or ClosedSection). */
+export function rawDetailsFindings(file: string): Finding[] {
+  const text = fs.readFileSync(file, 'utf8')
+  if (!file.endsWith('.tsx')) return []
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(sf) === 'details'
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: '<details>' })
     }
     ts.forEachChild(node, visit)
   }
