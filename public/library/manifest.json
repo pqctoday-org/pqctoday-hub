@@ -30371,7 +30371,12 @@
       "identity": "SKIPPED",
       "unified": "converted",
       "admittedAt": "2026-12-05T21:54:18.389224+00:00",
-      "admittedBy": "evidence admission"
+      "admittedBy": "evidence admission",
+      "ok": false,
+      "superseded_file": "_superseded-12052026/library/AISI-Open-Weight-Models-Cyber-Gap-2026.html",
+      "supersededAt": "2026-12-05T22:04:54.683022+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "The HTML capture opened with a notice asking to enable JavaScript; replaced by a browser-rendered PDF of the same page"
     },
     {
       "refId": "CAISI-GLM-5-3-Cyber-Assessment-2026",
@@ -30416,7 +30421,12 @@
       "identity": "SKIPPED",
       "unified": "converted",
       "admittedAt": "2026-12-05T21:54:50.572671+00:00",
-      "admittedBy": "evidence admission"
+      "admittedBy": "evidence admission",
+      "ok": false,
+      "superseded_file": "_superseded-12052026/library/AISI-Claude-Mythos-Preview-Cyber-Evaluation-2026.html",
+      "supersededAt": "2026-12-05T22:04:59.105251+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "The HTML capture opened with a notice asking to enable JavaScript; replaced by a browser-rendered PDF of the same page"
     },
     {
       "refId": "AISI-GPT-5-5-Cyber-Evaluation-2026",
@@ -30431,7 +30441,12 @@
       "identity": "SKIPPED",
       "unified": "converted",
       "admittedAt": "2026-12-05T21:55:03.178285+00:00",
-      "admittedBy": "evidence admission"
+      "admittedBy": "evidence admission",
+      "ok": false,
+      "superseded_file": "_superseded-12052026/library/AISI-GPT-5-5-Cyber-Evaluation-2026.html",
+      "supersededAt": "2026-12-05T22:05:02.708689+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "The HTML capture opened with a notice asking to enable JavaScript; replaced by a browser-rendered PDF of the same page"
     },
     {
       "refId": "AISI-GPT-6-Astra-Zero-Energy-2026",
@@ -30446,7 +30461,12 @@
       "identity": "SKIPPED",
       "unified": "converted",
       "admittedAt": "2026-12-05T21:55:14.614556+00:00",
-      "admittedBy": "evidence admission"
+      "admittedBy": "evidence admission",
+      "ok": false,
+      "superseded_file": "_superseded-12052026/library/AISI-GPT-6-Astra-Zero-Energy-2026.html",
+      "supersededAt": "2026-12-05T22:05:05.871963+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "The HTML capture opened with a notice asking to enable JavaScript; replaced by a browser-rendered PDF of the same page"
     },
     {
       "refId": "GTIG-Advances-Threat-Actor-Usage-AI-Tools-2025",
@@ -30477,6 +30497,78 @@
       "unified": "converted",
       "admittedAt": "2026-12-05T21:55:43.616253+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "AISI-Open-Weight-Models-Cyber-Gap-2026",
+      "filename": "AISI-Open-Weight-Models-Cyber-Gap-2026.pdf",
+      "sizeBytes": 1940222,
+      "contentType": "application/pdf",
+      "url": "https://www.aisi.gov.uk/blog/how-far-behind-the-frontier-are-leading-open-weight-models-on-cyber",
+      "sha256": "d6b9eb85ceddebeb95a490618939f195dfb49db7f255f394c1271bc07f0d35bb",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T22:04:56.201082+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "library/AISI-Open-Weight-Models-Cyber-Gap-2026.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-05T22:04:54.683022+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "Browser-rendered capture of the same page; the HTML capture opens with a noscript banner the data gate reads as an error page"
+    },
+    {
+      "refId": "AISI-Claude-Mythos-Preview-Cyber-Evaluation-2026",
+      "filename": "AISI-Claude-Mythos-Preview-Cyber-Evaluation-2026.pdf",
+      "sizeBytes": 976601,
+      "contentType": "application/pdf",
+      "url": "https://www.aisi.gov.uk/blog/our-evaluation-of-claude-mythos-previews-cyber-capabilities",
+      "sha256": "b1ea3a31ed276a23cfbf486aaa63057cbe8ac88d13bdf6433d2c13bba0d7aaa1",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T22:05:00.084952+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "library/AISI-Claude-Mythos-Preview-Cyber-Evaluation-2026.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-05T22:04:59.105251+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "Browser-rendered capture of the same page; the HTML capture opens with a noscript banner the data gate reads as an error page"
+    },
+    {
+      "refId": "AISI-GPT-5-5-Cyber-Evaluation-2026",
+      "filename": "AISI-GPT-5-5-Cyber-Evaluation-2026.pdf",
+      "sizeBytes": 855306,
+      "contentType": "application/pdf",
+      "url": "https://www.aisi.gov.uk/blog/our-evaluation-of-openais-gpt-5-5-cyber-capabilities",
+      "sha256": "fcd9a162443f701c5611cc72b81b3b0ef29f9b38e0dc1137074b88e0a64c2130",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T22:05:03.540645+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "library/AISI-GPT-5-5-Cyber-Evaluation-2026.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-05T22:05:02.708689+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "Browser-rendered capture of the same page; the HTML capture opens with a noscript banner the data gate reads as an error page"
+    },
+    {
+      "refId": "AISI-GPT-6-Astra-Zero-Energy-2026",
+      "filename": "AISI-GPT-6-Astra-Zero-Energy-2026.pdf",
+      "sizeBytes": 490571,
+      "contentType": "application/pdf",
+      "url": "https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date",
+      "sha256": "d9489ec58b5e52dd2b2674a382de2f752ca683697068102df20d6e71c1a6e07a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T22:05:06.613503+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "library/AISI-GPT-6-Astra-Zero-Energy-2026.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-05T22:05:05.871963+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "Browser-rendered capture of the same page; the HTML capture opens with a noscript banner the data gate reads as an error page"
     }
   ],
   "archivedEntries": [
