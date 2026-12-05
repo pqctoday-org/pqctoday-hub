@@ -401,7 +401,8 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           eyebrow="Learn"
           title="PQC Knowledge Quiz"
           titleClassName="page-title"
-          summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
+          decision="Your decision: check which PQC topics need review before committing to migration or compliance work."
+          takeaway={`Pick your role scope, time budget, difficulty, and focus areas across ${categories.length} topic areas — quiz scores highlight learning gaps and do not verify production readiness.`}
           count={
             totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined
           }
@@ -413,6 +414,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           <>
             {quizMetadata && (
               <NoticeLine
+                compact
                 more={`Source file: ${quizMetadata.filename}`}
                 text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
               />
