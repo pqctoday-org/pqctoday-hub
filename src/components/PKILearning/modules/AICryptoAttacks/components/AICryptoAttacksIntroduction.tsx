@@ -45,7 +45,7 @@ const TAKEAWAY_ROWS = [
     maturity:
       'Demonstrated (CVEs/patches, AISI/CAISI ranges) / Reported (AI discovery provenance, Glasswing totals)',
     impact:
-      'Immediate patching and maintainer-capacity pressure for PQC & classical crypto libraries (about two weeks to patch a high or critical bug).',
+      'Immediate patching and maintainer-capacity pressure for PQC & classical crypto libraries (two weeks on average to patch a high- or critical-severity bug found by Mythos Preview).',
     defence:
       'Reproducible PoCs, human-in-the-loop review, fast patch SLAs and capacity, call-site audits for direct FIPS APIs, planning for open-weight parity.',
     link: { label: 'Software Supply Chain PQC (LM-078)', to: '/learn/software-supply-chain-pqc' },
@@ -76,7 +76,7 @@ const TAKEAWAY_ROWS = [
   {
     layer: '5. Mathematical cryptanalysis',
     delta:
-      'Mythos Preview reduced unstandardised HAWK (withdrawn 29 Jul 2026) and sped up 7-round AES-128 MitM (2^105 CP); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography (5 Dec 2026).',
+      'Mythos Preview reduced unstandardised HAWK (withdrawn 29 Jul 2026) and sped up 7-round AES-128 MitM (2^105 CP); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); separately, researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography, found while testing unreleased models (5 Dec 2026; the models’ role is not stated).',
     maturity:
       'Demonstrated (HAWK, quantum lattice algorithm, reduced Speck, sparse LWE) / Reported (7r AES-128, 5 Dec statement)',
     impact:
@@ -365,14 +365,15 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             Mathematical cryptanalysis with LLMs and neural networks has expanded quickly: an
             unstandardised signature candidate (HAWK, withdrawn), reduced-round and sparse-secret
             academic benchmarks, an asymptotic quantum algorithm for certain module-lattice problems
-            formally checked in Lean 4, and a 5 Dec 2026 statement in which researchers at Anthropic
-            and OpenAI report undisclosed weaknesses in some of the cryptography that protects the
-            internet. Yet as of <strong>2026-12-05</strong> no reviewed AI-discovered classical or
-            quantum attack practically breaks standardised FIPS 203 (ML-KEM), FIPS 204 (ML-DSA),
-            FIPS 205 (SLH-DSA), or full-round AES, and the 5 Dec statement says NIST&rsquo;s
-            post-quantum standards are not affected. Every result below separates mathematical
-            status from AI discovery provenance, states round or parameter bounds, and flags where
-            details are withheld.
+            formally checked in Lean 4. Separately, in a 5 Dec 2026 statement, researchers at
+            Anthropic and OpenAI reported undisclosed weaknesses in some of the cryptography that
+            protects the internet, found while testing unreleased models; the statement does not say
+            what role the models played. Yet as of <strong>2026-12-05</strong> no reviewed
+            AI-discovered classical or quantum attack practically breaks standardised FIPS 203
+            (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), or full-round AES, and the 5 Dec
+            statement says NIST&rsquo;s post-quantum standards are not affected. Every result below
+            separates mathematical status from AI discovery provenance, states round or parameter
+            bounds, and flags where details are withheld.
           </p>
           <ClaimLine id="AI-6.0a" chip="HAWK (Withdrawn 29 Jul 2026)" />
           <ClaimLine id="AI-6.0b" chip="7 of 10 Rounds AES-128" />

@@ -187,7 +187,7 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
   {
     id: 'sort-glasswing-patching',
     statement:
-      'Anthropic’s Project Glasswing update reports that partners found more than ten thousand critical or high vulnerabilities in a month, and that a high or critical bug takes about two weeks to patch.',
+      'Anthropic’s Project Glasswing update reports that partners found more than ten thousand critical or high vulnerabilities in a month, and that, on average, a high- or critical-severity bug found by Mythos Preview takes two weeks to patch.',
     expectedMaturity: 'reported',
     expectedTargetScope: 'full',
     claimId: 'AI-3.5',

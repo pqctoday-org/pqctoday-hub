@@ -10,7 +10,7 @@ Headlines often blur together very different results. In published research thro
 
 ## The Key Takeaway
 
-The immediate practical risk from AI is not a sudden collapse of post-quantum or symmetric mathematics—it is faster discovery of software bugs, insecure code written with AI assistants, and stolen developer or cloud credentials. Nothing in the reviewed evidence justifies delaying post-quantum migration; US agencies and major technology companies now urge moving faster, choosing the highest security level each system can support.
+The immediate practical risk from AI is not a sudden collapse of post-quantum or symmetric mathematics—it is faster discovery of software bugs, insecure code written with AI assistants, and stolen developer or cloud credentials. Nothing in the reviewed evidence justifies delaying post-quantum migration; US agencies and major technology companies now urge moving faster, and independent cryptographers recommend choosing the highest security level each system can support.
 
 ## What's Happening
 

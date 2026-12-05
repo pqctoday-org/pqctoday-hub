@@ -133,7 +133,7 @@ export const SOURCE_CLAIMS = {
   'AI-1.3': {
     id: 'AI-1.3',
     recordType: 'PRIMARY',
-    text: 'AISI (17 Jul 2026) finds that the open-weight models GLM-5.2 and DeepSeek V4-Pro perform like closed frontier models released 4 to 7 months earlier, down from 6 to 10 months through most of 2025; its tasks include vulnerability research, exploitation and cryptography. NIST’s AI evaluation centre (CAISI, 17 Sep 2026) calls GLM-5.3 "the most cyber-capable open-weight model released to date", about four months behind the US frontier. AISI notes that open-weight safeguards "can be removed" and copies run "beyond monitoring", that a range run cost about $1.19 on DeepSeek V4-Pro against about $85 on Opus 4.5/4.6 (third-party providers; real costs may vary), and that the lag does not predict whether open models will match the jumps of Mythos Preview and GPT-5.5.',
+    text: 'AISI (17 Jul 2026) finds that the open-weight models GLM-5.2 and DeepSeek V4-Pro perform like closed frontier models released 4 to 7 months earlier, down from 6 to 10 months through most of 2025; its tasks include vulnerability research, exploitation and cryptography. NIST’s AI evaluation centre (CAISI, 17 Sep 2026) calls GLM-5.3 "the most cyber-capable open-weight model released to date", about four months behind the US frontier. AISI notes that open-weight safeguards "can be removed" and copies run "beyond monitoring", that a 100M-token range run cost an estimated $1.19 on DeepSeek V4-Pro against about $85 on Opus 4.5/4.6 (AISI did not use first-party providers for the open-weight models, so real costs may vary), and that the lag does not predict whether open models will match the jumps of Mythos Preview and GPT-5.5.',
     sourceId: 'AISI-Open-Weight-Models-Cyber-Gap-2026',
     extraSourceIds: [
       'CAISI-GLM-5-3-Cyber-Assessment-2026',
@@ -157,7 +157,7 @@ export const SOURCE_CLAIMS = {
       'GLM-5.2, GLM-5.3, DeepSeek V4-Pro, Kimi K3 compared with closed frontier models',
     humanEffort: 'not applicable',
     costAndAttempts:
-      'about $85 (Opus 4.5/4.6), $46 (GLM-5.2), $1.19 (DeepSeek V4-Pro) per 100M-token range run (third-party providers)',
+      'about $85 (Opus 4.5/4.6), $46 (GLM-5.2), $1.19 (DeepSeek V4-Pro) per 100M-token range run (open-weight costs estimated)',
     successRate:
       'open-weight models match closed frontier models from 4–7 months earlier (GLM-5.3: about 4 months)',
     targetAndVersion:
@@ -451,7 +451,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.6b': {
     id: 'AI-2.6b',
     recordType: 'PRIMARY',
-    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants using OpenAI code-davinci-002): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, 48% of randomness mistakes originated from the AI versus 15% from the participants. Both studies predate FIPS 203–205.',
+    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants using OpenAI code-davinci-002): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, 48% of participants made randomness mistakes that originated from the AI versus 15% whose randomness mistakes did not. Both studies predate FIPS 203–205.',
     sourceId: 'Do-Users-Write-More-Insecure-Code-with-AI-Assistants',
     edition: 'ACM CCS 2023 / arXiv:2211.03622, 18 December 2023',
     locator: 'p.1 Abstract; p.5 §4.1 (Q1); p.6 §4.2 Table 4b; p.16 Table 8',
@@ -670,7 +670,7 @@ export const SOURCE_CLAIMS = {
   'AI-3.5': {
     id: 'AI-3.5',
     recordType: 'PRIMARY',
-    text: 'Anthropic’s Project Glasswing update (22 May 2026) reports that partners found more than ten thousand critical or high vulnerabilities in a month. Claude Mythos Preview scanned over 1,000 open-source projects, with an estimated 6,202 high or critical findings; of 1,752 assessed, 90.6% were true positives and 62.4% were confirmed high or critical. A high or critical bug takes about two weeks to patch on average, and maintainers are capacity-constrained.',
+    text: 'Anthropic’s Project Glasswing update (22 May 2026) reports that partners found more than ten thousand critical or high vulnerabilities in a month. Claude Mythos Preview scanned over 1,000 open-source projects, with an estimated 6,202 high or critical findings; of 1,752 assessed, 90.6% were true positives and 62.4% were confirmed high or critical. On average, a high- or critical-severity bug found by Mythos Preview takes two weeks to patch, and maintainers are capacity-constrained.',
     sourceId: 'Project-Glasswing-An-initial-update',
     edition: 'Anthropic Research, 22 May 2026',
     locator: 'Partner results; Open-source software; patching section',
@@ -681,7 +681,7 @@ export const SOURCE_CLAIMS = {
     assistanceMode: 'agentic scanning with human and partner triage',
     discovery: 'vendor-reported AI discovery at scale',
     reproduction: 'partial (1,752 findings assessed by humans and partners)',
-    patch: 'about two weeks on average for a high or critical bug',
+    patch: 'two weeks on average for a high or critical bug found by Mythos Preview',
     successfulExploitation: 'not stated',
     independentlyReproduced: 'no (vendor and partner report)',
     modelAndTools: 'Claude Mythos Preview',
@@ -1325,7 +1325,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.8': {
     id: 'AI-6.8',
     recordType: 'PRIMARY',
-    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalised in Lean 4 by AI models (132 main statements). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG expects the attack "will be improved in the near future". Model name, cost and human effort are not stated.',
+    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalised in Lean 4 by AI models (132 main statements). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG states: "It is reasonable to expect that the attack will be improved in the near future." Model name, cost and human effort are not stated.',
     sourceId: 'Anthropic-Formal-Math-Lattices',
     extraSourceIds: [
       'CIRG-Initial-Assessment-Lattice-Findings-2026',
@@ -1535,7 +1535,7 @@ export const SOURCE_CLAIMS = {
   'AI-7.7': {
     id: 'AI-7.7',
     recordType: 'PRIMARY',
-    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American AI companies had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat, and urged a faster PQC transition; the statement names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
+    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American companies had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat, and urged a faster PQC transition; the statement names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
     sourceId: 'Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
     extraSourceIds: [
       'Joint-Statement-Transition-to-PQC-Nine-Companies-2026',
@@ -1556,7 +1556,8 @@ export const SOURCE_CLAIMS = {
     patch:
       'continue PQC migration; highest supportable level; hybrids on different foundations; agility',
     successfulExploitation: 'not applicable',
-    independentlyReproduced: 'yes (public statements from separate bodies)',
+    independentlyReproduced:
+      'yes for the government, nine-company and CIRG statements (CIRG and IBM Research are not independent of each other)',
     modelAndTools: 'not applicable',
     humanEffort: 'not applicable',
     costAndAttempts: 'not applicable',

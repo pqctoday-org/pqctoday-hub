@@ -46,7 +46,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     layer: 'Code & Cryptographic Libraries',
     controlLabel: 'Human-in-the-loop crypto review + fast crypto library patch SLA and capacity',
     addressesDelta:
-      'Mitigates AI-assisted code regression and closes high-volume AI-discovered library bugs (e.g., wolfSSL CVE-2026-5194 in builds with EdDSA or ML-DSA enabled, OpenSSL CVE-2026-45445). Project Glasswing reports about two weeks to patch a high or critical bug, with maintainers capacity-constrained (AI-3.5).',
+      'Mitigates AI-assisted code regression and closes high-volume AI-discovered library bugs (e.g., wolfSSL CVE-2026-5194 in builds with EdDSA or ML-DSA enabled, OpenSSL CVE-2026-45445). Project Glasswing reports two weeks on average to patch a high- or critical-severity bug found by Mythos Preview, with maintainers capacity-constrained (AI-3.5).',
     residualRisk:
       'Direct FIPS API callers (e.g. wc_ecc_verify_hash) still require call-site audits; automated LLM code review alone shows 9.96%–24.80% regression rates.',
     relatedLink: {
