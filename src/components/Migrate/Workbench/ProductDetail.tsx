@@ -39,6 +39,8 @@ import { Chip } from '@/components/grammar'
 import { productVerificationBadge } from './productStatus'
 import { HybridSupportBadges } from './HybridSupportBadges'
 import { hybridSupportBadges } from '@/data/hybridSupport'
+import { MtcSupportBadges } from './MtcSupportBadges'
+import { mtcSupportBadges } from '@/data/mtcSupport'
 // ADDED 2026-08-01: migrate-catalog had 907/907 active rows carrying a
 // trusted_source_id and real revision entries in revisions.jsonl, but no
 // page on the app displayed either — TrustScoreBadge/ReviewedBadge are
@@ -140,6 +142,7 @@ export function ProductDetail({
 
   const verification = productVerificationBadge(product)
   const hasHybrid = hybridSupportBadges(product).length > 0
+  const hasMtc = mtcSupportBadges(product).length > 0
   // Other rows of the same product line (family_id) — releases, editions or
   // certified configurations — so five rows of one product read as one line.
   const familyMembers = product.familyId
@@ -213,6 +216,12 @@ export function ProductDetail({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="hybrid-support">
             <span className="type-small text-muted-foreground">Hybrid support:</span>
             <HybridSupportBadges product={product} />
+          </div>
+        )}
+        {hasMtc && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="mtc-support">
+            <span className="text-[11px] text-muted-foreground">Merkle Tree Certificates:</span>
+            <MtcSupportBadges product={product} />
           </div>
         )}
       </div>
