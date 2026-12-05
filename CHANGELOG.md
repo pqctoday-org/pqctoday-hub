@@ -29,6 +29,14 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.230.1] - 2026-12-05
+
+One new member joins the PQC Community page.
+
+### Data
+
+- **Dr. Alexander Löw joins the PQC Community** [view:/leaders] [persona:executive] [persona:architect]: Added at their own request, with their role as CEO of Data-Warehouse GmbH and their work on PCert, a tool for cryptographic discovery, inventory and risk assessment.
+
 ## [4.230.0] - 2026-11-28
 
 The PQC Today Hub makes the Assistant more accurate and easier to follow across multi-turn questions, trims the initial knowledge download by 21%, and completes plain-language summaries, source deduplication, and vocabulary cleanup across the catalog.
