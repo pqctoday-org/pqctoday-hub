@@ -43,10 +43,12 @@ Every page, Learn lesson, Business Tool and Playground tool now opens with what 
 ### Changed
 
 - **A clearer, calmer first screen on 32 pages** [view:/] [view:/learn] [view:/assess] [view:/report] [view:/library] [view:/compliance] [view:/algorithms] [view:/threats] [view:/timeline] [view:/migrate] [view:/patents] [view:/leaders] [view:/changelog] [view:/about] [view:/faq] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Home, the eight role boards, the main catalog pages, the Changelog, About, FAQ and more now start with what the page helps you decide and its key takeaway, use shorter notices, and point to a clear next step. Filter rows only show the lenses that apply, the Changelog groups each release into collapsible cards by kind of change, and achievement pop-ups no longer interrupt your reading.
+- **Charts follow the site's colours, and dialogs keep keyboard focus** [view:/navigate] [view:/compliance] [view:/report] [persona:developer] [persona:architect] [persona:grc]: The Navigate graph and the Compliance concept graph take their colours from the site's light and dark themes, and five dialogs (role switch, report methodology, report sections, filters and the KMIP scope check) keep keyboard focus inside until you close them.
 
 ### Fixed
 
 - **Your role's Home page fits a phone screen** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: On phones, your next step now appears on the first screen, the path steps sit in one row you can swipe instead of three stacked rows, the role is named once instead of twice, and section titles such as "Your next step" no longer break onto three lines.
+- **Tool pages say what you will do once** [view:/business/tools] [view:/playground] [persona:executive] [persona:grc] [persona:developer] [persona:architect]: On Business Tools and Playground tools the first sentence now appears once, in the header, instead of again in the card below it.
 
 ### Data
 
