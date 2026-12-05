@@ -72,9 +72,9 @@ export const SCENARIO_QUESTIONS: ScenarioQuestion[] = [
     scenario:
       "A cryptocurrency exchange holds customer funds in wallets secured by secp256k1 ECDSA keys (the same curve used by Bitcoin and Ethereum). Funds in 'exposed' addresses (where the public key is on-chain) are particularly vulnerable.",
     question:
-      'Why are exposed on-chain public keys more immediately vulnerable to a CRQC than unexposed (P2PKH) addresses?',
+      'Why would exposed on-chain public keys be more immediately vulnerable to a sufficiently large, fault-tolerant quantum computer than unexposed (P2PKH) addresses?',
     answer:
-      "A P2PKH address only reveals a hash of the public key until the first spend, and a sufficiently large, fault-tolerant quantum computer cannot recover a private key from that hash alone. Once a transaction is broadcast or an address reuses its public key, such as in exchange hot wallets, the public key is visible on-chain permanently. A sufficiently large, fault-tolerant quantum computer running Shor's algorithm against a known secp256k1 public key could recover the private key directly. Exposed public keys therefore create a risk of key recovery and forged transactions once such a computer exists, rather than a decryption risk. Exchanges should plan their move to post-quantum custody solutions before that happens.",
+      "A P2PKH address only reveals a hash of the public key until the first spend, and a sufficiently large, fault-tolerant quantum computer cannot recover a private key from that hash alone. Once a transaction is broadcast or an address reuses its public key, such as in exchange hot wallets, the public key is visible on-chain permanently. A sufficiently large, fault-tolerant quantum computer running Shor's algorithm against a known secp256k1 public key could recover the private key directly. Exposed public keys therefore create a risk of key recovery and forged transactions if such a computer is built, rather than a decryption risk. Exchanges should plan their move to post-quantum custody solutions before that happens.",
     urgency: 'high',
     industry: 'Blockchain & Crypto',
   },

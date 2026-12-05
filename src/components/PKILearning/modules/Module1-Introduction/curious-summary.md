@@ -4,7 +4,7 @@ Much of today's online security depends on public-key cryptography—including R
 
 ### Why It Matters
 
-The risk begins before such a machine exists. In its 1 October 2026 press release, NSA stated that adversaries are already employing "harvest now, decrypt later" (HNDL) strategies—recording encrypted traffic today to decrypt it later. The signature side, called Harvest Now, Forge Later (HNFL) on this site and "trust now, exploit later" by NSA, concerns protecting certificates, authentication, and software updates against future forgery.
+The risk begins before such a machine exists. In its 1 October 2026 press release, NSA stated that adversaries are already employing "harvest now, decrypt later" (HNDL) strategies—recording encrypted traffic today to decrypt it later. NSA also warns that current architectures must be protected from "trust now, exploit later" threats; on this site, Harvest Now, Forge Later (HNFL) refers to the signature side of that risk, protecting certificates, authentication, and software updates against future forgery.
 
 ### The Key Takeaway
 
@@ -12,4 +12,4 @@ The replacement standards are already published. In August 2024, NIST released i
 
 ### What's Happening
 
-In 2026, dates and action plans tightened across governments and standards bodies. Executive Order 14412 (June 2026) set U.S. federal civilian deadlines of 31 December 2030 for key establishment and 31 December 2031 for signatures; NIST IR 8547 (October 2026) deprecates vulnerable public-key algorithms after 2030 and disallows them under NIST standards after 2035; and U.S. National Security Systems (NSS) face CNSA 2.0 acquisition rules starting 1 January 2027. In December 2026, a joint U.S. statement noted frontier Super Intelligence model disclosures affecting some unnamed cryptography—assessing no immediate and widespread threat while accelerating the move to PQC—and NSA published six immediate actions starting with a cryptographic inventory.
+In 2026, dates and action plans tightened across governments and standards bodies. Executive Order 14412 (June 2026) directed guidance requiring U.S. federal agencies to move high value assets and high impact systems (excluding NSS) to PQC by 31 December 2030 for key establishment and 31 December 2031 for signatures; NIST IR 8547 (October 2026) deprecates vulnerable public-key algorithms after 2030 and disallows them under NIST standards after 2035; and U.S. National Security Systems (NSS) face CNSA 2.0 acquisition rules starting 1 January 2027. In December 2026, a joint U.S. statement noted frontier Super Intelligence model disclosures affecting some unnamed cryptography—assessing no immediate and widespread threat while accelerating the move to PQC—and NSA published six immediate actions starting with a cryptographic inventory.

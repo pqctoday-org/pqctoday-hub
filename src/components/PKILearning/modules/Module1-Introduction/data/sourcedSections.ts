@@ -67,6 +67,11 @@ const PLACES: Record<string, Place> = {
     locator:
       'Section "Increased Coordination and Commitment to Cybersecurity Across Industry and the Government", page 2',
   },
+  'WN-11': {
+    ...JOINT_STATEMENT,
+    locator:
+      'Section "Increased Coordination and Commitment to Cybersecurity Across Industry and the Government", page 2',
+  },
   'WN-10': { ...NSA_ADVISORY, locator: 'Introduction, page 1' },
   'FA-00': { ...NSA_ADVISORY, locator: 'Introduction, page 1' },
   'FA-01': { ...NSA_ADVISORY, locator: 'Action 1, page 1' },

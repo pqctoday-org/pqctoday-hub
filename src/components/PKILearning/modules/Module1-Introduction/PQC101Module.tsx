@@ -72,13 +72,15 @@ const Step1WhyPQC: React.FC = () => {
                 </InlineTooltip>
                 &rdquo;
               </strong>{' '}
-              (HNDL) is an attack strategy where adversaries collect encrypted data <em>today</em>{' '}
-              and store it until quantum computers can break the encryption.
+              (HNDL) is an attack strategy where adversaries collect encrypted traffic today and
+              store it in case a sufficiently large, fault-tolerant quantum computer can later break
+              the key exchange.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              This means <strong>data encrypted now</strong> with RSA or ECC could be readable in
-              the future. For sensitive data with long lifespans (health records, state secrets),
-              migration must start <em>before</em> quantum computers arrive.
+              Bulk data is encrypted with a symmetric cipher such as AES, while RSA or ECDH
+              establishes the session key, so breaking the recorded key exchange would expose the
+              data. For sensitive data with long lifespans, such as health records or state secrets,
+              migration must start well before any such computer could exist.
             </p>
           </div>
 
@@ -97,10 +99,10 @@ const Step1WhyPQC: React.FC = () => {
               </strong>{' '}
               (HNFL) is a name for the signature side of the quantum threat. It differs from HNDL:
               HNDL only works if the attacker already holds your ciphertext, but a signature attack
-              needs nothing captured. Public keys are public, so once a quantum computer can derive
-              a private key from its public key, the attacker can sign <strong>new</strong> firmware
-              images, certificates, or documents as that signer, with or without ever holding
-              anything the signer produced.
+              needs nothing captured. Public keys are public, so if a sufficiently large,
+              fault-tolerant quantum computer can derive a private key from its public key, the
+              attacker can sign <strong>new</strong> firmware images, certificates, or documents as
+              that signer, with or without ever holding anything the signer produced.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               Two questions are separate. <strong>Future impersonation:</strong> any signing key
@@ -139,7 +141,7 @@ const Step2WhatsChanging: React.FC = () => {
       name: 'Lattice-Based',
       description: 'Based on the hardness of problems involving mathematical lattices.',
       algorithms: 'ML-KEM (Kyber), ML-DSA (Dilithium), FN-DSA (FALCON)',
-      strengths: 'Fast, small keys, well-studied',
+      strengths: 'Fast, compact sizes among PQC families, well-studied',
       color: 'border-l-primary',
     },
     {
@@ -367,7 +369,8 @@ const Step4WhoNeedsToAct: React.FC = () => {
     {
       name: 'Finance & Banking',
       urgency: 'Critical',
-      reason: 'Payment systems, inter-bank transfers, and customer data all rely on RSA/ECC.',
+      reason:
+        'Payment systems, inter-bank transfers, and channels protecting customer data rely on RSA or elliptic-curve cryptography for key establishment and digital signatures.',
       color: 'text-destructive',
     },
     {
@@ -394,7 +397,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
       name: 'Blockchain & Crypto',
       urgency: 'High',
       reason:
-        'Bitcoin (secp256k1) and Ethereum (ECDSA) are directly vulnerable to quantum attacks.',
+        'Both Bitcoin and Ethereum use ECDSA on the secp256k1 curve, whose signing keys a sufficiently large, fault-tolerant quantum computer could recover if one is built.',
       color: 'text-status-warning',
     },
     {

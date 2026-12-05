@@ -90,6 +90,9 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
       <section className="glass-panel p-6 space-y-4">
         <h3 className="text-lg font-bold text-gradient">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
+        <p className="text-xs text-muted-foreground" data-testid="parameter-note">
+          {TEXT.parameterNote}
+        </p>
         <p className="text-xs text-muted-foreground">
           Educational use only. Do not use keys generated here for any real purpose.
         </p>

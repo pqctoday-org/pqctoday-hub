@@ -34,7 +34,7 @@ export const LESSON_TEXT = {
       },
     ],
     nsaNote:
-      "In its 1 October 2026 press release, NSA stated that adversaries are already employing 'harvest now, decrypt later' strategies. In the same release, NSA calls the signature side 'trust now, exploit later,' which sits alongside HNFL on this site.",
+      "In its 1 October 2026 press release, NSA stated that adversaries are already employing 'harvest now, decrypt later' strategies. In the same release, NSA says current architectures must be protected from 'trust now, exploit later' threats posed by quantum computers; this site uses Harvest Now, Forge Later (HNFL) for the signature side of that threat.",
   },
   algorithms: {
     intro:
@@ -71,7 +71,7 @@ export const LESSON_TEXT = {
         sentences: [
           {
             id: 'WN-03',
-            text: 'The 1 October 2026 NSA press release states that under Committee on National Security Systems Policy 15, new commercial NSS must support quantum-resistant algorithms from 2027, with non-supporting legacy systems phased out by 2030.',
+            text: 'The 1 October 2026 NSA press release states that under Committee on National Security Systems Policy 15, starting in 2027 all new commercial NSS must be capable of supporting quantum-resistant algorithms, with legacy systems that cannot support them phased out by 2030.',
           },
           {
             id: 'WN-04',
@@ -84,7 +84,7 @@ export const LESSON_TEXT = {
         ],
       },
       {
-        heading: 'December 2026: AI models and cryptography',
+        heading: 'December 2026: Super Intelligence (SI) and cryptography',
         bridge:
           'On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement.',
         sentences: [
@@ -102,7 +102,11 @@ export const LESSON_TEXT = {
           },
           {
             id: 'WN-09',
-            text: 'The 2 December 2026 Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities states that as those capabilities have advanced, the Administration has further accelerated the post-quantum cryptography effort begun with Executive Order 14412.',
+            text: 'The 2 December 2026 Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities states that as SI capabilities have advanced, the Administration has further accelerated the post-quantum cryptography transition that Executive Order 14412 was signed to speed up.',
+          },
+          {
+            id: 'WN-11',
+            text: 'The 2 December 2026 Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities states that the Administration is bringing together SI developers, cloud service providers, semiconductor designers and manufacturers, and critical infrastructure providers to harden and modernize digital ecosystems.',
           },
         ],
       },
@@ -164,7 +168,7 @@ export const LESSON_TEXT = {
       {
         id: 'FA-01',
         label: 'Inventory where cryptography is currently used',
-        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's first action is to inventory internet-facing and internal systems, record their algorithms and owners, and flag mission-critical or long-lived data systems for priority remediation.",
+        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's first action is to inventory internet-facing and internal systems using cryptography (including TLS, IPsec, SSH, PKI/certificates, code signing, Wi-Fi, and identity credentials), record their algorithms and owners, and flag mission-critical or long-lived data systems for priority remediation.",
       },
       {
         id: 'FA-02',
@@ -184,7 +188,7 @@ export const LESSON_TEXT = {
       {
         id: 'FA-05',
         label: 'Update software and firmware to enable PQC',
-        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's fifth action is to test and apply vendor software or firmware updates that enable post-quantum cryptography, configure approved profiles exclusively, and escalate non-upgradable products.",
+        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's fifth action is to test and apply software or firmware updates that enable PQC, configure products to use only the approved profile, contact vendors to assess PQC readiness for procurement when no update exists, and escalate non-upgradable products to mitigation plans.",
       },
       {
         id: 'FA-06',
@@ -290,6 +294,8 @@ export const LESSON_TEXT = {
       title: 'See the replacement work',
       description:
         'Run live ML-KEM-768 key establishment and ML-DSA-65 signing in your browser with sample data.',
+      parameterNote:
+        'This demonstration uses the middle parameter sets (ML-KEM-768 and ML-DSA-65). Specific policies can require other sets; for example, CNSA 2.0 for U.S. National Security Systems (NSS) specifies ML-KEM-1024 and ML-DSA-87 for all classification levels.',
       intro:
         'This step runs real ML-KEM-768 and ML-DSA-65 operations in your browser using sample data. First you will watch two parties agree on a shared secret with ML-KEM-768, and then you will see a sample update signed and verified with ML-DSA-65.',
       kemSteps: [
@@ -478,7 +484,7 @@ export const LESSON_TEXT = {
     },
     {
       q: 'What major policy and advisory developments accelerated the PQC transition in 2026?',
-      hint: 'In June 2026, Executive Order 14412 set federal civilian deadlines for key establishment (2030) and signatures (2031), and in October 2026 NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement reporting frontier Super Intelligence model disclosures affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
+      hint: 'In June 2026, Executive Order 14412 directed guidance requiring federal agencies to move high value assets and high impact systems (excluding NSS) to PQC for key establishment by 2030 and signatures by 2031, and in October 2026 NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement reporting frontier Super Intelligence model disclosures affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
       workshopStep: null,
     },
     {

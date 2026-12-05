@@ -23,7 +23,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-101',
   version: '2.0.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-23',
+  lastEdited: '2026-12-05',
 
   standards: [
     getStandard('FIPS 203'),
@@ -87,7 +87,7 @@ export const content: ModuleContent = {
     },
     {
       label:
-        'EO 14412: PQC key establishment on U.S. federal high value assets and high impact systems',
+        'EO 14412: PQC key establishment on U.S. federal high value assets and high impact systems (excluding NSS)',
       year: EO_KEY_ESTABLISHMENT,
       source: 'EO 14412',
     },
@@ -178,7 +178,7 @@ export const timelineMilestones = [
   {
     year: '2026',
     event:
-      'EO 14412 sets U.S. federal civilian PQC deadlines (key establishment 2030, digital signatures 2031) and NIST finalizes IR 8547 (October 2026)',
+      'EO 14412 directs PQC guidance for U.S. federal high value assets and high impact systems, excluding NSS (key establishment 2030, signatures 2031); NIST finalizes IR 8547 (October 2026)',
     phase: 'Policy',
   },
   { year: '2026', event: LESSON_TEXT.timeline.events['2026-10'], phase: 'Policy' },
@@ -196,7 +196,7 @@ export const timelineMilestones = [
   {
     year: String(EO_KEY_ESTABLISHMENT),
     event:
-      'EO 14412: U.S. federal high value assets and high impact systems use PQC for key establishment (31 December 2030)',
+      'EO 14412: U.S. federal high value assets and high impact systems (excluding NSS) use PQC for key establishment (31 December 2030)',
     phase: 'Deadline',
   },
   {
