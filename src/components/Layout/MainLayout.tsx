@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '../ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { BrandLogo } from '../brand/BrandLogo'
 import { buttonVariants } from '../ui/button-variants'
 import { cn } from '../../lib/utils'
@@ -490,6 +491,7 @@ export const MainLayout = () => {
   )
 
   const [moreMenuOpen, setMoreMenuOpen] = React.useState(false)
+  const moreMenuRef = useFocusTrap(moreMenuOpen)
   const [personaSwitchOpen, setPersonaSwitchOpen] = React.useState(false)
 
   const [mobilePageActionsOpen, setMobilePageActionsOpen] = React.useState(false)
@@ -1253,12 +1255,13 @@ export const MainLayout = () => {
           <>
             {/* Backdrop */}
             <div
-              className="fixed inset-0 z-nav-backdrop bg-black/60 lg:hidden"
+              className="fixed inset-0 z-nav-backdrop bg-scrim/60 lg:hidden"
               onClick={() => setMoreMenuOpen(false)}
               aria-hidden="true"
             />
             {/* Sheet */}
             <div
+              ref={moreMenuRef}
               role="dialog"
               aria-modal="true"
               aria-label="More navigation"

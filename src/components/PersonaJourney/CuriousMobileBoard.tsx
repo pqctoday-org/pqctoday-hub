@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Input } from '@/components/ui/input'
 import { ChoiceChips } from '@/components/grammar'
 import { cn } from '@/lib/utils'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useCommandPaletteStore } from '@/store/useCommandPaletteStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import {
@@ -147,6 +148,7 @@ interface CuriousMobileBoardProps {
 
 export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobileBoardProps) {
   const [moreOpen, setMoreOpen] = useState(false)
+  const moreSheetRef = useFocusTrap(moreOpen)
   const navigate = useNavigate()
   const openSearch = useCommandPaletteStore((s) => s.open)
   const openRightPanel = useRightPanelStore((s) => s.open)
@@ -327,6 +329,7 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
             aria-hidden="true"
           />
           <div
+            ref={moreSheetRef}
             role="dialog"
             aria-modal="true"
             aria-label="More"

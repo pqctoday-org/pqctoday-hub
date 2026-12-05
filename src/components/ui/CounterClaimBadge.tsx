@@ -13,6 +13,8 @@ import { useState } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import { getCounterClaims, type CounterClaimRecordType } from '@/data/counterClaimsData'
 import { Button } from '@/components/ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
 interface CounterClaimBadgeProps {
   recordType: CounterClaimRecordType
@@ -26,6 +28,8 @@ export function CounterClaimBadge({
   className = '',
 }: CounterClaimBadgeProps) {
   const [open, setOpen] = useState(false)
+  const focusTrapRef = useFocusTrap(open)
+  useOverlayEscape(open, () => setOpen(false))
   const claims = getCounterClaims(recordType, recordId)
   if (claims.length === 0) return null
 
@@ -54,7 +58,10 @@ export function CounterClaimBadge({
             onClick={() => setOpen(false)}
             aria-hidden
           />
-          <div className="relative z-10 w-full max-w-2xl glass-panel max-h-[80vh] overflow-y-auto">
+          <div
+            ref={focusTrapRef}
+            className="relative z-10 w-full max-w-2xl glass-panel max-h-[80vh] overflow-y-auto"
+          >
             <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
               <div>
                 <p className="text-xs text-muted-foreground capitalize">{recordType}</p>

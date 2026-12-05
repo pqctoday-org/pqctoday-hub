@@ -14,6 +14,7 @@ import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
 import { AttributeSemantics, ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { serializeProfileExtensions, ProfileSemanticsError } from '../../common/profileSemantics'
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { X509Attribute } from '../../common/types'
 
 // Import profile documentation
@@ -183,6 +184,7 @@ export const CSRGenerator: React.FC<CSRGeneratorProps> = ({ onComplete }) => {
     }
   }, [profileLog, setProfileLog])
   const [showProfileInfo, setShowProfileInfo] = useState(false)
+  const profileInfoRef = useFocusTrap(showProfileInfo)
   const [profileDocContent, setProfileDocContent] = useState<string>('')
   const [isKeyGenerating, setIsKeyGenerating] = useState(false)
   const [generatedKeyInfo, setGeneratedKeyInfo] = useState<{
@@ -883,6 +885,7 @@ distinguished_name = dn
       {showProfileInfo && (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
+          ref={profileInfoRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-doc-title"
