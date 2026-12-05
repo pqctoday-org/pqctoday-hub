@@ -4,6 +4,7 @@ import { Play, BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { claimText } from '../data/sourceClaims'
+import { CLAIM_SORTER_ITEMS } from '../data/claimSorterData'
 
 export interface WorkshopConfig {
   step: number
@@ -64,18 +65,18 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
         'Jitter collapses fixed-window template alignment faster than shift-tolerant features, whereas higher masking orders suppress single-sample signal and demand far more traces and multivariate evaluation: ' +
-        claimText('AI-4.7'),
+        claimText('AI-4.2'),
       config: { step: 2 },
     },
     {
       id: 'ex-claim-sorter',
-      title: '4. Sort 12 AI-and-crypto claims by maturity and target scope',
+      title: `4. Sort ${CLAIM_SORTER_ITEMS.length} AI-and-crypto claims by maturity and target scope`,
       description:
-        'Open Claim & Rubric Sorter and classify the HAWK, 7-round AES-128, wolfSSL CVE-2026-5194, SALSA/VERDE, and KMS AI claims before opening Defence Planner to design layered controls.',
+        'Open Claim & Rubric Sorter and classify the HAWK, 7-round AES-128, wolfSSL CVE-2026-5194, SALSA/VERDE, quantum module-lattice, open-weight lag, and KMS AI claims before opening Defence Planner to design layered controls.',
       badge: 'Rubric & Governance',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        'Distinguishing demonstrated vs reported and full vs reduced scope reveals why FIPS 203–205 deadlines stay intact: ' +
+        'Distinguishing demonstrated vs reported, and full, reduced, conceptual or synthesis scope, reveals why FIPS 203–205 stay unbroken at their standard parameters: ' +
         claimText('AI-6.4'),
       config: { step: 3 },
     },

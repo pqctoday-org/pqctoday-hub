@@ -425,7 +425,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'takeaways', label: '9C. Governance & Assurance Takeaways' },
         ],
         'ai-crypto-attacks': [
-          { id: 'two-threats', label: 'Two Threats: Quantum vs AI' },
+          { id: 'two-threats', label: 'Two Threats That Now Interact' },
           { id: 'keys-in-software', label: 'Keys & Secrets in Software' },
           { id: 'finding-flaws', label: 'Finding Flaws in Crypto Code' },
           { id: 'side-channels', label: 'AI-Enhanced Side Channels' },

@@ -1,7 +1,7 @@
 ---
 generated: 2026-12-05
 collection: library
-documents_processed: 10
+documents_processed: 2
 enrichment_method: automated extraction
 ---
 
@@ -99721,6 +99721,66 @@ enrichment_method: automated extraction
 - **Evidence SHA256**: 45ff9e6aaf034bd2
 - **Reader**: unified/5 full
 - **Window Chars**: 27324
+
+---
+
+## GTIG-Advances-Threat-Actor-Usage-AI-Tools-2025
+
+- **Reference ID**: GTIG-Advances-Threat-Actor-Usage-AI-Tools-2025
+- **Title**: Advances in Threat Actor Usage of AI Tools
+- **Authors**: Google Cloud Blog
+- **Publication Date**: 2025
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Google Threat Intelligence Group report on how government-backed threat actors and cyber criminals abuse AI, including the first observed malware (PROMPTFLUX, PROMPTSTEAL) that queries LLMs during execution, across the full attack lifecycle.
+- **PQC Algorithms Covered**: None detected
+- **Quantum Threats Addressed**: None detected
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: Ukraine; Russia; North Korea; Iran; People's Republic of China; Israel; Bodies: Google Threat Intelligence Group; Google DeepMind; CERT-UA; Google Project Zero
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: None detected
+- **Infrastructure Layers**: None detected
+- **Standardization Bodies**: None detected
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: None detected
+- **Key Takeaways**: Adversaries have moved from using AI for productivity to deploying malware (PROMPTFLUX, PROMPTSTEAL, QUIETVAULT) that queries LLMs mid-execution; Threat actors use social-engineering pretexts such as CTF participant or student personas to bypass model safety guardrails; The underground market for multifunctional illicit AI tools has matured, lowering the barrier for less skilled actors; State-sponsored actors from North Korea, Iran, and PRC use Gemini across the whole attack lifecycle, and operational security failures (exposed C2 domain and key) enabled disruption
+- **Security Levels & Parameters**: None detected
+- **Hybrid & Transition Approaches**: None detected
+- **Pure PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Not Applicable
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: Not Applicable
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: Not Applicable
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: None applicable
+- **PQC Heatmap Protocols Evidence**: None detected
+- **Lifecycle State**: None detected
+- **Performance & Size Considerations**: None detected
+- **Target Audience**: CISO; Security Architect; Researcher; Operations; Policy Maker
+- **Implementation Prerequisites**: None detected
+- **Relevant PQC Today Features**: Threats
+- **Implementation Attack Surface**: None detected
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: None detected
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: None detected
+- **PQC Round**: Not Applicable
+- **Source Document**: GTIG-Advances-Threat-Actor-Usage-AI-Tools-2025.html (428,093 bytes, 34,593 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T16:00:37
+- **Evidence SHA-256**: 260680f3b137d8a95e40e31b010c646ed2ea6a9979f651e5113276744717ff76
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 260680f3b137d8a9
+- **Reader**: unified/5 full
+- **Window Chars**: 34593
 
 ---
 
