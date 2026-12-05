@@ -18,6 +18,7 @@ import {
   Compass,
   Heart,
   ClipboardCheck,
+  ChevronDown,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentVersion } from '../../store/useVersionStore'
@@ -291,6 +292,8 @@ export const ChangelogView = () => {
 
   const personaOnly = params.get('for-role') === '1'
   const [showDetails, setShowDetails] = useState(false)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
 
   const setFilterParam = (key: string, value: string) => {
     const next = new URLSearchParams(location.search)
@@ -685,87 +688,161 @@ export const ChangelogView = () => {
         // releases, e.g. 3.17.2/3.17.1/3.17.0, correctly stays 3 separate visual groups). Two
         // non-adjacent groups can therefore share a date, which made `key={group.date}` alone a
         // real duplicate-key collision.
+        const groupKey = `${group.date}-${group.versions[0].version}`
         const isActiveGroup = group.versions.some((entry) => entry.version === version)
+        const totalEntries = mergedSections.reduce((sum, s) => sum + s.entries.length, 0)
+        const defaultGroupOpen = isActiveGroup || idx === 0 || groupHighlighted || filtersOn
+        const groupOpen = Object.hasOwn(openGroups, groupKey)
+          ? // eslint-disable-next-line security/detect-object-injection
+            openGroups[groupKey]
+          : defaultGroupOpen
+        const toggleGroup = () => setOpenGroups((prev) => ({ ...prev, [groupKey]: !groupOpen }))
+        const sectionSummary = mergedSections
+          .map((s) => `${s.entries.length} ${SECTION_CONFIG[s.type].label.toLowerCase()}`)
+          .join(' · ')
         const cardBody = (
           <>
-            {/* Date header */}
-            <div className="flex flex-col gap-1 border-b border-border pb-3">
-              <div className="flex flex-wrap items-baseline gap-2.5">
+            {/* Date header — clickable disclosure for older releases; active release stays open with collapsible sections */}
+            <div className={cn('flex flex-col gap-1', groupOpen && 'border-b border-border pb-3')}>
+              {/* eslint-disable-next-line no-restricted-syntax -- release disclosure trigger, not a role button */}
+              <button
+                type="button"
+                aria-expanded={groupOpen}
+                onClick={toggleGroup}
+                className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              >
                 <Heading id={`cl-${idx}`} className="type-block-title">
                   {formatChangelogDate(group.date)}
                 </Heading>
                 <span className="type-code text-xs text-muted-foreground">{versionLabel}</span>
                 {isActiveGroup && <Chip family="lifecycle" word="Active" />}
-              </div>
-              {groupSummary && <p className="type-body text-muted-foreground">{groupSummary}</p>}
+                <span className="type-small ml-auto inline-flex items-center gap-1.5 tabular-nums text-muted-foreground">
+                  {totalEntries} {totalEntries === 1 ? 'change' : 'changes'}
+                  <ChevronDown
+                    size={16}
+                    aria-hidden="true"
+                    className={cn(
+                      'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
+                      groupOpen && 'rotate-180'
+                    )}
+                  />
+                </span>
+              </button>
+              {groupSummary ? (
+                <p className="type-body text-muted-foreground">{groupSummary}</p>
+              ) : (
+                !groupOpen && <p className="type-small text-muted-foreground">{sectionSummary}</p>
+              )}
             </div>
 
-            {/* Merged sections */}
-            {mergedSections.map((section) => {
-              const { Icon, label, textClass } = SECTION_CONFIG[section.type]
-              return (
-                <div key={section.type} className="flex flex-col gap-2">
-                  <Heading
-                    level={4}
-                    className={cn('type-eyebrow flex items-center gap-2', textClass)}
-                  >
-                    <Icon size={14} aria-hidden="true" />
-                    {label}
-                    <span className="type-small ml-auto tabular-nums text-muted-foreground">
-                      {section.entries.length}
-                    </span>
-                  </Heading>
-                  <ul className="flex flex-col gap-2.5">
-                    {section.entries.map((entry, ei) => {
-                      const roleLabels =
-                        entry.meta.personas.length > 0
-                          ? new Set(entry.meta.personas).size >= Object.keys(PERSONA_CONFIG).length
-                            ? ['All roles']
-                            : entry.meta.personas
-                                .map((p) =>
-                                  Object.hasOwn(PERSONA_CONFIG, p)
-                                    ? PERSONA_CONFIG[p].label
-                                    : undefined
-                                )
-                                .filter((l): l is string => Boolean(l))
-                          : []
-                      return (
-                        <li key={ei} className="min-w-0 break-words">
-                          <span className="type-body font-semibold">{cleanTitle(entry.title)}</span>
-                          {/* Quiet inline metadata instead of a row of pill chips (R-Density) */}
-                          {(roleLabels.length > 0 || entry.meta.views.length > 0) && (
-                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small text-muted-foreground">
-                              {roleLabels.length > 0 && <span>{roleLabels.join(', ')}</span>}
-                              {roleLabels.length > 0 && entry.meta.views.length > 0 && (
-                                <span aria-hidden="true">·</span>
-                              )}
-                              {entry.meta.views.map((viewPath, vi) => (
-                                <span key={viewPath} className="inline-flex items-center gap-1.5">
-                                  {vi > 0 && <span aria-hidden="true">·</span>}
-                                  <Link
-                                    to={viewPath}
-                                    className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                                  >
-                                    {pageWords(viewPath)}
-                                  </Link>
+            {/* Collapsible change-type sections inside an open release */}
+            {groupOpen && (
+              <div className="flex flex-col gap-2">
+                {mergedSections.map((section) => {
+                  const { Icon, label, textClass } = SECTION_CONFIG[section.type]
+                  const secKey = `${groupKey}:${section.type}`
+                  const defaultSecOpen =
+                    section.type === 'added' ||
+                    mergedSections.length === 1 ||
+                    Boolean(typeFilter || normalizedQuery || personaOnly)
+                  const secOpen = Object.hasOwn(openSections, secKey)
+                    ? // eslint-disable-next-line security/detect-object-injection
+                      openSections[secKey]
+                    : defaultSecOpen
+                  const toggleSec = () =>
+                    setOpenSections((prev) => ({ ...prev, [secKey]: !secOpen }))
+                  return (
+                    <div
+                      key={section.type}
+                      className="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/20 px-3.5 py-2.5"
+                    >
+                      {/* eslint-disable-next-line no-restricted-syntax -- section disclosure trigger, not a role button */}
+                      <button
+                        type="button"
+                        aria-expanded={secOpen}
+                        onClick={toggleSec}
+                        className="flex min-h-[28px] w-full items-center gap-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      >
+                        <Heading
+                          level={4}
+                          className={cn('type-eyebrow flex items-center gap-2', textClass)}
+                        >
+                          <Icon size={14} aria-hidden="true" />
+                          {label}
+                        </Heading>
+                        <span className="type-small ml-auto inline-flex items-center gap-1.5 tabular-nums text-muted-foreground">
+                          {section.entries.length}
+                          <ChevronDown
+                            size={14}
+                            aria-hidden="true"
+                            className={cn(
+                              'shrink-0 transition-transform motion-reduce:transition-none',
+                              secOpen && 'rotate-180'
+                            )}
+                          />
+                        </span>
+                      </button>
+                      {secOpen && (
+                        <ul className="flex flex-col gap-2.5 border-t border-border/60 pt-2.5">
+                          {section.entries.map((entry, ei) => {
+                            const roleLabels =
+                              entry.meta.personas.length > 0
+                                ? new Set(entry.meta.personas).size >=
+                                  Object.keys(PERSONA_CONFIG).length
+                                  ? ['All roles']
+                                  : entry.meta.personas
+                                      .map((p) =>
+                                        Object.hasOwn(PERSONA_CONFIG, p)
+                                          ? PERSONA_CONFIG[p].label
+                                          : undefined
+                                      )
+                                      .filter((l): l is string => Boolean(l))
+                                : []
+                            return (
+                              <li key={ei} className="min-w-0 break-words">
+                                <span className="type-body font-semibold">
+                                  {cleanTitle(entry.title)}
                                 </span>
-                              ))}
-                            </div>
-                          )}
-                          {showDetails && entry.body && (
-                            <div className="prose prose-sm dark:prose-invert mt-1.5 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                {entry.body.replace(/^:\s*/, '')}
-                              </ReactMarkdown>
-                            </div>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              )
-            })}
+                                {/* Quiet inline metadata instead of a row of pill chips (R-Density) */}
+                                {(roleLabels.length > 0 || entry.meta.views.length > 0) && (
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small text-muted-foreground">
+                                    {roleLabels.length > 0 && <span>{roleLabels.join(', ')}</span>}
+                                    {roleLabels.length > 0 && entry.meta.views.length > 0 && (
+                                      <span aria-hidden="true">·</span>
+                                    )}
+                                    {entry.meta.views.map((viewPath, vi) => (
+                                      <span
+                                        key={viewPath}
+                                        className="inline-flex items-center gap-1.5"
+                                      >
+                                        {vi > 0 && <span aria-hidden="true">·</span>}
+                                        <Link
+                                          to={viewPath}
+                                          className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                                        >
+                                          {pageWords(viewPath)}
+                                        </Link>
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                                {showDetails && entry.body && (
+                                  <div className="prose prose-sm dark:prose-invert mt-1.5 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                      {entry.body.replace(/^:\s*/, '')}
+                                    </ReactMarkdown>
+                                  </div>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </>
         )
         return (
