@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Lock,
 } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -430,14 +430,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <KVRow label="Public key" value={`${result.pubPem.length} chars (PEM)`} />
             ) : null}
             {result.keyPem && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show private key PEM
-                </summary>
+              <Expander compact title="Show private key PEM" className="mt-2">
                 <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {result.keyPem}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -455,12 +452,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <KVRow label="Size" value={`${sizes.certBytes} chars (PEM)`} />
             ) : null}
             {result.certPem && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">Show cert PEM</summary>
+              <Expander compact title="Show cert PEM" className="mt-2">
                 <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {result.certPem}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -486,14 +482,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               </>
             )}
             {result.signedP7m && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  First 96 B (hex)
-                </summary>
+              <Expander compact title="First 96 B (hex)" className="mt-2">
                 <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {hexDump(result.signedP7m.slice(0, 96))}
                 </pre>
-              </details>
+              </Expander>
             )}
             {result.signedP7m && (
               <div className="mt-2 flex gap-2">
@@ -524,10 +517,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               </div>
             )}
             {result.signedP7m && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show S/MIME envelope (.eml)
-                </summary>
+              <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
                 <CopyableOutput
                   value={smimeEnvelopeSigned(result.signedP7m, {
                     subject: 'PQC workshop signed message',
@@ -536,7 +526,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                   downloadFilename="signed-message.eml"
                   className="mt-1"
                 />
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -559,14 +549,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                 <p>{trustScope}</p>
                 <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] text-primary">
-                      Show recovered payload
-                    </summary>
+                  <Expander compact title="Show recovered payload" className="mt-2">
                     <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                       {verifyPayloadText}
                     </pre>
-                  </details>
+                  </Expander>
                 )}
               </>
             )}

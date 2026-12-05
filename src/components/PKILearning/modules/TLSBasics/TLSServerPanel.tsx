@@ -7,7 +7,7 @@ import { FileSelectionModal } from './components/FileSelectionModal'
 import { CertificateInspector } from './components/CertificateInspector'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Input } from '@/components/ui/input'
-import { SwitchField } from '@/components/grammar'
+import { Expander, SwitchField } from '@/components/grammar'
 import {
   DEFAULT_SERVER_CERT,
   DEFAULT_SERVER_KEY,
@@ -383,10 +383,11 @@ export const TLSServerPanel: React.FC = () => {
                 onChange={(groups) => setServerConfig({ groups })}
               />
               {/* Key share size reference */}
-              <details className="mt-2 text-xs">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground list-none select-none py-0.5">
-                  ▸ Key share size reference (FIPS 203, RFC 9846)
-                </summary>
+              <Expander
+                title="Key share size reference (FIPS 203, RFC 9846)"
+                compact
+                className="mt-2"
+              >
                 <div className="mt-1 rounded-lg border border-border overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-[10px]">
@@ -422,7 +423,7 @@ export const TLSServerPanel: React.FC = () => {
                     </table>
                   </div>
                 </div>
-              </details>
+              </Expander>
             </div>
 
             <hr className="border-border" />

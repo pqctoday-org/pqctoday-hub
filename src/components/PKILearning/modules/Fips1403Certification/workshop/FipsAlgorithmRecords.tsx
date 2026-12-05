@@ -15,6 +15,7 @@
  * Output: an inspectable plain-text reading note the learner copies.
  */
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
+import { Expander } from '@/components/grammar'
 import {
   CalendarClock,
   CheckCircle2,
@@ -169,10 +170,13 @@ const ModulePanel = ({ module }: { module: RecordModule }) => (
           <li key={d}>{d}</li>
         ))}
       </ul>
-      <details className="mt-1 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium">Security Policy file pin</summary>
+      <Expander
+        compact
+        title="Security Policy file pin"
+        className="mt-1 text-xs text-muted-foreground"
+      >
         <p className="mt-1 break-all font-mono text-[11px]">SHA-256 {module.policySha256}</p>
-      </details>
+      </Expander>
       {module.cert === '5450' ? (
         <p className="mt-1 text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}

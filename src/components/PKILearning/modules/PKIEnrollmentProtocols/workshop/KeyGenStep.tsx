@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { Loader2, KeyRound, CheckCircle2 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
@@ -113,10 +113,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
               <code className="text-xs">{EE_KEY_PATH}</code>
             </span>
           </div>
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              Inspect PEM
-            </summary>
+          <Expander title="Inspect PEM" className="rounded border border-border bg-muted/30 px-3">
             <div className="mt-2">
               <CopyableOutput
                 value={keyPem}
@@ -126,7 +123,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
                 className="text-[10px]"
               />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
 

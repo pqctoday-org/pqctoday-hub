@@ -12,7 +12,7 @@ import {
   Mail,
   RefreshCw,
 } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -520,10 +520,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             ) : null}
             {result.enveloped ? <KVRow label="Size" value={`${sizes.envBytes} B`} /> : null}
             {result.enveloped && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show S/MIME envelope (.eml)
-                </summary>
+              <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
                 <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                   {smimeEnvelopeEncrypted(
                     result.enveloped,
@@ -533,7 +530,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                     result.inspection?.contentType
                   )}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -554,14 +551,11 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                   value={`${result.decryptPayload?.length ?? 0} B recovered`}
                 />
                 {decryptedText && (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] text-primary">
-                      Show recovered plaintext
-                    </summary>
+                  <Expander compact title="Show recovered plaintext" className="mt-2">
                     <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
                       {decryptedText}
                     </pre>
-                  </details>
+                  </Expander>
                 )}
               </>
             )}

@@ -22,6 +22,7 @@ import { HARDENED_DERIVATION } from '../utils/cryptoConstants'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
+import { Expander } from '@/components/grammar'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import {
   hsm_importGenericSecret,
@@ -790,14 +791,13 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       )}
 
       {derivedLeaves.length > 0 && wizard.currentStep > 3 && (
-        <details className="mt-4 glass-panel border border-border p-3 rounded-xl">
-          <summary className="text-xs font-medium text-foreground cursor-pointer hover:text-primary transition-colors">
-            Show derivation tree from Step 4
-          </summary>
-          <div className="mt-3">
-            <KeyDerivationTree leaves={derivedLeaves} />
-          </div>
-        </details>
+        <div className="mt-4 glass-panel border border-border p-3 rounded-xl">
+          <Expander compact title="Show derivation tree from Step 4">
+            <div className="mt-3">
+              <KeyDerivationTree leaves={derivedLeaves} />
+            </div>
+          </Expander>
+        </div>
       )}
 
       {hsm.isReady && (

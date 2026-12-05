@@ -42,8 +42,9 @@ export function compareDatasets<T extends object>(
         // Skip comparing the ID field itself
         if (key === idField) return false
 
-        // Skip comparing internal fields
-        if (key === 'children' || key === 'status') return false
+        // Skip comparing internal/editorial-ordering fields so adding role-ranking tags
+        // never falsely marks unchanged documents as Updated.
+        if (key === 'children' || key === 'status' || key === 'emphasisPersonas') return false
 
         // eslint-disable-next-line security/detect-object-injection
         return JSON.stringify(currentRecord[key]) !== JSON.stringify(previousRecord[key])

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { CodeBlock } from '@/components/ui/code-block'
+import { Expander } from '@/components/grammar'
 import {
   DEFAULT_DPOP_SAMPLE_TARGET,
   generateDpopProofSample,
@@ -219,10 +220,7 @@ export function DPoPProofSizeExample() {
               className="h-auto max-w-full whitespace-normal text-left"
             />
           </div>
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">
-              Inspect public artifacts and key placement
-            </summary>
+          <Expander title="Inspect public artifacts and key placement">
             <h4 className="mt-3 text-sm">Actual protected-header JSON (then base64url encoded)</h4>
             <CodeBlock
               tabIndex={0}
@@ -233,7 +231,7 @@ export function DPoPProofSizeExample() {
             <CodeBlock tabIndex={0} code={result.payloadJson} aria-label="Actual DPoP claims" />
             <h4 className="text-sm">Authorization-server public JWKS (outside the token)</h4>
             <CodeBlock tabIndex={0} code={result.asJwksJson} aria-label="Separate sample AS JWKS" />
-          </details>
+          </Expander>
           <p className="text-sm">
             With production tools, evaluate supported signing algorithms/JWKs, proof-to-token
             binding, replay/nonce/time checks and the actual configured header limits. Preserve the

@@ -656,7 +656,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                             ? 'bg-warning text-warning-foreground'
                                             : annotation.type === 'root'
                                               ? 'bg-accent text-accent-foreground'
-                                              : 'bg-success text-black'
+                                              : 'bg-success text-success-foreground'
                                     }`}
                                     title={annotation.label}
                                   >

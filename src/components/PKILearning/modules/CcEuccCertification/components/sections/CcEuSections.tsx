@@ -22,6 +22,7 @@ import {
   Info,
 } from 'lucide-react'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
+import { Expander } from '@/components/grammar'
 import { getStandard } from '@/data/standardsRegistry'
 import { PathScopedContent } from '@/components/PKILearning/common/LearnPathPicker'
 import { ModuleAnalysisNote } from '@/components/PKILearning/common/ModuleAnalysisNote'
@@ -271,10 +272,11 @@ const Disclosure = ({
   testId: string
   children: ReactNode
 }) => (
-  <details className="rounded-lg border border-border p-3 sm:p-4" data-testid={testId}>
-    <summary className="cursor-pointer font-semibold">{label}</summary>
-    <div className="mt-3 space-y-3">{children}</div>
-  </details>
+  <div className="rounded-lg border border-border p-3 sm:p-4" data-testid={testId}>
+    <Expander title={label} className="border-b-0">
+      <div className="mt-2 space-y-3">{children}</div>
+    </Expander>
+  </div>
 )
 
 /** Invented requirement text in the worked example. Completed assignments are set in bold. */
@@ -903,45 +905,47 @@ export const CcContinuity = () => (
       requiring exact conformance makes even an editorial change to the ST’s objectives major.
     </P>
 
-    <details className="rounded-lg border border-border p-4">
-      <summary className="cursor-pointer font-semibold">
-        Optional history: why EN 419221-5 appears as both v0.15 and v1.0
-      </summary>
-      <div className="mt-3 space-y-3">
-        <P>
-          In this example, ANSSI assessed a Protection Profile—the document describing requirements
-          for a class of cryptographic modules—not a particular HSM product.
-        </P>
-        <ul className="list-disc space-y-2 pl-5">
-          <li>
-            <strong>16 December 2016:</strong> ANSSI certified the draft Protection Profile, prEN
-            419221-5 v0.15, under reference ANSSI-CC-PP-2016/05.
-          </li>
-          <li>
-            <strong>18 May 2020:</strong> its maintenance report identified the published EN
-            419221-5:2018 E v1.0 as the maintained profile. The report describes standardisation
-            edits, editorial fixes and replacing “must” with “shall”. ANSSI judged their impact
-            minor.
-          </li>
-        </ul>
-        <P>
-          The lesson: different version labels need an explanation, not an assumption that the
-          documents are unrelated or interchangeable. Check the exact profile claimed and the
-          maintenance report connecting the versions. The Hub quotes the public v0.15 text; it does
-          not claim to have independently compared every line of the published CEN edition.
-        </P>
-        <P>
-          The limit: this report does not establish that adding PQC to an HSM is a minor change. It
-          assesses changes to the requirements document, not new cryptographic code, services or
-          security claims in a product. It also does not establish a product certificate’s current
-          validity.
-        </P>
-        <SourceCite
-          id="ANSSI-CC-PP-2016-05-M01"
-          label="ANSSI maintenance report, 18 May 2020, §§1–4"
-        />
-      </div>
-    </details>
+    <div className="rounded-lg border border-border p-4">
+      <Expander
+        title="Optional history: why EN 419221-5 appears as both v0.15 and v1.0"
+        className="border-b-0"
+      >
+        <div className="mt-2 space-y-3">
+          <P>
+            In this example, ANSSI assessed a Protection Profile—the document describing
+            requirements for a class of cryptographic modules—not a particular HSM product.
+          </P>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              <strong>16 December 2016:</strong> ANSSI certified the draft Protection Profile, prEN
+              419221-5 v0.15, under reference ANSSI-CC-PP-2016/05.
+            </li>
+            <li>
+              <strong>18 May 2020:</strong> its maintenance report identified the published EN
+              419221-5:2018 E v1.0 as the maintained profile. The report describes standardisation
+              edits, editorial fixes and replacing “must” with “shall”. ANSSI judged their impact
+              minor.
+            </li>
+          </ul>
+          <P>
+            The lesson: different version labels need an explanation, not an assumption that the
+            documents are unrelated or interchangeable. Check the exact profile claimed and the
+            maintenance report connecting the versions. The Hub quotes the public v0.15 text; it
+            does not claim to have independently compared every line of the published CEN edition.
+          </P>
+          <P>
+            The limit: this report does not establish that adding PQC to an HSM is a minor change.
+            It assesses changes to the requirements document, not new cryptographic code, services
+            or security claims in a product. It also does not establish a product certificate’s
+            current validity.
+          </P>
+          <SourceCite
+            id="ANSSI-CC-PP-2016-05-M01"
+            label="ANSSI maintenance report, 18 May 2020, §§1–4"
+          />
+        </div>
+      </Expander>
+    </div>
 
     <Callout tone="warn" title="What this means for adding PQC">
       <p>

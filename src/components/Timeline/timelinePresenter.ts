@@ -13,16 +13,24 @@ import {
 } from '@/data/timelineData'
 import { timelineRegionOfLane } from '@/data/timelineRegionCountries'
 import { formatDate } from '@/lib/format'
+import { emphasisRankFor } from '@/data/emphasisPersonas'
 import type { CountryData, GanttCountryData, TimelineEvent } from '@/types/timeline'
 
 /** The tag of a timeline record, as the record viewer and the deep links read it. */
 export const timelineTag = (e: Pick<TimelineEvent, 'eventId' | 'title'>) => `TL:${eventLinkKey(e)}`
 
-/** The list's sort: newest first (the default), oldest first, or by country or organisation. */
-export const TIMELINE_SORTS = ['newest', 'oldest', 'country', 'organization'] as const
+/** The list's sort: newest first (default when untagged), role relevance when tagged, oldest first, or by country or organisation. */
+export const TIMELINE_SORTS = [
+  'roleRelevance',
+  'newest',
+  'oldest',
+  'country',
+  'organization',
+] as const
 export type TimelineSort = (typeof TIMELINE_SORTS)[number]
 
 export const TIMELINE_SORT_LABELS: Record<TimelineSort, string> = {
+  roleRelevance: 'Most relevant to role, then newest',
   newest: 'Newest first',
   oldest: 'Oldest first',
   country: 'Country A to Z',
@@ -119,9 +127,20 @@ export function laneRows(events: readonly TimelineEvent[]): LaneRow[] {
 }
 
 /** The events in the list's order. Ties keep the data's own order (a stable sort). */
-export function sortEvents(events: readonly TimelineEvent[], sort: TimelineSort): TimelineEvent[] {
+export function sortEvents(
+  events: readonly TimelineEvent[],
+  sort: TimelineSort,
+  personaId?: string | null
+): TimelineEvent[] {
   const copy = [...events]
   switch (sort) {
+    case 'roleRelevance':
+      return copy.sort((a, b) => {
+        const aRank = emphasisRankFor(a.emphasisPersonas, personaId) ?? Number.MAX_SAFE_INTEGER
+        const bRank = emphasisRankFor(b.emphasisPersonas, personaId) ?? Number.MAX_SAFE_INTEGER
+        if (aRank !== bRank) return aRank - bRank
+        return b.startYear - a.startYear || a.title.localeCompare(b.title)
+      })
     case 'oldest':
       return copy.sort((a, b) => a.startYear - b.startYear || a.title.localeCompare(b.title))
     case 'country':

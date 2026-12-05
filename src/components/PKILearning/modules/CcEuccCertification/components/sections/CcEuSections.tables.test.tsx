@@ -6,7 +6,7 @@
  * does not apply Tailwind, so these assertions pin the markup and classes that produce that layout.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import {
@@ -82,6 +82,7 @@ describe('Common Criteria lesson tables on a phone', () => {
     'worked example: "%s" stacks one block per row',
     (caption, head) => {
       renderSection(<EuccPqcToday />)
+      for (const btn of screen.getAllByRole('button', { expanded: false })) fireEvent.click(btn)
       const table = screen.getByRole('table', { name: caption })
       const bodyRows = within(table).getAllByRole('row').length - 1
       expect(bodyRows).toBeGreaterThanOrEqual(3)
@@ -100,6 +101,7 @@ describe('Common Criteria lesson tables on a phone', () => {
 
   it('the stacked block of the third column keeps the whole cell text', () => {
     renderSection(<EuccPqcToday />)
+    for (const btn of screen.getAllByRole('button', { expanded: false })) fireEvent.click(btn)
     const caption =
       'Dependencies of the three iterations after errata version 1.2, and how the example meets them'
     const lastCells = within(screen.getByRole('table', { name: caption }))
