@@ -3293,7 +3293,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
     taxonomyStandards: [],
-    contentVersion: 21,
+    contentVersion: 22,
     seoTitle: 'PQC 101 — Introduction to Post-Quantum Cryptography | PQC Today',
     seoDescription:
       'Start your PQC journey. Learn why quantum computers threaten current encryption, what lattice-based cryptography is, and how NIST standards protect us.',
