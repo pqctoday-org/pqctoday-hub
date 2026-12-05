@@ -4,7 +4,7 @@
    free-form user input; RegionIndustryPill.tsx (folded into this modal) used the same
    file-level suppression for the identical pattern. */
 import { useJourneyStore } from '@/store/useJourneyStore'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   X,
@@ -32,6 +32,7 @@ import { REGIONS, INDUSTRY_ICONS } from '@/data/regionIndustryOptions'
 import { AVAILABLE_INDUSTRIES } from '@/hooks/assessmentData'
 import { logPersonaSelected, logRegionSelected } from '@/utils/analytics'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useScopeSector } from '@/hooks/useScopeSector'
 
 const REGION_ITEMS: FilterDropdownItem[] = REGIONS.map((r) => ({
@@ -74,7 +75,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
   const { selectedPersona, setPersona, selectedRegion, selectedIndustries, setRegion } =
     usePersonaStore()
   const { setCountry, assessmentStatus, editFromStep } = useAssessmentStore()
-  const containerRef = useRef<HTMLDivElement>(null)
+  const containerRef = useFocusTrap(true)
 
   // Region/industry, folded into this same modal (2026-08-01 follow-up:
   // "merge the persona filtering in one drop down") — was a separate
@@ -105,15 +106,6 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
   // Shared with the inline scope step on an empty Compliance register, so a
   // sector picked in either place is the same write.
   const handleIndustrySelect = useScopeSector()
-
-  // Trap focus within modal
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null
-    containerRef.current?.focus()
-    return () => {
-      prev?.focus()
-    }
-  }, [])
 
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(true, onClose)

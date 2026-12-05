@@ -14,6 +14,7 @@ import {
   HelpCircle,
 } from 'lucide-react'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface ReportMethodologyModalProps {
   isOpen: boolean
@@ -46,6 +47,7 @@ const CATEGORIES = [
 export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyModalProps) {
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(isOpen, onClose)
+  const focusTrapRef = useFocusTrap(isOpen)
 
   return createPortal(
     <AnimatePresence>
@@ -61,6 +63,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
           <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 print:hidden">
             <motion.div
+              ref={focusTrapRef}
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}

@@ -16,7 +16,13 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Trash2, Network } from 'lucide-react'
-import { RecordExportBar, StatTiles } from '@/components/grammar'
+import {
+  RecordExportBar,
+  StatTiles,
+  buildMermaidClassDef,
+  GRAPH_SERIES_TOKENS,
+  type ChartTokenSpec,
+} from '@/components/grammar'
 import {
   ARTIFACT_STORE_NAME,
   downloadArtifact,
@@ -89,34 +95,15 @@ const KIND_DIAGRAM_ORDER: ComponentKind[] = [
   'certificate-authority',
 ]
 
-// One colour per kind (light/dark variants) so components are distinguishable
-// at a glance without reading every label — same technique as
-// simArchitecture.ts's NODE_PALETTE.
-const KIND_STYLE: Record<ComponentKind, { light: string; dark: string }> = {
-  application: {
-    light: 'fill:#e0f2fe,stroke:#0284c7,color:#075985',
-    dark: 'fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe',
-  },
-  protocol: {
-    light: 'fill:#fef3c7,stroke:#d97706,color:#92400e',
-    dark: 'fill:#78350f,stroke:#f59e0b,color:#fef3c7',
-  },
-  library: {
-    light: 'fill:#ede9fe,stroke:#7c3aed,color:#5b21b6',
-    dark: 'fill:#4c1d95,stroke:#a78bfa,color:#ede9fe',
-  },
-  'key-store': {
-    light: 'fill:#d1fae5,stroke:#059669,color:#065f46',
-    dark: 'fill:#064e3b,stroke:#10b981,color:#d1fae5',
-  },
-  hsm: {
-    light: 'fill:#fee2e2,stroke:#dc2626,color:#991b1b',
-    dark: 'fill:#7f1d1d,stroke:#f87171,color:#fee2e2',
-  },
-  'certificate-authority': {
-    light: 'fill:#f1f5f9,stroke:#64748b,color:#334155',
-    dark: 'fill:#334155,stroke:#94a3b8,color:#f1f5f9',
-  },
+// One semantic chart token + non-colour dash pattern per kind so components stay
+// distinguishable in light/dark mode and without relying on colour alone.
+const KIND_TOKEN: Record<ComponentKind, ChartTokenSpec> = {
+  application: GRAPH_SERIES_TOKENS.certbody,
+  protocol: GRAPH_SERIES_TOKENS.industry,
+  library: GRAPH_SERIES_TOKENS.mechanism,
+  'key-store': GRAPH_SERIES_TOKENS.standard,
+  hsm: GRAPH_SERIES_TOKENS.compliance,
+  'certificate-authority': GRAPH_SERIES_TOKENS.glossary,
 }
 
 function kindClass(kind: ComponentKind): string {
@@ -195,7 +182,7 @@ function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'li
 
   for (const kind of kindsPresent) {
     // eslint-disable-next-line security/detect-object-injection -- kind is drawn from KIND_DIAGRAM_ORDER itself
-    lines.push(`  classDef ${kindClass(kind)} ${KIND_STYLE[kind][theme]}`)
+    lines.push(`  classDef ${kindClass(kind)} ${buildMermaidClassDef(KIND_TOKEN[kind], theme)}`)
   }
   return lines.join('\n')
 }

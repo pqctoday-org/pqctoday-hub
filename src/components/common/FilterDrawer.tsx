@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
 interface FilterDrawerProps {
@@ -22,7 +23,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useFocusTrap(isOpen)
   const closeRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
