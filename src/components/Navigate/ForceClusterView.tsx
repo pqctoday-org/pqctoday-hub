@@ -20,6 +20,12 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import {
+  faceCameraQuaternion,
+  loadNodeShapes,
+  writeNodeLayerMatrices,
+  type NodeShapeGeometries,
+} from './nodeShapes'
+import {
   buildForceClusterGraph,
   type ForceClusterGraph,
   type ForceClusterNode,
@@ -529,10 +535,14 @@ interface BuiltScene {
   initialLayout: LayoutSnapshot
 }
 
+/** Shape orientation before the first frame turns it toward the camera; the per-frame pass in ForceClusterView replaces it. */
+const INITIAL_SHAPE_ORIENTATION = new THREE.Quaternion()
+
 function buildScene(
   graph: ForceClusterGraph,
   handlers: SceneHandlers,
-  initialFilters: GraphFilters
+  initialFilters: GraphFilters,
+  shapes: NodeShapeGeometries
 ): BuiltScene {
   const scene = new THREE.Scene()
   scene.add(new THREE.AmbientLight(0xffffff, 0.6))
@@ -545,8 +555,8 @@ function buildScene(
   // something else got filtered out — only its presence/position does.
   const maxDegree = graph.nodes.reduce((m, n) => Math.max(m, n.degree), 0)
 
-  const geometry = new THREE.SphereGeometry(1, 10, 10)
-  const dummy = new THREE.Object3D()
+  // A type the shape file doesn't provide falls back to this sphere.
+  const fallbackGeometry = new THREE.SphereGeometry(1, 10, 10)
   const rotatingGroup = new THREE.Group()
   rotatingGroup.name = 'force-cluster-graph'
   scene.add(rotatingGroup)
@@ -562,7 +572,9 @@ function buildScene(
     for (const child of [...rotatingGroup.children]) {
       rotatingGroup.remove(child)
       if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
-        child.geometry.dispose()
+        // Node layers share one geometry per type across every re-filter;
+        // only the per-layer edge geometry is owned by the child.
+        if (!child.userData.sharedGeometry) child.geometry.dispose()
         const material = Array.isArray(child.material) ? child.material : [child.material]
         for (const m of material) m.dispose()
       } else if (child instanceof CSS2DObject) {
@@ -642,30 +654,23 @@ function buildScene(
           transparent: opacity < 1,
           opacity,
         })
+        const geometry = shapes.get(type) ?? fallbackGeometry
         const mesh = new THREE.InstancedMesh(geometry, material, tierNodes.length)
+        mesh.userData.sharedGeometry = true
         mesh.name = `graph-layer-${type}-tier${tier}`
         // Click-to-select (§ detail panel) resolves an InstancedMesh raycast hit's
         // instanceId back to a real node via this — three.js's userData bag is the
         // straightforward way to carry app data alongside a scene object.
         mesh.userData.nodes = tierNodes
-        // A category/sub-category spotlight hides non-matching instances by
-        // zeroing their scale (see applySpotlightVisibility) rather than
-        // moving/rebuilding anything — baseMatrices is what lets that be
-        // undone exactly, restoring each instance to its real clustered
-        // position instead of re-running layout.
-        const baseMatrices: THREE.Matrix4[] = []
-        tierNodes.forEach((node, i) => {
-          const pos = positionById.get(node.id)
-          if (!pos) return
-          dummy.position.copy(pos)
-          dummy.scale.setScalar(NODE_RADIUS)
-          dummy.updateMatrix()
-          mesh.setMatrixAt(i, dummy.matrix)
-          // eslint-disable-next-line security/detect-object-injection -- i is tierNodes.forEach's own numeric loop index, not user input
-          baseMatrices[i] = dummy.matrix.clone()
-        })
-        mesh.userData.baseMatrices = baseMatrices
-        mesh.instanceMatrix.needsUpdate = true
+        // Instance matrices are rebuilt from these each time the shapes turn
+        // toward the camera (ForceClusterView's per-frame pass) or a
+        // category/sub-category spotlight hides non-matching instances by
+        // zeroing their scale (applySpotlightVisibility) — nothing moves or
+        // relayouts, and a cleared spotlight restores each instance exactly.
+        mesh.userData.positions = tierNodes.map((node) => positionById.get(node.id))
+        mesh.userData.hidden = tierNodes.map(() => false)
+        mesh.userData.radius = NODE_RADIUS
+        writeNodeLayerMatrices(mesh, INITIAL_SHAPE_ORIENTATION)
         rotatingGroup.add(mesh)
       }
     }
@@ -1377,12 +1382,17 @@ export function ForceClusterView() {
     let pointerDownAt: { x: number; y: number } | null = null
     let canvasEl: HTMLCanvasElement | null = null
     let controlsStartHandler: (() => void) | null = null
+    let shapeGeometries: NodeShapeGeometries | null = null
     const container = containerRef.current
 
     async function setup() {
       if (!container) return
 
-      const builtGraph = await buildForceClusterGraph()
+      const [builtGraph, nodeShapes] = await Promise.all([
+        buildForceClusterGraph(),
+        loadNodeShapes(),
+      ])
+      shapeGeometries = nodeShapes
       if (cancelled || !container) return
       setGraph(builtGraph)
       if (builtGraph.nodes.length === 0) {
@@ -1487,7 +1497,8 @@ export function ForceClusterView() {
       const { scene, applyFilters, initialLayout } = buildScene(
         builtGraph,
         handlers,
-        filtersRef.current
+        filtersRef.current,
+        nodeShapes
       )
       applyFiltersRef.current = applyFilters
       layoutSnapshotRef.current = initialLayout
@@ -1744,7 +1755,30 @@ export function ForceClusterView() {
           applyTourLabelFocus({ kind: 'node', type: node.type, node })
       }
 
-      const SPOTLIGHT_HIDE_SCALE = new THREE.Matrix4().makeScale(0, 0, 0)
+      // Every node shape faces the camera (a gear or a page seen edge-on is
+      // a line). The orientation only changes when the camera or the graph
+      // turns; layers are rewritten when it does, or when a re-filter adds
+      // new ones (their orientedVersion doesn't match yet).
+      const shapeOrientation = new THREE.Quaternion()
+      const nextShapeOrientation = new THREE.Quaternion()
+      let shapeOrientationVersion = 0
+      function orientNodeShapes() {
+        if (!rotatingGroup) return
+        faceCameraQuaternion(camera, rotatingGroup, nextShapeOrientation)
+        if (shapeOrientation.angleTo(nextShapeOrientation) > 1e-4) {
+          shapeOrientation.copy(nextShapeOrientation)
+          shapeOrientationVersion += 1
+        }
+        for (const child of rotatingGroup.children) {
+          if (
+            child instanceof THREE.InstancedMesh &&
+            child.userData.orientedVersion !== shapeOrientationVersion
+          ) {
+            writeNodeLayerMatrices(child, shapeOrientation)
+            child.userData.orientedVersion = shapeOrientationVersion
+          }
+        }
+      }
 
       /** Hides every node/edge outside `target` in place — zeroes non-matching instance scales and collapses non-matching edge segments to a point, using the base matrices/positions captured at layout time, so nothing relayouts or jumps. */
       function applySpotlightVisibility(target: ClusterSelection | null) {
@@ -1754,16 +1788,8 @@ export function ForceClusterView() {
         for (const child of rotatingGroup.children) {
           if (child instanceof THREE.InstancedMesh) {
             const nodes = child.userData.nodes as ForceClusterNode[]
-            const baseMatrices = child.userData.baseMatrices as THREE.Matrix4[]
-            for (let i = 0; i < nodes.length; i++) {
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const node = nodes[i]
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const base = baseMatrices[i]
-              if (!base) continue
-              child.setMatrixAt(i, matches(node.type, node.sub) ? base : SPOTLIGHT_HIDE_SCALE)
-            }
-            child.instanceMatrix.needsUpdate = true
+            child.userData.hidden = nodes.map((node) => !matches(node.type, node.sub))
+            writeNodeLayerMatrices(child, shapeOrientation)
           } else if (child.name === 'graph-edges' && child instanceof THREE.LineSegments) {
             const edgeMeta = child.userData.edgeMeta as {
               fromType: ForceClusterNodeType
@@ -2111,6 +2137,7 @@ export function ForceClusterView() {
             spotlightFlightRef.current = null
         }
         controls?.update()
+        orientNodeShapes()
         if (!touring) updateLod()
         renderer?.render(scene, camera)
         labelRenderer.render(scene, camera)
@@ -2195,6 +2222,7 @@ export function ForceClusterView() {
         controls.removeEventListener('start', controlsStartHandler)
       controls?.dispose()
       renderer?.setAnimationLoop(null)
+      for (const geometry of shapeGeometries?.values() ?? []) geometry.dispose()
       renderer?.dispose()
       container?.replaceChildren()
       applyFiltersRef.current = null
