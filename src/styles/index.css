@@ -914,7 +914,13 @@
   }
 
   .glass-panel .glass-panel,
-  .glass-panel-row {
+  .glass-panel-row,
+  table .glass-panel,
+  [data-block='table'] .glass-panel,
+  [data-block='compare'] .glass-panel,
+  table [data-card='sticker'],
+  [data-block='table'] [data-card='sticker'],
+  [data-block='compare'] [data-card='sticker'] {
     @apply border border-border rounded-2xl;
     box-shadow: none;
   }

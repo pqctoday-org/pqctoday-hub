@@ -9,14 +9,22 @@ type Block = 'div' | 'section' | 'article' | 'li'
 export interface StickerCardProps
   extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof stickerCardVariants> {
   as?: Block
+  /** `sticker` (default) for top-level cards; `plain` for dense/nested blocks (R-Density). */
+  variant?: 'sticker' | 'plain'
 }
 
 /** The primary container of the Storybook Blue style: ink outline, large radius, offset edge. */
 export const StickerCard = React.forwardRef<HTMLElement, StickerCardProps>(
-  ({ as = 'div', className, tone, padding, ...props }, ref) =>
+  ({ as = 'div', className, tone, padding, variant = 'sticker', ...props }, ref) =>
     React.createElement(as, {
       ref,
-      className: cn(stickerCardVariants({ tone, padding }), className),
+      'data-card': variant,
+      className: cn(
+        variant === 'plain'
+          ? storyRowVariants({ tone: tone === 'highlight' ? 'highlight' : 'default', padding })
+          : stickerCardVariants({ tone, padding }),
+        className
+      ),
       ...props,
     })
 )
