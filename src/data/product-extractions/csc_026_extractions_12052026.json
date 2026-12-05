@@ -1,0 +1,55 @@
+[
+  {
+    "platform_name": "Arista Aboot crypto verifier",
+    "category": "Secure Boot and Firmware Security",
+    "product_name": "Aboot crypto verifier",
+    "product_brief": "Cryptographic algorithm provider used by the Aboot signature scheme verifier, from Arista Networks.",
+    "pqc_support": "Yes — ML-DSA SigVer (signature verification) validated under CAVP",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "ECDSA SigVer (FIPS186-5), ML-DSA SigVer, RSA SigVer (FIPS186-5), SHA2-256, SHA2-384, SHA2-512",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Software cryptographic module (signature verifier for Aboot)",
+    "infrastructure_layer": "Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "No — CAVP algorithm validation A9230 (first validated 11/6/2026); no FIPS 140-2/140-3 module validation stated",
+    "primary_platforms": "EOSv4 on AMD EPYC 3251, AMD GX-224PC, AMD RX-421ND, AMD Ryzen Embedded V3C48, ARM Cortex-A55, Intel Atom C2558, C3558R, P5721, Intel Xeon D-1548, D-2798NX",
+    "target_industries": "Unknown",
+    "regulatory_status": "CAVP validation A9230, first validated 11/6/2026",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ECDSA SigVer (FIPS186-5), RSA SigVer (FIPS186-5), ML-DSA SigVer",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "CAVP algorithm validation (certificate A9230) covering ECDSA, ML-DSA, RSA signature verification and SHA-2",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "evidence": {
+      "PQC Support": "ML-DSA SigVer",
+      "FIPS Validated": "ECDSA SigVer (FIPS186-5)",
+      "Crypto Primitives": "RSA SigVer (FIPS186-5)",
+      "Signature Schemes": "ECDSA SigVer (FIPS186-5)"
+    },
+    "withheld_no_excerpt": [
+      "PQC Capability Description",
+      "Latest Version"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-05"
+    }
+  }
+]
