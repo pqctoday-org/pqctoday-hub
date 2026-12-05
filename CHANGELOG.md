@@ -31,7 +31,7 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.231.0] - 2026-12-05
 
-Every page, Learn lesson, Business Tool and Playground tool now opens with what it helps you decide and the one thing to take away, the 3D Navigate graph gives each kind of record its own detailed shape, the Library adds three new US government post-quantum documents, and a new member joins the PQC Community.
+Every page, Learn lesson, Business Tool and Playground tool now opens with what it helps you decide and the one thing to take away, the 3D Navigate graph gives each kind of record its own detailed shape, the Library adds 15 new documents (US government, IETF and ETSI), the Protocol Support matrix tracks this week's IETF last calls, and a new member joins the PQC Community.
 
 ### Added
 
@@ -52,7 +52,8 @@ Every page, Learn lesson, Business Tool and Playground tool now opens with what 
 
 ### Data
 
-- **Three new US government post-quantum documents in the Library** [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Added NSA's December 2026 advisory "Immediate Actions to Push Toward Post-Quantum", the 2 December 2026 joint statement by ONCD, NSA and CISA on recent advances in cryptographic and cybersecurity capabilities, and NSA's 1 October 2026 announcement of post-quantum measures for National Security Systems.
+- **15 new documents in the Library** [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:developer] [persona:researcher] [persona:ops]: Added NSA's December 2026 advisory "Immediate Actions to Push Toward Post-Quantum", the 2 December 2026 joint statement by ONCD, NSA and CISA on recent advances in cryptographic and cybersecurity capabilities, and NSA's 1 October 2026 announcement of post-quantum measures for National Security Systems. Also added eleven IETF Internet-Drafts: seed-only ML-DSA and ML-KEM private keys, TLS 1.3 code points for composite ML-DSA, hybrid IKEv2 authentication with separate certificates, HQC in IKEv2, post-quantum algorithms for compact C509 certificates, enterprise deployment of Merkle Tree Certificates, recommended post-quantum signatures for TLS 1.3, post-quantum agility in ACME, CMP certificate confirmation for ML-DSA and SLH-DSA, post-quantum identity for software and AI agents, and moving RATS attestation identities to post-quantum signatures; and ETSI TR 104 005 on what post-quantum cryptography means for SIM and secure-element specifications. Each document links to its home lesson.
+- **Protocol Support matrix follows this week's IETF last calls** [view:/algorithms] [persona:developer] [persona:architect] [persona:researcher]: Composite ML-DSA signatures for TLS 1.3 (and the DTLS 1.3 and MACsec cells that follow it) and post-quantum and hybrid encryption for JOSE moved to working group last call; post-quantum cipher suites for MLS completed IETF Last Call.
 - **Dr. Alexander Löw joins the PQC Community** [view:/leaders] [persona:executive] [persona:architect]: Added at their own request, with their role as CEO of Data-Warehouse GmbH and their work on PCert, a tool for cryptographic discovery, inventory and risk assessment.
 
 ### Security
