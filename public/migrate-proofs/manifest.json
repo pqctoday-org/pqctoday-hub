@@ -34451,6 +34451,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Microsoft-Project-Tessera-Open-source-In",
+      "refId": "Microsoft-Project-Tessera-Open-source-In",
+      "file": "Microsoft-Project-Tessera-Open-source-In-5ff84643.html",
+      "sizeBytes": 116401,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/TesseraHSM/tessera-specs/bcdb753953dbb0067a7764130e47b0d156adf6fb/Tessera%20-%20Chip%20Requirements%20Specification.md",
+      "sha256": "cde5b0fbb2b8d333a0cb93ef230cce9b304e3fd0f3cbfbfb5dff2147fb3a7a66",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T23:08:32.878973+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
