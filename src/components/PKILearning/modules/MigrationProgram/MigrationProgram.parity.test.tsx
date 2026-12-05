@@ -26,9 +26,7 @@ describe('MigrationProgram render parity', () => {
       screen.getByRole('heading', { name: 'Migration Program Management' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Plan, execute, and track enterprise-wide PQC migration programs/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

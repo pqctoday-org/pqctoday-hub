@@ -25,9 +25,7 @@ describe('OTPQC render parity', () => {
       screen.getByRole('heading', { name: 'OT & Industrial Control Systems PQC' })
     ).toBeInTheDocument()
     // in-page description (stable substring)
-    expect(
-      screen.getByText(/PQC for operational technology across energy, water, rail/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

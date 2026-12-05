@@ -27,7 +27,7 @@ describe('SkillsTeamStructurePqc render parity', () => {
     // header title (differs from manifest.title — the override slot)
     expect(screen.getByRole('heading', { name: 'Building Your PQC Team' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Staff a post-quantum migration program/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // reduced tab set (WS7: triggers expose role="tab")
     for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()

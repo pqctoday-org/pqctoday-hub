@@ -22,9 +22,7 @@ describe('PQCHardwareAccelerationModule render parity', () => {
       </EmbedProvider>
     )
     expect(screen.getByRole('heading', { name: 'PQC Hardware Acceleration' })).toBeInTheDocument()
-    expect(
-      screen.getByText(/How post-quantum signatures are accelerated on CPUs, GPUs, FPGAs/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

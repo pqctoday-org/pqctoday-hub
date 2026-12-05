@@ -23,9 +23,7 @@ describe('PqcGrc render parity', () => {
     // header title
     expect(screen.getByRole('heading', { name: 'PQC GRC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Make the post-quantum migration governable, measurable, and auditable/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     expect(
       screen.getByText(/U\.S\. federal example — NIST IR 8547 \(final, October 2026\)/)
     ).toBeInTheDocument()

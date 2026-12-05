@@ -24,7 +24,7 @@ describe('WebGatewayPQC render parity', () => {
     // header title (matches the manifest title)
     expect(screen.getByRole('heading', { name: 'Web Gateway PQC' })).toBeInTheDocument()
     // in-page description (the override slot)
-    expect(screen.getByText(/PQC deployment at the infrastructure edge/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

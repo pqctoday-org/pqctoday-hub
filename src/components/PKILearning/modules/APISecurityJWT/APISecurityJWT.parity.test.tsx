@@ -25,7 +25,7 @@ describe('APISecurityJWT render parity', () => {
     // differs from manifest.title ("API Security & JWT") via the title override
     expect(screen.getByRole('heading', { name: 'API Security & JWT with PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/JWT\/JWS\/JWE with post-quantum algorithms/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

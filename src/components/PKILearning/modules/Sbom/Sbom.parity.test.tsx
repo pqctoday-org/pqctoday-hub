@@ -22,9 +22,7 @@ describe('SBOM module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Software Bill of Materials (SBOM)' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Inventory software components within a stated scope/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

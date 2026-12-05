@@ -24,9 +24,7 @@ describe('Entropy render parity', () => {
     // header title (renders the literal "&" — JSX entity in source only)
     expect(screen.getByRole('heading', { name: 'Entropy & Randomness' })).toBeInTheDocument()
     // in-page description (a stable substring of the override slot)
-    expect(
-      screen.getByText(/Entropy sources, SP 800-90A DRBGs, SP 800-90B entropy-source validation/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

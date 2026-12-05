@@ -26,9 +26,7 @@ describe('PQCBusinessCase render parity', () => {
       screen.getByRole('heading', { name: 'Building the PQC Business Case' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Quantify costs, model ROI, and build compelling investment cases/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

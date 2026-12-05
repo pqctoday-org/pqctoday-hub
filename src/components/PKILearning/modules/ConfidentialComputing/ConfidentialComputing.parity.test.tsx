@@ -26,9 +26,7 @@ describe('ConfidentialComputing render parity', () => {
       screen.getByRole('heading', { name: 'Confidential Computing & TEEs' })
     ).toBeInTheDocument()
     // in-page description (the override slot)
-    expect(
-      screen.getByText(/TEE architectures, remote attestation, memory encryption/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

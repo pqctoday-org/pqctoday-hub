@@ -23,7 +23,7 @@ describe('Crypto Registry module render', () => {
     expect(
       screen.getByRole('heading', { name: 'CycloneDX Cryptography Registry' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/One canonical name per cryptographic mechanism/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

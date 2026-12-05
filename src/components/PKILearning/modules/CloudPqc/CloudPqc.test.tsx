@@ -48,9 +48,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(
       screen.getByRole('heading', { name: 'Cloud-Native & SaaS PQC Migration' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Plan and verify post-quantum migration across AWS, Azure, GCP, and SaaS/)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
 
     for (const name of [
       'Learn',

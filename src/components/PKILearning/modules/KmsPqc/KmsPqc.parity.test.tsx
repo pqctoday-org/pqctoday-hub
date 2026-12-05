@@ -23,7 +23,7 @@ describe('KmsPqc render parity', () => {
     // header title (renders the literal "&" — JSX entity in source only)
     expect(screen.getByRole('heading', { name: 'KMS & PQC Key Management' })).toBeInTheDocument()
     // in-page description (the override slot)
-    expect(screen.getByText(/Master PQC key management patterns/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

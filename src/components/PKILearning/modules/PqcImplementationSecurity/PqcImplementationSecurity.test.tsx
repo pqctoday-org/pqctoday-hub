@@ -50,9 +50,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(
       screen.getByRole('heading', { name: 'PQC Implementation Security & Side-Channel Resistance' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Identify and mitigate timing, cache, power\/EM, and fault-injection/i)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
 
     for (const name of [
       'Learn',

@@ -26,11 +26,7 @@ describe('CryptoDevAPIs render parity', () => {
       screen.getByRole('heading', { name: 'Cryptographic APIs & Developer Languages' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(
-        /Compare JCA\/JCE, OpenSSL, PKCS#11, CNG, and Bouncy Castle across 7 languages/
-      )
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

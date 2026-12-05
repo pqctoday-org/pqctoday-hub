@@ -22,7 +22,7 @@ describe('CBOM module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Cryptography Bill of Materials (CBOM)' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Choose a format, discover all your cryptography/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',

@@ -23,11 +23,7 @@ describe('DevQuantumImpact render parity', () => {
     // header title (matches the manifest title)
     expect(screen.getByRole('heading', { name: 'Developer Quantum Impact' })).toBeInTheDocument()
     // in-page description (the &mdash; entity renders as an em dash)
-    expect(
-      screen.getByText(
-        /Understand how the quantum threat impacts your code, libraries, and protocols/
-      )
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

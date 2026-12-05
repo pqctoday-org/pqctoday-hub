@@ -16,7 +16,7 @@ import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { LEARN_SECTIONS, MODULE_TO_TRACK } from '../moduleData'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
-import { PILOT_PQC_101 } from '@/data/pilotGrammarCopy'
+import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 
 export interface LessonHeaderProps {
   moduleId: string
@@ -104,20 +104,29 @@ export function useLessonHeader({
     </div>
   )
 
-  const pilot101 = moduleId === 'pqc-101' ? PILOT_PQC_101 : undefined
+  const grammarCopy = Object.hasOwn(LESSON_GRAMMAR_COPY, moduleId)
+    ? // eslint-disable-next-line security/detect-object-injection -- guarded by Object.hasOwn
+      LESSON_GRAMMAR_COPY[moduleId]
+    : undefined
 
   return {
     header: (
       <PageHeader
         breadcrumb={crumbs}
         eyebrow={
-          pilot101 ? undefined : stage ? `Learn · ${stage}` : track ? `Learn · ${track}` : undefined
+          grammarCopy
+            ? undefined
+            : stage
+              ? `Learn · ${stage}`
+              : track
+                ? `Learn · ${track}`
+                : undefined
         }
         title={title}
         titleClassName="page-title"
-        decision={pilot101?.decision}
-        takeaway={pilot101?.takeaway}
-        summary={pilot101 ? undefined : description}
+        decision={grammarCopy?.decision}
+        takeaway={grammarCopy?.takeaway}
+        summary={grammarCopy ? undefined : description}
         count={
           sections ? { value: sections, unit: sections === 1 ? 'section' : 'sections' } : undefined
         }

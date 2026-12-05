@@ -66,7 +66,7 @@ describe('CryptoProductCertification render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Cryptographic Product Certification: Fundamentals' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/What a FIPS 140-3, Common Criteria, EUCC or PCI/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     for (const name of [
       'Learn',
       'Visual',
