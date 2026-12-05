@@ -50,8 +50,8 @@ export function MobileHomeBoard({
   const roleContext = [regionLabel, industryLabel].filter(Boolean).join(' · ')
 
   return (
-    <div className="px-4 pb-4 pt-4">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="px-4 pb-4 pt-2.5">
+      <div className="mb-2 flex items-center justify-between">
         <span className="type-body font-semibold">
           {PERSONAS[persona].label}
           {roleContext && <span className="text-muted-foreground"> · {roleContext}</span>}

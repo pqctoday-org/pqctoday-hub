@@ -230,7 +230,7 @@ export function PersonaBoardView({
       </div>
       <ChoiceChips
         arrows={!phone}
-        className="gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5"
+        className="gap-x-1 gap-y-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1 max-md:[-webkit-overflow-scrolling:touch] max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden [&_button]:shrink-0 [&_button]:whitespace-nowrap [&_button]:px-2 md:[&_button]:px-2.5"
         label="Choose what you want to do"
         testId="board-variant-chips"
         value={active.id}
@@ -299,33 +299,44 @@ export function PersonaBoardView({
   // related pages, tools, the background track, then the page-level extras (switch role, doors, belt).
   const sections: ShapeSection[] = []
   const roleAndRegion = [persona.label, liveBadgeText].filter(Boolean).join(' · ')
+  const stepEvidenceBody = (
+    <div className="flex flex-col gap-3">
+      {phone && (
+        <>
+          <p className="type-eyebrow">{board.heroEyebrow}</p>
+          {forYou?.content}
+          <p>{board.sub}</p>
+        </>
+      )}
+      {liveBadgeText && (
+        <div className="w-fit">
+          <Chip family="category" word={liveBadgeText} />
+        </div>
+      )}
+      {personaId === 'developer' && <DeveloperPythonEntry />}
+      {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
+      {proofChips}
+      {sideCard}
+    </div>
+  )
   const stepEvidence = (
     <ClosedSection
       id="this-step"
-      title={phone ? `For you, ${roleAndRegion}` : board.heroEyebrow}
+      title={board.heroEyebrow}
       className="w-full"
-      summary={phone ? 'Step actions and evidence' : board.proofChips[0]}
+      summary={board.proofChips[0]}
     >
-      <div className="flex flex-col gap-3">
-        {phone && (
-          <>
-            <p className="type-eyebrow">{board.heroEyebrow}</p>
-            {forYou?.content}
-            <p>{board.sub}</p>
-          </>
-        )}
-        {liveBadgeText && (
-          <div className="w-fit">
-            <Chip family="category" word={liveBadgeText} />
-          </div>
-        )}
-        {personaId === 'developer' && <DeveloperPythonEntry />}
-        {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
-        {proofChips}
-        {sideCard}
-      </div>
+      {stepEvidenceBody}
     </ClosedSection>
   )
+  if (phone) {
+    sections.push({
+      id: 'this-step',
+      title: board.heroEyebrow,
+      summary: 'Step actions and evidence',
+      content: stepEvidenceBody,
+    })
+  }
   sections.push({
     id: 'walk-out',
     title: board.gridTitle,
@@ -517,9 +528,10 @@ export function PersonaBoardView({
   return (
     <div data-testid={decision ? 'exec-decision-mode' : undefined}>
       <ListPage
+        className="max-md:gap-2.5"
         header={
           <PageHeader
-            eyebrow={`Home · ${persona.label}`}
+            eyebrow={phone ? undefined : `Home · ${persona.label}`}
             title={board.headline}
             titleClassName="page-title"
             decision={roleCopy?.decision}
@@ -534,7 +546,6 @@ export function PersonaBoardView({
                   }
                 : undefined
             }
-            meta={phone ? stepEvidence : undefined}
             actions={phone ? undefined : stepEvidence}
           />
         }
