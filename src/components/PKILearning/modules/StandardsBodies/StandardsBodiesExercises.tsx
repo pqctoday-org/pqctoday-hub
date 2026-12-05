@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface StandardsBodiesExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -88,16 +89,13 @@ export const StandardsBodiesExercises: React.FC<StandardsBodiesExercisesProps> =
                 <p className="text-xs text-muted-foreground">
                   <strong>How to approach:</strong> {exercise.hint}
                 </p>
-                <details className="mt-2 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-primary hover:underline">
-                    Decision checklist &amp; self-check
-                  </summary>
+                <Expander title="Decision checklist & self-check" compact className="mt-2">
                   <ul className="mt-2 list-disc pl-5 space-y-1 text-foreground/80">
                     {exercise.checklist.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
-                </details>
+                </Expander>
               </div>
               <Button
                 variant="gradient"

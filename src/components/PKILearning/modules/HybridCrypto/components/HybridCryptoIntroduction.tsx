@@ -19,6 +19,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { HybridRisks, HybridPositions } from './HybridRisksAndPositions'
 import { CombinerComparison } from './CombinerComparison'
 import { HybridInCryptoApis } from './HybridInCryptoApis'
@@ -632,10 +633,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               acquiring a validation for each implemented algorithm does not by itself meet the FIPS
               140 module requirements.
             </p>
-            <details>
-              <summary className="cursor-pointer text-xs font-semibold text-foreground hover:text-primary">
-                What the Security Policy shows, and what the lab tests
-              </summary>
+            <Expander compact title="What the Security Policy shows, and what the lab tests">
               <div className="mt-2 space-y-3">
                 <p className="text-xs text-muted-foreground">
                   <strong className="text-foreground">What the Security Policy shows.</strong> The
@@ -670,7 +668,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   (pages.nist.gov/ACVP) as of 23 October 2026.
                 </p>
               </div>
-            </details>
+            </Expander>
             <p className="text-[10px] text-muted-foreground italic">
               Not to be confused with IG 1.B, &ldquo;Hybrid Modules&rdquo; (new 19 August 2026):
               that is about a module whose boundary combines a software or firmware component with a

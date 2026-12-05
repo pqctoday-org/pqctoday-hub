@@ -134,7 +134,9 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                        isEnabled ? 'bg-primary border-primary text-black' : 'border-border'
+                        isEnabled
+                          ? 'bg-primary border-primary text-primary-foreground'
+                          : 'border-border'
                       }`}
                     >
                       {isEnabled && <ShieldCheck size={12} />}

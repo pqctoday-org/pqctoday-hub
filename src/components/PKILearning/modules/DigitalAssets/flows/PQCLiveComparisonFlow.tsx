@@ -53,7 +53,7 @@ interface AlgoState {
   verificationInput: string | null
 }
 
-const DEMO_MESSAGE = 'PQC Demo: Transfer 0.5 BTC · Block #901234 · Quantum-Safe Signing'
+const DEMO_MESSAGE = 'PQC Demo: Transfer 0.5 BTC · Block 901234 · Quantum-Safe Signing'
 
 interface SizeBarsProps {
   classicalSig: number | null

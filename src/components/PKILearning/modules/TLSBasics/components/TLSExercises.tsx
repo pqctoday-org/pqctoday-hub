@@ -17,6 +17,7 @@ import {
   DEFAULT_MLDSA87_ROOT_CA,
 } from '../utils/defaultCertificates'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface TLSExercisesProps {
   onNavigateToSimulate: () => void
@@ -359,10 +360,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           runs.
         </p>
         {/* E4: Algorithm trade-off reference table */}
-        <details className="text-xs">
-          <summary className="cursor-pointer text-muted-foreground hover:text-foreground list-none select-none py-0.5 font-medium">
-            ▸ Algorithm trade-off reference (security level × size × speed)
-          </summary>
+        <Expander title="Algorithm trade-off reference (security level × size × speed)" compact>
           <div className="mt-3 space-y-3">
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="bg-muted px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
@@ -491,7 +489,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
               </div>
             </div>
           </div>
-        </details>
+        </Expander>
       </div>
 
       <div className="space-y-4">

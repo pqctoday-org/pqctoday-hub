@@ -12,7 +12,7 @@ import {
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import {
   WorkshopOperationLog,
@@ -279,19 +279,25 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
             </span>
           </div>
 
-          <details open className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground flex items-center gap-2">
-              <FileText size={14} /> Decoded certificate (openssl x509 -text)
-            </summary>
+          <Expander
+            title={
+              <span className="inline-flex items-center gap-2">
+                <FileText size={14} /> Decoded certificate (openssl x509 -text)
+              </span>
+            }
+            defaultOpen
+            className="rounded border border-border bg-muted/30 px-3"
+          >
             <div className="mt-2">
               <CopyableOutput value={result.certText} rows={8} className="text-[10px]" />
             </div>
-          </details>
+          </Expander>
 
-          <details open className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              CMP exchange transcript ({result.transcript.length} events)
-            </summary>
+          <Expander
+            title={`CMP exchange transcript (${result.transcript.length} events)`}
+            defaultOpen
+            className="rounded border border-border bg-muted/30 px-3"
+          >
             <ul className="mt-2 space-y-1 font-mono text-[11px]">
               {result.transcript.map((t, i) => (
                 <li key={i} className="flex gap-2">
@@ -303,12 +309,12 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
                 </li>
               ))}
             </ul>
-          </details>
+          </Expander>
 
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              Issued cert (PEM)
-            </summary>
+          <Expander
+            title="Issued cert (PEM)"
+            className="rounded border border-border bg-muted/30 px-3"
+          >
             <div className="mt-2">
               <CopyableOutput
                 value={result.certPem}
@@ -318,7 +324,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
                 className="text-[10px]"
               />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
     </div>

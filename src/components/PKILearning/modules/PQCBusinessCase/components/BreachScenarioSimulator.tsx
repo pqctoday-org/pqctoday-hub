@@ -7,6 +7,7 @@ import {
 import { rowsToCsv } from '@/services/export/csvExport'
 import React, { useState, useMemo, useEffect } from 'react'
 import { AlertTriangle, Info, TrendingUp, Shield } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   BreachCostModel,
   type BreachScenarioInputs,
@@ -478,10 +479,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
           changed materially in the 2026-08-10 remediation, so the explanation
           has to describe the model that actually runs. (W4-1.) */}
       {breachCosts && (
-        <details className="glass-panel p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">
-            How this number is built
-          </summary>
+        <Expander title="How this number is built" className="glass-panel px-4">
           <div className="mt-3 space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>
               <strong className="text-foreground/80">1. Cost of one breach today (SLE).</strong> The
@@ -529,7 +527,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
               the output as a structured argument, not a measurement or programme approval.
             </p>
           </div>
-        </details>
+        </Expander>
       )}
     </div>
   )

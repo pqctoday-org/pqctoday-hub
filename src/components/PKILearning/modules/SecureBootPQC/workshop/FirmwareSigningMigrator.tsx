@@ -13,6 +13,7 @@ import {
   BookOpen,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { HsmFamily } from '@/components/Playground/hsm/HsmContext'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -1321,12 +1322,14 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Mock manifest fallback */}
-          <details className="group">
-            <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground select-none">
-              {uploadedFile
-                ? '▸ Mock UEFI manifest (not used)'
-                : '▸ Using mock UEFI firmware manifest (no file uploaded)'}
-            </summary>
+          <Expander
+            title={
+              uploadedFile
+                ? 'Mock UEFI manifest (not used)'
+                : 'Using mock UEFI firmware manifest (no file uploaded)'
+            }
+            compact
+          >
             <div className="mt-2 bg-muted/50 rounded-lg p-4 border border-border">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs mb-3">
                 <div>
@@ -1381,7 +1384,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 </div>
               </div>
             </div>
-          </details>
+          </Expander>
 
           {/* Algorithm selectors */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

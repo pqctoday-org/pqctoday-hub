@@ -7,7 +7,14 @@ import { Input } from '@/components/ui/input'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import { getRandomBytes } from '@/utils/webCrypto'
-import { KnownAnswerTable, RoleButton, ValueCard, Verdict, verbLabel } from '@/components/grammar'
+import {
+  Expander,
+  KnownAnswerTable,
+  RoleButton,
+  ValueCard,
+  Verdict,
+  verbLabel,
+} from '@/components/grammar'
 import {
   hmacDrbgGenerate,
   hmacDrbgInstantiate,
@@ -633,25 +640,24 @@ export const DrbgArchitectureDemo: React.FC = () => {
               }))}
             />
             {katRun.outcomes[0] && (
-              <details className="rounded-md border border-border p-3 text-xs">
-                <summary className="cursor-pointer font-semibold">
-                  Compare output bytes for {katRun.outcomes[0].id}
-                </summary>
-                <dl className="mt-2 space-y-2">
-                  <div>
-                    <dt>Published expected bytes</dt>
-                    <dd className="break-all font-mono" data-testid="drbg-published-bytes">
-                      {katRun.outcomes[0].expected}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Bytes computed in this browser</dt>
-                    <dd className="break-all font-mono" data-testid="drbg-computed-bytes">
-                      {katRun.outcomes[0].actual}
-                    </dd>
-                  </div>
-                </dl>
-              </details>
+              <div className="rounded-md border border-border p-3 text-xs">
+                <Expander compact title={`Compare output bytes for ${katRun.outcomes[0].id}`}>
+                  <dl className="mt-2 space-y-2">
+                    <div>
+                      <dt>Published expected bytes</dt>
+                      <dd className="break-all font-mono" data-testid="drbg-published-bytes">
+                        {katRun.outcomes[0].expected}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Bytes computed in this browser</dt>
+                      <dd className="break-all font-mono" data-testid="drbg-computed-bytes">
+                        {katRun.outcomes[0].actual}
+                      </dd>
+                    </div>
+                  </dl>
+                </Expander>
+              </div>
             )}
             <RunRecordActions
               onDownload={handleDownloadKatRecord}

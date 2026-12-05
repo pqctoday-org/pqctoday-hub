@@ -21,7 +21,7 @@ import {
   Info,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { OperationBar, SetupSheet, type VerdictRowData } from '@/components/grammar'
+import { Expander, OperationBar, SetupSheet, type VerdictRowData } from '@/components/grammar'
 import {
   PlaygroundToolOutput,
   logLinesToOperations,
@@ -1375,116 +1375,115 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         </>
       )}
 
-      <details open className="glass-panel p-4 group">
-        <summary className="text-sm font-bold text-foreground cursor-pointer flex items-center gap-2 outline-none">
-          Quantum Threat Analysis
-        </summary>
-        <div className="mt-4 space-y-6">
-          {/* ── Quantum Threat Analysis ──────────────────────────────── */}
-          <div className="glass-panel p-4 space-y-3">
-            <div className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Shield size={14} className="text-status-error" />
-              Quantum Threat Analysis — TEE &amp; HSM Components
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Each component of a TEE-HSM deployment faces distinct quantum risks. Vectors marked{' '}
-              <span className="font-semibold text-status-warning">HNDL</span> are subject to
-              harvest-now-decrypt-later attacks — adversaries recording traffic today can decrypt it
-              once a cryptographically-relevant quantum computer (CRQC) is available.
-            </p>
-            <div className="space-y-2">
-              {QUANTUM_THREAT_VECTORS.map((threat) => (
-                <div
-                  key={threat.id}
-                  className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
-                >
-                  <div className="flex items-start gap-2 flex-wrap">
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                        threat.severity === 'critical'
-                          ? 'bg-status-error/20 text-status-error'
-                          : threat.severity === 'high'
-                            ? 'bg-status-warning/20 text-status-warning'
-                            : 'bg-status-info/20 text-status-info'
-                      }`}
-                    >
-                      {threat.severity.toUpperCase()}
-                    </span>
-                    {threat.hndlExposure && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
-                        HNDL
+      <div className="glass-panel p-4">
+        <Expander title="Quantum Threat Analysis" defaultOpen className="border-b-0">
+          <div className="mt-4 space-y-6">
+            {/* ── Quantum Threat Analysis ──────────────────────────────── */}
+            <div className="glass-panel p-4 space-y-3">
+              <div className="text-sm font-bold text-foreground flex items-center gap-2">
+                <Shield size={14} className="text-status-error" />
+                Quantum Threat Analysis — TEE &amp; HSM Components
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Each component of a TEE-HSM deployment faces distinct quantum risks. Vectors marked{' '}
+                <span className="font-semibold text-status-warning">HNDL</span> are subject to
+                harvest-now-decrypt-later attacks — adversaries recording traffic today can decrypt
+                it once a cryptographically-relevant quantum computer (CRQC) is available.
+              </p>
+              <div className="space-y-2">
+                {QUANTUM_THREAT_VECTORS.map((threat) => (
+                  <div
+                    key={threat.id}
+                    className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
+                  >
+                    <div className="flex items-start gap-2 flex-wrap">
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          threat.severity === 'critical'
+                            ? 'bg-status-error/20 text-status-error'
+                            : threat.severity === 'high'
+                              ? 'bg-status-warning/20 text-status-warning'
+                              : 'bg-status-info/20 text-status-info'
+                        }`}
+                      >
+                        {threat.severity.toUpperCase()}
                       </span>
-                    )}
-                    <span className="text-xs font-semibold text-foreground">{threat.name}</span>
-                    <span className="text-[10px] text-muted-foreground ml-auto">
-                      {threat.component}
-                    </span>
+                      {threat.hndlExposure && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
+                          HNDL
+                        </span>
+                      )}
+                      <span className="text-xs font-semibold text-foreground">{threat.name}</span>
+                      <span className="text-[10px] text-muted-foreground ml-auto">
+                        {threat.component}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">{threat.vulnerability}</p>
+                    <div className="flex items-start gap-1 text-[10px]">
+                      <span className="text-status-success font-medium shrink-0">PQC fix:</span>
+                      <span className="text-muted-foreground">{threat.pqcSolution}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                      <span>Timeline: {threat.vendorTimeline}</span>
+                      <span>· Effort: {threat.migrationEffort}/5</span>
+                    </div>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{threat.vulnerability}</p>
-                  <div className="flex items-start gap-1 text-[10px]">
-                    <span className="text-status-success font-medium shrink-0">PQC fix:</span>
-                    <span className="text-muted-foreground">{threat.pqcSolution}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground border-t border-border/30 pt-1">
-                    <span>Timeline: {threat.vendorTimeline}</span>
-                    <span>· Effort: {threat.migrationEffort}/5</span>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* ── Memory Encryption Quantum Impact ─────────────────────── */}
-          <div className="glass-panel p-4 space-y-3">
-            <div className="text-sm font-bold text-foreground flex items-center gap-2">
-              <Cpu size={14} className="text-status-warning" />
-              Memory Encryption Engines — Quantum Impact
-            </div>
-            <p className="text-xs text-muted-foreground">
-              This lesson&apos;s sample uses a 128-bit key (NIST Category 1); in the idealized
-              Grover model that is about 2^64 iterations, a thinner model margin than AES-256
-              (Category 5) and not a demonstrated break.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {MEMORY_ENCRYPTION_ENGINES.map((eng) => (
-                <div
-                  key={eng.id}
-                  className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-foreground">{eng.name}</span>
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        eng.quantumImpact === 'grover-halved'
-                          ? 'bg-status-warning/20 text-status-warning'
+            {/* ── Memory Encryption Quantum Impact ─────────────────────── */}
+            <div className="glass-panel p-4 space-y-3">
+              <div className="text-sm font-bold text-foreground flex items-center gap-2">
+                <Cpu size={14} className="text-status-warning" />
+                Memory Encryption Engines — Quantum Impact
+              </div>
+              <p className="text-xs text-muted-foreground">
+                This lesson&apos;s sample uses a 128-bit key (NIST Category 1); in the idealized
+                Grover model that is about 2^64 iterations, a thinner model margin than AES-256
+                (Category 5) and not a demonstrated break.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {MEMORY_ENCRYPTION_ENGINES.map((eng) => (
+                  <div
+                    key={eng.id}
+                    className="rounded-lg border border-border bg-muted/20 p-3 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-foreground">{eng.name}</span>
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                          eng.quantumImpact === 'grover-halved'
+                            ? 'bg-status-warning/20 text-status-warning'
+                            : eng.quantumImpact === 'none'
+                              ? 'bg-muted text-muted-foreground'
+                              : 'bg-status-success/20 text-status-success'
+                        }`}
+                      >
+                        {eng.quantumImpact === 'grover-halved'
+                          ? 'Idealized key search'
                           : eng.quantumImpact === 'none'
-                            ? 'bg-muted text-muted-foreground'
-                            : 'bg-status-success/20 text-status-success'
-                      }`}
-                    >
-                      {eng.quantumImpact === 'grover-halved'
-                        ? 'Idealized key search'
-                        : eng.quantumImpact === 'none'
-                          ? 'No AES key documented'
-                          : 'Quantum Safe'}
-                    </span>
+                            ? 'No AES key documented'
+                            : 'Quantum Safe'}
+                      </span>
+                    </div>
+                    <div className="text-[10px] font-mono text-muted-foreground">
+                      {eng.algorithm} ·{' '}
+                      {eng.quantumImpact === 'none'
+                        ? 'key size not documented'
+                        : `${eng.keyWidth}-bit key`}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">{eng.quantumNotes}</p>
+                    <div className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                      <span className="font-medium">Sealing:</span> {eng.sealingKeyDerivation}
+                    </div>
                   </div>
-                  <div className="text-[10px] font-mono text-muted-foreground">
-                    {eng.algorithm} ·{' '}
-                    {eng.quantumImpact === 'none'
-                      ? 'key size not documented'
-                      : `${eng.keyWidth}-bit key`}
-                  </div>
-                  <p className="text-[10px] text-muted-foreground">{eng.quantumNotes}</p>
-                  <div className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
-                    <span className="font-medium">Sealing:</span> {eng.sealingKeyDerivation}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </details>
+        </Expander>
+      </div>
 
       {hsm.isReady && (
         <div className="glass-panel p-4 space-y-3">

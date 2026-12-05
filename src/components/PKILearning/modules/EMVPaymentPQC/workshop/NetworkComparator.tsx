@@ -11,6 +11,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PAYMENT_NETWORKS } from '../data/paymentNetworkData'
 import {
@@ -71,11 +72,11 @@ const RADAR_CY = RADAR_SIZE / 2
 const RADAR_R = 80
 
 const NETWORK_STROKE_COLORS: Record<string, string> = {
-  visa: '#3b82f6',
-  mastercard: '#f59e0b',
-  amex: '#10b981',
-  unionpay: '#ef4444',
-  discover: '#8b5cf6',
+  visa: 'hsl(var(--status-info))',
+  mastercard: 'hsl(var(--status-warning))',
+  amex: 'hsl(var(--status-success))',
+  unionpay: 'hsl(var(--status-error))',
+  discover: 'hsl(var(--primary))',
 }
 
 function radarPoint(axisIndex: number, value: number, total: number): [number, number] {
@@ -156,7 +157,7 @@ const RadarChart: React.FC<{ networks: PaymentNetwork[] }> = ({ networks }) => {
       {/* Network polygons */}
       {networks.map((net) => {
         const points = radarScoredPoints(net)
-        const color = NETWORK_STROKE_COLORS[net.id] ?? '#888'
+        const color = NETWORK_STROKE_COLORS[net.id] ?? 'hsl(var(--muted-foreground))'
         return (
           <g key={net.id}>
             {points.length >= 3 && (
@@ -512,47 +513,49 @@ export const NetworkComparator: React.FC = () => {
       </div>
 
       {/* Radar score rubric */}
-      <details className="glass-panel p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          How the six radar scores are assigned (authored rubric)
-        </summary>
-        <p className="text-xs text-muted-foreground mt-2">{RADAR_SCORES_NOTICE}</p>
-        <div className="overflow-x-auto mt-3">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th className="p-2">Criterion</th>
-                <th className="p-2">Question and direction</th>
-                <th className="p-2">0</th>
-                <th className="p-2">1</th>
-                <th className="p-2">3</th>
-                <th className="p-2">5</th>
-                <th className="p-2">Rule used</th>
-                <th className="p-2">Check</th>
-              </tr>
-            </thead>
-            <tbody>
-              {RADAR_RUBRIC.map((entry) => (
-                <tr key={entry.key} className="border-b border-border last:border-0 align-top">
-                  <td className="p-2 font-medium text-foreground">{entry.label}</td>
-                  <td className="p-2 text-muted-foreground">
-                    {entry.question} {entry.direction}
-                  </td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.zero}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.one}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.three}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.five}</td>
-                  <td className="p-2 text-muted-foreground">{entry.rule}</td>
-                  <td className="p-2 text-muted-foreground">{entry.evidenceToCheck}</td>
+      <div className="glass-panel p-4">
+        <Expander
+          title="How the six radar scores are assigned (authored rubric)"
+          className="border-b-0"
+        >
+          <p className="text-xs text-muted-foreground mt-2">{RADAR_SCORES_NOTICE}</p>
+          <div className="overflow-x-auto mt-3">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="p-2">Criterion</th>
+                  <th className="p-2">Question and direction</th>
+                  <th className="p-2">0</th>
+                  <th className="p-2">1</th>
+                  <th className="p-2">3</th>
+                  <th className="p-2">5</th>
+                  <th className="p-2">Rule used</th>
+                  <th className="p-2">Check</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-[11px] text-muted-foreground mt-2">
-          Scores 2 and 4 sit between the anchors on either side.
-        </p>
-      </details>
+              </thead>
+              <tbody>
+                {RADAR_RUBRIC.map((entry) => (
+                  <tr key={entry.key} className="border-b border-border last:border-0 align-top">
+                    <td className="p-2 font-medium text-foreground">{entry.label}</td>
+                    <td className="p-2 text-muted-foreground">
+                      {entry.question} {entry.direction}
+                    </td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.zero}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.one}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.three}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.five}</td>
+                    <td className="p-2 text-muted-foreground">{entry.rule}</td>
+                    <td className="p-2 text-muted-foreground">{entry.evidenceToCheck}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-2">
+            Scores 2 and 4 sit between the anchors on either side.
+          </p>
+        </Expander>
+      </div>
 
       {/* Side-by-side comparison */}
       {compareMode && comparedNetworks.length >= 2 && (

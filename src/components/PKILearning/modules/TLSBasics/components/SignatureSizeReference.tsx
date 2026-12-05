@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { clsx } from 'clsx'
+import { Expander } from '@/components/grammar'
 
 import { TLS_SIGNATURE_SIZES } from '../utils/tlsSignatureSizes'
 
 export function SignatureSizeReference({ selected }: { selected: string[] }) {
   return (
-    <details className="space-y-2 text-xs">
-      <summary className="min-h-8 cursor-pointer text-muted-foreground hover:text-foreground">
-        Signature and public key sizes
-      </summary>
+    <Expander title="Signature and public key sizes" compact className="space-y-2">
       <p className="text-muted-foreground">
         The public values below omit the SubjectPublicKeyInfo wrapper. RSA-2048 also needs the
         exponent. Measure the actual encoded key and certificate when sizing a buffer.
@@ -62,6 +60,6 @@ export function SignatureSizeReference({ selected }: { selected: string[] }) {
           RFC 8032 Ed25519
         </a>
       </p>
-    </details>
+    </Expander>
   )
 }

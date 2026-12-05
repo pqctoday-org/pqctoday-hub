@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import FocusLock from 'react-focus-lock'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { VENN } from '../data/trustHardwareVenn'
 import { SourceList } from './SourceList'
@@ -101,24 +102,23 @@ export const TrustHardwareVenn: React.FC = () => {
           </tbody>
         </table>
       </div>
-      <details className="rounded-lg border border-border bg-muted/20 p-3 text-sm">
-        <summary className="cursor-pointer text-xs font-semibold text-foreground">
-          Read the diagram as text
-        </summary>
-        <div className="mt-2 space-y-2 text-foreground/90">
-          <ul className="list-disc pl-5 space-y-1">
-            {VENN.regions.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-          <ul className="list-disc pl-5 space-y-1">
-            {VENN.notes.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-          <SourceList ids={[...VENN.sources]} />
-        </div>
-      </details>
+      <div className="rounded-lg border border-border bg-muted/20 p-3 text-sm">
+        <Expander compact title="Read the diagram as text">
+          <div className="mt-2 space-y-2 text-foreground/90">
+            <ul className="list-disc pl-5 space-y-1">
+              {VENN.regions.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            <ul className="list-disc pl-5 space-y-1">
+              {VENN.notes.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            <SourceList ids={[...VENN.sources]} />
+          </div>
+        </Expander>
+      </div>
 
       {open &&
         createPortal(

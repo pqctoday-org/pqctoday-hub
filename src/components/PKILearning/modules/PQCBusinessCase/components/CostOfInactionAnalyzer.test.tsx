@@ -213,6 +213,9 @@ describe('CostOfInactionAnalyzer', () => {
   it('uses an explicitly entered verified consequence and records its source', () => {
     const onOutput = vi.fn<(output: InactionOutput) => void>()
     render(<CostOfInactionAnalyzer onOutput={onOutput} />)
+    fireEvent.click(
+      screen.getByRole('button', { name: /Optional organization-verified consequence/i })
+    )
     fireEvent.change(screen.getByLabelText(/Verified annual consequence/i), {
       target: { value: '1000000' },
     })

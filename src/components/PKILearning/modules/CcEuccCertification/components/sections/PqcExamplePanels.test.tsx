@@ -45,8 +45,8 @@ describe('worked example and AVA_VAN.5 panels: collapsed by default', () => {
   it('both panels start closed, with their summaries showing outside them', () => {
     renderToday()
     for (const panel of [st(), av()]) {
-      expect(panel.tagName).toBe('DETAILS')
-      expect(panel).not.toHaveAttribute('open')
+      const toggle = within(panel).getByRole('button')
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
     }
     const stSummary = screen.getByText(/This invented excerpt shows how a Security Target/)
     expect(stSummary).toBeVisible()
@@ -78,27 +78,27 @@ describe('worked example and AVA_VAN.5 panels: collapsed by default', () => {
     expect(within(av()).getByText('Show the full AVA_VAN.5 text')).toBeVisible()
   })
 
-  it('opens on a click of its native summary, which a keyboard and a screen reader can operate', async () => {
+  it('opens on a click of its expander button, which a keyboard and a screen reader can operate', async () => {
     const user = userEvent.setup()
     renderToday()
-    const stToggle = within(st()).getByText('Show the full worked example')
-    const avToggle = within(av()).getByText('Show the full AVA_VAN.5 text')
-    expect(stToggle.tagName).toBe('SUMMARY')
-    expect(avToggle.tagName).toBe('SUMMARY')
+    const stToggle = within(st()).getByRole('button', { name: 'Show the full worked example' })
+    const avToggle = within(av()).getByRole('button', { name: 'Show the full AVA_VAN.5 text' })
+    expect(stToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(stToggle)
-    expect(st()).toHaveAttribute('open')
+    expect(stToggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(/Earlier sections say that adding ML-KEM or ML-DSA/)).toBeVisible()
-    expect(av()).not.toHaveAttribute('open')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(avToggle)
-    expect(av()).toHaveAttribute('open')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'true')
     expect(
       screen.getByText(/The evaluator tests as an attacker with High attack potential/)
     ).toBeVisible()
 
     await user.click(stToggle)
-    expect(st()).not.toHaveAttribute('open')
+    expect(stToggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
 

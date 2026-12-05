@@ -4,6 +4,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ExportableArtifact } from '../../../common/executive'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { ROLE_DETAIL } from '../data/teamModel'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
@@ -55,8 +56,7 @@ export const TeamAllocationEditor: React.FC<{
           Edit the role allocations below. Delivery plus coordination gives the programme total; OT
           stays inside delivery.
         </p>
-        <details className="text-sm text-muted-foreground">
-          <summary className="cursor-pointer">How the sample is allocated</summary>
+        <Expander title="How the sample is allocated" compact>
           <p className="mt-2">
             The Hub uses the source ratio to seed delivery. Its reference-midpoint weights are
             security 3, AppSec 1 and vendor 0.5, plus OT 0.75 when selected. Shares are rounded to
@@ -65,7 +65,7 @@ export const TeamAllocationEditor: React.FC<{
             to explore a different allocation. This convention is not a source-prescribed minimum or
             staffing-adequacy test.
           </p>
-        </details>
+        </Expander>
         <p className="text-sm text-muted-foreground">{allocationReferenceNote(context)}</p>
         <Button variant="outline" onClick={onReset}>
           Reset sample allocations

@@ -3,7 +3,6 @@ import React, { useState, useCallback, useRef, useEffect, useLayoutEffect } from
 import {
   Fingerprint,
   HelpCircle,
-  ChevronDown,
   RotateCcw,
   Loader2,
   ShieldCheck,
@@ -46,6 +45,7 @@ import { hsm_initialize, hsm_initToken, hsm_openUserSession } from '@/wasm/softh
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
 import {
+  Expander,
   OperationBar,
   RoleButton,
   SetupSheet,
@@ -762,14 +762,11 @@ export const HybridSignatures: React.FC = () => {
             )}
           </div>
           {hsmInitError && (
-            <details className="mt-1">
-              <summary className="cursor-pointer text-status-error/80 hover:text-status-error select-none">
-                Show diagnostic details
-              </summary>
+            <Expander compact title="Show diagnostic details" className="mt-1">
               <pre className="mt-2 text-[11px] font-mono whitespace-pre-wrap break-words bg-status-error/10 border border-status-error/20 rounded p-2 text-status-error/90 max-h-48 overflow-y-auto">
                 {hsmInitError}
               </pre>
-            </details>
+            </Expander>
           )}
         </div>
       )}
@@ -780,37 +777,43 @@ export const HybridSignatures: React.FC = () => {
         </div>
       )}
 
-      <details className="mb-4">
-        <summary className="flex items-center gap-2 cursor-pointer rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/30 transition-colors w-full text-left">
-          <HelpCircle size={14} className="text-primary shrink-0" />
-          Why hybrid signatures? — Migration context
-          <ChevronDown size={14} className="ml-auto text-muted-foreground" />
-        </summary>
-        <div className="mt-2 rounded-lg border border-border bg-muted/10 px-4 py-3 text-sm text-muted-foreground space-y-2">
-          <p>
-            During the PQC transition, systems must support verifiers that understand{' '}
-            <strong className="text-foreground">only classical algorithms</strong> (legacy) and
-            verifiers that require{' '}
-            <strong className="text-foreground">post-quantum algorithms</strong> (future-safe).
-            Hybrid signatures let one signed artifact satisfy both.
-          </p>
-          <p>
-            The critical security question is:{' '}
-            <strong className="text-foreground">
-              what prevents an attacker from stripping the PQC component?
-            </strong>{' '}
-            If they can, the document is no longer quantum-safe — it degrades silently to classical
-            security. This tool explores that question with component checks and a limited local
-            binding experiment.
-          </p>
-          <p className="text-xs">
-            Standards: IETF RFC 10073 (a labelled concatenation, not the bare form shown here); RFC
-            9955, Hybrid Signature Spectrums (the concatenation, nesting and fused categories);
-            ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies Composite ML-DSA
-            for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS / S/MIME.
-          </p>
-        </div>
-      </details>
+      <div className="mb-4 rounded-lg border border-border bg-muted/20 px-3 py-1">
+        <Expander
+          title={
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <HelpCircle size={14} className="text-primary shrink-0" />
+              Why hybrid signatures? — Migration context
+            </span>
+          }
+          className="border-b-0"
+        >
+          <div className="mt-1 rounded-lg border border-border bg-muted/10 px-4 py-3 text-sm text-muted-foreground space-y-2">
+            <p>
+              During the PQC transition, systems must support verifiers that understand{' '}
+              <strong className="text-foreground">only classical algorithms</strong> (legacy) and
+              verifiers that require{' '}
+              <strong className="text-foreground">post-quantum algorithms</strong> (future-safe).
+              Hybrid signatures let one signed artifact satisfy both.
+            </p>
+            <p>
+              The critical security question is:{' '}
+              <strong className="text-foreground">
+                what prevents an attacker from stripping the PQC component?
+              </strong>{' '}
+              If they can, the document is no longer quantum-safe — it degrades silently to
+              classical security. This tool explores that question with component checks and a
+              limited local binding experiment.
+            </p>
+            <p className="text-xs">
+              Standards: IETF RFC 10073 (a labelled concatenation, not the bare form shown here);
+              RFC 9955, Hybrid Signature Spectrums (the concatenation, nesting and fused
+              categories); ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies
+              Composite ML-DSA for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS /
+              S/MIME.
+            </p>
+          </div>
+        </Expander>
+      </div>
 
       {/* Construction tabs */}
       <div

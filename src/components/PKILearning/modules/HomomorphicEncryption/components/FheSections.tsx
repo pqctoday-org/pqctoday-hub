@@ -579,7 +579,7 @@ export const FheSchemesSection: React.FC = () => (
           every copy computes the same width. Two-prime parameter sets may flood up to σ = 2^80,
           one-prime sets up to 2^62. The first version was {WIDTH_SHORTFALL_BITS} bits narrower than
           this at n = 2^16 (it left out the √24 and √n factors) and counted one copy of the key;
-          that is corrected (pqctoday-hsm #355).
+          that is corrected (pqctoday-hsm PR 355).
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           <strong>Measured cost at default parameters:</strong> with the policy used for the
