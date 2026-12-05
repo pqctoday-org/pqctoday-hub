@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { useNavigate, Link } from 'react-router'
 import { BookOpen, Briefcase, Wrench } from 'lucide-react'
 import {
@@ -164,6 +165,17 @@ export function PersonaBoardView({
   const forYou = usePersonaForYou('/')
   const { setPersona } = usePersonaStore()
   const [stageFilter, setStageFilter] = useState<string | null>(null)
+  const chipRowRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chipRowRef.current
+    if (!phone || !row) return
+    const chosen = row.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!chosen) return
+    const left = chosen.offsetLeft - row.offsetLeft
+    if (left < row.scrollLeft || left + chosen.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = Math.max(0, left - 8)
+    }
+  }, [phone, active.id])
   // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, not user input
   const persona = PERSONAS[personaId]
 
@@ -228,24 +240,35 @@ export function PersonaBoardView({
           Role-board steps, by phase
         </span>
       </div>
-      <ChoiceChips
-        arrows={!phone}
-        className="gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5"
-        label="Choose what you want to do"
-        testId="board-variant-chips"
-        value={active.id}
-        options={steps.map((v) => ({
-          value: v.id,
-          label: v.chipLabel,
-          suffix: phaseMark(v.phaseId),
-          title: v.chipDescription,
-          testId: `board-variant-chip-${v.id}`,
-        }))}
-        onChange={(id) => {
-          logRoleBoardVariantSelected(personaId, id)
-          onSelectVariant?.(id)
-        }}
-      />
+      {/* On a phone the steps are one row that scrolls sideways, so they never push the next step
+          off the first screen; the chosen step is scrolled into view. */}
+      <div
+        ref={chipRowRef}
+        data-testid="board-variant-chip-row"
+        className={cn(phone && '-mx-1 overflow-x-auto px-1 pb-1')}
+      >
+        <ChoiceChips
+          arrows={!phone}
+          className={cn(
+            'gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5',
+            phone && 'flex-nowrap [&_button]:shrink-0 [&_button]:whitespace-nowrap'
+          )}
+          label="Choose what you want to do"
+          testId="board-variant-chips"
+          value={active.id}
+          options={steps.map((v) => ({
+            value: v.id,
+            label: v.chipLabel,
+            suffix: phaseMark(v.phaseId),
+            title: v.chipDescription,
+            testId: `board-variant-chip-${v.id}`,
+          }))}
+          onChange={(id) => {
+            logRoleBoardVariantSelected(personaId, id)
+            onSelectVariant?.(id)
+          }}
+        />
+      </div>
       <p className="type-small text-muted-foreground">{active.chipDescription}</p>
     </div>
   )
@@ -299,33 +322,46 @@ export function PersonaBoardView({
   // related pages, tools, the background track, then the page-level extras (switch role, doors, belt).
   const sections: ShapeSection[] = []
   const roleAndRegion = [persona.label, liveBadgeText].filter(Boolean).join(' · ')
+  const stepEvidenceBody = (
+    <div className="flex flex-col gap-3">
+      {phone && (
+        <>
+          <p className="type-eyebrow">{board.heroEyebrow}</p>
+          {forYou?.content}
+          <p>{board.sub}</p>
+        </>
+      )}
+      {liveBadgeText && (
+        <div className="w-fit">
+          <Chip family="category" word={liveBadgeText} />
+        </div>
+      )}
+      {personaId === 'developer' && <DeveloperPythonEntry />}
+      {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
+      {proofChips}
+      {sideCard}
+    </div>
+  )
   const stepEvidence = (
     <ClosedSection
       id="this-step"
-      title={phone ? `For you, ${roleAndRegion}` : board.heroEyebrow}
+      title={board.heroEyebrow}
       className="w-full"
-      summary={phone ? 'Step actions and evidence' : board.proofChips[0]}
+      summary={board.proofChips[0]}
     >
-      <div className="flex flex-col gap-3">
-        {phone && (
-          <>
-            <p className="type-eyebrow">{board.heroEyebrow}</p>
-            {forYou?.content}
-            <p>{board.sub}</p>
-          </>
-        )}
-        {liveBadgeText && (
-          <div className="w-fit">
-            <Chip family="category" word={liveBadgeText} />
-          </div>
-        )}
-        {personaId === 'developer' && <DeveloperPythonEntry />}
-        {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
-        {proofChips}
-        {sideCard}
-      </div>
+      {stepEvidenceBody}
     </ClosedSection>
   )
+  // On a phone the step's own actions and evidence are the first closed section, under the next
+  // step, instead of a second role line in the header (the role row above already names the role).
+  if (phone) {
+    sections.push({
+      id: 'this-step',
+      title: 'About this step',
+      summary: 'Step actions and evidence',
+      content: stepEvidenceBody,
+    })
+  }
   sections.push({
     id: 'walk-out',
     title: board.gridTitle,
@@ -534,7 +570,6 @@ export function PersonaBoardView({
                   }
                 : undefined
             }
-            meta={phone ? stepEvidence : undefined}
             actions={phone ? undefined : stepEvidence}
           />
         }
