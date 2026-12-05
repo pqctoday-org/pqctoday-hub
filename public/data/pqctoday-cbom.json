@@ -42350,7 +42350,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "The Tessera Integrated HSM protocols use post-quantum cryptography to protect communication between HSMs, demonstrated with partition cloning/resiliency rings against a Marvell LiquidSecurity 2 HSM. Authorized workloads can use both classical and post-quantum cryptographic services while keys stay inside the HSM boundary. Specific PQC algorithms are not named.",
+      "description": "The Tessera Integrated HSM protocols use post-quantum cryptography to protect communication between HSMs, demonstrated with partition cloning/resiliency rings against a Marvell LiquidSecurity 2 HSM. Authorized workloads can use both classical and post-quantum cryptographic services while keys stay inside the HSM boundary. Specific PQC algorithms are not named. The Tessera chip requirements specification (0.5.0) states that Tessera adopts the Caliptra 2.2 subsystem for its roots of trust for identity and measurements.",
       "externalReferences": [],
       "properties": [
         {
