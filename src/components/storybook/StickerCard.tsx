@@ -21,7 +21,10 @@ export const StickerCard = React.forwardRef<HTMLElement, StickerCardProps>(
       'data-card': variant,
       className: cn(
         variant === 'plain'
-          ? storyRowVariants({ tone: tone === 'highlight' ? 'highlight' : 'default', padding })
+          ? storyRowVariants({
+              tone: tone === 'highlight' ? 'highlight' : 'default',
+              padding: padding === 'roomy' ? 'default' : padding,
+            })
           : stickerCardVariants({ tone, padding }),
         className
       ),
