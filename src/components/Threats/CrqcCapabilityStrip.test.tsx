@@ -96,7 +96,7 @@ describe('CrqcCapabilityStrip, claims behind the estimates', () => {
     ] as const) {
       const card = topLevelCards(strip).find((c) => c.getAttribute('data-claim-id') === newer)!
       const earlier = within(card).getAllByTestId('claim-earlier-statement')[0]
-      expect(earlier.tagName).toBe('DETAILS')
+      expect(within(earlier).getAllByRole('button')[0]).toHaveAttribute('aria-expanded', 'false')
       expect(within(earlier).getAllByText(/Read the earlier statement by/)[0]).toBeInTheDocument()
       const nested = within(earlier).getAllByTestId('claim-card')[0]
       expect(nested).toHaveAttribute('data-claim-id', older)
