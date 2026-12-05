@@ -25,6 +25,7 @@ import {
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Expander } from '@/components/grammar'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { hidesWorkbench } from '@/utils/workbenchAccess'
@@ -511,15 +512,20 @@ export const AcvpSuiteWorkbench = () => {
               ).length
               const groupSkipped = groupResults.filter((r) => r.status === 'skip').length
               return (
-                <details key={cat.id} className="rounded-lg border border-border bg-card p-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-foreground">
-                    {cat.label} · {groupResults.length - groupFailed - groupSkipped} passed
-                    {groupFailed > 0
-                      ? ` · ${groupFailed} failed${groupErrors > 0 ? ` (${groupErrors} ${groupErrors === 1 ? 'error' : 'errors'})` : ''}`
-                      : ''}
-                    {groupSkipped > 0 ? ` · ${groupSkipped} not tested` : ''}
-                  </summary>
-                  <div className="mt-2 space-y-2">
+                <Expander
+                  key={cat.id}
+                  className="rounded-lg border border-border bg-card px-3"
+                  title={
+                    <span className="text-xs font-semibold text-foreground">
+                      {cat.label} · {groupResults.length - groupFailed - groupSkipped} passed
+                      {groupFailed > 0
+                        ? ` · ${groupFailed} failed${groupErrors > 0 ? ` (${groupErrors} ${groupErrors === 1 ? 'error' : 'errors'})` : ''}`
+                        : ''}
+                      {groupSkipped > 0 ? ` · ${groupSkipped} not tested` : ''}
+                    </span>
+                  }
+                >
+                  <div className="mt-1 space-y-2">
                     {groupResults.map((res) => (
                       <div key={res.id} className="rounded-md bg-muted/30 p-2 text-[11px]">
                         <div className="flex items-start justify-between gap-2">
@@ -542,7 +548,7 @@ export const AcvpSuiteWorkbench = () => {
                       </div>
                     ))}
                   </div>
-                </details>
+                </Expander>
               )
             })}
           </div>
@@ -560,33 +566,33 @@ export const AcvpSuiteWorkbench = () => {
         )}
 
         {logs.length > 0 && (
-          <details
+          <Expander
             open={certificationView && mobileTraceOpen}
-            onToggle={(e) => setMobileTraceOpen(e.currentTarget.open)}
-            className="rounded-lg border border-border bg-card p-3"
+            onOpenChange={setMobileTraceOpen}
+            className="rounded-lg border border-border bg-card px-3"
+            title={
+              <span className="text-xs font-semibold text-foreground">
+                {certificationView ? 'Technical execution trace' : 'Technical details'} ·{' '}
+                {logs.length} entries
+              </span>
+            }
           >
-            <summary className="cursor-pointer text-xs font-semibold text-foreground">
-              {certificationView ? 'Technical execution trace' : 'Technical details'} ·{' '}
-              {logs.length} entries
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 font-mono text-[10px] text-muted-foreground">
+            <pre className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 font-mono text-[10px] text-muted-foreground">
               {logs.join('\n')}
             </pre>
-          </details>
+          </Expander>
         )}
 
-        <details
+        <Expander
           open={mobileAdvancedOpen}
-          onToggle={(e) => setMobileAdvancedOpen(e.currentTarget.open)}
-          className="rounded-lg border border-border bg-card p-3"
+          onOpenChange={setMobileAdvancedOpen}
+          className="rounded-lg border border-border bg-card px-3"
+          title={<span className="text-xs font-semibold text-foreground">Advanced</span>}
         >
-          <summary className="cursor-pointer text-xs font-semibold text-foreground">
-            Advanced
-          </summary>
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 w-full"
+            className="mt-2 w-full"
             data-testid="acvp-run-all"
             disabled={running}
             onClick={() => void runTests(ALL_CATEGORY_IDS)}
@@ -596,7 +602,7 @@ export const AcvpSuiteWorkbench = () => {
           <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
             A full run may take significantly longer and produces a large technical trace.
           </p>
-        </details>
+        </Expander>
       </section>
     )
   }
@@ -960,17 +966,18 @@ export const AcvpSuiteWorkbench = () => {
             )}
           </div>
         ) : (
-          <details className="rounded-md border border-border bg-muted/30 p-2">
-            <summary className="cursor-pointer text-[11px] text-foreground">
-              Show raw execution trace {logs.length > 0 ? `(${logs.length})` : ''}
-            </summary>
+          <Expander
+            compact
+            className="rounded-md border border-border bg-muted/30 p-2"
+            title={`Show raw execution trace ${logs.length > 0 ? `(${logs.length})` : ''}`}
+          >
             <div
               data-testid="acvp-execution-log"
               className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-muted-foreground"
             >
               {logs.length === 0 ? 'No run yet.' : logs.join('\n')}
             </div>
-          </details>
+          </Expander>
         )}
       </Card>
     </>

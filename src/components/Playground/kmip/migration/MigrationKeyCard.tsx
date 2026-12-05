@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { ScrollText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import type { AuditEvent, KmipEngine, OpResult } from '@/wasm/kmip/kmipEngine'
 import { getRandomBytes, arrayBufferToHex } from '@/utils/webCrypto'
@@ -563,57 +564,63 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
       {/* This use-case's own KMIP log — flat + chronological, each op tagged
           with the mode it ran under. */}
       {opLog.length > 0 && (
-        <details
-          className="rounded-lg border border-border bg-background"
+        <div
+          className="rounded-lg border border-border bg-background px-2.5 py-1.5"
           data-testid={`migration-log-${config.id}`}
         >
-          <summary className="cursor-pointer select-none px-2.5 py-1.5 text-[11px] font-medium">
-            <ScrollText size={12} className="mr-1 inline text-primary" />
-            KMIP log
-            <span className="ml-1.5 font-normal text-muted-foreground">
-              — {opLog.length} operation{opLog.length === 1 ? '' : 's'} on this key
-            </span>
-          </summary>
-          <ol className="space-y-1 px-2.5 pb-2.5 pt-1">
-            {opLog.map((e, i) => (
-              <li key={i} className="rounded border border-border/60 bg-card p-1.5 text-[10.5px]">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] font-semibold text-primary">
-                    {MODE_LABEL[e.mode]}
-                  </span>
-                  <span className="font-mono font-semibold text-foreground">{e.op}</span>
-                  <span
-                    className={cn(
-                      'rounded px-1 py-0.5 text-[9px] font-semibold',
-                      e.ok
-                        ? 'bg-status-success/15 text-status-success'
-                        : 'bg-status-error/15 text-status-error'
-                    )}
-                  >
-                    {e.ok ? 'OK' : 'refused'}
-                  </span>
-                  {!e.ok && e.message && <span className="text-status-error">{e.message}</span>}
-                </div>
-                {e.events.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-1 font-mono text-[9.5px] text-muted-foreground">
-                    {e.events.map((ev, j) => (
-                      <span
-                        key={j}
-                        className="rounded bg-muted px-1 py-0.5"
-                        title={JSON.stringify(ev.event)}
-                      >
-                        {({ p1: 'policy', p2: 'kmip', p3: 'pkcs11' } as Record<string, string>)[
-                          ev.plane
-                        ] ?? ev.plane}
-                        :{String(ev.event.type ?? '?')}
-                      </span>
-                    ))}
+          <Expander
+            compact
+            title={
+              <span className="inline-flex items-center text-[11px] font-medium">
+                <ScrollText size={12} className="mr-1 inline text-primary" />
+                KMIP log
+                <span className="ml-1.5 font-normal text-muted-foreground">
+                  — {opLog.length} operation{opLog.length === 1 ? '' : 's'} on this key
+                </span>
+              </span>
+            }
+          >
+            <ol className="space-y-1 pb-1 pt-1">
+              {opLog.map((e, i) => (
+                <li key={i} className="rounded border border-border/60 bg-card p-1.5 text-[10.5px]">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] font-semibold text-primary">
+                      {MODE_LABEL[e.mode]}
+                    </span>
+                    <span className="font-mono font-semibold text-foreground">{e.op}</span>
+                    <span
+                      className={cn(
+                        'rounded px-1 py-0.5 text-[9px] font-semibold',
+                        e.ok
+                          ? 'bg-status-success/15 text-status-success'
+                          : 'bg-status-error/15 text-status-error'
+                      )}
+                    >
+                      {e.ok ? 'OK' : 'refused'}
+                    </span>
+                    {!e.ok && e.message && <span className="text-status-error">{e.message}</span>}
                   </div>
-                )}
-              </li>
-            ))}
-          </ol>
-        </details>
+                  {e.events.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-1 font-mono text-[9.5px] text-muted-foreground">
+                      {e.events.map((ev, j) => (
+                        <span
+                          key={j}
+                          className="rounded bg-muted px-1 py-0.5"
+                          title={JSON.stringify(ev.event)}
+                        >
+                          {({ p1: 'policy', p2: 'kmip', p3: 'pkcs11' } as Record<string, string>)[
+                            ev.plane
+                          ] ?? ev.plane}
+                          :{String(ev.event.type ?? '?')}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </Expander>
+        </div>
       )}
     </section>
   )

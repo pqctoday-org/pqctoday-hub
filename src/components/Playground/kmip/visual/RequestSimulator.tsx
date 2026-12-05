@@ -19,6 +19,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import type { CpOverrideResult, DryRunResult, DryRunTraceStep } from '@/wasm/kmip/kmipEngine'
 import type { PolicyExample } from '@/wasm/kmip/kmipMeta'
@@ -354,12 +355,15 @@ export function RequestSimulator({
         </p>
       )}
       {recordedContext && (
-        <details className="text-xs text-muted-foreground">
-          <summary>Recorded request and engine context</summary>
+        <Expander
+          compact
+          className="text-xs text-muted-foreground"
+          title="Recorded request and engine context"
+        >
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">
             {recordedContext}
           </pre>
-        </details>
+        </Expander>
       )}
       {engineVerdict && (
         <div

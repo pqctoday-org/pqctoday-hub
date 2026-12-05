@@ -52,9 +52,8 @@ describe('Playground production-tool capability checklists', () => {
     const { unmount } = render(
       React.createElement(PlaygroundCapabilityBanner, { toolId: 'hybrid-encrypt' })
     )
-    expect((screen.getByTestId('playground-capability-banner') as HTMLDetailsElement).open).toBe(
-      false
-    )
+    expect(screen.getByTestId('playground-capability-banner')).toBeTruthy()
+    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
     unmount()
 
     render(
@@ -63,11 +62,12 @@ describe('Playground production-tool capability checklists', () => {
         defaultOpen: true,
       })
     )
-    const banner = screen.getByTestId('playground-capability-banner') as HTMLDetailsElement
-    expect(banner.open).toBe(true)
+    expect(screen.getByTestId('playground-capability-banner')).toBeTruthy()
+    const toggleButtons = screen.getAllByRole('button')
+    expect(toggleButtons).toHaveLength(1)
+    expect(toggleButtons[0]).toHaveAttribute('aria-expanded', 'true')
     const spec = getPlaygroundCapabilityChecklist('hybrid-encrypt')
     expect(screen.getAllByRole('listitem')).toHaveLength(spec.productionToolRequirements.length)
-    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('keeps the 4.210 fact corrections and drops the claims they replaced', () => {
