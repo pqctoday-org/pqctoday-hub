@@ -82,9 +82,11 @@ import {
   FacetPill,
   HowItRunsChip,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   NoticeLine,
   PageHeader,
   RoleButton,
@@ -97,6 +99,7 @@ import {
 import { playgroundToolMeta } from './toolFrame/toolMeta'
 import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
 import { playgroundIndexCounts } from './indexCounts'
+import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
@@ -1327,7 +1330,9 @@ export const PlaygroundWorkshop = () => {
     )
     header = (
       <PageHeader
-        {...playgroundCatalogueHeading}
+        title={playgroundCatalogueHeading.title}
+        decision={PILOT_PLAYGROUND.decision}
+        takeaway={PILOT_PLAYGROUND.takeaway}
         titleClassName="page-title"
         count={{ value: GRID_TOOL_COUNT, unit: 'tools' }}
         forYou={forYou}
@@ -1459,6 +1464,13 @@ export const PlaygroundWorkshop = () => {
         className="animate-fade-in pb-24"
         header={header}
         notice={notice}
+        learningFrame={
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_PLAYGROUND.learningFrame.establishes}
+            doesNot={PILOT_PLAYGROUND.learningFrame.doesNot}
+          />
+        }
         filters={filters}
         activeFilters={{ filters: activeFilterChips, onClearAll: clearFilters }}
         tiles={tiles}
@@ -1474,6 +1486,12 @@ export const PlaygroundWorkshop = () => {
         }
         facetsLabel="Filter the tools"
         main={main}
+        nextAction={
+          <NextAction
+            hubStep={PILOT_PLAYGROUND.nextAction.hubStep}
+            ownToolsStep={PILOT_PLAYGROUND.nextAction.ownToolsStep}
+          />
+        }
         sections={sections}
       />
       {paletteOpen && (

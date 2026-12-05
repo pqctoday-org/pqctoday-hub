@@ -60,3 +60,158 @@ export const PILOT_PQC_101 = {
       'Identify one system in your estate that stores or transmits data with a 10+ year confidentiality requirement.',
   },
 } as const
+
+export const PILOT_COMPLIANCE = {
+  decision:
+    'Your decision: which binding rules, standards and deadlines apply to your sector and region.',
+  takeaway:
+    'Filter by Geography and Industry first to separate binding mandates from voluntary guidance before building controls.',
+  learningFrame: {
+    establishes:
+      'Published standards, regulatory guidance and validation certificates, with each entry’s source check date.',
+    doesNot: 'Legal applicability to your organisation or audit sign-off for any deployed system.',
+  },
+  nextAction: {
+    hubStep: { label: 'Open the obligations register', href: '/compliance?tab=obligations' },
+    ownToolsStep:
+      'Cross-check your internal legal and GRC obligations register against the binding entries for your jurisdiction.',
+  },
+} as const
+
+export const PILOT_ALGORITHMS = {
+  decision: 'Your decision: which PQC algorithm replaces each classical primitive in your stack.',
+  takeaway:
+    'Plan around final NIST standards first: ML-KEM (FIPS 203) for key exchange, and ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) for signatures.',
+  learningFrame: {
+    establishes:
+      'Published replacement paths, key and signature sizes, and IETF protocol draft status.',
+    doesNot:
+      'Runtime performance on your hardware or FIPS 140-3 validation of a vendor’s implementation.',
+  },
+  nextAction: {
+    hubStep: { label: 'Try Hybrid KEM + ECDH in Playground', href: '/playground/hybrid-encrypt' },
+    ownToolsStep:
+      'Map every RSA, ECDH and ECDSA call in your cryptographic inventory to its target PQC algorithm.',
+  },
+} as const
+
+export const PILOT_PLAYGROUND = {
+  decision:
+    'Your decision: which cryptographic operation, wire-size budget or protocol model to test first.',
+  takeaway:
+    'In-browser tools run immediately with test keys (no install); sandbox scenarios model containerised protocols and services.',
+  learningFrame: {
+    establishes:
+      'How PQC algorithms behave on sample inputs, their key/signature sizes, and protocol message flows.',
+    doesNot:
+      'Production key security, FIPS 140-3 module validation, or throughput on your production hardware.',
+  },
+  nextAction: {
+    hubStep: { label: 'Start with Hybrid KEM + ECDH', href: '/playground/hybrid-encrypt' },
+    ownToolsStep: 'Test the same hybrid cipher suite in your staging TLS, KMS or HSM environment.',
+  },
+} as const
+
+export const PILOT_BUSINESS_TOOLS = {
+  decision: 'Your decision: which planning worksheet or governance template to draft next.',
+  takeaway:
+    'Follow the five-step sequence (Scope → Architecture → Cloud ownership → Transition → Verify); every tool starts with fictional sample data.',
+  learningFrame: {
+    establishes: 'Structured planning models and governance drafts you can export and adapt.',
+    doesNot:
+      'Replace your production GRC platform, financial sign-off, or real-system audit evidence.',
+  },
+  nextAction: {
+    hubStep: { label: 'Open Initial Scoping Assessment', href: '/business/tools/initial-scoping' },
+    ownToolsStep:
+      'Transfer your exported worksheet into your internal programme tracker and review it with system owners.',
+  },
+} as const
+
+export const PILOT_HOME = {
+  decision: 'Your decision: which role’s decisions, lessons and tools to put first.',
+  takeaway:
+    'Picking a role orders the Hub around your job; nothing is hidden, and you can switch on any page.',
+} as const
+
+export const PILOT_LEARN = {
+  decision: 'Your decision: which modules to study first on your role path.',
+  takeaway:
+    'Start with Essentials for your role before diving into the full track; every module pairs reading with hands-on workshop steps.',
+  nextAction: {
+    hubStep: { label: 'Open PQC 101', href: '/learn/pqc-101' },
+    secondaryStep: { label: 'Practice quiz', href: '/learn/quiz' },
+    ownToolsStep:
+      'List the cryptographic systems you own so you can apply each module’s workshop directly to them.',
+  },
+} as const
+
+export const PILOT_ROLE_BOARDS: Record<
+  string,
+  { decision: string; takeaway: string; ownToolsStep: string }
+> = {
+  executive: {
+    decision:
+      'Your decision: what must be in the mandate to unlock budget and name an accountable owner.',
+    takeaway:
+      'Start with Phase 0: name a sponsor and standing committee before the first budget review, or the programme stalls.',
+    ownToolsStep:
+      'Identify your executive sponsor and schedule the Phase 0 charter review in your governance calendar.',
+  },
+  grc: {
+    decision:
+      'Your decision: which regulatory instruments and audit obligations actually bind your estate.',
+    takeaway:
+      'Scope the obligations register by country and sector first, with source-review gaps ranked ahead of controls.',
+    ownToolsStep:
+      'Reconcile your internal GRC obligations register against the binding instruments listed here.',
+  },
+  developer: {
+    decision:
+      'Your decision: how to integrate hybrid ML-KEM + X25519 into your code without breaking protocol limits.',
+    takeaway:
+      'Run a real hybrid key exchange in the browser first, then audit your crypto APIs for algorithm-agility points.',
+    ownToolsStep:
+      'Check your TLS and crypto library versions for ML-KEM-768 and X25519MLKEM768 support.',
+  },
+  architect: {
+    decision:
+      'Your decision: how to design a policy-driven crypto control plane that can re-key without rebuilding apps.',
+    takeaway:
+      'Agility is the deliverable; PQC is the first test of it. Separate key policy from application code.',
+    ownToolsStep:
+      'Inventory where cryptographic algorithms are hard-coded versus controlled by central policy.',
+  },
+  researcher: {
+    decision:
+      'Your decision: whether a claim, standard date or algorithm status holds up against primary sources.',
+    takeaway:
+      'Every record carries its source tier and last-checked date; drift guards fail the build on silent data changes.',
+    ownToolsStep:
+      'Verify primary NIST, IETF and BSI documents and hashes directly against cited revisions.',
+  },
+  'cert-engineer': {
+    decision:
+      'Your decision: what level of evidence a vector pass establishes before engaging an accredited lab.',
+    takeaway:
+      'State a result at the level it reached, and no higher: browser vectors catch defects early, but are not an ACVTS/CAVP certificate.',
+    ownToolsStep:
+      'Run official NIST ACVP test vectors against your target FIPS 140-3 module boundary.',
+  },
+  ops: {
+    decision:
+      'Your decision: whether today’s HSMs and certificate pipelines clear tomorrow’s PQC signing and size load.',
+    takeaway:
+      'Your next certificate renewal window is your migration window — size HSM signing throughput before hardware refresh.',
+    ownToolsStep:
+      'Measure current peak signing TPS and certificate chain sizes on your production HSMs.',
+  },
+  curious: {
+    decision:
+      'Your decision: whether post-quantum cryptography matters to you now, and how deep you want to go.',
+    takeaway:
+      'Harvest now, decrypt later: data that must stay private for years needs quantum-safe locks before a quantum computer exists.',
+    ownToolsStep:
+      'Check whether your browser, password manager or workplace has a post-quantum migration plan.',
+  },
+}
