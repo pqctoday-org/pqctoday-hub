@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { BUSINESS_COMPARISON_CASES } from '@/data/businessComparisonCases'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
 import { downloadBlob } from '@/services/exportBundle'
 
@@ -90,9 +91,11 @@ export function ScenarioComparisonProvider({
   return (
     <ComparisonContext.Provider value={{ snapshots, capture, recordDecision, clear, toolId }}>
       {savedDecisions.length > 0 && (
-        <details className="rounded-md border border-border p-3 text-sm print:hidden">
-          <summary className="cursor-pointer font-semibold">Saved scenario comparisons</summary>
-          <p className="mt-2 text-muted-foreground">
+        <Expander
+          title="Saved scenario comparisons"
+          className="rounded-md border border-border px-3 py-1 text-sm print:hidden"
+        >
+          <p className="mt-1 text-muted-foreground">
             These decisions belong to the report pairs saved in this tab. Editing the tool can
             produce a different current report.
           </p>
@@ -127,7 +130,7 @@ export function ScenarioComparisonProvider({
               </div>
             )
           })}
-        </details>
+        </Expander>
       )}
       {children}
     </ComparisonContext.Provider>
@@ -201,8 +204,10 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
   }
 
   return (
-    <details className="rounded border border-border p-3 text-sm print:hidden">
-      <summary className="cursor-pointer font-semibold">Compare scenario outputs</summary>
+    <Expander
+      title="Compare scenario outputs"
+      className="rounded border border-border px-3 py-1 text-sm print:hidden"
+    >
       <p className="my-2">
         Keep a baseline, change one assumption in the tool, then compare the generated report here.
         The comparison stays in this browser tab when session storage is available.
@@ -288,11 +293,10 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
         </div>
       )}
       {baseline !== undefined && exercise && (
-        <details className="mt-2">
-          <summary className="cursor-pointer">How to interpret the change</summary>
+        <Expander compact title="How to interpret the change" className="mt-2">
           <p className="mt-1">{exercise.interpret}</p>
-        </details>
+        </Expander>
       )}
-    </details>
+    </Expander>
   )
 }

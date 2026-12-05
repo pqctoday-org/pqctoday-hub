@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useContext, useState } from 'react'
-import { RoleButton, TamperTest, verbLabel } from '@/components/grammar'
+import { Expander, RoleButton, TamperTest, verbLabel } from '@/components/grammar'
 import { LearnModuleContext } from '@/components/PKILearning/common/useLearnPath'
 import { getModuleDecisionScenario } from '@/data/moduleDecisionScenarios'
 import { runTamperSample, type TamperReceipt } from '@/utils/cryptoTamperVerifier'
@@ -185,10 +185,9 @@ export function CryptoTamperExercise({
           <p>
             <strong>Transfer question:</strong> {scenario.transferQuestion.prompt}
           </p>
-          <details>
-            <summary className="cursor-pointer">Compare your prediction</summary>
+          <Expander compact title="Compare your prediction">
             <p>{scenario.transferQuestion.changedAssumptionOutcome}</p>
-          </details>
+          </Expander>
         </div>
       )}
     </section>

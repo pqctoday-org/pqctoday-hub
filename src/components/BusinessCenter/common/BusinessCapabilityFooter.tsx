@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { ShieldCheck, ChevronDown } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
 
 export interface BusinessCapabilityFooterProps {
@@ -21,25 +22,24 @@ export const BusinessCapabilityFooter: React.FC<BusinessCapabilityFooterProps> =
   if (bare) return <div data-testid="business-capability-footer">{body(spec, true)}</div>
 
   return (
-    <details
-      open={defaultOpen}
+    <div
       data-testid="business-capability-footer"
       aria-label="Production Tool Capabilities and Evaluation Criteria"
-      className="group mt-2 rounded-lg border border-primary/25 bg-card/80 p-3 text-sm"
+      className="mt-2 rounded-lg border border-primary/25 bg-card/80 px-3 py-1 text-sm"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-foreground select-none">
-        <span className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Production Tool Capabilities to Evaluate ({spec.productionToolCategory})</span>
-        </span>
-        <ChevronDown
-          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-          aria-hidden="true"
-        />
-      </summary>
-
-      {body(spec)}
-    </details>
+      <Expander
+        defaultOpen={defaultOpen}
+        title={
+          <span className="flex items-center gap-2 font-semibold text-foreground">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>Production Tool Capabilities to Evaluate ({spec.productionToolCategory})</span>
+          </span>
+        }
+        className="border-b-0"
+      >
+        {body(spec)}
+      </Expander>
+    </div>
   )
 }
 

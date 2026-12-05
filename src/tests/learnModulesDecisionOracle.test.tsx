@@ -160,12 +160,12 @@ describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Or
     ).toBeGreaterThanOrEqual(2)
     expect(screen.queryByText(/Your workbench artifacts stay separate/i)).toBeNull()
 
-    const reveal = screen.getByText('Compare your prediction')
-    expect(reveal.closest('details')).not.toHaveAttribute('open')
+    const reveal = screen.getByRole('button', { name: /Compare your prediction/i })
+    expect(reveal).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(reveal)
-    expect(reveal.closest('details')).toHaveAttribute('open')
+    expect(reveal).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getAllByText(/Transfer question:/i)).toHaveLength(2)
-    expect(reveal.parentElement).toHaveTextContent(
+    expect(reveal.closest('[data-fixed-line="expander"]')).toHaveTextContent(
       MODULE_DECISION_SCENARIOS['tls-basics'].transferQuestion.changedAssumptionOutcome
     )
     unmount()

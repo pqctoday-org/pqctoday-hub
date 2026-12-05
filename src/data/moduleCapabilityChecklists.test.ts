@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { ProductionCapabilityChecklist } from '@/components/PKILearning/common/ProductionCapabilityChecklist'
@@ -54,20 +54,26 @@ describe('Module production-tool capability checklists', () => {
     const { unmount } = render(
       React.createElement(ProductionCapabilityChecklist, { moduleId: 'pqc-101' })
     )
-    expect((screen.getByTestId('production-capability-checklist') as HTMLDetailsElement).open).toBe(
-      false
+    expect(screen.getByTestId('production-capability-checklist')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Production tool capabilities/i })).toHaveAttribute(
+      'aria-expanded',
+      'false'
     )
     unmount()
 
     render(
       React.createElement(ProductionCapabilityChecklist, { moduleId: 'pqc-101', defaultOpen: true })
     )
-    const panel = screen.getByTestId('production-capability-checklist') as HTMLDetailsElement
-    expect(panel.open).toBe(true)
+    expect(screen.getByTestId('production-capability-checklist')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Production tool capabilities/i })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
     const spec = getModuleCapabilityChecklist('pqc-101')!
     expect(screen.getAllByRole('listitem')).toHaveLength(spec.productionCapabilities.length)
-    const summary = screen.getByText('Record evidence for your environment')
-    expect(summary.closest('details')).not.toHaveAttribute('open')
+    const summary = screen.getByRole('button', { name: /Record evidence for your environment/i })
+    expect(summary).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(summary)
     expect(screen.getByRole('button', { name: 'Download evidence worksheet' })).toBeInTheDocument()
   })
 })

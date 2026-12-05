@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useNavigate } from 'react-router'
-import { GraduationCap, ExternalLink, Bookmark, ChevronDown } from 'lucide-react'
+import { GraduationCap, ExternalLink, Bookmark } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { ModuleProgressInfo } from './hooks/useBusinessMetrics'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
@@ -101,19 +102,11 @@ export function CompactLearningBar({
 
   if (defaultCollapsed) {
     // Collapsed by default (advanced density) — header stays visible in the
-    // <summary> so the section is legible even closed; only the bookmarks
+    // Expander title so the section is legible even closed; only the bookmarks
     // row, progress bar, and CTA are behind the toggle (no duplicated text).
     return (
-      <details className="glass-panel group [&[open]>summary>svg.chev]:rotate-180">
-        <summary className="p-4 cursor-pointer list-none select-none flex items-center gap-3">
-          {header}
-          <ChevronDown
-            size={16}
-            className="chev text-muted-foreground shrink-0 transition-transform"
-            aria-hidden
-          />
-        </summary>
-        <div className="px-4 pb-4 space-y-3">
+      <Expander title={header} className="glass-panel border-b-0 px-4 py-1">
+        <div className="pb-1 space-y-3">
           {bookmarksRow}
           <div className="flex items-center gap-4">
             <div className="flex-1 min-w-0">
@@ -127,7 +120,7 @@ export function CompactLearningBar({
             {ctaButton}
           </div>
         </div>
-      </details>
+      </Expander>
     )
   }
 

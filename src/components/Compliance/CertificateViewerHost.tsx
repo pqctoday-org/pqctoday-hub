@@ -2,7 +2,7 @@
 import { type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { ExternalLink, FileText } from 'lucide-react'
-import { RecordViewer, type ViewerFact, type ViewerRecord } from '@/components/grammar'
+import { Expander, RecordViewer, type ViewerFact, type ViewerRecord } from '@/components/grammar'
 import type { ComplianceRecord, EsvEntropyClaim } from './types'
 import { resolveCavpParameterSets } from './cavpParameterSets'
 import clsx from 'clsx'
@@ -265,16 +265,13 @@ const CavpDetails = ({ record }: { record: ComplianceRecord }) => {
                           </p>
                         )}
                         {capturedDetails.length > 0 && (
-                          <details className="mt-1">
-                            <summary className="cursor-pointer text-primary">
-                              Captured capability details
-                            </summary>
+                          <Expander compact title="Captured capability details" className="mt-1">
                             <ul className="mt-1 space-y-1">
                               {capturedDetails.map((detail, index) => (
                                 <li key={index}>{detail}</li>
                               ))}
                             </ul>
-                          </details>
+                          </Expander>
                         )}
                       </td>
                       <td className="px-2 py-1">{(c.functions ?? []).join(', ') || '—'}</td>
@@ -364,16 +361,16 @@ const EsvDetails = ({ record, entropy }: { record: ComplianceRecord; entropy: En
                   </p>
                 )}
                 {envs.length > 0 && (
-                  <details>
-                    <summary className="cursor-pointer text-muted-foreground">
-                      {envs.length} operating environment{envs.length === 1 ? '' : 's'}
-                    </summary>
+                  <Expander
+                    compact
+                    title={`${envs.length} operating environment${envs.length === 1 ? '' : 's'}`}
+                  >
                     <ul className="mt-1 list-disc pl-4">
                       {envs.map((e) => (
                         <li key={e}>{e}</li>
                       ))}
                     </ul>
-                  </details>
+                  </Expander>
                 )}
               </div>
             )

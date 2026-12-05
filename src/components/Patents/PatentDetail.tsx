@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { PatentItem, NistStatus } from '@/types/PatentTypes'
 import { logExternalLink } from '@/utils/analytics'
 import { EndorseButton } from '@/components/ui/EndorseButton'
@@ -816,11 +817,15 @@ export function PatentDetail({
         {/* General questions only (owner decision 2026-11-14): the catalogue
             records no licence, pledge or assertion history, so nothing here
             says what applies to any one patent. */}
-        <details className="border-t border-border pt-4 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-semibold uppercase tracking-wide">
-            Questions to take to your counsel
-          </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-4 leading-relaxed">
+        <Expander
+          title={
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Questions to take to your counsel
+            </span>
+          }
+          className="border-t border-b-0 border-border pt-2 text-xs text-muted-foreground"
+        >
+          <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
             <li>What does the current official record say about this application or grant?</li>
             <li>
               Do the claims cover the standardised algorithm itself, or one implementation, protocol
@@ -842,7 +847,7 @@ export function PatentDetail({
             </li>
             <li>Does your supplier contract include an intellectual property indemnity?</li>
           </ul>
-        </details>
+        </Expander>
 
         {/* Disclaimer */}
         <p className="border-t border-border pt-4 text-xs text-muted-foreground leading-relaxed">

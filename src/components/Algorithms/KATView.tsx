@@ -18,6 +18,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -553,10 +554,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
             round-trip with no external expected value. Every tile runs a single sampled case per
             operation, not a full ACVP test matrix.
           </p>
-          <details className="mt-2 group">
-            <summary className="text-xs font-medium text-primary cursor-pointer hover:underline">
-              Why KATs matter
-            </summary>
+          <Expander compact title="Why KATs matter" className="mt-2">
             <div className="mt-2 space-y-1.5 text-xs text-muted-foreground">
               <p>
                 Known Answer Tests verify that an implementation produces the{' '}
@@ -573,7 +571,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
                 reproduces the pinned expected values for the sampled cases shown, and nothing more.
               </p>
             </div>
-          </details>
+          </Expander>
           <ValidationDisclaimer className="mt-3" />
         </div>
       </div>

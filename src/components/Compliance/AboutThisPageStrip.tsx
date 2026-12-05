@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { LearningFrameBanner } from './LearningFrameBanner'
 import { GlossaryStrip } from './GlossaryStrip'
 import { ContentUpdatesFeed } from '@/components/ui/ContentUpdatesFeed'
@@ -43,16 +43,6 @@ interface AboutThisPageStripProps {
  */
 export function AboutThisPageStrip({ headerSlot }: AboutThisPageStripProps = {}) {
   const [open, setOpen] = useState<boolean>(readInitialOpen)
-  const detailsRef = useRef<HTMLDetailsElement | null>(null)
-
-  // Mirror the controlled state onto the underlying <details> so native
-  // toggling stays in sync with React.
-  useEffect(() => {
-    const el = detailsRef.current
-    if (el && el.open !== open) {
-      el.open = open
-    }
-  }, [open])
 
   const handleToggle = useCallback((next: boolean) => {
     setOpen(next)
@@ -64,49 +54,42 @@ export function AboutThisPageStrip({ headerSlot }: AboutThisPageStripProps = {})
   }, [])
 
   return (
-    <details
-      ref={detailsRef}
-      open={open}
-      onToggle={(e) => {
-        const next = (e.currentTarget as HTMLDetailsElement).open
-        if (next !== open) handleToggle(next)
-      }}
-      className="rounded-lg border border-border bg-card"
+    <div
+      className="rounded-lg border border-border bg-card px-3"
       data-testid="compliance-about-strip"
     >
-      <summary
-        // When the strip is expanded it is no longer decorative — it acts as
-        // the visible "current section" anchor for the rest of the about-page
-        // chrome. `aria-current="true"` tells screen readers it's the active
-        // landmark while expanded; absent (-> "false") when collapsed.
-        aria-current={open ? 'true' : undefined}
-        className="flex items-center gap-2 px-3 py-2 cursor-pointer list-none select-none text-sm font-medium text-foreground hover:bg-muted/40 rounded-lg [&::-webkit-details-marker]:hidden"
-      >
-        <ChevronDown
-          size={14}
-          className={`text-muted-foreground transition-transform ${open ? '' : '-rotate-90'}`}
-          aria-hidden="true"
-        />
-        <span className="flex-1">About this page</span>
-        <span className="text-xs text-muted-foreground font-normal hidden sm:inline">
-          Learning frame, glossary, recent revisions
-        </span>
-        {headerSlot && (
+      <Expander
+        open={open}
+        onOpenChange={handleToggle}
+        className="border-b-0"
+        title={
           <span
-            className="ml-2"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            role="presentation"
+            aria-current={open ? 'true' : undefined}
+            className="flex flex-1 items-center gap-2 text-sm font-medium text-foreground"
           >
-            {headerSlot}
+            <span className="flex-1">About this page</span>
+            <span className="text-xs text-muted-foreground font-normal hidden sm:inline">
+              Learning frame, glossary, recent revisions
+            </span>
+            {headerSlot && (
+              <span
+                className="ml-2"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                role="presentation"
+              >
+                {headerSlot}
+              </span>
+            )}
           </span>
-        )}
-      </summary>
-      <div className="px-3 pb-3 pt-1 space-y-4">
-        <LearningFrameBanner />
-        <GlossaryStrip />
-        <ContentUpdatesFeed domain="compliance" limit={5} title="Recent Compliance Revisions" />
-      </div>
-    </details>
+        }
+      >
+        <div className="pt-1 space-y-4">
+          <LearningFrameBanner />
+          <GlossaryStrip />
+          <ContentUpdatesFeed domain="compliance" limit={5} title="Recent Compliance Revisions" />
+        </div>
+      </Expander>
+    </div>
   )
 }

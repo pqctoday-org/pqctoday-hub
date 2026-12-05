@@ -185,7 +185,7 @@ describe('ClaimCard on the published claims', () => {
     render(<ClaimCard claim={newer} />)
     const block = screen.getByTestId('claim-what-changed')
     const points = newer.earlier![0].changes!
-    expect(block.querySelector('summary')).toHaveTextContent(
+    expect(within(block).getByRole('button')).toHaveTextContent(
       `What changed (${points.length} points)`
     )
     for (const c of points) {
@@ -204,26 +204,28 @@ describe('ClaimCard on the published claims', () => {
     const earlier = screen.getByTestId('claim-earlier')
     expect(earlier).toHaveTextContent('Updates an earlier statement.')
     const toggle = within(earlier).getByTestId('claim-earlier-statement')
-    expect(toggle.querySelector('summary')).toHaveTextContent('Read the earlier statement by')
+    expect(within(toggle).getByRole('button')).toHaveTextContent('Read the earlier statement by')
     const older = within(toggle).getByTestId('claim-card')
     expect(older).toHaveAttribute('data-claim-id', 'crqc-nsa-cnsa2-dates')
     // the older statement sits two heading levels down (its own sections sit below that)
     expect(
       within(older).getByRole('heading', {
-        hidden: true, // the earlier statement is inside a closed <details>
+        hidden: true, // the earlier statement is inside a closed Expander
         level: 5,
         name: getOpenClaim('crqc-nsa-cnsa2-dates')!.claim,
       })
     ).toBeInTheDocument()
   })
 
-  it('uses real <summary> controls, which take the keyboard natively', () => {
+  it('uses real Expander button controls, which take the keyboard natively', () => {
     render(<ClaimCard claim={getOpenClaim('crqc-nsa-cnsa2-faq-v21-dates')!} />)
-    for (const summary of document.querySelectorAll('summary')) {
-      expect(summary.tagName).toBe('SUMMARY')
-      expect(summary).not.toHaveAttribute('tabindex', '-1')
+    const buttons = screen.getAllByRole('button')
+    for (const button of buttons) {
+      expect(button.tagName).toBe('BUTTON')
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(button).not.toHaveAttribute('tabindex', '-1')
     }
-    expect(document.querySelectorAll('summary').length).toBeGreaterThanOrEqual(2)
+    expect(buttons.length).toBeGreaterThanOrEqual(2)
   })
 
   it('renders every published claim with a state, a heading and its sources linked', () => {
