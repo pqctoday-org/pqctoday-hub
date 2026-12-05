@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { Expander } from '@/components/grammar'
 import { useState } from 'react'
 import { PROVENANCE_PUBLIC_KEY_SHA256, provenanceFilesForCase } from '../data/provenanceSample'
 
@@ -55,18 +56,15 @@ export function ProvenanceSampleLab() {
       <p className="text-xs break-all">
         Trusted public-key SHA-256: {PROVENANCE_PUBLIC_KEY_SHA256}
       </p>
-      <details>
-        <summary>Inspect the statement for this case</summary>
+      <Expander title="Inspect the statement for this case">
         <pre className="text-xs overflow-x-auto">{files['statement.json']}</pre>
-      </details>
-      <details>
-        <summary>Inspect the evidence policy</summary>
+      </Expander>
+      <Expander title="Inspect the evidence policy">
         <pre className="text-xs overflow-x-auto">{files['sample-policy.rego']}</pre>
-      </details>
-      <details>
-        <summary>Inspect the verifier and trust pins</summary>
+      </Expander>
+      <Expander title="Inspect the verifier and trust pins">
         <pre className="text-xs overflow-x-auto">{files['verify-sample.py']}</pre>
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         The offline trust model intentionally omits transparency-log and online identity checks; it
         still verifies the signature. The bundled public key is fictional and its private key was

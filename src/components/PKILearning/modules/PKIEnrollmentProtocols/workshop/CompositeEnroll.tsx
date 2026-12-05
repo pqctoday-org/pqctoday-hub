@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import {
   WorkshopOperationLog,
@@ -253,10 +254,10 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
             </div>
           </div>
 
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              ECDSA leg: PEM artifacts (key + cert)
-            </summary>
+          <Expander
+            title="ECDSA leg: PEM artifacts (key + cert)"
+            className="rounded border border-border bg-muted/30 px-3"
+          >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Private key</div>
@@ -271,7 +272,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
                 </pre>
               </div>
             </div>
-          </details>
+          </Expander>
         </div>
       )}
 

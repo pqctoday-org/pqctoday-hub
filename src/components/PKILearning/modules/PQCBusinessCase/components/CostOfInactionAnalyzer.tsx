@@ -44,7 +44,14 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
+import {
+  ChartPanel,
+  Expander,
+  PairedSlider,
+  PickerField,
+  SetupSheet,
+  StatTiles,
+} from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -625,10 +632,10 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </div>
       </SetupSheet>
 
-      <details className="rounded-lg border border-border bg-muted/20 p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          Optional organization-verified consequence
-        </summary>
+      <Expander
+        title="Optional organization-verified consequence"
+        className="rounded-lg border border-border bg-muted/20 px-4"
+      >
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           No fine, contract loss or certification loss is inferred from the framework list. Enter a
           value only after your legal, compliance or commercial owner has confirmed that it applies
@@ -714,7 +721,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             {!consequenceReady && ' Enter an amount, an effective year and an evidence reference.'}
           </p>
         </div>
-      </details>
+      </Expander>
 
       {breachOutput && (
         <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -1148,11 +1155,15 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       </div>
 
       {/* Methodology */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2">
-          <Info size={14} className="text-muted-foreground" />
-          How this is calculated
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Info size={14} className="text-muted-foreground" />
+            How this is calculated
+          </span>
+        }
+        className="glass-panel px-4"
+      >
         <div className="mt-3 text-xs text-muted-foreground space-y-2">
           <p>
             <strong>Breach loss:</strong> the same probability-weighted model as the Breach Scenario
@@ -1210,7 +1221,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             decision.
           </p>
         </div>
-      </details>
+      </Expander>
 
       <ExportableArtifact
         title="Cost of Inaction — Export"

@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { FileSearch, Loader2 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import {
   WorkshopOperationLog,
@@ -87,14 +88,15 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
       {error && <ErrorAlert message={error} onRetry={handleDecode} />}
 
       {decoded && (
-        <details open className="rounded border border-border bg-muted/30 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            Decoded certificate
-          </summary>
+        <Expander
+          title="Decoded certificate"
+          defaultOpen
+          className="rounded border border-border bg-muted/30 px-3"
+        >
           <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
             {decoded}
           </pre>
-        </details>
+        </Expander>
       )}
 
       {verifyOut && (

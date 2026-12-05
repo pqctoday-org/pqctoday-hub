@@ -642,11 +642,16 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
         current={`${assumptions.productsToMigrate.toLocaleString('en-US')} systems · ${formatDuration(assumptions.horizonYears, 'yr')}`}
       >
         {/* ── Investment (Capex + Opex) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Settings2 size={16} className="text-primary shrink-0" />
-            Investment
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Settings2 size={16} className="text-primary shrink-0" />
+              Investment
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <ProductCountField
@@ -696,14 +701,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               total
             </FormulaLine>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Risk Reduction (Quantum-decomposed) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Shield size={16} className="text-primary shrink-0" />
-            Risk Reduction
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Shield size={16} className="text-primary shrink-0" />
+              Risk Reduction
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
@@ -804,14 +814,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Regulatory Exposure ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Scale size={16} className="text-primary shrink-0" />
-            Regulatory Exposure — Illustrative Scenario
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Scale size={16} className="text-primary shrink-0" />
+              Regulatory Exposure — Illustrative Scenario
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <p className="text-xs text-muted-foreground">{REGULATORY_ASSUMPTIONS_NOTE}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -849,14 +864,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Financial Modeling (Horizon + WACC) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Calendar size={16} className="text-primary shrink-0" />
-            Financial Modeling
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Calendar size={16} className="text-primary shrink-0" />
+              Financial Modeling
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <PairedSlider
@@ -896,15 +916,20 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
       </SetupSheet>
 
       {/* ── Same-estate comparison using the existing profile cost model ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Scale size={16} className="text-primary shrink-0" />
-          Cross-check vs your assessment
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Scale size={16} className="text-primary shrink-0" />
+            Cross-check vs your assessment
+          </span>
+        }
+        defaultOpen
+        className="glass-panel px-4"
+      >
         <div className="mt-4 space-y-3">
           {crossCheck ? (
             <>
@@ -1025,7 +1050,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             </div>
           )}
         </div>
-      </details>
+      </Expander>
 
       {/* ── Sensitivity (tornado chart), with its real table ── */}
       <ChartPanel
@@ -1082,10 +1107,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       </ChartPanel>
 
       {/* Methodology note */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer">
-          Calculation Methodology
-        </summary>
+      <Expander title="Calculation Methodology" className="glass-panel px-4">
         <div className="mt-3 text-sm text-muted-foreground space-y-2">
           <p>
             <strong>Investment:</strong> Capex (your count of systems or products × per-product
@@ -1137,7 +1159,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             cash-flow model before committing capital.
           </p>
         </div>
-      </details>
+      </Expander>
 
       {/* Keep the artifact mounted so its pending autosave observes the current
           guard, rather than flushing the prior valid callback on unmount. */}

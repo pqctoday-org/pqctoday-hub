@@ -6,6 +6,7 @@ import {
 import React, { useCallback, useMemo, useState } from 'react'
 import { FileText, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
+import { Expander } from '@/components/grammar'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -331,10 +332,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
         initialData={savedFormData}
       />
 
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer">
-          How this pitch is built
-        </summary>
+      <Expander title="How this pitch is built" className="glass-panel px-4">
         <div className="mt-3 text-sm text-muted-foreground space-y-2">
           <p>
             <strong>Programme budget:</strong> enter reviewed estimates for the named systems and
@@ -357,7 +355,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
             spending approval.
           </p>
         </div>
-      </details>
+      </Expander>
     </div>
   )
 }

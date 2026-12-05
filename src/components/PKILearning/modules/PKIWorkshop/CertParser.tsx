@@ -19,6 +19,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '../../../OpenSSLStudio/store'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   inspectSampleIssuer,
   inspectSampleCrl,
@@ -981,12 +982,11 @@ S8Y=
               )}
               <div className="min-w-0">
                 <p className="whitespace-pre-line break-words">{visibleVerifyResult.message}</p>
-                <details className="mt-2">
-                  <summary>Original verification diagnostic</summary>
+                <Expander title="Original verification diagnostic" compact className="mt-2">
                   <pre className="whitespace-pre-wrap break-all text-xs">
                     {visibleVerifyResult.diagnostic}
                   </pre>
-                </details>
+                </Expander>
               </div>
             </div>
           )}
@@ -1030,12 +1030,11 @@ S8Y=
               )}
               <div className="min-w-0">
                 <p className="whitespace-pre-line break-words">{visibleCrlResult.message}</p>
-                <details className="mt-2">
-                  <summary>Original verification diagnostic</summary>
+                <Expander title="Original verification diagnostic" compact className="mt-2">
                   <pre className="whitespace-pre-wrap break-all text-xs">
                     {visibleCrlResult.diagnostic}
                   </pre>
-                </details>
+                </Expander>
               </div>
             </div>
           )}
