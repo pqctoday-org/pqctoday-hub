@@ -229,7 +229,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NSA CNSA 2.0',
       'PKCS#11',
     ],
-    contentVersion: 3,
+    contentVersion: 4,
     seoTitle: 'AI as an Attacker of Cryptography — Evidence & Capability Rubric | PQC Today',
     seoDescription:
       'Evidence-bounded assessment of AI threats across software secret leakage, crypto-library bugs, side-channel trace learning, KMS/HSM policies, and mathematical cryptanalysis.',
