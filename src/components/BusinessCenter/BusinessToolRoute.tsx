@@ -492,9 +492,9 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                     <div className="mt-4">
                       <LearningFrame
                         variant="full"
-                        whatThisShows={evidence.proves}
-                        itsLimits={evidence.doesNotProve}
-                        withYourOwnTools={
+                        shows={evidence.proves}
+                        limits={evidence.doesNotProve}
+                        withYourTools={
                           capability
                             ? `${capability.evaluationCriteria} (${capability.productionToolCategory}).`
                             : ''
