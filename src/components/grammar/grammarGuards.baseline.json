@@ -10,7 +10,6 @@
     "components/Mobile/mobileTokens.ts": 1,
     "components/Navigate/ForceClusterView.tsx": 2,
     "components/Navigate/graphVisuals.ts": 12,
-    "components/PKILearning/modules/CryptoMgmtModernization/components/CryptoArchitectureDiagram.tsx": 12,
     "components/Playground/hsm/HsmTestMethodologyModal.tsx": 1,
     "components/Playground/hsm/VpnSimulationPanel.tsx": 2,
     "components/Playground/hsm/symmetric/KeyWrapPanel.tsx": 1,

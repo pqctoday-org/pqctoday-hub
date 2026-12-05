@@ -89,33 +89,37 @@ const KIND_DIAGRAM_ORDER: ComponentKind[] = [
   'certificate-authority',
 ]
 
-// One colour per kind (light/dark variants) so components are distinguishable
-// at a glance without reading every label — same technique as
-// simArchitecture.ts's NODE_PALETTE.
+// One semantic token style per kind so components stay legible across light and
+// dark themes without hard-coded hex values.
 const KIND_STYLE: Record<ComponentKind, { light: string; dark: string }> = {
   application: {
-    light: 'fill:#e0f2fe,stroke:#0284c7,color:#075985',
-    dark: 'fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe',
+    light:
+      'fill:hsl(var(--status-info) / 0.14),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-info) / 0.22),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
   },
   protocol: {
-    light: 'fill:#fef3c7,stroke:#d97706,color:#92400e',
-    dark: 'fill:#78350f,stroke:#f59e0b,color:#fef3c7',
+    light:
+      'fill:hsl(var(--status-warning) / 0.16),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-warning) / 0.22),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
   },
   library: {
-    light: 'fill:#ede9fe,stroke:#7c3aed,color:#5b21b6',
-    dark: 'fill:#4c1d95,stroke:#a78bfa,color:#ede9fe',
+    light:
+      'fill:hsl(var(--tertiary) / 0.14),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--tertiary) / 0.22),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
   },
   'key-store': {
-    light: 'fill:#d1fae5,stroke:#059669,color:#065f46',
-    dark: 'fill:#064e3b,stroke:#10b981,color:#d1fae5',
+    light:
+      'fill:hsl(var(--status-success) / 0.14),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-success) / 0.22),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
   },
   hsm: {
-    light: 'fill:#fee2e2,stroke:#dc2626,color:#991b1b',
-    dark: 'fill:#7f1d1d,stroke:#f87171,color:#fee2e2',
+    light:
+      'fill:hsl(var(--status-error) / 0.14),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-error) / 0.22),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
   },
   'certificate-authority': {
-    light: 'fill:#f1f5f9,stroke:#64748b,color:#334155',
-    dark: 'fill:#334155,stroke:#94a3b8,color:#f1f5f9',
+    light: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
   },
 }
 
