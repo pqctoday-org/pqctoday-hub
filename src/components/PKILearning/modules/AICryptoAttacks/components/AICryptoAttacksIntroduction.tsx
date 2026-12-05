@@ -80,7 +80,7 @@ const TAKEAWAY_ROWS = [
     maturity:
       'Demonstrated (HAWK, quantum lattice algorithm, reduced Speck, sparse LWE) / Reported (7r AES-128, 5 Dec statement)',
     impact:
-      'No practical break of FIPS 203, 204, 205 or full AES as of 2026-12-05; reinforces continued migration and algorithm diversity.',
+      'No publicly reviewed practical break of FIPS 203, 204, 205 or full AES as of 2026-12-05 (the 5 Dec statement covers only the PQC standards); reinforces continued migration and algorithm diversity.',
     defence:
       'Continue FIPS 203–205 migration at the highest supportable security level, evaluate hybrids on different mathematical foundations, maintain CBOM crypto agility.',
     link: { label: 'Quantum Threats (LM-002)', to: '/learn/quantum-threats' },

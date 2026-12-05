@@ -522,7 +522,8 @@ export const SOURCE_CLAIMS = {
     patch: 'account bans, victim notification, detection improvements',
     successfulExploitation: 'reported against a small number of the roughly thirty targets',
     independentlyReproduced: 'no (vendor report)',
-    modelAndTools: 'Claude Code with open-source tooling (per Anthropic)',
+    modelAndTools:
+      'Claude Code driving security tools (password crackers, network scanners) via MCP (per Anthropic)',
     humanEffort: 'about 4–6 critical human decision points per campaign',
     costAndAttempts: 'about thirty targets',
     successRate: 'AI performed 80–90% of the campaign; some credentials hallucinated',
@@ -1193,7 +1194,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.4': {
     id: 'AI-6.4',
     recordType: 'NEGATIVE',
-    text: "Bounded negative finding (as of 2026-12-05): across the searched literature, forums and public statements (AI-6.7), no AI-discovered classical or quantum attack was found that practically recovers keys, forges signatures or decrypts ciphertexts at the standardised parameter sets of FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) or full-round AES below claimed security. The quantum module-lattice algorithm (AI-6.8) is asymptotic and impractical at these parameters. The 5 Dec statement (AI-6.9) names no algorithm and says NIST's post-quantum standards are not affected.",
+    text: "Bounded negative finding (as of 2026-12-05): across the searched literature, forums and public statements (AI-6.7), no AI-discovered classical or quantum attack was found that practically recovers keys, forges signatures or decrypts ciphertexts at the standardised parameter sets of FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA) or full-round AES below claimed security. The quantum module-lattice algorithm (AI-6.8) is asymptotic and impractical at these parameters. The 5 Dec statement (AI-6.9) names no algorithm, says NIST's post-quantum standards are not affected, and says nothing about AES.",
     edition: 'Bounded Literature Verdict (as of 2026-12-05)',
     locator:
       'Bounded negative synthesis across AI-6.0a–AI-6.3, AI-6.6, AI-6.8, AI-6.9, and protocol AI-6.7',
@@ -1325,7 +1326,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.8': {
     id: 'AI-6.8',
     recordType: 'PRIMARY',
-    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalised in Lean 4 by AI models (132 main statements). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG states: "It is reasonable to expect that the attack will be improved in the near future." Model name, cost and human effort are not stated.',
+    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalised in Lean 4 by AI models (132 main statements, machine-checked; whether they match the papers is left to readers). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG states: "It is reasonable to expect that the attack will be improved in the near future." Model name, cost and human effort are not stated.',
     sourceId: 'Anthropic-Formal-Math-Lattices',
     extraSourceIds: [
       'CIRG-Initial-Assessment-Lattice-Findings-2026',
@@ -1535,7 +1536,7 @@ export const SOURCE_CLAIMS = {
   'AI-7.7': {
     id: 'AI-7.7',
     recordType: 'PRIMARY',
-    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American companies had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat, and urged a faster PQC transition; the statement names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
+    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American Super Intelligence (SI) companies, the statement’s term, had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat; it says the Administration has further accelerated its post-quantum transition effort (Executive Order 14412) and that industry and government must "expeditiously upgrade" digital infrastructure, and it names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
     sourceId: 'Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
     extraSourceIds: [
       'Joint-Statement-Transition-to-PQC-Nine-Companies-2026',
@@ -1565,7 +1566,7 @@ export const SOURCE_CLAIMS = {
     targetAndVersion: 'PQC migration programmes (FIPS 203, 204, 205)',
     scopeLevel: 'full',
     adversaryAccess: 'not applicable',
-    productionImpact: 'urges acceleration; names no new deadline',
+    productionImpact: 'calls for expeditious upgrades; names no new deadline',
   },
   'AI-7.8': {
     id: 'AI-7.8',
@@ -1622,7 +1623,7 @@ export const SOURCE_CLAIMS = {
   'AI-x': {
     id: 'AI-x',
     recordType: 'ANALYSIS',
-    text: 'Executive Verdict & Layer Synthesis (ANALYSIS, as of 2026-12-05): FIPS 203, 204 and 205 and full-round AES remain unbroken at their standard parameters. No source reviewed changes the published NIST IR 8547 (2030/2035) or CNSA 2.0 (2027/2030/2031) dates; US agencies, nine companies, CIRG and IBM Research all urge continuing or accelerating migration. Near-term risk sits in secret theft, including malware prompting an open-weight model and AI-run credential harvesting; in AI bug discovery in crypto libraries that outpaces patching, with open-weight models a few months behind the frontier; and in the limits of side-channel evaluation. The new quantum lattice algorithm and the undisclosed weaknesses of 5 Dec support choosing the highest supportable security level, hybrids on different mathematical foundations, and CBOM-backed agility.',
+    text: 'Executive Verdict & Layer Synthesis (ANALYSIS, as of 2026-12-05): No publicly reviewed AI-discovered attack practically breaks FIPS 203, 204 or 205 or full-round AES at their standard parameters; the undisclosed 5 Dec weaknesses are stated not to affect NIST’s post-quantum standards, and the statement says nothing about AES. No source reviewed changes the published NIST IR 8547 (2030/2035) or CNSA 2.0 (2027/2030/2031) dates; US agencies, nine companies, CIRG and IBM Research all urge continuing or accelerating migration. Near-term risk sits in secret theft, including malware prompting an open-weight model and AI-run credential harvesting; in AI bug discovery in crypto libraries that outpaces patching, with open-weight models a few months behind the frontier; and in the limits of side-channel evaluation. The new quantum lattice algorithm and the undisclosed weaknesses of 5 Dec support choosing the highest supportable security level, hybrids on different mathematical foundations, and CBOM-backed agility.',
     edition: 'Module AI Layer Synthesis & Executive Verdict (as of 2026-12-05)',
     locator:
       'Synthesised from AI-1.1 through AI-7.9 (assessed deadlines: NIST IR 8547, NSA CNSA 2.0)',

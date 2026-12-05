@@ -147,12 +147,12 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
   {
     id: 'sort-fips-negative',
     statement:
-      'Through 2026-12-05, no AI-discovered classical or quantum attack practically recovers keys, forges signatures, or decrypts ciphertexts at the standardised parameter sets of FIPS 203, FIPS 204, FIPS 205, or full-round AES.',
+      'Through 2026-12-05, no publicly reviewed AI-discovered classical or quantum attack practically recovers keys, forges signatures, or decrypts ciphertexts at the standardised parameter sets of FIPS 203, FIPS 204, FIPS 205, or full-round AES.',
     expectedMaturity: 'demonstrated',
     expectedTargetScope: 'full',
     claimId: 'AI-6.4',
     rationale:
-      'Bounded negative finding through 2026-12-05 under search protocol AI-6.7. The quantum module-lattice algorithm (AI-6.8) is asymptotic and impractical at these parameters, and the 5 Dec statement (AI-6.9) names no algorithm and says NIST’s post-quantum standards are not affected.',
+      'Bounded negative finding through 2026-12-05 under search protocol AI-6.7. The quantum module-lattice algorithm (AI-6.8) is asymptotic and impractical at these parameters, and the 5 Dec statement (AI-6.9) names no algorithm, says NIST’s post-quantum standards are not affected, and says nothing about AES.',
   },
   {
     id: 'sort-galactic-lattice',
