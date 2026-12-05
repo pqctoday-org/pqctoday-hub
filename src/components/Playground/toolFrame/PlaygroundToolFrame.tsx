@@ -56,6 +56,7 @@ import { byRecord, useRevisions } from '@/hooks/useRevisions'
 import { playgroundToolRelations } from '@/data/toolRelations'
 import { EVIDENCE_BUNDLE_LINK } from '@/data/runTools'
 import { PILOT_HYBRID_ENCRYPT } from '@/data/pilotGrammarCopy'
+import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChecklists'
 import { runManifestSaveRequest } from '@/services/runEvidence'
 import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
@@ -183,6 +184,8 @@ export interface ToolHeaderProps {
   /** The place Back goes: the catalogue, or the results a visitor came from. */
   back?: { label: string; onBack: () => void }
   endorse?: { toolId: string }
+  decision?: string
+  takeaway?: string
 }
 
 function ToolHeader({
@@ -194,18 +197,19 @@ function ToolHeader({
   module,
   back,
   endorse,
+  decision,
+  takeaway,
 }: ToolHeaderProps) {
   const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
   const details = `**Tool:** ${name}\n**Category:** ${category}`
-  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
   return (
     <PageHeader
       titleClassName="page-title"
       breadcrumb={[{ label: 'Playground', href: '/playground' }, { label: category }]}
       title={name}
-      decision={pilotHybrid?.decision}
-      takeaway={pilotHybrid?.takeaway}
+      decision={decision}
+      takeaway={takeaway}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
         module ? (
@@ -468,6 +472,12 @@ export function PlaygroundToolFrame({
     }
   }
 
+  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
+  const capSpec = getPlaygroundCapabilityChecklist(toolId)
+  const briefFirst = splitFirstSentence(brief.whatYouWillDo).first
+  const toolDecision = pilotHybrid?.decision ?? `Your decision: ${briefFirst}`
+  const toolTakeaway = pilotHybrid?.takeaway ?? capSpec.whatCheckEstablishes
+
   const questions = toolCheckQuestions(toolId)
   const slots: ToolFrameSlots = {}
   slots.T1 = (
@@ -480,6 +490,8 @@ export function PlaygroundToolFrame({
       module={module}
       back={back}
       endorse={{ toolId }}
+      decision={toolDecision}
+      takeaway={toolTakeaway}
     />
   )
   if (has('B') && !isSandboxAvailable(sandboxStatus))
@@ -713,22 +725,48 @@ export function PlaygroundToolFrame({
     })
   }
 
-  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
-  const outputSlot = pilotHybrid ? (
-    <div className="flex flex-col gap-4">
-      {slots.T7}
+  const frameAndNext = (
+    <>
       <LearningFrame
-        shows={pilotHybrid.learningFrame.shows}
-        limits={pilotHybrid.learningFrame.limits}
-        withYourTools={pilotHybrid.learningFrame.withYourTools}
+        shows={pilotHybrid ? pilotHybrid.learningFrame.shows : capSpec.whatCheckEstablishes}
+        limits={pilotHybrid ? pilotHybrid.learningFrame.limits : capSpec.sandboxLimitation}
+        withYourTools={
+          pilotHybrid
+            ? pilotHybrid.learningFrame.withYourTools
+            : (capSpec.productionToolRequirements[0] ?? '')
+        }
       />
       <NextAction
-        hubStep={pilotHybrid.nextAction.hubStep}
-        ownToolsStep={pilotHybrid.nextAction.ownToolsStep}
+        hubStep={
+          pilotHybrid
+            ? pilotHybrid.nextAction.hubStep
+            : module
+              ? { label: `Continue ${module.title}`, href: module.to }
+              : { label: 'Compare PQC products in Migrate', href: '/migrate' }
+        }
+        ownToolsStep={
+          pilotHybrid
+            ? pilotHybrid.nextAction.ownToolsStep
+            : (capSpec.productionToolRequirements[0] ?? '')
+        }
       />
+    </>
+  )
+  const outputSlot = has('T7') ? (
+    <div className="flex flex-col gap-4">
+      {slots.T7}
+      {frameAndNext}
     </div>
   ) : (
     slots.T7
+  )
+  const briefSlot = !has('T7') ? (
+    <div className="flex flex-col gap-4">
+      {slots.T2}
+      {frameAndNext}
+    </div>
+  ) : (
+    slots.T2
   )
 
   return (
@@ -739,7 +777,7 @@ export function PlaygroundToolFrame({
         header={slots.T1}
         notice={slots.B}
         seeded={slots.S}
-        brief={slots.T2}
+        brief={briefSlot}
         engine={slots.T3}
         tabs={slots.T4}
         setup={slots.T5}
