@@ -30569,6 +30569,21 @@
       "replacedAt": "2026-12-05T22:05:05.871963+00:00",
       "replacedBy": "evidence replacement",
       "replaceReason": "Browser-rendered capture of the same page; the HTML capture opens with a noscript banner the data gate reads as an error page"
+    },
+    {
+      "refId": "Microsoft-Caliptra-2-1-Blog-2025",
+      "title": "Caliptra 2.1: An Open-Source Silicon Root of Trust With Enhanced Protection of Data At-Rest",
+      "url": "https://techcommunity.microsoft.com/blog/azureinfrastructureblog/caliptra-2-1-an-open-source-silicon-root-of-trust-with-enhanced-protection-of-da/4460758",
+      "status": "downloaded",
+      "filename": "Microsoft-Caliptra-2-1-Blog-2025.html",
+      "sizeBytes": 536273,
+      "contentType": "text/html",
+      "sha256": "7b4bac70f9f16bab7c3ffaad6a5c6bc3f6cc9d296129b3f28607e3a66c8c6416",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T23:03:04.388342+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
