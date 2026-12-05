@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { cn } from '@/lib/utils'
 import {
@@ -599,25 +600,27 @@ export function BatchView({
           </ol>
 
           {expert && result.requestWireHex && (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-                shared Request Message — {result.requestWireLen} B (hex) — every item above, ONE
-                round trip
-              </summary>
+            <Expander
+              compact
+              className="mt-3"
+              title={`shared Request Message — ${result.requestWireLen} B (hex) — every item above, ONE round trip`}
+            >
               <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded border border-border bg-muted/40 p-2 font-mono text-[9.5px] text-muted-foreground">
                 {result.requestWireHex}
               </pre>
-            </details>
+            </Expander>
           )}
           {expert && result.responseTree && (
-            <details className="mt-2" open>
-              <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-                shared Response Message — {result.responseWireLen} B
-              </summary>
+            <Expander
+              compact
+              defaultOpen
+              className="mt-2"
+              title={`shared Response Message — ${result.responseWireLen} B`}
+            >
               <div className="mt-1.5">
                 <WireTreeView root={result.responseTree} annotated />
               </div>
-            </details>
+            </Expander>
           )}
         </section>
       )}
