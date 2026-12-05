@@ -37,8 +37,8 @@ export interface LightLearningFrameProps {
 
 export type LearningFrameProps = FullLearningFrameProps | LightLearningFrameProps
 
-function FrameRow({ eyebrow, text }: { eyebrow: string; text: string }) {
-  const empty = !text.trim()
+function FrameRow({ eyebrow, text }: { eyebrow: string; text?: string }) {
+  const empty = !(text ?? '').trim()
   return (
     <div className="flex flex-col gap-0.5">
       <span className="type-eyebrow text-heading">{eyebrow}</span>

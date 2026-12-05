@@ -83,11 +83,11 @@ describe('BusinessToolRoute — provenance and resources', () => {
       e.getAttribute('data-closed-section')
     )
     expect(sections).toEqual([
-      'about-this-tool',
       'practice-exercise',
-      'recommended-resources',
       'production-tool-capabilities',
+      'recommended-resources',
       'related-content',
+      'about-this-tool',
     ])
   })
 
