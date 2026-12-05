@@ -37,11 +37,11 @@ beforeEach(() => {
 })
 
 describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
-  it('first screen order: eyebrow, title, ONE filter row (lens, then type), At a glance, Documents', () => {
+  it('first screen order: title, ONE filter row (lens, then type), At a glance, Documents', () => {
     renderAt()
     const html = document.body.innerHTML
     const at = (s: string) => html.indexOf(s)
-    expect(screen.getByText('Library')).toHaveClass('type-eyebrow')
+    expect(screen.getByRole('heading', { level: 1, name: 'PQC Library' })).toBeInTheDocument()
     // decision 114: the lens pills and the type pills share one row
     const row = document.querySelector('[data-facet-key="type"]') as HTMLElement
     expect(within(row).getByRole('group', { name: 'Lens' })).toBeInTheDocument()
@@ -110,14 +110,15 @@ describe('LibraryViewRedesign (mockup layout)', { timeout: 60_000 }, () => {
     expect(shownTotal()).toBe(libraryData.filter((d) => d.categories.includes('KEM')).length)
   })
 
-  it('a row is two lines (decision 118): type chip, title, lifecycle, bookmark and Open source; ID, publisher, date and summary; Trust and the source process behind the expand', () => {
+  it('a row puts summary before metadata (R-Order): type chip, title, lifecycle, bookmark and Open source; summary then ID, publisher, date; Trust and the source process behind the expand', () => {
     renderAt('?prefs=off')
     const item = libraryData.find((d) => d.referenceId === 'FIPS 203')!
     const row = document.querySelector(`[data-record-tag="LIB:${item.referenceId}"]`) as HTMLElement
     expect(within(row).getByText(item.documentTitle)).toBeInTheDocument()
-    const line2 = within(row).getByText(new RegExp(`^${item.referenceId} · `))
-    expect(line2.textContent).toContain(item.shortDescription.trim())
-    expect(line2).toHaveClass('line-clamp-1')
+    const summaryEl = within(row).getByText(item.shortDescription.trim())
+    expect(summaryEl).toHaveClass('line-clamp-2')
+    const metaEl = within(row).getByText(new RegExp(`^${item.referenceId} · `))
+    expect(metaEl).toBeInTheDocument()
     const box = row.closest('li')!
     expect(within(box).getByRole('button', { name: /bookmark/ })).toBeInTheDocument()
     expect(within(box).getByRole('link', { name: /./ })).toHaveAttribute('target', '_blank')

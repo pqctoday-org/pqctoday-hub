@@ -8,6 +8,7 @@ import {
   ChoiceChips,
   ClosedSection,
   ListPage,
+  NextAction,
   PageHeader,
   RecordList,
   RoleButton,
@@ -38,6 +39,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
 import { logRoleBoardVariantSelected, logRoleBoardCtaClick } from '@/utils/analytics'
 import { useExecDecisionMode } from '@/services/featureFlags'
+import { PILOT_ROLE_BOARDS } from '@/data/pilotGrammarCopy'
 import {
   executiveDecisionStep,
   formatTrackMinutes,
@@ -509,6 +511,9 @@ export function PersonaBoardView({
     />
   ) : undefined
 
+  // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
+  const roleCopy = PILOT_ROLE_BOARDS[personaId]
+
   return (
     <div data-testid={decision ? 'exec-decision-mode' : undefined}>
       <ListPage
@@ -517,7 +522,9 @@ export function PersonaBoardView({
             eyebrow={`Home · ${persona.label}`}
             title={board.headline}
             titleClassName="page-title"
-            summary={phone ? undefined : board.sub}
+            decision={roleCopy?.decision}
+            takeaway={roleCopy?.takeaway}
+            summary={phone || roleCopy ? undefined : board.sub}
             count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
             forYou={
               !phone && forYou
@@ -528,14 +535,7 @@ export function PersonaBoardView({
                 : undefined
             }
             meta={phone ? stepEvidence : undefined}
-            actions={
-              phone ? undefined : (
-                <>
-                  {!decision && headerActions}
-                  {stepEvidence}
-                </>
-              )
-            }
+            actions={phone ? undefined : stepEvidence}
           />
         }
         notice={notice}
@@ -573,6 +573,7 @@ export function PersonaBoardView({
               toRow={(m) => ({
                 tag: m.id,
                 title: MODULE_TITLE(m.id),
+                ladderOrder: true,
                 before: <Chip family="category" word="Module" />,
                 meta: [
                   `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
@@ -581,6 +582,41 @@ export function PersonaBoardView({
               onOpen={(id) => navigate(`/learn/${id}`)}
             />
           )
+        }
+        nextAction={
+          !decision && roleCopy ? (
+            <NextAction
+              hubStep={{
+                label: board.ctaPrimary,
+                onClick: () => {
+                  logRoleBoardCtaClick(
+                    personaId,
+                    active.id,
+                    'cta_primary_href',
+                    board.ctaPrimaryHref
+                  )
+                  navigate(board.ctaPrimaryHref)
+                },
+              }}
+              secondaryStep={
+                board.ctaSecondary && board.ctaSecondaryHref
+                  ? {
+                      label: board.ctaSecondary,
+                      onClick: () => {
+                        logRoleBoardCtaClick(
+                          personaId,
+                          active.id,
+                          'cta_secondary_href',
+                          board.ctaSecondaryHref
+                        )
+                        navigate(board.ctaSecondaryHref)
+                      },
+                    }
+                  : undefined
+              }
+              ownToolsStep={roleCopy.ownToolsStep}
+            />
+          ) : undefined
         }
         sections={sections}
       />

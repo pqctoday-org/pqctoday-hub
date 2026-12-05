@@ -55,6 +55,7 @@ import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { PILOT_TIMELINE } from '@/data/pilotGrammarCopy'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
@@ -78,6 +79,8 @@ import {
   StatTiles,
   ViewSwitch,
   useGrammarUrl,
+  LearningFrame,
+  NextAction,
   type ActiveFilter,
   type BlockStatus,
   type FacetColumnGroup,
@@ -1116,9 +1119,9 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const header = (
     <div data-testid="timeline-header">
       <PageHeader
-        eyebrow="Timeline"
         title="Global Migration Timeline"
-        summary="Published post-quantum migration milestones across jurisdictions and international bodies."
+        decision={PILOT_TIMELINE.decision}
+        takeaway={PILOT_TIMELINE.takeaway}
         count={{
           value: ALL_EVENTS.length,
           unit: 'records',
@@ -1134,6 +1137,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const notices = (
     <>
       <NoticeLine
+        compact
         text={`${ALL_LANES.length} countries and bodies tracked. ${ALL_LANES.filter((lane) => eventsOfLane(lane).some((event) => event.phase === 'Migration' || event.phase === 'Standardization')).length} have a recorded migration or standardization phase.`}
         more="Open each record to inspect its source, scope, and evidence status."
       />
@@ -1397,6 +1401,13 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       className={cn('animate-fade-in pb-24', phoneGutter)}
       header={header}
       notice={notices}
+      learningFrame={
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_TIMELINE.learningFrame.establishes}
+          doesNot={PILOT_TIMELINE.learningFrame.doesNot}
+        />
+      }
       filters={filters}
       activeFilters={{ filters: activeChips, onClearAll: clearAllFilters }}
       roleNarrowing={roleNarrowing}
@@ -1404,6 +1415,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the timeline"
       main={main}
+      nextAction={
+        <NextAction
+          hubStep={PILOT_TIMELINE.nextAction.hubStep}
+          ownToolsStep={PILOT_TIMELINE.nextAction.ownToolsStep}
+        />
+      }
       sections={sections}
       viewer={
         <KnowledgeRecordViewer

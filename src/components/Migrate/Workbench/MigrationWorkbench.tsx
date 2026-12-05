@@ -9,12 +9,14 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { Link, useSearchParams } from 'react-router'
 import { Undo2 } from 'lucide-react'
 import {
+  LearningFrame,
   NoticeLine,
   PageHeader,
   PageTabBar,
   RoleButton,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_MIGRATE } from '@/data/pilotGrammarCopy'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import type { MigrateFrame } from './migrateFrame'
 import { MIGRATE_TABS, tabFromParam, tabSlug } from './migrateTabs'
@@ -471,9 +473,9 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
 
   const header = embedded ? null : (
     <PageHeader
-      eyebrow="Migrate"
       title="PQC Migration Workbench"
-      summary="Explore catalog evidence and build an illustrative post-quantum migration sequence."
+      decision={PILOT_MIGRATE.decision}
+      takeaway={PILOT_MIGRATE.takeaway}
       count={{ value: softwareData.length, unit: 'records' }}
       titleClassName="page-title"
       forYou={persona ? forYou : undefined}
@@ -497,6 +499,13 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
 
   const notices = !embedded && (
     <>
+      <div data-notice>
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_MIGRATE.learningFrame.establishes}
+          doesNot={PILOT_MIGRATE.learningFrame.doesNot}
+        />
+      </div>
       {priorSelection && (
         <div
           data-notice

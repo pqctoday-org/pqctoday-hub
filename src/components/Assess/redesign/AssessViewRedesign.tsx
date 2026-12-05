@@ -30,6 +30,7 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
 import { NoticeLine, PageHeader, RoleButton } from '@/components/grammar'
+import { PILOT_ASSESS } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
@@ -442,13 +443,9 @@ export const AssessViewRedesign: React.FC<{
   // The page header (decisions 114 and 25: from the second question on, its title line only).
   const header = simEmbed ? undefined : (
     <PageHeader
-      eyebrow={compactHeader ? undefined : 'Assess'}
       title="PQC Risk Assessment"
-      summary={
-        compactHeader
-          ? undefined
-          : 'Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps.'
-      }
+      decision={compactHeader ? undefined : PILOT_ASSESS.decision}
+      takeaway={compactHeader ? undefined : PILOT_ASSESS.takeaway}
       count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
       titleClassName="page-title"
       forYou={compactHeader ? undefined : forYou}
@@ -464,6 +461,7 @@ export const AssessViewRedesign: React.FC<{
   const notice = simEmbed ? undefined : (
     <>
       <NoticeLine
+        compact
         notA="a scan, audit, or compliance determination"
         more={
           <>

@@ -34,6 +34,7 @@ import {
   StatTiles,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
 export function AboutView() {
@@ -225,10 +226,10 @@ export function AboutView() {
         className={cn('gap-6 md:gap-8')}
         header={
           <PageHeader
-            eyebrow="About"
             title="About PQC Today"
             titleClassName="page-title"
-            summary="What the hub is, how it adapts to you, its data and trust engine."
+            decision={PILOT_SITE_PAGES.about.decision}
+            takeaway={PILOT_SITE_PAGES.about.takeaway}
             count={{ value: visible.length, unit: 'sections' }}
             forYou={forYou}
           />

@@ -106,9 +106,7 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(screen.getByText(/Post-Quantum Algorithms & Protocols/i)).toBeInTheDocument()
-      expect(
-        screen.getAllByText(/track their support across IETF protocols/i)[0]
-      ).toBeInTheDocument()
+      expect(screen.getAllByText(/Your decision:/i)[0]).toBeInTheDocument()
       // dataSource moved off PageHeader into usePageActionsStore
       // (page-action-strip rollout, 2026-08-01) — it now renders in
       // MainLayout's top bar via PageActionStrip, not in AlgorithmsView's own

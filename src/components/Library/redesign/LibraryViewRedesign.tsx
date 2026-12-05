@@ -92,8 +92,10 @@ import {
   FacetStrip,
   FeaturedRow,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
+  NextAction,
   PageHeader,
   RecordList,
   RecordStrip,
@@ -110,6 +112,7 @@ import {
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
+import { PILOT_LIBRARY } from '@/data/pilotGrammarCopy'
 import { libraryLifecycleChip } from './libraryChips'
 import {
   LibraryRowActions,
@@ -1162,6 +1165,7 @@ export function LibraryViewRedesign({
       toRow={(item) => ({
         tag: tagOf(item),
         title: item.documentTitle,
+        ladderOrder: true,
         ...libraryRichRow(item, bookmarkFor(item)),
       })}
       onOpen={(tag) => openDetail(tag.slice(4))}
@@ -1261,9 +1265,9 @@ export function LibraryViewRedesign({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Library"
       title="PQC Library"
-      summary="The standards, drafts and guidance that define post-quantum cryptography."
+      decision={PILOT_LIBRARY.decision}
+      takeaway={PILOT_LIBRARY.takeaway}
       count={{
         value: recordCount,
         unit: 'records',
@@ -1354,6 +1358,7 @@ export function LibraryViewRedesign({
   if (!simEmbed && recentlyChanged.length > 0)
     sections.push({
       id: 'recently-changed',
+      level: 'evidence',
       title: 'Recently changed',
       summary: 'New and updated documents, newest first',
       count: `${pipeline.activityItems.length} docs`,
@@ -1386,6 +1391,7 @@ export function LibraryViewRedesign({
   if (!simEmbed && personaLabel && startPicks.length > 0)
     sections.push({
       id: 'start-here',
+      level: 'related',
       title: `Start here — picked for ${personaLabel}`,
       summary: 'Three documents to read first in your role',
       count: Math.min(3, startPicks.length),
@@ -1455,6 +1461,15 @@ export function LibraryViewRedesign({
       className={cn('animate-fade-in pb-24', phoneGutter)}
       header={header}
       notice={notice}
+      learningFrame={
+        simEmbed ? undefined : (
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_LIBRARY.learningFrame.establishes}
+            doesNot={PILOT_LIBRARY.learningFrame.doesNot}
+          />
+        )
+      }
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
       roleNarrowing={roleNarrowing}
@@ -1462,6 +1477,14 @@ export function LibraryViewRedesign({
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"
       main={main}
+      nextAction={
+        simEmbed ? undefined : (
+          <NextAction
+            hubStep={PILOT_LIBRARY.nextAction.hubStep}
+            ownToolsStep={PILOT_LIBRARY.nextAction.ownToolsStep}
+          />
+        )
+      }
       sections={sections}
       viewer={
         <LibraryRecordViewer

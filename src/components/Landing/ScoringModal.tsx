@@ -4,6 +4,7 @@ import { X, Brain, BookOpen, Zap, Clock } from 'lucide-react'
 import { BELT_RANKS } from '@/hooks/useAwarenessScore'
 import { Button } from '@/components/ui/button'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface ScoringModalProps {
   isOpen: boolean
@@ -45,6 +46,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
   ]
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(isOpen, onClose)
+  const focusTrapRef = useFocusTrap(isOpen)
 
   return (
     <AnimatePresence>
@@ -60,6 +62,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
 
           <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4">
             <motion.div
+              ref={focusTrapRef}
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}

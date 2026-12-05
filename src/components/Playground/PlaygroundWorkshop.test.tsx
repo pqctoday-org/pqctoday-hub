@@ -402,12 +402,13 @@ describe('WS8c — device fitness badge', () => {
 })
 
 describe('Crypto Lab Overview — role picks are not shown twice', () => {
-  /** Hrefs of every link on the page outside the all-pages directory. */
+  /** Hrefs of every link on the page outside the all-pages directory and NextAction block. */
   const hrefsOutsideDirectory = () => {
     const directory = screen.getByRole('navigation', { name: 'All Crypto Lab pages' })
+    const nextAction = document.querySelector('[data-next-action]')
     return screen
       .getAllByRole('link')
-      .filter((link) => !directory.contains(link))
+      .filter((link) => !directory.contains(link) && !nextAction?.contains(link))
       .map((link) => link.getAttribute('href'))
   }
 

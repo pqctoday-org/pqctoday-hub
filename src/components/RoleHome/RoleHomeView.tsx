@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
 import { CardGrid, ListPage, PageHeader, type GridCard } from '@/components/grammar'
+import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 
@@ -203,7 +204,8 @@ export const RoleHomeView = ({ onSelectPersona, onSkip }: RoleHomeViewProps) => 
             eyebrow="Post-quantum cryptography, explained and provable"
             title="Who's asking?"
             titleClassName="page-title"
-            summary="Pick the closest fit and we'll lead with what you need. You'll still see everything — nothing gets hidden, and you can change this on any page."
+            decision={PILOT_HOME.decision}
+            takeaway={PILOT_HOME.takeaway}
             count={{ value: ROLE_ORDER.length, unit: 'roles' }}
             headingId="role-home-heading"
           />

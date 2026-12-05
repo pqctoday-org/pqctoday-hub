@@ -50,7 +50,8 @@ describe('RoleHomeView', () => {
       screen.getByText('Post-quantum cryptography, explained and provable')
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: "Who's asking?" })).toBeInTheDocument()
-    expect(screen.getByText(/Pick the closest fit/)).toBeInTheDocument()
+    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(screen.getByText(/Picking a role orders the Hub/)).toBeInTheDocument()
   })
 
   it.each(ROLE_ORDER)(

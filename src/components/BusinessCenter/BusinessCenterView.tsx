@@ -44,6 +44,7 @@ import { useBusinessMetrics } from './hooks/useBusinessMetrics'
 import { ZONE_ARTIFACT_TYPES, getArtifactsForZone } from './lib/cswp39StepMapping'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { CardGrid, OutputKindChip, verbLabel } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { TYPE_LABELS } from './ArtifactCard'
 import { ApplicabilityPanel } from '../applicability/ApplicabilityPanel'
 import { CSWP39SectionsNav } from './sections/CSWP39SectionsNav'
@@ -598,10 +599,8 @@ export function BusinessCenterView() {
       eyebrow={zoneEmphasis.headline}
       title="Command Center"
       count={{ value: totalTypes, unit: 'plan items' }}
-      summary={
-        zoneEmphasis.tagline ??
-        'Your PQC readiness command center, organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan (Considerations for Achieving Crypto Agility, Dec 2025, updated June 2026).'
-      }
+      decision={PILOT_SITE_PAGES.commandCenter.decision}
+      takeaway={zoneEmphasis.tagline ?? PILOT_SITE_PAGES.commandCenter.takeaway}
       titleClassName="page-title"
       forYou={forYou}
     />

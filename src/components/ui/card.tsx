@@ -35,7 +35,8 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     <Tag
       ref={ref}
       className={cn(
-        'font-display text-2xl font-semibold leading-none tracking-tight text-heading',
+        Tag === 'h2' ? 'type-section-title' : 'type-block-title',
+        'text-heading',
         className
       )}
       {...props}

@@ -8,7 +8,6 @@
 import React from 'react'
 import { Check, Lock } from 'lucide-react'
 import { PageSection, PageTabBar, StepPage, type ShapeSection } from '@/components/grammar'
-import { StickerCard } from '@/components/storybook'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { AssessStepRail } from './AssessStepRail'
 import { AssessQuestionPane } from './AssessQuestionPane'
@@ -110,6 +109,7 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
   const sections: ShapeSection[] = [
     {
       id: 'track-report',
+      level: 'evidence',
       title: 'What this track gives you',
       summary: `The report sections the ${TRACK_INFO[mode].label.toLowerCase()} fills`,
       count: `${TRACK_INFO[mode].count} questions`,
@@ -119,6 +119,7 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
       ? [
           {
             id: 'reference-estates',
+            level: 'related' as const,
             title: 'No estate of your own to describe?',
             summary: 'Assess a documented example organisation instead',
             content: offer,
@@ -132,31 +133,29 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
       header={header}
       notice={notice}
       tabs={
-        <>
-          <PageTabBar
-            label="Assessment track"
-            tabs={phone ? tabs.map((tab) => ({ ...tab, note: undefined })) : tabs}
-            value={mode}
-            onChange={(slug) => onSwitchTrack(slug as AssessTrack)}
-          />
-          {phone && (
-            <p className="type-small text-muted-foreground">
-              {TRACK_INFO[mode].count} questions · ~{TRACK_INFO[mode].minutes} min
-              {recommendedMode && ` · Recommended for you: ${TRACK_INFO[recommendedMode].label}`}
-            </p>
-          )}
-        </>
+        <PageTabBar
+          label="Assessment track"
+          tabs={phone ? tabs.map((tab) => ({ ...tab, note: undefined })) : tabs}
+          value={mode}
+          onChange={(slug) => onSwitchTrack(slug as AssessTrack)}
+        />
       }
       step={
         <PageSection title={`Step ${flow.stepIdx + 1} of ${flow.total}`}>
-          <StickerCard className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
+          <div className="flex min-w-0 flex-col gap-3">
+            {phone && (
+              <p className="type-small text-muted-foreground">
+                {TRACK_INFO[mode].count} questions · ~{TRACK_INFO[mode].minutes} min
+                {recommendedMode && ` · Recommended for you: ${TRACK_INFO[recommendedMode].label}`}
+              </p>
+            )}
             <AssessQuestionPane
               flow={flow}
               header={<AssessStepRail flow={flow} />}
               onSaveEdit={onSaveEdit}
               onCancelEdit={onCancelEdit}
             />
-          </StickerCard>
+          </div>
         </PageSection>
       }
       sections={sections}

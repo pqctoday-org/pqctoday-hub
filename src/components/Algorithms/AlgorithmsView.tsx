@@ -57,6 +57,8 @@ import { formatDataSourceLine } from '@/lib/format'
 import {
   CardGrid,
   DataSourceLine,
+  LearningFrame,
+  NextAction,
   NoticeLine,
   PageHeader,
   PageTabBar,
@@ -65,6 +67,7 @@ import {
   type ShapeSection,
   type StatTile,
 } from '@/components/grammar'
+import { PILOT_ALGORITHMS } from '@/data/pilotGrammarCopy'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -408,9 +411,9 @@ export function AlgorithmsView({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Algorithms"
       title="Post-Quantum Algorithms & Protocols"
-      summary="Compare post-quantum algorithms and track their support across IETF protocols"
+      decision={PILOT_ALGORITHMS.decision}
+      takeaway={PILOT_ALGORITHMS.takeaway}
       count={{
         value: algorithmData.length,
         unit: 'algorithms',
@@ -468,6 +471,7 @@ export function AlgorithmsView({
   const notice = (
     <>
       <NoticeLine
+        compact
         notA="algorithm certification, product validation, compliance, or a performance prediction"
         more={
           <div className="flex flex-col gap-2">
@@ -516,6 +520,19 @@ export function AlgorithmsView({
   const shell: AlgorithmsShell = {
     header,
     notice,
+    learningFrame: simEmbed ? undefined : (
+      <LearningFrame
+        variant="light"
+        establishes={PILOT_ALGORITHMS.learningFrame.establishes}
+        doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
+      />
+    ),
+    nextAction: simEmbed ? undefined : (
+      <NextAction
+        hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
+        ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
+      />
+    ),
     tabs,
     className: cn('animate-fade-in pb-24', phoneGutter),
   }

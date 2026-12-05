@@ -36,6 +36,7 @@ import {
   BlockFrame,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { HubLensRow } from '@/components/shared/HubLensRow'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logReportViewed, logReportCta } from '@/utils/analytics'
@@ -441,15 +442,16 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         className={cn('animate-fade-in', phoneGutter)}
         header={
           <PageHeader
-            eyebrow="Report"
             title="PQC Assessment Report"
-            summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+            decision={PILOT_SITE_PAGES.report.decision}
+            takeaway={PILOT_SITE_PAGES.report.takeaway}
             titleClassName="page-title"
             forYou={forYou}
           />
         }
         notice={
           <NoticeLine
+            compact
             notA="a system scan or a legal or compliance determination"
             action={{
               label: 'See an example report',
@@ -545,9 +547,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
 
   const header = (
     <PageHeader
-      eyebrow="Report"
       title="PQC Assessment Report"
-      summary="An educational PQC prioritization report derived from your self-reported answers and model assumptions."
+      decision={PILOT_SITE_PAGES.report.decision}
+      takeaway={PILOT_SITE_PAGES.report.takeaway}
       count={
         result.assessmentProfile
           ? {
@@ -563,6 +565,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const notice = (
     <>
       <NoticeLine
+        compact
         about={
           sharedView?.sample
             ? 'a sample report for a fictional US bank'
