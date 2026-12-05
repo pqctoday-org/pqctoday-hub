@@ -1,7 +1,7 @@
 ---
 generated: 2026-12-05
 collection: library
-documents_processed: 2
+documents_processed: 10
 enrichment_method: automated extraction
 ---
 
@@ -99121,6 +99121,606 @@ enrichment_method: automated extraction
 - **Evidence SHA256**: c86f37b10ca9c821
 - **Reader**: unified/5 full
 - **Window Chars**: 4585
+
+---
+
+## draft-hu-ipsecme-pqt-hybrid-auth-with-sep-cert-00
+
+- **Reference ID**: draft-hu-ipsecme-pqt-hybrid-auth-with-sep-cert-00
+- **Title**: Post-Quantum Traditional (PQ/T) Hybrid PKI Authentication with separate certificates in the Internet Key Exchange Version 2 (IKEv2)
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Specifies a PQ/T hybrid PKI authentication method for IKEv2 in which each peer uses two separate certificates (one PQC, one traditional), combined via composite signatures so authentication holds if at least one algorithm remains secure.
+- **PQC Algorithms Covered**: ML-DSA
+- **Quantum Threats Addressed**: CRQC (Cryptographically Relevant Quantum Computer) breaking RSA and ECDSA used for IKEv2 authentication; downgrade attacks on SUPPORTED_AUTH_METHODS
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: IKEv2; X.509
+- **Infrastructure Layers**: PKI
+- **Standardization Bodies**: IETF; NIST; ISO/IEC; ITU-T
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: RSA; ECDSA; RSA-2048-PSS; ECDSA P-256; SHA-256
+- **Key Takeaways**: Two separate certificates (PQC and traditional) are combined into one composite signature for IKEv2 AUTH; Authentication stays secure as long as at least one component algorithm remains secure; Both certificate paths must be validated and must authenticate the same IKE peer identity; Key exchange must also be CRQC-resistant (PPK or ML-KEM hybrid) since the auth method is independent of it; Mutual-hybrid deployments must reject missing or unacceptable SUPPORTED_AUTH_METHODS to prevent downgrade
+- **Security Levels & Parameters**: ML-DSA-44; RSA-2048; ECDSA P-256; id-MLDSA44-RSA2048-PSS-SHA256; id-MLDSA44-ECDSA-P256-SHA256
+- **Hybrid & Transition Approaches**: Composite signatures per draft-ietf-lamps-pq-composite-sigs using separate PQC and traditional certificates; RelatedCertificate extension binding; PPK or hybrid key exchange with ML-KEM; SUPPORTED_AUTH_METHODS negotiation with downgrade protection
+- **Pure PQC KEM Support**: No
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: No
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: No
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: "specifies a post-quantum traditional (PQ/T) hybrid PKI authentication method for IKEv2" (Abstract); composite sigs §5.4.1
+- **PQC Heatmap Protocols Covered**: IKE/IPsec; X.509
+- **PQC Heatmap Protocols Evidence**: IKE/IPsec: "hybrid PKI authentication method for IKEv2 in which each peer uses two separate certificates" (Abstract); X.509: two CERT payloads carry PQC and traditional certificates (§5.4)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: None detected
+- **Target Audience**: Developer; Security Architect; Researcher
+- **Implementation Prerequisites**: IKEv2 with RFC 9593 SUPPORTED_AUTH_METHODS; RFC 7427 signature authentication; ML-DSA private keys stored with seed; quantum-resistant key exchange (PPK or ML-KEM); IANA-assigned AUTH_METHOD value
+- **Relevant PQC Today Features**: Algorithms; hybrid-crypto; vpn-ssh-pqc; pki-workshop; crypto-agility
+- **Implementation Attack Surface**: Downgrade attack via removal or modification of SUPPORTED_AUTH_METHODS in unprotected IKE_SA_INIT; component key reuse; certificate substitution
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Requires negotiation of hybrid combinations, two CERT and CERTREQ payloads per peer, and a new IANA AUTH_METHOD; downgrade protection needed in mutual-hybrid deployments
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-hu-ipsecme-pqt-hybrid-auth-with-sep-cert-00.html (69,361 bytes, 30,176 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:01
+- **Evidence SHA-256**: 62bf9b9921896af83b5718a32efd885646d6b575e00db3062b4f7321db3eda92
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 62bf9b9921896af8
+- **Reader**: unified/5 full
+- **Window Chars**: 30176
+
+---
+
+## draft-reddy-ipsecme-ikev2-hqc-00
+
+- **Reference ID**: draft-reddy-ipsecme-ikev2-hqc-00
+- **Title**: Post-Quantum Key Exchange with HQC in the Internet Key Exchange Protocol Version 2 (IKEv2)
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Specification of HQC (a code-based KEM) as a Key Exchange Method in IKEv2, alone or combined with other key exchanges, registering three Transform IDs (hqc-1, hqc-3, hqc-5).
+- **PQC Algorithms Covered**: HQC; ML-KEM
+- **Quantum Threats Addressed**: Harvest-now-decrypt-later attacks; active quantum attackers (authentication must also be post-quantum)
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF, NIST, IANA
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: IKEv2; IKE_INTERMEDIATE; IKE_FOLLOWUP_KE; IKE fragmentation (RFC 7383); TCP encapsulation of IKE (RFC 9329)
+- **Infrastructure Layers**: VPN/IPsec key exchange
+- **Standardization Bodies**: IETF; NIST; IANA
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: (EC)DH
+- **Key Takeaways**: HQC SHOULD be negotiated as an additional key exchange via RFC 9370 rather than in IKE_SA_INIT, because KE payloads exceed path MTU; HQC can be combined with (EC)DH and/or ML-KEM for hybrid and algorithmic diversity; PQ/T hybrid use of HQC with (EC)DH is RECOMMENDED; receivers MUST check ek/ct lengths and HQC uses implicit rejection on modified ciphertexts; post-quantum protection against active attackers also requires post-quantum authentication
+- **Security Levels & Parameters**: hqc-1 (NIST Security Category 1); hqc-3 (NIST Security Category 3); hqc-5 (NIST Security Category 5); shared secret K 32 octets
+- **Hybrid & Transition Approaches**: PQ/T hybrid with (EC)DH using RFC 9370 multiple key exchanges; combination of (EC)DH, ML-KEM-768 and HQC-3 in separate IKE_INTERMEDIATE exchanges; no separate Transform IDs needed per combination
+- **Pure PQC KEM Support**: Yes
+- **Pure PQC KEM Evidence**: "HQC can be used alone or together with other key exchanges" (Abstract); Transform IDs hqc-1/3/5 (§3.1)
+- **Hybrid PQC KEM Support**: Yes
+- **Hybrid PQC KEM Evidence**: "HQC can be used alone or in a PQ/T hybrid [RFC9794] with a traditional (EC)DH key exchange" (§1)
+- **Pure PQC Signature Support**: No
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: No
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: IKE/IPsec
+- **PQC Heatmap Protocols Evidence**: IKE/IPsec: "specifies how to use Hamming Quasi-Cyclic (HQC)... in the Internet Key Exchange Protocol Version 2 (IKEv2)" (Abstract)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: hqc-1 ek 2241 bytes, ct 4433 bytes; hqc-3 ek 4514 bytes, ct 8978 bytes; hqc-5 ek 7237 bytes, ct 14421 bytes; KE payload lengths 2249-14429 octets (include 8-octet header); KE payloads exceed typical path MTU; very low decryption failure probability
+- **Target Audience**: Developer; Security Architect; Researcher
+- **Implementation Prerequisites**: Support for RFC 9370 multiple key exchanges; IKE_INTERMEDIATE (RFC 9242) support; IKE fragmentation (RFC 7383) negotiated via IKEV2_FRAGMENTATION_SUPPORTED; HQC KeyGen/Encaps/Decaps implementation per HQC specification of 2025-08-22; IANA assignment of Transform IDs TBD1-TBD3
+- **Relevant PQC Today Features**: vpn-ssh-pqc; hybrid-crypto; Algorithms; pqc-candidates
+- **Implementation Attack Surface**: Decryption failure (small probability) and implicit rejection; randomness independence between key exchanges required
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: Recipient tests: length checks on ek and ct (§3.4)
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: Fresh randomness required for HQC key generation and encapsulation, independent of other key exchanges
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Large KE payloads require IKE_INTERMEDIATE/IKE_FOLLOWUP_KE and IKE fragmentation; HQC SHOULD NOT be used in IKE_SA_INIT unless carried over TCP; downgrade risk to traditional key exchange
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Code-based
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-reddy-ipsecme-ikev2-hqc-00.html (55,985 bytes, 18,822 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:02
+- **Evidence SHA-256**: bfea6c4f78042aeb0b16aba5e306f9a1260fac4bd862ba6aeb2b20fb1670872d
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: bfea6c4f78042aeb
+- **Reader**: unified/5 full
+- **Window Chars**: 18822
+
+---
+
+## draft-liao-cose-c509-pq-algorithms-00
+
+- **Reference ID**: draft-liao-cose-c509-pq-algorithms-00
+- **Title**: Post-Quantum Algorithms for C509 Certificates
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Registers post-quantum signature, KEM, hash-based and composite (PQ/traditional) algorithms in the IANA C509 Signature Algorithms and Public Key Algorithms registries for CBOR-encoded X.509 certificates.
+- **PQC Algorithms Covered**: ML-DSA; FN-DSA; ML-KEM; HSS; LMS; XMSS
+- **Quantum Threats Addressed**: None detected
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF, NIST, IANA
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: C509; X.509; CBOR; COSE; JOSE
+- **Infrastructure Layers**: PKI; Certificates
+- **Standardization Bodies**: IETF; NIST; IANA
+- **Compliance Frameworks Referenced**: FIPS 203; FIPS 204; FIPS 206
+- **Classical Algorithms Referenced**: RSA; ECDSA; Ed25519; Ed448; ECDH; X25519; X448; SHA-256; SHA-512; SHA3-256; SHAKE256; RSA-PSS; RSA-OAEP
+- **Key Takeaways**: C509 registries gain entries for ML-DSA, FN-DSA, ML-KEM, HSS/LMS, XMSS and XMSS^MT; Composite ML-DSA and ML-KEM entries combine a PQC algorithm with a traditional one, serialized exactly as in X.509; Suggested integer values are given per algorithm family to balance encoding size; Stateful hash-based schemes require strict one-time-key state management; ML-KEM keys cannot sign, so certification requests need a separate proof-of-possession mechanism
+- **Security Levels & Parameters**: ML-DSA-44; ML-DSA-65; ML-DSA-87; FN-DSA-512; FN-DSA-1024; ML-KEM-512; ML-KEM-768; ML-KEM-1024; MLDSA44-RSA2048; MLDSA65-ECDSA-P256; MLDSA87-ECDSA-P521; RSA public exponent 65537
+- **Hybrid & Transition Approaches**: Composite ML-DSA signatures and composite ML-KEM public keys combining a PQC algorithm with a traditional algorithm (PQ/T hybrid)
+- **Pure PQC KEM Support**: Yes
+- **Pure PQC KEM Evidence**: ML-KEM public key entries (ML-KEM-512/768/1024) registered in Section 4.3 (paraphrase — not found verbatim in the document)
+- **Hybrid PQC KEM Support**: Yes
+- **Hybrid PQC KEM Evidence**: Section 4.6: "Composite ML-KEM combines an ML-KEM component with a traditional key establishment algorithm"
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: Section 3.1: ML-DSA-44/65/87 signature algorithm entries (id-ml-dsa-44, etc.) (paraphrase — not found verbatim in the document)
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: Section 3.4: "Composite ML-DSA combines an ML-DSA component with a traditional signature algorithm"
+- **PQC Heatmap Protocols Covered**: X.509
+- **PQC Heatmap Protocols Evidence**: X.509: "C509, a compact CBOR encoding of X.509 certificates and certification requests" (§1)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: ML-DSA-44 signature 2420 bytes; ML-DSA-65 signature 3309 bytes; ML-DSA-87 signature 4627 bytes; ML-DSA-44 public key 1312 bytes; ML-DSA-65 public key 1952 bytes; ML-DSA-87 public key 2592 bytes; ML-KEM-512 public key 800 bytes; ML-KEM-768 public key 1184 bytes; ML-KEM-1024 public key 1568 bytes; HSS/LMS public key 52 or 60 bytes; XMSS public key 52, 68, or 132 bytes
+- **Target Audience**: Developer; Security Architect; Researcher
+- **Implementation Prerequisites**: Support for C509 per draft-ietf-cose-cbor-encoded-cert; FIPS 206 finalization for FN-DSA OIDs and sizes; Reliable private key state management for stateful hash-based signatures
+- **Relevant PQC Today Features**: Algorithms; pki-workshop; hybrid-crypto; stateful-signatures; iot-ot-pqc
+- **Implementation Attack Surface**: Stateful hash-based one-time key reuse through copying or restoring private key state
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: FN-DSA compact public keys and signatures make it well suited to constrained environments
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Suggested integer values chosen by encoding size; certification requests for ML-KEM keys need a separate proof-of-possession mechanism
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hash-based; Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-liao-cose-c509-pq-algorithms-00.html (115,122 bytes, 77,658 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:02
+- **Evidence SHA-256**: 6e5d30cbf7baab2ee313dd7ba7dfd47734d4ba3e8ebdce0bd58ede2ba86b99cb
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 6e5d30cbf7baab2e
+- **Reader**: unified/5 full
+- **Window Chars**: 77658
+
+---
+
+## draft-elkins-plants-enterprise-mtc-deployment-02
+
+- **Reference ID**: draft-elkins-plants-enterprise-mtc-deployment-02
+- **Title**: Enterprise Deployment Considerations for Post-Quantum TLS Server Authentication in the Public Web PKI
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Enterprise deployment considerations, dependencies and interoperability questions for introducing standalone Merkle Tree Certificates (and conventional standalone ML-DSA certificates) for TLS server authentication in the public Web PKI accessed by unmanaged clients.
+- **PQC Algorithms Covered**: ML-DSA
+- **Quantum Threats Addressed**: Harvest-now-decrypt-later; Cryptographically relevant quantum computer forging classical server and CA signatures
+- **Migration Timeline Info**: End-to-end enterprise PQC migration may take five to ten years or longer (planning estimate); Draft expires 27 May 2027; Prioritised ordering of workstreams (hybrid key establishment first, public Web PKI authentication fifth)
+- **Applicable Regions / Bodies**: Regions: United States; Bodies: IETF, TLS Working Group, PLANTS, Chrome Root Program
+- **Leaders Contributions Mentioned**: David Benjamin (proposed moving id-rdna-trustAnchorID to the Trust Anchor IDs specification; technical review); Ilari Liusvaara and Michael Richardson (review comments and technical discussion)
+- **PQC Products Mentioned**: Keyfactor; Bouncy Castle TLS client; Chrome Canary; AWS; Okta; Wireshark (custom Lua dissector)
+- **Protocols Covered**: TLS 1.3; TLS Trust Anchor IDs; Merkle Tree Certificates; X.509; ACME; SSH; Certificate Transparency
+- **Infrastructure Layers**: Public Web PKI; Certificate authorities; Certificate management/automation; TLS termination (load balancers, reverse proxies, CDN edges); Browser root stores; Hosting and cloud providers
+- **Standardization Bodies**: IETF; TLS Working Group; PLANTS Working Group; Chrome Root Program
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: ECDSA; X25519
+- **Key Takeaways**: Public Web PKI PQ authentication readiness depends on browser root-store acceptance, certificate automation, TLS termination and credential selection, not just cryptographic support; Neither standalone MTC nor conventional standalone ML-DSA should be presumed easier to deploy without implementation evidence; Hybrid PQ key establishment against harvest-now-decrypt-later, legacy TLS and privileged SSH access may warrant earlier priority than public Web PKI authentication; Trust Anchor ID recovery must not bypass ordinary certificate validation failures; Supplier capability inventory and interoperability testing across enterprise, hosting and CDN architectures are needed to establish readiness
+- **Security Levels & Parameters**: MTC cosignature signatures of 2420 bytes each (observed); X25519MLKEM768 key establishment
+- **Hybrid & Transition Approaches**: Hybrid post-quantum key establishment (X25519MLKEM768) in TLS 1.3; Coexistence of conventional Web PKI credentials and standalone MTCs for the same hostname; Multiple credentials per hostname selected via Trust Anchor IDs and CertificatePropertyList; Fallback to conventional authentication
+- **Pure PQC KEM Support**: No
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: No
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: "conventional standalone ML-DSA certificates" evaluated alongside standalone MTC (§5.3.2)
+- **Hybrid PQC Signature Support**: No
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: TLS-1.3; X.509
+- **PQC Heatmap Protocols Evidence**: TLS-1.3: "The connection negotiated TLS 1.3 with X25519MLKEM768 hybrid key establishment" (§3); X.509: "Standalone MTC uses an X.509 certificate structure" (§5.1)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: MTC cosignature signatures 2420 bytes each; MTC signatures vector length 7287 bytes; Three cosignature entries in observed standalone MTC; 28 Trust Anchor IDs advertised in one desktop ClientHello
+- **Target Audience**: CISO; Security Architect; Developer; Operations; Researcher
+- **Implementation Prerequisites**: Browser support for Trust Anchor IDs and MTC validation; Public browser root-store acceptance; Certificate-management and ACME automation preserving complete MTC certificates; TLS terminators supporting multiple credentials per hostname and credential selection; Supported CA issuance of standalone MTC
+- **Relevant PQC Today Features**: merkle-tree-certs; tls-basics; pki-workshop; migration-program; hybrid-crypto
+- **Implementation Attack Surface**: None detected
+- **Cryptographic Discovery & Inventory**: Certificate inventory, discovery of public websites including IDNs, inventory of legacy TLS 1.0/1.1/1.2 dependencies, deployment inventories and issuance records
+- **Testing & Validation Methods**: Interoperability testing of credential selection with recognized, unrecognized and absent Trust Anchor IDs; Wireshark Lua dissector decoding of ClientHello and Certificate messages; Failure/rollback and partial-update testing; Distinguishing selection mismatch from validation failure
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: Planned Supplier Readiness draft inventorying vendor capabilities (browsers, CAs, ACME clients, certificate managers, TLS libraries, CDNs); distinguishes documented, supplier-confirmed, demonstrated, planned, unsupported and unknown capabilities; dependence on hosting providers and CDNs
+- **Deployment & Migration Complexity**: Coordination across business units, hosting providers, CDNs and cloud platforms; unmanaged clients cannot install new roots; risk-based prioritisation; legacy systems that cannot be upgraded unilaterally; partial update, rollback and emergency withdrawal handling
+- **Financial & Business Impact**: Scale illustrated by approx. 86.6 million JPMorganChase Consumer & Community Banking customers and over 115 million people covered by the Blue Cross Blue Shield system; finite resources, procurement and maintenance-window constraints
+- **Organizational Readiness**: Risk-based migration prioritisation; enterprise-wide migration planning estimate of five to ten years; balancing government mandates and regulatory deadlines with technical risk ranking; coordination across multiple suppliers and business units
+- **Math Family**: Lattice
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-elkins-plants-enterprise-mtc-deployment-02.html (114,813 bytes, 75,844 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:03
+- **Evidence SHA-256**: 3dc30116a494b5280d36cc5d6a1df4a2976839c58c7762ee74abec013cf2c0f5
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 3dc30116a494b528
+- **Reader**: unified/5 full
+- **Window Chars**: 75844
+
+---
+
+## draft-wang-tls-pq-sig-recommend-00
+
+- **Reference ID**: draft-wang-tls-pq-sig-recommend-00
+- **Title**: Recommendations for Post-Quantum Signature Algorithms in TLS 1.3
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Curated recommendations for a manageable subset of post-quantum and composite signature algorithms (ML-DSA, composite ML-DSA, SLH-DSA) for TLS 1.3 deployment profiles.
+- **PQC Algorithms Covered**: ML-DSA; SLH-DSA
+- **Quantum Threats Addressed**: Shor's algorithm breaking integer factorization, finite field discrete logarithm and elliptic curve discrete logarithm based public-key cryptography
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF, NIST, IANA
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: TLS 1.3; DTLS; X.509
+- **Infrastructure Layers**: PKI; Certificate Authorities (root and intermediate trust anchors)
+- **Standardization Bodies**: IETF; NIST; IANA
+- **Compliance Frameworks Referenced**: FIPS 204; FIPS 205
+- **Classical Algorithms Referenced**: RSA; ECDSA; Ed25519; SHA-256; SHAKE256; SHA-512
+- **Key Takeaways**: mldsa65 is recommended as the default pure post-quantum signature scheme for general-purpose TLS 1.3 handshakes; mldsa65_ecdsa_secp256r1_sha512 is recommended where transitional mandates or lattice-risk mitigation apply; slhdsa_shake_128s is recommended for long-lived root and intermediate CA structures; limiting the number of negotiated code points reduces implementation complexity, attack surface and ClientHello overhead
+- **Security Levels & Parameters**: ML-DSA-44; ML-DSA-65; ML-DSA-87; mldsa65; mldsa65_ecdsa_secp256r1_sha512; slhdsa_shake_128s; slhdsa_shake_192s; 12 SLH-DSA parameter variations; 16 composite ML-DSA combinations
+- **Hybrid & Transition Approaches**: Composite ML-DSA signature schemes (PQ/T hybrids) packaging ML-DSA with ECDSA, Ed25519 or RSA as a single opaque identifier; both component signatures must verify
+- **Pure PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Not Applicable
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: "mldsa65 is RECOMMENDED as the default pure post-quantum baseline scheme" (§4.2)
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: "composite signature scheme mldsa65_ecdsa_secp256r1_sha512 is RECOMMENDED" (§4.2)
+- **PQC Heatmap Protocols Covered**: TLS-1.3; X.509
+- **PQC Heatmap Protocols Evidence**: TLS-1.3: "Recommendations for Post-Quantum Signature Algorithms in TLS 1.3" (title); X.509: "compatibility with standard X.509 certificate path parsers" (§4.3)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: ML-DSA signatures roughly 2,420 to 4,595 bytes; mldsa65 public key plus signature 5,251 bytes; mldsa65_ecdsa_secp256r1_sha512 5,379 bytes (+128 bytes over mldsa65); slhdsa_shake_128s 7,888 bytes; slhdsa_shake_192s 16,272 bytes; SLH-DSA signatures 7,856 bytes to nearly 30 kilobytes; TCP initial congestion window about 10 packets or ~14.6 KB
+- **Target Audience**: Developer; Security Architect; Researcher
+- **Implementation Prerequisites**: TLS 1.3 implementation supporting the mldsa65, composite ML-DSA and SLH-DSA SignatureScheme code points; PQ-capable X.509 certificate path parsing
+- **Relevant PQC Today Features**: Algorithms; tls-basics; hybrid-crypto; pki-workshop
+- **Implementation Attack Surface**: Increased software attack surface from supporting many code points; packet fragmentation and middlebox drops with large signatures (DTLS/UDP)
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Over 30 signature code points cause implementation complexity, interoperability friction and ClientHello negotiation overhead; large signatures risk fragmentation and increased time-to-last-byte; profile-based subsetting proposed to limit fragmentation
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hash-based; Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-wang-tls-pq-sig-recommend-00.html (56,548 bytes, 19,865 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:03
+- **Evidence SHA-256**: 22d14d7d67f407952c1c9002eaedeb4e3131341bd73f059a0713537e9176e36b
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 22d14d7d67f40795
+- **Reader**: unified/5 full
+- **Window Chars**: 19865
+
+---
+
+## draft-vicente-acme-pqc-agility-profile-05
+
+- **Reference ID**: draft-vicente-acme-pqc-agility-profile-05
+- **Title**: Post-Quantum Cryptographic Agility Profile for ACME
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: An ACME profile extension defining a pqcAgility metadata object, per-order PQC policy directives, server-side adequacy scoring, and tenant-isolation requirements for expressing per-account and per-order post-quantum cryptographic posture.
+- **PQC Algorithms Covered**: ML-KEM; ML-DSA; SLH-DSA
+- **Quantum Threats Addressed**: Harvest-now-decrypt-later (HNDL)
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF, NIST
+- **Leaders Contributions Mentioned**: Brian Vicente (author/editor of the draft); A.G. Giron and J. Arnaut (authors of draft-giron-acme-pqcnegotiation, cited); J. Gray and M. Pala (authors of the composite ML-DSA draft, cited)
+- **PQC Products Mentioned**: CygnetSSL certification authority driver (Sanctum SecOps LLC)
+- **Protocols Covered**: ACME; X.509; OCSP
+- **Infrastructure Layers**: PKI; Certificate Authority; Certificate issuance and revocation (CRL, OCSP)
+- **Standardization Bodies**: IETF; NIST
+- **Compliance Frameworks Referenced**: FIPS 203; FIPS 204; FIPS 205
+- **Classical Algorithms Referenced**: ECDSA; SHA-384; ECDSA-P256
+- **Key Takeaways**: ACME servers should advertise PQC capability via a pqcAgility directory metadata object; Clients can request hybrid issuance with hybridRequired and servers must reject with pqcPolicyViolation if it cannot be met; Adequacy scoring is deployment-specific and raw scores must not be exposed across accounts; Multi-tenant servers must isolate per-account PQC posture, thresholds and rotation epoch IDs; The profile operates above the algorithm negotiation layer of draft-giron-acme-pqcnegotiation
+- **Security Levels & Parameters**: ML-DSA-65+ECDSA-P256 (example hybrid mode)
+- **Hybrid & Transition Approaches**: Hybrid certificates (composite or dual-key) via hybridRequired policy bit; composite chain policies; hybridModes metadata; rotation epoch anchoring for coordinated migration
+- **Pure PQC KEM Support**: No
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: No
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: No
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: hybridModes example "ML-DSA-65+ECDSA-P256"; hybridRequired: certificate "composite or dual-key" (§3, §4)
+- **PQC Heatmap Protocols Covered**: X.509
+- **PQC Heatmap Protocols Evidence**: X.509: Certificate issuance with hybrid/composite certificates, composite chain policies (§3, §4) (paraphrase — not found verbatim in the document)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: None detected
+- **Target Audience**: Security Architect; Developer; Operations; Researcher
+- **Implementation Prerequisites**: ACME server per RFC 8555; tenant-isolated account-scoped data structures; support for PQC algorithm OIDs; OpenSSL 3 with FIPS provider (in the referenced implementation)
+- **Relevant PQC Today Features**: pki-workshop; hybrid-crypto; crypto-agility; Migrate
+- **Implementation Attack Surface**: Cross-tenant leakage of PQC posture information; replay of stale rotation epoch identifiers
+- **Cryptographic Discovery & Inventory**: Directory metadata advertising supported PQC algorithm OIDs, hybrid modes and composite chain policies
+- **Testing & Validation Methods**: Single-estate observations of certificate issuance, CRL and OCSP behavior; no interoperability testing against independent implementations
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Rotation epoch IDs coordinate enterprise-wide key-rotation windows; servers that do not support epoch anchoring may ignore the field; hybrid orders rejected with pqcPolicyViolation when hybrid issuance is not possible
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hash-based; Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-vicente-acme-pqc-agility-profile-05.html (60,674 bytes, 21,535 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:04
+- **Evidence SHA-256**: 4afa48249de13f2aaf43543a64dde0ca72a40653c97c05d2872a1b8c1f48c661
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 4afa48249de13f2a
+- **Reader**: unified/5 full
+- **Window Chars**: 21535
+
+---
+
+## draft-liu-lamps-cmp-pqc-algorithms-01
+
+- **Reference ID**: draft-liu-lamps-cmp-pqc-algorithms-01
+- **Title**: Certificate Confirmation Hash Algorithms for ML-DSA and SLH-DSA in CMP
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Specifies SHA-512 as the default certificate-confirmation hash (certHash) in CMP for certificates signed with ML-DSA or pure SLH-DSA when hashAlg is absent, updating RFC 9481.
+- **PQC Algorithms Covered**: ML-DSA; SLH-DSA
+- **Quantum Threats Addressed**: None detected
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF (LAMPS Working Group)
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: CMP; X.509
+- **Infrastructure Layers**: PKI
+- **Standardization Bodies**: IETF
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: SHA-512; EdDSA
+- **Key Takeaways**: certHash for ML-DSA/SLH-DSA-signed certificates MUST be SHA-512 over the full DER certificate when hashAlg is absent; Senders SHOULD omit hashAlg for covered certificates, while receivers MUST accept both an absent hashAlg and an explicit SHA-512 hashAlg; The mapping does not apply to HashSLH-DSA, composite signatures, or other algorithms; The mapping depends on the certificate's signature algorithm, not its subject public key or the certConf protection algorithm; A certificate hash alone does not authenticate the certConf sender, so validation and message protection remain necessary
+- **Security Levels & Parameters**: id-ml-dsa-44; id-ml-dsa-65; id-ml-dsa-87; id-slh-dsa-sha2-128s/128f/192s/192f/256s/256f; id-slh-dsa-shake-128s/128f/192s/192f/256s/256f; SHA-512 (64-octet output; 256-bit classical generic collision resistance)
+- **Hybrid & Transition Approaches**: None detected (composite signature algorithms explicitly excluded from the mapping)
+- **Pure PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Not Applicable
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: Table 1 maps id-ml-dsa-44/65/87 and twelve pure SLH-DSA identifiers to SHA-512 (§3)
+- **Hybrid PQC Signature Support**: No
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: X.509
+- **PQC Heatmap Protocols Evidence**: X.509: certHash = SHA-512(DER(Certificate)) over the complete X.509 Certificate structure defined in RFC 5280 (§2, §3) (paraphrase — not found verbatim in the document)
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: SHA-512 certHash is 64 octets; 512-bit output gives 256 bits classical generic collision resistance
+- **Target Audience**: Developer; Security Architect; Researcher
+- **Implementation Prerequisites**: CMP implementation per RFC 9810; pvno cmp2021(3) when hashAlg is present in certConf; SHA-512 support (id-sha512); receiver support for absent hashAlg and explicit SHA-512 hashAlg
+- **Relevant PQC Today Features**: Algorithms; pki-workshop; migration-program
+- **Implementation Attack Surface**: None detected
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Backward-compatible with existing CMP processing of explicit hashAlg; no new CMP message, ASN.1 type, or algorithm identifier is defined; no version requirement added when hashAlg is omitted
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hash-based
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-liu-lamps-cmp-pqc-algorithms-01.html (57,093 bytes, 18,758 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:04
+- **Evidence SHA-256**: 1dfa787c17689ac27ee9ed2cd20285ac7b32696268ad29bbd2551e1d3ae51e92
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 1dfa787c17689ac2
+- **Reader**: unified/5 full
+- **Window Chars**: 18758
+
+---
+
+## draft-uppalapati-wimse-pq-agent-identity-02
+
+- **Reference ID**: draft-uppalapati-wimse-pq-agent-identity-02
+- **Title**: Post-Quantum Requirements for Software and AI Agent Identity
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Requirements that software and AI agent identity mechanisms must meet to remain sound across the post-quantum transition, centered on anchoring retained delegation records in trusted time with post-quantum anchoring, trust-anchor migration order, and chain-wide algorithm visibility.
+- **PQC Algorithms Covered**: ML-DSA; SLH-DSA; FN-DSA
+- **Quantum Threats Addressed**: CRQC (cryptanalytically relevant quantum computer) built without announcement; forgery of classical signatures and RFC 3161 timestamps; retroactive repudiation of unanchored delegation records; weakest-hop downgrade in delegation chains
+- **Migration Timeline Info**: IR 8547 draft: 112-bit algorithms deprecated after 2030, quantum-vulnerable public-key algorithms disallowed after 2035; EO 14412: PQ key establishment by 31 December 2030 and PQ signatures by 31 December 2031 for high-value assets; CNSA 2.0 compliance for newly acquired national security systems from 1 January 2027; EU roadmap: end-2030 for high-risk use cases, end-2035 for the remainder; UK NCSC milestones 2028, 2031, 2035; each specification must state its own transition date T, no later than its classical-algorithm disallowance date
+- **Applicable Regions / Bodies**: Regions: United States; European Union; United Kingdom; Bodies: NIST, NSA, NCCoE, IETF, OMB, NCSC (UK), NIS Cooperation Group, ETSI, OpenID Foundation, SPIFFE Project
+- **Leaders Contributions Mentioned**: Iman Schrock (formulation of PQ-R7(f), separate reporting of validity and evidence acceptance); Sankalp Gilda (construction for anchoring at receipt and rejecting out-of-interval receipt times); Rafael Asor (wording of the key-binding gap in Section 3)
+- **PQC Products Mentioned**: SPIFFE; SPIRE
+- **Protocols Covered**: OAuth 2.1; OAuth 2.0 Token Exchange; JWT/JWS/JOSE; COSE; X.509-SVID; SPIFFE; Model Context Protocol; RFC 3161 timestamping; Evidence Record Syntax (RFC 4998); OpenID Federation; TLS (key set fetching); WIMSE
+- **Infrastructure Layers**: PKI; Trust anchors; Timestamping authorities; Transparency logs; Workload identity; Audit/evidence archives
+- **Standardization Bodies**: IETF; NIST; ETSI; NSA; OpenID Foundation; SPIFFE Project
+- **Compliance Frameworks Referenced**: CNSA 2.0; NIST IR 8547; FIPS 204; EO 14412; OMB M-26-15; BCP 201 (RFC 7696); ETSI TS 119 182-1 (JAdES)
+- **Classical Algorithms Referenced**: RSA; RSA-2048; RSA-3072; ECDSA; ES256; RS256; EdDSA; Ed25519; P-256; P-384; SHA-1; SHA-256; SHA-384
+- **Key Takeaways**: Every retained delegation record must be anchored in trusted time and renewed, since a signature shows who signed but never when; RFC 3161 timestamps are themselves signatures and must become post-quantum anchoring from a stated transition date, applied early to weaken the assumption about when a CRQC appeared; trust anchors must migrate no later than the credentials issued under them, and verifiers must stop accepting the classical anchor; delegation chains must expose every hop's algorithm profile including the key-to-anchor binding, and absent assertions must fail closed from the transition date; credentials retained as evidence must be signed post-quantum from the transition date
+- **Security Levels & Parameters**: ML-DSA-65; hash with at least 256-bit output; SHA-384 or stronger under CNSA 2.0
+- **Hybrid & Transition Approaches**: PQ/T hybrid composite signatures for JOSE/COSE (ML-DSA with ECDSA or EdDSA); Composite ML-DSA for X.509; credential-level non-separability; chain-position binding; two independent protections from different families (e.g. ML-DSA and SLH-DSA timestamps, or timestamp plus witnessed hash commitment); back-anchoring of existing records; staged fail-closed rejection from transition date
+- **Pure PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Not Applicable
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: PQ-R2: credentials be "signed under a post-quantum or PQ/T hybrid algorithm"; cites RFC 9964 ML-DSA for JOSE/COSE (§4.4)
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: §4.4: "PQ/T hybrid composite signatures for JOSE and COSE ... combining ML-DSA with ECDSA or EdDSA"; PQ-R3 non-separability
+- **PQC Heatmap Protocols Covered**: X.509
+- **PQC Heatmap Protocols Evidence**: X.509: §4.2 X.509-SVID signatures and chains; §4.4 ML-DSA (RFC 9881) and composite ML-DSA (RFC 10073) for X.509
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: None detected
+- **Target Audience**: Security Architect; Researcher; Developer; Policy Maker; Compliance Officer
+- **Implementation Prerequisites**: Post-quantum timestamping authorities or publicly witnessed hash commitments; retention of per-hop signed input credentials; post-quantum signed key sets or certification paths for key-to-anchor binding; verifier algorithm allowlists with fail-closed policy; periodic renewal per RFC 4998
+- **Relevant PQC Today Features**: Timeline; Migrate; api-security-jwt; pki-workshop; crypto-agility
+- **Implementation Attack Surface**: None detected
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: None detected
+- **Supply Chain & Vendor Risk**: None detected
+- **Deployment & Migration Complexity**: Mixed-algorithm chains are the steady state during migration; trust anchors are slowest to replace and require coordinated verifier distribution; most OAuth deployments bound only via classical Web PKI cannot yet meet PQ-R2; scarcity of post-quantum timestamping authorities; fail-closed rejection of chains lacking algorithm profiles requires staging
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Lattice; Hash-based; Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-uppalapati-wimse-pq-agent-identity-02.html (172,692 bytes, 130,980 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:05
+- **Evidence SHA-256**: 0a4e40b8a88f65c8a3951247653621f2cbe6c0c4c6d826d46b08e64d9c437ba6
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 0a4e40b8a88f65c8
+- **Reader**: unified/5 full
+- **Window Chars**: 130980
+
+---
+
+## draft-elekula-rats-attestation-transition-00
+
+- **Reference ID**: draft-elekula-rats-attestation-transition-00
+- **Title**: Post-Quantum Attestation Identity Transition Assurance for Remote Attestation Procedures (RATS)
+- **Authors**: IETF Datatracker
+- **Publication Date**: Not specified
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: An individual Internet-Draft investigating an independent transition-assurance model for RATS, introducing a conceptual Attestation Identity Transition Statement (AITS), a transition-lineage model, and a verifier-side validation procedure for migrating attestation identities from classical to post-quantum cryptography.
+- **PQC Algorithms Covered**: ML-DSA; SLH-DSA; ML-KEM
+- **Quantum Threats Addressed**: Retiring classical key compromise (classical signing key no longer within accepted security assumptions under a post-quantum threat model); circular trust when a retiring classical key authorizes its post-quantum successor
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: IETF, IAB, NIST
+- **Leaders Contributions Mentioned**: Kayode Oluwole Elekula (author); Yaroslav Rosomakho and Nick Sullivan (authors of cited IAB post-quantum authentication workshop report)
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: RATS (RFC 9334); EAT (RFC 9711); CBOR; CWT; COSE; X.509 (informative reference)
+- **Infrastructure Layers**: Hardware roots of trust; Attesting Environments; Endorser/manufacturer endorsement chains; Verifier trust stores; PKI trust anchors
+- **Standardization Bodies**: IETF (RATS Working Group); IAB; NIST
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: None detected
+- **Key Takeaways**: A valid signature from a replacement post-quantum key does not establish trust; transition authorization must not depend exclusively on the retiring classical key; verifiers should separately validate identity binding, hardware continuity, authorization, freshness and transition history (rollback and forking); an explicit indeterminate outcome is needed when evidence is unavailable rather than defaulting to accept or reject; multiple signatures do not guarantee independent trust if they share a common compromised authority
+- **Security Levels & Parameters**: None detected
+- **Hybrid & Transition Approaches**: Hybrid classical and post-quantum credentials during migration (note that hybrid protection is not independent if both mechanisms rely on the same compromised authority); independent authorization paths (pre-provisioned PQ trust anchor, manufacturer endorsement, hardware-root authorization, multi-authority); retaining the classical signature only as historical evidence; algorithm agility in the identity lineage
+- **Pure PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Not Applicable
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: No
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: No
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: None applicable
+- **PQC Heatmap Protocols Evidence**: None detected
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: None detected (document only lists factors to evaluate: public-key size, signature size, transition evidence size, verification time, memory, fragmentation, storage)
+- **Target Audience**: Security Architect; Researcher; Developer; Operations
+- **Implementation Prerequisites**: Independently established trust anchor provisioning; hardware continuity evidence from the Attesting Environment; authenticated persistent Verifier transition state; bounded input and processing limits
+- **Relevant PQC Today Features**: Migrate; crypto-agility; hybrid-crypto; hsm-pqc; iot-ot-pqc
+- **Implementation Attack Surface**: Denial of service via oversized or malformed transition evidence; replay and rollback of transition state; split-view attacks across verifiers; hardware substitution
+- **Cryptographic Discovery & Inventory**: None detected
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: Constrained Attesters with limited memory, processing, bandwidth and storage; bounded parsing and verification; authenticated transition checkpoints instead of unlimited identity history; offline Attesters
+- **Supply Chain & Vendor Risk**: Endorser and manufacturer compromise; reliance on manufacturer endorsements and provisioning authorities; common dependencies between authorization authorities
+- **Deployment & Migration Complexity**: Participants migrate at different times (attester, endorser, verifier trust stores); multiple verifiers with inconsistent histories; offline and long-lived devices; hybrid migration periods; transition state persistence and synchronization
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: None detected
+- **Math Family**: Hybrid
+- **PQC Round**: Not Applicable
+- **Source Document**: draft-elekula-rats-attestation-transition-00.html (83,828 bytes, 46,749 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:05
+- **Evidence SHA-256**: e8f33a7e25e729c59671dbffa6d0397a12d02ebd9eb447e79df631cda221f1ae
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: e8f33a7e25e729c5
+- **Reader**: unified/5 full
+- **Window Chars**: 46749
+
+---
+
+## ETSI TR 104 005
+
+- **Reference ID**: ETSI TR 104 005
+- **Title**: Secure Element Technologies (SET); Technical Report on impacts of the post-quantum cryptography on ETSI TC SET specifications
+- **Authors**: See document
+- **Publication Date**: 2026
+- **Last Updated**: Not specified
+- **Document Status**: Unverified — needs review
+- **Main Topic**: Technical report assessing the impact of post-quantum cryptography on ETSI TC SET specifications (TS 102 224, TS 102 225, TS 102 226) for UICC/smart-card remote management and outlining the transition to quantum-safe technology.
+- **PQC Algorithms Covered**: None detected
+- **Quantum Threats Addressed**: Shor's algorithm; Grover's algorithm; Store now decrypt later (retroactive attacks); large-scale quantum computers expected from 2030 onwards
+- **Migration Timeline Info**: Quantum threat tangible from 2030 onwards (BSI); NIST competition launched 2017, ended 2022, first standards published 2024; GlobalPlatform Card Specification v2.3.1 update introducing PQC planned for beginning of 2026; GlobalPlatform Amendment A update planned in the middle of 2026; NSA statement in 2015 recommending planning the transition
+- **Applicable Regions / Bodies**: Regions: China; South Korea; Bodies: ETSI TC SET, GlobalPlatform, NIST, NSA, ANSSI, BSI, ENISA
+- **Leaders Contributions Mentioned**: Peter W. Shor (polynomial-time quantum algorithms for factorization and discrete logarithms); Lov K. Grover (quantum database search algorithm)
+- **PQC Products Mentioned**: None detected
+- **Protocols Covered**: SCP80; SCP81; SCP03; SCP04; SCP82; TLS; CAT_TP; SMS
+- **Infrastructure Layers**: UICC; Smart Cards; Secure Element; Security Domains; Remote Application Management
+- **Standardization Bodies**: ETSI; GlobalPlatform; NIST; IETF; ANSSI; BSI; ENISA; NSA
+- **Compliance Frameworks Referenced**: None detected
+- **Classical Algorithms Referenced**: AES; RSA; ECC; Diffie-Hellman; SM3; SM4; ECKA-EG
+- **Key Takeaways**: Transition to PQC should start now by inventorying cryptographic components and the assets they protect; Symmetric (AES) mechanisms await security agency recommendations on key size before changes; Asymmetric mechanisms depend on planned 2026 GlobalPlatform updates that ETSI TC SET must follow closely; SCP03 is AES-based, considered quantum-safe and will not be deprecated for now; Performance impact of quantum-safe mechanisms is not considered, so one-to-one replacement may not be feasible
+- **Security Levels & Parameters**: AES key lengths 128, 194 (as written in the document) or 256 bits; RSA minimum key size (e.g. 3K) possibly required
+- **Hybrid & Transition Approaches**: Phased hybrid approach using post-quantum with classical algorithms (supported by BSI, ANSSI, ENISA); crypto agility in SCP04 (SM3/SM4 in addition to AES); inventorying cryptographic components
+- **Pure PQC KEM Support**: No
+- **Pure PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: No
+- **Hybrid PQC KEM Evidence**: None detected
+- **Pure PQC Signature Support**: No
+- **Pure PQC Signature Evidence**: None detected
+- **Hybrid PQC Signature Support**: No
+- **Hybrid PQC Signature Evidence**: None detected
+- **PQC Heatmap Protocols Covered**: None applicable
+- **PQC Heatmap Protocols Evidence**: None detected
+- **Lifecycle State**: Released
+- **Performance & Size Considerations**: Performance impact of quantum-safe mechanisms is not considered; one-to-one replacement may not be feasible in all cases
+- **Target Audience**: Security Architect; Developer; Researcher; Policy Maker
+- **Implementation Prerequisites**: Updates to GlobalPlatform specifications (Card Specification v2.3.1, Amendment A); official IETF cipher suites for SCP81; updates of GP UICC configuration and ETSI TS 102 226 for SCP04 encapsulation; cryptographic inventory
+- **Relevant PQC Today Features**: Migrate; crypto-agility; 5g-security; iot-ot-pqc; Compliance
+- **Implementation Attack Surface**: None detected
+- **Cryptographic Discovery & Inventory**: Inventorying cryptographic components in standards along with the assets they protect
+- **Testing & Validation Methods**: None detected
+- **QKD Protocols & Quantum Networking**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: UICC/smart-card remote management; devices with lifespan beyond 2030 need migration features; performance impact on constrained secure elements not yet considered
+- **Supply Chain & Vendor Risk**: Dependency on GlobalPlatform specification updates for asymmetric mechanisms
+- **Deployment & Migration Complexity**: Migration requires time to update specifications and deploy equipment in the field; one-to-one replacement may not be feasible; SCP04 encapsulation in SCP80/81/82 needs definition; RSA scenarios might be deprecated or require a minimum key size
+- **Financial & Business Impact**: None detected
+- **Organizational Readiness**: ETSI TC SET needs to monitor GlobalPlatform updates and security agency recommendations and adapt its specifications accordingly
+- **Math Family**: Symmetric
+- **PQC Round**: Not Applicable
+- **Source Document**: ETSI_TR_104_005.pdf (80,694 bytes, 27,324 extracted chars)
+- **Extraction Timestamp**: 2026-12-05T13:52:06
+- **Evidence SHA-256**: 45ff9e6aaf034bd27a377d30bad1e427f5a2b4fd1b18aec901bb04ebfdb84b47
+- **Generation Model**: automated extraction
+- **Evidence SHA256**: 45ff9e6aaf034bd2
+- **Reader**: unified/5 full
+- **Window Chars**: 27324
 
 ---
 

@@ -1,8 +1,8 @@
 ---
 generated: 2026-12-05
 category: Technical Standards
-document_count: 1
-requirement_count: 22
+document_count: 4
+requirement_count: 42
 ---
 
 ## Immediate-Actions-to-Push-Toward-Post-Quantum
@@ -36,3 +36,47 @@ requirement_count: 22
     - _T3 Repeatable · software_: Update software or firmware for each product to enable PQC where available, prioritizing widely deployed, internet-facing, and shared infrastructure, and test updates before production where possible.
 - **Observability**:
     - _T3 Repeatable · all_: Deploy live traffic detection tuned to identify weak, legacy cryptography still in use, and use results to drive remediation and verify changes.
+
+## draft-elekula-rats-attestation-transition-00
+- **Source**: Post-Quantum Attestation Identity Transition Assurance for Remote Attestation Procedures (RATS)
+- **URL**: https://datatracker.ietf.org/doc/draft-elekula-rats-attestation-transition/
+- **Requirement count**: 10
+- **Assurance / FIPS**:
+    - _T3 Repeatable · keys_: Where hardware-rooted assurance is required, provide evidence associating the replacement identity with the relevant Attesting Environment.
+- **Governance**:
+    - _T3 Repeatable · keys_: Do not authorize a successor attestation key exclusively through a cryptographic mechanism being retired when that mechanism falls outside accepted security assumptions; use an independent authorization path.
+    - _T3 Repeatable · keys_: Require every successor attestation identity to be supported by a Verifier-acceptable independent authorization path; do not infer trust continuity solely from signature validity.
+    - _T3 Repeatable · keys_: Do not let a retiring classical key's signature alone establish acceptance of the successor when that key is no longer trusted for transition authorization.
+    - _T3 Repeatable · keys_: Validate identity-to-key, key-to-environment, authority-to-transition and transition-to-history relationships separately; success on one must not imply success on another.
+    - _T3 Repeatable · keys_: Do not treat key possession, authorization to use the key, association with an Attester, Attesting Environment continuity, and hardware-rooted trust preservation as equivalent properties.
+    - _T3 Repeatable · keys_: Provide sufficient information for Verifiers to identify stale transitions, rollback attempts, and conflicting successor identities.
+- **Inventory**:
+    - _T3 Repeatable · keys_: Preserve enough information to reconstruct the accepted attestation-identity transition history.
+- **Lifecycle / CLM**:
+    - _T3 Repeatable · keys_: Protect transition evidence against replay in accordance with the applicable attestation profile.
+    - _T3 Repeatable · keys_: Support algorithm changes without making the identity lineage dependent on one permanent algorithm.
+
+## draft-uppalapati-wimse-pq-agent-identity-02
+- **Source**: Post-Quantum Requirements for Software and AI Agent Identity
+- **URL**: https://datatracker.ietf.org/doc/draft-uppalapati-wimse-pq-agent-identity/
+- **Requirement count**: 1
+- **Governance**:
+    - _T2 Risk-Informed · all_: Specifications adopting PQ-R6 should state what chain information they expose to verifiers and to whom (disclosure of participants in delegation chain audit records).
+
+## draft-vicente-acme-pqc-agility-profile-05
+- **Source**: Post-Quantum Cryptographic Agility Profile for ACME
+- **URL**: https://datatracker.ietf.org/doc/draft-vicente-acme-pqc-agility-profile/
+- **Requirement count**: 9
+- **Assurance / FIPS**:
+    - _T3 Repeatable · certificates_: Clients should validate hybrid certificate chains end-to-end, verifying the classical and PQC signature paths independently.
+- **Governance**:
+    - _T3 Repeatable · certificates_: Multi-tenant ACME servers must store and evaluate per-account PQC agility configuration in account-scoped structures so one account's PQC directives cannot influence issuance decisions for other accounts.
+    - _T3 Repeatable · certificates_: Adequacy scores and readiness thresholds must not be shared across account boundaries, and clients must not be shown raw scores revealing other accounts' posture.
+    - _T3 Repeatable · certificates_: Rotation epoch IDs must be validated against the requesting account's authorized epoch set before use.
+    - _T3 Repeatable · certificates_: ACME servers must honor or reject per-order PQC agility directives according to configured policy, returning a pqcPolicyViolation error on rejection, and must reject orders requiring hybrid issuance that cannot be satisfied.
+    - _T3 Repeatable · keys_: Servers must not expose aggregated tenant PQC posture information through unauthenticated endpoints, and should protect per-account PQC configuration with access controls equal to account key material.
+- **Inventory**:
+    - _T3 Repeatable · certificates_: ACME servers supporting the profile must publish in directory metadata the PQC algorithms, hybrid modes, and composite chain policies they support so clients can discover capabilities.
+- **Lifecycle / CLM**:
+    - _T3 Repeatable · certificates_: When an order sets hybridRequired, the server must issue a hybrid (composite or dual-key) certificate containing both classical and PQC algorithms.
+    - _T3 Repeatable · certificates_: Rotation epoch IDs should be cryptographically bound to the issuing server's current state to prevent replay of stale epoch identifiers during coordinated key rotation.
