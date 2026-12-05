@@ -64,7 +64,7 @@ export const SBOM_PACKAGE_VERSIONS: Readonly<Record<string, string>> = {
   'react-ga4': '2.1.0',
   'react-hot-toast': '2.6.1',
   'react-markdown': '10.1.0',
-  'react-router': '8.4.0',
+  'react-router': '8.5.3',
   recharts: '3.10.1',
   'reflect-metadata': '0.2.2',
   'remark-gfm': '4.0.1',
