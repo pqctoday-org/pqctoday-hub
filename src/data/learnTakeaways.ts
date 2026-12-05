@@ -10,14 +10,12 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
     'PQC spans lattice-based, hash-based, and code-based families, with NIST standards replacing classical algorithms for either key establishment or digital signatures.',
   'LM-001/s:building-blocks':
     'Understanding keys, encryption, hash functions, digital signatures, and key establishment clarifies how cryptographic tools protect confidentiality, verify integrity, and establish shared keys.',
-  'LM-001/s:next-steps':
-    'After finishing PQC 101, learners can follow role-based tracks or explore deeper topics including quantum attack mechanics, hybrid cryptography, and crypto-agile architecture.',
   'LM-001/s:quantum-threat':
-    "Quantum computers running Shor's Algorithm threaten RSA and ECC, enabling both later decryption of harvested ciphertext and future signature forgery from public keys.",
+    "If built, a sufficiently large, fault-tolerant quantum computer running Shor's algorithm could break RSA and elliptic-curve cryptography, allowing decryption of harvested data and forgery of digital signatures.",
   'LM-001/s:readiness':
     'All sectors using public-key cryptography face impact, with illustrative Critical to Medium urgency rankings reflecting data sensitivity and system lifecycles rather than regulatory classification.',
   'LM-001/s:timeline':
-    "PQC migration is underway, with many compliance frameworks already requiring readiness assessments ahead of NIST's 2030 deprecation and 2035 disallowance targets.",
+    "Migration dates depend on scope, including U.S. National Security Systems (2027–2031), federal high-value assets and high-impact systems (2030–2031), NIST deprecation after 2030 and disallowance after 2035, and other countries' timelines.",
   'LM-002/s:crqc':
     'Although CRQC arrival estimates remain open, agencies set migration milestones because transitions take years and Harvest Now, Decrypt Later threatens long-lived data.',
   'LM-002/s:hndl':

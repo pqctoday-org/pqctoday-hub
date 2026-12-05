@@ -13,7 +13,6 @@ const manifest: ModuleManifest = {
     { id: 'timeline', label: 'Global Migration Timeline' },
     { id: 'readiness', label: 'Organizational Readiness' },
     { id: 'first-actions', label: 'Where to Start' },
-    { id: 'next-steps', label: 'Your Next Steps' },
   ],
   workshopSteps: [
     { id: 'harvest-exposure', label: 'Is My Data Exposed?' },

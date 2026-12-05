@@ -218,10 +218,6 @@ export const LESSON_TEXT = {
     closing:
       "Outside U.S. NSS, 'approved algorithms' means the algorithms required by your own regulator or applicable standards. To go deeper on planning and inventory, see the Migration program and Cryptographic bill of materials (CBOM) lessons.",
   },
-  nextSteps: {
-    intro: 'You have finished PQC 101; choose a next lesson below based on your role.',
-    done: 'You now know which public-key algorithms are at risk, which post-quantum standards replace them, what changed in 2026, and where an organization can start. Continue with the lessons above or open the Glossary whenever you meet an unfamiliar term.',
-  },
   workshop: {
     exposure: {
       title: 'Is my data exposed?',
