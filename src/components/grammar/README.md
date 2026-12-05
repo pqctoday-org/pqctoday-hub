@@ -53,15 +53,15 @@ the enjoyment) · educational feeling · most important information first.
 **Importance ladder (`R-Ladder`).** At every level (page, section, block, row and record viewer),
 information appears in one fixed order:
 
-| Level | What                                                                        | Default visibility                              |
-| ----- | --------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1     | **Decision and takeaway** for the learner's role                            | Always visible, without a click                 |
-| 2     | **The answer**: main list, tool, step or text                               | Visible                                         |
-| 3     | **Next action** (`R-Next`): one Hub step and one "with your own tools" step | Visible                                         |
-| 4     | **Evidence**: details, breakdowns, tables                                   | Depth ① inline expand or ② closed section       |
-| 5     | **Limits and provenance**: what this does not establish, sources, trust     | Depth ② closed section or viewer Source & trust |
-| 6     | **Related** records and reading                                             | Depth ② closed section or viewer Related        |
-| 7     | **Metadata**: ID, type, dates, revision, unmapped lenses                    | Last, in small muted text                       |
+| Level | What                                                                            | Default visibility                                     |
+| ----- | ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 1     | **Decision and takeaway** for the learner's role                                | Always visible, without a click                        |
+| 2     | **The answer**: main list, tool, step or text                                   | Visible                                                |
+| 3     | **Next action** (`R-Next`): one Hub step and one "with your own tools" step     | Visible                                                |
+| 4     | **Evidence**: details, breakdowns, tables                                       | Depth ① inline expand or ② closed section              |
+| 5     | **Limits and provenance**: what this does not establish, sources, trust         | Depth ② closed section or viewer Source & trust        |
+| 6     | **Related** records and reading                                                 | Depth ② closed section or viewer Related               |
+| 7     | **Metadata**: ID, type, dates, revision, unmapped lenses (`LensBar` hides them) | Last, in small muted text; never in the top filter row |
 
 **First screen (`R-Header`, amends 114).** The header holds the decision line ("Your decision: …")
 and a one-line takeaway (3 px heading-colour bar on the left) on desktop and phone. Area eyebrows
@@ -74,12 +74,16 @@ expand (`Expander`, one or two lines; tooltips hold glossary definitions only �
 keep `aria-label`), ② closed section (`ClosedSection` / `AccordionGroup`, sorted by ladder level
 with ties keeping the page's order), ③ the one record viewer (`RecordViewer`). Dialogs confirm
 actions only and never hold content. Raw `<details>` outside the grammar, content dialogs and
-non-glossary tooltips are ratcheted to zero.
+non-glossary tooltips are ratcheted to zero. On chronological or grouped feeds (such as Changelog),
+keep only the active/latest group open with its inner categories collapsible (primary category open,
+secondary/long categories closed with counts) and start older groups collapsed with date/version,
+summary and total count (auto-opening on filter, search or `#hash` deep link).
 
 **Density (`R-Density`).** The full sticker look (2 px ink outline + offset edge) applies to
-top-level cards and primary actions only. Nested cards, summary tiles, table rows, card-grid links
-(where the whole card is the link) and dense data blocks use the plain bordered look with no offset
-edge.
+top-level/active cards and primary actions only. Older feed cards, nested cards, summary tiles,
+table rows, card-grid links (where the whole card is the link) and dense data blocks use the plain
+bordered look with no offset edge. Per-item roles and cross-links inside feeds render as quiet
+inline text and links rather than rows of pill chips.
 
 **Rows and record viewer (`R-Order`, amends 118 and viewer slots V1–V3).** Title and one-line
 summary come first, with status chips beside the title. Next action follows the summary in the

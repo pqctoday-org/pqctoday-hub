@@ -114,7 +114,7 @@ export function RevisionsView() {
 
   const header = (
     <PageHeader
-      forYou={forYou}
+      forYou={selectedPersona ? forYou : undefined}
       title="Content Revisions"
       titleClassName="page-title"
       decision={PILOT_SITE_PAGES.revisions.decision}
@@ -157,21 +157,19 @@ export function RevisionsView() {
     </>
   )
 
-  // The reader's role puts its areas first; the pill shows it and All roles returns to date order (decision 47).
+  // The reader's role puts its areas first; the pill shows it only when a role is active (unmapped lenses stay hidden).
   const prioritised = !!selectedPersona && personaSortActive && personaDomains.length > 0
-  const lensFor = () => (
-    <LensBar
-      groupNotMapped
-      order={['Role']}
-      dimensions={[
-        { dimension: 'NICE area', available: false, options: [], value: null },
-        {
-          dimension: 'Role',
-          available: !!selectedPersona && personaDomains.length > 0,
-          options: [],
-          value: null,
-          control:
-            selectedPersona && personaDomains.length > 0 ? (
+  const lensFor = () =>
+    selectedPersona && personaDomains.length > 0 ? (
+      <LensBar
+        order={['Role']}
+        dimensions={[
+          {
+            dimension: 'Role',
+            available: true,
+            options: [],
+            value: null,
+            control: (
               <FilterDropdown
                 pill="Role"
                 items={[
@@ -186,15 +184,12 @@ export function RevisionsView() {
                 defaultLabel="All roles"
                 ariaLabel="Role"
               />
-            ) : undefined,
-        },
-        { dimension: 'Industry', available: false, options: [], value: null },
-        { dimension: 'Geography', available: false, options: [], value: null },
-        { dimension: 'Proficiency', available: false, options: [], value: null },
-      ]}
-      onChange={() => undefined}
-    />
-  )
+            ),
+          },
+        ]}
+        onChange={() => undefined}
+      />
+    ) : null
 
   const areaFacets = chipDomains.map((d) => ({
     slug: d,
@@ -331,7 +326,12 @@ export function RevisionsView() {
               maxVisible: 4,
             }
       }
-      search={{ value: query, onChange: setQuery, label: 'Search revisions' }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search revisions',
+        placeholder: 'Search revisions…',
+      }}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       tiles={tiles}
       facets={facets}
