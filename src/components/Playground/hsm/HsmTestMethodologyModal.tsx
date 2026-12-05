@@ -58,7 +58,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
       <div
-        className="fixed inset-0 embed-backdrop bg-black/60"
+        className="fixed inset-0 embed-backdrop bg-scrim/60"
         onClick={onClose}
         aria-hidden="true"
       />

@@ -510,9 +510,9 @@ export function GraphCanvas({
               left: token.x,
               top: token.y,
               background: token.color,
-              borderColor: 'rgba(255,255,255,0.7)',
+              borderColor: 'hsl(var(--primary-foreground) / 0.7)',
               boxShadow: `0 4px 14px -2px ${token.color}`,
-              color: '#fff',
+              color: 'hsl(var(--primary-foreground))',
             }}
           >
             {token.label}
@@ -571,9 +571,9 @@ function RequestNode({
         top: reqPos.y,
         width: REQ.w,
         height: REQ.h,
-        background: 'linear-gradient(160deg, hsl(var(--foreground)), hsl(222 47% 20%))',
-        boxShadow: '0 10px 24px -10px rgba(15,23,42,.5)',
-        color: '#fff',
+        background: 'linear-gradient(160deg, hsl(var(--primary)), hsl(var(--primary-hover)))',
+        boxShadow: '0 10px 24px -10px hsl(var(--scrim) / 0.5)',
+        color: 'hsl(var(--primary-foreground))',
       }}
     >
       <div className="flex items-center gap-1.5">
@@ -587,14 +587,14 @@ function RequestNode({
       <div className="mt-auto flex gap-1.5">
         <span
           className="rounded px-1.5 py-px text-[9.5px]"
-          style={{ background: 'rgba(255,255,255,0.15)' }}
+          style={{ background: 'hsl(var(--primary-foreground) / 0.15)' }}
         >
           {request.keyState || 'Active'}
         </span>
         {request.date && (
           <span
             className="rounded px-1.5 py-px text-[9.5px]"
-            style={{ background: 'rgba(255,255,255,0.15)' }}
+            style={{ background: 'hsl(var(--primary-foreground) / 0.15)' }}
           >
             {request.date}
           </span>

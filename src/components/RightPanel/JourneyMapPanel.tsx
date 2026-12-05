@@ -53,7 +53,7 @@ function BeltHeader() {
       <div className="flex items-center gap-2 flex-wrap">
         <div
           className="w-5 h-5 rounded-full border border-border shrink-0"
-          style={{ backgroundColor: hasStarted ? belt.color : '#F5F5F5' }}
+          style={{ backgroundColor: hasStarted ? belt.color : 'hsl(var(--muted))' }}
           title={hasStarted ? belt.name : 'White Belt'}
         />
         <span className="text-xs font-semibold text-foreground">

@@ -93,7 +93,7 @@ export const TimelineDocumentCard = ({
           />
         )}
         <span
-          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-black"
+          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground"
           style={{ backgroundColor: colors.start }}
         >
           {row.phase}

@@ -27,7 +27,7 @@ interface BeltSwatchProps {
 
 function BeltSwatch({ belt, size = 'md' }: BeltSwatchProps) {
   const dims = { sm: 'w-8 h-3', md: 'w-12 h-4', lg: 'w-20 h-6' }
-  const isWhite = belt.color === '#F5F5F5'
+  const isWhite = belt.name === 'White Belt'
   return (
     <div
       role="img"
@@ -35,8 +35,8 @@ function BeltSwatch({ belt, size = 'md' }: BeltSwatchProps) {
       className={`${dims[size]} rounded-sm shrink-0`}
       style={{
         backgroundColor: belt.color,
-        border: isWhite ? '1px solid #D1D5DB' : 'none',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+        border: isWhite ? '1px solid hsl(var(--border))' : 'none',
+        boxShadow: '0 1px 3px hsl(var(--scrim) / 0.3)',
       }}
     />
   )
@@ -79,7 +79,9 @@ function BeltProgressBar({
     >
       <motion.div
         className="h-full rounded-full"
-        style={{ backgroundColor: belt.color === '#F5F5F5' ? '#9CA3AF' : belt.color }}
+        style={{
+          backgroundColor: belt.name === 'White Belt' ? 'hsl(var(--muted-foreground))' : belt.color,
+        }}
         initial={{ width: 0 }}
         animate={{ width: `${progress}%` }}
         transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
@@ -104,10 +106,10 @@ function BeltLadder({ currentBelt }: { currentBelt: BeltRank }) {
             style={{
               backgroundColor: isEarned ? belt.color : undefined,
               border: isEarned
-                ? belt.color === '#F5F5F5'
-                  ? '1px solid #D1D5DB'
+                ? belt.name === 'White Belt'
+                  ? '1px solid hsl(var(--border))'
                   : 'none'
-                : '1px solid rgba(156,163,175,0.3)',
+                : '1px solid hsl(var(--muted-foreground) / 0.3)',
               opacity: isEarned ? 1 : 0.35,
             }}
           />
@@ -251,7 +253,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
                   style={{
                     height: `${8 + BELT_RANKS.indexOf(b) * 2}px`,
                     backgroundColor: b.color,
-                    border: b.color === '#F5F5F5' ? '1px solid #D1D5DB' : 'none',
+                    border: b.name === 'White Belt' ? '1px solid hsl(var(--border))' : 'none',
                     opacity: 0.6,
                   }}
                 />

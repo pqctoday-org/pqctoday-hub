@@ -217,7 +217,7 @@ export function LessonsHub<TPlane extends string>({
   // to THAT ancestor's box instead of the viewport.
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-scrim/60" onClick={onClose} aria-hidden="true" />
       <div className="relative w-full max-w-lg rounded-xl border border-border bg-card p-4 shadow-glow">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -310,7 +310,7 @@ export function TourOverlay({
         width: rect.width + pad * 2,
         height: rect.height + pad * 2,
         borderRadius: 10,
-        boxShadow: '0 0 0 9999px rgba(0,0,0,0.6)',
+        boxShadow: '0 0 0 9999px hsl(var(--scrim) / 0.6)',
         border: '2px solid hsl(var(--primary))',
         pointerEvents: 'none',
         zIndex: 61,
@@ -336,7 +336,7 @@ export function TourOverlay({
     <div className="fixed inset-0 z-[60]">
       <div
         className="absolute inset-0"
-        style={{ background: rect ? 'transparent' : 'rgba(0,0,0,0.6)' }}
+        style={{ background: rect ? 'transparent' : 'hsl(var(--scrim) / 0.6)' }}
         onClick={onEnd}
         aria-hidden="true"
       />

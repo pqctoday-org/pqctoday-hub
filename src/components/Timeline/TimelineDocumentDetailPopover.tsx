@@ -130,7 +130,7 @@ export const TimelineDocumentDetailPopover = ({
               <div>
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
-                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-black"
+                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground"
                     style={{ backgroundColor: colors.start }}
                   >
                     {row.phase}
@@ -245,7 +245,7 @@ export const TimelineDocumentDetailPopover = ({
                     Phase:
                   </h4>
                   <span
-                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-black"
+                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground"
                     style={{ backgroundColor: colors.start }}
                   >
                     {row.phase}
