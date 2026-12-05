@@ -1776,8 +1776,12 @@
         "label": "Certificate Types & Tradeoffs"
       },
       {
+        "id": "adoption-tension",
+        "label": "Who Pushes MTC, Who Carries the Cost"
+      },
+      {
         "id": "landmark-certs",
-        "label": "Deep Dive: Landmark Certificates"
+        "label": "Deep Dive: Landmark-relative Certificates"
       },
       {
         "id": "ietf-status",
@@ -3383,7 +3387,7 @@
       },
       {
         "id": "ct-log",
-        "label": "CT Log Simulator"
+        "label": "Issuance Log Simulator"
       }
     ],
     "migration-program": [

@@ -130,14 +130,14 @@ const TOOLS: Tool[] = [
     id: 'merkle-proof',
     label: 'Merkle Tree Workshop',
     route: '/playground/merkle-proof',
-    // Same shape as pki-workshop: the HSM surface is the CT Log simulator in
-    // Step 5, reachable directly via the compact nav. Steps 1-4 are pure
-    // hashing and never touch the engine.
-    // "CA Key" rather than "Generate CA Key": the button interpolates the
-    // selected algorithm ("Generate ML-DSA-65 CA Key"), and step entries are
-    // matched as CONTIGUOUS substrings. Loading samples then signs the tree
-    // head with that key.
-    steps: ['Step 5', 'CA Key', 'Load 5 samples'],
+    // Same shape as pki-workshop: the HSM surface is the Issuance Log
+    // simulator in Step 5, reachable directly via the compact nav. Steps 1-4
+    // are pure hashing and never touch the engine.
+    // "Cosigner Keys" rather than the full label: the button interpolates the
+    // selected algorithm ("Generate ML-DSA-65 CA + Cosigner Keys"), and step
+    // entries are matched as CONTIGUOUS substrings. Loading samples then signs
+    // the checkpoint and subtrees with those keys.
+    steps: ['Step 5', 'Cosigner Keys', 'Load 5 samples'],
   },
   {
     id: 'suci-flow',
