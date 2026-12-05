@@ -2,6 +2,7 @@
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
+  buildLevelsFromLeaves,
   exportSubjectProof,
   getInclusionProof,
   verifySubjectProof,
@@ -9,43 +10,71 @@ import {
   type MerkleNode,
 } from '../utils/merkleTree'
 
+interface SignedSubtreeCheck {
+  start: number
+  end: number
+  /** MTH of the entries [start, end), as signed. */
+  hash: string
+  /** The CA's and the external cosigner's signatures over the subtree both verified. */
+  signatureValid: boolean
+}
+
 interface SignedMembershipCheckProps {
   certs: CertLeaf[]
   levels: MerkleNode[][]
-  publishedRoot: string
-  verifyCheckpoint: () => boolean
+  /** The signed subtree covering an entry, its signatures checked; null if none. */
+  findSignedSubtree: (index: number) => SignedSubtreeCheck | null
 }
 
 export function SignedMembershipCheck({
   certs,
   levels,
-  publishedRoot,
-  verifyCheckpoint,
+  findSignedSubtree,
 }: SignedMembershipCheckProps) {
   const selectId = useId()
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [changed, setChanged] = useState(false)
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<{
+    range: string
     signatureValid: boolean
     pathValid: boolean
   } | null>(null)
   const [error, setError] = useState(false)
+  const [missing, setMissing] = useState(false)
 
   const checkMembership = async () => {
     setChecking(true)
     setResult(null)
     setError(false)
+    setMissing(false)
     try {
-      const proof = getInclusionProof(levels, selectedIndex)
-      const envelope = exportSubjectProof(certs[selectedIndex], { ...proof, root: publishedRoot })
-      if (changed) {
-        const sibling = envelope.proof.siblings[0]
-        sibling.hash = (sibling.hash[0] === '0' ? '1' : '0') + sibling.hash.slice(1)
+      const subtree = findSignedSubtree(selectedIndex)
+      if (!subtree) {
+        setMissing(true)
+        return
       }
-      const signatureValid = verifyCheckpoint()
+      // A standalone certificate's proof runs from the entry to its covering
+      // subtree, not to the whole log (draft-09 §4.3, §6.2).
+      const { levels: subLevels } = await buildLevelsFromLeaves(
+        levels[0].slice(subtree.start, subtree.end).map((node, i) => ({ ...node, index: i }))
+      )
+      const proof = getInclusionProof(subLevels, selectedIndex - subtree.start)
+      const envelope = exportSubjectProof(certs[selectedIndex], { ...proof, root: subtree.hash })
+      if (changed) {
+        // A one-entry subtree has no siblings; change the claimed subtree hash instead.
+        const sibling = envelope.proof.siblings[0]
+        if (sibling) sibling.hash = (sibling.hash[0] === '0' ? '1' : '0') + sibling.hash.slice(1)
+        else
+          envelope.proof.root =
+            (envelope.proof.root[0] === '0' ? '1' : '0') + envelope.proof.root.slice(1)
+      }
       const { valid: pathValid } = await verifySubjectProof(envelope)
-      setResult({ signatureValid, pathValid })
+      setResult({
+        range: `[${subtree.start}, ${subtree.end})`,
+        signatureValid: subtree.signatureValid,
+        pathValid,
+      })
     } catch {
       setError(true)
     } finally {
@@ -59,12 +88,15 @@ export function SignedMembershipCheck({
       className="space-y-3 rounded-lg border border-border p-4"
     >
       <h4 id={`${selectId}-heading`} className="text-sm font-bold text-foreground">
-        Verify membership against the signed checkpoint
+        Verify a certificate against its signed subtree
       </h4>
       <p className="text-xs text-muted-foreground">
-        The verifier trusts the sample CA key created in this exercise. It checks the checkpoint
-        signature and recomputes the path from the selected certificate to the published root.
-        Change a sibling hash to see which check rejects the proof.
+        This is how a relying party checks a standalone certificate. The certificate carries an
+        inclusion proof to the subtree that covers it, plus signatures over that subtree with a zero
+        timestamp. The verifier trusts the sample CA and cosigner keys created in this exercise and,
+        as its policy, requires both signatures. The timestamped checkpoint is not used here:
+        draft-09 says checkpoint signatures are not used directly in certificates. Change a sibling
+        hash to see which check rejects the proof.
       </p>
       <label htmlFor={selectId} className="block text-sm font-medium">
         Certificate to verify
@@ -79,6 +111,7 @@ export function SignedMembershipCheck({
           setSelectedIndex(Number(event.target.value))
           setResult(null)
           setError(false)
+          setMissing(false)
         }}
       >
         {certs.map((cert, index) => (
@@ -96,6 +129,7 @@ export function SignedMembershipCheck({
             setChanged(event.target.checked)
             setResult(null)
             setError(false)
+            setMissing(false)
           }}
         />
         Change one sibling hash
@@ -104,19 +138,24 @@ export function SignedMembershipCheck({
         Verify certificate membership
       </Button>
       {error && <p role="alert">Verification could not finish. Retry with the live engine.</p>}
-      <div role="status" aria-label="Checkpoint membership result" className="space-y-1 text-sm">
-        {checking && <p>Checking the path and signature…</p>}
+      {missing && (
+        <p role="alert">
+          No signed subtree covers this certificate yet. Issue another certificate to sign one.
+        </p>
+      )}
+      <div role="status" aria-label="Subtree membership result" className="space-y-1 text-sm">
+        {checking && <p>Checking the path and signatures…</p>}
         {result && (
           <>
             <p>
               {result.signatureValid
-                ? 'Checkpoint signature verified.'
-                : 'Checkpoint signature failed.'}
+                ? `Subtree ${result.range} signatures verified (CA and cosigner).`
+                : `Subtree ${result.range} signatures failed.`}
             </p>
             <p>
               {result.pathValid
-                ? 'Proof path matches the published root.'
-                : 'Proof path differs from the published root.'}
+                ? 'Proof path matches the signed subtree hash.'
+                : 'Proof path differs from the signed subtree hash.'}
             </p>
             <p className="font-medium">
               {result.signatureValid && result.pathValid

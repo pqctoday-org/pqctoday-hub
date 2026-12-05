@@ -58,7 +58,7 @@ describe('MTC handshake size model', () => {
           a.signatureBytes
         )
       }
-      // A landmark certificate carries no cosignature; a standalone one carries at least one.
+      // A landmark-relative certificate carries no cosignature; a standalone one carries at least one.
       expect(b.mtcLandmark.some((c) => /cosignature/i.test(c.component))).toBe(false)
       expect(b.mtc.some((c) => /cosignature/i.test(c.component))).toBe(true)
     }

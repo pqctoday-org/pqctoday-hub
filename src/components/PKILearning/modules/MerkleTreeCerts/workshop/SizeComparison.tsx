@@ -11,7 +11,7 @@ import {
   STANDALONE_COSIGNATURE_COUNT,
 } from '../data/mtcConstants'
 
-// Two subtree cadences, because draft-ietf-plants-merkle-tree-certs-08 §6.5 projects
+// Two subtree cadences, because draft-ietf-plants-merkle-tree-certs-09 §6.5 projects
 // two — a standalone subtree is cut every checkpoint (~3,000 certs, 12 hashes, 384 B),
 // a landmark-relative one every landmark (~5.4M certs, 23 hashes, 736 B). Driving both
 // columns from a single slider is what previously published a 736 B standalone proof,
@@ -88,11 +88,11 @@ export const SizeComparison: React.FC = () => {
           X.509 chain (the root is already in the client&apos;s trust store) versus a Merkle Tree
           Certificate. Every column includes the server&apos;s public key and its CertificateVerify
           signature. The two MTC columns are sized from <em>separate</em> subtrees: a standalone
-          certificate&apos;s proof reaches the latest checkpoint, a landmark certificate&apos;s
-          reaches the last landmark, and the draft projects those at ~3,000 and ~5.4M certificates
-          respectively. Adjust either to see proof size scale logarithmically. In Step 5,
-          you&apos;ll see the CA sign a real Merkle root with ML-DSA-44 — the signature that
-          replaces the per-certificate CA signatures.
+          certificate&apos;s proof reaches the latest checkpoint, a landmark-relative
+          certificate&apos;s reaches the last landmark, and the draft projects those at ~3,000 and
+          ~5.4M certificates respectively. Adjust either to see proof size scale logarithmically. In
+          Step 5, you&apos;ll see the CA sign checkpoints and subtrees with ML-DSA (ML-DSA-65 by
+          default) — the signatures that replace the per-certificate CA signatures.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           Authored component estimates, not measured DER or complete TLS wire bytes: raw keys and

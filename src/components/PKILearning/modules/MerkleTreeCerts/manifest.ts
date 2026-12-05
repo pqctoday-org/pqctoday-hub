@@ -16,7 +16,8 @@ const manifest: ModuleManifest = {
     { id: 'how-mtc-works', label: 'How Merkle Tree Certificates Work' },
     { id: 'mtc-architecture', label: 'MTC Architecture' },
     { id: 'cert-types', label: 'Certificate Types & Tradeoffs' },
-    { id: 'landmark-certs', label: 'Deep Dive: Landmark Certificates' },
+    { id: 'adoption-tension', label: 'Who Pushes MTC, Who Carries the Cost' },
+    { id: 'landmark-certs', label: 'Deep Dive: Landmark-relative Certificates' },
     { id: 'ietf-status', label: 'IETF Standardization Status' },
   ],
   workshopSteps: [
@@ -24,7 +25,8 @@ const manifest: ModuleManifest = {
     { id: 'inclusion-proof', label: 'Inclusion Proof' },
     { id: 'verify-proof', label: 'Verify Proof' },
     { id: 'size-comparison', label: 'Size Comparison' },
-    { id: 'ct-log', label: 'CT Log Simulator' },
+    // id kept as 'ct-log' so existing links to this step keep working
+    { id: 'ct-log', label: 'Issuance Log Simulator' },
   ],
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {

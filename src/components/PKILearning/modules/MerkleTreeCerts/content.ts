@@ -8,9 +8,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'merkle-tree-certs',
-  version: '1.2.0',
+  version: '1.3.0',
   lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-05',
 
   standards: [
     // The MTC spec itself — cited by section (§2.1 roles, §5.3 TreeHead, §6.2-6.4
@@ -77,7 +77,7 @@ export const content: ModuleContent = {
     // bytes) and the "736 bytes" figure quoted in MTCIntroduction.tsx for a ~5.4M-entry
     // LANDMARK subtree. A standalone certificate's proof is the smaller
     // MTC_STANDALONE_PROOF_BYTES (384 B, 12 hashes over ~3,000 entries) — both are
-    // projected side by side in draft-ietf-plants-merkle-tree-certs-08 §6.5, and this
+    // projected side by side in draft-ietf-plants-merkle-tree-certs-09 §6.5, and this
     // module previously charged the landmark figure to both. Was originally an
     // unverifiable "900 bytes" approximation.
     mtcOverhead: '736 B (landmark) / 384 B (standalone)',

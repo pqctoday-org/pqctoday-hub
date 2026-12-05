@@ -77,7 +77,7 @@ export const TYPICAL_SCT_COUNT = 2
 export const CERT_METADATA_BYTES = 200
 
 /**
- * The two subtree sizes draft-ietf-plants-merkle-tree-certs-08 §6.5 ("Size
+ * The two subtree sizes draft-ietf-plants-merkle-tree-certs-09 §6.5 ("Size
  * Estimates") projects. They are NOT the same number, and this module once
  * applied the larger one to both, so each constant is named for the certificate
  * type it belongs to.
@@ -111,14 +111,17 @@ export const MTC_STANDALONE_SUBTREE_CERTS = 3_000
 export const MTC_LANDMARK_SUBTREE_CERTS = 5_400_000
 
 /**
- * Compute inclusion proof size for a given batch size (number of certificates).
- * Per draft-ietf-plants-merkle-tree-certs-08: proof = ⌈log₂(batchSize)⌉ hashes × 32 bytes.
- * The draft's own two data points both satisfy this: 3,000 certs → 12 × 32 = 384 B,
- * and 5,400,000 certs → 23 × 32 = 736 B (§6.5). The demo tree of 8 certs → 3 × 32 = 96 B.
- * Proof size depends ONLY on subtree size — never on the signature algorithm.
+ * The longest inclusion proof for a subtree of `batchSize` certificates:
+ * ⌈log₂(batchSize)⌉ hashes × 32 bytes. In an RFC 9162 tree whose size is not a
+ * power of two, leaves on the short right edge need fewer hashes, so this is an
+ * upper bound. The draft's own two data points both satisfy it: 3,000 certs →
+ * 12 × 32 = 384 B, and 5,400,000 certs → 23 × 32 = 736 B
+ * (draft-ietf-plants-merkle-tree-certs-09 §6.5). A one-certificate subtree needs
+ * no hashes at all. Proof size depends ONLY on subtree size — never on the
+ * signature algorithm.
  */
 export function computeProofBytes(batchSize: number): number {
-  if (batchSize < 2) return 32 // height 1 → 1 sibling × 32 bytes
+  if (batchSize < 2) return 0 // a single leaf is its own root: no siblings
   return Math.ceil(Math.log2(batchSize)) * 32
 }
 
@@ -294,6 +297,7 @@ export function getSizeBreakdown(
 // Sample certificates for the interactive builder
 // ---------------------------------------------------------------------------
 
+// Seven-day validity, the short lifetime the draft's size estimates assume (§6.5).
 export const SAMPLE_CERTS: CertLeaf[] = [
   {
     id: 1,
@@ -301,8 +305,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-01-01',
-    notAfter: '2026-03-01',
+    notBefore: '2026-12-01',
+    notAfter: '2026-12-08',
   },
   {
     id: 2,
@@ -310,8 +314,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-01-01',
-    notAfter: '2026-03-01',
+    notBefore: '2026-12-01',
+    notAfter: '2026-12-08',
   },
   {
     id: 3,
@@ -319,8 +323,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-65',
     publicKeySize: 1952,
-    notBefore: '2026-01-15',
-    notAfter: '2026-03-15',
+    notBefore: '2026-12-02',
+    notAfter: '2026-12-09',
   },
   {
     id: 4,
@@ -328,8 +332,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-02-01',
-    notAfter: '2026-04-01',
+    notBefore: '2026-12-03',
+    notAfter: '2026-12-10',
   },
   {
     id: 5,
@@ -337,8 +341,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-02-01',
-    notAfter: '2026-04-01',
+    notBefore: '2026-12-03',
+    notAfter: '2026-12-10',
   },
   {
     id: 6,
@@ -346,8 +350,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-87',
     publicKeySize: 2592,
-    notBefore: '2026-01-01',
-    notAfter: '2026-03-01',
+    notBefore: '2026-12-01',
+    notAfter: '2026-12-08',
   },
   {
     id: 7,
@@ -355,8 +359,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-02-15',
-    notAfter: '2026-04-15',
+    notBefore: '2026-12-04',
+    notAfter: '2026-12-11',
   },
   {
     id: 8,
@@ -364,8 +368,8 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-65',
     publicKeySize: 1952,
-    notBefore: '2026-01-15',
-    notAfter: '2026-03-15',
+    notBefore: '2026-12-02',
+    notAfter: '2026-12-09',
   },
 ]
 
