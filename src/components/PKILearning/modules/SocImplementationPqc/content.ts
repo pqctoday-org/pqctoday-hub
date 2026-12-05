@@ -26,7 +26,7 @@ export const content: ModuleContent = {
     // RFC 9846 (July 2026) obsoletes RFC 8446 as the base TLS 1.3 specification;
     // RFC 10024 defines PQ/T hybrid key agreement NamedGroups for TLS 1.3.
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
-    getStandard('RFC 10024'),
+    getStandard('RFC-10024'),
     getStandard('NIST IR 8547'),
     getStandard('FIPS 203'),
     getStandard('NIST SP 800-227'),
