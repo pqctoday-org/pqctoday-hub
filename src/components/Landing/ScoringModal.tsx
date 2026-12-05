@@ -132,8 +132,11 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
                             className="w-8 h-2.5 rounded-sm shrink-0"
                             style={{
                               backgroundColor: belt.color,
-                              border: belt.color === '#F5F5F5' ? '1px solid #D1D5DB' : 'none',
-                              boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                              border:
+                                belt.name === 'White Belt'
+                                  ? '1px solid hsl(var(--border))'
+                                  : 'none',
+                              boxShadow: '0 1px 2px hsl(var(--scrim) / 0.2)',
                             }}
                           />
                           <span className="text-xs font-medium text-foreground w-20 shrink-0">

@@ -5268,7 +5268,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       {showCertInspector && (
         <div
           role="presentation"
-          className="fixed inset-0 embed-backdrop bg-black/60 flex items-center justify-center z-50"
+          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
           onClick={(e) => e.target === e.currentTarget && setShowCertInspector(false)}
           onKeyDown={(e) => e.key === 'Escape' && setShowCertInspector(false)}
         >
@@ -5316,7 +5316,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       {sessionHistoryOpen && (
         <div
           role="presentation"
-          className="fixed inset-0 embed-backdrop bg-black/60 flex items-center justify-center z-50"
+          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
           onClick={(e) => e.target === e.currentTarget && setSessionHistoryOpen(false)}
           onKeyDown={(e) => e.key === 'Escape' && setSessionHistoryOpen(false)}
         >

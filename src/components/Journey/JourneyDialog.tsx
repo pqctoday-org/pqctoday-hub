@@ -37,7 +37,7 @@ export function JourneyDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-overlay flex items-end justify-center bg-black/60 sm:items-center sm:p-4 print:hidden"
+      className="fixed inset-0 z-overlay flex items-end justify-center bg-scrim/60 sm:items-center sm:p-4 print:hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

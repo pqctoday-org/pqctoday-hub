@@ -246,7 +246,7 @@ const SupportBadge = ({ supported, note }: { supported: boolean; note: string })
 const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
   <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
     <div
-      className="fixed inset-0 embed-backdrop bg-black/60"
+      className="fixed inset-0 embed-backdrop bg-scrim/60"
       onClick={onClose}
       aria-hidden="true"
     />
