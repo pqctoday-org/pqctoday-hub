@@ -4343,7 +4343,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
     taxonomyStandards: ['RFC 9846', 'RFC 10024', 'NIST SP 800-227', 'NIST IR 8547'],
-    contentVersion: 10,
+    contentVersion: 11,
     seoTitle: 'SOC Implementation for PQC | PQC Today',
     seoDescription:
       'Operationalize PQC defense in the SOC: five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators), the posture registry they depend on.',
