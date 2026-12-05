@@ -30053,6 +30053,51 @@
       "unified": "converted",
       "admittedAt": "2026-11-22T22:30:11.970547+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Immediate-Actions-to-Push-Toward-Post-Quantum",
+      "title": "Immediate Actions to Push Toward Post-Quantum",
+      "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+      "status": "downloaded",
+      "filename": "Immediate-Actions-to-Push-Toward-Post-Quantum.pdf",
+      "sizeBytes": 192974,
+      "contentType": "application/pdf",
+      "sha256": "5a77407358a0a585ac3821895e3aeba12503cc3f55a0ee152f4c0d1ebbce786a",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T17:53:02.213473+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe",
+      "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+      "status": "downloaded",
+      "filename": "Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe.pdf",
+      "sizeBytes": 121163,
+      "contentType": "application/pdf",
+      "sha256": "c86f37b10ca9c821de6167155619e20656e21c3e1a5d88727f3f3c087f58ffe2",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T17:53:42.827369+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "NSA-Announces-Post-Quantum-Cryptography-Measures-to-Safeguar",
+      "title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security Systems Against Quantum Computing Threats",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4615285/nsa-announces-post-quantum-cryptography-measures-to-safeguard-national-security/",
+      "status": "downloaded",
+      "filename": "NSA-Announces-Post-Quantum-Cryptography-Measures-to-Safeguar.html",
+      "sizeBytes": 100194,
+      "contentType": "text/html",
+      "sha256": "a2907841af11eb24fcab7e93f4e191e2097cbe01521c3cabf9ef202445ea3beb",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-05T17:54:34.854681+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
