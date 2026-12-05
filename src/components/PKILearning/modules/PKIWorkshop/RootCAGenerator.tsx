@@ -14,7 +14,6 @@ import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { KNOWN_OIDS } from '@/services/crypto/oidMapping'
 
 import { useCertProfile } from '@/hooks/useCertProfile'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -167,7 +166,6 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
   const [errorHint, setErrorHint] = useState<string | null>(null)
   const [caCert, setCaCert] = useState<string | null>(null)
   const [showProfileInfo, setShowProfileInfo] = useState(false)
-  const profileInfoRef = useFocusTrap(showProfileInfo)
   const [profileDocContent, setProfileDocContent] = useState<string>('')
   const [isKeyGenerating, setIsKeyGenerating] = useState(false)
   const [generatedKeyInfo, setGeneratedKeyInfo] = useState<{
@@ -1031,7 +1029,6 @@ x509_extensions = v3_ca
       {showProfileInfo && (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
-          ref={profileInfoRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-doc-title"

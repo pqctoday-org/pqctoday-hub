@@ -8,7 +8,6 @@ import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { useCertProfile } from '@/hooks/useCertProfile'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -90,7 +89,6 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
   const [signedCert, setSignedCert] = useState<string | null>(null)
   const [csrVerified, setCsrVerified] = useState(false)
   const [showProfileInfo, setShowProfileInfo] = useState(false)
-  const profileInfoRef = useFocusTrap(showProfileInfo)
   const [profileDocContent, setProfileDocContent] = useState<string>('')
 
   const {
@@ -764,7 +762,6 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       {showProfileInfo && (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
-          ref={profileInfoRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="profile-doc-title"
