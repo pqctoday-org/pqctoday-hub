@@ -14,9 +14,27 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
 
+export type LadderLevel = 'evidence' | 'limits' | 'related' | 'details'
+
+export const LADDER_ORDER: Record<LadderLevel, number> = {
+  evidence: 4,
+  limits: 5,
+  related: 6,
+  details: 7,
+}
+
+export const LADDER_LABELS: Record<LadderLevel, string> = {
+  evidence: 'Evidence',
+  limits: 'Limits',
+  related: 'Related',
+  details: 'Details',
+}
+
 export interface ClosedSectionProps {
   /** The address anchor (`#<id>`) and the section's marker. */
   id: string
+  /** R-Ladder level tag; ShapeSections sorts tagged sections in ladder order. */
+  level?: LadderLevel
   workshopTarget?: string
   title: string
   /** One line on what the section holds ("Exposure clocks for each sector"). */
@@ -55,6 +73,7 @@ function useHashOpens(id: string): boolean {
 
 export function ClosedSection({
   id,
+  level: ladderLevel,
   workshopTarget,
   title,
   summary,
@@ -91,6 +110,7 @@ export function ClosedSection({
       id={id}
       ref={rowRef}
       data-closed-section={id}
+      data-ladder-level={ladderLevel}
       data-open={open ? 'true' : 'false'}
       className={cn('scroll-mt-20 rounded-2xl border-2 border-ink bg-card', className)}
     >
@@ -107,6 +127,15 @@ export function ClosedSection({
             open && 'rounded-b-none bg-highlight'
           )}
         >
+          {ladderLevel && (
+            <span
+              aria-hidden="true"
+              className="type-eyebrow shrink-0 rounded-full border border-border px-2 py-0.5 text-heading"
+            >
+              {/* eslint-disable-next-line security/detect-object-injection -- ladderLevel is a typed union */}
+              {LADDER_LABELS[ladderLevel]}
+            </span>
+          )}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="type-block-title text-heading">{title}</span>
             {summary && (

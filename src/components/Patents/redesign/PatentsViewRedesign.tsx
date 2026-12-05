@@ -73,6 +73,8 @@ import {
   SortControl,
   StatTiles,
   ViewSwitch,
+  LearningFrame,
+  NextAction,
   type ActiveFilter,
   type DataColumn,
   type FacetColumnGroup,
@@ -80,6 +82,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { PATENT_FACETS, facetValues } from '../patentFacets'
+import { PILOT_PATENTS } from '@/data/pilotGrammarCopy'
 import { mapsToFips, numberOfTag, patentRichRow, patentTag, tagOfNumber } from '../patentRowParts'
 
 const SORT_LS_KEY = 'pqc-patents-sort'
@@ -241,7 +244,7 @@ const TABLE_COLUMNS: Record<ColumnId, DataColumn<PatentItem>> = {
   quantumRelevance: {
     key: 'quantumRelevance',
     header: COLUMN_LABELS.quantumRelevance,
-    // eslint-disable-next-line security/detect-object-injection -- typed union key
+
     render: (p) => RELEVANCE_LABELS[p.quantumRelevance] ?? p.quantumRelevance,
   },
   threatModel: {
@@ -981,7 +984,9 @@ export function PatentsViewRedesign({
   // ── The header, and the notice band: not legal, IP or freedom-to-operate advice ──
   const header = simEmbed ? null : (
     <PageHeader
-      {...patentsHeading}
+      title={patentsHeading.title}
+      decision={PILOT_PATENTS.decision}
+      takeaway={PILOT_PATENTS.takeaway}
       titleClassName="page-title"
       count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
       forYou={forYou}
@@ -990,6 +995,7 @@ export function PatentsViewRedesign({
   const notice = simEmbed ? null : (
     <>
       <NoticeLine
+        compact
         notA={patentsNoticeSubject}
         more={
           <div className="flex flex-col gap-2">
@@ -1111,6 +1117,15 @@ export function PatentsViewRedesign({
       className={cn('animate-fade-in pb-24', phoneGutter)}
       header={header}
       notice={notice}
+      learningFrame={
+        simEmbed ? undefined : (
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_PATENTS.learningFrame.establishes}
+            doesNot={PILOT_PATENTS.learningFrame.doesNot}
+          />
+        )
+      }
       tabs={<PageTabBar tabs={tabs} value={activeTab} onChange={setTab} label="Patents views" />}
       filters={filters}
       activeFilters={explore ? { filters: activeFilters, onClearAll: clearFilters } : undefined}
@@ -1118,6 +1133,14 @@ export function PatentsViewRedesign({
       facets={explore && !isPhone ? facetColumn : undefined}
       facetsLabel="Filter the patents"
       main={main}
+      nextAction={
+        simEmbed ? undefined : (
+          <NextAction
+            hubStep={PILOT_PATENTS.nextAction.hubStep}
+            ownToolsStep={PILOT_PATENTS.nextAction.ownToolsStep}
+          />
+        )
+      }
       sections={sections}
       viewer={
         <KnowledgeRecordViewer

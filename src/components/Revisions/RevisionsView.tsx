@@ -23,6 +23,7 @@ import {
   type ActiveFilter,
   type FacetColumnGroup,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { RevisionEntry } from '@/hooks/useRevisions'
@@ -113,18 +114,19 @@ export function RevisionsView() {
 
   const header = (
     <PageHeader
-      eyebrow="Revisions"
-      forYou={forYou}
+      forYou={selectedPersona ? forYou : undefined}
       title="Content Revisions"
       titleClassName="page-title"
+      decision={PILOT_SITE_PAGES.revisions.decision}
+      takeaway={PILOT_SITE_PAGES.revisions.takeaway}
       count={revisions.length > 0 ? { value: revisions.length, unit: 'revisions' } : undefined}
-      summary="This feed shows recorded changes to Hub content and data."
     />
   )
 
   const notice = (
     <>
       <NoticeLine
+        compact
         text="A named reviewer, recorded approval method or source link alone does not establish an independent human review or confirm that the changed claim is accurate."
         more={
           <div className="flex flex-col gap-2">
@@ -155,21 +157,19 @@ export function RevisionsView() {
     </>
   )
 
-  // The reader's role puts its areas first; the pill shows it and All roles returns to date order (decision 47).
+  // The reader's role puts its areas first; the pill shows it only when a role is active (unmapped lenses stay hidden).
   const prioritised = !!selectedPersona && personaSortActive && personaDomains.length > 0
-  const lensFor = () => (
-    <LensBar
-      groupNotMapped
-      order={['Role']}
-      dimensions={[
-        { dimension: 'NICE area', available: false, options: [], value: null },
-        {
-          dimension: 'Role',
-          available: !!selectedPersona && personaDomains.length > 0,
-          options: [],
-          value: null,
-          control:
-            selectedPersona && personaDomains.length > 0 ? (
+  const lensFor = () =>
+    selectedPersona && personaDomains.length > 0 ? (
+      <LensBar
+        order={['Role']}
+        dimensions={[
+          {
+            dimension: 'Role',
+            available: true,
+            options: [],
+            value: null,
+            control: (
               <FilterDropdown
                 pill="Role"
                 items={[
@@ -184,15 +184,12 @@ export function RevisionsView() {
                 defaultLabel="All roles"
                 ariaLabel="Role"
               />
-            ) : undefined,
-        },
-        { dimension: 'Industry', available: false, options: [], value: null },
-        { dimension: 'Geography', available: false, options: [], value: null },
-        { dimension: 'Proficiency', available: false, options: [], value: null },
-      ]}
-      onChange={() => undefined}
-    />
-  )
+            ),
+          },
+        ]}
+        onChange={() => undefined}
+      />
+    ) : null
 
   const areaFacets = chipDomains.map((d) => ({
     slug: d,
@@ -329,7 +326,12 @@ export function RevisionsView() {
               maxVisible: 4,
             }
       }
-      search={{ value: query, onChange: setQuery, label: 'Search revisions' }}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search revisions',
+        placeholder: 'Search revisions…',
+      }}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       tiles={tiles}
       facets={facets}

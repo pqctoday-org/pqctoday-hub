@@ -155,7 +155,16 @@ describe('TimelineView', () => {
     const slots = Array.from(root.querySelectorAll(':scope > [data-shape-slot]')).map((e) =>
       e.getAttribute('data-shape-slot')
     )
-    expect(slots).toEqual(['header', 'notice', 'filters', 'tiles', 'main', 'sections'])
+    expect(slots).toEqual([
+      'header',
+      'notice',
+      'learningFrame',
+      'filters',
+      'tiles',
+      'main',
+      'nextAction',
+      'sections',
+    ])
     expect(screen.getByText(/have a recorded migration or standardization phase/)).toBeVisible()
   })
 

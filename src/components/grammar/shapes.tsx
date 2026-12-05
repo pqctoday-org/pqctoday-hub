@@ -19,7 +19,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { ClosedSection, type ClosedSectionProps } from './ClosedSection'
+import { ClosedSection, LADDER_ORDER, type ClosedSectionProps } from './ClosedSection'
 import { FacetPill } from './FacetPill'
 import { RoleButton } from './RoleButton'
 import { ToolFrame, type ToolArchetype, type ToolFrameSlots } from './tool/ToolFrame'
@@ -54,7 +54,11 @@ export type PageShape = keyof typeof FIRST_SCREEN_SLOTS
  * slot holds must be (or hold) the grammar part named for that slot. Returns one sentence per
  * breach; an empty list is a page that keeps decision 114.
  */
-export function checkFirstScreen(root: Element, shape: PageShape): string[] {
+export function checkFirstScreen(
+  root: Element,
+  shape: PageShape,
+  opts?: { requireDecision?: boolean }
+): string[] {
   const out: string[] = []
   for (const name of FIRST_SCREEN_SLOTS[shape]) {
     const slot = root.querySelector(`:scope > [data-shape-slot="${name}"]`)
@@ -68,6 +72,15 @@ export function checkFirstScreen(root: Element, shape: PageShape): string[] {
         child.getAttribute('aria-label') ??
         child.tagName.toLowerCase()
       out.push(`${shape} page: the "${name}" slot holds "${what}", which is not its grammar part`)
+    }
+  }
+  if (opts?.requireDecision) {
+    const header = root.querySelector(':scope > [data-shape-slot="header"]')
+    if (!header?.querySelector('[data-page-part="decision"]')) {
+      out.push(`${shape} page: header is missing a decision line (R-Header)`)
+    }
+    if (!header?.querySelector('[data-page-part="takeaway"]')) {
+      out.push(`${shape} page: header is missing a takeaway line (R-Header)`)
     }
   }
   return out
@@ -92,12 +105,19 @@ const Slot = ({ name, children }: { name: string; children: React.ReactNode }) =
 /** A closed section in a shape's `sections` list: the section's own props and its content. */
 export type ShapeSection = Omit<ClosedSectionProps, 'children'> & { content: React.ReactNode }
 
-/** The named closed sections after the main block, in the order given. */
+/** The named closed sections after the main block; sections carrying a ladder `level` sort in ladder order (stable). */
 export function ShapeSections({ sections }: { sections?: ShapeSection[] }) {
   if (!sections || sections.length === 0) return null
+  const ordered = sections.some((s) => s.level !== undefined)
+    ? [...sections].sort((a, b) => {
+        const la = a.level ? LADDER_ORDER[a.level] : 99
+        const lb = b.level ? LADDER_ORDER[b.level] : 99
+        return la - lb
+      })
+    : sections
   return (
     <div data-shape-slot="sections" className="flex flex-col gap-3">
-      {sections.map(({ content, ...props }) => (
+      {ordered.map(({ content, ...props }) => (
         <ClosedSection key={props.id} {...props}>
           {content}
         </ClosedSection>
@@ -148,6 +168,8 @@ export interface ListPageProps {
   header: React.ReactNode
   /** `NoticeLine` (the band, its More holds short explanations); a deep-link or changed-since note. */
   notice?: React.ReactNode
+  /** R-Frame: light `LearningFrame` under the notice on catalogue pages. */
+  learningFrame?: React.ReactNode
   /** `PageTabBar`, for a list page with tabs (at most six). */
   tabs?: React.ReactNode
   /** Connect the active tab to its filters, records and disclosure sections. */
@@ -173,6 +195,8 @@ export interface ListPageProps {
   facetsLabel?: string
   /** The main block: `RecordList`, `DataTable`, `CardGrid` or a chart and its list. Its tools sit in its heading's `aside`. */
   main: React.ReactNode
+  /** R-Next (ladder level 3): `NextAction` following the main answer. */
+  nextAction?: React.ReactNode
   /** Everything else, as named closed sections after the main block. */
   sections?: ShapeSection[]
   /** The one record viewer (`RecordViewer` or a filler of it). */
@@ -183,6 +207,7 @@ export interface ListPageProps {
 export function ListPage({
   header,
   notice,
+  learningFrame,
   tabs,
   tabPanel,
   filters,
@@ -192,6 +217,7 @@ export function ListPage({
   facets,
   facetsLabel = 'Filter the list',
   main,
+  nextAction,
   sections,
   viewer,
   className,
@@ -218,6 +244,7 @@ export function ListPage({
         )}
         <div className="flex min-w-0 flex-col gap-2">{main}</div>
       </div>
+      {nextAction && <div data-shape-slot="nextAction">{nextAction}</div>}
       <ShapeSections sections={sections} />
     </>
   )
@@ -229,6 +256,7 @@ export function ListPage({
     >
       <Slot name="header">{header}</Slot>
       <Slot name="notice">{notice}</Slot>
+      {learningFrame && <div data-shape-slot="learningFrame">{learningFrame}</div>}
       <Slot name="tabs">{tabs}</Slot>
       {tabPanel ? (
         <div
@@ -343,6 +371,8 @@ export interface StepPageProps {
   progress?: React.ReactNode
   /** The one step: `WizardStep` (one question, Back and Continue). */
   step: React.ReactNode
+  /** R-Next (ladder level 3): `NextAction` following the step. */
+  nextAction?: React.ReactNode
   /** Everything else (Why we ask, the sample estate), as named closed sections after the step. */
   sections?: ShapeSection[]
   viewer?: React.ReactNode
@@ -355,6 +385,7 @@ export function StepPage({
   tabs,
   progress,
   step,
+  nextAction,
   sections,
   viewer,
   className,
@@ -370,6 +401,7 @@ export function StepPage({
       <div data-shape-slot="main" className="flex min-w-0 flex-col gap-2">
         {step}
       </div>
+      {nextAction && <div data-shape-slot="nextAction">{nextAction}</div>}
       <ShapeSections sections={sections} />
       {viewer}
     </div>
@@ -388,6 +420,8 @@ export interface ReadingPageProps {
   body: React.ReactNode
   /** `SectionStepBar` at the end of the section the reader is in. */
   stepBar?: React.ReactNode
+  /** R-Next (ladder level 3): `NextAction` following the reading body. */
+  nextAction?: React.ReactNode
   /** Everything else (About this lesson, references), as named closed sections after the text. */
   sections?: ShapeSection[]
   /** `RelatedPanel` at the foot. */
@@ -402,6 +436,7 @@ export function ReadingPage({
   contents,
   body,
   stepBar,
+  nextAction,
   sections,
   related,
   viewer,
@@ -423,6 +458,7 @@ export function ReadingPage({
           {stepBar}
         </div>
       </div>
+      {nextAction && <div data-shape-slot="nextAction">{nextAction}</div>}
       <ShapeSections sections={sections} />
       {related}
       {viewer}

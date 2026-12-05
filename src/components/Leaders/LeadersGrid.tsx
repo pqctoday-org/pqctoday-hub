@@ -53,9 +53,11 @@ import {
   FacetColumn,
   FilterRow,
   KnowledgeRecordViewer,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   NoticeLine,
   PageHeader,
   RecordList,
@@ -77,6 +79,7 @@ import {
   leaderTag,
   leaderViewerExtra,
 } from './leadersPageParts'
+import { PILOT_COMMUNITY } from '@/data/pilotGrammarCopy'
 
 type FilterKey = 'region' | 'country' | 'sector' | 'category'
 
@@ -932,9 +935,9 @@ export const LeadersGrid = ({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Community"
       title="Community"
-      summary="People appearing in post-quantum research, standards, policy and implementation sources."
+      decision={PILOT_COMMUNITY.decision}
+      takeaway={PILOT_COMMUNITY.takeaway}
       count={{ value: total, unit: total === 1 ? 'person' : 'people' }}
       forYou={forYou}
       titleClassName="page-title"
@@ -1114,6 +1117,15 @@ export const LeadersGrid = ({
         className={cn(phoneGutter)}
         header={header}
         notice={notice}
+        learningFrame={
+          simEmbed ? undefined : (
+            <LearningFrame
+              variant="light"
+              establishes={PILOT_COMMUNITY.learningFrame.establishes}
+              doesNot={PILOT_COMMUNITY.learningFrame.doesNot}
+            />
+          )
+        }
         filters={filtersRow}
         activeFilters={{ filters: activeFilters, onClearAll: handleClearAll }}
         tiles={tilesBlock}
@@ -1122,6 +1134,14 @@ export const LeadersGrid = ({
         }
         facetsLabel="Filter the people"
         main={main}
+        nextAction={
+          simEmbed ? undefined : (
+            <NextAction
+              hubStep={PILOT_COMMUNITY.nextAction.hubStep}
+              ownToolsStep={PILOT_COMMUNITY.nextAction.ownToolsStep}
+            />
+          )
+        }
         sections={sections}
         viewer={
           <KnowledgeRecordViewer

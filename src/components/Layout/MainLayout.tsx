@@ -37,8 +37,6 @@ const WhatsNewModal = React.lazy(() =>
   import('../ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal }))
 )
 import { DisclaimerModal } from '../ui/DisclaimerModal'
-import { AchievementToast } from '../ui/AchievementToast'
-import { PhaseCompletionToast } from '../ui/PhaseCompletionToast'
 import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
@@ -1689,17 +1687,8 @@ export const MainLayout = () => {
             <WhatsNewModal />
           </React.Suspense>
 
-          {/* Toast notifications — role="status" so screen readers announce them.
-              A plain <div>'s implicit role is "generic", which prohibits aria-label
-              (axe: aria-prohibited-attr) since a generic element can't have a name. */}
-          <div role="status" aria-live="polite" aria-label="Notifications" aria-atomic="false">
-            {/* Achievement Toast Notification */}
-            <AchievementToast />
-
-            {/* Phase Completion Toast */}
-            <PhaseCompletionToast />
-          </div>
-
+          {/* R-Restraint (Q2): pop-up achievement and phase-completion toasts are retired;
+              badges and path progress stay in place, and steps report inline via CompletionLine. */}
           {/* First-visit Guided Tour */}
           <GuidedTour />
         </div>

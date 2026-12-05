@@ -20,6 +20,8 @@ import {
   CheckYourself,
   EmptyState,
   ForYouLine,
+  LearningFrame,
+  NextAction,
   NextCards,
   NoticeLine,
   HowItRunsChip,
@@ -53,6 +55,7 @@ import { ToolEvidenceNotice } from '@/components/ui/ToolEvidenceNotice'
 import { byRecord, useRevisions } from '@/hooks/useRevisions'
 import { playgroundToolRelations } from '@/data/toolRelations'
 import { EVIDENCE_BUNDLE_LINK } from '@/data/runTools'
+import { PILOT_HYBRID_ENCRYPT } from '@/data/pilotGrammarCopy'
 import { runManifestSaveRequest } from '@/services/runEvidence'
 import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
@@ -195,11 +198,14 @@ function ToolHeader({
   const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
   const details = `**Tool:** ${name}\n**Category:** ${category}`
+  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
   return (
     <PageHeader
       titleClassName="page-title"
       breadcrumb={[{ label: 'Playground', href: '/playground' }, { label: category }]}
       title={name}
+      decision={pilotHybrid?.decision}
+      takeaway={pilotHybrid?.takeaway}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
         module ? (
@@ -686,6 +692,7 @@ export function PlaygroundToolFrame({
   if (!exitInLayout && has('T11')) {
     sections.push({
       id: 'next-and-related',
+      level: 'related',
       title: 'Next step and related content',
       summary: 'Where this tool leads and what else covers it',
       content: (
@@ -699,11 +706,30 @@ export function PlaygroundToolFrame({
   if (has('T11')) {
     sections.push({
       id: 'production-capabilities',
+      level: 'limits',
       title: 'Production tool capabilities and verification',
       summary: 'What this sample check establishes and what to require in production',
       content: <PlaygroundCapabilityBanner toolId={toolId} bare />,
     })
   }
+
+  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
+  const outputSlot = pilotHybrid ? (
+    <div className="flex flex-col gap-4">
+      {slots.T7}
+      <LearningFrame
+        shows={pilotHybrid.learningFrame.shows}
+        limits={pilotHybrid.learningFrame.limits}
+        withYourTools={pilotHybrid.learningFrame.withYourTools}
+      />
+      <NextAction
+        hubStep={pilotHybrid.nextAction.hubStep}
+        ownToolsStep={pilotHybrid.nextAction.ownToolsStep}
+      />
+    </div>
+  ) : (
+    slots.T7
+  )
 
   return (
     <ToolSessionProvider value={session}>
@@ -718,7 +744,7 @@ export function PlaygroundToolFrame({
         tabs={slots.T4}
         setup={slots.T5}
         run={slots.T6}
-        output={slots.T7}
+        output={outputSlot}
         checks={slots.T8}
         panel={slots.T9}
         checkYourself={slots.T10}

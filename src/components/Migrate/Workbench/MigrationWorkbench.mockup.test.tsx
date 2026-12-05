@@ -29,9 +29,9 @@ beforeEach(() => {
 })
 
 describe('Migrate, Replace what you own', () => {
-  it('header: eyebrow, the count of records, For-you line, notice line', () => {
+  it('header: decision, takeaway, the count of records, For-you line, notice line', () => {
     renderAt()
-    expect(screen.getByText('Migrate')).toHaveClass('type-eyebrow')
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(
       screen.getByText(`${softwareData.length.toLocaleString('en-GB')} records`)
     ).toHaveAttribute('data-chip-count')
@@ -58,11 +58,11 @@ describe('Migrate, Replace what you own', () => {
     expect(screen.getByRole('tab', { name: /^Plan/, selected: true })).toHaveFocus()
   })
 
-  it('the lens row names the role pill and, once, what is not mapped', () => {
+  it('the lens row names the role pill and keeps unmapped lenses out of the top filter bar', () => {
     renderAt()
     const lens = within(screen.getByRole('group', { name: 'Lens' }))
     expect(lens.getByRole('button', { name: /Role/ })).toHaveTextContent('Security Architect')
-    expect(lens.getByText(/Not mapped: .*Industry/)).toBeInTheDocument()
+    expect(lens.queryByText(/Not mapped:/)).toBeNull()
   })
 
   it('role narrowing is on for the reader\'s role and "All roles" clears it', () => {

@@ -16,6 +16,7 @@ import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { LEARN_SECTIONS, MODULE_TO_TRACK } from '../moduleData'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
+import { PILOT_PQC_101 } from '@/data/pilotGrammarCopy'
 
 export interface LessonHeaderProps {
   moduleId: string
@@ -103,14 +104,20 @@ export function useLessonHeader({
     </div>
   )
 
+  const pilot101 = moduleId === 'pqc-101' ? PILOT_PQC_101 : undefined
+
   return {
     header: (
       <PageHeader
         breadcrumb={crumbs}
-        eyebrow={stage ? `Learn · ${stage}` : track ? `Learn · ${track}` : undefined}
+        eyebrow={
+          pilot101 ? undefined : stage ? `Learn · ${stage}` : track ? `Learn · ${track}` : undefined
+        }
         title={title}
         titleClassName="page-title"
-        summary={description}
+        decision={pilot101?.decision}
+        takeaway={pilot101?.takeaway}
+        summary={pilot101 ? undefined : description}
         count={
           sections ? { value: sections, unit: sections === 1 ? 'section' : 'sections' } : undefined
         }
@@ -118,6 +125,6 @@ export function useLessonHeader({
       />
     ),
     journey: hideJourney ? null : <ModuleJourneyHeader moduleId={moduleId} />,
-    about: { id: 'about-this-lesson', title: 'About this lesson', content: about },
+    about: { id: 'about-this-lesson', level: 'limits', title: 'About this lesson', content: about },
   }
 }

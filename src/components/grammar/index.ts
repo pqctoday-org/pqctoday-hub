@@ -361,7 +361,24 @@ export {
 export { PinSaveOnPhoneContext } from './tool/components'
 
 // Closed sections (decision 115) and the four page shapes (decisions 113 to 116)
-export { ClosedSection, type ClosedSectionProps } from './ClosedSection'
+export {
+  ClosedSection,
+  LADDER_LABELS,
+  LADDER_ORDER,
+  type ClosedSectionProps,
+  type LadderLevel,
+} from './ClosedSection'
+export {
+  CompletionLine,
+  LearningFrame,
+  NextAction,
+  type CompletionLineProps,
+  type FullLearningFrameProps,
+  type LearningFrameProps,
+  type LightLearningFrameProps,
+  type NextActionProps,
+  type NextActionStep,
+} from './LearningFrame'
 export {
   ActiveFilters,
   FIRST_SCREEN_SLOTS,
