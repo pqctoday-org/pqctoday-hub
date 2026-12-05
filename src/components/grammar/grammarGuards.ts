@@ -78,7 +78,7 @@ export function colourFindings(file: string): Finding[] {
 }
 
 const HEADING_SIZE = /\btext-(?:xs|sm|base|lg|xl|[2-9]xl|\[\d+(?:\.\d+)?(?:px|rem|em)\])/
-/** h1 to h3 elements that set their own size (a class or a font-size style) instead of a grammar type style. */
+/** h1 to h6 and CardTitle elements that set their own size (a class or a font-size style) instead of a grammar type style. */
 export function headingSizeFindings(file: string): Finding[] {
   const text = fs.readFileSync(file, 'utf8')
   if (!file.endsWith('.tsx')) return []
@@ -87,7 +87,7 @@ export function headingSizeFindings(file: string): Finding[] {
   const visit = (node: ts.Node) => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText(sf)
-      if (/^h[1-3]$/.test(tag) || tag === 'CardTitle') {
+      if (/^h[1-6]$/.test(tag) || tag === 'CardTitle') {
         for (const attr of node.attributes.properties) {
           if (!ts.isJsxAttribute(attr)) continue
           const name = attr.name.getText(sf)
@@ -125,6 +125,70 @@ export function rawDetailsFindings(file: string): Finding[] {
     ) {
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
       out.push({ file: rel(file), line: line + 1, text: '<details>' })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+const ALLOWED_ANIMATE = new Set(['animate-spin'])
+const ANIMATE_CLASS_RE = /\banimate-[a-z0-9-]+\b/g
+
+/** Decorative `animate-*` classes outside the allowed loading-spinner list (R-Restraint). */
+export function animateClassFindings(file: string): Finding[] {
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  const out: Finding[] = []
+  lines.forEach((raw, i) => {
+    const trimmed = raw.trim()
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return
+    const matches = [...raw.matchAll(ANIMATE_CLASS_RE)].filter((m) => !ALLOWED_ANIMATE.has(m[0]))
+    if (matches.length > 0) {
+      out.push({ file: rel(file), line: i + 1, text: matches.map((m) => m[0]).join(', ') })
+    }
+  })
+  return out
+}
+
+/** Long explanatory `title="..."` tooltips outside glossary components (Q10: tooltips hold glossary definitions only). */
+export function nonGlossaryTooltipFindings(file: string): Finding[] {
+  if (!file.endsWith('.tsx') || /Glossary|InlineTooltip/.test(file)) return []
+  const text = fs.readFileSync(file, 'utf8')
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'title' && node.initializer) {
+      if (ts.isStringLiteral(node.initializer) && node.initializer.text.trim().length > 60) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        out.push({
+          file: rel(file),
+          line: line + 1,
+          text: `title="${node.initializer.text.slice(0, 60)}…"`,
+        })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** `role="dialog"` usages outside the grammar (G3 / R-Depth: dialogs confirm actions only). */
+export function contentDialogFindings(file: string): Finding[] {
+  if (!file.endsWith('.tsx')) return []
+  const text = fs.readFileSync(file, 'utf8')
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sf) === 'role' &&
+      node.initializer &&
+      ts.isStringLiteral(node.initializer) &&
+      node.initializer.text === 'dialog'
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: 'role="dialog"' })
     }
     ts.forEachChild(node, visit)
   }
