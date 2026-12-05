@@ -725,7 +725,7 @@
     "media-drm-pqc": 3,
     "merkle-tree-certs": 5,
     "migration-program": 4,
-    "pqc-101": 4,
+    "pqc-101": 5,
     "network-security-pqc": 6,
     "os-pqc": 5,
     "ot-pqc": 6,
@@ -1808,12 +1808,20 @@
         "label": "PQC Algorithms"
       },
       {
+        "id": "why-now",
+        "label": "Why the Pace Changed in 2026"
+      },
+      {
         "id": "timeline",
         "label": "Global Migration Timeline"
       },
       {
         "id": "readiness",
         "label": "Organizational Readiness"
+      },
+      {
+        "id": "first-actions",
+        "label": "Where to Start"
       },
       {
         "id": "next-steps",
@@ -3410,20 +3418,24 @@
     ],
     "pqc-101": [
       {
-        "id": "algorithm-families",
-        "label": "Algorithm Families"
+        "id": "harvest-exposure",
+        "label": "Is My Data Exposed?"
       },
       {
-        "id": "algorithm-comparison",
-        "label": "Algorithm Comparison"
+        "id": "which-locks-break",
+        "label": "Which Locks Break?"
       },
       {
-        "id": "key-generation",
-        "label": "Key Generation"
+        "id": "replacement-in-action",
+        "label": "See the Replacement Work"
       },
       {
-        "id": "signature-demo",
-        "label": "Signature Demo"
+        "id": "which-deadline",
+        "label": "Which Deadline Applies to Me?"
+      },
+      {
+        "id": "first-six-actions",
+        "label": "The First Six Actions"
       }
     ],
     "network-security-pqc": [

@@ -26,11 +26,11 @@ export const SCENARIO_QUESTIONS: ScenarioQuestion[] = [
   {
     title: 'Hospital Record Archive',
     scenario:
-      'A hospital encrypts patient records with RSA-2048 and stores them for 50 years per regulation. A CRQC (cryptographically relevant quantum computer) is projected to exist within 10–15 years.',
+      'A hospital sends patient records to a long-term archive over network connections whose session keys are established using RSA or ECDH. In this example, the records must stay confidential for decades.',
     question:
-      'Should the hospital migrate its archive encryption now, or wait until quantum computers actually exist?',
+      'Should the hospital move its archive connection key establishment to PQC now, or wait until a sufficiently large, fault-tolerant quantum computer exists?',
     answer:
-      'Migrate now. The data has a 50-year sensitivity window, meaning records encrypted today will still need to be secret in 2075. With a CRQC projected in 10–15 years, adversaries may already be running HNDL attacks — collecting ciphertext today to decrypt later. RSA-2048 must be replaced with a quantum-safe scheme (e.g., AES-256 for symmetric data encryption at rest) before the CRQC window closes.',
+      "Move now. Because the records must remain secret for decades, an adversary running a harvest now, decrypt later (HNDL) attack could record today's network traffic and decrypt it if a sufficiently large, fault-tolerant quantum computer is built later. The hospital should migrate key establishment to ML-KEM (FIPS 203), often starting with a hybrid TLS 1.3 group such as those in RFC 10024. Any traffic already recorded by an adversary cannot be re-protected after the fact.",
     urgency: 'critical',
     industry: 'Healthcare',
   },
@@ -52,18 +52,18 @@ export const SCENARIO_QUESTIONS: ScenarioQuestion[] = [
     question:
       'Which component — the CA root certificate, intermediate CA certificates, or end-entity certificates — is most urgent to migrate to PQC signing, and why?',
     answer:
-      "The CA root certificate is most urgent. It has a 20-year validity window, meaning a root signed today with classical ECDSA could be forged post-quantum before it expires. This module's advice: Intermediate CAs (typically 5–10 years) are next. End-entity leaf certificates with 2-year validity are least urgent by timeline alone. However, all three should be on the migration roadmap: the root and intermediates to ML-DSA (FIPS 204) immediately, and end-entity certificates as part of the rollout. The CA's key-encapsulation (TLS handshake) should also migrate to ML-KEM (FIPS 203) for forward secrecy.",
+      'The Certificate Authority (CA) root certificate is the first priority. Its 20-year validity window means a root signed today with classical ECDSA could still be trusted long enough to face forgery if a sufficiently large, fault-tolerant quantum computer is built before it expires. Intermediate CAs (typically 5 to 10 years) come next, followed by 2-year end-entity certificates. All three belong on the migration roadmap, moving signing to ML-DSA (FIPS 204). In parallel, the servers using those certificates should move their TLS key establishment to ML-KEM (FIPS 203) to protect connections against HNDL.',
     urgency: 'critical',
     industry: 'Finance & Banking',
   },
   {
     title: 'Classified Document Archive',
     scenario:
-      'A government agency encrypted 10 years of classified intelligence reports with RSA-4096 and stores them air-gapped. An adversary nation-state is known to be collecting encrypted government traffic (HNDL program).',
+      'A government agency transmits sensitive reports over network links whose session keys are established with RSA-4096, while the reports themselves are encrypted with AES-256. An adversary is suspected of recording that encrypted traffic under an HNDL program.',
     question:
-      'RSA-4096 is much larger than RSA-2048. Does this buy meaningful extra time against a CRQC?',
+      'RSA-4096 uses a much larger key than RSA-2048. Does a bigger RSA key buy meaningful extra time against a sufficiently large, fault-tolerant quantum computer?',
     answer:
-      "No. Shor's Algorithm breaks RSA regardless of key size — larger moduli increase the number of qubits and gate operations required, but the algorithm still runs in polynomial time. RSA-4096 provides no meaningful quantum-safe margin; it only slows classical attacks. The agency should treat all RSA-encrypted archives as potentially compromised once a CRQC exists and should prioritise re-encrypting the most sensitive records with AES-256 (which only requires doubling key size to resist Grover's) and migrating new communications to ML-KEM.",
+      "No. Shor's algorithm still solves integer factoring efficiently for larger RSA key sizes on a sufficiently large, fault-tolerant quantum computer, so moving from RSA-2048 to RSA-4096 does not solve the quantum threat. The agency should move new key establishment to ML-KEM (FIPS 203). AES-256 used to encrypt the data itself stays, since NIST IR 8547 does not expect a transition away from symmetric ciphers and CNSA 2.0 keeps AES-256.",
     urgency: 'critical',
     industry: 'Government & Defense',
   },
@@ -72,9 +72,9 @@ export const SCENARIO_QUESTIONS: ScenarioQuestion[] = [
     scenario:
       "A cryptocurrency exchange holds customer funds in wallets secured by secp256k1 ECDSA keys (the same curve used by Bitcoin and Ethereum). Funds in 'exposed' addresses (where the public key is on-chain) are particularly vulnerable.",
     question:
-      'Why are exposed on-chain public keys more immediately vulnerable to a CRQC than unexposed (P2PKH) addresses?',
+      'Why would exposed on-chain public keys be more immediately vulnerable to a sufficiently large, fault-tolerant quantum computer than unexposed (P2PKH) addresses?',
     answer:
-      "A P2PKH address only reveals a hash of the public key until the first spend — a CRQC cannot recover a private key from a hash. But once a transaction is broadcast or an address reuses its public key (e.g., exchange hot wallets), the public key is visible on-chain forever. A CRQC running Shor's Algorithm against a known secp256k1 public key can recover the private key directly. Exposed public keys represent an immediate HNDL-equivalent risk: anyone who recorded the blockchain can retroactively attack those addresses once a CRQC exists. Exchanges should migrate to quantum-safe custody solutions before that window opens.",
+      "A P2PKH address only reveals a hash of the public key until the first spend, and a sufficiently large, fault-tolerant quantum computer cannot recover a private key from that hash alone. Once a transaction is broadcast or an address reuses its public key, such as in exchange hot wallets, the public key is visible on-chain permanently. A sufficiently large, fault-tolerant quantum computer running Shor's algorithm against a known secp256k1 public key could recover the private key directly. Exposed public keys therefore create a risk of key recovery and forged transactions if such a computer is built, rather than a decryption risk. Exchanges should plan their move to post-quantum custody solutions before that happens.",
     urgency: 'high',
     industry: 'Blockchain & Crypto',
   },
