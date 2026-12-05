@@ -29,13 +29,27 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
-## [4.230.1] - 2026-12-05
+## [4.231.0] - 2026-12-05
 
-One new member joins the PQC Community page.
+Every page and every Learn lesson now opens with what it helps you decide and the one thing to take away, the 3D Navigate graph gives each kind of record its own shape, the Library adds three new US government post-quantum documents, and a new member joins the PQC Community.
+
+### Added
+
+- **Each kind of record has its own 3D shape in Navigate** [view:/navigate] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Each kind of record in the knowledge graph now has its own 3D shape (shield, gear, chip, book and more) in its usual colour, and on phones the graph gets most of the screen instead of a thin strip, with its Filters, Search and About buttons always in reach.
+- **Every Learn lesson starts with what it helps you decide** [view:/learn] [view:/learn/quiz] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: All 85 lessons now open with the decision they help you make and one key takeaway, and end with two next steps: one on the Hub and one you can do with your own tools. The Quiz and Sponsor pages follow the same layout.
+
+### Changed
+
+- **A clearer, calmer first screen on 32 pages** [view:/] [view:/learn] [view:/assess] [view:/report] [view:/library] [view:/compliance] [view:/algorithms] [view:/threats] [view:/timeline] [view:/migrate] [view:/patents] [view:/leaders] [view:/changelog] [view:/about] [view:/faq] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Home, the eight role boards, the main catalog pages, the Changelog, About, FAQ and more now start with what the page helps you decide and its key takeaway, use shorter notices, and point to a clear next step. Filter rows only show the lenses that apply, the Changelog groups each release into collapsible cards by kind of change, and achievement pop-ups no longer interrupt your reading.
 
 ### Data
 
+- **Three new US government post-quantum documents in the Library** [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Added NSA's December 2026 advisory "Immediate Actions to Push Toward Post-Quantum", the 2 December 2026 joint statement by ONCD, NSA and CISA on recent advances in cryptographic and cybersecurity capabilities, and NSA's 1 October 2026 announcement of post-quantum measures for National Security Systems.
 - **Dr. Alexander Löw joins the PQC Community** [view:/leaders] [persona:executive] [persona:architect]: Added at their own request, with their role as CEO of Data-Warehouse GmbH and their work on PCert, a tool for cryptographic discovery, inventory and risk assessment.
+
+### Security
+
+- **Updated three web libraries with security fixes** [view:/about] [persona:developer] [persona:ops]: Updated DOMPurify, React Router and ws to versions that fix published high-severity advisories; the Software Bill of Materials on the About page lists the new versions.
 
 ## [4.230.0] - 2026-11-28
 
