@@ -53,7 +53,7 @@
 import type { Freshness } from './contentFreshness'
 
 /** ISO date of the last manual update to PROTOCOL_MATRIX below. */
-export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-11-18'
+export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-05'
 
 /**
  * Structured freshness for the content-freshness manifest — pairs the snapshot
@@ -854,9 +854,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'The TLS WG adopted draft-ietf-tls-composite-mldsa on 2026-10-23. The X.509-layer composite-signature dependency is published as RFC 10073 (November 2026).',
+          'The TLS WG adopted draft-ietf-tls-composite-mldsa on 2026-10-23 and started its working group last call on 2026-12-04. The X.509-layer composite-signature dependency is published as RFC 10073 (November 2026).',
         note: 'Three approaches to composite/hybrid signatures for TLS 1.3 are documented: dual-certificate negotiation remains an individual Internet-Draft, the TLS WG has adopted composite ML-DSA for the handshake, and RFC 10073 supplies the X.509-layer construction that TLS profiles.',
         refs: [
           {
@@ -1790,9 +1790,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     dimensions: {
       pureKem: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          "Corrected 2026-10-01: pure ML-KEM for JWE is registered by draft-ietf-jose-hpke-pq-pqt-02 ('I-D Exists', pre-WG-Last-Call) on top of draft-ietf-jose-hpke-encrypt-22 (RFC Editor queue). The previously cited JOSE PQ-KEM draft (jose-pqc-kem) became COSE-only in its -06 revision (2026-07-06).",
+          'Pure ML-KEM for JWE is registered by draft-ietf-jose-hpke-pq-pqt-02, which entered working group last call on 2026-12-04, on top of draft-ietf-jose-hpke-encrypt-22 (RFC Editor queue). The previously cited JOSE PQ-KEM draft (jose-pqc-kem) became COSE-only in its -06 revision (2026-07-06).',
         note: 'Same HPKE construction covers both pure and hybrid KEM modes.',
         refs: [
           {
@@ -1822,9 +1822,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridKem: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          "draft-ietf-jose-hpke-encrypt is in the RFC Editor queue (state 'In Progress', no longer blocked, checked 2026-11-08), but it's algorithm-agnostic HPKE-JOSE plumbing — it doesn't register ML-KEM identifiers. draft-ietf-jose-hpke-pq-pqt is the document that actually does, and it remains at 'I-D Exists' — pre-WG-Last-Call. Real PQC support needs both documents, so this cell tracks the lagging, algorithm-defining one.",
+          "draft-ietf-jose-hpke-encrypt is in the RFC Editor queue (awaiting editor assignment, checked 2026-12-05), but it's algorithm-agnostic HPKE-JOSE plumbing — it doesn't register ML-KEM identifiers. draft-ietf-jose-hpke-pq-pqt is the document that actually does; it entered working group last call on 2026-12-04. Real PQC support needs both documents, so this cell tracks the lagging, algorithm-defining one.",
         note: 'Same HPKE construction covers both pure and hybrid KEM modes.',
         refs: [
           {
@@ -2838,9 +2838,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     dimensions: {
       pureKem: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'ietf-last-call',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01), posted while the draft is in that state. The working group has finished its review and the IESG has not yet started IETF Last Call. Single draft covers all 4 cases',
+          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead. Single draft covers all 4 cases",
         refs: [
           {
             kind: 'draft',
@@ -2853,9 +2853,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridKem: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'ietf-last-call',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
+          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
         note: 'Combiner seeds PQ guarantees into the traditional ciphersuite via the exporter secret.',
         refs: [
           {
@@ -2869,9 +2869,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       pureSig: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'ietf-last-call',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
+          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
         note: 'Cipher suites bundle ML-DSA with the PQ KEM as a paired choice.',
         refs: [
           {
@@ -2885,9 +2885,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'ietf-last-call',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
+          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
         note: 'Hybrid sig path is via session combination; cert-layer composite-sigs lives in the X.509 row.',
         refs: [
           {
@@ -3469,10 +3469,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), is a WG document whose abstract covers TLS 1.3; no DTLS-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not DTLS support by itself.',
-        note: 'Inherits TLS 1.3 — composite ML-DSA is specified for TLS 1.3 only (WG document); reusing the X.509 composite OIDs in DTLS is not a specified DTLS profile.',
+          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), entered working group last call on 2026-12-04; its abstract covers TLS 1.3, and no DTLS-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not DTLS support by itself.',
+        note: 'Inherits TLS 1.3 — composite ML-DSA is specified for TLS 1.3 only (in WG last call); reusing the X.509 composite OIDs in DTLS is not a specified DTLS profile.',
         refs: [
           {
             kind: 'draft',
@@ -3699,10 +3699,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), is a WG document whose abstract covers TLS 1.3; no MACsec-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not MACsec support by itself.',
-        note: 'Inherits TLS 1.3 (EAP-TLS bootstrap) — composite ML-DSA is specified for TLS 1.3 only (WG document); MACsec/MKA has no composite-signature profile of its own.',
+          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), entered working group last call on 2026-12-04; its abstract covers TLS 1.3, and no MACsec-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not MACsec support by itself.',
+        note: 'Inherits TLS 1.3 (EAP-TLS bootstrap) — composite ML-DSA is specified for TLS 1.3 only (in WG last call); MACsec/MKA has no composite-signature profile of its own.',
         refs: [
           {
             kind: 'draft',
