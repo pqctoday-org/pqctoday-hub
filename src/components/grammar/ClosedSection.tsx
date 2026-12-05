@@ -128,7 +128,10 @@ export function ClosedSection({
           )}
         >
           {ladderLevel && (
-            <span className="type-eyebrow shrink-0 rounded-full border border-border px-2 py-0.5 text-heading">
+            <span
+              aria-hidden="true"
+              className="type-eyebrow shrink-0 rounded-full border border-border px-2 py-0.5 text-heading"
+            >
               {/* eslint-disable-next-line security/detect-object-injection -- ladderLevel is a typed union */}
               {LADDER_LABELS[ladderLevel]}
             </span>
