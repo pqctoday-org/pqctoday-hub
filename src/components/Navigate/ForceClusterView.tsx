@@ -66,8 +66,16 @@ import { TourCaption } from './TourCaption'
 import { Button } from '@/components/ui/button'
 import { NavigateGuide, NavigateRelatedPages } from './NavigateGuide'
 import { NAVIGATE_ROLE_START } from './navigateRoleStart'
+import { cn } from '@/lib/utils'
 import { PERSONAS } from '@/data/learningPersonas'
-import { BlockFrame, BlockSkeleton, NoticeLine, PageHeader } from '@/components/grammar'
+import {
+  BlockFrame,
+  BlockSkeleton,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
+  NoticeLine,
+  PageHeader,
+} from '@/components/grammar'
 import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
@@ -2246,11 +2254,18 @@ export function ForceClusterView() {
   )
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
+    // A canvas page in the grammar: compact header on a phone, then the
+    // stage (CANVAS_STAGE), which keeps at least 70% of the screen height.
+    // On a phone the header used to leave the graph a strip about 55px tall.
+    // The column scrolls itself (CANVAS_PAGE_COLUMN): its box ends above the
+    // phone's bottom bar, so the stage's bottom controls stay reachable.
+    <div className={cn(CANVAS_PAGE_COLUMN, 'bg-background')}>
       {/* A compact header above the canvas (decision 98): the page name and the record count
           are visible, and the graph keeps the rest of the screen. */}
       <div className="shrink-0 px-3 pb-2 pt-3 sm:px-4">
         <PageHeader
+          // The summary's words are in "About this graph" (NavigateGuide).
+          phone="compact"
           eyebrow="Navigate"
           title="Navigate: the PQC Today knowledge graph"
           summary="Each node is a hub record; each line is a declared relationship."
@@ -2286,8 +2301,10 @@ export function ForceClusterView() {
         />
         {!loading && (!graph || emptyGraph) && <NavigateRelatedPages persona={selectedPersona} />}
       </div>
-      <div className="relative min-h-0 flex-1">
-        <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
+      <div className={CANVAS_STAGE}>
+        {/* Pinned to the edges, not h-full: this box's height can come from
+            its min-height, which a percentage height can't resolve against. */}
+        <div ref={containerRef} className="absolute inset-0" data-scene-viewport="" />
         {listOnly && graph ? (
           <section
             ref={listRegion}
