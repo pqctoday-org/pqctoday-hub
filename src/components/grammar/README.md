@@ -53,15 +53,15 @@ the enjoyment) · educational feeling · most important information first.
 **Importance ladder (`R-Ladder`).** At every level (page, section, block, row and record viewer),
 information appears in one fixed order:
 
-| Level | What | Default visibility |
-| ----- | ---- | ------------------ |
-| 1 | **Decision and takeaway** for the learner's role | Always visible, without a click |
-| 2 | **The answer**: main list, tool, step or text | Visible |
-| 3 | **Next action** (`R-Next`): one Hub step and one "with your own tools" step | Visible |
-| 4 | **Evidence**: details, breakdowns, tables | Depth ① inline expand or ② closed section |
-| 5 | **Limits and provenance**: what this does not establish, sources, trust | Depth ② closed section or viewer Source & trust |
-| 6 | **Related** records and reading | Depth ② closed section or viewer Related |
-| 7 | **Metadata**: ID, type, dates, revision, unmapped lenses | Last, in small muted text |
+| Level | What                                                                        | Default visibility                              |
+| ----- | --------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1     | **Decision and takeaway** for the learner's role                            | Always visible, without a click                 |
+| 2     | **The answer**: main list, tool, step or text                               | Visible                                         |
+| 3     | **Next action** (`R-Next`): one Hub step and one "with your own tools" step | Visible                                         |
+| 4     | **Evidence**: details, breakdowns, tables                                   | Depth ① inline expand or ② closed section       |
+| 5     | **Limits and provenance**: what this does not establish, sources, trust     | Depth ② closed section or viewer Source & trust |
+| 6     | **Related** records and reading                                             | Depth ② closed section or viewer Related        |
+| 7     | **Metadata**: ID, type, dates, revision, unmapped lenses                    | Last, in small muted text                       |
 
 **First screen (`R-Header`, amends 114).** The header holds the decision line ("Your decision: …")
 and a one-line takeaway (3 px heading-colour bar on the left) on desktop and phone. Area eyebrows
@@ -92,9 +92,9 @@ first** until tagged.
 
 **Learning frame (`R-Frame`).** Every Playground tool, Business tool and workshop sample includes a
 shared `LearningFrame` directly under its result with three required fields drawn from the tool's
-real sample and checks: *What this shows* · *Its limits* · *With your own tools* (never boilerplate;
+real sample and checks: _What this shows_ · _Its limits_ · _With your own tools_ (never boilerplate;
 missing text is flagged as a gap). Catalogue pages (`ListPage`) carry a light variant — one closed
-line under the header/notice: *What this list establishes · What it does not*.
+line under the header/notice: _What this list establishes · What it does not_.
 
 **Restraint (`R-Restraint`).** Pop-up achievement and phase-completion toasts are replaced by an
 inline `CompletionLine` where the step finishes; badges and path progress stay. No decorative
@@ -108,15 +108,15 @@ follows `ToolPage` with framed panels.
 
 Every migrated page is scored in light and dark, desktop (1440 px) and phone (390 px):
 
-| # | Criterion | Target |
-| - | --------- | ------ |
-| 1 | Decision and takeaway visible without a click | 100 % of migrated pages |
-| 2 | Disclosure uses the three depths only (0 raw `<details>`, 0 content dialogs, 0 non-glossary tooltips) | 0 violations |
-| 3 | Clutter (0 sticker-in-sticker nesting; first-screen slots match `R-Header`) | 0 violations |
-| 4 | Restraint (0 pop-up toasts, 0 decorative motion, reduced motion honoured) | 0 violations |
-| 5 | Learning frame present and filled from real sample/checks (0 gap markers) | 100 % of tools/samples; light frame on catalogues |
-| 6 | Ladder order (0 metadata-before-summary or out-of-order section inversions) | 0 inversions |
-| 7 | Task test: automated first-screen check (decision + takeaway inside first viewport, no click) + owner 10-second review of the 16 baseline pages | Passes on all migrated routes; ≤ 10 s |
+| #   | Criterion                                                                                                                                       | Target                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | Decision and takeaway visible without a click                                                                                                   | 100 % of migrated pages                           |
+| 2   | Disclosure uses the three depths only (0 raw `<details>`, 0 content dialogs, 0 non-glossary tooltips)                                           | 0 violations                                      |
+| 3   | Clutter (0 sticker-in-sticker nesting; first-screen slots match `R-Header`)                                                                     | 0 violations                                      |
+| 4   | Restraint (0 pop-up toasts, 0 decorative motion, reduced motion honoured)                                                                       | 0 violations                                      |
+| 5   | Learning frame present and filled from real sample/checks (0 gap markers)                                                                       | 100 % of tools/samples; light frame on catalogues |
+| 6   | Ladder order (0 metadata-before-summary or out-of-order section inversions)                                                                     | 0 inversions                                      |
+| 7   | Task test: automated first-screen check (decision + takeaway inside first viewport, no click) + owner 10-second review of the 16 baseline pages | Passes on all migrated routes; ≤ 10 s             |
 
 ## The four shapes (decision 116)
 
@@ -414,7 +414,7 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
   - `EmptyState` is the dashed tile on one row (bold sentence, muted reason, quiet action), the same tile `BlockFrame` draws.
   - Buttons: the primary hovers to the darker `--primary-hover` (lighter in dark mode, as the board's `--pri-h`), the outline button hovers to `--muted-strong` (the board's `--mut2`); a role button is 20 px (dense 14 px) wide-padded and a quiet one 6 px. Fields: `Input` and `StoryInput` have 16 px corners (the boards), not the pill. New tokens `--primary-hover`, `--muted-strong` and `--fg2` (secondary text, brighter than muted in dark mode), with the Tailwind colours `primary-hover`, `muted-strong` and `fg2`. The page's base text is 14 px on a 1.45 line, as the boards.
 - 4.229.0 (mockup round, planning pages: Migrate, Assess, Report, Command Center). All additions are optional; every earlier prop works as before.
-  - `LensBar`: the dimensions the page's records do not have are named once, in one dashed pill at the end ("Not mapped: Geography, NICE area"), not one pill each.
+  - `LensBar`: renders only mapped/available dimensions in the top filter row; unmapped lenses (Level 7 metadata under `R-Ladder`) are hidden by default (`showNotMapped?: boolean`), and `LensBar` renders nothing when no dimension is available.
   - `BlockFrame` (every block): optional `emptyTitle` (the first sentence of an empty block that has nothing yet: "No backlog yet.") and `emptyAction` (`label` and `onClick` or `href`; an address inside the Hub is a router link).
   - `NoticeLine`: optional `about` (what the content is, before the "not": "a fast-track report from 6 of 13 answers") and `action` (one link or button after the line: "Start assessment").
   - `CardGrid`: cards are compact (3.5 by 3 padding, 12 px gap) and the body is the small muted style, as the mockup cards.

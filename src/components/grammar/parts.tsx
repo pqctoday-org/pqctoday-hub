@@ -389,14 +389,17 @@ export interface LensBarProps {
   pillsLabel?: string
   /** The order of the pills, when a page draws them in another order than the five-dimension default. Dimensions left out follow in the default order. */
   order?: readonly LensDimension[]
-  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for, instead of one pill each. */
+  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for (legacy opt-in; hidden by default under R-Ladder Level 7). */
   groupNotMapped?: boolean
+  /** Explicitly show unmapped dimensions in the bar (default false — Level 7 metadata stays out of the top filter row). */
+  showNotMapped?: boolean
 }
 
 /**
- * The lens row: the word "Lens", then one pill per dimension ("Role ▾") that opens its choices.
- * Only the dimensions the page's records have; the rest named in one dashed "Not mapped: A, B" pill
- * at the end, never a badge on every card.
+ * The lens row: the word "Lens", then one pill per mapped/available dimension ("Role ▾").
+ * Unmapped dimensions are hidden from the top filter row by default (R-Ladder Level 7) so they
+ * never crowd the primary filters or clip the search box. When no dimension is available, the
+ * bar renders nothing.
  */
 export function LensBar({
   dimensions,
@@ -405,6 +408,7 @@ export function LensBar({
   pillsLabel = 'Lens',
   order,
   groupNotMapped,
+  showNotMapped = false,
 }: LensBarProps) {
   // The pills follow `order`; the dimensions it leaves out keep the default order after it.
   const sequence = [...(order ?? []), ...LENS_DIMENSIONS.filter((d) => !order?.includes(d))]
@@ -412,8 +416,8 @@ export function LensBar({
     .map((d) => dimensions.find((x) => x.dimension === d))
     .filter((x): x is LensDimensionState => x !== undefined)
   const ordered = all.filter((d) => d.control || d.available)
-  // The dimensions the page's records do not have are named once, in one dashed pill at the end.
-  const notMapped = all.filter((d) => !d.control && !d.available)
+  const notMapped = showNotMapped ? all.filter((d) => !d.control && !d.available) : []
+  if (ordered.length === 0 && notMapped.length === 0) return null
   return (
     <div
       data-page-part="D"
@@ -580,7 +584,10 @@ export function FilterRow({
       {lens && (
         <div className="contents" data-filter-lens>
           {lens}
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-border max-md:hidden" />
+          <span
+            aria-hidden="true"
+            className="mx-1 hidden h-5 w-px bg-border max-md:hidden [[data-page-part=D]+&]:inline-block"
+          />
         </div>
       )}
       {label && <span className="type-eyebrow text-muted-foreground mr-1">{label}</span>}
@@ -629,8 +636,8 @@ export function FilterRow({
           data-fit-item
           className={cn(
             'relative max-md:w-full',
-            // In the one filter row the search takes what is left at the right, never less than 120 px.
-            lens && 'ml-auto min-w-[120px] max-w-[220px] flex-1 [&>input]:w-full'
+            // In the one filter row the search takes what is left at the right, never less than 180 px.
+            lens && 'ml-auto min-w-[180px] max-w-[260px] flex-1 [&>input]:w-full'
           )}
         >
           <Search

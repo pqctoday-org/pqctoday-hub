@@ -445,31 +445,33 @@ export const ChangelogView = () => {
 
   const header = (
     <PageHeader
-      forYou={forYou}
+      forYou={selectedPersona ? forYou : undefined}
       title="Changelog"
       titleClassName="page-title"
       decision={PILOT_SITE_PAGES.changelog.decision}
       takeaway={PILOT_SITE_PAGES.changelog.takeaway}
-      summary={
-        <>
-          Current version:{' '}
-          <span className="type-code font-bold text-primary-legible">v{version}</span>
-        </>
-      }
       count={{ value: ALL_CHANGELOG_VERSIONS.length, unit: 'releases' }}
     />
   )
 
-  // The notice band: when the data was last updated (trust information); its More holds each
-  // dataset's date, the sponsors' thanks and, for a first-time reader, what this page is.
+  // The notice band: current version + when the data was last updated (trust information); its More
+  // holds each dataset's date, the sponsors' thanks and, for a first-time reader, what this page is.
   const notice = (
     <>
-      {newestData && (
-        <NoticeLine
-          compact
-          text={<>Data last updated {formatDate(newestData, 'day', { relative: false })}</>}
-          more={
-            <div className="flex flex-col gap-3">
+      <NoticeLine
+        compact
+        text={
+          <>
+            Current version{' '}
+            <span className="type-code font-bold text-primary-legible">v{version}</span>
+            {newestData && (
+              <> · Data last updated {formatDate(newestData, 'day', { relative: false })}</>
+            )}
+          </>
+        }
+        more={
+          <div className="flex flex-col gap-3">
+            {newestData && (
               <section aria-label="Data last updated" className="flex flex-wrap items-center gap-2">
                 <span className="type-small text-muted-foreground">Data last updated:</span>
                 {DATA_FRESHNESS.map(({ label, date }) => {
@@ -492,43 +494,43 @@ export const ChangelogView = () => {
                   )
                 })}
               </section>
-              {/* Sponsor thanks — real, wired to src/data/sponsors.ts (the same registry that drives
-                  the /migrate "Sponsor" badge). Renders nothing until a sponsorship actually closes, so
-                  this never displays a name that isn't real. */}
-              {SPONSORS.length > 0 && (
-                <section aria-label="Sponsors" className="flex flex-wrap items-center gap-2">
-                  <span className="type-body flex items-center gap-2 font-semibold">
-                    <Heart size={14} className="shrink-0 text-primary" aria-hidden="true" />
-                    Thank you to our sponsors
-                  </span>
-                  {SPONSORS.map((s) => (
-                    <a
-                      key={s.name}
-                      href={s.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[24px] items-center rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                      aria-label={s.name}
-                    >
-                      <Chip family="category" word={s.name} />
-                    </a>
-                  ))}
-                </section>
-              )}
-              {/* B+ remediation 4.1: a first-time non-technical reader arriving at ~1,150 engineering
-                  entries needs to be told what this page is before it is useful. */}
-              {selectedPersona === 'curious' && (
-                <p className="type-small text-foreground">
-                  This is the engineering record of every change to the site — useful if you want to
-                  check that it is actively maintained, and not somewhere you need to read. The{' '}
-                  <span className="font-semibold">Revisions</span> feed summarises what changed in
-                  the content itself, which is usually the question behind the question.
-                </p>
-              )}
-            </div>
-          }
-        />
-      )}
+            )}
+            {/* Sponsor thanks — real, wired to src/data/sponsors.ts (the same registry that drives
+                the /migrate "Sponsor" badge). Renders nothing until a sponsorship actually closes, so
+                this never displays a name that isn't real. */}
+            {SPONSORS.length > 0 && (
+              <section aria-label="Sponsors" className="flex flex-wrap items-center gap-2">
+                <span className="type-body flex items-center gap-2 font-semibold">
+                  <Heart size={14} className="shrink-0 text-primary" aria-hidden="true" />
+                  Thank you to our sponsors
+                </span>
+                {SPONSORS.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[24px] items-center rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    aria-label={s.name}
+                  >
+                    <Chip family="category" word={s.name} />
+                  </a>
+                ))}
+              </section>
+            )}
+            {/* B+ remediation 4.1: a first-time non-technical reader arriving at ~1,150 engineering
+                entries needs to be told what this page is before it is useful. */}
+            {selectedPersona === 'curious' && (
+              <p className="type-small text-foreground">
+                This is the engineering record of every change to the site — useful if you want to
+                check that it is actively maintained, and not somewhere you need to read. The{' '}
+                <span className="font-semibold">Revisions</span> feed summarises what changed in the
+                content itself, which is usually the question behind the question.
+              </p>
+            )}
+          </div>
+        }
+      />
       {/* B+ remediation 4.1: say what the "For me" filter actually did. A filter that is mostly a
           keyword guess is fine; a filter that hides that fact from the reader is not. */}
       {personaMatchSplit && (
@@ -552,39 +554,35 @@ export const ChangelogView = () => {
     </>
   )
 
-  // The role narrowing shows as the Role pill (decision 47): the reader's role, or All roles.
-  const lensFor = () => (
-    <LensBar
-      groupNotMapped
-      order={['Role']}
-      dimensions={[
-        { dimension: 'NICE area', available: false, options: [], value: null },
-        {
-          dimension: 'Role',
-          available: !!selectedPersona,
-          options: [],
-          value: null,
-          control: selectedPersona ? (
-            <FilterDropdown
-              pill="Role"
-              items={[
-                { id: 'All', label: 'All roles' },
-                { id: selectedPersona, label: PERSONAS[selectedPersona].label },
-              ]}
-              selectedId={personaOnly ? selectedPersona : 'All'}
-              onSelect={(id) => setFilterParam('for-role', id === 'All' ? '' : '1')}
-              defaultLabel="All roles"
-              ariaLabel="Role"
-            />
-          ) : undefined,
-        },
-        { dimension: 'Industry', available: false, options: [], value: null },
-        { dimension: 'Geography', available: false, options: [], value: null },
-        { dimension: 'Proficiency', available: false, options: [], value: null },
-      ]}
-      onChange={() => undefined}
-    />
-  )
+  // The role narrowing shows as the Role pill only when a role is active; unmapped lenses stay hidden.
+  const lensFor = () =>
+    selectedPersona ? (
+      <LensBar
+        order={['Role']}
+        dimensions={[
+          {
+            dimension: 'Role',
+            available: true,
+            options: [],
+            value: null,
+            control: (
+              <FilterDropdown
+                pill="Role"
+                items={[
+                  { id: 'All', label: 'All roles' },
+                  { id: selectedPersona, label: PERSONAS[selectedPersona].label },
+                ]}
+                selectedId={personaOnly ? selectedPersona : 'All'}
+                onSelect={(id) => setFilterParam('for-role', id === 'All' ? '' : '1')}
+                defaultLabel="All roles"
+                ariaLabel="Role"
+              />
+            ),
+          },
+        ]}
+        onChange={() => undefined}
+      />
+    ) : null
 
   const activeFilters: ActiveFilter[] = [
     ...(typeFilter
@@ -651,7 +649,7 @@ export const ChangelogView = () => {
           <select
             value={release}
             onChange={(event) => setFilterParam('release', event.target.value)}
-            className="min-h-touch w-full rounded-full border-2 border-ink bg-card px-3 type-body"
+            className="min-h-touch w-full rounded-lg border border-border bg-card px-3 type-body focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <option value="">All releases</option>
             {release && !ALL_CHANGELOG_VERSIONS.some((entry) => entry.version === release) && (
@@ -687,6 +685,89 @@ export const ChangelogView = () => {
         // releases, e.g. 3.17.2/3.17.1/3.17.0, correctly stays 3 separate visual groups). Two
         // non-adjacent groups can therefore share a date, which made `key={group.date}` alone a
         // real duplicate-key collision.
+        const isActiveGroup = group.versions.some((entry) => entry.version === version)
+        const cardBody = (
+          <>
+            {/* Date header */}
+            <div className="flex flex-col gap-1 border-b border-border pb-3">
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <Heading id={`cl-${idx}`} className="type-block-title">
+                  {formatChangelogDate(group.date)}
+                </Heading>
+                <span className="type-code text-xs text-muted-foreground">{versionLabel}</span>
+                {isActiveGroup && <Chip family="lifecycle" word="Active" />}
+              </div>
+              {groupSummary && <p className="type-body text-muted-foreground">{groupSummary}</p>}
+            </div>
+
+            {/* Merged sections */}
+            {mergedSections.map((section) => {
+              const { Icon, label, textClass } = SECTION_CONFIG[section.type]
+              return (
+                <div key={section.type} className="flex flex-col gap-2">
+                  <Heading
+                    level={4}
+                    className={cn('type-eyebrow flex items-center gap-2', textClass)}
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                    {label}
+                    <span className="type-small ml-auto tabular-nums text-muted-foreground">
+                      {section.entries.length}
+                    </span>
+                  </Heading>
+                  <ul className="flex flex-col gap-2.5">
+                    {section.entries.map((entry, ei) => {
+                      const roleLabels =
+                        entry.meta.personas.length > 0
+                          ? new Set(entry.meta.personas).size >= Object.keys(PERSONA_CONFIG).length
+                            ? ['All roles']
+                            : entry.meta.personas
+                                .map((p) =>
+                                  Object.hasOwn(PERSONA_CONFIG, p)
+                                    ? PERSONA_CONFIG[p].label
+                                    : undefined
+                                )
+                                .filter((l): l is string => Boolean(l))
+                          : []
+                      return (
+                        <li key={ei} className="min-w-0 break-words">
+                          <span className="type-body font-semibold">{cleanTitle(entry.title)}</span>
+                          {/* Quiet inline metadata instead of a row of pill chips (R-Density) */}
+                          {(roleLabels.length > 0 || entry.meta.views.length > 0) && (
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small text-muted-foreground">
+                              {roleLabels.length > 0 && <span>{roleLabels.join(', ')}</span>}
+                              {roleLabels.length > 0 && entry.meta.views.length > 0 && (
+                                <span aria-hidden="true">·</span>
+                              )}
+                              {entry.meta.views.map((viewPath, vi) => (
+                                <span key={viewPath} className="inline-flex items-center gap-1.5">
+                                  {vi > 0 && <span aria-hidden="true">·</span>}
+                                  <Link
+                                    to={viewPath}
+                                    className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                                  >
+                                    {pageWords(viewPath)}
+                                  </Link>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {showDetails && entry.body && (
+                            <div className="prose prose-sm dark:prose-invert mt-1.5 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
+                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {entry.body.replace(/^:\s*/, '')}
+                              </ReactMarkdown>
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )
+            })}
+          </>
+        )
         return (
           <li
             key={`${group.date}-${group.versions[0].version}`}
@@ -707,88 +788,26 @@ export const ChangelogView = () => {
               />
             ))}
 
-            <StickerCard
-              as="section"
-              aria-labelledby={`cl-${idx}`}
-              tone={groupHighlighted ? 'highlight' : 'default'}
-              className="flex flex-col gap-4"
-            >
-              {/* Date header */}
-              <div className="flex flex-col gap-1 border-b border-border pb-3">
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <Heading id={`cl-${idx}`} className="type-block-title">
-                    {formatChangelogDate(group.date)}
-                  </Heading>
-                  <Chip family="category" word={versionLabel} />
-                  {group.versions.some((entry) => entry.version === version) && (
-                    <Chip family="lifecycle" word="Active" />
-                  )}
-                </div>
-                {groupSummary && <p className="type-body text-muted-foreground">{groupSummary}</p>}
-              </div>
-
-              {/* Merged sections */}
-              {mergedSections.map((section) => {
-                const { Icon, label, textClass } = SECTION_CONFIG[section.type]
-                return (
-                  <div key={section.type} className="flex flex-col gap-2">
-                    <Heading
-                      level={4}
-                      className={cn('type-eyebrow flex items-center gap-2', textClass)}
-                    >
-                      <Icon size={14} aria-hidden="true" />
-                      {label}
-                      <span className="type-small ml-auto tabular-nums text-muted-foreground">
-                        {section.entries.length}
-                      </span>
-                    </Heading>
-                    <ul className="flex flex-col gap-2">
-                      {section.entries.map((entry, ei) => (
-                        <li key={ei} className="min-w-0 break-words">
-                          <span className="type-body font-semibold">{cleanTitle(entry.title)}</span>
-                          {/* Who it is for: "all roles" as words, role chips only when it narrows (decision 110) */}
-                          {(entry.meta.personas.length > 0 || entry.meta.views.length > 0) && (
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              {entry.meta.personas.length > 0 &&
-                                (new Set(entry.meta.personas).size >=
-                                Object.keys(PERSONA_CONFIG).length ? (
-                                  <span className="type-small text-muted-foreground">
-                                    For: all roles
-                                  </span>
-                                ) : (
-                                  entry.meta.personas.map((p) => {
-                                    const pConf = Object.hasOwn(PERSONA_CONFIG, p)
-                                      ? PERSONA_CONFIG[p]
-                                      : undefined
-                                    if (!pConf) return null
-                                    return <Chip key={p} family="category" word={pConf.label} />
-                                  })
-                                ))}
-                              {entry.meta.views.map((viewPath) => (
-                                <Link
-                                  key={viewPath}
-                                  to={viewPath}
-                                  className="inline-flex min-h-[24px] items-center rounded-full"
-                                >
-                                  <Chip family="category" word={pageWords(viewPath)} />
-                                </Link>
-                              ))}
-                            </div>
-                          )}
-                          {showDetails && entry.body && (
-                            <div className="prose prose-sm prose-invert mt-1 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
-                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                {entry.body}
-                              </ReactMarkdown>
-                            </div>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )
-              })}
-            </StickerCard>
+            {isActiveGroup ? (
+              <StickerCard
+                as="section"
+                aria-labelledby={`cl-${idx}`}
+                tone={groupHighlighted ? 'highlight' : 'default'}
+                className="flex flex-col gap-4"
+              >
+                {cardBody}
+              </StickerCard>
+            ) : (
+              <section
+                aria-labelledby={`cl-${idx}`}
+                className={cn(
+                  'flex flex-col gap-4 rounded-xl border border-border bg-card p-5',
+                  groupHighlighted && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                )}
+              >
+                {cardBody}
+              </section>
+            )}
           </li>
         )
       })}
@@ -866,7 +885,12 @@ export const ChangelogView = () => {
         value: typeFilter,
         onChange: (slug) => setFilterParam('type', slug ?? ''),
       }}
-      search={{ value: searchQuery, onChange: updateSearch, label: 'Search changelog entries' }}
+      search={{
+        value: searchQuery,
+        onChange: updateSearch,
+        label: 'Search changelog entries',
+        placeholder: 'Search releases…',
+      }}
       activeFilters={{ filters: activeFilters, onClearAll: clearFilters }}
       facets={facets}
       facetsLabel="Filter the releases"
