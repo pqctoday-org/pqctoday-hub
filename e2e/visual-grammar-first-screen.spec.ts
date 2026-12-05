@@ -20,6 +20,11 @@ const MIGRATED_ROUTES: Array<{ name: string; path: string; persona: string | nul
     path: '/playground/hybrid-encrypt',
     persona: 'developer',
   },
+  { name: 'Playground: TLS Simulator', path: '/playground/tls-simulator', persona: 'developer' },
+  { name: 'Playground: PKCS#11 HSM', path: '/playground/hsm', persona: 'ops' },
+  { name: 'Playground: PKI Workshop', path: '/playground/pki-workshop', persona: 'architect' },
+  { name: 'Playground: SLH-DSA', path: '/playground/slh-dsa', persona: 'researcher' },
+  { name: 'OpenSSL Studio', path: '/openssl', persona: 'developer' },
   { name: 'Business Tools', path: '/business/tools', persona: 'architect' },
   {
     name: 'Business Tool: ROI Calculator',

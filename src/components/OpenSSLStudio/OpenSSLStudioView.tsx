@@ -268,9 +268,9 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
       <div className={clsx('h-full flex flex-col animate-fade-in', phoneGutter)}>
         {!embedded && (
           <PageHeader
-            eyebrow="OpenSSL Studio"
             title="OpenSSL Studio"
-            summary="Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly."
+            decision="Your decision: how to run ML-KEM, ML-DSA, SLH-DSA, and X.509 certificate commands with OpenSSL 3.6 before configuring production TLS or PKI."
+            takeaway="Commands execute against real OpenSSL v3.6.3 WebAssembly in your browser — useful for syntax, key/cert sizing, and protocol checks, not FIPS-validated production signing."
             count={{ value: GLOSSARY_ENTRY_COUNT, unit: 'glossary entries' }}
             forYou={forYou}
             titleClassName="page-title"
@@ -280,6 +280,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         {!embedded && (
           <div className="mt-3 mb-3">
             <NoticeLine
+              compact
               text="Educational use only — not a FIPS-validated module."
               more={
                 <p data-testid="openssl-fips-caveat">
