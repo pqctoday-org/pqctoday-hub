@@ -17,6 +17,7 @@ import {
   Chip,
   CheckYourself,
   ForYouLine,
+  LearningFrame,
   NextCards,
   NoticeLine,
   OutputKindChip,
@@ -182,6 +183,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ]}
       title={tool.name}
       titleClassName="page-title"
+      decision={`Your decision: ${withFinalStop(tool.description)}`}
+      takeaway={withFinalStop(tool.goodAnswer)}
       titleAside={
         <>
           <OutputKindChip word={tool.outputKind} />
@@ -246,6 +249,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   // B: the band; what the tool can and cannot establish is folded behind its More.
   const notice = evidence && (
     <NoticeLine
+      compact
       notA={evidence.notA}
       moreLabel="What it can and cannot establish ›"
       more={
@@ -310,6 +314,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const sections: ShapeSection[] = [
     {
       id: 'about-this-tool',
+      level: 'details',
       title: 'About this tool',
       summary: 'What a good answer looks like, a worked example, runtime and privacy',
       content: (
@@ -347,6 +352,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
     },
     {
       id: 'practice-exercise',
+      level: 'evidence',
       title: 'Practice exercise',
       summary: 'Policy scope, algorithm use and retention risk, on a fictional scenario',
       content: (
@@ -357,6 +363,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
     },
     {
       id: 'recommended-resources',
+      level: 'related',
       title: 'Recommended resources',
       summary: 'Examples in this app, authoritative references, the Playground',
       content: <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} bare />,
@@ -365,6 +372,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'production-tool-capabilities',
+            level: 'limits' as const,
             title: 'Production tool capabilities',
             summary: `What to require when you evaluate ${capability.productionToolCategory}`,
             content: <BusinessCapabilityFooter toolId={tool.id} bare />,
@@ -375,6 +383,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'related-content',
+            level: 'related' as const,
             title: 'Related content',
             summary: 'Neighbouring tools and the lesson for this phase',
             count: related.length,
@@ -479,6 +488,20 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                       </ScenarioComparisonProvider>
                     )}
                   </Suspense>
+                  {evidence && (
+                    <div className="mt-4">
+                      <LearningFrame
+                        variant="full"
+                        shows={evidence.proves}
+                        limits={evidence.doesNotProve}
+                        withYourTools={
+                          capability
+                            ? `${capability.evaluationCriteria} (${capability.productionToolCategory}).`
+                            : ''
+                        }
+                      />
+                    </div>
+                  )}
                 </ErrorBoundary>
               )
             }
