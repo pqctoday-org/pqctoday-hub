@@ -31,8 +31,8 @@ const TAKEAWAY_ROWS = [
   {
     layer: '1. Keys & secrets in software',
     delta:
-      'Faster triage of stolen data, generated lures, and endpoint file enumeration (QUIETVAULT); infostealers remain primary bulk threat.',
-    maturity: 'Reported (field) / Demonstrated (2021–23 code studies)',
+      'Faster triage of stolen data and lures; malware that queries an open-weight LLM (PROMPTSTEAL) or on-host AI tools (QUIETVAULT); a largely AI-run espionage campaign that harvested credentials. Infostealers remain the primary bulk threat.',
+    maturity: 'Reported (field & espionage) / Demonstrated (2021–23 code studies)',
     impact: 'High operational credential & token exposure today; zero math break.',
     defence:
       'Push protection, immediate revocation, short-lived OIDC workload identity, endpoint & HSM key isolation.',
@@ -41,11 +41,13 @@ const TAKEAWAY_ROWS = [
   {
     layer: '2. Implementation & protocol flaws',
     delta:
-      'AI-assisted code scanning finding real crypto-library bugs (wolfSSL CVE-2026-5194 in PQC-enabled builds, OpenSSL CVE-2026-45445).',
-    maturity: 'Demonstrated (CVEs/patches) / Reported (AI discovery provenance)',
-    impact: 'Immediate patching priority for PQC & classical crypto libraries.',
+      'Frontier models complete multi-step cyber ranges and scan over 1,000 open-source projects (wolfSSL CVE-2026-5194 in builds with EdDSA or ML-DSA enabled, OpenSSL CVE-2026-45445, over 10,000 Glasswing partner findings); open-weight models trail by about 4–7 months, with removable safeguards.',
+    maturity:
+      'Demonstrated (CVEs/patches, AISI/CAISI ranges) / Reported (AI discovery provenance, Glasswing totals)',
+    impact:
+      'Immediate patching and maintainer-capacity pressure for PQC & classical crypto libraries (about two weeks to patch a high or critical bug).',
     defence:
-      'Reproducible PoCs, human-in-the-loop review, fast patch SLAs, call-site audits for direct FIPS APIs.',
+      'Reproducible PoCs, human-in-the-loop review, fast patch SLAs and capacity, call-site audits for direct FIPS APIs, planning for open-weight parity.',
     link: { label: 'Software Supply Chain PQC (LM-078)', to: '/learn/software-supply-chain-pqc' },
   },
   {
@@ -74,12 +76,13 @@ const TAKEAWAY_ROWS = [
   {
     layer: '5. Mathematical cryptanalysis',
     delta:
-      'Mythos Preview reduced unstandardised HAWK (withdrawn 29 Jul 2026) and sped up 7-round AES-128 MitM (2^105 CP); Gohr/SALSA target reduced or sparse settings.',
-    maturity: 'Demonstrated (HAWK / reduced Speck / sparse LWE) / Reported (7r AES-128)',
+      'Mythos Preview reduced unstandardised HAWK (withdrawn 29 Jul 2026) and sped up 7-round AES-128 MitM (2^105 CP); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography (5 Dec 2026).',
+    maturity:
+      'Demonstrated (HAWK, quantum lattice algorithm, reduced Speck, sparse LWE) / Reported (7r AES-128, 5 Dec statement)',
     impact:
-      'Zero deployed production impact; FIPS 203, 204, 205 and full AES remain unbroken as of 2026-11-21.',
+      'No practical break of FIPS 203, 204, 205 or full AES as of 2026-12-05; reinforces continued migration and algorithm diversity.',
     defence:
-      'Stay on NIST-standardised dense FIPS 203–205, avoid sparse/toy HE secrets, maintain CBOM crypto agility.',
+      'Continue FIPS 203–205 migration at the highest supportable security level, evaluate hybrids on different mathematical foundations, maintain CBOM crypto agility.',
     link: { label: 'Quantum Threats (LM-002)', to: '/learn/quantum-threats' },
   },
 ] as const
@@ -92,27 +95,43 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
       {/* ── 1. two-threats ─────────────────────────────────────────────────── */}
       <LearnSection
         sectionId="two-threats"
-        title="1. Two Threats: Quantum vs AI — and the Capability Rubric"
+        title="1. Two Threats That Now Interact: Quantum and AI — and the Capability Rubric"
         icon={<ShieldAlert size={20} className="text-primary" />}
         defaultOpen
       >
         <p className="text-muted-foreground">
-          Organisations migrating to post-quantum cryptography face two very different threat
-          models. A future cryptanalytically relevant quantum computer (CRQC) targets the underlying
-          algebraic hardness of RSA, ECDSA, EdDSA, and ECDH via Shor&rsquo;s algorithm—the focus of{' '}
+          Organisations migrating to post-quantum cryptography face two threat models that now
+          interact. A future cryptanalytically relevant quantum computer (CRQC) targets the
+          underlying algebraic hardness of RSA, ECDSA, EdDSA, and ECDH via Shor&rsquo;s
+          algorithm—the focus of{' '}
           <Link to="/learn/quantum-threats" className="text-primary hover:underline font-medium">
             Quantum Threats (LM-002)
           </Link>
-          . By contrast, in the evidence reviewed through <strong>2026-11-21</strong>, observed
-          operational incidents involving AI show AI playing a <em>none shown</em>,{' '}
-          <em>not stated</em>, or <em>tool-mediated</em> role in the Binance branches, and an{' '}
-          <em>assisted</em> role (no autonomous key theft) in threat-intelligence reports—while the
-          strongest documented cryptographic deltas cluster around implementation flaws, keys in
-          software, and lab side-channel evaluation, alongside narrow mathematical results that do
-          not break standardised PQC.
+          . In the evidence reviewed through <strong>2026-12-05</strong>, AI&rsquo;s near-term
+          impact still sits in software secrets, implementation flaws, and lab side-channel
+          evaluation. Field cases range from productivity help, through malware that prompts an
+          open-weight model (PROMPTSTEAL), to a largely AI-run espionage campaign that harvested
+          credentials; the Binance branches show a <em>none shown</em>, <em>not stated</em>, or{' '}
+          <em>tool-mediated</em> AI role.
+        </p>
+        <p className="text-muted-foreground">
+          The two threats now meet. An AI model produced a new quantum algorithm for some lattice
+          problems, impractical against ML-KEM and ML-DSA (AI-6.8). AI-laboratory researchers also
+          report undisclosed weaknesses in some deployed cryptography, while stating that
+          NIST&rsquo;s post-quantum standards are not affected (AI-6.9).
         </p>
 
         <ClaimLine id="AI-1.1" chip="Quantum vs PQC Standards Baseline" />
+
+        <h3 className="font-semibold text-foreground">How fast the capability moves</h3>
+        <p className="text-sm text-muted-foreground">
+          Government evaluators now measure whole intrusions, not single tasks. Frontier models
+          complete multi-step attack ranges end to end, and leading open-weight models follow within
+          months, with safeguards that can be removed. That pace shapes every layer below: the time
+          between a capability appearing and attackers having it is shrinking.
+        </p>
+        <ClaimLine id="AI-1.2" chip="Frontier Cyber Ranges (UK AISI)" />
+        <ClaimLine id="AI-1.3" chip="Open-Weight Lag: 4–7 Months" />
 
         <ReadingNote title="How this module evaluates every AI capability claim">
           <p>
@@ -148,8 +167,11 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <Link to="/learn/software-supply-chain-pqc" className="text-primary hover:underline">
             Software Supply Chain PQC (LM-078)
           </Link>
-          ). Observed incident telemetry shows AI providing incremental productivity gains in lures,
-          scripting, and local file enumeration rather than autonomous cryptographic key theft.
+          ). Most observed incident telemetry shows AI providing incremental productivity gains in
+          lures, scripting, and local file enumeration. Two reports go further: malware that queries
+          an open-weight model for commands in live operations, and an espionage campaign in which
+          AI ran most of the work, including credential harvesting. Neither breaks a cryptographic
+          algorithm; both steal the secrets that keys depend on.
         </p>
 
         <h3 className="font-semibold text-foreground">
@@ -204,16 +226,27 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.3" />
 
         <h3 className="font-semibold text-foreground">
+          Malware That Prompts a Model &amp; AI-Run Credential Harvesting
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          QUIETVAULT appears both here and in the Threat Horizons claim above (AI-2.5): it is the
+          same malware family, described by two Google reports.
+        </p>
+        <ClaimLine id="AI-2.7" chip="PROMPTSTEAL (Open-Weight LLM in Live Malware)" />
+        <ClaimLine id="AI-2.8" chip="AI-Run Espionage (80–90%)" />
+
+        <h3 className="font-semibold text-foreground">
           AI-Written Insecure Cryptographic Code (Primary-Source Attribution)
         </h3>
         <p className="text-sm text-muted-foreground">
           Two foundational empirical studies predate FIPS 203–205 (August 2024); extrapolating them
-          to PQC API misuse is <strong>ANALYSIS</strong> as of 2026-11-21. Notice also an important
+          to PQC API misuse is <strong>ANALYSIS</strong> as of 2026-12-05. Notice also an important
           primary-source boundary: Pearce et al. cites OpenAI&rsquo;s Codex technical report
           Appendix G.3 for short RSA keys and AES-ECB mode, while Pearce&rsquo;s own 89-scenario
           benchmark evaluated CWE Top 25 weaknesses (including CWE-522 weak hashing and CWE-798
           hard-coded credentials), and Perry et al. directly evaluated Python symmetric crypto and
-          ECDSA signing with <code>code-davinci-002</code>.
+          ECDSA signing with <code>code-davinci-002</code> (printed as{' '}
+          <code>codex-davinci-002</code> in the paper).
         </p>
         <ClaimLine id="AI-2.6a" />
         <ClaimLine id="AI-2.6b" />
@@ -231,22 +264,25 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           and OpenSSL <code>CVE-2026-45445</code>—demonstrate real defects patched before known
           in-the-wild exploitation, while generic discovery benchmarks (Big Sleep, DARPA AIxCC,
           OSS-Fuzz) show both real bug discovery and the continuing need for fuzzers and human
-          triage. Note that wolfSSL <code>CVE-2026-5194</code> affects ECC/ECDSA verification in{' '}
-          <em>PQC-enabled builds</em> when EdDSA or ML-DSA is also enabled—it is a library-code
-          defect, not a mathematical flaw in ML-DSA.
+          triage. Note that wolfSSL <code>CVE-2026-5194</code> affects ECC/ECDSA verification in
+          builds where EdDSA or ML-DSA is also enabled—it is a library-code defect, not a
+          mathematical flaw in ML-DSA. At scale, discovery now outpaces patching: maintainers, not
+          scanners, set the pace.
         </p>
 
-        <ClaimLine id="AI-3.1a" chip="PQC-Enabled Build Defect" />
+        <ClaimLine id="AI-3.1a" chip="EdDSA / ML-DSA-Enabled Build Defect" />
         <ClaimLine id="AI-3.1b" />
         <ClaimLine id="AI-3.3" chip="Generic Discovery Benchmarks" />
+        <ClaimLine id="AI-3.5" chip="Discovery at Scale vs Patch Capacity" />
 
         <ReadingNote title="Conceptual protocol baseline: PKCS #1 v1.5 padding oracles">
           <p>
             Classic protocol and implementation bug classes—nonce reuse, missing length/OID checks,
             weak RNG seeding, smart-contract validation errors, and padding oracles—remain the
             primary target surface. Bleichenbacher&rsquo;s 1998 attack illustrates why a 1-bit
-            oracle breaks PKCS #1 v1.5 decryption conceptually (and why FIPS 203 mandates
-            constant-time FO implicit rejection); no query construction is taught here.
+            oracle breaks PKCS #1 v1.5 decryption conceptually (and why FIPS 203 specifies
+            Fujisaki–Okamoto implicit rejection in ML-KEM decapsulation, which implementations still
+            have to make side-channel resistant); no query construction is taught here.
           </p>
         </ReadingNote>
         <ClaimLine id="AI-3.4" chip="Conceptual Classical Baseline" />
@@ -309,8 +345,8 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-5.1" chip="Formal Model Checking (Not AI)" />
         <ClaimLine id="AI-5.5" chip="Classical Unwrap Padding Oracle" />
         <ClaimLine id="AI-5.2" chip="PKCS #11 v3.2 Controls" />
-        <ClaimLine id="AI-5.3" chip="Cloud Managed HSM & Audit Logs" />
-        <ClaimLine id="AI-5.4" chip="Hypothesised AI Delta (As-of 2026-11-21)" />
+        <ClaimLine id="AI-5.3" chip="Managed HSM vs Cloud HSM Audit Logs" />
+        <ClaimLine id="AI-5.4" chip="Hypothesised AI Delta (As-of 2026-12-05)" />
       </LearnSection>
 
       {/* ── 6. ai-cryptanalysis ────────────────────────────────────────────── */}
@@ -326,12 +362,17 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           className="space-y-4"
         >
           <p className="text-muted-foreground">
-            Mathematical cryptanalysis with LLMs and neural networks has produced notable published
-            results—especially on an unstandardised signature candidate and on reduced-round or
-            sparse-secret academic benchmarks—yet as of <strong>2026-11-21</strong> none break
-            standardised FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), or full-round
-            AES. Every result below separates mathematical status from AI discovery provenance and
-            states full round/parameter constraints.
+            Mathematical cryptanalysis with LLMs and neural networks has expanded quickly: an
+            unstandardised signature candidate (HAWK, withdrawn), reduced-round and sparse-secret
+            academic benchmarks, an asymptotic quantum algorithm for certain module-lattice problems
+            formally checked in Lean 4, and a 5 Dec 2026 statement in which researchers at Anthropic
+            and OpenAI report undisclosed weaknesses in some of the cryptography that protects the
+            internet. Yet as of <strong>2026-12-05</strong> no reviewed AI-discovered classical or
+            quantum attack practically breaks standardised FIPS 203 (ML-KEM), FIPS 204 (ML-DSA),
+            FIPS 205 (SLH-DSA), or full-round AES, and the 5 Dec statement says NIST&rsquo;s
+            post-quantum standards are not affected. Every result below separates mathematical
+            status from AI discovery provenance, states round or parameter bounds, and flags where
+            details are withheld.
           </p>
           <ClaimLine id="AI-6.0a" chip="HAWK (Withdrawn 29 Jul 2026)" />
           <ClaimLine id="AI-6.0b" chip="7 of 10 Rounds AES-128" />
@@ -345,6 +386,14 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <ClaimLine id="AI-6.2" chip="SALSA (Abstract-Bounded)" />
           <ClaimLine id="AI-6.6" chip="PICANTE, VERDE & SALSA FRESCA" />
           <ClaimLine id="AI-6.3" chip="LWE Benchmarking (Sparse Secrets)" />
+        </ReaderSubsection>
+        <ReaderSubsection
+          subsectionId="ai-cryptanalysis-quantum-lattice-and-dec-5-statement"
+          title="Quantum Lattice Algorithm & the 5 Dec Statement"
+          className="space-y-4"
+        >
+          <ClaimLine id="AI-6.8" chip="Asymptotic Quantum Lattice Algorithm" />
+          <ClaimLine id="AI-6.9" chip="Undisclosed Weaknesses (5 Dec 2026)" />
         </ReaderSubsection>
         <ReaderSubsection
           subsectionId="ai-cryptanalysis-classical-lattice-baseline"
@@ -364,18 +413,28 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         icon={<ShieldCheck size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          Because the real near-term AI delta falls on leaked software secrets, implementation
-          flaws, and physical side-channel evaluation rather than mathematical breaks of FIPS
-          203–205, defences map directly to existing high-assurance engineering controls—augmented
-          with strict verification of AI-generated code and patches. Separate formal verification
-          and memory-safety guarantees from compiled binary side-channel resistance, keep high-value
-          signing and wrapping keys non-exportable inside HSM/KMS boundaries (noting that cloud KMS
-          decrypts plaintext data keys for callers and enclave keys exist in executing memory), and
+          Because the near-term AI delta falls on leaked software secrets, high-volume
+          implementation-bug discovery, and physical side-channel evaluation—while the late-2026
+          mathematical disclosures reinforce rather than overturn NIST&rsquo;s post-quantum
+          standards—defences combine high-assurance engineering with firmer PQC migration
+          discipline. Keep migrating to FIPS 203–205, choose the highest security level each
+          application can support, evaluate hybrids built on different mathematical foundations, and
           maintain a Cryptographic Bill of Materials via{' '}
           <Link to="/learn/cbom" className="text-primary hover:underline">
             CBOM (LM-060)
           </Link>{' '}
-          so vulnerable libraries can be swapped rapidly. AI-agent wallet scoping is taught only in
+          so libraries and algorithms can be swapped quickly. Plan for attackers gaining
+          frontier-level tools sooner, since open-weight models trail the frontier by months.
+        </p>
+        <p className="text-muted-foreground">
+          Pair human-in-the-loop review and realistic patch capacity with clear verification
+          boundaries. Machine-checked Lean 4 proofs remove proof-step errors for formalised
+          mathematics, but whether the formal statements match the papers&rsquo; claims is left for
+          the reader to judge; non-AI formal verification (libcrux) proves functional correctness
+          for a Rust subset, yet compiled-binary side-channel resistance and memory zeroization
+          still need separate verification. Keep high-value signing and wrapping keys non-exportable
+          inside HSM/KMS boundaries (noting that cloud KMS decrypts plaintext data keys for callers
+          and enclave keys exist in executing memory). AI-agent wallet scoping is taught only in
           Module A1 (LM-083) &sect;2c / W6 (optional further reading).
         </p>
 
@@ -383,12 +442,15 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-7.3" chip="LLM Code-Review Limits" />
         <ClaimLine id="AI-7.4" chip="DevSecOps Propagation Risk" />
         <ClaimLine id="AI-7.5" chip="Formal Verification Scope (libcrux)" />
+        <ClaimLine id="AI-7.8" chip="AI-Written Machine-Checked Proofs (Lean 4)" />
+        <ClaimLine id="AI-7.7" chip="Highest Supportable Level + Hybrids" />
+        <ClaimLine id="AI-7.9" chip="Open-Weight Parity (Hypothesised)" />
       </LearnSection>
 
       {/* ── 8. takeaways ───────────────────────────────────────────────────── */}
       <LearnSection
         sectionId="takeaways"
-        title="8. Layer Takeaways & Executive Verdict (As-of 2026-11-21)"
+        title="8. Layer Takeaways & Executive Verdict (As-of 2026-12-05)"
         icon={<Scale size={20} className="text-primary" />}
       >
         <div className="overflow-x-auto">
@@ -423,31 +485,37 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </div>
 
         <ClaimLine id="AI-7.6" chip="Deadlines Assessed" />
-        <ClaimLine id="AI-x" chip="Executive Verdict (ANALYSIS, as-of 2026-11-21)" />
+        <ClaimLine id="AI-x" chip="Executive Verdict (ANALYSIS, as-of 2026-12-05)" />
 
         <ReadingNote title="Role-based decision goals">
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              <strong>Researcher:</strong> Distinguish sparse/reduced SALSA and neural distinguisher
-              benchmarks from dense Module-LWE/Module-SIS in FIPS 203–204, and audit DL-SCA papers
-              for profiling-device access.
+              <strong>Researcher:</strong> Distinguish asymptotic quantum algorithms (AI-6.8),
+              sparse/reduced LWE benchmarks, and statements that name no algorithm (AI-6.9) from
+              practical breaks of dense FIPS 203–204 parameters, and audit DL-SCA papers for
+              profiling-device access.
             </li>
             <li>
-              <strong>Developer:</strong> Eliminate static secrets via push protection and OIDC, and
-              enforce human review and regression tests on AI-assisted and newly written PQC code.
+              <strong>Developer:</strong> Eliminate static secrets via push protection and OIDC,
+              enforce human review and regression tests on AI-assisted code, and audit direct
+              FIPS/library call sites when patching PQC- and classical-enabled builds.
             </li>
             <li>
-              <strong>Architect:</strong> Separate operational IAM/API risks from non-exportable HSM
-              key policies, and maintain CBOM-backed library agility for fast CVE patching.
+              <strong>Architect:</strong> Separate IAM/control-plane risks from non-exportable HSM
+              key policies, select the highest supportable NIST PQC security level, evaluate hybrids
+              built on different mathematical foundations, and maintain CBOM-backed algorithm and
+              library agility.
             </li>
             <li>
-              <strong>Operations:</strong> Prioritise secret scanning, endpoint hardening, and fast
-              cryptographic library patch SLAs (e.g., wolfSSL 5.9.1+ and OpenSSL patch releases).
+              <strong>Operations:</strong> Prioritise secret scanning, endpoint hardening, and
+              cryptographic-library patch capacity, planning for multi-week maintainer lags and for
+              open-weight models reaching today&rsquo;s frontier capability within months.
             </li>
             <li>
               <strong>GRC &amp; Executive:</strong> Classify AI-and-crypto claims into demonstrated
-              / reported / hypothesised; retain NIST IR 8547 (2030/2035) and NSA CNSA 2.0
-              (2027–2035) PQC migration schedules unchanged.
+              / reported / hypothesised without treating undisclosed statements as breaks of a named
+              algorithm; execute the NIST IR 8547 (2030/2035) and NSA CNSA 2.0 (2027/2030/2031)
+              schedules and decide whether earlier action fits your risk.
             </li>
           </ul>
         </ReadingNote>

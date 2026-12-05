@@ -66,7 +66,7 @@ export function generateSyntheticTraceComparison(params: {
       'Clock jitter smears fixed time-window alignment, dropping the naive template score while a shift-tolerant feature remains more resilient—illustrating the intuition behind Cagli et al. (AI-4.1).'
   } else if (maskingOrder >= 2) {
     interpretation =
-      'Higher masking order lowers single-point signal amplitude exponentially, requiring substantially more traces and multivariate feature combination before either toy indicator rises—consistent with Wang et al. (AI-4.2) and PROACT 2025 (AI-4.4).'
+      'Higher masking order lowers single-point signal amplitude in inverse proportion to the order, requiring substantially more traces and multivariate feature combination before either toy indicator rises—consistent with Wang et al. (AI-4.2) and PROACT 2025 (AI-4.4).'
   }
 
   return {

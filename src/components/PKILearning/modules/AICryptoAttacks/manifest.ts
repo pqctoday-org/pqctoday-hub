@@ -4,9 +4,9 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'ai-crypto-attacks',
   whyThisMatters:
-    'Published AI results have weakened an unstandardised candidate (HAWK, withdrawn 29 Jul 2026) and 7-round reduced AES-128, but not FIPS 203/204/205 or full AES; separating real implementation and secret-leakage deltas from overclaimed math breaks keeps patching, key governance, and PQC migration timelines grounded in evidence.',
+    "AI is already speeding up secret theft and bug discovery in cryptographic libraries, open-weight models trail the frontier by only months, and AI has begun to contribute to mathematical and quantum cryptanalysis. NIST's post-quantum standards remain unbroken, so keep migrating: choose higher security levels, stay crypto-agile and patch fast.",
   learnSections: [
-    { id: 'two-threats', label: 'Two Threats: Quantum vs AI' },
+    { id: 'two-threats', label: 'Two Threats That Now Interact' },
     { id: 'keys-in-software', label: 'Keys & Secrets in Software' },
     { id: 'finding-flaws', label: 'Finding Flaws in Crypto Code' },
     { id: 'side-channels', label: 'AI-Enhanced Side Channels' },
