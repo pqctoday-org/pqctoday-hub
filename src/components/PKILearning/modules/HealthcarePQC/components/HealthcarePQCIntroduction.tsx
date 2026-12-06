@@ -720,7 +720,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="type-block-title">Ready to assess healthcare PQC risks?</h3>
+            <h2 className="type-block-title">Ready to assess healthcare PQC risks?</h2>
             <p className="text-sm text-muted-foreground">
               Explore biometric threat assessments, pharma IP exposure calculators, patient privacy
               mapping, device safety simulations, and hospital migration planning in the interactive
