@@ -154,8 +154,11 @@ export class KnowledgeReader {
   recordAt(address: string): KnowledgeRecord | undefined {
     const list = this.byLink.get(address)
     if (!list) return undefined
+    if (list.length === 1) return list[0]
     const top = list.filter((r) => !r.parent)
-    return list.length === 1 ? list[0] : top.length === 1 ? top[0] : undefined
+    if (top.length === 1) return top[0]
+    const pages = top.filter((r) => r.type === 'page')
+    return pages.length === 1 ? pages[0] : undefined
   }
 
   /**

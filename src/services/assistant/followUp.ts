@@ -33,6 +33,12 @@ const FOLLOWUP_LEAD =
 const STRIP_CONNECTOR =
   /^\s*(?:and\s+(?:what\s+about|how\s+about)\s+|what\s+about\s+|how\s+about\s+|and\s+|also\s+|same\s+|now\s+)/i
 
+/** Strips the elliptical lead phrase to confirm a substantive modifier remains. */
+const STRIP_LEAD_FOR_CHECK =
+  /^\s*(?:and\s+(?:what\s+about|how\s+about|for|in|under|on|with)|what\s+about|how\s+about|also\s+(?:for|in|under|about)|same\s+(?:for|in|under)|now\s+(?:for|in|about)|and|also|same|now|for|in|under|with|versus|vs\.?)(?:\s+|$)/i
+
+const INTERROGATIVE_AFTER_PREP = /^(?:what|which|who|when|where|why|how)\b/i
+
 const MAX_FOLLOWUP_WORDS = 7
 
 function cleanTrail(text: string): string {
@@ -45,10 +51,16 @@ function cleanTrail(text: string): string {
 export function isEllipticalFollowUp(question: string): boolean {
   const q = question.trim()
   if (!q) return false
-  const words = q.split(/\s+/).filter(Boolean)
+  const cleaned = cleanTrail(q)
+  if (!cleaned) return false
+  const words = cleaned.split(/\s+/).filter(Boolean)
   if (words.length === 0 || words.length > MAX_FOLLOWUP_WORDS) return false
-  if (STANDALONE_LEAD.test(q)) return false
-  return FOLLOWUP_LEAD.test(q)
+  if (STANDALONE_LEAD.test(cleaned)) return false
+  if (!FOLLOWUP_LEAD.test(cleaned)) return false
+  const remainder = cleanTrail(cleaned.replace(STRIP_LEAD_FOR_CHECK, ''))
+  if (!remainder) return false
+  if (STANDALONE_LEAD.test(remainder) || INTERROGATIVE_AFTER_PREP.test(remainder)) return false
+  return true
 }
 
 export function resolveFollowUp(
@@ -67,7 +79,8 @@ export function resolveFollowUp(
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
   }
 
-  const root = cleanTrail(prior.rootSubject || prior.question)
+  const priorRoot = prior.rootSubject?.trim() || prior.question.trim()
+  const root = cleanTrail(priorRoot)
   const modifier = cleanTrail(question.replace(STRIP_CONNECTOR, ''))
   if (!root || !modifier) {
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
@@ -75,7 +88,7 @@ export function resolveFollowUp(
 
   return {
     effectiveQuestion: `${root} ${modifier}`,
-    carriedSubject: prior.rootSubject || prior.question.trim(),
+    carriedSubject: priorRoot,
     rootSubject: root,
   }
 }
