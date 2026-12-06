@@ -180,7 +180,8 @@ const cases: Case[] = [
       await faas.uncheck()
     },
     before: '| FaaS function payloads | FaaS |',
-    after: 'Unverified',
+    // With FaaS unchecked no service model is left, and the planner's blank state says so.
+    after: '(No matrix cells - pick at least one asset class and one service model in Steps 1-2.)',
     decision:
       'The exercise now excludes FaaS. Record who owns FaaS review if those workloads return to scope.',
   },
