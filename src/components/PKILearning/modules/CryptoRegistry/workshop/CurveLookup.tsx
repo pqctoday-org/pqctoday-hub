@@ -66,7 +66,7 @@ export function CurveLookup() {
                 <CheckCircle2 size={16} /> Resolved to a canonical curve
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{match.curve.name}</span>
+                <span className="type-block-title">{match.curve.name}</span>
                 <span className="type-eyebrow text-muted-foreground">{match.category.name}</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

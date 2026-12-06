@@ -22,6 +22,7 @@ import { SHORT_TITLE_MAX, sourceLabel } from './data/sourceLabel'
 import { VENN } from './data/trustHardwareVenn'
 import {
   CATEGORY_IDS,
+  CATEGORY_NAMES,
   COMBINE_CASES,
   GRID_ROWS,
   SCENARIOS,
@@ -252,12 +253,33 @@ describe('TrustHardwareSelector render', () => {
     }
   })
 
-  it('reveals the sources of a grid row on request', () => {
+  it('lists the sources of each grid question in a fold-out under the table', () => {
     renderStep()
     fireEvent.click(screen.getByRole('button', { name: 'Side-by-side grid' }))
-    expect(screen.queryByText(/Sources for “Where it sits”/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: /Show sources/ })[0])
-    expect(screen.getByText(/Sources for “Where it sits”/)).toBeInTheDocument()
+    const scroller = screen.getByTestId('trust-grid-scroll')
+    expect(within(scroller).queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Sources for “/ })).toHaveLength(GRID_ROWS.length)
+    for (const row of GRID_ROWS) {
+      const item = screen.getByRole('button', { name: `Sources for “${row.label}”` })
+      // Under the table, not above it.
+      expect(scroller.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      fireEvent.click(item)
+      expect(item).toHaveAttribute('aria-expanded', 'true')
+      const panel = document.getElementById(item.getAttribute('aria-controls')!)!
+      for (const id of CATEGORY_IDS) {
+        const { sources } = row.cells[id]
+        if (sources.length === 0) {
+          expect(within(panel).getByText(`${CATEGORY_NAMES[id]}: none to cite`)).toBeInTheDocument()
+        } else {
+          const hrefs = within(panel)
+            .getAllByRole('link')
+            .map((a) => a.getAttribute('href'))
+          for (const src of sources) {
+            expect(hrefs).toContain(`/library?ref=${encodeURIComponent(src)}`)
+          }
+        }
+      }
+    }
   })
 
   it('runs "Pick the right one": check, explain, and move on', () => {

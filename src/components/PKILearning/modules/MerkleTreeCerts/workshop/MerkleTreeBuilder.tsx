@@ -536,21 +536,19 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{stats.depth}</div>
+              <div className="type-stat">{stats.depth}</div>
               <div className="type-small text-muted-foreground">Tree Height</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{stats.leafCount}</div>
+              <div className="type-stat">{stats.leafCount}</div>
               <div className="type-small text-muted-foreground">Leaves</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-success/30 text-center">
-              <div className="text-lg font-bold text-success">{formatBytes(stats.proofBytes)}</div>
+              <div className="type-stat text-success">{formatBytes(stats.proofBytes)}</div>
               <div className="type-small text-muted-foreground">Longest Inclusion Proof</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-destructive/30 text-center">
-              <div className="text-lg font-bold text-destructive">
-                {formatBytes(stats.chainSigBytes)}
-              </div>
+              <div className="type-stat text-destructive">{formatBytes(stats.chainSigBytes)}</div>
               <div className="type-small text-muted-foreground">
                 2&times; ML-DSA-44 certificate sigs
               </div>

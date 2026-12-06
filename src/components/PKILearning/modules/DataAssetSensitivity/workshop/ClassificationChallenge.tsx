@@ -279,7 +279,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
           }`}
         >
           <p
-            className={`text-2xl font-bold ${
+            className={`type-stat ${
               correct >= 8
                 ? 'text-status-success'
                 : correct >= 5

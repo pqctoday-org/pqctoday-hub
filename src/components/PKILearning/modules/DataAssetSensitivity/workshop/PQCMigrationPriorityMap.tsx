@@ -339,7 +339,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
               key={band}
               className={`rounded-lg p-3 border ${bgClass} ${borderClass} text-center`}
             >
-              <p className={`text-2xl font-bold ${colorClass}`}>
+              <p className={`type-stat ${colorClass}`}>
                 {bandCounts[band as keyof typeof bandCounts]}
               </p>
               <p className={`text-xs font-bold ${colorClass}`}>{band}</p>

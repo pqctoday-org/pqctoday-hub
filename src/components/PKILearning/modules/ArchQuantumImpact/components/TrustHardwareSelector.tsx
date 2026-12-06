@@ -2,8 +2,9 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, CircleHelp } from 'lucide-react'
+import { ArrowRight, CheckCircle2, CircleHelp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 import {
   CATEGORY_IDS,
   CATEGORY_NAMES,
@@ -116,15 +117,6 @@ const CardsView: React.FC = () => (
 // ---- Grid -----------------------------------------------------------------------------------
 
 const GridView: React.FC = () => {
-  const [openRows, setOpenRows] = useState<Set<string>>(new Set())
-  const toggle = (id: string) =>
-    setOpenRows((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -171,7 +163,6 @@ const GridView: React.FC = () => {
           </thead>
           <tbody>
             {GRID_ROWS.map((row) => {
-              const open = openRows.has(row.id)
               return (
                 <React.Fragment key={row.id}>
                   <tr className="align-top">
@@ -180,25 +171,6 @@ const GridView: React.FC = () => {
                       className="sticky left-0 z-10 bg-background border-t border-border border-r text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none align-top type-small md:text-xs font-semibold text-foreground"
                     >
                       <span className="block">{row.label}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-1 h-auto px-0 py-1 type-small text-primary whitespace-normal"
-                        aria-expanded={open}
-                        aria-label={`${open ? 'Hide' : 'Show'} sources for ${row.label}`}
-                        onClick={() => toggle(row.id)}
-                      >
-                        {open ? (
-                          <>
-                            Hide sources <ChevronUp size={12} className="ml-1" aria-hidden="true" />
-                          </>
-                        ) : (
-                          <>
-                            Show sources{' '}
-                            <ChevronDown size={12} className="ml-1" aria-hidden="true" />
-                          </>
-                        )}
-                      </Button>
                     </th>
                     {CATEGORY_IDS.map((id) => {
                       const cell = row.cells[id]
@@ -223,30 +195,35 @@ const GridView: React.FC = () => {
                       )
                     })}
                   </tr>
-                  {open && (
-                    <tr>
-                      <td className="sticky left-0 z-10 bg-muted border-t border-border border-r p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none type-small text-muted-foreground">
-                        Sources for “{row.label}”
-                      </td>
-                      {CATEGORY_IDS.map((id) => (
-                        <td key={id} className="bg-muted border-t border-border p-3 align-top">
-                          {row.cells[id].sources.length > 0 ? (
-                            <SourceList ids={row.cells[id].sources} label={CATEGORY_NAMES[id]} />
-                          ) : (
-                            <span className="type-small text-muted-foreground">
-                              {CATEGORY_NAMES[id]}: none to cite
-                            </span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
                 </React.Fragment>
               )
             })}
           </tbody>
         </table>
       </div>
+      <AccordionGroup
+        title="Sources for each question"
+        hideTitle
+        items={GRID_ROWS.map((row) => ({
+          id: row.id,
+          title: <>Sources for “{row.label}”</>,
+          content: (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {CATEGORY_IDS.map((id) => (
+                <div key={id}>
+                  {row.cells[id].sources.length > 0 ? (
+                    <SourceList ids={row.cells[id].sources} label={CATEGORY_NAMES[id]} />
+                  ) : (
+                    <span className="type-small text-muted-foreground">
+                      {CATEGORY_NAMES[id]}: none to cite
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ),
+        }))}
+      />
       <p className="text-xs text-muted-foreground max-w-3xl">{GRID_FOOTNOTE.text}</p>
     </div>
   )

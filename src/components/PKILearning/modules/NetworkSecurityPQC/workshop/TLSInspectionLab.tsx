@@ -274,7 +274,7 @@ export const TLSInspectionLab: React.FC = () => {
           )}
           {inspectionMode === 'passthrough' && (
             <div className="bg-success/5 rounded-lg p-3 border border-success/30 text-center">
-              <div className="text-lg font-bold text-status-success">Pass-through</div>
+              <div className="type-block-title text-status-success">Pass-through</div>
               <div className="type-small text-muted-foreground">No Inspection Overhead</div>
             </div>
           )}

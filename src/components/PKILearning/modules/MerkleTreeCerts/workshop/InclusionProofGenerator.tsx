@@ -437,13 +437,11 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
               {/* Size comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-success/10 rounded-lg p-3 border border-success/20 text-center">
-                  <div className="text-lg font-bold text-success">
-                    {formatBytes(proof.proofSizeBytes)}
-                  </div>
+                  <div className="type-stat text-success">{formatBytes(proof.proofSizeBytes)}</div>
                   <div className="type-small text-muted-foreground">MTC inclusion proof</div>
                 </div>
                 <div className="bg-destructive/10 rounded-lg p-3 border border-destructive/20 text-center">
-                  <div className="text-lg font-bold text-destructive">{formatBytes(2420 * 2)}</div>
+                  <div className="type-stat text-destructive">{formatBytes(2420 * 2)}</div>
                   <div className="type-small text-muted-foreground">
                     2&times; ML-DSA-44 certificate sigs it replaces (leaf + intermediate;
                     CertificateVerify is still sent)

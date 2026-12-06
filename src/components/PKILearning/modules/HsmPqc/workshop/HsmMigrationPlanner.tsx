@@ -380,7 +380,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           {/* Estimated Total Time */}
           <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
             <h5 className="type-block-title mb-1">Illustrative Upgrade Timing ({hsmCount} HSMs)</h5>
-            <p className="text-lg font-bold text-primary">{estimateTotalTime}</p>
+            <p className="type-stat">{estimateTotalTime}</p>
             <p className="text-xs text-muted-foreground mt-1">
               This arithmetic assumes one-at-a-time upgrades; it does not establish that other
               devices can carry the workload or that a one-device fleet remains available. Check
