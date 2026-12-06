@@ -421,9 +421,7 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Dated, sourced figures */}
               <div className="text-xs text-muted-foreground space-y-1">
-                <h4 className="type-block-title font-medium text-secondary">
-                  Figures and their scope
-                </h4>
+                <h4 className="type-block-title">Figures and their scope</h4>
                 <p>
                   <span className="font-medium text-foreground">Cards:</span>{' '}
                   {net.figures.cards.scope}

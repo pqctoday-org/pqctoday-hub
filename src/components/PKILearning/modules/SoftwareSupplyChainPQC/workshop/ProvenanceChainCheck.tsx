@@ -39,7 +39,7 @@ export const ProvenanceChainCheck = () => {
 
       {STAGES.map((s) => (
         <section key={s.id} className="glass-panel p-6 space-y-3">
-          <h4 className="font-semibold text-foreground">{s.title}</h4>
+          <h4 className="type-block-title">{s.title}</h4>
 
           {s.claims.map((c) => (
             <ClaimLine key={c} id={c} />

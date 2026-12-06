@@ -136,7 +136,7 @@ export const InfrastructureSelector: React.FC = () => {
                 >
                   <Icon size={18} />
                 </div>
-                <h3 className="font-semibold text-foreground">{layer.label}</h3>
+                <h3 className="type-block-title">{layer.label}</h3>
                 <span className="text-xs text-muted-foreground">
                   {items.length} product{items.length !== 1 ? 's' : ''}
                 </span>

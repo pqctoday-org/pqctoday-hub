@@ -184,9 +184,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
               key={result.algorithm}
               className="min-w-0 space-y-2 rounded-lg border border-border p-3"
             >
-              <h4 className="type-block-title font-medium">
-                {result.algorithm} public sample artifacts
-              </h4>
+              <h4 className="type-block-title">{result.algorithm} public sample artifacts</h4>
               <p className="text-xs break-words">
                 {result.verification}. This configured sample check is not production trust or
                 deployment evidence. Measurements below remain a snapshot of these exact artifacts

@@ -93,7 +93,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-2">Guided Exercises</h3>
+        <h3 className="type-block-title mb-2">Guided Exercises</h3>
         <p className="text-muted-foreground text-sm">
           Each exercise guides you through a realistic scenario using the interactive workshop
           steps. Work through them in order for the best learning progression, or jump to the
@@ -106,7 +106,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-start gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-3">
-                <h3 className="font-bold text-foreground">{scenario.title}</h3>
+                <h3 className="type-block-title">{scenario.title}</h3>
                 <Chip family="category" word={scenario.badge} />
               </div>
 

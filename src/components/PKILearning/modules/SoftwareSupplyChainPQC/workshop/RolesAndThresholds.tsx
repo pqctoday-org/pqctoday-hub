@@ -133,7 +133,7 @@ export const RolesAndThresholds = () => {
             return (
               <section key={r.id} className="glass-panel p-6 space-y-3" aria-live="polite">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-semibold text-foreground">{r.name} role</h4>
+                  <h4 className="type-block-title">{r.name} role</h4>
                   <span
                     className={`text-xs px-2 py-1 rounded border font-bold flex items-center gap-1 ${
                       can

@@ -77,7 +77,7 @@ export const QuantumThreatTimeline: React.FC = () => {
           { name: 'Authenticity windows', counts: assessment.authenticity },
         ].map(({ name, counts }) => (
           <section key={name} aria-label={name} className="glass-panel p-4 space-y-1">
-            <h4 className="font-bold">{name}</h4>
+            <h4 className="type-block-title">{name}</h4>
             <p className="text-xs text-muted-foreground">
               {counts.total} explicitly modeled windows
             </p>
@@ -144,9 +144,7 @@ export const QuantumThreatTimeline: React.FC = () => {
         </table>
       </div>
       <div className="glass-panel p-4 space-y-2 text-xs text-muted-foreground">
-        <h4 className="font-bold text-foreground">
-          Interpret the cohort, then reassess ongoing issuance
-        </h4>
+        <h4 className="type-block-title">Interpret the cohort, then reassess ongoing issuance</h4>
         <p>
           A short certificate window does not shorten a separately stated payload-confidentiality
           window. TLS payload confidentiality concerns key exchange, not certificate signing. An end

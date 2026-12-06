@@ -166,7 +166,7 @@ export const PQCSupportMatrix: React.FC = () => {
             <div className="glass-panel p-4 border-l-4 border-primary">
               <div className="flex items-start justify-between">
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h4 className="type-block-title">
                     {CRYPTO_APIS.find((a) => a.id === selectedCell.apiId)?.name} ×{' '}
                     {PQC_ALGORITHMS.find((a) => a.id === selectedCell.algorithmId)?.label}
                   </h4>

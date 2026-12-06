@@ -94,7 +94,7 @@ export function CoveragePlanner() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <ClipboardCheck size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Plan verification coverage</h3>
+          <h3 className="type-block-title">Plan verification coverage</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Verify every Tier-1 system. This planning example spreads each lower tier evenly across

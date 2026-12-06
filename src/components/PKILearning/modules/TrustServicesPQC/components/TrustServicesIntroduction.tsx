@@ -178,7 +178,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </p>
         {SUPERSESSION_PAIRS.map((p) => (
           <div key={p.family} className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-            <h4 className="font-semibold text-foreground">{p.family}</h4>
+            <h4 className="type-block-title">{p.family}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="p-3 rounded-lg bg-background border border-border">
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -206,7 +206,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         ))}
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-          <h4 className="font-semibold text-foreground">Hybrid signatures, the European rule</h4>
+          <h4 className="type-block-title">Hybrid signatures, the European rule</h4>
           <p className="text-sm text-muted-foreground">{HYBRID_RULE.requirement}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

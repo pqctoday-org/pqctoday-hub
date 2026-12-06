@@ -38,7 +38,7 @@ export const FpkiProfilePair = () => (
         const p = FPKI_PROFILE_PAIR[key]
         return (
           <section key={key} className={`glass-panel p-5 border ${tone}`}>
-            <h4 className="font-semibold">{p.label}</h4>
+            <h4 className="type-block-title">{p.label}</h4>
             <p className="mt-1 text-xs text-muted-foreground">{p.status}</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div>

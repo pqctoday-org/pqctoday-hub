@@ -35,7 +35,7 @@ export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }
   children,
 }) => (
   <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-    <h3 className="font-semibold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Info size={16} /> {title}
     </h3>
     <div className="text-sm text-muted-foreground space-y-2">{children}</div>

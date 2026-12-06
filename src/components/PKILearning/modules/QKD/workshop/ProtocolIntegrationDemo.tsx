@@ -137,9 +137,7 @@ const TLSPanel: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-2">
           <ShieldCheck size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">
-            TLS 1.3 — Executed Importer Mechanics Sample
-          </h3>
+          <h3 className="type-block-title">TLS 1.3 — Executed Importer Mechanics Sample</h3>
           <a
             href="https://datatracker.ietf.org/doc/html/rfc9258"
             target="_blank"
@@ -441,7 +439,7 @@ const IKEv2Panel: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <Wifi size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">
+          <h3 className="type-block-title">
             IKEv2 / IPsec: SKEYSEED and SK_* with a QKD Key as RFC 8784 PPK
           </h3>
           <a
@@ -701,7 +699,7 @@ const MACsecPanel: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-2">
           <Server size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">MACsec Context — Local HKDF Illustration</h3>
+          <h3 className="type-block-title">MACsec Context — Local HKDF Illustration</h3>
           <a
             href="https://1.ieee802.org/security/802-1ae-2018/"
             target="_blank"
@@ -849,7 +847,7 @@ const SSHPanel: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="glass-panel p-4 space-y-2">
-        <h3 className="font-bold text-foreground">SSH — Complete Exchange-Hash Reference Sample</h3>
+        <h3 className="type-block-title">SSH — Complete Exchange-Hash Reference Sample</h3>
         <p className="text-xs text-muted-foreground">
           Existing conventional profile: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256,
           no compression. Fresh fictional local X25519 keys establish the same K at both endpoints.

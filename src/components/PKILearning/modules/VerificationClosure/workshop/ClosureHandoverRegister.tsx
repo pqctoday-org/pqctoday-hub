@@ -86,9 +86,7 @@ export function ClosureHandoverRegister() {
           </p>
         )}
         <div className="glass-panel p-4">
-          <h3 className="mb-1 font-semibold text-foreground">
-            Sample closure &amp; BAU handover checklist
-          </h3>
+          <h3 className="type-block-title mb-1">Sample closure &amp; BAU handover checklist</h3>
           <p className="text-sm text-muted-foreground">
             Use fictional owners, dates and acknowledgments to explore a closure discussion. This
             draft generates an inspectable sample record below. Save retains it locally; Markdown

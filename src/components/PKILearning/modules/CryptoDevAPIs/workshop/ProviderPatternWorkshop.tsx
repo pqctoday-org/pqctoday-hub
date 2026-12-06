@@ -170,7 +170,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Provider Pattern Explainer */}
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Code2 size={18} className="text-primary" />
           Provider Registration Patterns
         </h3>
@@ -244,7 +244,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Code Examples */}
       <div className="space-y-4">
-        <h3 className="font-bold text-foreground">
+        <h3 className="type-block-title">
           {OPERATION_LABELS[operation]} — Code Examples
           <span className="ml-2 text-sm font-normal text-muted-foreground">
             ({examples.length} APIs)
@@ -286,7 +286,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Key Insight */}
       <div className="glass-panel p-4 border-l-4 border-primary">
-        <h4 className="font-semibold text-primary mb-2">
+        <h4 className="type-block-title mb-2">
           Key Insight: Separate Business Intent from Algorithm Details
         </h4>
         <p className="text-sm text-muted-foreground">

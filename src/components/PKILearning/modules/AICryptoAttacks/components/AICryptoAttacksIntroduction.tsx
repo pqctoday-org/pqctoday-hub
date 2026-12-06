@@ -123,7 +123,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
 
         <ClaimLine id="AI-1.1" chip="Quantum vs PQC Standards Baseline" />
 
-        <h3 className="font-semibold text-foreground">How fast the capability moves</h3>
+        <h3 className="type-block-title">How fast the capability moves</h3>
         <p className="text-sm text-muted-foreground">
           Government evaluators now measure whole intrusions, not single tasks. Frontier models
           complete multi-step attack ranges end to end, and leading open-weight models follow within
@@ -174,7 +174,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           algorithm; both steal the secrets that keys depend on.
         </p>
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Headline vs Incident Detail: Cloud Threat Horizons H1 2026
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -183,7 +183,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </p>
         <ClaimLine id="AI-2.5" chip="Headline vs Detail" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Binance 29 October 2026 Incident: Three Separate Branches (Shared Canonical Record)
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -216,7 +216,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.4b" />
         <ClaimLine id="AI-2.4c" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Infostealers, Threat-Intel Telemetry &amp; Social-Engineering Fraud
         </h3>
         <ClaimLine id="AI-2.1" chip="Infostealer Baseline (Non-AI)" />
@@ -225,7 +225,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.2c" chip="Landing Page Only" />
         <ClaimLine id="AI-2.3" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Malware That Prompts a Model &amp; AI-Run Credential Harvesting
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -235,7 +235,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.7" chip="PROMPTSTEAL (Open-Weight LLM in Live Malware)" />
         <ClaimLine id="AI-2.8" chip="AI-Run Espionage (80–90%)" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           AI-Written Insecure Cryptographic Code (Primary-Source Attribution)
         </h3>
         <p className="text-sm text-muted-foreground">

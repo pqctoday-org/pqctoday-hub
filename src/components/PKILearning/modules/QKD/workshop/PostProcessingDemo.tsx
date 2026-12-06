@@ -342,7 +342,7 @@ export function PostProcessingDemo() {
           )}
           {step === 3 && pair?.matched && (
             <section className="glass-panel p-4 space-y-3" aria-label="Fictional extraction budget">
-              <h3 className="font-semibold">Bounded public-seed extraction mechanics</h3>
+              <h3 className="type-block-title">Bounded public-seed extraction mechanics</h3>
               <p className="text-sm">
                 N = {pair.alice.length} retained bits. H defaults to N when a pair is loaded as an
                 idealized fictional assumption after prefix sampling, not an entropy estimate from
@@ -414,7 +414,7 @@ export function PostProcessingDemo() {
           )}
           {step === 4 && (
             <section className="glass-panel p-4 space-y-3">
-              <h3 className="font-semibold">Separate SHA-256 format example</h3>
+              <h3 className="type-block-title">Separate SHA-256 format example</h3>
               <p className="text-sm">
                 Hash the matched retained sample to a fixed 256-bit digest. This is separate from
                 the bounded extraction above: a digest can exceed its input length and adds no
@@ -427,7 +427,7 @@ export function PostProcessingDemo() {
           )}
           {step === 5 && (
             <section className="glass-panel p-4 space-y-3">
-              <h3 className="font-semibold">Sample HKDF with a random placeholder</h3>
+              <h3 className="type-block-title">Sample HKDF with a random placeholder</h3>
               <p className="text-sm">
                 Combine the 32 B SHA-256 digest with 32 random placeholder bytes using the existing
                 HKDF example. No ML-KEM operation executes, and this does not create a secure hybrid
@@ -441,7 +441,7 @@ export function PostProcessingDemo() {
           )}
           {step === 6 && (
             <section className="glass-panel p-4 space-y-3" aria-label="Sample HKDF result">
-              <h3 className="font-semibold">Sample HKDF Output Calculated</h3>
+              <h3 className="type-block-title">Sample HKDF Output Calculated</h3>
               <p className="text-sm">
                 This separate example uses the 32 B digest and 32 random placeholder bytes, not the
                 bounded extraction output. No ML-KEM operation executes; this is not a secure

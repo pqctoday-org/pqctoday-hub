@@ -53,7 +53,7 @@ export const StranglerFigArchitect: React.FC = () => {
             {migrationStep > 0 && (
               <div className="flex flex-col items-center p-4 bg-primary/10 border border-primary/30 rounded-lg w-full">
                 <Shield size={32} className="text-primary mb-2" />
-                <h3 className="type-block-title text-primary">PQC API Gateway</h3>
+                <h3 className="type-block-title">PQC API Gateway</h3>
                 <p className="text-xs text-center mt-2">
                   Intercepts all traffic. Routes legacy calls to the monolith, and new PQC calls to
                   microservices.
