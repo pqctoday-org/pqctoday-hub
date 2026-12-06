@@ -81,7 +81,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">
                 {type === 'classical' ? '01' : '02'}
               </span>
@@ -174,9 +174,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Root CA Key &amp; Certificate Setup
-        </h3>
+        <h2 className="type-section-title mb-2">Root CA Key &amp; Certificate Setup</h2>
         <p className="text-sm text-muted-foreground">
           Generate a classical (ECDSA P-256) and a PQC (ML-DSA-65) root CA. These CAs will be used
           in the next steps to demonstrate the hybrid certificate formats.

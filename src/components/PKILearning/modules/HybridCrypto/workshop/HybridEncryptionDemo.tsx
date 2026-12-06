@@ -554,9 +554,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
       {/* Section header */}
       <div className="px-6 mb-4">
-        <h2 className="text-lg font-semibold text-gradient">
-          Hybrid Key Establishment (X25519 + ML-KEM-768)
-        </h2>
+        <h2 className="type-section-title">Hybrid Key Establishment (X25519 + ML-KEM-768)</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
           concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets

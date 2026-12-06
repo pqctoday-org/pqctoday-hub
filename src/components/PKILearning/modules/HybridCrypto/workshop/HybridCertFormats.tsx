@@ -515,7 +515,7 @@ export const HybridCertFormats: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-primary" />
-            <h3 className="font-bold text-foreground text-sm">{fmt.label}</h3>
+            <h4 className="type-block-title">{fmt.label}</h4>
           </div>
           <span className={`text-xs px-2 py-0.5 rounded border font-bold ${badgeClass}`}>
             {fmt.status}
@@ -915,7 +915,7 @@ export const HybridCertFormats: React.FC = () => {
 
       <div className="space-y-6 px-1">
         <div>
-          <h2 className="text-lg font-bold text-foreground mb-2">Hybrid Certificate Formats</h2>
+          <h2 className="type-section-title mb-2">Hybrid Certificate Formats</h2>
           <p className="text-sm text-muted-foreground">
             Generate and compare classical, post-quantum and hybrid certificate approaches.
             Certificate authentication, key encapsulation and TLS key exchange are separate
@@ -1017,7 +1017,7 @@ export const HybridCertFormats: React.FC = () => {
         {ADVANCED_HYBRID_CERT_FORMATS.length > 0 && (
           <section aria-labelledby="advanced-examples-heading" className="space-y-3">
             <div>
-              <h3 id="advanced-examples-heading" className="text-sm font-bold text-foreground">
+              <h3 id="advanced-examples-heading" className="type-block-title">
                 Advanced examples
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -1037,7 +1037,7 @@ export const HybridCertFormats: React.FC = () => {
         {HISTORICAL_HYBRID_CERT_FORMATS.length > 0 && (
           <section aria-labelledby="historical-designs-heading" className="space-y-3">
             <div>
-              <h3 id="historical-designs-heading" className="text-sm font-bold text-foreground">
+              <h3 id="historical-designs-heading" className="type-block-title">
                 Historical designs
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -1054,7 +1054,7 @@ export const HybridCertFormats: React.FC = () => {
         {/* Comparison table — shown as soon as any format is generated */}
         {anyGenerated && (
           <div className="glass-panel p-4">
-            <h3 className="text-sm font-bold text-foreground mb-3">Format Comparison</h3>
+            <h3 className="type-block-title mb-3">Format Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>

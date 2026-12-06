@@ -255,7 +255,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Generation Comparison</h3>
+        <h2 className="type-section-title mb-2">Key Generation Comparison</h2>
         <p className="text-sm text-muted-foreground">
           Generate classical, PQC, and hybrid key pairs side-by-side. Compare key sizes, generation
           times, and PEM output to understand the trade-offs.
@@ -325,7 +325,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
           >
             {columns.map((col) => (
               <div key={col.title} className="space-y-3">
-                <h4 className={`text-sm font-bold ${col.color}`}>{col.title}</h4>
+                <h3 className={`type-eyebrow ${col.color}`}>{col.title}</h3>
                 {col.algorithms.map((algo) => {
                   const result = results.get(algo.name)
                   if (!result) return null
@@ -410,9 +410,9 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
 
           {/* Size comparison table */}
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+            <h3 className="type-block-title mb-3 flex items-center gap-2">
               <BarChart3 size={16} /> Size Comparison
-            </h4>
+            </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
