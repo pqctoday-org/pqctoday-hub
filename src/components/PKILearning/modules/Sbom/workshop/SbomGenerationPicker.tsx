@@ -111,9 +111,7 @@ export function SbomGenerationPicker() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <Hammer size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
-            Pick a build artifact, get a generation path
-          </h3>
+          <h3 className="type-block-title">Pick a build artifact, get a generation path</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           The right SBOM tool depends on what you&apos;re building, not on a single org-wide choice.

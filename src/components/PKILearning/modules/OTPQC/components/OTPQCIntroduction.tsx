@@ -928,7 +928,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Try it on your own plant</h3>
+            <h3 className="type-block-title">Try it on your own plant</h3>
             <p className="text-sm text-muted-foreground">
               Six steps: tag protocol layers, rank zones by forgery and HNDL, plan a substation,
               score consequences, build a sector roadmap and size a firmware-signing scheme.

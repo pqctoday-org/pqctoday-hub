@@ -54,7 +54,7 @@ export function JwtReceiverPolicy({ token, signerAlgorithm, publicKey }: JwtRece
       aria-labelledby={id}
       className="mt-4 space-y-3 rounded-lg border border-border p-3 text-sm"
     >
-      <h4 id={id} className="font-semibold">
+      <h4 id={id} className="type-block-title">
         Check the receiver’s signature policy
       </h4>
       <p className="text-muted-foreground">

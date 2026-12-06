@@ -765,7 +765,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <Sigma size={20} className="text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-foreground">
+              <h3 className="type-block-title">
                 Protect data in use without trusting the hardware
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -789,7 +789,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to explore TEE architectures?</h3>
+            <h3 className="type-block-title">Ready to explore TEE architectures?</h3>
             <p className="text-sm text-muted-foreground">
               Compare vendor security properties, simulate attestation flows, and assess PQC
               migration readiness in the interactive workshop.

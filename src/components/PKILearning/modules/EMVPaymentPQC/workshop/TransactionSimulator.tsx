@@ -99,7 +99,7 @@ function AuthorizationEvidencePractice() {
       aria-label="Separate card authentication from issuer authorization"
       className="glass-panel space-y-3 p-4"
     >
-      <h3 className="font-semibold">Separate card authentication from issuer authorization</h3>
+      <h3 className="type-block-title">Separate card authentication from issuer authorization</h3>
       <p className="text-sm text-muted-foreground">
         Change one observation in this fictional payment. Local card authentication is checked by
         the terminal. The issuer verifies the symmetric request cryptogram and makes a separate
@@ -257,7 +257,7 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Flow description */}
       <div className="glass-panel p-4">
-        <h3 className="font-semibold text-foreground mb-1">{flow.name}</h3>
+        <h3 className="type-block-title mb-1">{flow.name}</h3>
         <p className="text-sm text-muted-foreground">{flow.description}</p>
       </div>
 

@@ -394,7 +394,7 @@ export const NetworkComparator: React.FC = () => {
                     </Button>
                   )}
                   <div>
-                    <h3 className="font-semibold text-foreground">{net.name}</h3>
+                    <h3 className="type-block-title">{net.name}</h3>
                     <span className="text-xs text-muted-foreground">
                       {net.abbreviation} &middot; {net.headquartersRegion}
                     </span>
@@ -421,7 +421,9 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Dated, sourced figures */}
               <div className="text-xs text-muted-foreground space-y-1">
-                <h4 className="font-medium text-secondary">Figures and their scope</h4>
+                <h4 className="type-block-title font-medium text-secondary">
+                  Figures and their scope
+                </h4>
                 <p>
                   <span className="font-medium text-foreground">Cards:</span>{' '}
                   {net.figures.cards.scope}

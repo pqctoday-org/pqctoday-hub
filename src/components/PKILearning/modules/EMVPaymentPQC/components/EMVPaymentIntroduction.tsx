@@ -479,7 +479,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <div className="space-y-3">
           {SETTLEMENT_RAILS.map((rail) => (
             <div key={rail.id} className="p-4 rounded-lg bg-muted/50 border border-border">
-              <h4 className="font-semibold text-foreground">{rail.label}</h4>
+              <h4 className="type-block-title">{rail.label}</h4>
               <p className="mt-1 text-sm text-muted-foreground">{rail.description}</p>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
                 <div>
@@ -527,9 +527,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-muted-foreground">{KEY_BLOCK_FACTS.controlVector}</p>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
-          <h4 className="font-semibold text-foreground">
-            Cite the current standard, not the famous one
-          </h4>
+          <h4 className="type-block-title">Cite the current standard, not the famous one</h4>
           <p className="mt-1 text-sm text-muted-foreground">
             The key-block specification most people name is{' '}
             <strong className="text-foreground">{KEY_BLOCK_FACTS.supersededStandard}</strong>. The
@@ -551,7 +549,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-muted-foreground">{KEY_BLOCK_FACTS.pciMandate}</p>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h4 className="font-semibold text-foreground">
+          <h4 className="type-block-title">
             Where payments cryptography stands, in the sector&rsquo;s own words
           </h4>
           <p className="text-sm text-muted-foreground">{EPC_PQC_POSITION.standardised}</p>
@@ -671,7 +669,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           check the current consolidated text.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h4 className="font-semibold text-foreground">
+          <h4 className="type-block-title">
             The RTS on SCA (Commission Delegated Regulation (EU) 2018/389)
           </h4>
           <p className="text-sm text-muted-foreground">

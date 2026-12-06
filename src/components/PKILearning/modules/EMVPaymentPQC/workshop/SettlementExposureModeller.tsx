@@ -159,7 +159,7 @@ export const SettlementExposureModeller = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold">{rail.label}</h4>
+        <h4 className="type-block-title">{rail.label}</h4>
         <p className="text-sm text-muted-foreground">{rail.description}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">
           <div>

@@ -42,7 +42,7 @@ export function SigningRolloutExercise() {
 
   return (
     <section className="glass-panel space-y-3 p-4" aria-label="Test a signing rollout">
-      <h4 className="font-semibold">Test a signing rollout</h4>
+      <h4 className="type-block-title">Test a signing rollout</h4>
       <p className="text-sm text-muted-foreground">
         The signer prefers ML-DSA-65. An older verifier accepts ECDSA P-256, and the updated
         verifier accepts ML-DSA-65. Predict which deployment can use the new signature before

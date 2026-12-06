@@ -315,7 +315,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'PID_CHECK' &&
                 (!pidCredential ? (
                   <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                    <h4 className="font-bold flex items-center gap-2">
+                    <h4 className="type-block-title flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Identity Required
                     </h4>
                     <p className="text-sm mt-1">
@@ -390,7 +390,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'COMPLETE' && (
                 <div className="bg-success/5 p-4 rounded border border-success/30 text-center">
                   <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                  <h3 className="font-bold text-success">Diploma Added!</h3>
+                  <h3 className="type-block-title text-success">Diploma Added!</h3>
                   <p className="text-sm text-success mb-4">
                     You can now use your degree to prove your qualifications.
                   </p>
