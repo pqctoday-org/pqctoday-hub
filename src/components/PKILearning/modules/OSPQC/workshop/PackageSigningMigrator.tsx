@@ -439,9 +439,9 @@ export const PackageSigningMigrator: React.FC = () => {
       {/* Trust chain */}
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground mb-3">Repository Trust Chain</div>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {workflow.trustChain.map((level, idx) => (
-            <div key={level.level} className="flex items-start gap-3">
+            <div key={level.level} className="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
               <div className="flex flex-col items-center">
                 <div className="w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 type-small font-bold text-primary shrink-0">
                   {idx + 1}
@@ -468,9 +468,9 @@ export const PackageSigningMigrator: React.FC = () => {
         <div className="text-sm font-bold text-foreground mb-3">
           Package Manager PQC Support Status
         </div>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {workflow.compatibility.map((tool) => (
-            <div key={tool.tool} className="flex items-center gap-3">
+            <div key={tool.tool} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
               <div className="flex-1">
                 <div className="text-xs font-medium text-foreground">{tool.tool}</div>
                 <div className="type-small text-muted-foreground">{tool.pqcStatus}</div>
@@ -490,9 +490,9 @@ export const PackageSigningMigrator: React.FC = () => {
       {/* PACKAGE_FORMATS reference */}
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground mb-3">Ecosystem Status Summary</div>
-        <div className="space-y-3">
+        <div className="divide-y divide-border">
           {PACKAGE_FORMATS.map((fmt) => (
-            <div key={fmt.id}>
+            <div key={fmt.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-bold text-foreground">{fmt.name}</span>
                 <span

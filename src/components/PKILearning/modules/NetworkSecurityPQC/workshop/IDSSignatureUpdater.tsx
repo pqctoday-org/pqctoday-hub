@@ -188,16 +188,20 @@ export const IDSSignatureUpdater: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => toggleRule(rule.id)}
-              className={`shrink-0 w-10 h-6 rounded-full transition-colors relative before:absolute before:content-[''] max-md:before:-inset-x-0.5 max-md:before:-inset-y-2.5 ${
-                rule.enabled ? 'bg-primary' : 'bg-muted border border-border'
-              }`}
+              className="shrink-0 inline-flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
               aria-label={`${rule.enabled ? 'Disable' : 'Enable'} ${rule.name}`}
             >
-              <div
-                className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${
-                  rule.enabled ? 'left-5' : 'left-1'
+              <span
+                className={`relative block w-10 h-6 rounded-full transition-colors ${
+                  rule.enabled ? 'bg-primary' : 'bg-muted border border-border'
                 }`}
-              />
+              >
+                <span
+                  className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${
+                    rule.enabled ? 'left-5' : 'left-1'
+                  }`}
+                />
+              </span>
             </Button>
           ),
           title: (

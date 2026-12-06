@@ -334,10 +334,10 @@ export const FIPSCompatibilityChecker: React.FC = () => {
               <span className="flex items-center gap-3">
                 <Shield size={18} className="text-primary shrink-0" />
                 <span className="flex-1">
-                  <div className="text-sm font-bold text-foreground">{platform.os}</div>
-                  <div className="text-xs font-normal text-muted-foreground">
+                  <span className="block text-sm font-bold text-foreground">{platform.os}</span>
+                  <span className="block text-xs font-normal text-muted-foreground">
                     {platform.fipsModule}
-                  </div>
+                  </span>
                 </span>
                 <span className="flex items-center gap-2">
                   <span

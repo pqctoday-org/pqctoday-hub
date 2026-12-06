@@ -221,6 +221,21 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
               ))}
             </div>
 
+            {/* Alice's bit values */}
+            {state.phase !== 'idle' && (
+              <div
+                className={`grid gap-2 items-center`}
+                style={{ gridTemplateColumns: `80px repeat(${numQubits}, minmax(0, 1fr))` }}
+              >
+                <div className="text-xs text-muted-foreground">Bit</div>
+                {state.aliceQubits.map((q, i) => (
+                  <div key={i} className="text-center text-xs font-mono text-muted-foreground">
+                    {q.bitValue}
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Alice's bases */}
             {currentPhaseIndex >= BB84_PHASES.indexOf('reconcile') && (
               <div

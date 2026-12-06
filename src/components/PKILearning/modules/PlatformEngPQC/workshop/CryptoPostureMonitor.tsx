@@ -63,18 +63,20 @@ const MetricsTab: React.FC = () => {
           return {
             id: tool.id,
             title: (
-              <div className="flex flex-1 items-start gap-3 text-left">
+              <span className="flex flex-1 items-start gap-3 text-left">
                 {' '}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="block min-w-0 flex-1">
+                  <span className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-foreground">{tool.name}</span>
                     <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
                       {tool.source}
                     </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">{tool.pqcSignal}</p>
-                </div>
-              </div>
+                  </span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {tool.pqcSignal}
+                  </span>
+                </span>
+              </span>
             ),
             content: (
               <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
@@ -199,10 +201,10 @@ const SIEMTab: React.FC = () => {
           return {
             id: query.id,
             title: (
-              <div className="flex flex-1 items-start gap-3 text-left">
+              <span className="flex flex-1 items-start gap-3 text-left">
                 {' '}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="block min-w-0 flex-1">
+                  <span className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-foreground">{query.name}</span>
                     <span
                       className={`type-small px-1.5 py-0.5 rounded border font-bold ${PLATFORM_COLORS[query.platform] ?? 'bg-muted border-border text-muted-foreground'}`}
@@ -214,10 +216,12 @@ const SIEMTab: React.FC = () => {
                     >
                       Illustrative priority: {query.severity.toUpperCase()}
                     </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">{query.description}</p>
-                </div>
-              </div>
+                  </span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {query.description}
+                  </span>
+                </span>
+              </span>
             ),
             content: (
               <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
@@ -512,13 +516,13 @@ const ACMETab: React.FC = () => {
                   : 'border-border bg-muted/30 hover:border-primary/50'
               }`}
             >
-              <div
+              <span
                 className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
                   ACME_STATUS_COLORS[step.status]
                 }`}
               >
                 {step.step}
-              </div>
+              </span>
               <span className="type-small font-medium text-foreground w-16 leading-tight">
                 {step.title}
               </span>

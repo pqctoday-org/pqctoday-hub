@@ -15,6 +15,7 @@ import {
   type TrafficPattern,
 } from '../data/testingConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { formatDuration } from '@/lib/format'
 
 // Retain the module's existing illustrative TCP payload-size assumption.
@@ -229,47 +230,45 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
       </div>
 
       {/* Key insights panel */}
-      <div className="space-y-2">
-        <Button
-          variant="ghost"
-          onClick={() => setShowInsight(!showInsight)}
-          className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
-        >
-          <Info size={14} />
-          {showInsight ? 'Hide' : 'Show'} key insights for this profile
-        </Button>
-
-        {showInsight && (
-          <div className="p-4 rounded-lg bg-muted border border-border space-y-3">
+      <Expander
+        open={showInsight}
+        onOpenChange={setShowInsight}
+        title={
+          <span className="flex items-center gap-2 text-primary">
+            <Info size={14} aria-hidden="true" />
+            {showInsight ? 'Hide' : 'Show'} key insights for this profile
+          </span>
+        }
+      >
+        <div className="space-y-3 pt-2">
+          <Insight
+            label="TCP-to-TLS overhead dominates"
+            text={`A TCP handshake plus a TLS 1.3 handshake takes two round trips (${NETWORK_PROFILE_LABELS[networkProfile].rttMs * 2}ms at ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms network RTT) before application data flows — crypto cost is usually <5% of total (our estimate). PQC's main impact is byte size, not computation.`}
+          />
+          {selectedMetric === 'saSetupMs' && networkProfile === 'wan' && (
             <Insight
-              label="TCP-to-TLS overhead dominates"
-              text={`A TCP handshake plus a TLS 1.3 handshake takes two round trips (${NETWORK_PROFILE_LABELS[networkProfile].rttMs * 2}ms at ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms network RTT) before application data flows — crypto cost is usually <5% of total (our estimate). PQC's main impact is byte size, not computation.`}
+              label="IKEv2 pure-PQC cliff"
+              text={`In this stored model, IKEv2 SA setup rises from 240ms (classical) to 12,626ms (pure PQC) on WAN, about 53×, while hybrid stays at 380ms (1.6×). These are planning assumptions, not a benchmark run: test hybrid and pure-PQC VPN configurations on your own gateways before choosing.`}
             />
-            {selectedMetric === 'saSetupMs' && networkProfile === 'wan' && (
-              <Insight
-                label="IKEv2 pure-PQC cliff"
-                text={`In this stored model, IKEv2 SA setup rises from 240ms (classical) to 12,626ms (pure PQC) on WAN, about 53×, while hybrid stays at 380ms (1.6×). These are planning assumptions, not a benchmark run: test hybrid and pure-PQC VPN configurations on your own gateways before choosing.`}
-              />
-            )}
-            {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
-              <Insight
-                label="Satellite pure-PQC renders VPN unusable"
-                text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec until NIST-standard hybrid IKEv2 is mature."
-              />
-            )}
-            {networkProfile === 'lan' && (
-              <Insight
-                label="LAN overhead is negligible"
-                text="On LAN/datacenter, hybrid PQC adds ≤25% overhead vs classical (our estimate). Pure PQC adds ≤50%. Both are below the perceptible threshold for most workloads — LAN is the safest environment to enable PQC first."
-              />
-            )}
+          )}
+          {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
             <Insight
-              label="Large ClientHellos span several segments"
-              text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+              label="Satellite pure-PQC renders VPN unusable"
+              text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec until NIST-standard hybrid IKEv2 is mature."
             />
-          </div>
-        )}
-      </div>
+          )}
+          {networkProfile === 'lan' && (
+            <Insight
+              label="LAN overhead is negligible"
+              text="On LAN/datacenter, hybrid PQC adds ≤25% overhead vs classical (our estimate). Pure PQC adds ≤50%. Both are below the perceptible threshold for most workloads — LAN is the safest environment to enable PQC first."
+            />
+          )}
+          <Insight
+            label="Large ClientHellos span several segments"
+            text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+          />
+        </div>
+      </Expander>
 
       {/* Throughput comparison */}
       <div className="p-3 rounded-lg bg-muted border border-border">

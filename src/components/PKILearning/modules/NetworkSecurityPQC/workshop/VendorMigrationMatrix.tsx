@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  HelpCircle,
-} from 'lucide-react'
+import { CheckCircle, XCircle, Clock, AlertTriangle, HelpCircle } from 'lucide-react'
 import {
   VENDOR_MIGRATION_DATA,
   PQC_STATUS_LABELS,
@@ -205,10 +197,11 @@ export const VendorMigrationMatrix: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
-                          className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                          className="text-xs text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                          aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${vendor.vendor} details`}
                         >
-                          {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                          {isExpanded ? 'Hide' : 'Show'}
                         </Button>
                       </td>
                     </tr>

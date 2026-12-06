@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -21,7 +21,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Cite } from '@/components/PKILearning/modules/AcvpLabWorkflow/components/Cite'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { ClosedSection } from '@/components/grammar'
 import manifest from '../manifest'
 import { CERTIFICATION_PATH } from '../data/learnPathTags'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
@@ -29,7 +29,8 @@ import { SYSTEM_INTEGRATION_SECTION } from '../data/systemIntegrationSection'
 import { STATIC_DISCOVERY_SECTION } from '../data/staticDiscoverySection'
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
+  /** Kept for the call sites; the closed-section row has no icon slot. */
+  icon?: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
@@ -37,31 +38,24 @@ interface CollapsibleSectionProps {
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
   title,
   defaultOpen = false,
   children,
   sectionId,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Expander
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        title={
-          <span className="flex min-w-0 items-center gap-3">
-            <span className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</span>
-            <span className="type-section-title min-w-0 break-words">{title}</span>
-          </span>
-        }
-      >
-        {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-      </Expander>
-    </section>
-  )
-}
+}) => (
+  <div data-section-id={sectionId} className="scroll-mt-20">
+    <ClosedSection
+      id={`pqctest-${title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}`}
+      title={title}
+      defaultOpen={defaultOpen}
+    >
+      <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    </ClosedSection>
+  </div>
+)
 
 interface PQCTestingIntroductionProps {
   onNavigateToWorkshop: () => void

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Shield, Eye, Bell, Map, Network, ArrowRight, Wrench } from 'lucide-react'
@@ -12,7 +12,7 @@ import {
   type PQCStatusKey,
 } from '../data/networkProviderData'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { ClosedSection } from '@/components/grammar'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
@@ -22,37 +22,29 @@ import { NETWORK_OPERATIONS_SECTION } from '../data/networkOperationsSection'
 import { CONTINGENCY_RECOVERY_SECTION } from '../data/contingencyRecoverySection'
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
+  /** Kept for the call sites; the closed-section row has no icon slot. */
+  icon?: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
   title,
   defaultOpen = false,
   children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel p-6">
-      <Expander
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        title={
-          <span className="flex min-w-0 items-center gap-3">
-            <span className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</span>
-            <span className="type-section-title min-w-0 break-words">{title}</span>
-          </span>
-        }
-      >
-        {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-      </Expander>
-    </section>
-  )
-}
+}) => (
+  <ClosedSection
+    id={`netsec-${title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')}`}
+    title={title}
+    defaultOpen={defaultOpen}
+  >
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+  </ClosedSection>
+)
 
 interface NetworkSecurityIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -116,7 +108,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">Key Operational Impacts</div>
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
@@ -151,7 +143,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">
               NGFW Vendor Readiness (2026)
             </div>
@@ -277,7 +269,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {IDS_RULE_CATEGORIES.slice(0, 4).map((rule) => (
-              <div key={rule.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={rule.id} className="border-t border-border pt-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{rule.name}</span>
                   <span
@@ -300,7 +292,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             ))}
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-2">IDS Deployment Strategy</div>
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
@@ -333,7 +325,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
 
           <div className="space-y-3">
             {NGFW_VENDORS.slice(0, 4).map((vendor) => (
-              <div key={vendor.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={vendor.id} className="border-t border-border pt-4">
                 <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
                   <div>
                     <div className="text-sm font-bold text-foreground">{vendor.name}</div>
@@ -400,7 +392,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </li>
           </ul>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">
               ZTNA PQC Migration Priority
             </div>
@@ -452,7 +444,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-2">
               NIST SP 800-207: Zero Trust Architecture
             </div>

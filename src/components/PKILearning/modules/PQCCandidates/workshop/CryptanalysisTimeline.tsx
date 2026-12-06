@@ -64,7 +64,7 @@ export const CryptanalysisTimeline: React.FC = () => {
           return {
             id: evt.id,
             title: (
-              <span className="flex items-start gap-3">
+              <span className={`flex items-start gap-3 border-l-2 pl-3 ${KIND_TONE[evt.kind]}`}>
                 <span className="shrink-0 pt-0.5">{KIND_ICON[evt.kind]}</span>
                 <span className="block flex-1 min-w-0">
                   <span className="flex items-center gap-2 flex-wrap mb-1">
