@@ -94,6 +94,10 @@ export const COPY = {
   guideTitle: 'Page guide',
   sourcesTitle: 'Authoritative sources',
   faqFullPage: 'Open the full FAQ page',
+  atAGlance: 'At a glance',
+  profileCardAria: (label: string) => `At a glance: ${label}`,
+  profileGroundedIn: (n: number) =>
+    n === 1 ? 'Grounded in 1 Hub record' : `Grounded in ${n} Hub records`,
 } as const
 
 /** The starting questions for the empty drawer. The engine's own suggestions replace them when it has any. */
