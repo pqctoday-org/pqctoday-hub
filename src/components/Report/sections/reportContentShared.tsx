@@ -4,7 +4,7 @@
 // wrappers. Extracted from ReportContent.tsx (see reportSectionToCswp39.ts
 // for the section-order this split follows); every section module imports
 // from here rather than from ReportContent.tsx directly.
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import {
   Calendar,
   BookOpen,
@@ -19,6 +19,7 @@ import { RoleButton } from '@/components/grammar'
 import { CollapsibleSection as BaseCollapsibleSection } from '../../ui/CollapsibleSection'
 import { HNDLHNFLSection as SharedHNDLHNFLSection } from '../../shared/HNDLHNFLSection'
 import { SectionInfoModal } from '../SectionInfoModal'
+import { InfoPanelContext } from '@/contexts/infoPanelContext'
 import { Info } from 'lucide-react'
 import type { HNDLRiskWindow, TNFLRiskWindow } from '../../../hooks/assessmentTypes'
 
@@ -50,24 +51,55 @@ export function getLearnLink(replacement: string): { path: string; label: string
   return null
 }
 
+function SectionInfoButton({ onToggle }: { onToggle: () => void }) {
+  return (
+    <RoleButton
+      emphasis="quiet"
+      dense
+      onClick={(e) => {
+        e.stopPropagation()
+        onToggle()
+      }}
+      aria-label="Section info"
+    >
+      <Info size={14} aria-hidden="true" />
+    </RoleButton>
+  )
+}
+
+/**
+ * The info icon of a section header. Inside a collapsible section its explanation opens in that
+ * section's body; elsewhere use `useSectionInfo` and place the panel yourself.
+ */
 export function SectionInfoTip({ sectionId }: { sectionId: string }) {
   const [open, setOpen] = useState(false)
+  const host = useContext(InfoPanelContext)
+  const show = host?.show
+  useEffect(() => {
+    if (!show) return
+    show(
+      open ? <SectionInfoModal isOpen onClose={() => setOpen(false)} sectionId={sectionId} /> : null
+    )
+  }, [open, show, sectionId])
+  useEffect(() => () => show?.(null), [show])
   return (
     <span className="relative inline-flex print:hidden">
-      <RoleButton
-        emphasis="quiet"
-        dense
-        onClick={(e) => {
-          e.stopPropagation()
-          setOpen(true)
-        }}
-        aria-label="Section info"
-      >
-        <Info size={14} aria-hidden="true" />
-      </RoleButton>
-      <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />
+      <SectionInfoButton onToggle={() => setOpen((o) => !o)} />
     </span>
   )
+}
+
+/** For a header that is not a CollapsibleSection: the icon, and the panel to place under the header. */
+export function useSectionInfo(sectionId: string) {
+  const [open, setOpen] = useState(false)
+  return {
+    tip: (
+      <span className="relative inline-flex print:hidden">
+        <SectionInfoButton onToggle={() => setOpen((o) => !o)} />
+      </span>
+    ),
+    panel: <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />,
+  }
 }
 
 /** Report-specific wrapper that converts `infoTip` string IDs to SectionInfoTip nodes */

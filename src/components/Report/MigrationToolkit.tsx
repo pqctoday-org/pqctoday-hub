@@ -11,7 +11,7 @@ import {
 import { useAssessmentStore } from '../../store/useAssessmentStore'
 import { softwareData } from '../../data/migrateData'
 import { Button } from '../ui/button'
-import { SectionInfoTip } from './sections/reportContentShared'
+import { useSectionInfo } from './sections/reportContentShared'
 import clsx from 'clsx'
 import { migrateLayerHref } from '@/utils/migrateLinks'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
@@ -146,12 +146,16 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
     assessmentSubCategories,
   ])
 
+  const info = useSectionInfo('migrationToolkit')
   const titleRow = (
-    <div className="flex items-center gap-2 font-semibold text-foreground">
-      <Package className="text-primary" size={20} />
-      Your Migration Toolkit
-      <SectionInfoTip sectionId="migrationToolkit" />
-    </div>
+    <>
+      <div className="flex items-center gap-2 font-semibold text-foreground">
+        <Package className="text-primary" size={20} />
+        Your Migration Toolkit
+        {info.tip}
+      </div>
+      {info.panel}
+    </>
   )
 
   // Selected mode: all bookmarked products are hidden

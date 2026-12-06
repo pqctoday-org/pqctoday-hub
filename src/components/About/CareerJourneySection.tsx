@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { ClosedSection } from '@/components/grammar'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import { Button } from '@/components/ui/button'
 
 interface CareerJourneySectionProps {
@@ -44,6 +45,7 @@ const PANELS = [
 
 export function CareerJourneySection({ open, onOpenChange }: CareerJourneySectionProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
+  useScrollToWhenOpen(open, 'career-journey')
 
   const next = () => setCurrentIndex((prev) => (prev + 1) % PANELS.length)
   const prev = () => setCurrentIndex((prev) => (prev - 1 + PANELS.length) % PANELS.length)

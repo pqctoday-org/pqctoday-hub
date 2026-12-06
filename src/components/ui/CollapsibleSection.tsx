@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useId, useState, useContext, useEffect } from 'react'
+import React, { useId, useState, useContext, useEffect, useMemo, useCallback } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Button } from './button'
 import clsx from 'clsx'
 import { SectionExpandContext } from '@/contexts/sectionExpandContext'
+import { InfoPanelContext } from '@/contexts/infoPanelContext'
 
 export function CollapsibleSection({
   title,
@@ -33,6 +34,12 @@ export function CollapsibleSection({
 }) {
   const [open, setOpen] = useState(defaultOpen)
   const contentId = useId()
+  const [infoPanel, setInfoPanel] = useState<React.ReactNode>(null)
+  const showInfoPanel = useCallback((panel: React.ReactNode | null) => {
+    setInfoPanel(panel)
+    if (panel) setOpen(true)
+  }, [])
+  const infoCtx = useMemo(() => ({ show: showInfoPanel }), [showInfoPanel])
   const { expandToken, collapseToken } = useContext(SectionExpandContext)
 
   useEffect(() => {
@@ -73,7 +80,7 @@ export function CollapsibleSection({
         </Button>
         <div className="shrink-0 flex items-center gap-2">
           {headerExtra}
-          {infoTip}
+          <InfoPanelContext.Provider value={infoCtx}>{infoTip}</InfoPanelContext.Provider>
         </div>
       </div>
       {/* Print-only static title (no button/chevron) */}
@@ -82,6 +89,7 @@ export function CollapsibleSection({
         {title}
       </div>
       <div id={contentId} className={clsx('mt-4', !open && 'hidden print:block')}>
+        {infoPanel}
         {children}
       </div>
     </div>

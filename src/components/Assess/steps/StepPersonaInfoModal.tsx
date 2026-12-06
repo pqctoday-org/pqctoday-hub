@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ClosedSection } from '@/components/grammar'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import {
   Briefcase,
   Code,
@@ -97,9 +98,10 @@ function HintDetail({ hint, label }: { hint: PersonaStepHint; label: string }) {
 }
 
 export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfoModalProps) {
+  useScrollToWhenOpen(open, 'step-personalization')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
 
-  if (!stepKey) return null
+  if (!stepKey || !open) return null
 
   // Resolve wizard step key to hint key (e.g., 'credential-lifetime' → 'credential')
   const hintKey = resolveHintKey(stepKey)
