@@ -776,7 +776,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
             key={v.record.id}
             type="button"
             variant="ghost"
-            aria-haspopup="dialog"
+            aria-expanded={openId === v.record.id}
             onClick={(e) => {
               opener.current = e.currentTarget
               setOpenId(v.record.id)
