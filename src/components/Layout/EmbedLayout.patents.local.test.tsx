@@ -30,7 +30,6 @@ vi.mock('../../store/usePersonaStore', () => ({
 vi.mock('../../store/useRightPanelStore', () => ({ useRightPanelStore: () => ({ isOpen: false }) }))
 vi.mock('../../utils/analytics', () => ({ logEmbedPolicyApplied: () => {} }))
 vi.mock('../ui/PoweredByBadge', () => ({ PoweredByBadge: () => null }))
-vi.mock('../ui/WhatsNewModal', () => ({ WhatsNewModal: () => null }))
 vi.mock('../../hooks/useFocusableScrollRegions', () => ({
   useFocusableScrollRegions: (ref: { current: HTMLElement | null }) => {
     useEffect(() => {

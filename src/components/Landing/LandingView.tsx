@@ -30,6 +30,7 @@ import { ScoreCard } from './ScoreCard'
 import { OnboardingCTAs } from './OnboardingCTAs'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { TransparencyBanner } from './TransparencyBanner'
+import { ReleaseNotice } from './ReleaseNotice'
 import { UpdatedSinceLastVisit } from './UpdatedSinceLastVisit'
 import { ResumeBanner } from '@/components/common/ResumeBanner'
 import { CuriousGuide } from '@/components/common/CuriousGuide'
@@ -168,13 +169,14 @@ const BackupRestoreCards = () => (
 
 /**
  * What every Home page adds to its main block: the notice band (what this resource is, the
- * "updated since your last visit" line, the resume link) and the closed sections after it (the
+ * "Updated to <release>" line, the "updated since your last visit" line, the resume link) and the closed sections after it (the
  * doors, the learning journey and belt, Backup & Restore).
  */
 function homeExtras(persona: PersonaId | null, region: Region | null) {
   const notice = (
     <>
       <TransparencyBanner />
+      <ReleaseNotice />
       <UpdatedSinceLastVisit />
       <div data-notice className="empty:hidden">
         <ResumeBanner dismissKey="landing-persona-board" />

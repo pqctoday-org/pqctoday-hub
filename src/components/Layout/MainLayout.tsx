@@ -26,16 +26,6 @@ import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { BrandLogo } from '../brand/BrandLogo'
 import { buttonVariants } from '../ui/button-variants'
 import { cn } from '../../lib/utils'
-// Lazy — same reasoning as the mobile shell / RightPanel below, but for data
-// weight rather than component weight: WhatsNewModal pulls in
-// utils/dataFingerprint, which statically imports NINE full datasets
-// (library, migrate, threats, leaders, timeline, compliance, algorithms,
-// authoritative sources, certification xrefs, quiz). A static import here
-// rode all of that into every visitor's eager bundle — found via the
-// precache budget when library growth pushed eager JS past its 15 MB gate.
-const WhatsNewModal = React.lazy(() =>
-  import('../ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal }))
-)
 import { DisclaimerModal } from '../ui/DisclaimerModal'
 import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { ShareButton } from '../ui/ShareButton'
@@ -53,7 +43,8 @@ import { CommandPalette } from '../Search/CommandPalette'
 import { useCommandPaletteStore } from '../../store/useCommandPaletteStore'
 import { PersonaSwitchModal } from '../Persona/PersonaSwitchModal'
 import { PageActionStrip } from '../common/PageActionStrip'
-import { usePageActionsStore } from '../../store/usePageActionsStore'
+import { pageDataSourceText, usePageActionsStore } from '../../store/usePageActionsStore'
+import { DataSourceLine } from '@/components/grammar'
 import { PreviewBanner } from '../common/PreviewBanner'
 import { ExecutiveGrcSplitNotice } from '../common/ExecutiveGrcSplitNotice'
 import { useWorkshopUrlAutostart } from '../../hooks/useWorkshopUrlAutostart'
@@ -686,7 +677,10 @@ export const MainLayout = () => {
     ].join('|')
   )
   // What this route offers the drawer's Guide and Sources views (they follow the route).
-  const sourcesDataSource = pageActions?.dataSource
+  const sourcesDataSource = pageDataSourceText(pageActions?.dataSource)
+  // The page's Data source line, at the bottom of the main block (the top bar's Info goes to it).
+  const pageDataSource =
+    pageActions?.dataSource && !pageActions.dataSource.inPage ? pageActions.dataSource : null
   useEffect(() => {
     useDrawerPageStore.getState().set({
       guidePageId: pageIdForRoute ?? null,
@@ -1586,6 +1580,13 @@ export const MainLayout = () => {
                       <RoutePageExercise mobile={isMobileShell} />
                       <RouteRelated mobile={isMobileShell} />
                       <RouteNextStep mobile={isMobileShell} />
+                      {pageDataSource && (
+                        <DataSourceLine
+                          name={pageDataSource.name}
+                          updated={pageDataSource.updated}
+                          className="mt-8 rounded-sm max-md:px-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        />
+                      )}
                     </div>
                   </motion.div>
                 </React.Suspense>
@@ -1644,10 +1645,7 @@ export const MainLayout = () => {
 
           {/* Offline connectivity toast + monitor */}
 
-          {/* What's New Modal — persona-aware, data-driven */}
-          <React.Suspense fallback={null}>
-            <WhatsNewModal />
-          </React.Suspense>
+          {/* What's New is no pop-up any more: Home's "Updated to …" line links to /changelog. */}
 
           {/* R-Restraint (Q2): pop-up achievement and phase-completion toasts are retired;
               badges and path progress stay in place, and steps report inline via CompletionLine. */}

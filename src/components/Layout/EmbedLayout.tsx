@@ -29,7 +29,6 @@ import { useEmbedPersistence } from '../../embed/useEmbedPersistence'
 import { isIframeEmbed } from '../../embed/platform'
 import { useHostCheck } from '../../embed/useHostCheck'
 import { RightPanelFAB } from '../RightPanel/RightPanelFAB'
-import { WhatsNewModal } from '../ui/WhatsNewModal'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import {
   useAssistantLayout,
@@ -510,7 +509,6 @@ export const EmbedLayout = () => {
               {renderContent()}
             </main>
             <PoweredByBadge />
-            <WhatsNewModal />
           </div>
 
           {/* Assistant drawer — pinned at bottom, outside scroll */}
@@ -599,7 +597,6 @@ export const EmbedLayout = () => {
       </main>
 
       <PoweredByBadge />
-      <WhatsNewModal />
 
       {/* PQC AI Assistant — shown only if cert policy grants assistantEnabled=true */}
       {embedConfig.policy.features.assistantEnabled && (

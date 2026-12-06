@@ -89,6 +89,8 @@ export interface NoticeLineProps {
   dismissible?: boolean
   /** Explicit persistence key in localStorage (defaults to a deterministic key derived from notA / text). */
   dismissKey?: string
+  /** Called after the reader dismisses the notice (a notice that also records what was read). */
+  onDismiss?: () => void
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
@@ -193,6 +195,7 @@ export function NoticeLine({
   compact = false,
   dismissible = true,
   dismissKey,
+  onDismiss,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
   const resolvedDismissKey = resolveNoticeDismissKey(dismissKey, notA, about, text)
@@ -225,6 +228,7 @@ export function NoticeLine({
       main.focus({ preventScroll: true })
     }
     setDismissed(true)
+    onDismiss?.()
   }
 
   return (

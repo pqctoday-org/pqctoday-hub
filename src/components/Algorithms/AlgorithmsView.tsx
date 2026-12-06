@@ -53,7 +53,7 @@ import {
   transitionRowId,
   transitionRowSlug,
 } from './highlightMatch'
-import { formatDataSourceLine } from '@/lib/format'
+
 import {
   CardGrid,
   DataSourceLine,
@@ -353,12 +353,14 @@ export function AlgorithmsView({
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'Post-Quantum Algorithms & Protocols',
-      dataSource:
-        `Data sources: ${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ` +
-        formatDataSourceLine(
-          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv',
-          metadata?.date ?? transitionMetadata?.date
-        ),
+      // Each tab draws its own Data source line under its list; Info goes to it.
+      dataSource: {
+        name: `${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ${
+          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'
+        }`,
+        updated: metadata?.date ?? transitionMetadata?.date,
+        inPage: true,
+      },
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
         category: 'algorithm-endorsement',

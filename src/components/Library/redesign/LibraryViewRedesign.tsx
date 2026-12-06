@@ -85,7 +85,7 @@ import {
   resolveResearchTopicParam,
 } from '@/data/researchTopics'
 import { ResearchTopicFilter } from './ResearchTopicFilter'
-import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import {
   Chip,
   CardGrid,
@@ -702,7 +702,7 @@ export function LibraryViewRedesign({
     setPageActions({
       title: 'PQC Library',
       dataSource: libraryMetadata
-        ? formatDataSourceLine(libraryMetadata.filename, libraryMetadata.lastUpdate)
+        ? { name: libraryMetadata.filename, updated: libraryMetadata.lastUpdate }
         : undefined,
       onExport: handleExportCsv,
       extra: (

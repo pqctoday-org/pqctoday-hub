@@ -66,7 +66,6 @@ import { ComplianceTabFrame, type ComplianceChrome } from './ComplianceTabFrame'
 import { CertifiedProductsTab } from './products/ProductsTab'
 import { ForYouTab } from './views/ForYouTab'
 import { complianceFrameworks as catalogueFrameworks } from '@/data/complianceData'
-import { formatDataSourceLine } from '@/lib/format'
 
 // ── Stable tab model ───────────────────────────────────────────────────────
 // Eight tabs, same order for every persona. Persona is a LENS (it tunes content
@@ -713,7 +712,7 @@ export const ComplianceView = ({
     setPageActions({
       title: 'Standardization, Certification & Compliance',
       dataSource: complianceMetadata
-        ? formatDataSourceLine(complianceMetadata.filename, complianceMetadata.lastUpdate)
+        ? { name: complianceMetadata.filename, updated: complianceMetadata.lastUpdate }
         : undefined,
       onExport: exportTab ? handleTabExport : undefined,
       endorseUrl: buildEndorsementUrl({

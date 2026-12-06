@@ -59,7 +59,7 @@ import { PILOT_TIMELINE } from '@/data/pilotGrammarCopy'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
-import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { Button } from '@/components/ui/button'
@@ -549,7 +549,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     setPageActions({
       title: 'Global Migration Timeline',
       dataSource: timelineMetadata
-        ? formatDataSourceLine(timelineMetadata.filename, timelineMetadata.lastUpdate)
+        ? { name: timelineMetadata.filename, updated: timelineMetadata.lastUpdate }
         : undefined,
       dataSourceLoading: !timelineMetadata,
       onExport: () => handleExportCsv(),
