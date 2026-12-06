@@ -323,7 +323,7 @@ export const SkillsTeamPlan: React.FC<{
         )}
       />
       <section className="glass-panel p-4 text-xs text-muted-foreground">
-        <h3 className="font-semibold">Where this sizing comes from</h3>
+        <h3 className="type-block-title">Where this sizing comes from</h3>
         <p>
           Reference:{' '}
           <a

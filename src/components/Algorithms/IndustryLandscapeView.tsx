@@ -653,7 +653,7 @@ function UseCaseCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon size={18} className="shrink-0 text-primary" />
-          <h4 className="font-medium text-foreground">{uc.useCaseLabel}</h4>
+          <h4 className="type-block-title">{uc.useCaseLabel}</h4>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span

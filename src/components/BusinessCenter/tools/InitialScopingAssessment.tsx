@@ -291,7 +291,7 @@ function DataSourcesPanel() {
       {open && (
         <div className="border-t border-border p-4 space-y-4 text-xs text-foreground/80">
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">
+            <h4 className="type-block-title">
               Applied Quantum Framework, Activity 0.5 — Conduct Initial Scoping Assessment
             </h4>
             <p>
@@ -307,7 +307,7 @@ function DataSourcesPanel() {
             </p>
           </section>
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">NIST CSWP.39 §5 grounding</h4>
+            <h4 className="type-block-title">NIST CSWP.39 §5 grounding</h4>
             <p>
               The scope you capture here is the input to the Crypto Agility Strategic Plan&apos;s
               scoping step (
@@ -324,7 +324,7 @@ function DataSourcesPanel() {
             </p>
           </section>
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">Seeding from your other pages</h4>
+            <h4 className="type-block-title">Seeding from your other pages</h4>
             <p>
               When you have a product selection on <code className="text-[11px]">/migrate</code>,
               the systems and vendor lists open pre-filled from it (systems from the product names,
@@ -741,7 +741,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
           aria-labelledby="scoping-boundary"
           className="space-y-1 rounded border border-border p-3 text-sm"
         >
-          <h4 id="scoping-boundary" className="font-medium">
+          <h4 id="scoping-boundary" className="type-block-title">
             Scope boundaries
           </h4>
           <p>Excluded systems: {boundary.excluded.join(', ') || 'None recorded'}</p>

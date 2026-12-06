@@ -3903,7 +3903,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
-              <h2 className="font-bold">Tunnel initialization failed</h2>
+              <h2 className="type-section-title text-destructive">Tunnel initialization failed</h2>
               <p className="text-xs opacity-80">
                 {proposalRejected
                   ? 'The daemon reported NO_PROPOSAL_CHOSEN. The peers did not agree on a proposal.'
@@ -3920,7 +3920,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
-              <h2 className="font-bold">Execution Environment Unsupported</h2>
+              <h2 className="type-section-title text-status-error">
+                Execution Environment Unsupported
+              </h2>
               <p className="text-xs opacity-80 max-w-[600px] mt-1 line-clamp-2">{sabError}</p>
             </div>
           </div>
