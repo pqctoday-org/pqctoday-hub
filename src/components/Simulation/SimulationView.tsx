@@ -3760,10 +3760,7 @@ export function SimulationView() {
             explanatory sub-text lives in each segment's title tooltip. */}
           <div className="flex items-stretch divide-x divide-background/15 overflow-hidden rounded-lg border border-background/20 bg-background/5">
             {!suppressWinUI && (
-              <div
-                title="Program-wide maturity — full detail (objectives, HNDL/TNFL tracks) is in the Signals tab."
-                className="flex flex-col gap-px px-2.5 py-1.5 text-left"
-              >
+              <div data-sim-kpi="maturity" className="flex flex-col gap-px px-2.5 py-1.5 text-left">
                 <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
                   Maturity
                 </span>
@@ -4019,6 +4016,16 @@ export function SimulationView() {
             }
           />
         </header>
+        {/* The Maturity figure's explanation opens under the dark strip (a hover note on the
+            strip itself was out of reach on a phone and with a keyboard). */}
+        {!suppressWinUI && (
+          <div className="shrink-0 border-b border-border px-4 py-1">
+            <Expander compact title="Why? Maturity score">
+              Program-wide maturity. Full detail (objectives, HNDL/TNFL tracks) is in the Signals
+              tab.
+            </Expander>
+          </div>
+        )}
 
         {/* body — swaps to the embedded Learn module / activity tool when one is open.
           The sim header above stays, AND a persistent "Simulation mode" bar sits on
