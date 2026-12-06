@@ -2248,7 +2248,7 @@
      "w": 3
     },
     {
-     "rx": "\\b(?:do you (?:agree|expect|personally|prefer|like|find|trust)|how likely|likely (?:is it|that)|reliab\\w+|outlook|long[- ]term (?:market|outlook)|overblown|hype|hyped|real[- ]world usefulness|elegant|favou?rite)",
+     "rx": "\\b(?:do you (?:agree|expect|personally|prefer|like|find|trust)|how likely|likely (?:is it|that)|reliab\\w+|outlook|long[- ]term (?:market|outlook)|overblown|hyped?\\b|real[- ]world usefulness|elegant|favou?rite)",
      "w": 4
     },
     {

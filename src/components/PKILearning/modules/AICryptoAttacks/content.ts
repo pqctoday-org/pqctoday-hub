@@ -5,6 +5,7 @@
 import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
+import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 
 export const content: ModuleContent = {
   moduleId: 'ai-crypto-attacks',
@@ -109,8 +110,7 @@ export const content: ModuleContent = {
     },
     {
       year: 2030,
-      label:
-        'NSA CNSA 2.0 FAQ Ver. 2.2: NSS equipment unable to support CNSA 2.0 phased out (Dec 31, 2030)',
+      label: CNSA_PHASE_OUT_LABEL,
       source: 'NSA CNSA 2.0 FAQ',
     },
     {
