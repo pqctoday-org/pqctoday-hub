@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo } from 'react'
-import { Filter, Calendar, Award, ChevronDown, ChevronUp, ExternalLink, Info } from 'lucide-react'
+import { Filter, Calendar, ExternalLink, Info } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import {
   FIPS_VALIDATIONS,
   FIPS_VALIDATIONS_AS_OF,
@@ -261,128 +262,110 @@ export const FipsValidationTracker: React.FC = () => {
           const isExpanded = expandedVendor === vendorId
 
           return (
-            <div key={vendorId} className="glass-panel overflow-hidden">
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedVendor(isExpanded ? null : vendorId)}
-                className="w-full h-auto whitespace-normal flex items-center justify-between p-4 text-left"
-              >
-                <div className="flex items-center gap-3">
-                  <Award size={16} className="text-primary" />
-                  <div>
-                    <span className="text-sm font-bold text-foreground">{vendorName}</span>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      {validations.length} certification
-                      {validations.length !== 1 ? 's' : ''}
+            <ClosedSection
+              key={vendorId}
+              id={`fips-vendor-${vendorId}`}
+              title={vendorName}
+              count={`${validations.length} certification${validations.length !== 1 ? 's' : ''}`}
+              summary={
+                <span className="hidden sm:flex gap-1">
+                  {validations.map((v, i) => (
+                    <span
+                      key={i}
+                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
+                    >
+                      {v.certType === 'FIPS 140-3'
+                        ? 'FIPS'
+                        : v.certType === 'Common Criteria'
+                          ? 'CC'
+                          : v.certType}
                     </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  {/* Quick status badges */}
-                  <div className="hidden sm:flex gap-1">
-                    {validations.map((v, i) => (
-                      <span
-                        key={i}
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
-                      >
-                        {v.certType === 'FIPS 140-3'
-                          ? 'FIPS'
-                          : v.certType === 'Common Criteria'
-                            ? 'CC'
-                            : v.certType}
-                      </span>
-                    ))}
-                  </div>
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {isExpanded && (
-                <div className="px-4 pb-4 space-y-3">
-                  {validations.map((v, idx) => (
-                    <div key={idx} className="bg-muted/50 rounded-lg p-4 border border-border">
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div>
-                          <h5 className="type-block-title">{v.vendorName}</h5>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
-                            >
-                              {v.certType}
-                            </span>
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${STATUS_COLORS[v.status]}`}
-                            >
-                              {v.status}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="text-right shrink-0">
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Calendar size={10} />
-                            {v.date}
-                          </div>
-                          {v.level && (
-                            <div className="text-xs text-primary font-medium mt-0.5">{v.level}</div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs text-muted-foreground">Cert ID:</span>
-                        {v.certLink ? (
-                          <a
-                            href={v.certLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-mono text-primary hover:underline flex items-center gap-1"
+                  ))}
+                </span>
+              }
+              open={isExpanded}
+              onOpenChange={() => setExpandedVendor(isExpanded ? null : vendorId)}
+            >
+              <div className="space-y-3">
+                {validations.map((v, idx) => (
+                  <div key={idx} className="bg-muted/50 rounded-lg p-4 border border-border">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div>
+                        <h5 className="type-block-title">{v.vendorName}</h5>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
                           >
-                            {v.certId}
-                            <ExternalLink size={10} />
-                          </a>
-                        ) : (
-                          <span className="text-xs font-mono text-foreground">{v.certId}</span>
+                            {v.certType}
+                          </span>
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded border font-bold ${STATUS_COLORS[v.status]}`}
+                          >
+                            {v.status}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Calendar size={10} />
+                          {v.date}
+                        </div>
+                        {v.level && (
+                          <div className="text-xs text-primary font-medium mt-0.5">{v.level}</div>
                         )}
                       </div>
+                    </div>
 
-                      <div className="mb-2">
-                        <span className="text-xs text-muted-foreground">
-                          {v.certType === 'FIPS 140-3' || v.certType === 'FIPS 140-2'
-                            ? 'PQC in approved-algorithm list:'
-                            : 'Algorithms:'}
-                        </span>
-                        {v.algorithms.length > 0 ? (
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {v.algorithms.map((alg) => (
-                              <span
-                                key={alg}
-                                className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
-                              >
-                                {alg}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="text-[10px] text-muted-foreground mt-1 italic">
-                            None listed as approved on this certificate
-                          </p>
-                        )}
-                      </div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs text-muted-foreground">Cert ID:</span>
+                      {v.certLink ? (
+                        <a
+                          href={v.certLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-mono text-primary hover:underline flex items-center gap-1"
+                        >
+                          {v.certId}
+                          <ExternalLink size={10} />
+                        </a>
+                      ) : (
+                        <span className="text-xs font-mono text-foreground">{v.certId}</span>
+                      )}
+                    </div>
 
-                      {v.note && (
-                        <p className="text-[10px] text-muted-foreground border-t border-border/50 pt-2 mt-2">
-                          {v.note}
+                    <div className="mb-2">
+                      <span className="text-xs text-muted-foreground">
+                        {v.certType === 'FIPS 140-3' || v.certType === 'FIPS 140-2'
+                          ? 'PQC in approved-algorithm list:'
+                          : 'Algorithms:'}
+                      </span>
+                      {v.algorithms.length > 0 ? (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {v.algorithms.map((alg) => (
+                            <span
+                              key={alg}
+                              className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                            >
+                              {alg}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[10px] text-muted-foreground mt-1 italic">
+                          None listed as approved on this certificate
                         </p>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+
+                    {v.note && (
+                      <p className="text-[10px] text-muted-foreground border-t border-border/50 pt-2 mt-2">
+                        {v.note}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </ClosedSection>
           )
         })}
 

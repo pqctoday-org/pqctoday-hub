@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useState, useMemo, useCallback } from 'react'
-import { ChevronDown, ChevronUp, ArrowUpDown, Server, Cloud, Filter, Shield } from 'lucide-react'
+import { ArrowUpDown, Server, Cloud, Filter, Shield } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import {
   HSM_VENDORS,
   STATUS_LABELS,
@@ -163,133 +164,111 @@ export const VendorComparison: React.FC = () => {
           const isExpanded = expandedVendor === vendor.id
 
           return (
-            <div key={vendor.id} className="glass-panel overflow-hidden">
-              {/* Main Row */}
-              <Button
-                variant="ghost"
-                onClick={() => toggleExpand(vendor.id)}
-                className="h-auto whitespace-normal w-full text-left p-4 flex items-center gap-4"
-              >
-                {/* Vendor Info */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-foreground">{vendor.name}</span>
-                    <span className="text-xs text-muted-foreground">{vendor.product}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {/* Type Badge */}
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
-                        vendor.type === 'on-prem'
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-secondary/10 text-secondary'
-                      }`}
-                    >
-                      {vendor.type === 'on-prem' ? (
-                        <>
-                          <Server size={8} className="inline mr-0.5" />
-                          on-prem
-                        </>
-                      ) : (
-                        <>
-                          <Cloud size={8} className="inline mr-0.5" />
-                          cloud
-                        </>
-                      )}
-                    </span>
-                    {/* Status Badge */}
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
-                    >
-                      {statusInfo.label}
-                    </span>
-                    {/* FIPS Level */}
-                    <span className="text-[10px] text-muted-foreground">{vendor.fips140Level}</span>
-                  </div>
-                </div>
-
-                <div className="shrink-0">
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {/* Expanded Details */}
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <h5 className="font-bold text-foreground mb-2">Specifications</h5>
-                      <div className="space-y-1">
-                        <div>
-                          <span className="text-muted-foreground">Firmware:</span>{' '}
-                          <span className="font-mono text-foreground">
-                            {vendor.firmwareVersion}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">PKCS#11 Version:</span>{' '}
-                          <span className="font-mono text-foreground">{vendor.pkcs11Version}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Form Factor:</span>{' '}
-                          <span className="text-foreground">{vendor.formFactor}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Hybrid Support:</span>{' '}
-                          {vendor.hybridSupport === undefined ? (
-                            <span className="text-muted-foreground">Not stated</span>
-                          ) : vendor.hybridSupport ? (
-                            <span className="text-success font-bold">Yes</span>
-                          ) : (
-                            <span className="text-destructive font-bold">No</span>
-                          )}
-                        </div>
+            <ClosedSection
+              key={vendor.id}
+              id={`vendor-${vendor.id}`}
+              title={`${vendor.name} · ${vendor.product}`}
+              summary={
+                <span className="flex flex-wrap items-center gap-2">
+                  {/* Type Badge */}
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                      vendor.type === 'on-prem'
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-secondary/10 text-secondary'
+                    }`}
+                  >
+                    {vendor.type === 'on-prem' ? (
+                      <>
+                        <Server size={8} className="inline mr-0.5" />
+                        on-prem
+                      </>
+                    ) : (
+                      <>
+                        <Cloud size={8} className="inline mr-0.5" />
+                        cloud
+                      </>
+                    )}
+                  </span>
+                  {/* Status Badge */}
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
+                  >
+                    {statusInfo.label}
+                  </span>
+                  {/* FIPS Level */}
+                  <span className="text-[10px] text-muted-foreground">{vendor.fips140Level}</span>
+                </span>
+              }
+              open={isExpanded}
+              onOpenChange={() => toggleExpand(vendor.id)}
+            >
+              <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div>
+                    <h5 className="font-bold text-foreground mb-2">Specifications</h5>
+                    <div className="space-y-1">
+                      <div>
+                        <span className="text-muted-foreground">Firmware:</span>{' '}
+                        <span className="font-mono text-foreground">{vendor.firmwareVersion}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">PKCS#11 Version:</span>{' '}
+                        <span className="font-mono text-foreground">{vendor.pkcs11Version}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Form Factor:</span>{' '}
+                        <span className="text-foreground">{vendor.formFactor}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Hybrid Support:</span>{' '}
+                        {vendor.hybridSupport === undefined ? (
+                          <span className="text-muted-foreground">Not stated</span>
+                        ) : vendor.hybridSupport ? (
+                          <span className="text-success font-bold">Yes</span>
+                        ) : (
+                          <span className="text-destructive font-bold">No</span>
+                        )}
                       </div>
                     </div>
-                    <HsmCapabilityEvidence softwareName={vendor.catalogName} />
-                    <div>
-                      <h5 className="font-bold text-foreground mb-2">
-                        Available algorithm families
-                      </h5>
-                      <div className="flex flex-wrap gap-1">
-                        {vendor.supportedPQCAlgorithms.map((alg) => (
-                          <span
-                            key={alg}
-                            className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
-                          >
-                            {alg}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <h5 className="font-bold text-foreground mb-2">
-                        <Shield size={12} className="inline mr-1" />
-                        Side-channel topics to investigate
-                      </h5>
-                      <p className="text-muted-foreground">
-                        These are review topics, not verified countermeasures for this product.
-                      </p>
-                      <ul className="space-y-0.5">
-                        {vendor.sideChannelCountermeasures.map((cm) => (
-                          <li key={cm} className="text-muted-foreground">
-                            &bull; {cm}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <h5 className="font-bold text-foreground mb-2">Notes</h5>
-                      <p className="text-muted-foreground">{vendor.notes}</p>
+                  </div>
+                  <HsmCapabilityEvidence softwareName={vendor.catalogName} />
+                  <div>
+                    <h5 className="font-bold text-foreground mb-2">Available algorithm families</h5>
+                    <div className="flex flex-wrap gap-1">
+                      {vendor.supportedPQCAlgorithms.map((alg) => (
+                        <span
+                          key={alg}
+                          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                        >
+                          {alg}
+                        </span>
+                      ))}
                     </div>
                   </div>
+                  <div>
+                    <h5 className="font-bold text-foreground mb-2">
+                      <Shield size={12} className="inline mr-1" />
+                      Side-channel topics to investigate
+                    </h5>
+                    <p className="text-muted-foreground">
+                      These are review topics, not verified countermeasures for this product.
+                    </p>
+                    <ul className="space-y-0.5">
+                      {vendor.sideChannelCountermeasures.map((cm) => (
+                        <li key={cm} className="text-muted-foreground">
+                          &bull; {cm}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h5 className="font-bold text-foreground mb-2">Notes</h5>
+                    <p className="text-muted-foreground">{vendor.notes}</p>
+                  </div>
                 </div>
-              )}
-            </div>
+              </div>
+            </ClosedSection>
           )
         })}
 
