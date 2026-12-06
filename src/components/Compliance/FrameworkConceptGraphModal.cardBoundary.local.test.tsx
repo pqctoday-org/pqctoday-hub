@@ -109,27 +109,23 @@ describe('graph modal keeps its events away from the card behind it', () => {
   it('does not pass a click on the canvas, the header or the zoom control to the card', () => {
     const onCardClick = vi.fn()
     render(<Card onCardClick={onCardClick} />)
-    const dialog = screen.getByRole('dialog', { name: 'Sample framework' })
+    // eslint-disable-next-line testing-library/no-node-access -- the section is a plain container with no role
+    const dialog = document.querySelector('[data-closed-section]') as HTMLElement
     fireEvent.click(within(dialog).getByTestId('graph-canvas'))
     fireEvent.doubleClick(within(dialog).getByTestId('graph-canvas'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Zoom In' }))
-    fireEvent.click(within(dialog).getByRole('heading', { name: 'Sample framework' }))
+    fireEvent.click(within(dialog).getByRole('heading', { name: /Concept Graph/ }))
     fireEvent.click(dialog)
     expect(onCardClick).not.toHaveBeenCalled()
-    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
   })
 
-  it('closes from the Close button and the backdrop without opening the card detail', () => {
+  it('closes from its row without opening the card detail', () => {
     const onCardClick = vi.fn()
     const onClose = vi.fn()
     render(<Card onCardClick={onCardClick} onClose={onClose} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Close concept graph' }))
+    fireEvent.click(screen.getByRole('button', { name: /Concept Graph \(IR 8477 xwalk\)/ }))
     expect(onClose).toHaveBeenCalledTimes(1)
-    // eslint-disable-next-line testing-library/no-node-access -- the backdrop is an aria-hidden layer with no role or text to query
-    const backdrop = document.body.querySelector('[aria-hidden="true"].bg-scrim\\/60')
-    expect(backdrop).not.toBeNull()
-    fireEvent.click(backdrop as Element)
-    expect(onClose).toHaveBeenCalledTimes(2)
     expect(onCardClick).not.toHaveBeenCalled()
   })
 
@@ -164,14 +160,14 @@ describe('graph modal keeps its events away from the card behind it', () => {
 })
 
 describe('keyboard focus stays on the labelled relationship region after graph clicks', () => {
-  it('keeps one dialog and leaves focus on the scroll region after clicking the canvas', async () => {
+  it('opens no pop-up and leaves focus on the scroll region after clicking the canvas', async () => {
     const user = userEvent.setup()
     const onCardClick = vi.fn()
     render(<Card onCardClick={onCardClick} />)
     const region = screen.getByRole('region', { name: REGION_NAME })
     expect(region).toHaveAttribute('tabindex', '0')
     await user.click(screen.getByTestId('graph-canvas'))
-    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.queryAllByRole('dialog')).toHaveLength(0)
     expect(region).toHaveFocus()
     expect(onCardClick).not.toHaveBeenCalled()
     // Keys typed now go to the region that scrolls the relationship list.
@@ -182,7 +178,8 @@ describe('keyboard focus stays on the labelled relationship region after graph c
   it('keeps focus inside the graph dialog after a double click and a zoom control click', async () => {
     const user = userEvent.setup()
     render(<Card onCardClick={() => {}} />)
-    const dialog = screen.getByRole('dialog', { name: 'Sample framework' })
+    // eslint-disable-next-line testing-library/no-node-access -- the section is a plain container with no role
+    const dialog = document.querySelector('[data-closed-section]') as HTMLElement
     await user.dblClick(screen.getByTestId('graph-canvas'))
     await user.click(within(dialog).getByRole('button', { name: 'Zoom In' }))
     expect(screen.queryByRole('dialog', { name: 'Sample framework detail' })).toBeNull()

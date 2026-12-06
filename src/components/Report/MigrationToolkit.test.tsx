@@ -25,7 +25,10 @@ vi.mock('../../data/migrateData', () => ({
     return state.software
   },
 }))
-vi.mock('./sections/reportContentShared', () => ({ SectionInfoTip: () => null }))
+vi.mock('./sections/reportContentShared', () => ({
+  SectionInfoTip: () => null,
+  useSectionInfo: () => ({ tip: null, panel: null }),
+}))
 vi.mock('@/components/common/FipsStatusBadge', () => ({ FipsStatusBadge: () => null }))
 
 import { MigrationToolkit } from './MigrationToolkit'

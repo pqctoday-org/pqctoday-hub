@@ -6,7 +6,7 @@ import { Info, Sparkles, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getCurrentVersion } from '@/store/useVersionStore'
 import { buildMissionTags, PRINCIPLES, NOT_ITEMS } from '../aboutData'
-import { CareerJourneyModal } from '../CareerJourneyModal'
+import { CareerJourneySection } from '../CareerJourneySection'
 import { STEP_COMPONENTS } from '@/components/Assess/redesign/stepRegistry'
 import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from '../aboutCounts'
 
@@ -262,7 +262,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         <span className="hidden sm:inline text-muted-foreground/30">•</span>
         <Button
           variant="ghost"
-          onClick={() => setIsJourneyModalOpen(true)}
+          onClick={() => setIsJourneyModalOpen((o) => !o)}
           className="inline-flex items-center gap-2 text-accent hover:underline group"
         >
           <Sparkles size={16} />
@@ -271,10 +271,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
           </span>
         </Button>
       </div>
-      <CareerJourneyModal
-        isOpen={isJourneyModalOpen}
-        onClose={() => setIsJourneyModalOpen(false)}
-      />
+      <CareerJourneySection open={isJourneyModalOpen} onOpenChange={setIsJourneyModalOpen} />
     </motion.div>
   )
 }
