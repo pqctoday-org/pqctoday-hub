@@ -17,7 +17,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Trash2 size={16} className="text-primary" aria-hidden="true" />
           W17: Sequence Decommissioning &amp; Keep-vs-Destroy Decisions
         </h3>
