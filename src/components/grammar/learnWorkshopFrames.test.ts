@@ -134,8 +134,16 @@ describe('Learn workshop frames: every manifest step is framed', () => {
     // The field itself, not a comment that names it (IoTPQC and MerkleTreeCerts mention it above).
     const at = text.search(/\bworkshopSteps\s*:/)
     if (at < 0) continue
-    const block = text.slice(at, text.indexOf(']', text.indexOf('[', at)) + 1)
-    const ids = [...block.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
+    // The whole array: steps carry their own `paths: [...]`, so the first ']' is not the end.
+    const open = text.indexOf('[', at)
+    let end = open
+    for (let depth = 0; end < text.length; end++) {
+      if (text[end] === '[') depth++
+      else if (text[end] === ']' && --depth === 0) break
+    }
+    const block = text.slice(at, end + 1)
+    // Step ids only: a step object opens with `{` and its id, while nested objects have none.
+    const ids = [...block.matchAll(/\{\s*id:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
     const files = sourceFiles(path.join(MODULES, dir))
     const here = files.flatMap(workshopFrameEntries)
     const framedIds = new Set(
