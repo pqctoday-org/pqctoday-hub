@@ -184,9 +184,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">
-          Certification Engineering Exercises
-        </h2>
+        <h2 className="type-section-title mb-2">Certification Engineering Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply the workshop framework to three validation-engineering scenarios. Open the decision
           checklist on each scenario to verify your scoping against CMVP, ACVP, ESV, EUCC, NIAP, and
@@ -198,7 +196,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
             return (
               <div key={idx} className="glass-panel p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <Button
                     type="button"
                     variant="outline"
