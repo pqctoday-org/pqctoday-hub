@@ -12,8 +12,6 @@ import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock,
   Info,
   Globe,
@@ -23,6 +21,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -1023,40 +1022,23 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Obligation Review */}
       {externalDeadlines.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => setGapExpanded((prev) => !prev)}
-              aria-expanded={gapExpanded}
-              className="flex items-center gap-2"
-            >
-              {gapExpanded ? (
-                <ChevronDown size={16} className="text-primary" />
-              ) : (
-                <ChevronRight size={16} className="text-muted-foreground" />
-              )}
-              <h3 className="type-block-title">Obligation Review</h3>
-              <span className="text-xs text-muted-foreground">
-                ({gapAnalysis.length} deadline{gapAnalysis.length !== 1 ? 's' : ''})
-              </span>
-            </Button>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Info size={12} /> {unknownCount} without an on-time plan result
-              </span>
-            </div>
-          </div>
+        <ClosedSection
+          id={`${gapId}-obligation-review`}
+          title="Obligation Review"
+          count={`${gapAnalysis.length} deadline${gapAnalysis.length !== 1 ? 's' : ''}`}
+          summary={`${unknownCount} without an on-time plan result`}
+          open={gapExpanded}
+          onOpenChange={setGapExpanded}
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Obligation satisfaction is not assessed. Explicit links compare fictional activity
+              dates only; Done flags do not record technical results or supporting checks. Review
+              the applicable obligation, planned work and evidence with your production tools; the
+              calendar remains a planning view. Publication/status entries are excluded from this
+              deadline list.
+            </p>
 
-          <p className="text-xs text-muted-foreground -mt-2">
-            Obligation satisfaction is not assessed. Explicit links compare fictional activity dates
-            only; Done flags do not record technical results or supporting checks. Review the
-            applicable obligation, planned work and evidence with your production tools; the
-            calendar remains a planning view. Publication/status entries are excluded from this
-            deadline list.
-          </p>
-
-          {gapExpanded && (
             <>
               <div className="space-y-2">
                 {gapAnalysis.map((item, idx) => (
@@ -1160,8 +1142,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                 </div>
               )}
             </>
-          )}
-        </div>
+          </div>
+        </ClosedSection>
       )}
 
       {/* Export */}
