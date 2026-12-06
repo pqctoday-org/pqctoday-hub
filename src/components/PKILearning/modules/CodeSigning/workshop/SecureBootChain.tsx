@@ -442,7 +442,7 @@ export const SecureBootChain: React.FC = () => {
           <div className="flex items-center gap-4">
             <div className="bg-background rounded-lg p-3 border border-border font-mono text-center">
               <div className="text-[10px] text-muted-foreground mb-1">Current Leaf Index</div>
-              <div className="text-2xl font-bold text-warning">{stateCounter}</div>
+              <div className="type-stat text-warning">{stateCounter}</div>
             </div>
             <div className="text-xs text-muted-foreground flex-1">
               <p>{activeAlgorithm.stateRequirement}</p>
