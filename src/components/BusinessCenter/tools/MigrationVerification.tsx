@@ -466,18 +466,22 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           }))
         }
       />
-      {!hideHeader && (
-        <header className="flex items-start gap-3">
-          <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
-          <div>
-            <h2 className="type-section-title">Migration Verification &amp; Program Closure</h2>
-            <p className="text-sm text-muted-foreground">
-              Practise recording evidence references, retirement decisions and closure requirements.
-              These educational prompts do not evaluate evidence or verify a deployment.
-            </p>
-          </div>
-        </header>
-      )}
+
+      <header className="flex items-start gap-3">
+        <ClipboardCheck
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
+        <div>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
+            Migration Verification &amp; Program Closure
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Practise recording evidence references, retirement decisions and closure requirements.
+            These educational prompts do not evaluate evidence or verify a deployment.
+          </p>
+        </div>
+      </header>
 
       {/* 1 — Verification recorder */}
       <section className="glass-panel p-4 space-y-3">

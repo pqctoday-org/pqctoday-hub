@@ -181,15 +181,14 @@ export const SkillsTeamPlan: React.FC<{
           }}
         />
       )}
-      {!hideHeader && (
-        <header>
-          <h2 className="type-section-title">Skills &amp; Team Plan</h2>
-          <p className="text-sm text-muted-foreground">
-            Size and source a fictional migration team. Delivery and coordination allocations add to
-            the same headline shown in the export.
-          </p>
-        </header>
-      )}
+
+      <header>
+        <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Skills &amp; Team Plan</h2>
+        <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
+          Size and source a fictional migration team. Delivery and coordination allocations add to
+          the same headline shown in the export.
+        </p>
+      </header>
       <section className="glass-panel p-4 space-y-3">
         <SetupSheet
           count={3}
