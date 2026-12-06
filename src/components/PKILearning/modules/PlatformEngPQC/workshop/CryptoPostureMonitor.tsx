@@ -81,7 +81,7 @@ const MetricsTab: React.FC = () => {
             </Button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                 {isConceptual && (
                   <p className="text-sm font-semibold text-foreground border border-primary/30 rounded p-3">
                     Capability requirements — not runnable alert rules
@@ -230,7 +230,7 @@ const SIEMTab: React.FC = () => {
             </Button>
 
             {isExpanded && (
-              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                 <p className="text-xs text-muted-foreground">{query.description}</p>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-mono text-muted-foreground bg-muted px-2 py-1 rounded border border-border">
@@ -546,7 +546,7 @@ const ACMETab: React.FC = () => {
 
       {/* Selected step detail */}
       {activeStep && (
-        <div className="glass-panel p-4 space-y-3 animate-fade-in">
+        <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center gap-2">
             <div
               className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center shrink-0 ${ACME_STATUS_COLORS[activeStep.status]}`}

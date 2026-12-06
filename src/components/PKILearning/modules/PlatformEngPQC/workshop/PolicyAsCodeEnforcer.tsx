@@ -144,7 +144,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
 
       {/* SLSA Level Reference */}
       {showSlsa && (
-        <div className="glass-panel p-4 space-y-4 animate-fade-in">
+        <div className="glass-panel p-4 space-y-4">
           <h4 className="text-sm font-bold text-foreground">
             SLSA Build Levels and Post-Quantum Cryptography
           </h4>
@@ -241,7 +241,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
               </Button>
 
               {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   <p className="text-xs text-muted-foreground">{rule.description}</p>
 
                   {/* Blocked vs Required algorithms */}

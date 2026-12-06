@@ -223,7 +223,7 @@ export const ContainerSigningMigration: React.FC = () => {
               </Button>
 
               {isExpanded && !compareMode && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div className="space-y-2">
                       <div>

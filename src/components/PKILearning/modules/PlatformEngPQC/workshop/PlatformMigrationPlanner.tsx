@@ -393,7 +393,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
               </div>
 
               {isExpanded && !isLocked && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   {/* Affected pipeline stages */}
                   <div>
                     <span className="text-xs font-bold text-muted-foreground">
@@ -483,7 +483,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
         </Button>
 
         {showRollback && (
-          <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+          <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
             <p className="text-xs text-muted-foreground">
               Use this decision tree when a post-migration incident occurs. Follow the questions to
               identify the root cause and the correct rollback action.

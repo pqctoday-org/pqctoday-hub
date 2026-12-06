@@ -165,7 +165,7 @@ export const PipelineCryptoInventory: React.FC = () => {
 
               {/* Stage Expanded */}
               {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3">
                   {/* Tools used in this stage */}
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     <span className="text-xs text-muted-foreground font-medium">Tools:</span>
@@ -229,7 +229,7 @@ export const PipelineCryptoInventory: React.FC = () => {
                         </Button>
 
                         {isAssetExpanded && (
-                          <div className="px-3 pb-3 border-t border-border pt-3 space-y-2 animate-fade-in">
+                          <div className="px-3 pb-3 border-t border-border pt-3 space-y-2">
                             {asset.notes && (
                               <p className="text-xs text-muted-foreground">{asset.notes}</p>
                             )}
