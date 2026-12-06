@@ -149,7 +149,7 @@ export const WorkbenchFileManager: React.FC<{
   }
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
           File Manager

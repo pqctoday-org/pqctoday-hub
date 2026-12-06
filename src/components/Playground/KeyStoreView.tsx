@@ -62,7 +62,7 @@ export const KeyStoreView = ({
   }
 
   return (
-    <div className="h-full flex flex-col animate-fade-in gap-6">
+    <div className="h-full flex flex-col gap-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

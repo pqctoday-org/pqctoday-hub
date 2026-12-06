@@ -1166,7 +1166,7 @@ export function KmipPlaygroundView() {
   }
 
   return (
-    <div className="h-full overflow-auto animate-fade-in p-1">
+    <div className="h-full overflow-auto p-1">
       {/* B+ remediation 4.5 (2026-08-10). This was an ExecutiveRedirectBanner
           — "this is a hands-on engineering workbench", plus three links away.
           The site's clearest demonstration of crypto agility answered its most

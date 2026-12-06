@@ -168,7 +168,7 @@ export const GanttDetailPopover = ({
         <FocusLock returnFocus>
           <div
             ref={popoverRef}
-            className="w-[90vw] max-w-[36rem] bg-popover text-popover-foreground animate-in zoom-in-95 duration-200 glass-panel rounded-2xl"
+            className="w-[90vw] max-w-[36rem] bg-popover text-popover-foreground glass-panel rounded-2xl"
             style={isEmbedded ? { zIndex: 9999, ...positionStyle } : undefined}
             role="dialog"
             aria-modal="true"

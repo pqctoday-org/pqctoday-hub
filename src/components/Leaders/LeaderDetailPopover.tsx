@@ -78,7 +78,7 @@ export const LeaderDetailPopover = ({ isOpen, onClose, leader }: LeaderDetailPop
     <FocusLock returnFocus>
       <div
         ref={popoverRef}
-        className="w-[95vw] sm:w-[75vw] md:w-[50vw] max-w-[700px] max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
+        className="w-[95vw] sm:w-[75vw] md:w-[50vw] max-w-[700px] max-h-[85vh] overflow-hidden flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
         style={{ zIndex: 9999, ...positionStyle }}
         role="dialog"
         aria-modal="true"

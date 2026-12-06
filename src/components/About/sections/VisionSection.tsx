@@ -265,7 +265,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
           onClick={() => setIsJourneyModalOpen(true)}
           className="inline-flex items-center gap-2 text-accent hover:underline group"
         >
-          <Sparkles size={16} className="group-hover:animate-pulse" />
+          <Sparkles size={16} />
           <span className="font-semibold underline decoration-2 underline-offset-4">
             View My Career Journey
           </span>

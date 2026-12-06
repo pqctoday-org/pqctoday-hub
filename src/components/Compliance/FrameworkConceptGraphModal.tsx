@@ -62,7 +62,7 @@ export function FrameworkConceptGraphModal({
       <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 9999 }}>
         <FocusLock returnFocus>
           <div
-            className="w-[95vw] sm:w-[88vw] md:w-[80vw] max-w-[1200px] max-h-[88dvh] overflow-hidden flex flex-col bg-popover text-popover-foreground animate-in zoom-in-95 duration-200 glass-panel rounded-2xl"
+            className="w-[95vw] sm:w-[88vw] md:w-[80vw] max-w-[1200px] max-h-[88dvh] overflow-hidden flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
             ref={dialogRef}
             role="dialog"
             aria-modal="true"

@@ -18,7 +18,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className, siz
   return (
     <span
       className={clsx(
-        'inline-flex items-center justify-center font-bold rounded-full select-none animate-in fade-in zoom-in duration-300',
+        'inline-flex items-center justify-center font-bold rounded-full select-none',
         isNew
           ? 'bg-success text-success-foreground border border-success/60'
           : 'bg-primary text-primary-foreground border border-primary/60',

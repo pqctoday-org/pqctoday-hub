@@ -58,7 +58,7 @@ export const FlagButton: React.FC<FlagButtonProps> = ({
             : `Flag issue with ${resourceLabel}`
         }
       >
-        <Flag size={16} className={flagged ? '' : 'animate-bounce-subtle'} />
+        <Flag size={16} />
         {flagged ? 'Flagged' : label}
       </Button>
     )
@@ -83,7 +83,7 @@ export const FlagButton: React.FC<FlagButtonProps> = ({
         flagged ? 'You flagged this — click to view on GitHub' : `Flag issue with ${resourceLabel}`
       }
     >
-      <Flag size={18} className={flagged ? '' : 'animate-bounce-subtle'} />
+      <Flag size={18} />
     </Button>
   )
 }

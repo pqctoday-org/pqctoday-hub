@@ -39,7 +39,7 @@ export const CaptionBar: React.FC<CaptionBarProps> = ({ text, visible }) => {
         >
           {ttsEnabled && (
             <div
-              className="absolute -top-2 -right-2 flex items-center justify-center w-7 h-7 rounded-full bg-primary border border-primary/40 animate-pulse"
+              className="absolute -top-2 -right-2 flex items-center justify-center w-7 h-7 rounded-full bg-primary border border-primary/40"
               aria-label="Voice mode active"
             >
               <Volume2 size={14} className="text-primary-foreground" />

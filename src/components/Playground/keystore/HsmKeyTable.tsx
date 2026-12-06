@@ -209,9 +209,7 @@ export const HsmKeyTable = () => {
           </div>
           <div className="flex items-center gap-2">
             {discoverCount !== null && (
-              <span className="text-xs text-status-success animate-fade-in">
-                +{discoverCount} discovered
-              </span>
+              <span className="text-xs text-status-success">+{discoverCount} discovered</span>
             )}
             <Button
               variant="ghost"

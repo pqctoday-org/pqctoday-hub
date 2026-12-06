@@ -1414,7 +1414,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notices}
       learningFrame={

@@ -358,7 +358,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
               />
               {semanticContext.loading && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles size={10} className="animate-pulse text-primary/60" />
+                  <Sparkles size={10} className="text-primary/60" />
                   Loading semantic search…
                 </p>
               )}

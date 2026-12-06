@@ -24,7 +24,7 @@ export const HashingTab: React.FC = () => {
   const selectedMethod = HASH_METHODS.find((m) => m.id === selectedHashMethod)
 
   return (
-    <div className="w-full animate-fade-in">
+    <div className="w-full">
       <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
         <Hash size={18} className="text-accent" /> Cryptographic Hashing
       </h3>
@@ -52,7 +52,7 @@ export const HashingTab: React.FC = () => {
         />
 
         {selectedMethod && (
-          <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 animate-fade-in">
+          <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Algorithm:</span>
               <span className="text-accent font-mono font-bold">{selectedMethod.name}</span>

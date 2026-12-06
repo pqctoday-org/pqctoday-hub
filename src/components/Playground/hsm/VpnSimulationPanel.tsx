@@ -510,7 +510,7 @@ const PayloadCard: React.FC<{
     className={`rounded-lg p-2 border text-xs transition-all duration-300 ${
       highlighted
         ? isFragmented
-          ? 'bg-destructive/10 border-destructive/40 shadow-[0_0_8px_hsl(var(--destructive)/0.15)] animate-pulse'
+          ? 'bg-destructive/10 border-destructive/40 shadow-[0_0_8px_hsl(var(--destructive)/0.15)]'
           : 'bg-primary/10 border-primary/40 shadow-[0_0_8px_hsl(var(--primary)/0.15)]'
         : 'bg-muted/50 border-border'
     }`}
@@ -3530,7 +3530,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="form" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3659,7 +3659,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="config" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3896,7 +3896,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </p>
       )}
       {hasCrashed && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive animate-in fade-in slide-in-from-top-4">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
@@ -3913,7 +3913,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       )}
 
       {sabError && (
-        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error animate-in fade-in slide-in-from-top-4 my-4">
+        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error my-4">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
@@ -4059,7 +4059,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     allowFragmentation &&
                     canFragment(step.label) &&
                     step.message.payloads.reduce((a, p) => a + p.sizeBytes, 0) > mtu && (
-                      <div className="flex gap-1 animate-pulse">
+                      <div className="flex gap-1">
                         <span className="w-1.5 h-1.5 bg-warning rounded-full"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-75"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-150"></span>
@@ -4864,7 +4864,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               {rpcMode && ssState !== 'UNINITIALIZED' ? (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   Full WASM Proxy Active
                 </>
               ) : (

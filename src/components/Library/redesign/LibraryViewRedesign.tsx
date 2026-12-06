@@ -1476,7 +1476,7 @@ export function LibraryViewRedesign({
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notice}
       learningFrame={

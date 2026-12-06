@@ -1117,7 +1117,7 @@ const RngPanel = () => {
             Seed
           </Button>
         </div>
-        {seedResult && <p className="text-xs text-status-success animate-fade-in">{seedResult}</p>}
+        {seedResult && <p className="text-xs text-status-success">{seedResult}</p>}
         <p className="text-xs text-muted-foreground font-mono">
           C_SeedRandom(hSession, pSeed, seedLen) → CKR_OK
         </p>

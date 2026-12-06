@@ -70,7 +70,7 @@ const EditableDataDisplay: React.FC<{
   const incompleteHex = hexDraft !== null && !/^([0-9a-fA-F]{2})*$/.test(hexDraft)
   const displayed = viewMode === 'hex' ? (hexDraft ?? value) : text
   return (
-    <div className="mb-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 animate-fade-in focus-within:border-primary/50 transition-colors">
+    <div className="mb-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 focus-within:border-primary/50 transition-colors">
       <div className="flex justify-between items-center mb-2">
         <span className="text-muted-foreground font-bold uppercase tracking-wider">{label}</span>
         <Button
@@ -1364,7 +1364,7 @@ const SignVerifyTabSoftware: React.FC = () => {
   }
 
   return (
-    <div className="w-full animate-fade-in space-y-8">
+    <div className="w-full space-y-8">
       <div>
         <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
           <FileSignature size={18} className="text-accent" /> Digital Signatures

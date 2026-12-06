@@ -75,7 +75,7 @@ export const EncryptionDataFields: React.FC<{ withSharedSecret?: boolean }> = ({
 
 /** All the data the operations use, on one screen (the phone's Data tab). */
 export const DataTab: React.FC = () => (
-  <div className="w-full animate-fade-in">
+  <div className="w-full">
     <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
       <Database size={18} className="text-accent" /> Data Management
     </h3>

@@ -952,7 +952,7 @@ export const ChangelogView = () => {
         notice,
         lensFor,
         isPhone,
-        className: cn('animate-fade-in', phoneGutter),
+        className: phoneGutter,
       }}
       roleNarrows
       pills={{

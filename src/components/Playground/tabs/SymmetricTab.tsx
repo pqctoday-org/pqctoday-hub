@@ -16,7 +16,7 @@ export const SymmetricTab: React.FC = () => {
   const { symData, setSymData, symOutput, setSymOutput, runOperation } = useOperationsContext()
 
   return (
-    <div className="w-full animate-fade-in">
+    <div className="w-full">
       <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
         <Lock size={18} className="text-accent" /> Symmetric Encryption (AES-GCM)
       </h3>
@@ -45,7 +45,7 @@ export const SymmetricTab: React.FC = () => {
             const key = keyStore.find((k) => k.id === selectedSymKeyId)
             if (!key) return null
             return (
-              <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 animate-fade-in">
+              <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Algorithm:</span>
                   <span className="text-accent font-mono font-bold">{key.algorithm}</span>

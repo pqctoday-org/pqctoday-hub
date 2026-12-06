@@ -189,7 +189,7 @@ export const TLSSimulatorTab: React.FC = () => {
   }, [isSimulating])
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* Citation chips + Learn cross-link */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex flex-wrap gap-1.5">

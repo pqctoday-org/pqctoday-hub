@@ -1461,7 +1461,7 @@ export const PlaygroundWorkshop = () => {
   return (
     <>
       <ListPage
-        className="animate-fade-in pb-24"
+        className="pb-24"
         header={header}
         notice={notice}
         learningFrame={

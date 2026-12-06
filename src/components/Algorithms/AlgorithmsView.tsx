@@ -534,7 +534,7 @@ export function AlgorithmsView({
       />
     ),
     tabs,
-    className: cn('animate-fade-in pb-24', phoneGutter),
+    className: cn('pb-24', phoneGutter),
   }
 
   // ── The filter slots Transition Guide and Detailed Comparison share ──

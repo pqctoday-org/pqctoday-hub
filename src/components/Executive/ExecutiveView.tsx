@@ -94,7 +94,7 @@ export const ExecutiveView: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto animate-fade-in print:max-w-none">
+    <div className="max-w-5xl mx-auto print:max-w-none">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

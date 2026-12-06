@@ -21,7 +21,6 @@ import { complianceFrameworks } from '../../../data/complianceData'
 import { isSimResumePending } from '../../Simulation/simChrome'
 import { metadata } from '../../../data/industryAssessConfig'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhaseFilter } from '../../../hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '../../../data/frameworkPhases'
@@ -554,7 +553,7 @@ export const AssessViewRedesign: React.FC<{
   )
 
   return (
-    <div className={cn('animate-fade-in', phoneGutter)}>
+    <div className={phoneGutter}>
       {screen === 'review' ? (
         <AssessReview
           header={header}

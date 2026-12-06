@@ -65,13 +65,13 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
           <div className="fixed inset-0 embed-backdrop z-[120] flex flex-col justify-end">
             {/* Backdrop */}
             <div
-              className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity animate-in fade-in"
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
               onClick={() => setIsOpen(false)}
               role="presentation"
             />
 
             {/* Bottom Sheet */}
-            <div className="relative bg-card border-t border-border rounded-t-2xl animate-in slide-in-from-bottom-full duration-300 max-h-[85vh] flex flex-col">
+            <div className="relative bg-card border-t border-border rounded-t-2xl max-h-[85vh] flex flex-col">
               {/* Drawer Handle */}
               <div className="w-full flex justify-center pt-3 pb-1">
                 <div className="w-12 h-1.5 bg-muted rounded-full" />

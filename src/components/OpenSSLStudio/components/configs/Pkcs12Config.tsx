@@ -33,7 +33,7 @@ export const Pkcs12Config: React.FC<Pkcs12ConfigProps> = ({
   const { files } = useOpenSSLStore()
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-4">
       <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
         2. Configuration
       </span>
