@@ -449,7 +449,9 @@
        the warning/20 tint (protocol chips). 21% and 26% give 4.9:1 on those tints and
        more on the ground, card and muted. */
     --success-legible: 142.1 76.2% 21%;
-    --warning-legible: 38 92% 26%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --warning-legible: 38 92% 23%;
     /* a11y (WS9, 2026-08-02): 53% lightness gave 4.39:1 on the light page
        background — just under the 4.5:1 WCAG AA floor, so `.text-status-info`
        failed axe at 12px. 50% gives 4.83:1. This token exists precisely to be
@@ -458,7 +460,9 @@
        and 4.4:1 on the muted fill. 44% (lightness only, hue and saturation kept)
        clears 4.5:1 on ground, card, muted and highlight; the contrast test in
        src/styles/tokens.contrast.test.ts holds it. */
-    --info-legible: 217 91% 44%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 217 91% 39%;
     /* Wave A (2026-09-18): 38% measured 4.23:1 on bg-destructive/30 (#f5babb,
        the error-boundary "Reload" button). 36% gives 4.57:1 there and 5.28:1+
        on the /10–/15 tints. */
@@ -618,7 +622,9 @@
        .dark (it inherits the :root value), so its legible variant must be
        restated here or dark mode would pick up the darkened light-mode one. */
     --warning-legible: 47.9 95.8% 53.1%;
-    --info-legible: 213 93% 68%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 213 93% 77%;
     /* Storybook Blue 2026-11-25: 36.3% measured 4.3:1 on the new muted and
        highlight fills (4.8:1 on the card). 40% (lightness only) gives 5.2:1 on
        those and 5.8:1 on the card. */
@@ -845,8 +851,8 @@
       --primary-legible: 189 90% 25%;
       --accent-legible: 153 60% 26%;
       --success-legible: 142.1 76.2% 21%;
-      --warning-legible: 38 92% 26%;
-      --info-legible: 217 91% 44%;
+      --warning-legible: 38 92% 23%;
+      --info-legible: 217 91% 39%;
       --destructive-legible: 0 84.2% 34%;
       --tertiary-legible: 270 95% 50%;
       --critical: 340 85% 38%;
