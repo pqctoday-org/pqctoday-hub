@@ -82,6 +82,20 @@ test.describe('Response card, wide screen', () => {
   test('the open card fits the drawer without scrolling, opens on Learn, and its tabs run Learn, Tools, References, Data pages', async ({
     page,
   }) => {
+    // Keep the engine's replies (it answers in a Web Worker): each answer carries its own groups, which the
+    // tab order is checked against below.
+    await page.addInitScript(() => {
+      const replies: unknown[] = []
+      ;(window as unknown as { __assistantReplies: unknown[] }).__assistantReplies = replies
+      const Base = window.Worker
+      window.Worker = class extends Base {
+        constructor(url: string | URL, options?: WorkerOptions) {
+          super(url, options)
+          this.addEventListener('message', (event) => replies.push(event.data))
+        }
+      }
+    })
+    await page.reload()
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, FACT)
 
@@ -107,13 +121,55 @@ test.describe('Response card, wide screen', () => {
     // direct answer and the source line); the card opens on it. Tools come next, ahead of the reference
     // and data tabs, which the menu order would put first.
     expect(labels.slice(0, 2)).toEqual(['Learn', 'Tools'])
-    await expect(answer.getByRole('tab', { selected: true })).toHaveAccessibleName(/^Learn, /)
+    await expect(answer.getByRole('tab', { selected: true })).toHaveAccessibleName(
+      /^Learn, \d+ resources?$/
+    )
     await expect(answer.getByRole('group', { name: 'Direct answer' })).toContainText(/CNSA 2\.0/)
 
     // The card does not change size as the learner steps.
     const before = (await answer.boundingBox())!.height
     await answer.getByRole('button', { name: /^Next resource/ }).click()
     expect((await answer.boundingBox())!.height).toBe(before)
+
+    // The whole order follows the answer's own groups. A tab belongs to the first group any of its resources
+    // is listed in (a workshop step counts as Tools); groups run Learn, Tools, References, Data pages, and the
+    // tabs of one group keep the menu order. The groups are the ones the engine returned for this question.
+    const listedIn = await page.evaluate((question) => {
+      type Reply = {
+        answer?: { question?: string; groups?: { name: string; rows?: { tag?: string }[] }[] }
+      }
+      const replies = (window as unknown as { __assistantReplies: Reply[] }).__assistantReplies
+      const reply = replies.filter((r) => r?.answer?.question === question).pop()
+      const out: Record<string, string> = {}
+      for (const g of reply?.answer?.groups ?? [])
+        for (const r of g.rows ?? [])
+          if (r.tag && !(r.tag in out)) out[r.tag] = r.tag.includes('/w:') ? 'Tools' : g.name
+      return out
+    }, FACT)
+    expect(Object.keys(listedIn).length).toBeGreaterThan(0)
+    const GROUPS = ['Learn', 'Tools', 'References', 'Data pages']
+    const groupOf = new Map<string, number>()
+    await openTab(answer, /^Learn, \d+ resources?$/)
+    const panel = answer.getByRole('tabpanel')
+    const next = answer.getByRole('button', { name: /^(Next resource|No more resources)/ })
+    for (let i = 0; i < 200; i++) {
+      const label = (await answer.getByText(/ · \d+ of \d+$/).textContent())!.split(' · ')[0]
+      const group = GROUPS.indexOf(listedIn[(await panel.getAttribute('data-tag'))!] ?? '')
+      if (group >= 0) groupOf.set(label, Math.min(groupOf.get(label) ?? GROUPS.length, group))
+      if ((await next.getAttribute('aria-disabled')) === 'true') break
+      await next.click()
+    }
+    const placed = labels.map((label) => ({
+      label,
+      group: groupOf.get(label) ?? -1,
+      menu: MENU_ORDER.indexOf(label),
+    }))
+    expect(placed.filter((t) => t.group < 0)).toEqual([])
+    // The answer spans at least three groups and has a group with more than one tab, so both rules are tested.
+    expect(new Set(placed.map((t) => t.group)).size).toBeGreaterThanOrEqual(3)
+    expect(placed.length).toBeGreaterThan(new Set(placed.map((t) => t.group)).size)
+    const expected = [...placed].sort((a, b) => a.group - b.group || a.menu - b.menu)
+    expect(labels).toEqual(expected.map((t) => t.label))
   })
 
   test('Next alone steps through every resource, crossing types, and ends without duplicates', async ({
