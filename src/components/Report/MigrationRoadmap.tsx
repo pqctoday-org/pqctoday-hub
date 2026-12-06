@@ -190,7 +190,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
 
   const currentYear = new Date().getFullYear()
   // Opening the explanation opens the roadmap too: the panel sits in its body.
-  const info = useSectionInfo('migrationRoadmap', () => setOpen(true))
+  const info = useSectionInfo('migrationRoadmap', { open, reveal: () => setOpen(true) })
 
   return (
     <div className="glass-panel p-6 print:border print:border-border print:break-inside-auto">

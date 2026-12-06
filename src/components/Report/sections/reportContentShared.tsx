@@ -99,17 +99,23 @@ export function SectionInfoTip({ sectionId }: { sectionId: string }) {
 }
 
 /** For a header that is not a CollapsibleSection: the icon, and the panel to place under the header. */
-export function useSectionInfo(sectionId: string, onOpen?: () => void) {
+export function useSectionInfo(
+  sectionId: string,
+  /** When the panel is placed in a body that can close: whether it is open, and how to open it. */
+  host?: { open: boolean; reveal: () => void }
+) {
   const [open, setOpen] = useState(false)
+  const onToggle = () => {
+    if (host && !host.open) {
+      // The panel sits in the closed body: open the body and show the panel, in one click.
+      host.reveal()
+      setOpen(true)
+    } else setOpen((o) => !o)
+  }
   return {
     tip: (
       <span className="relative inline-flex print:hidden">
-        <SectionInfoButton
-          onToggle={() => {
-            if (!open) onOpen?.()
-            setOpen((o) => !o)
-          }}
-        />
+        <SectionInfoButton onToggle={onToggle} />
       </span>
     ),
     panel: <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />,
