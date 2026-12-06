@@ -91,7 +91,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
         {candidate && family && (
           <div className={`rounded-md border ${family.borderClass} ${family.bgClass} p-3`}>
             <div className="flex items-baseline justify-between gap-3 flex-wrap">
-              <h3 className={`text-base font-bold ${family.colorClass}`}>{candidate.name}</h3>
+              <h3 className={`type-block-title ${family.colorClass}`}>{candidate.name}</h3>
               <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
                 {family.label} · {candidate.hardness}
               </span>
@@ -104,7 +104,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {/* Round timeline */}
       <div className="glass-panel p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-bold text-foreground">Standardisation rounds</h3>
+          <h3 className="type-block-title">Standardisation rounds</h3>
           <span className="text-xs text-muted-foreground">
             Round {roundIdx + 1} of {ROUNDS.length}
           </span>
@@ -146,7 +146,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {round && (
         <div className="glass-panel p-4 space-y-4">
           <div>
-            <h3 className="text-lg font-bold text-foreground">{round.label}</h3>
+            <h3 className="type-block-title">{round.label}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-1">
               {round.description}
             </p>

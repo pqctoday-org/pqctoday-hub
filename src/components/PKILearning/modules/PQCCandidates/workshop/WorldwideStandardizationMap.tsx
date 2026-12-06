@@ -39,7 +39,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4">
-        <h3 className="text-base font-bold text-foreground flex items-center gap-2 mb-2">
+        <h3 className="type-block-title flex items-center gap-2 mb-2">
           <Globe size={16} className="text-primary" /> Where the worldwide tracks intersect
         </h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
@@ -104,7 +104,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
           {selected ? (
             <>
               <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                <h3 className="text-lg font-bold text-foreground">{selected.name}</h3>
+                <h3 className="type-block-title">{selected.name}</h3>
                 <span className="text-xs font-mono uppercase text-muted-foreground">
                   {selected.region}
                 </span>

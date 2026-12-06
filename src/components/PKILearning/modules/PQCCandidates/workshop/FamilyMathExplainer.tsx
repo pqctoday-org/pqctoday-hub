@@ -49,7 +49,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
       {/* Animated visual + explanation */}
       <div className={`glass-panel p-5 space-y-4 border ${family.borderClass}`}>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className={`text-xl font-bold ${family.colorClass}`}>{family.label}</h3>
+          <h3 className={`type-block-title ${family.colorClass}`}>{family.label}</h3>
           <span className="text-xs text-muted-foreground italic">{family.tagline}</span>
         </div>
 
@@ -117,7 +117,7 @@ const LaymanPanel: React.FC<{ family: MathFamily }> = ({ family }) => (
   <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
     <div className="flex items-center gap-2">
       <Lightbulb size={16} className="text-warning shrink-0" />
-      <h4 className="text-sm font-bold text-warning">In plain English</h4>
+      <h4 className="type-block-title text-warning">In plain English</h4>
     </div>
     <p className="text-sm text-foreground/85 leading-relaxed">{family.layman.analogy}</p>
     <p className="text-sm text-foreground/85 leading-relaxed">{family.layman.whatsDifferent}</p>
