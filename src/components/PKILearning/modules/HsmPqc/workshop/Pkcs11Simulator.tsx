@@ -477,7 +477,7 @@ export const Pkcs11Simulator: React.FC = () => {
                       : completedSteps.has(idx)
                         ? 'border-success/30 bg-success/5 text-success'
                         : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div className="flex items-center gap-1 mb-0.5">
                   {completedSteps.has(idx) ? (
@@ -509,7 +509,7 @@ export const Pkcs11Simulator: React.FC = () => {
               variant="ghost"
               onClick={handleReset}
               disabled={stepRunning !== null}
-              className="text-xs"
+              className="text-xs max-md:min-h-touch"
             >
               <RotateCcw size={12} className="mr-1" />
               Reset
@@ -544,7 +544,7 @@ export const Pkcs11Simulator: React.FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="mt-2 h-6 px-2 text-xs"
+              className="mt-2 h-6 px-2 text-xs max-md:min-h-touch"
               onClick={handleExecuteStep}
             >
               Retry

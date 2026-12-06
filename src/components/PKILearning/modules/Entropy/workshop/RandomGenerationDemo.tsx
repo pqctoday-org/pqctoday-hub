@@ -116,11 +116,7 @@ const FrequencyHistogram: React.FC<{
         {bins.map((count, i) => {
           const heightPct = (count / sharedMaxCount) * 100
           return (
-            <div
-              key={i}
-              className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} B`}
-            >
+            <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
                 className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
@@ -210,9 +206,9 @@ const TestComparisonTable: React.FC<{
                         ? TEST_GROUP_STATUS[test.group].ok
                         : TEST_GROUP_STATUS[test.group].bad
                       return (
-                        <td key={id} className="text-center py-1.5 px-2" title={label}>
+                        <td key={id} className="text-center py-1.5 px-2">
                           <Verdict word={test.passed ? 'Pass' : 'Fail'} />
-                          <span className="sr-only">{label}</span>
+                          <span className="block type-small text-muted-foreground">{label}</span>
                         </td>
                       )
                     })}
@@ -313,7 +309,6 @@ export const RandomGenerationDemo: React.FC = () => {
     return ids.length > 0 ? ids : ['webcrypto', 'lcg']
   }, [sourcesParam])
   const runOperation = useToolOperation()
-  const [showAdditionalSources, setShowAdditionalSources] = useState(false)
   const [appearancePrediction, setAppearancePrediction] = useState<
     'webcrypto' | 'lcg' | 'cannot-tell' | null
   >(null)
@@ -580,7 +575,7 @@ export const RandomGenerationDemo: React.FC = () => {
                 aria-label={`Toggle source: ${src.label}`}
                 className={`gap-1.5 ${
                   enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-                }`}
+                } max-md:min-h-touch`}
               >
                 {src.secure ? (
                   <ShieldCheck size={12} />
@@ -590,17 +585,9 @@ export const RandomGenerationDemo: React.FC = () => {
                 {src.label}
               </Button>
             ))}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowAdditionalSources((shown) => !shown)}
-              aria-expanded={showAdditionalSources}
-            >
-              {showAdditionalSources ? 'Hide optional sources' : 'Explore more sources'}
-            </Button>
           </div>
-          {showAdditionalSources && (
-            <div className="mt-3 border-t border-border/50 pt-3 space-y-2">
+          <Expander compact title="Explore more sources" className="mt-3">
+            <div className="border-t border-border/50 pt-3 space-y-2">
               <p className="type-small text-muted-foreground">
                 Optional extensions; the guided comparison uses Web Crypto and the timestamp LCG.
               </p>
@@ -615,9 +602,9 @@ export const RandomGenerationDemo: React.FC = () => {
                       disabled={loading}
                       aria-pressed={enabledSources.includes(src.id)}
                       aria-label={`Toggle source: ${src.label}`}
-                      className={
+                      className={`max-md:min-h-touch ${
                         enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-                      }
+                      }`}
                     >
                       {src.secure ? (
                         <ShieldCheck size={12} />
@@ -630,7 +617,7 @@ export const RandomGenerationDemo: React.FC = () => {
                 )}
               </div>
             </div>
-          )}
+          </Expander>
           {hasInsecure && (
             <p className="type-small text-warning mt-2 flex items-center gap-1">
               <AlertTriangle size={10} />

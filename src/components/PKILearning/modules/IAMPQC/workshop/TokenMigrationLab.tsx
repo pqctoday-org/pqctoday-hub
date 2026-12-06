@@ -524,7 +524,7 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4">
-          <label className="flex items-start gap-2 text-xs">
+          <label className="flex items-start gap-2 text-xs max-md:min-h-touch">
             <input
               type="checkbox"
               checked={changedPayload}
@@ -887,18 +887,13 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
       </div>
 
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong>{' '}
-          {isLive
-            ? 'All signing and verification operations execute in SoftHSMv3 WASM — an in-browser educational PKCS#11 v3.2 sandbox (not a FIPS 140-3 CMVP-validated production HSM). Real key pairs are generated and cached per algorithm, and signature sizes match the FIPS 204 / PKCS#1 / ECDSA specifications.'
-            : 'In illustration mode, signature data is representative. Enable Live HSM mode above to execute real PKCS#11 v3.2 signing and verification operations across all five algorithms.'}{' '}
-          Keys generated here are for educational use only — in production IAM deployments, verify
-          your HSM/KMS active FIPS 140-3 CMVP certificate, IdP/JWKS RFC 9964 support, and
-          proxy/gateway HTTP header limits.
-        </p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {isLive
+          ? 'Key pairs are generated and cached per algorithm, and signature sizes match the FIPS 204, PKCS#1 and ECDSA specifications.'
+          : 'Turn on Live HSM mode above to sign and verify with all five algorithms.'}{' '}
+        Before deploying, also check your IdP and JWKS support for RFC 9964 and the HTTP header
+        limits of your proxies and gateways.
+      </p>
 
       <KatValidationPanel
         specs={IAM_KAT_SPECS}

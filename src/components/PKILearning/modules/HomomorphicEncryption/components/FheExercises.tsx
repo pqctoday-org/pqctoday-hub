@@ -172,7 +172,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                     <Button
                       variant="ghost"
                       onClick={onNavigateToLearn}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 max-md:min-h-touch"
                     >
                       <BookOpen size={14} /> Open Learn
                     </Button>
@@ -181,7 +181,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                   <Button
                     variant="ghost"
                     onClick={() => onNavigateToWorkshop(scenario.workshopStep)}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 max-md:min-h-touch"
                   >
                     <Play size={14} fill="currentColor" /> Open Workshop
                   </Button>
@@ -224,7 +224,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

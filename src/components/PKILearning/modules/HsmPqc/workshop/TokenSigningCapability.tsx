@@ -75,7 +75,7 @@ export function TokenSigningCapability({ hsm }: { hsm: UseHSMResult }) {
             setMechanism(event.target.value as Mechanism)
             setResult('')
           }}
-          className="rounded-md border border-input bg-background p-2 text-sm"
+          className="rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
         >
           {MECHANISMS.map((name) => (
             <option key={name} value={name}>

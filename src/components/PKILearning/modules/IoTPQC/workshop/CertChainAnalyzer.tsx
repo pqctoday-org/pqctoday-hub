@@ -108,7 +108,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
               onClick={() => setMode(m.id)}
               className={`h-auto flex-col items-start whitespace-normal text-left p-3 rounded-lg border ${
                 m.id === mode ? 'border-primary bg-primary/10' : 'border-border bg-muted/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <span className="text-sm font-medium text-foreground">{m.name}</span>
               <span className="type-code font-mono text-muted-foreground">{m.ref}</span>
@@ -126,7 +126,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
               max={30}
               value={mtcDepth}
               onChange={(e) => setMtcDepth(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
         )}
@@ -159,7 +159,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
             step={1}
             value={ramKB}
             onChange={(e) => setRamKB(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <div className="flex justify-between type-small text-muted-foreground">
             <span>Class 1 ≈ 10 KiB</span>

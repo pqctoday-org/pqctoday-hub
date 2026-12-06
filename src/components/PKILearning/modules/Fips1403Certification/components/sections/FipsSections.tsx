@@ -87,11 +87,7 @@ const CC_CONTINUITY_SCENARIOS = getStandard('ENISA-EUCC-Assurance-Continuity-Cha
 // ── Small presentational helpers ────────────────────────────────────────────
 
 const Cite = ({ std, children }: { std: StandardRef; children?: ReactNode }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary underline">
     {children ?? std.id}
   </Link>
 )
@@ -112,11 +108,7 @@ const Ext = ({ href, children }: { href: string; children: ReactNode }) => (
 /** A certificate number: opens the hub's record, with NIST's own page as a secondary link. */
 const CertLink = ({ cert }: { cert: string }) => (
   <span className="inline-flex items-center gap-1">
-    <Link
-      to={`/compliance?cert=${encodeURIComponent(cert)}`}
-      className="text-primary underline"
-      title={`Open certificate #${cert} in the hub's compliance records`}
-    >
+    <Link to={`/compliance?cert=${encodeURIComponent(cert)}`} className="text-primary underline">
       #{cert}
     </Link>
     <Ext href={cmvpCertificateUrl(cert)}>

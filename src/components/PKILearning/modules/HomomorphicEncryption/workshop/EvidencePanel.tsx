@@ -95,7 +95,6 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
           Raw files:{' '}
           <a
             href={model.primaryFile.url}
-            title={`sha256 ${model.primaryFile.sha256}`}
             target="_blank"
             rel="noopener noreferrer"
             className={FILE_LINK}
@@ -105,20 +104,18 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
           </a>
           {model.files.length > 1 && ` and ${model.files.length - 1} more below`}
         </p>
+        {model.files.length <= 1 && (
+          <p className="font-mono break-all">sha256 {model.primaryFile.sha256}</p>
+        )}
         {model.files.length > 1 && (
           <Expander compact title={`All ${model.files.length} files`}>
             <ul className="mt-1 space-y-0.5">
               {model.files.map((a) => (
                 <li key={a.name}>
-                  <a
-                    href={a.url}
-                    title={`sha256 ${a.sha256}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={FILE_LINK}
-                  >
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className={FILE_LINK}>
                     {a.name}
                   </a>
+                  <span className="block font-mono break-all">sha256 {a.sha256}</span>
                 </li>
               ))}
             </ul>

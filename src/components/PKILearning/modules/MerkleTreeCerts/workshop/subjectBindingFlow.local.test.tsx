@@ -294,7 +294,8 @@ describe('subject-bound workshop state and public proof receiver', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Load 5 samples' }))
       await screen.findByText(/Unsigned sample checkpoint/)
       fireEvent.click(screen.getByRole('button', { name: '3. Misissuance Audit' }))
-      const edit = () => fireEvent.click(screen.getAllByTitle('Edit to simulate misissuance')[0])
+      const edit = () =>
+        fireEvent.click(screen.getAllByRole('button', { name: 'Edit to simulate misissuance' })[0])
       const commit = (value: string) => {
         fireEvent.change(screen.getByRole('textbox'), { target: { value } })
         fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })

@@ -103,7 +103,7 @@ export const KeyLadderExplorer = () => {
                   selected.id === r.id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <span className="mt-0.5 text-muted-foreground">
                   {r.kind === 'public-key' ? <FileSignature size={16} /> : <Lock size={16} />}

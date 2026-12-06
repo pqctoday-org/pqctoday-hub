@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -298,7 +299,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             <Button
               variant="ghost"
               onClick={onLoadSamples}
-              className="text-xs text-primary hover:text-primary/80"
+              className="text-xs text-primary hover:text-primary/80 max-md:min-h-touch"
             >
               Load 5 samples
             </Button>
@@ -335,7 +336,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             variant="ghost"
             onClick={handleAdd}
             disabled={!newSubject.trim() || isSigning}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 disabled:opacity-50 transition-colors max-md:min-h-touch"
           >
             {isSigning ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
             Submit
@@ -462,34 +463,33 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       {issuedCerts.length > 0 && (
         <div>
           <h4 className="type-block-title mb-2">Batch Contents ({issuedCerts.length} certs)</h4>
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {issuedCerts.map((cert, idx) => {
-              const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
-              return (
-                <div
-                  key={cert.id}
-                  className="bg-muted/50 rounded-lg border border-border overflow-hidden"
-                >
-                  <Button
-                    variant="ghost"
-                    className="w-full flex items-center gap-3 p-2.5 text-left hover:bg-muted/80 transition-colors"
-                    onClick={() => setExpandedIdx(expandedIdx === idx ? null : idx)}
-                  >
-                    <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center type-small font-bold shrink-0">
-                      {idx + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-medium text-foreground truncate">
-                        {cert.subject}
-                      </div>
-                      <div className="type-small text-muted-foreground">{cert.algorithm}</div>
-                    </div>
-                    <span className="type-small text-muted-foreground">
-                      {expandedIdx === idx ? '▲' : '▼'}
+          <div className="max-h-72 overflow-y-auto pr-1">
+            <AccordionGroup
+              title="Batch contents"
+              hideTitle
+              mountClosed={false}
+              openId={expandedIdx === null ? null : String(expandedIdx)}
+              onOpenChange={(id) => setExpandedIdx(id === null ? null : Number(id))}
+              items={issuedCerts.map((cert, idx) => {
+                const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
+                return {
+                  id: String(idx),
+                  title: (
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center type-small font-bold shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-xs font-medium text-foreground truncate">
+                          {cert.subject}
+                        </span>
+                        <span className="block type-small text-muted-foreground">
+                          {cert.algorithm}
+                        </span>
+                      </span>
                     </span>
-                  </Button>
-
-                  {expandedIdx === idx && (
+                  ),
+                  content: (
                     <div className="px-3 pb-3 pt-0 space-y-2 border-t border-border">
                       <p className="type-small text-muted-foreground pt-2">
                         <strong className="text-foreground">Certificate fields</strong> — in MTC,
@@ -539,10 +539,10 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         </div>
                       </div>
                     </div>
-                  )}
-                </div>
-              )
-            })}
+                  ),
+                }
+              })}
+            />
           </div>
         </div>
       )}
@@ -1062,7 +1062,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                 setAuditResult(null)
                 setAuditError(null)
               }}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
             >
               <RefreshCw size={11} /> Restore all
             </Button>
@@ -1105,14 +1105,14 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                       <Button
                         variant="ghost"
                         onClick={() => handleCommitEdit(idx)}
-                        className="text-success"
+                        className="text-success max-md:min-h-touch max-md:min-w-touch"
                       >
                         <Check size={14} />
                       </Button>
                       <Button
                         variant="ghost"
                         onClick={() => setEditingIdx(null)}
-                        className="text-muted-foreground"
+                        className="text-muted-foreground max-md:min-h-touch max-md:min-w-touch"
                       >
                         <X size={14} />
                       </Button>
@@ -1137,8 +1137,8 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                   <Button
                     variant="ghost"
                     onClick={() => handleStartEdit(idx)}
-                    className="text-muted-foreground hover:text-warning transition-colors shrink-0"
-                    title="Edit to simulate misissuance"
+                    className="text-muted-foreground hover:text-warning transition-colors shrink-0 max-md:min-h-touch max-md:min-w-touch"
+                    aria-label="Edit to simulate misissuance"
                   >
                     <Pencil size={12} />
                   </Button>
@@ -1154,7 +1154,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
         variant="ghost"
         onClick={handleReaudit}
         disabled={isAuditing}
-        className="flex items-center gap-2 px-4 py-2 bg-warning/10 text-warning border border-warning/30 rounded-lg hover:bg-warning/20 disabled:opacity-50 text-sm font-medium transition-colors"
+        className="flex items-center gap-2 px-4 py-2 bg-warning/10 text-warning border border-warning/30 rounded-lg hover:bg-warning/20 disabled:opacity-50 text-sm font-medium transition-colors max-md:min-h-touch"
       >
         {isAuditing ? (
           <>
@@ -1785,7 +1785,7 @@ export const CTLogSimulator: React.FC = () => {
               activePanel === p.id
                 ? 'bg-primary/10 text-primary border border-primary/30'
                 : 'text-muted-foreground hover:text-foreground border border-transparent hover:border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             {p.label}
           </Button>

@@ -224,7 +224,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     ? 'bg-success/20 text-success border border-success/50'
                     : 'bg-warning/20 text-warning border border-warning/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
+            } max-md:min-h-touch`}
           >
             {mode === 'hybrid' && <Shuffle size={14} />}
             {mode === 'classical' && <Shield size={14} />}
@@ -326,7 +326,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     selectedMode === mode.id
                       ? 'bg-primary/10 border-primary/50'
                       : 'bg-muted/50 border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Shuffle
@@ -491,7 +491,7 @@ export const HybridKeyWrapping: React.FC = () => {
                   selectedProvider === provider.id
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {provider.product}
                 <span

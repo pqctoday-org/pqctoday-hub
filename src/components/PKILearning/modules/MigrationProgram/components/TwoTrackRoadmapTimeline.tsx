@@ -137,9 +137,6 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
               <div className="space-y-1.5">
                 {laneMs.map((m) => {
                   const phase = FRAMEWORK_PHASES[m.phaseId]
-                  const gateTip = phase.gate
-                    ? `${phase.gate.id}: ${phase.gate.criterion} (sign-off: ${phase.gate.authority})`
-                    : phase.name
                   return (
                     <div
                       key={m.id}
@@ -155,7 +152,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                             milestones.map((item) => (item.id === m.id ? { ...item, year } : item))
                           )
                         }}
-                        className="shrink-0 rounded border border-input bg-background p-1 text-xs font-mono"
+                        className="shrink-0 rounded border border-input bg-background p-1 text-xs font-mono max-md:min-h-touch"
                       >
                         {!years.includes(m.year) && <option value={m.year}>{m.year}</option>}
                         {years.map((year) => (
@@ -166,15 +163,17 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                       </select>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className="type-small rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/30"
-                            title={gateTip}
-                          >
+                          <span className="type-small rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/30">
                             {phaseLabel(m.phaseId)}
                             {phase.gate ? ` · ${phase.gate.id}` : ''}
                           </span>
                           <span className="text-sm text-foreground">{m.label}</span>
                         </div>
+                        {phase.gate && (
+                          <p className="type-small text-muted-foreground mt-0.5">
+                            {phase.gate.criterion} (sign-off: {phase.gate.authority})
+                          </p>
+                        )}
                         {m.dependsOn && m.dependsOn.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1 items-center">
                             <span className="type-small text-muted-foreground">depends on:</span>
@@ -195,7 +194,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                         size="sm"
                         onClick={() => removeMilestone(m.id)}
                         aria-label="Remove milestone"
-                        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
+                        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0 max-md:min-h-touch max-md:min-w-touch"
                       >
                         ×
                       </Button>
@@ -239,7 +238,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <input
             type="text"
-            className="text-sm rounded-md border border-input bg-background p-2"
+            className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
             placeholder="Milestone label"
             value={draftLabel}
             onChange={(e) => setDraftLabel(e.target.value)}
@@ -247,7 +246,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
           />
           <input
             type="number"
-            className="text-sm rounded-md border border-input bg-background p-2"
+            className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
             value={draftYear}
             min={min}
             max={max}
@@ -295,7 +294,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                     on
                       ? 'bg-primary/20 border-primary/40 text-primary'
                       : 'bg-background border-border text-muted-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {m.label}
                 </Button>

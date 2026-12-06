@@ -791,7 +791,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 mx-auto"
+            className="btn btn-primary flex items-center gap-2 px-6 py-3 mx-auto max-md:min-h-touch"
           >
             <TreePine size={16} /> Start the Workshop <ArrowRight size={16} />
           </Button>

@@ -204,7 +204,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     : idx < currentPhase
                       ? 'bg-success/10 text-success border border-success/20'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <Icon size={14} />
                 {phase.label}
@@ -262,7 +262,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                   const count = Math.max(1, parseInt(e.target.value, 10) || 1)
                   updateDraft((current) => ({ ...current, hsmCount: count }))
                 }}
-                className="w-full rounded-lg bg-muted/50 border border-border p-2 text-sm text-foreground font-mono focus:outline-none focus:border-primary/50"
+                className="w-full rounded-lg bg-muted/50 border border-border p-2 text-sm text-foreground font-mono focus:outline-none focus:border-primary/50 max-md:min-h-touch"
               />
             </div>
           </div>
@@ -279,7 +279,7 @@ export const HsmMigrationPlanner: React.FC = () => {
               ]}
               onSelect={(nextCase) => updateDraft((current) => ({ ...current, caseId: nextCase }))}
             />
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
               <input
                 type="checkbox"
                 checked={emRequested}
@@ -556,7 +556,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     isChecked
                       ? 'bg-success/5 border-success/20'
                       : 'bg-muted/50 border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {isChecked ? (
                     <CheckCircle size={16} className="text-success shrink-0" />

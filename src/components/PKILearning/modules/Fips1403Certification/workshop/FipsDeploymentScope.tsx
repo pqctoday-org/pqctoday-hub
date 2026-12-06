@@ -59,7 +59,7 @@ export function FipsDeploymentScope() {
                 setDeployment({ ...deployment, [field.id]: event.target.value })
                 setAssessed(false)
               }}
-              className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm"
+              className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
             >
               {field.options.map((option) => (
                 <option key={option} value={option}>

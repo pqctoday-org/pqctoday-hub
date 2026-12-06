@@ -99,7 +99,7 @@ export function ChoosePqcOperation() {
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-medium">Which operation fits?</legend>
         {choices.map((choice) => (
-          <label key={choice.id} className="flex items-center gap-2 text-sm">
+          <label key={choice.id} className="flex items-center gap-2 text-sm max-md:min-h-touch">
             <input
               type="radio"
               name={id}

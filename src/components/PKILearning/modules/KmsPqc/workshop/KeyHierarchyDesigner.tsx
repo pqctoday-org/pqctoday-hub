@@ -215,7 +215,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                                   ? 'bg-warning/20 text-warning border border-warning/50'
                                   : 'bg-success/20 text-foreground border border-success/50'
                               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           {MODE_LABELS[mode].label}
                         </Button>

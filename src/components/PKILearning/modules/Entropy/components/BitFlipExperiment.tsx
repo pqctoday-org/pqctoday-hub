@@ -157,11 +157,21 @@ export const BitFlipExperiment: React.FC = () => {
           <Zap size={12} />
           All Zeros
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleReset} className="gap-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleReset}
+          className="gap-1.5 max-md:min-h-touch"
+        >
           <RotateCcw size={12} />
           Reset
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleNewSample} className="gap-1.5 ml-auto">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleNewSample}
+          className="gap-1.5 ml-auto max-md:min-h-touch"
+        >
           New Sample
         </Button>
       </div>

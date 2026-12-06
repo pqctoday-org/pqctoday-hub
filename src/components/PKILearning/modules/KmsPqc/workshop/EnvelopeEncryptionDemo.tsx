@@ -390,7 +390,7 @@ const BlobHexPanel: React.FC<{ label: string; bytes: Uint8Array }> = ({ label, b
         <Button
           variant="ghost"
           onClick={handleCopy}
-          className="type-small px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground border border-border transition-colors"
+          className="type-small px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground border border-border transition-colors max-md:min-h-touch"
         >
           {copied ? '✓ Copied' : 'Copy hex'}
         </Button>
@@ -1194,7 +1194,6 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                       }}
                       disabled={liveRunning}
                       aria-pressed={wrapMech === key}
-                      title={meta.standard}
                       className={`font-mono text-xs h-auto py-1 px-2.5 ${
                         wrapMech === key
                           ? 'bg-primary/20 text-primary border-primary/50 font-semibold'
@@ -1202,9 +1201,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                       }`}
                     >
                       {meta.label}
-                      <span className="ml-1 type-code font-normal hidden sm:inline">
-                        {meta.standard}
-                      </span>
+                      <span className="ml-1 type-code font-normal">{meta.standard}</span>
                     </Button>
                   ))}
                 </div>
@@ -1669,13 +1666,6 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               <span className="font-mono text-primary">HSM / PKCS#11 → Key Wrapping</span> tool
               which supports P-256+ML-KEM and X25519+ML-KEM multi-algorithm key-establishment
               combiner modes (not sourced in the Library).
-            </p>
-            <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Educational sandbox vs. production:</strong>{' '}
-              SoftHSMv3 WASM runs locally in the browser and is not a FIPS 140-3 CMVP-validated
-              production HSM. In production KMS/HSM deployments, verify your module&apos;s active
-              CMVP certificate, enforce non-extractable DEK/KEK policies, and test against your
-              provider&apos;s documented envelope format.
             </p>
           </div>
         </div>

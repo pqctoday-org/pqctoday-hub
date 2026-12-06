@@ -78,9 +78,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
         <div className="mb-4 border-b border-border pb-3">
           <div className="flex items-center justify-between">
             <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">
-                {type === 'classical' ? '01' : '02'}
-              </span>
+              <span className="text-primary font-mono">{type === 'classical' ? '01' : '02'}</span>
               <span className="text-foreground/80">|</span>
               {typeLabel} Root CA
             </h3>

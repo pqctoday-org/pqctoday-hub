@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, Layers } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Layers } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 
 /**
  * SP 800-90C (final, September 2025) construction classes, from §2.2 and
@@ -48,29 +47,16 @@ export const RBG_TYPES = [
 ] as const
 
 export const RbgConstructionPanel = () => {
-  const [isExpanded, setIsExpanded] = useState(false)
-
   return (
     <div className="glass-panel p-4 border border-border">
-      <Button
-        variant="ghost"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center justify-between w-full text-left"
-      >
-        <div className="flex items-center gap-2">
-          <Layers size={16} className="text-primary" />
-          <span className="text-sm font-semibold text-foreground">
+      <Expander
+        title={
+          <span className="flex items-center gap-2">
+            <Layers size={16} className="text-primary" aria-hidden="true" />
             SP 800-90C RBG Construction Types
           </span>
-        </div>
-        {isExpanded ? (
-          <ChevronUp size={16} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={16} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {isExpanded && (
+        }
+      >
         <div className="mt-3 space-y-3">
           <p className="text-xs text-muted-foreground leading-relaxed">
             SP 800-90C defines four classes of Random Bit Generator construction — RBG1, RBG2, RBG3
@@ -101,7 +87,7 @@ export const RbgConstructionPanel = () => {
             ))}
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

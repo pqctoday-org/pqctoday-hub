@@ -170,11 +170,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
       {bins.map((count, i) => {
         const heightPct = (count / maxCount) * 100
         return (
-          <div
-            key={i}
-            className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} B`}
-          >
+          <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
             <div
               className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
               style={{ height: `${Math.max(heightPct, 3)}%` }}

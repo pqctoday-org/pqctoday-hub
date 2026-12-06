@@ -212,7 +212,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
             selectedAlgorithm === 'all'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-          }`}
+          } max-md:min-h-touch`}
         >
           Generate All
         </Button>
@@ -225,7 +225,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
               selectedAlgorithm === algo.opensslAlg
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
+            } max-md:min-h-touch`}
           >
             {algo.label}
           </Button>
@@ -357,7 +357,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                     'parsed'
                                       ? 'bg-primary/20 text-primary border border-primary/50'
                                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                                  }`}
+                                  } max-md:min-h-touch`}
                                 >
                                   Parsed
                                 </Button>
@@ -374,7 +374,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                     'pem'
                                       ? 'bg-primary/20 text-primary border border-primary/50'
                                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                                  }`}
+                                  } max-md:min-h-touch`}
                                 >
                                   PEM
                                 </Button>
@@ -409,7 +409,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                 currentView === 'parsed'
                                   ? 'bg-primary/20 text-primary border border-primary/50'
                                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                              }`}
+                              } max-md:min-h-touch`}
                             >
                               Parsed Fields
                             </Button>
@@ -420,7 +420,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                 currentView === 'pem'
                                   ? 'bg-primary/20 text-primary border border-primary/50'
                                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                              }`}
+                              } max-md:min-h-touch`}
                             >
                               PEM Output
                             </Button>

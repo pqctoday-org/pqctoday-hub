@@ -267,7 +267,7 @@ export const PharmaIPCalculator: React.FC = () => {
                       size="sm"
                       onClick={() => removeCompound(compound.id)}
                       aria-label={`Remove ${compound.compoundName || 'compound'}`}
-                      className="text-status-error hover:text-status-error h-9"
+                      className="text-status-error hover:text-status-error h-9 max-md:min-h-touch max-md:min-w-touch"
                       disabled={pipeline.length <= 1}
                     >
                       <Trash2 size={14} aria-hidden="true" />
@@ -402,7 +402,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             className="h-8 text-xs font-mono"
                           />
                         </div>
-                        <label className="sm:col-span-4 flex items-center gap-1.5 type-small text-foreground/80 h-8">
+                        <label className="sm:col-span-4 flex items-center gap-1.5 type-small text-foreground/80 h-8 max-md:min-h-touch">
                           <input
                             type="checkbox"
                             checked={step.disclosedRecordAllowsSkip}
@@ -422,7 +422,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             size="sm"
                             onClick={() => removeStep(compound.id, step.id)}
                             aria-label={`Remove step ${idx + 1} of ${compound.compoundName}`}
-                            className="text-status-error hover:text-status-error h-8"
+                            className="text-status-error hover:text-status-error h-8 max-md:min-h-touch max-md:min-w-touch"
                           >
                             <Trash2 size={12} aria-hidden="true" />
                           </Button>
@@ -482,7 +482,7 @@ export const PharmaIPCalculator: React.FC = () => {
           step={1}
           value={crqcYear}
           onChange={(e) => setCrqcYear(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
         <div className="flex justify-between type-small text-muted-foreground mt-1">
           <span>2028 (aggressive)</span>

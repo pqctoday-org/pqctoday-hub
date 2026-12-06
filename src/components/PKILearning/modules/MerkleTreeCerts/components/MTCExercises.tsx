@@ -117,7 +117,7 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleStartExercise(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Start Exercise
               </Button>

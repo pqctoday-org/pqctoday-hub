@@ -40,11 +40,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
         {bins.map((count, i) => {
           const heightPct = (count / maxCount) * 100
           return (
-            <div
-              key={i}
-              className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} B`}
-            >
+            <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
                 className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
@@ -74,9 +70,9 @@ const PassFailIcon: React.FC<{ result: TestResult }> = ({ result }) => {
     ? TEST_GROUP_STATUS[result.group].ok
     : TEST_GROUP_STATUS[result.group].bad
   return (
-    <span title={label} className="inline-flex">
+    <span className="inline-flex flex-col items-center">
       <Verdict word={result.passed ? 'Pass' : 'Fail'} />
-      <span className="sr-only">{label}</span>
+      <span className="type-small text-muted-foreground">{label}</span>
     </span>
   )
 }

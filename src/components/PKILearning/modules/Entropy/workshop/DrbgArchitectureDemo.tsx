@@ -475,11 +475,13 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   className="w-full"
                   onClick={handleReseed}
                   disabled={!instantiated || isProcessing}
-                  title="Reseeds using the current Additional Input and fresh entropy"
                 >
                   <RotateCw size={16} className="mr-2" /> Reseed
                 </Button>
               </div>
+              <p className="type-small text-muted-foreground">
+                Reseed uses the current Additional Input and fresh entropy.
+              </p>
             </div>
           </div>
         </div>
@@ -573,7 +575,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 size="sm"
                 onClick={handleReset}
                 disabled={isProcessing}
-                className="w-full mt-4 border border-border"
+                className="w-full mt-4 border border-border max-md:min-h-touch"
               >
                 {verbLabel('startOver')}
               </Button>

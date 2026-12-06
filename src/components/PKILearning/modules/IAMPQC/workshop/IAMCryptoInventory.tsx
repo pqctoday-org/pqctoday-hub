@@ -89,7 +89,7 @@ export const IAMCryptoInventory: React.FC = () => {
     <Button
       variant="ghost"
       onClick={() => handleSort(col)}
-      className="flex items-center gap-1 text-muted-foreground font-medium hover:text-foreground transition-colors"
+      className="flex items-center gap-1 text-muted-foreground font-medium hover:text-foreground transition-colors max-md:min-h-touch"
     >
       {label}
       <ArrowUpDown
@@ -205,7 +205,7 @@ export const IAMCryptoInventory: React.FC = () => {
                           onClick={() => setSelectedId(isSelected ? null : component.id)}
                           aria-label={`${isSelected ? 'Hide' : 'Show'} details for ${component.name}`}
                           aria-expanded={isSelected}
-                          className="text-xs"
+                          className="text-xs max-md:min-h-touch max-md:min-w-touch"
                         >
                           <Info size={14} aria-hidden="true" />
                         </Button>

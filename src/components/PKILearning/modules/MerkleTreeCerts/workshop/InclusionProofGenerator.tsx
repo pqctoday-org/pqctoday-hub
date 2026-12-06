@@ -315,7 +315,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                             key={`${levelIdx}-${node.index}`}
                             onClick={() => isLeaf && handleSelectLeaf(node.index)}
                             variant="ghost"
-                            className={`relative px-2 py-1.5 h-auto rounded type-code font-mono border transition-all ${borderClass}`}
+                            className={`relative px-2 py-1.5 h-auto rounded type-code font-mono border transition-all ${borderClass} max-md:min-h-touch`}
                             disabled={!isLeaf}
                           >
                             {/* Annotation badge */}
@@ -330,7 +330,6 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                                         ? 'bg-accent text-accent-foreground'
                                         : 'bg-success text-success-foreground'
                                 }`}
-                                title={annotation.label}
                               >
                                 {annotation.order < circledNumbers.length
                                   ? circledNumbers[annotation.order]
@@ -380,7 +379,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                 <Button
                   onClick={handleCopyProof}
                   variant="link"
-                  className="flex items-center gap-1 text-xs h-auto p-0"
+                  className="flex items-center gap-1 text-xs h-auto p-0 max-md:min-h-touch"
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
                   {copied ? 'Copied' : 'Copy JSON'}
