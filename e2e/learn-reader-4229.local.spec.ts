@@ -211,7 +211,8 @@ test.describe('approved takeaways: each shows once, at the end of its own sectio
   const lessonByLm = new Map(lessonRecords.map((r) => [r.id, slugOf(r)]))
   const lms = [...new Set(TAKEAWAY_KEYS.map((k) => k.lm))]
   test('every takeaway names a lesson of the knowledge file', () => {
-    expect(TAKEAWAY_KEYS.length).toBe(181)
+    // 180 since PQC 101 ended at "Where to Start" and its next-steps section was removed
+    expect(TAKEAWAY_KEYS.length).toBe(180)
     for (const lm of lms) expect(lessonByLm.has(lm), lm).toBe(true)
   })
   for (const lm of lms) {
@@ -327,6 +328,8 @@ test.describe('the sticky module map', () => {
     await openLesson(page, 'hybrid-crypto')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
+    // on a phone the rail starts collapsed behind its Contents toggle
+    await map.getByRole('button', { name: /^Contents\s*\(/ }).click()
     await expect(railOf(page).getByRole('listitem')).toHaveCount(11)
     await expect(currentEntryOf(page)).toHaveCount(1)
     const box = await map.boundingBox()

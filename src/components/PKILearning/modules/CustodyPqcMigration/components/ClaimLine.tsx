@@ -13,11 +13,11 @@ import {
 const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }> = {
   standard: {
     label: 'Standard',
-    className: 'bg-status-success/15 text-status-success border-status-success/40',
+    className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
   draft: {
     label: 'Draft',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
   },
   research: {
     label: 'Research',
@@ -25,15 +25,15 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
   },
   'vendor-shipped': {
     label: 'Vendor shipped',
-    className: 'bg-status-info/15 text-status-info border-status-info/40',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
   'vendor-announced': {
     label: 'Vendor announced',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
   },
   prototype: {
     label: 'Prototype',
-    className: 'bg-status-error/15 text-status-error border-status-error/40',
+    className: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
   },
 }
 

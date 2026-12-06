@@ -2,7 +2,6 @@
 import React, { useEffect, useRef } from 'react'
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router'
 import { RoleSwitchNotice } from '@/components/Journey/RoleSwitch'
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   Info,
   MoreHorizontal,
@@ -318,21 +317,6 @@ const RailRow: React.FC<RailRowProps> = ({
 export const MainLayout = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  // `<MotionConfig reducedMotion="user">` (AppRoot.tsx) only suppresses
-  // TRANSFORM-based animation — framer-motion's own design deliberately keeps
-  // opacity transitions running under reduced motion (cross-fades aren't
-  // treated as the kind of motion that triggers vestibular discomfort). The
-  // route-content wrapper below animates BOTH `y` and `opacity`, so a user who
-  // has explicitly asked for reduced motion still got a 300ms low-contrast
-  // fade on every single navigation — MotionConfig only silently dropped the
-  // y-slide. Found 2026-08-02 diagnosing a CI-only a11y failure: the E2E spec
-  // has no settle delay between paint and the axe check, so it reliably
-  // sampled mid-fade; local manual reproduction always added a `waitForTimeout`
-  // before injecting axe, which happened to outlast the 300ms fade every time,
-  // masking the defect through dozens of attempts. Real users with reduced
-  // motion see the identical flash on identical timing — this was a genuine
-  // accessibility defect, not just a test artifact.
-  const prefersReducedMotion = useReducedMotion()
   const {
     selectedPersona,
     viewAccess,
@@ -473,7 +457,7 @@ export const MainLayout = () => {
   // Navigate (force-cluster graph, design_handoff_force_cluster/IMPLEMENTATION-PLAN-2026-08-28.md
   // §2.6). Unlike isCuriousMobileTakeover, this does NOT suppress the rail/top-bar chrome
   // (deliberate product decision: "keep the left and top bar") — it only affects which
-  // content-wrapper branch renders below (bare Outlet vs. the padded/max-w-7xl/motion one),
+  // content-wrapper branch renders below (bare Outlet vs. the padded/max-w-7xl one),
   // so it's used ONLY at that one branch-selection point, never at the header/bottom-nav
   // suppression checks that key off isCuriousMobileTakeover elsewhere in this file.
   const isFullBleedContentRoute = location.pathname === '/navigate'
@@ -1558,13 +1542,10 @@ export const MainLayout = () => {
                     </div>
                   }
                 >
-                  <motion.div
-                    key={location.pathname}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-                    className="lg:flex lg:items-start lg:gap-6"
-                  >
+                  {/* No entrance fade or slide (no decorative motion): a page that fades in is
+                      read at low contrast for its first 300 ms, and axe measured it so. The key
+                      still remounts the page on each route. */}
+                  <div key={location.pathname} className="lg:flex lg:items-start lg:gap-6">
                     <div className="min-w-0 lg:flex-1">
                       {/* Breadcrumb removed (2026-08-01 follow-up: "remove also on
                           each page the paths before page title") — redundant with
@@ -1588,7 +1569,7 @@ export const MainLayout = () => {
                         />
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 </React.Suspense>
               </main>
 

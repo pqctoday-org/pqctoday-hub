@@ -67,7 +67,7 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       data-analysis-claim={id}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border bg-status-info/15 text-status-info border-status-info/40">
+        <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border bg-chip-info-bg text-chip-info-fg border-chip-info-border">
           <ShieldAlert size={11} aria-hidden="true" /> {entry.kind} · as of {entry.asOfDate}
         </span>
         {title ? <span className="text-xs font-semibold text-foreground">{title}</span> : null}
