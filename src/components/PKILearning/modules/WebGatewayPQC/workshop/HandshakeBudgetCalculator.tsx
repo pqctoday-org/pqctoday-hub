@@ -31,7 +31,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="measured-handshake-calculator">
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-lg font-bold">Measured Handshake Comparison</h3>
+        <h3 className="type-block-title">Measured Handshake Comparison</h3>
         <p className="text-sm">
           Choose a retained sample, inspect every message, then compare a certificate-only
           substitution. These examples help you evaluate buffer and bandwidth requirements using

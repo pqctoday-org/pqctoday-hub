@@ -97,7 +97,7 @@ export const RolesAndThresholds = () => {
             <Users size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Roles and Thresholds</h3>
+            <h3 className="type-section-title">Roles and Thresholds</h3>
             <p className="text-sm text-muted-foreground">
               Which roles can an attacker sign for, given the keys they hold?
             </p>

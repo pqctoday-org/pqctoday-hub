@@ -196,7 +196,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Certificate Format Comparison</h3>
+        <h2 className="type-section-title mb-2">Certificate Format Comparison</h2>
         <p className="text-sm text-muted-foreground">
           Generate and inspect the X.509 certificate format approaches for PQC deployment. Compare
           structure, OIDs, sizes, and standardization status.
@@ -268,7 +268,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <FileText size={18} className="text-primary" />
-                      <h4 className="font-bold text-foreground text-sm">{result.algorithmLabel}</h4>
+                      <h3 className="type-block-title">{result.algorithmLabel}</h3>
                     </div>
                     <span
                       className={`text-xs px-2 py-0.5 rounded border font-bold ${formatBadgeClass(result.formatType)}`}
@@ -305,15 +305,11 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                       {/* Timing */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-foreground">
-                            {result.keyGenMs.toFixed(0)}
-                          </div>
+                          <div className="type-stat">{result.keyGenMs.toFixed(0)}</div>
                           <div className="text-[10px] text-muted-foreground">Key Gen (ms)</div>
                         </div>
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-primary">
-                            {result.timingMs.toFixed(0)}
-                          </div>
+                          <div className="type-stat">{result.timingMs.toFixed(0)}</div>
                           <div className="text-[10px] text-muted-foreground">Cert Gen (ms)</div>
                         </div>
                       </div>
@@ -448,7 +444,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
           {/* Comparison table */}
           {results.length > 1 && results.every((r) => !r.error) && (
             <div className="glass-panel p-4">
-              <h4 className="text-sm font-bold text-foreground mb-3">Format Comparison</h4>
+              <h3 className="type-block-title mb-3">Format Comparison</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>

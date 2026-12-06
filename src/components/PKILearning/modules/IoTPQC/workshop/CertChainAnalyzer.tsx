@@ -141,7 +141,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
                 {kb(chain.sent)}
               </span>
             )}
-            <span className="text-lg font-bold font-mono text-primary">{kb(delivered.bytes)}</span>
+            <span className="type-stat">{kb(delivered.bytes)}</span>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">{delivered.caveat}</p>

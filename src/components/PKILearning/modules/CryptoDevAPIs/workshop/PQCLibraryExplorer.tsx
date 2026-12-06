@@ -205,11 +205,11 @@ const LibCard: React.FC<LibCardProps> = ({
     {isExpanded && (
       <div className="border-t border-border p-4 space-y-4">
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Key Differentiator</h4>
+          <h4 className="type-eyebrow mb-1">Key Differentiator</h4>
           <p className="text-sm text-muted-foreground">{lib.keyDifferentiator}</p>
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">FIPS Details</h4>
+          <h4 className="type-eyebrow mb-1">FIPS Details</h4>
           <p className="text-sm text-muted-foreground">{lib.fipsDetails}</p>
           {(lib.fipsEvidenceUrl || lib.fipsRoadmapUrl) && (
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -237,12 +237,12 @@ const LibCard: React.FC<LibCardProps> = ({
           )}
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Performance</h4>
+          <h4 className="type-eyebrow mb-1">Performance</h4>
           <p className="text-sm text-muted-foreground">{lib.performanceNotes}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Platforms</h4>
+            <h4 className="type-eyebrow mb-1">Platforms</h4>
             <div className="flex flex-wrap gap-1">
               {lib.platforms.map((p) => (
                 <span
@@ -255,7 +255,7 @@ const LibCard: React.FC<LibCardProps> = ({
             </div>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Language Bindings</h4>
+            <h4 className="type-eyebrow mb-1">Language Bindings</h4>
             <div className="flex flex-wrap gap-1">
               {lib.bindings.map((b) => (
                 <span
@@ -270,7 +270,7 @@ const LibCard: React.FC<LibCardProps> = ({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <h4 className="font-semibold text-sm text-status-success mb-1">Strengths</h4>
+            <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
             <ul className="space-y-0.5">
               {lib.strengths.map((s, i) => (
                 <li key={i} className="text-sm text-muted-foreground">
@@ -280,7 +280,7 @@ const LibCard: React.FC<LibCardProps> = ({
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-status-error mb-1">Limitations</h4>
+            <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
             <ul className="space-y-0.5">
               {lib.limitations.map((s, i) => (
                 <li key={i} className="text-sm text-muted-foreground">
@@ -292,7 +292,7 @@ const LibCard: React.FC<LibCardProps> = ({
         </div>
         {lib.dependencies.length > 0 && (
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-2 flex items-center gap-1">
+            <h4 className="type-eyebrow mb-2 flex items-center gap-1">
               <Link2 size={14} className="text-primary" /> Dependencies &amp; Relationships
             </h4>
             <div className="space-y-1">

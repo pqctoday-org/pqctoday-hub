@@ -365,7 +365,7 @@ export const MigrationDecisionLab: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="rounded-lg border border-status-error/40 bg-card p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-semibold text-sm text-status-error">Before (Classical)</h4>
+                    <h4 className="type-block-title text-status-error">Before (Classical)</h4>
                     <div className="flex items-center gap-2">
                       <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
                         {selectedPath.beforeCode.language}
@@ -393,9 +393,7 @@ export const MigrationDecisionLab: React.FC = () => {
                 </div>
                 <div className="rounded-lg border border-status-success/40 bg-card p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-semibold text-sm text-status-success">
-                      After (PQC / Hybrid)
-                    </h4>
+                    <h4 className="type-block-title text-status-success">After (PQC / Hybrid)</h4>
                     <div className="flex items-center gap-2">
                       <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
                         {selectedPath.afterCode.language}
@@ -428,25 +426,19 @@ export const MigrationDecisionLab: React.FC = () => {
                   aria-label="Migration decision guidance"
                 >
                   <div className="rounded-lg border border-border bg-card p-3 space-y-1">
-                    <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                      API Capability Shift
-                    </h5>
+                    <h5 className="type-eyebrow">API Capability Shift</h5>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {selectedPath.decisionGuidance.apiShift}
                     </p>
                   </div>
                   <div className="rounded-lg border border-border bg-card p-3 space-y-1">
-                    <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                      Interoperability &amp; Fallback
-                    </h5>
+                    <h5 className="type-eyebrow">Interoperability &amp; Fallback</h5>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {selectedPath.decisionGuidance.interopAndFallback}
                     </p>
                   </div>
                   <div className="rounded-lg border border-border bg-card p-3 space-y-1">
-                    <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                      What This Diff Proves vs. Production Checks
-                    </h5>
+                    <h5 className="type-eyebrow">What This Diff Proves vs. Production Checks</h5>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {selectedPath.decisionGuidance.verificationScope}
                     </p>

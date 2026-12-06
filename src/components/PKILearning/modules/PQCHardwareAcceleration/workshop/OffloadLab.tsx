@@ -16,7 +16,7 @@ const Plain: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
     <div className="flex items-center gap-2">
       <Lightbulb size={16} className="text-warning shrink-0" />
-      <h4 className="text-sm font-bold text-warning">In plain English</h4>
+      <h4 className="type-eyebrow text-warning">In plain English</h4>
     </div>
     <div className="text-sm text-foreground/85 leading-relaxed space-y-2">{children}</div>
   </div>
@@ -46,7 +46,7 @@ export const OffloadLab: React.FC = () => {
     <div className="space-y-6">
       {/* A — round trip */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <ArrowLeftRight size={18} className="text-primary" /> A · The truck ride: CPU ↔
           accelerator
         </h3>
@@ -157,7 +157,7 @@ export const OffloadLab: React.FC = () => {
 
       {/* B — sharing */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Users size={18} className="text-primary" /> B · One engine, many cores
         </h3>
         <Plain>
@@ -267,7 +267,7 @@ export const OffloadLab: React.FC = () => {
 
       {/* C — batch vs latency */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Bus size={18} className="text-status-info" /> C · The school bus: batch throughput vs
           single-operation latency
         </h3>

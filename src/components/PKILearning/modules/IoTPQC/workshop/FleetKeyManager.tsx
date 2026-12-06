@@ -116,7 +116,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <Gauge size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Fleet</h3>
+          <h3 className="type-block-title">Fleet</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
@@ -237,7 +237,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4" data-testid="rotation-results">
         <div className="flex items-center gap-2 mb-3">
           <Clock size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Partial key-update model</h3>
+          <h3 className="type-block-title">Partial key-update model</h3>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <Cell
@@ -304,7 +304,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-2">
           <Info size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Harvest now, decrypt later</h3>
+          <h3 className="type-block-title">Harvest now, decrypt later</h3>
         </div>
         <p className="text-xs text-muted-foreground">{profile.dataLifetime}</p>
       </div>
@@ -313,7 +313,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-3">
             <Key size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">DLMS/COSEM keys in a meter</h3>
+            <h3 className="type-block-title">DLMS/COSEM keys in a meter</h3>
           </div>
           <div
             className="overflow-x-auto"

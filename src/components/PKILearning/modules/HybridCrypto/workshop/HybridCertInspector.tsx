@@ -299,7 +299,7 @@ export const HybridCertInspector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Certificate Inspector</h3>
+        <h2 className="type-section-title mb-2">Certificate Inspector</h2>
         <p className="text-sm text-muted-foreground">
           Inspect saved public certificates from Certificate Formats (Step 6), or the reference
           certificate bytes. Compare encoded fields and sizes without generating substitutes.
@@ -356,7 +356,7 @@ export const HybridCertInspector: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Cert selector - left panel */}
               <div className="space-y-2 min-w-0 overflow-hidden">
-                <h4 className="text-sm font-bold text-foreground mb-2">Select Certificate</h4>
+                <h3 className="type-block-title mb-2">Select Certificate</h3>
                 {certs.map((group) => (
                   <div key={group.formatId} className="space-y-1">
                     <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
@@ -603,15 +603,13 @@ export const HybridCertInspector: React.FC = () => {
                     {viewMode === 'raw' && (
                       <div className="space-y-3">
                         <div>
-                          <h5 className="text-xs font-bold text-foreground mb-1">
-                            Custom structural X.509 display
-                          </h5>
+                          <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h4>
                           <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                             {selected.parsed.trim()}
                           </pre>
                         </div>
                         <div>
-                          <h5 className="text-xs font-bold text-foreground mb-1">PEM Encoding</h5>
+                          <h4 className="type-eyebrow mb-1">PEM Encoding</h4>
                           <pre
                             aria-label="Encoded certificate PEM"
                             className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
@@ -626,9 +624,7 @@ export const HybridCertInspector: React.FC = () => {
                     {viewMode === 'size' && sizeBreakdown && (
                       <div className="space-y-4">
                         <div className="bg-background rounded-lg p-4 border border-border">
-                          <h5 className="text-xs font-bold text-foreground mb-3">
-                            DER Certificate Size Breakdown
-                          </h5>
+                          <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h4>
                           <p className="text-xs text-muted-foreground mb-3">
                             PEM UTF8 transport: {sizeBreakdown.pemSize} B. Base64, envelope and
                             line-break expansion beyond DER:{' '}
@@ -692,9 +688,9 @@ export const HybridCertInspector: React.FC = () => {
 
                         {/* Cross-format size comparison */}
                         <div className="bg-background rounded-lg p-4 border border-border">
-                          <h5 className="text-xs font-bold text-foreground mb-3">
+                          <h4 className="type-eyebrow mb-3">
                             Saved group PEM UTF8 totals (all listed files)
-                          </h5>
+                          </h4>
                           <p className="text-xs text-muted-foreground mb-3">
                             Groups can contain different numbers and roles of saved files. These
                             totals are not equivalent authentication payloads or a format-efficiency
@@ -799,7 +795,7 @@ export const HybridCertInspector: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* IETF cert selector - left panel */}
             <div className="space-y-2 min-w-0 overflow-hidden">
-              <h4 className="text-sm font-bold text-foreground mb-2">Reference Certificates</h4>
+              <h3 className="type-block-title mb-2">Reference Certificates</h3>
               {IETF_CERT_VECTORS.map((vector) => {
                 const isSelected = ietfSelectedId === vector.id
                 const badgeClass = certTypeBadge(vector.certType)
@@ -949,9 +945,7 @@ export const HybridCertInspector: React.FC = () => {
               {ietfViewMode === 'raw' && (
                 <div className="space-y-3">
                   <div>
-                    <h5 className="text-xs font-bold text-foreground mb-1">
-                      Custom structural X.509 display
-                    </h5>
+                    <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h4>
                     {isIETFLoading ? (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground p-3">
                         <Loader2 size={14} className="animate-spin" />
@@ -968,9 +962,7 @@ export const HybridCertInspector: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <h5 className="text-xs font-bold text-foreground mb-1">
-                      PEM Encoding (derived from DER)
-                    </h5>
+                    <h4 className="type-eyebrow mb-1">PEM Encoding (derived from DER)</h4>
                     <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                       {derToPem(decodeDer(selectedIETFVector.derBase64))}
                     </pre>
@@ -982,9 +974,7 @@ export const HybridCertInspector: React.FC = () => {
               {ietfViewMode === 'size' && selectedIETFCertInfo && (
                 <div className="space-y-4">
                   <div className="bg-background rounded-lg p-4 border border-border">
-                    <h5 className="text-xs font-bold text-foreground mb-3">
-                      DER Certificate Size Breakdown
-                    </h5>
+                    <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h4>
                     <div className="space-y-3">
                       {(() => {
                         const total = selectedIETFResult!.inspection.sizes.derSize
@@ -1033,9 +1023,7 @@ export const HybridCertInspector: React.FC = () => {
 
                   {/* Cross-IETF cert size comparison */}
                   <div className="bg-background rounded-lg p-4 border border-border">
-                    <h5 className="text-xs font-bold text-foreground mb-3">
-                      IETF Reference Cert Size Comparison
-                    </h5>
+                    <h4 className="type-eyebrow mb-3">IETF Reference Cert Size Comparison</h4>
                     <div className="space-y-2">
                       {IETF_CERT_VECTORS.map((v) => {
                         const maxSize = Math.max(
@@ -1135,9 +1123,7 @@ export const HybridCertInspector: React.FC = () => {
 
           {/* IETF static comparison table */}
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3">
-              IETF Reference Cert Comparison
-            </h4>
+            <h3 className="type-block-title mb-3">IETF Reference Cert Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>

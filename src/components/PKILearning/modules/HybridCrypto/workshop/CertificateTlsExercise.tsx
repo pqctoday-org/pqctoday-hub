@@ -67,7 +67,7 @@ export function CertificateTlsExercise() {
   }
   return (
     <section className="glass-panel p-5 space-y-4" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`} className="text-lg font-semibold">
+      <h3 id={`${id}-title`} className="type-block-title">
         Certificate-to-TLS exercise
       </h3>
       <p className="text-sm text-muted-foreground">

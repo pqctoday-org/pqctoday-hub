@@ -91,7 +91,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Practical Exercises</h2>
+        <h2 className="type-section-title mb-2">Practical Exercises</h2>
         <p className="text-sm text-muted-foreground">
           Apply what you&apos;ve learned to real-world scenarios. Each exercise uses the workshop
           tools to solve a concrete PQC gateway deployment challenge.
@@ -106,7 +106,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
               <div className="p-2 rounded-lg bg-primary/10">
                 <Icon size={20} className="text-primary" />
               </div>
-              <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+              <h3 className="type-block-title">{scenario.title}</h3>
             </div>
 
             <div className="bg-muted/50 rounded-lg p-4 border border-border">

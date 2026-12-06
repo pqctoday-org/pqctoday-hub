@@ -21,7 +21,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">IKEv2 Handshake Overview</h2>
+          <h2 className="type-section-title">IKEv2 Handshake Overview</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -77,7 +77,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-secondary/10">
             <Network size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> in IKEv2
           </h2>
         </div>
@@ -132,7 +132,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Pure ML-KEM in IKEv2: Known Limits</h2>
+          <h2 className="type-section-title">Pure ML-KEM in IKEv2: Known Limits</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -231,7 +231,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-primary/10">
             <Terminal size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             <InlineTooltip term="SSH">SSH</InlineTooltip> Key Exchange with{' '}
             <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>
           </h2>
@@ -306,7 +306,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-secondary/10">
             <Lock size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             <InlineTooltip term="WireGuard">WireGuard</InlineTooltip> &amp; PQC
           </h2>
         </div>
@@ -369,7 +369,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-primary/10">
             <Ruler size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Protocol Size Impact</h2>
+          <h2 className="type-section-title">Protocol Size Impact</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -432,7 +432,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-warning/10">
             <Lock size={24} className="text-warning" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Authentication: The Missing Half</h2>
+          <h2 className="type-section-title">Authentication: The Missing Half</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

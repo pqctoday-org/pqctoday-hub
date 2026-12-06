@@ -28,7 +28,7 @@ export const ProvenanceChainCheck = () => {
             <FileSearch size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Provenance Chain Check</h3>
+            <h3 className="type-section-title">Provenance Chain Check</h3>
             <p className="text-sm text-muted-foreground">
               Follow one artifact from build to verification and see what the documents say at the
               signature and at the check.
@@ -69,7 +69,7 @@ export const ProvenanceChainCheck = () => {
                 const ids = choice.cells[e.id] ?? []
                 return (
                   <div key={e.id} className="space-y-2">
-                    <h5 className="text-sm font-semibold text-foreground">{e.label}</h5>
+                    <h5 className="type-eyebrow">{e.label}</h5>
                     {ids.length > 0 ? (
                       ids.map((id) => <ClaimLine key={id} id={id} />)
                     ) : (

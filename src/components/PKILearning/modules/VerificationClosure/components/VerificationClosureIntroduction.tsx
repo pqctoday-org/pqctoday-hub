@@ -30,7 +30,7 @@ const Section: FC<{
   <section id={id} className="glass-panel scroll-mt-24 p-5">
     <div className="mb-3 flex items-center gap-2">
       <Icon size={18} className="text-primary" />
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm leading-relaxed text-foreground/90">{children}</div>
   </section>

@@ -360,7 +360,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
         <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center gap-2">
             <AlertTriangle size={20} className="text-status-warning" />
-            <h3 className="text-lg font-bold text-foreground">Key Findings</h3>
+            <h3 className="type-block-title">Key Findings</h3>
           </div>
           <div className="space-y-2">
             {findings.map((finding, idx) => (
@@ -378,9 +378,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
         <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center gap-2">
             <Shield size={20} className="text-primary" />
-            <h3 className="text-lg font-bold text-foreground">
-              What This Means for Your Business Case
-            </h3>
+            <h3 className="type-block-title">What This Means for Your Business Case</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">

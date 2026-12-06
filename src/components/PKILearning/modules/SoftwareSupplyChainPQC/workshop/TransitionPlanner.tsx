@@ -41,7 +41,7 @@ export const TransitionPlanner = () => {
             <Scale size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Transition Planner</h3>
+            <h3 className="type-section-title">Transition Planner</h3>
             <p className="text-sm text-muted-foreground">
               Which choices does a change from {CURRENT_ALGORITHM} involve, and what do the
               documents say about each?

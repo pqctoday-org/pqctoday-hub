@@ -57,7 +57,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Layers size={16} className="text-primary" aria-hidden="true" />
             1. Select Account Type &amp; Control Stack
           </h3>
@@ -150,7 +150,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
                   aria-hidden="true"
                 />
               )}
-              <h4 className="text-xs font-bold text-foreground">{status.pattern}</h4>
+              <h4 className="type-block-title">{status.pattern}</h4>
             </div>
             <p className="text-xs text-muted-foreground">{status.explanation}</p>
           </div>

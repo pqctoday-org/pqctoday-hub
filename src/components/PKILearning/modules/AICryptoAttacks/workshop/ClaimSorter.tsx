@@ -45,7 +45,7 @@ export const ClaimSorter: React.FC = () => {
               <ListChecks size={20} className="text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gradient">
+              <h3 className="type-block-title">
                 Step 4: Claim &amp; Rubric Sorter ({CLAIM_SORTER_ITEMS.length} Statements)
               </h3>
               <p className="text-sm text-muted-foreground">

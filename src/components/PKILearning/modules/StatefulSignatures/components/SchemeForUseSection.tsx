@@ -39,7 +39,7 @@ export const SchemeForUseSection: React.FC = () => {
         <div className="p-2 rounded-lg bg-primary/10">
           <ListChecks size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Which scheme for which use</h2>
+        <h2 className="type-section-title">Which scheme for which use</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

@@ -208,7 +208,7 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
 
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Users size={16} className="text-primary" aria-hidden="true" />
             2-of-3 ML-DSA-65 Quorum Gating secp256k1 Custody Signing
           </h3>
@@ -297,7 +297,7 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
             ) : (
               <ShieldAlert size={18} className="text-status-error" aria-hidden="true" />
             )}
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               {result.passed
                 ? `Quorum Verified & secp256k1 Transaction Signed (${result.nonceUsed})`
                 : `Rejected Before secp256k1 Signing (${faultMode})`}

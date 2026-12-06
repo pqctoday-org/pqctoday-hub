@@ -34,7 +34,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <DollarSign size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Build a PQC Business Case?</h2>
+          <h2 className="type-section-title">Why Build a PQC Business Case?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -74,7 +74,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-status-error/10">
             <ShieldAlert size={24} className="text-status-error" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Two Time-Bound Quantum Risks</h2>
+          <h2 className="type-section-title">The Two Time-Bound Quantum Risks</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -152,7 +152,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <BarChart3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Key Financial Concepts</h2>
+          <h2 className="type-section-title">Key Financial Concepts</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -195,7 +195,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <TrendingUp size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC Migration Cost Categories</h2>
+          <h2 className="type-section-title">PQC Migration Cost Categories</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -285,7 +285,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Sizing the Spend: Eight Cost Drivers</h2>
+          <h2 className="type-section-title">Sizing the Spend: Eight Cost Drivers</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -392,7 +392,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Calculator size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Choosing a Costing Model</h2>
+          <h2 className="type-section-title">Choosing a Costing Model</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -489,9 +489,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-success/10">
             <TrendingUp size={24} className="text-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Benefit Arguments That Strengthen the Case
-          </h2>
+          <h2 className="type-section-title">Benefit Arguments That Strengthen the Case</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
@@ -541,7 +539,7 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
         <div className="p-2 rounded-lg bg-secondary/10">
           <Presentation size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop: Build Your Business Case</h2>
+        <h2 className="type-section-title">Workshop: Build Your Business Case</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

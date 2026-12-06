@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useState } from 'react'
-import { ChevronDown, ChevronRight, Settings2, Play } from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { Settings2, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const STORAGE_KEY = 'suci.configureCard.expanded'
@@ -48,7 +49,7 @@ export const ConfigureCard: React.FC<ConfigureCardProps> = ({
   }, [expanded])
 
   return (
-    <div className="glass-panel border border-border rounded-xl overflow-hidden">
+    <div className="glass-panel-row border border-border rounded-xl overflow-hidden">
       <div className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <Settings2 size={16} className="text-primary shrink-0" />
@@ -62,28 +63,14 @@ export const ConfigureCard: React.FC<ConfigureCardProps> = ({
               Start with defaults
             </Button>
           )}
-          <Button
-            variant="ghost"
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
-            className="h-8 gap-1 text-xs text-muted-foreground hover:text-primary"
-          >
-            {expanded ? (
-              <>
-                <ChevronDown size={14} />
-                Hide
-              </>
-            ) : (
-              <>
-                <ChevronRight size={14} />
-                Customize…
-              </>
-            )}
-          </Button>
         </div>
       </div>
 
-      {expanded && <div className="border-t border-border p-4 space-y-4">{children}</div>}
+      <div className="border-t border-border px-4">
+        <Expander compact title="Customize…" open={expanded} onOpenChange={setExpanded}>
+          <div className="pb-4 space-y-4">{children}</div>
+        </Expander>
+      </div>
     </div>
   )
 }

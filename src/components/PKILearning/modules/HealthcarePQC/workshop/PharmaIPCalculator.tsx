@@ -193,7 +193,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Pipeline Builder ──────────────────────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           Fictional Compound Records
         </h3>
@@ -472,7 +472,7 @@ export const PharmaIPCalculator: React.FC = () => {
             <Clock size={16} className="text-primary" />
             Assumed CRQC Year
           </label>
-          <span className="text-lg font-bold font-mono text-primary">{crqcYear}</span>
+          <span className="type-stat">{crqcYear}</span>
         </div>
         <input
           id="crqc-year"
@@ -493,7 +493,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Value dashboard: total value and vulnerable-path value, separately ── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <DollarSign size={16} className="text-primary" />
           Value and Key-Protection Path
         </h3>
@@ -565,16 +565,14 @@ export const PharmaIPCalculator: React.FC = () => {
         <div className="mt-3 pt-3 border-t border-border space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-foreground">Total fictional value</span>
-            <span className="text-lg font-bold font-mono text-foreground">
-              {formatMillions(portfolio.totalValueM)}
-            </span>
+            <span className="type-stat">{formatMillions(portfolio.totalValueM)}</span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-foreground">
               Value tied to the vulnerable path
             </span>
             <span
-              className={`text-lg font-bold font-mono ${
+              className={`type-stat ${
                 portfolio.valueOnVulnerablePathM > 0 ? 'text-status-error' : 'text-foreground'
               }`}
             >
@@ -592,7 +590,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── R&D time from the visible steps ───────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <TrendingUp size={16} className="text-status-warning" />
           R&amp;D Time From the Steps You Entered
         </h3>
@@ -623,7 +621,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Summary Panel ─────────────────────────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Portfolio Summary
         </h3>
@@ -633,17 +631,13 @@ export const PharmaIPCalculator: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Total Value
             </div>
-            <div className="text-lg font-bold font-mono text-foreground mt-1">
-              {formatMillions(portfolio.totalValueM)}
-            </div>
+            <div className="type-stat mt-1">{formatMillions(portfolio.totalValueM)}</div>
           </div>
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Tied to Vulnerable Path
             </div>
-            <div className="text-lg font-bold font-mono text-foreground mt-1">
-              {formatMillions(portfolio.valueOnVulnerablePathM)}
-            </div>
+            <div className="type-stat mt-1">{formatMillions(portfolio.valueOnVulnerablePathM)}</div>
             {portfolio.compoundsPathUnknown > 0 && (
               <div className="text-[10px] text-muted-foreground mt-1">
                 plus {portfolio.compoundsPathUnknown} not determined
@@ -654,7 +648,7 @@ export const PharmaIPCalculator: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Compounds on Vulnerable Path
             </div>
-            <div className="text-lg font-bold font-mono text-foreground mt-1">
+            <div className="type-stat mt-1">
               {portfolio.compoundsOnVulnerablePath}/{pipeline.length}
             </div>
           </div>
@@ -662,9 +656,7 @@ export const PharmaIPCalculator: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               R&amp;D Years Omittable
             </div>
-            <div className="text-lg font-bold font-mono text-foreground mt-1">
-              {portfolio.rdYearsSaved}
-            </div>
+            <div className="type-stat mt-1">{portfolio.rdYearsSaved}</div>
           </div>
         </div>
       </div>

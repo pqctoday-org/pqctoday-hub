@@ -249,7 +249,7 @@ export const HybridInCryptoApis: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <Code2 size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Hybrid in Crypto APIs and HSMs</h2>
+      <h2 className="type-section-title">Hybrid in Crypto APIs and HSMs</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -262,7 +262,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </p>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Code2 size={16} className="text-primary" />
           How applications compose a hybrid today
         </h3>
@@ -305,7 +305,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <ShieldAlert size={16} className="text-primary" />
           Limits of composing it yourself, especially with an HSM
         </h3>
@@ -321,7 +321,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Boxes size={16} className="text-primary" />
           What a single hybrid mechanism changes: PKCS#11 v3.3
         </h3>
@@ -370,7 +370,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Table2 size={16} className="text-primary" />
           Which libraries and APIs offer what (1 November 2026)
         </h3>

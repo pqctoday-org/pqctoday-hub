@@ -19,7 +19,7 @@ export function CloudKmsFacts({ claimIds, heading, note }: FactsProps) {
   const claims = claimsFor(claimIds)
   return (
     <section aria-label={heading} className="glass-panel space-y-3 p-4">
-      <h4 className="text-sm font-semibold">{heading}</h4>
+      <h4 className="type-block-title">{heading}</h4>
       <ul className="space-y-3">
         {claims.map((c) => {
           const std = findStandard(c.id)

@@ -221,23 +221,19 @@ export const CertRotationPlanner: React.FC = () => {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.totalCerts.toLocaleString()}
-          </div>
+          <div className="type-stat">{plan.totalCerts.toLocaleString()}</div>
           <div className="text-xs text-muted-foreground">Total Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{plan.dailyRenewalRate}</div>
+          <div className="type-stat">{plan.dailyRenewalRate}</div>
           <div className="text-xs text-muted-foreground">Daily Renewals</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{plan.rolloutDays}d</div>
+          <div className="type-stat text-status-warning">{plan.rolloutDays}d</div>
           <div className="text-xs text-muted-foreground">Sample Rollout Duration</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.leafSizeMultiplier.toFixed(1)}&times;
-          </div>
+          <div className="type-stat">{plan.leafSizeMultiplier.toFixed(1)}&times;</div>
           <div className="text-xs text-muted-foreground">Assumed leaf size ratio</div>
         </div>
       </div>
@@ -246,7 +242,7 @@ export const CertRotationPlanner: React.FC = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarDays size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Illustrative Rollout Schedule</h3>
+          <h3 className="type-block-title">Illustrative Rollout Schedule</h3>
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -304,7 +300,7 @@ export const CertRotationPlanner: React.FC = () => {
           </div>
         )}
         <section className="glass-panel space-y-2 p-4" aria-labelledby="gateway-renewal-evidence">
-          <h3 id="gateway-renewal-evidence" className="text-sm font-bold">
+          <h3 id="gateway-renewal-evidence" className="type-block-title">
             Check the renewal evidence
           </h3>
           <p className="text-sm">

@@ -294,9 +294,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         {/* Case 1: Bybit */}
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 1 — Bybit (21 February 2025)
-            </h3>
+            <h3 className="type-block-title">Case 1 — Bybit (21 February 2025)</h3>
             <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
               UI Tampering + Blind Signing + delegatecall
             </span>
@@ -323,7 +321,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         {/* Case 2: Drift */}
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">Case 2 — Drift (1 April 2026)</h3>
+            <h3 className="type-block-title">Case 2 — Drift (1 April 2026)</h3>
             <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
               Social Engineering + Durable Nonce Pre-Approvals
             </span>
@@ -348,9 +346,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         {/* Case 3: Binance — strictly populated dynamically from canonicalBinanceIncident */}
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 3 — {BINANCE_INCIDENT_METADATA.title}
-            </h3>
+            <h3 className="type-block-title">Case 3 — {BINANCE_INCIDENT_METADATA.title}</h3>
             <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
               Signing-Service Abuse + EIP-7702 Persistence
             </span>
@@ -435,9 +431,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           . Here we focus strictly on what each technology does <em>not</em> guarantee on its own.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground">
-          HSMs: Key Protection Without Transaction Judgment
-        </h3>
+        <h3 className="type-block-title">HSMs: Key Protection Without Transaction Judgment</h3>
         <div className="grid grid-cols-1 gap-2">
           <ClaimLine id="DA-3.1" chip="PKCS#11 v3.2" />
           <ClaimLine id="DA-3.1n" chip="Negative Check" />
@@ -453,7 +447,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           (IG 2.4.A/C) and <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           MPC: Protocol Proofs, Lifecycle &amp; Host Exposure
         </h3>
         <div className="grid grid-cols-1 gap-2">
@@ -468,7 +462,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           and No Small Factor proofs), and independent policy enforcement per party.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           Confidential Computing: Attestation Limits &amp; Physical / CPU Attacks
         </h3>
         <div className="grid grid-cols-1 gap-2">

@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import {
-  Play,
-  ChevronDown,
-  ChevronUp,
-  CheckSquare,
-  ShieldAlert,
-  Wrench,
-  Code2,
-  ClipboardCheck,
-} from 'lucide-react'
+import React from 'react'
+import { Expander } from '@/components/grammar'
+import { Play, ShieldAlert, Wrench, Code2, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export interface CloudPqcWorkshopConfig {
@@ -135,14 +127,6 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
   onNavigateToWorkshop,
   onSetWorkshopConfig,
 }) => {
-  const [openRubrics, setOpenRubrics] = useState<string[]>([])
-
-  const toggleRubric = (id: string) => {
-    setOpenRubrics((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    )
-  }
-
   const handleJump = (step: number) => {
     if (onSetWorkshopConfig) {
       onSetWorkshopConfig({ step })
@@ -154,7 +138,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-2">
-        <h2 className="text-lg font-bold text-gradient">
+        <h2 className="type-section-title">
           Role-Based Decision Exercises &amp; Production Evidence Rubrics
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -166,7 +150,6 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
 
       <div className="space-y-4">
         {ROLE_EXERCISES.map((ex) => {
-          const isOpen = openRubrics.includes(ex.id)
           return (
             <article key={ex.id} className="glass-panel p-6 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -178,7 +161,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
                     >
                       {ex.role}
                     </span>
-                    <h3 className="text-base font-bold text-foreground">{ex.title}</h3>
+                    <h3 className="type-block-title">{ex.title}</h3>
                   </div>
                 </div>
                 <Button
@@ -204,23 +187,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
               </div>
 
               <div className="pt-1 border-t border-border/60">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleRubric(ex.id)}
-                  aria-expanded={isOpen}
-                  className="px-2 text-primary hover:text-primary"
-                >
-                  <CheckSquare size={15} className="mr-1.5" />
-                  Decision &amp; Production Evidence Checklist
-                  {isOpen ? (
-                    <ChevronUp size={15} className="ml-1.5" />
-                  ) : (
-                    <ChevronDown size={15} className="ml-1.5" />
-                  )}
-                </Button>
-
-                {isOpen && (
+                <Expander compact title="Decision &amp; Production Evidence Checklist">
                   <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/90">
                       {ex.checklist.map((item) => (
@@ -235,7 +202,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
                       <p className="text-muted-foreground italic">{ex.limitationNote}</p>
                     </div>
                   </div>
-                )}
+                </Expander>
               </div>
             </article>
           )

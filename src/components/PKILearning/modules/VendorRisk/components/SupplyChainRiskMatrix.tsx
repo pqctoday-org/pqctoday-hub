@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  ClosedSection,
   Chip,
   DOWNLOAD_FORMAT_LABELS,
   StatTiles,
@@ -41,7 +42,6 @@ import {
   Package,
   GitMerge,
   Link2,
-  ChevronDown,
   Lock,
   Network,
   Terminal,
@@ -1403,7 +1403,7 @@ function SupplyChainWorksheet({
 
       {/* Likelihood × Impact Risk Matrix */}
       <div className={cardClass('p-4')}>
-        <h2 className="text-base font-semibold text-foreground mb-1">
+        <h2 className="type-section-title mb-1">
           Supply Chain Risk Matrix (Migration Gap × Impact)
         </h2>
         <p className="text-xs text-muted-foreground mb-3">
@@ -1532,7 +1532,7 @@ function SupplyChainWorksheet({
         <div className={cardClass('p-4')}>
           <div className="flex items-center gap-2 mb-1">
             <Link2 size={16} className="text-primary" />
-            <h3 className="text-base font-semibold text-foreground">Product Dependencies</h3>
+            <h3 className="type-block-title">Product Dependencies</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Library/HSM products referenced by name in another product&apos;s own catalog
@@ -1550,6 +1550,12 @@ function SupplyChainWorksheet({
       )}
 
       {/* Domain cards */}
+      {domainStats.some((s) => s.criticalHigh > 0) && (
+        <p className="text-xs text-muted-foreground">
+          Priority = products flagged Critical/High pqcMigrationPriority by the catalog curator;
+          informational, no longer used as the Impact axis input.
+        </p>
+      )}
       <div className="space-y-4">
         {domainStats.map((stat) => {
           const Icon = DOMAIN_ICONS[stat.domainId] ?? Package
@@ -1596,16 +1602,13 @@ function SupplyChainWorksheet({
                   <Icon size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-foreground">{label}</h3>
+                  <h3 className="type-block-title">{label}</h3>
                   <span className="text-xs text-muted-foreground">
                     {stat.total} product{stat.total !== 1 ? 's' : ''}
                   </span>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20"
-                    title="Products flagged Critical/High pqcMigrationPriority by the catalog curator — informational, no longer used as the Impact axis input"
-                  >
+                  <span className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
                     {stat.criticalHigh} priority
                   </span>
                 )}
@@ -1707,9 +1710,7 @@ function SupplyChainWorksheet({
 
       {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5.3 */}
       <div className={cardClass('p-4')}>
-        <h3 className="text-base font-semibold text-foreground mb-1">
-          CBOM — 6 asset classes (informed by CSWP.39 §5.3)
-        </h3>
+        <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5.3)</h3>
         <p className="text-xs text-muted-foreground mb-3">
           Auto-derived from{' '}
           {sample
@@ -1744,78 +1745,61 @@ function SupplyChainWorksheet({
 
       {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
           (fix #12) — optional documentation, not required to use the matrix. */}
-      <div className={cardClass('p-4')}>
-        <Button
-          variant="ghost"
-          onClick={() => setDocsOpen((v) => !v)}
-          aria-expanded={docsOpen}
-          className="flex h-auto w-full items-start justify-between gap-3 whitespace-normal p-0 text-left font-normal"
-        >
+      <ClosedSection
+        id="cbom-pipeline-notes"
+        title="Document your pipeline (optional)"
+        summary="Note the upstream sources that keep the CBOM fresh and the cadence at which they refresh it. Educational only — these notes export with the artifact below."
+        open={docsOpen}
+        onOpenChange={setDocsOpen}
+      >
+        <div className="mt-3 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Document your pipeline (optional)
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              Note the upstream sources that keep the CBOM fresh and the cadence at which they
-              refresh it. Educational only — these notes export with the artifact below.
-            </p>
+            <label
+              htmlFor="cswp39-pipeline-sources"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              Pipeline sources (SBOM / CMDB / scanners feeding the CBOM)
+            </label>
+            <textarea
+              id="cswp39-pipeline-sources"
+              className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
+              placeholder="e.g., CycloneDX SBOMs from CI; ServiceNow CMDB nightly export; Keyfactor AgileSec scan output"
+              value={pipelineSources}
+              onChange={(e) => setPipelineSources(e.target.value)}
+            />
           </div>
-          <ChevronDown
-            size={16}
-            className={`mt-1 shrink-0 text-muted-foreground transition-transform ${docsOpen ? 'rotate-180' : ''}`}
-            aria-hidden
-          />
-        </Button>
-        {docsOpen && (
-          <div className="mt-3 space-y-3">
-            <div>
-              <label
-                htmlFor="cswp39-pipeline-sources"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                Pipeline sources (SBOM / CMDB / scanners feeding the CBOM)
-              </label>
-              <textarea
-                id="cswp39-pipeline-sources"
-                className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
-                placeholder="e.g., CycloneDX SBOMs from CI; ServiceNow CMDB nightly export; Keyfactor AgileSec scan output"
-                value={pipelineSources}
-                onChange={(e) => setPipelineSources(e.target.value)}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="cswp39-refresh-cadence"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                Refresh cadence
-              </label>
-              <Input
-                id="cswp39-refresh-cadence"
-                type="text"
-                placeholder="Daily / Weekly / Quarterly / Annually"
-                value={refreshCadence}
-                onChange={(e) => setRefreshCadence(e.target.value)}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="cswp39-cmdb-mapping"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                CMDB → CBOM mapping notes
-              </label>
-              <textarea
-                id="cswp39-cmdb-mapping"
-                className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
-                placeholder="Which CMDB asset fields map to CBOM fields (asset class, criticality, FIPS status, ESV status)…"
-                value={cmdbMapping}
-                onChange={(e) => setCmdbMapping(e.target.value)}
-              />
-            </div>
+          <div>
+            <label
+              htmlFor="cswp39-refresh-cadence"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              Refresh cadence
+            </label>
+            <Input
+              id="cswp39-refresh-cadence"
+              type="text"
+              placeholder="Daily / Weekly / Quarterly / Annually"
+              value={refreshCadence}
+              onChange={(e) => setRefreshCadence(e.target.value)}
+            />
           </div>
-        )}
-      </div>
+          <div>
+            <label
+              htmlFor="cswp39-cmdb-mapping"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              CMDB → CBOM mapping notes
+            </label>
+            <textarea
+              id="cswp39-cmdb-mapping"
+              className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
+              placeholder="Which CMDB asset fields map to CBOM fields (asset class, criticality, FIPS status, ESV status)…"
+              value={cmdbMapping}
+              onChange={(e) => setCmdbMapping(e.target.value)}
+            />
+          </div>
+        </div>
+      </ClosedSection>
 
       {/* Export */}
       <ExportableArtifact

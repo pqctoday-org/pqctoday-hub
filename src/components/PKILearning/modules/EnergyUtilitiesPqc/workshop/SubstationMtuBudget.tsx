@@ -77,7 +77,7 @@ export const SubstationMtuBudget: React.FC = () => {
       {/* Selectors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">1. Select Utility Link Profile</h3>
+          <h3 className="type-block-title">1. Select Utility Link Profile</h3>
           <div role="group" aria-label="Select utility link profile" className="space-y-2">
             {GRID_LINK_PROFILES.map((profile) => {
               const active = profile.id === link.id
@@ -109,7 +109,7 @@ export const SubstationMtuBudget: React.FC = () => {
         </div>
 
         <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">2. Select Cryptographic Mechanism</h3>
+          <h3 className="type-block-title">2. Select Cryptographic Mechanism</h3>
           <div role="group" aria-label="Select cryptographic mechanism" className="space-y-2">
             {GRID_CRYPTO_MECHANISMS.map((m) => {
               const active = m.id === mech.id
@@ -200,9 +200,7 @@ export const SubstationMtuBudget: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Total Frame Size</p>
-          <p className="text-xl font-bold font-mono text-foreground mt-1">
-            {totalFrameBytes.toLocaleString()} B
-          </p>
+          <p className="type-stat mt-1">{totalFrameBytes.toLocaleString()} B</p>
           <p className="text-[11px] text-muted-foreground mt-1">
             Hdr {link.headerOverheadBytes} + App {appPayloadBytes} + Crypto {mech.wirePayloadBytes}
           </p>
@@ -210,9 +208,7 @@ export const SubstationMtuBudget: React.FC = () => {
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Frames / Fragments</p>
           <p
-            className={`text-xl font-bold font-mono mt-1 ${
-              exceedsMtu ? 'text-status-error' : 'text-status-success'
-            }`}
+            className={`type-stat mt-1 ${exceedsMtu ? 'text-status-error' : 'text-status-success'}`}
           >
             {fragmentsRequired}x
           </p>
@@ -223,9 +219,7 @@ export const SubstationMtuBudget: React.FC = () => {
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Est. Crypto + Wire Latency</p>
           <p
-            className={`text-xl font-bold font-mono mt-1 ${
-              exceedsLatency ? 'text-status-error' : 'text-foreground'
-            }`}
+            className={`type-stat mt-1 ${exceedsLatency ? 'text-status-error' : 'text-foreground'}`}
           >
             {estimatedLatencyMs} ms
           </p>
@@ -235,7 +229,7 @@ export const SubstationMtuBudget: React.FC = () => {
         </div>
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Public Key Size</p>
-          <p className="text-xl font-bold font-mono text-foreground mt-1">
+          <p className="type-stat mt-1">
             {mech.publicKeyBytes === 0 ? 'Symmetric' : `${mech.publicKeyBytes.toLocaleString()} B`}
           </p>
           <p className="text-[11px] text-muted-foreground mt-1">

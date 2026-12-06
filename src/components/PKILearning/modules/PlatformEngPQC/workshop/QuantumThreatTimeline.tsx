@@ -29,7 +29,7 @@ export const QuantumThreatTimeline: React.FC = () => {
   return (
     <div className="space-y-6 min-w-0">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Quantum Threat Timeline</h3>
+        <h3 className="type-section-title mb-2">Quantum Threat Timeline</h3>
         <p className="text-sm text-muted-foreground">
           Compare the fictional {SAMPLE_COHORT_YEAR} sample cohort with an illustrative CRQC
           horizon. Confidentiality asks how long recorded payloads must remain secret; authenticity

@@ -53,9 +53,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Layers size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            1. Shared Responsibility &amp; Protected Assets
-          </h2>
+          <h2 className="type-section-title">1. Shared Responsibility &amp; Protected Assets</h2>
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/85">
@@ -70,7 +68,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="type-block-title">
               Distinguish Business Services from Protected Assets
             </h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -83,9 +81,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              What to Evaluate in Production Cloud Tooling
-            </h3>
+            <h3 className="type-block-title">What to Evaluate in Production Cloud Tooling</h3>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
               <li>
                 <strong>Cloud posture &amp; IaC scanners:</strong> Can they flag classical-only TLS
@@ -110,7 +106,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Globe size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             2. Edge, CDN &amp; Origin TLS (RFC 9846 &amp; RFC 10024)
           </h2>
         </div>
@@ -127,7 +123,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">Client-to-Edge Leg</h3>
+            <h3 className="type-block-title">Client-to-Edge Leg</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               CloudFront, AWS ALB, Google Cloud Load Balancing, and Azure Front Door terminate
               browser and API traffic at the edge. Enabling a hybrid TLS 1.3 policy protects only
@@ -135,7 +131,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">Edge-to-Origin &amp; Mesh</h3>
+            <h3 className="type-block-title">Edge-to-Origin &amp; Mesh</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               CDN-to-origin pools, API gateways, and cross-region service meshes (Envoy/Istio) are
               configured independently. An external scanner showing{' '}
@@ -143,7 +139,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">Middlebox ClientHello Size</h3>
+            <h3 className="type-block-title">Middlebox ClientHello Size</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               An <code className="text-xs">X25519MLKEM768</code> key share adds ~1,216 B (32 B
               X25519 + 1,184 B <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> public key),
@@ -163,7 +159,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <KeyRound size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             3. Cloud KMS, BYOK &amp; Storage Boundaries (Late 2026)
           </h2>
         </div>
@@ -177,7 +173,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
 
         <div className="space-y-3">
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">AWS KMS &amp; AWS CloudHSM</h3>
+            <h3 className="type-block-title">AWS KMS &amp; AWS CloudHSM</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               AWS KMS offers FIPS 204 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signing
               keys (since June 2025) and FIPS 203 ML-KEM key-establishment keys (launched 26 October
@@ -195,7 +191,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           </div>
 
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">Google Cloud KMS</h3>
+            <h3 className="type-block-title">Google Cloud KMS</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Google Cloud KMS offers generally available ML-DSA and{' '}
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> signing (July 2026). Its
@@ -208,7 +204,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           </div>
 
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="type-block-title">
               Azure Key Vault / Managed HSM &amp; FIPS 140-3 Cutover
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -231,9 +227,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <ShieldCheck size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            4. SaaS, Federation &amp; Verifiable Evidence
-          </h2>
+          <h2 className="type-section-title">4. SaaS, Federation &amp; Verifiable Evidence</h2>
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/85">

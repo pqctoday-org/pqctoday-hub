@@ -85,12 +85,12 @@ export const DeploymentExplorer: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-          <div className="text-2xl font-bold text-primary">{stats.total}</div>
+          <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Deployments</div>
         </div>
         {QKD_REGIONS.map((region) => (
           <div key={region} className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-foreground">{stats.byRegion[region] || 0}</div>
+            <div className="type-stat">{stats.byRegion[region] || 0}</div>
             <div className="text-xs text-muted-foreground">{region}</div>
           </div>
         ))}

@@ -52,7 +52,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
 
       {/* Asset Selector */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">1. Choose Field Asset Class</h3>
+        <h3 className="type-block-title">1. Choose Field Asset Class</h3>
         <div
           role="group"
           aria-label="Choose utility field asset class"

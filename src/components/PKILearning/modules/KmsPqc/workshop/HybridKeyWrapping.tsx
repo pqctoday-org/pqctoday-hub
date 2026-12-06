@@ -200,7 +200,7 @@ export const HybridKeyWrapping: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Hybrid Key Wrapping Explorer</h3>
+        <h3 className="type-section-title mb-2">Hybrid Key Wrapping Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Explore hybrid combiner modes that derive a single wrapping key from both a classical and
           PQC shared secret. Toggle between Classical-only, PQC-only, and Hybrid to inspect
@@ -237,23 +237,23 @@ export const HybridKeyWrapping: React.FC = () => {
       {/* Mode-specific content */}
       {wrapMode === 'classical' && (
         <div className="glass-panel p-6 border-l-4 border-l-destructive">
-          <h4 className="text-lg font-bold text-foreground mb-2">Classical-Only Wrapping</h4>
+          <h4 className="type-block-title mb-2">Classical-Only Wrapping</h4>
           <p className="text-sm text-muted-foreground mb-4">
             Traditional RSA-OAEP or ECDH key wrapping. No quantum protection.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{fmtBytes(hke1TotalBytes(1))}</div>
+              <div className="type-stat">{fmtBytes(hke1TotalBytes(1))}</div>
               <div className="text-[10px] text-muted-foreground">
                 RSA-2048 complete HKE1 envelope (256 B ciphertext inside)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">1 step</div>
+              <div className="type-stat">1 step</div>
               <div className="text-[10px] text-muted-foreground">Direct encryption</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-              <div className="text-lg font-bold text-destructive">Vulnerable</div>
+              <div className="type-small font-semibold text-destructive">Vulnerable</div>
               <div className="text-[10px] text-muted-foreground">to quantum attack</div>
             </div>
           </div>
@@ -272,23 +272,23 @@ export const HybridKeyWrapping: React.FC = () => {
 
       {wrapMode === 'pqc' && (
         <div className="glass-panel p-6 border-l-4 border-l-success">
-          <h4 className="text-lg font-bold text-foreground mb-2">PQC-Only Wrapping</h4>
+          <h4 className="type-block-title mb-2">PQC-Only Wrapping</h4>
           <p className="text-sm text-muted-foreground mb-4">
             ML-KEM envelope encryption. Quantum-safe but no classical fallback.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{fmtBytes(hke1TotalBytes(2))}</div>
+              <div className="type-stat">{fmtBytes(hke1TotalBytes(2))}</div>
               <div className="text-[10px] text-muted-foreground">
                 ML-KEM-768 complete HKE1 envelope
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">3 steps</div>
+              <div className="type-stat">3 steps</div>
               <div className="text-[10px] text-muted-foreground">Encaps → KDF → AES-KW</div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
-              <div className="text-lg font-bold text-success">Quantum-Safe</div>
+              <div className="type-small font-semibold text-success">Quantum-Safe</div>
               <div className="text-[10px] text-muted-foreground">NIST Level 3</div>
             </div>
           </div>
@@ -310,7 +310,7 @@ export const HybridKeyWrapping: React.FC = () => {
         <>
           {/* Hybrid combiner selection */}
           <div className="glass-panel p-6 border-l-4 border-l-warning">
-            <h4 className="text-lg font-bold text-foreground mb-2">Hybrid Combiner Modes</h4>
+            <h4 className="type-block-title mb-2">Hybrid Combiner Modes</h4>
             <p className="text-sm text-muted-foreground mb-4">
               Select a hybrid mode to see its components, sample combiner formula, and listed
               component bytes.
@@ -387,9 +387,7 @@ export const HybridKeyWrapping: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-                    <div className="text-lg font-bold text-foreground">
-                      {activeHybrid.outputKeySize * 8}-bit
-                    </div>
+                    <div className="type-stat">{activeHybrid.outputKeySize * 8}-bit</div>
                     <div className="text-[10px] text-muted-foreground">Output Key Size</div>
                   </div>
                   <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
@@ -416,9 +414,7 @@ export const HybridKeyWrapping: React.FC = () => {
       {/* HKE1 complete-envelope layout */}
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <h4 className="text-sm font-bold text-foreground">
-            HKE1 Sample Envelope: Every Byte Counted
-          </h4>
+          <h4 className="type-block-title">HKE1 Sample Envelope: Every Byte Counted</h4>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
             {HKE1_FORMAT_LABEL}
           </span>
@@ -479,7 +475,7 @@ export const HybridKeyWrapping: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Cloud size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Provider API Mapping</h4>
+          <h4 className="type-block-title">Provider API Mapping</h4>
         </div>
 
         {/* Provider selector */}
@@ -572,7 +568,7 @@ export const HybridKeyWrapping: React.FC = () => {
 
       {/* Comparison summary */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-3">Mode Comparison Summary</h4>
+        <h4 className="type-block-title mb-3">Mode Comparison Summary</h4>
         <p className="text-xs text-muted-foreground mb-3">
           The classical, PQC-only and X25519 + ML-KEM-768 rows are complete HKE1 envelopes (
           {HKE1_FORMAT_LABEL.toLowerCase()}), counted on one boundary. The other hybrid rows list

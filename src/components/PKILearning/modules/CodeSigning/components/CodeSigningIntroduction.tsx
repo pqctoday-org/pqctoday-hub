@@ -37,7 +37,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Code Signing Matters</h2>
+          <h2 className="type-section-title">Why Code Signing Matters</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -93,9 +93,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Boxes size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Supply Chain Risk &amp; the Quantum Amplifier
-          </h2>
+          <h2 className="type-section-title">Supply Chain Risk &amp; the Quantum Amplifier</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -241,7 +239,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Classical vs PQC Code Signing</h2>
+          <h2 className="type-section-title">Classical vs PQC Code Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -346,7 +344,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Link2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Code Signing Certificate Chains</h2>
+          <h2 className="type-section-title">Code Signing Certificate Chains</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -408,7 +406,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Package size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Package Manager Signing</h2>
+          <h2 className="type-section-title">Package Manager Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -485,7 +483,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Sigstore &amp; Keyless Signing</h2>
+          <h2 className="type-section-title">Sigstore &amp; Keyless Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -549,7 +547,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Cpu size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Secure Boot &amp; Firmware Signing</h2>
+          <h2 className="type-section-title">Secure Boot &amp; Firmware Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

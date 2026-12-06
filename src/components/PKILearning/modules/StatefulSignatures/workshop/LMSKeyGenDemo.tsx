@@ -169,7 +169,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
     <div className="space-y-6">
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">LMS Key Generation</h3>
+        <h3 className="type-section-title mb-2">LMS Key Generation</h3>
         <p className="text-sm text-muted-foreground">
           Select an LMS parameter set to visualize the Merkle tree structure, key sizes, and signing
           capacity. The tree height determines how many one-time signatures are available. Parameter
@@ -271,7 +271,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Merkle tree visualization */}
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h4 className="text-sm font-bold text-foreground mb-3">
+          <h4 className="type-block-title mb-3">
             {selected.variant === 'multi-tree'
               ? 'HSS Multi-Tree Structure (L=2)'
               : 'LMS Single-Tree Structure (L=1)'}
@@ -445,7 +445,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
         {/* Right: Parameter details and Tradeoffs */}
         <div id="lms-keygen-section" className="space-y-4">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+            <h4 className="type-eyebrow mb-3 flex items-center gap-2">
               Key Parameters & Impact
               <Info size={14} className="text-primary" />
             </h4>
@@ -493,9 +493,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-              Performance Matrix
-            </h4>
+            <h4 className="type-eyebrow mb-3 flex items-center gap-2">Performance Matrix</h4>
             <div className="flex justify-between text-xs items-center mb-2">
               <span className="text-muted-foreground">Signature Size</span>
               <span className="font-bold text-foreground block">
@@ -514,7 +512,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
 
       {activeKeyHandle && (
         <div className="p-6 border border-primary/30 bg-primary/5 rounded-lg space-y-6 mt-6">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <PenLine className="h-5 w-5" /> Interactive Signature Dashboard
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

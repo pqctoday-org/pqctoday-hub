@@ -33,7 +33,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-primary/10">
             <Briefcase size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Executive Quantum Challenge</h2>
+          <h2 className="type-section-title">The Executive Quantum Challenge</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -78,7 +78,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-status-warning/10">
             <Clock size={24} className="text-status-warning" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">Why Now?</h2>
+          <h2 className="type-section-title">Why Now?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -172,7 +172,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">What This Module Covers</h2>
+          <h2 className="type-section-title">What This Module Covers</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
@@ -218,9 +218,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       <ReaderSection sectionId="end-of-module" kind="end">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-foreground">
-              Ready to assess your quantum exposure?
-            </h3>
+            <h3 className="type-block-title">Ready to assess your quantum exposure?</h3>
             <p className="text-sm text-muted-foreground">
               The interactive workshop takes about 30 minutes to complete.
             </p>
