@@ -309,7 +309,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
 
                 {/* Expanded content */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 animate-fade-in">
+                  <div className="px-4 pb-4">
                     <div className="border-t border-border pt-4 mb-4">
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         {layer.description}
@@ -389,7 +389,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
 
         {/* Step content */}
         {currentTxStep && (
-          <div className="glass-panel p-6 min-h-[250px] animate-fade-in">
+          <div className="glass-panel p-6 min-h-[250px]">
             <div className="mb-4 border-b border-border pb-4">
               <h3 className="text-xl font-bold text-foreground">
                 Step {currentTxStep.step}: {currentTxStep.title}
