@@ -192,6 +192,10 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         'h2 to h6 without a type-* class: give the heading a grammar type style (h1 is excluded)'
       ).toEqual([])
     }
+    expect(
+      base.workshopStepsWithoutFrame,
+      'the workshop-frame ratchet must stay in the baseline (use {} once every step is framed)'
+    ).toBeDefined()
     if (base.workshopStepsWithoutFrame) {
       expect(
         over(workshopStepsWithoutFrame, base.workshopStepsWithoutFrame),
@@ -230,6 +234,34 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       expect(found[0].text).toContain("'no-frame'")
     } finally {
       fs.unlinkSync(tmp)
+    }
+  })
+
+  it('finds the step shapes that used to escape: untyped, asserted, empty rows, a partial frames record', () => {
+    const dir = path.join(GRAMMAR_DIR, '__guard_probe_frames__')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(
+      path.join(dir, 'manifest.ts'),
+      `export default { workshopSteps: [\n    { id: 'a', label: 'A' },\n    { id: 'b', label: 'B' },\n  ],\n}\n`
+    )
+    const tmp = path.join(dir, 'index.tsx')
+    fs.writeFileSync(
+      tmp,
+      `const UNTYPED = [{ id: 'u1', title: 't' }]\nconst ASSERTED = [{ id: 'as1', title: 't' }] as WorkshopPart[]\nconst EMPTY: WorkshopStep[] = [{ id: 'e1', frame: { shows: '', limits: 'l', withYourTools: 'w' } }]\nconst FR = { a: { shows: 's', limits: 'l', withYourTools: 'w' } }\nconst M = workshopPartsFromManifest(manifest, {}, X, FR)\nexport const C = () => <ModuleShell workshopParts={UNTYPED} />\n`
+    )
+    try {
+      const ids = workshopStepWithoutFrameFindings(tmp).map((f) => f.text)
+      expect(ids).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining("'u1'"),
+          expect.stringContaining("'as1'"),
+          expect.stringContaining("'e1'"),
+          expect.stringContaining("'b'"),
+        ])
+      )
+      expect(ids.some((t) => t.includes("'a'"))).toBe(false)
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
     }
   })
 

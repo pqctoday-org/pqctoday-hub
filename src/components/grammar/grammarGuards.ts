@@ -317,58 +317,184 @@ export function handMadeDisclosureFindings(file: string): Finding[] {
   return out
 }
 
-/** A Learn workshop step without its learning frame (R-Frame): an object in a `WorkshopPart[]` list with no `frame`. */
-export function workshopStepWithoutFrameFindings(file: string): Finding[] {
-  // Step lists also live in plain .ts files (a lesson's constants), so read both.
-  const sf = /\.tsx?$/.test(file)
-    ? ts.createSourceFile(
-        file,
-        fs.readFileSync(file, 'utf8'),
-        ts.ScriptTarget.Latest,
-        true,
-        file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-      )
-    : null
+/** One workshop step's frame as written in the source (strings only; anything dynamic reads as ''). */
+export interface WorkshopFrameEntry {
+  file: string
+  line: number
+  id: string
+  title: string
+  description: string
+  frame: { shows: string; limits: string; withYourTools: string } | null
+}
+
+const STEP_LIST_TYPE = /\b(WorkshopPart|WorkshopStep)\b/
+
+function readSource(file: string): ts.SourceFile | null {
+  if (!/\.tsx?$/.test(file)) return null
+  return ts.createSourceFile(
+    file,
+    fs.readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  )
+}
+
+function unwrap(e: ts.Expression): ts.Expression {
+  let x = e
+  while (
+    ts.isAsExpression(x) ||
+    ts.isSatisfiesExpression(x) ||
+    ts.isParenthesizedExpression(x) ||
+    ts.isTypeAssertionExpression(x)
+  )
+    x = x.expression
+  return x
+}
+
+function stringOf(e: ts.Expression | undefined, sf: ts.SourceFile): string {
+  if (!e) return ''
+  const x = unwrap(e)
+  if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text
+  return x.getText(sf).startsWith('`') ? x.getText(sf).slice(1, -1) : ''
+}
+
+function prop(o: ts.ObjectLiteralExpression, name: string, sf: ts.SourceFile) {
+  const p = o.properties.find((q) => q.name && q.name.getText(sf) === name)
+  return p && ts.isPropertyAssignment(p) ? p.initializer : undefined
+}
+
+function frameOf(e: ts.Expression | undefined, sf: ts.SourceFile): WorkshopFrameEntry['frame'] {
+  if (!e) return null
+  const x = unwrap(e)
+  if (!ts.isObjectLiteralExpression(x)) return null
+  return {
+    shows: stringOf(prop(x, 'shows', sf), sf),
+    limits: stringOf(prop(x, 'limits', sf), sf),
+    withYourTools: stringOf(prop(x, 'withYourTools', sf), sf),
+  }
+}
+
+/** The workshop step ids a lesson's manifest lists (manifest.ts beside the file or one folder up). */
+function manifestStepIds(file: string): string[] | null {
+  for (const dir of [path.dirname(file), path.dirname(path.dirname(file))]) {
+    const m = path.join(dir, 'manifest.ts')
+    if (!fs.existsSync(m)) continue
+    const text = fs.readFileSync(m, 'utf8')
+    const i = text.indexOf('workshopSteps')
+    if (i < 0) return []
+    const block = text.slice(
+      i,
+      text.indexOf('\n  ],', i) >= 0 ? text.indexOf('\n  ],', i) : undefined
+    )
+    return [...block.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
+  }
+  return null
+}
+
+/**
+ * Every Learn workshop step a file defines, with its frame (R-Frame). Reads: typed, asserted or
+ * satisfies-checked `WorkshopPart` / `WorkshopStep` lists; untyped lists passed to
+ * `workshopParts={…}`; and `workshopPartsFromManifest(manifest, icons, fallback, frames)`, whose
+ * frames record is matched against the manifest's step ids.
+ */
+export function workshopFrameEntries(file: string): WorkshopFrameEntry[] {
+  const sf = readSource(file)
   if (!sf) return []
-  const out: Finding[] = []
-  const visit = (node: ts.Node) => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      node.type &&
-      /\bWorkshopPart\b/.test(node.type.getText(sf)) &&
-      node.initializer &&
-      ts.isArrayLiteralExpression(node.initializer)
-    ) {
-      for (const el of node.initializer.elements) {
-        if (!ts.isObjectLiteralExpression(el)) continue
-        const has = el.properties.some((p) => p.name && p.name.getText(sf) === 'frame')
-        if (!has) {
-          const idProp = el.properties.find((p) => p.name && p.name.getText(sf) === 'id')
-          const { line } = sf.getLineAndCharacterOfPosition(el.getStart(sf))
-          out.push({
-            file: rel(file),
-            line: line + 1,
-            text: `workshop step ${idProp && ts.isPropertyAssignment(idProp) ? idProp.initializer.getText(sf) : '?'} has no frame`,
-          })
-        }
+  const out: WorkshopFrameEntry[] = []
+  const decls = new Map<string, ts.VariableDeclaration>()
+  const collect = (n: ts.Node) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) decls.set(n.name.text, n)
+    ts.forEachChild(n, collect)
+  }
+  collect(sf)
+  const seen = new Set<ts.Node>()
+  const lineOf = (n: ts.Node) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1
+  const readList = (arr: ts.ArrayLiteralExpression) => {
+    if (seen.has(arr)) return
+    seen.add(arr)
+    for (const el of arr.elements) {
+      const x = ts.isSpreadElement(el) ? null : unwrap(el)
+      if (!x || !ts.isObjectLiteralExpression(x)) {
+        out.push({
+          file: rel(file),
+          line: lineOf(el),
+          id: '?',
+          title: '',
+          description: '',
+          frame: null,
+        })
+        continue
       }
-    }
-    if (
-      ts.isCallExpression(node) &&
-      node.expression.getText(sf) === 'workshopPartsFromManifest' &&
-      node.arguments.length < 4
-    ) {
-      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
       out.push({
         file: rel(file),
-        line: line + 1,
-        text: 'workshopPartsFromManifest(...) without its frames record',
+        line: lineOf(x),
+        id: stringOf(prop(x, 'id', sf), sf) || '?',
+        title: stringOf(prop(x, 'title', sf), sf),
+        description: stringOf(prop(x, 'description', sf), sf),
+        frame: frameOf(prop(x, 'frame', sf), sf),
       })
+    }
+  }
+  const listFromExpr = (e: ts.Expression | undefined) => {
+    if (!e) return
+    const x = unwrap(e)
+    if (ts.isArrayLiteralExpression(x)) readList(x)
+    else if (ts.isIdentifier(x)) {
+      const d = decls.get(x.text)
+      if (d?.initializer) listFromExpr(d.initializer)
+    }
+  }
+  const visit = (node: ts.Node) => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const typed =
+        (node.type && STEP_LIST_TYPE.test(node.type.getText(sf))) ||
+        ((ts.isAsExpression(node.initializer) || ts.isSatisfiesExpression(node.initializer)) &&
+          STEP_LIST_TYPE.test(node.initializer.type.getText(sf)))
+      if (typed && ts.isArrayLiteralExpression(unwrap(node.initializer)))
+        listFromExpr(node.initializer)
+    }
+    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'workshopParts' && node.initializer) {
+      if (ts.isJsxExpression(node.initializer)) listFromExpr(node.initializer.expression)
+    }
+    if (ts.isCallExpression(node) && node.expression.getText(sf) === 'workshopPartsFromManifest') {
+      const ids = manifestStepIds(file) ?? []
+      let rec: ts.Expression | undefined = node.arguments[3]
+      if (rec && ts.isIdentifier(unwrap(rec)))
+        rec = decls.get((unwrap(rec) as ts.Identifier).text)?.initializer
+      const obj = rec ? unwrap(rec) : undefined
+      for (const id of ids.length ? ids : ['?']) {
+        let frame: WorkshopFrameEntry['frame'] = null
+        if (obj && ts.isObjectLiteralExpression(obj)) {
+          const p = obj.properties.find((q) => q.name && stringOrIdent(q.name, sf) === id)
+          if (p && ts.isPropertyAssignment(p)) frame = frameOf(p.initializer, sf)
+        }
+        out.push({ file: rel(file), line: lineOf(node), id, title: '', description: '', frame })
+      }
     }
     ts.forEachChild(node, visit)
   }
   visit(sf)
   return out
+}
+
+function stringOrIdent(n: ts.PropertyName, sf: ts.SourceFile): string {
+  if (ts.isStringLiteral(n) || ts.isIdentifier(n)) return n.text
+  return n.getText(sf)
+}
+
+/** A Learn workshop step without a complete learning frame (R-Frame): no frame, or an empty row. */
+export function workshopStepWithoutFrameFindings(file: string): Finding[] {
+  return workshopFrameEntries(file)
+    .filter(
+      (e) =>
+        !e.frame || !e.frame.shows.trim() || !e.frame.limits.trim() || !e.frame.withYourTools.trim()
+    )
+    .map((e) => ({
+      file: e.file,
+      line: e.line,
+      text: `workshop step '${e.id}' has ${e.frame ? 'an incomplete' : 'no'} frame`,
+    }))
 }
 
 /** Bold, heading-sized text on a span, div or p: a heading in disguise (use a heading element with a type style). */
