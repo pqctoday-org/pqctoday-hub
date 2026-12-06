@@ -96,7 +96,7 @@ describe('ResourceStepper', () => {
 
   it('shows one resource at a time, with one dot per resource and the position in the footer', () => {
     show()
-    expect(built.tabs.map((t) => t.key)).toEqual(['learn', 'compliance', 'library'])
+    expect(built.tabs.map((t) => t.key)).toEqual(['learn', 'library', 'compliance'])
     const panel = screen.getByRole('tabpanel')
     expect(panel).toHaveAttribute('aria-labelledby', 'tab-learn')
     expect(within(panel).getAllByRole('heading')).toHaveLength(1)
@@ -118,17 +118,17 @@ describe('ResourceStepper', () => {
   it('at the end of a tab, Next goes to the first resource of the next tab and says so', async () => {
     const user = userEvent.setup()
     show({ tab: 'learn', index: 1 })
-    const next = screen.getByRole('button', { name: 'Next resource type: Compliance' })
-    expect(next).toHaveTextContent('Next: Compliance ›')
+    const next = screen.getByRole('button', { name: 'Next resource type: Library' })
+    expect(next).toHaveTextContent('Next: Library ›')
     await user.click(next)
-    expect(screen.getByRole('heading')).toHaveTextContent('A framework')
-    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-compliance')
-    expect(footerLabel()).toHaveTextContent('Compliance · 1 of 1')
+    expect(screen.getByRole('heading')).toHaveTextContent('A document')
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'tab-library')
+    expect(footerLabel()).toHaveTextContent('Library · 1 of 1')
   })
 
   it('Prev at the start of a tab goes to the last resource of the previous tab', async () => {
     const user = userEvent.setup()
-    show({ tab: 'compliance', index: 0 })
+    show({ tab: 'library', index: 0 })
     const prev = screen.getByRole('button', { name: 'Previous resource type: Learn' })
     expect(prev).toHaveTextContent('‹ Prev: Learn')
     await user.click(prev)
@@ -138,7 +138,7 @@ describe('ResourceStepper', () => {
 
   it('reads "End" on the last resource, with aria-disabled and not disabled, and Prev is disabled the same way at the start', async () => {
     const user = userEvent.setup()
-    show({ tab: 'library', index: 0 })
+    show({ tab: 'compliance', index: 0 })
     const end = screen.getByRole('button', { name: 'No more resources' })
     expect(end).toHaveTextContent('End')
     expect(end).toHaveAttribute('aria-disabled', 'true')
@@ -146,7 +146,7 @@ describe('ResourceStepper', () => {
     end.focus()
     await user.click(end)
     expect(end).toHaveFocus()
-    expect(screen.getByRole('heading')).toHaveTextContent('A document')
+    expect(screen.getByRole('heading')).toHaveTextContent('A framework')
   })
 
   it('has a Prev that does nothing at the very start', async () => {
@@ -166,7 +166,7 @@ describe('ResourceStepper', () => {
     await user.keyboard('{Enter}')
     expect(screen.getByRole('button', { name: /^Next resource/ })).toHaveFocus()
     await user.keyboard('{Enter}')
-    // now on Compliance after crossing; the same element still holds focus
+    // now on Library after crossing; the same element still holds focus
     expect(screen.getByRole('button', { name: /^Next resource/ })).toHaveFocus()
   })
 
@@ -180,7 +180,7 @@ describe('ResourceStepper', () => {
       if (next.getAttribute('aria-disabled') === 'true') break
       await user.click(next)
     }
-    expect(seen).toEqual(['First lesson', 'Second lesson', 'A framework', 'A document'])
+    expect(seen).toEqual(['First lesson', 'Second lesson', 'A document', 'A framework'])
   })
 
   it('names the primary action with the resource, and passes the resource to it', async () => {

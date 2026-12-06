@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Eyebrow, StatusChip, StoryButton } from '@/components/storybook'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useFocusedObjective, useIsDone, useRoleObjectives } from '@/hooks/useJourney'
-import { useUpdateCounts } from '@/hooks/useUpdateCounts'
 import { nowStep } from '@/services/journey/stepRules'
 import { describeStep, journeyHref, objectiveTitle } from '@/services/journey/stepView'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
@@ -140,23 +139,6 @@ function FocusedObjective() {
           Go to your current step
         </StoryButton>
       ) : null}
-      <UpdateLink objectiveId={objective.id} />
     </div>
-  )
-}
-
-/** "1 update affects this objective ›", counted by the same function as the Updates tab. */
-function UpdateLink({ objectiveId }: { objectiveId: string }) {
-  const n = useUpdateCounts().forObjective(objectiveId)
-  const followed = useCloseSheetOnFollow()
-  if (n === 0) return null
-  return (
-    <Link
-      to={journeyHref({ view: 'updates' })}
-      onClick={followed}
-      className="block text-xs font-semibold text-primary-legible underline underline-offset-4"
-    >
-      {n} {n === 1 ? 'update affects' : 'updates affect'} this objective ›
-    </Link>
   )
 }

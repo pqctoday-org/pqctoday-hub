@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo } from 'react'
+import { isOmittedFromAssistant } from '@/services/assistant/buildEngine'
 import { useLocation } from 'react-router'
 import { PERSONAS } from '@/data/learningPersonas'
 import { useIsDone } from '@/hooks/useJourney'
-import { useObjectiveChanges } from '@/hooks/useObjectiveChanges'
-import { CHANGE_LABEL } from '@/services/journey/changes'
 import { sectionsOfLesson, takeFirstTags } from '@/services/journey/curriculum'
 import { TOOL_RECORDS } from '@/data/generated/tools.generated'
 import {
@@ -27,7 +26,6 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { stateKey } from './askedKey'
 import {
   rankSuggestions,
-  type ChangedLesson,
   type LastAnswerRef,
   type LessonRef,
   type ObjectiveChoice,
@@ -79,7 +77,9 @@ export function viewingFor(
   if (!reader) return null
   const tag = pageTagFor(pathname + search, reader)
   const record = tag ? reader.get(tag) : undefined
-  return record ? { tag: record.id, title: record.label, kind: 'record' } : null
+  // a page the Assistant leaves out of its answers (Content Revisions, the changelog) is never offered as a suggestion either
+  if (!record || isOmittedFromAssistant(record)) return null
+  return { tag: record.id, title: record.label, kind: 'record' }
 }
 
 /**
@@ -263,7 +263,6 @@ export function useSuggestions(): RankedSuggestion[] {
   const { objective, choices, completions, persona, key } = useLearnerState()
   const turns = useAssistantSessionStore((s) => s.turns)
   const isDone = useIsDone()
-  const changes = useObjectiveChanges(objective)
   const entries = useAssistantAskedStore((s) => s.entries)
   const reader = loadedKnowledgeReader()
   const askedQuestions = useMemo(() => turns.map((t) => t.question), [turns])
@@ -276,12 +275,6 @@ export function useSuggestions(): RankedSuggestion[] {
     const active = objective?.state === 'active' ? objective : null
     const step = active ? nowStep(active, isDone) : null
     const next = step ? stepRef(step) : null
-    const updates = new Map<string, ChangedLesson>()
-    for (const c of active ? changes : []) {
-      const ref = lessonRef(c.lessonTag)
-      if (ref && !updates.has(ref.tag))
-        updates.set(ref.tag, { ...ref, kindLabel: CHANGE_LABEL[c.kind] })
-    }
     const choiceRefs: ObjectiveChoice[] = choices.map((o) => {
       const s = nowStep(o, isDone)
       return {
@@ -302,7 +295,6 @@ export function useSuggestions(): RankedSuggestion[] {
             title: objectiveTitle(active),
             next,
             prerequisites: step && next ? prerequisitesOf(step, isDone) : [],
-            updates: [...updates.values()],
           }
         : null,
       choices: choiceRefs,
@@ -322,7 +314,6 @@ export function useSuggestions(): RankedSuggestion[] {
     objective,
     choices,
     isDone,
-    changes,
     persona,
   ])
 }

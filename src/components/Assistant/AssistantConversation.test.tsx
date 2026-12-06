@@ -224,7 +224,7 @@ describe('asking', () => {
     // the earlier answer is one button; only the new one has tabs
     const folded = within(first).getByRole('button', { name: /Earlier answer/ })
     expect(folded).toHaveAttribute('aria-expanded', 'false')
-    expect(folded).toHaveTextContent('3 resources · Compliance, Learn, Library')
+    expect(folded).toHaveTextContent('3 resources · Learn, Library, Compliance')
     expect(within(first).queryByRole('tablist')).toBeNull()
     expect(within(second).getByRole('tablist', { name: 'Resource types' })).toBeInTheDocument()
     expect(screen.getAllByRole('tablist')).toHaveLength(1)
@@ -235,14 +235,15 @@ describe('asking', () => {
     mount()
     await user.type(box(), 'When is the CNSA 2.0 deadline?{Enter}')
     const cnsa = await answered('When is the CNSA 2.0 deadline?')
+    // the card opens on Learn; Next crosses into Library, the next tab in the fixed group order
     await user.click(within(cnsa).getByRole('button', { name: /^Next resource/ }))
-    expect(within(cnsa).getByText('Learn · 1 of 1')).toBeInTheDocument()
+    expect(within(cnsa).getByText('Library · 1 of 1')).toBeInTheDocument()
     await user.type(box(), 'What is ML-KEM?{Enter}')
     await answered('What is ML-KEM?')
 
     await user.click(within(cnsa).getByRole('button', { name: /Earlier answer/ }))
     expect(within(cnsa).getByRole('tablist')).toBeInTheDocument()
-    expect(within(cnsa).getByText('Learn · 1 of 1')).toBeInTheDocument()
+    expect(within(cnsa).getByText('Library · 1 of 1')).toBeInTheDocument()
     const mlkem = screen.getByRole('article', { name: 'What is ML-KEM?' })
     expect(within(mlkem).queryByRole('tablist')).toBeNull()
     expect(within(mlkem).getByRole('button', { name: /Earlier answer/ })).toHaveAttribute(
@@ -348,6 +349,7 @@ describe('opening a resource', () => {
 
   it('Read here opens the record viewer with "Back to your answer"; back returns focus to the row action', async () => {
     const user = await askConcept()
+    await user.click(screen.getByRole('tab', { name: 'Glossary, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Read here: ML-KEM' }))
     const viewer = screen.getByRole('region', { name: 'ML-KEM' })
     expect(within(viewer).getByText(/GL:ml-kem/)).toBeInTheDocument()
@@ -362,6 +364,7 @@ describe('opening a resource', () => {
 
   it('Save to My work stores a reference once', async () => {
     const user = await askConcept()
+    await user.click(screen.getByRole('tab', { name: 'Glossary, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Read here: ML-KEM' }))
     await user.click(screen.getByRole('button', { name: 'Save to My work' }))
     expect(await screen.findByRole('button', { name: 'Saved to My work' })).toHaveAttribute(
@@ -387,6 +390,7 @@ describe('opening a resource', () => {
     mount('/learn')
     await user.type(box(), 'When is the CNSA 2.0 deadline?')
     await user.click(screen.getByRole('button', { name: 'Send' }))
+    await user.click(await screen.findByRole('tab', { name: 'Compliance, 1 resource' }))
     await user.click(await screen.findByRole('button', { name: 'Go to page: CNSA 2.0' }))
     expect(screen.getByTestId('where')).toHaveTextContent('/compliance')
     expect(useRightPanelStore.getState().isOpen).toBe(false)
@@ -420,6 +424,7 @@ describe('opening a resource', () => {
 
   it('a glossary term opens the lesson that teaches it, with the way back set', async () => {
     const user = await askConcept()
+    await user.click(screen.getByRole('tab', { name: 'Glossary, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Read here: ML-KEM' }))
     await user.click(
       await screen.findByRole('button', { name: 'Open the lesson: Post-Quantum Algorithms' })
@@ -438,6 +443,7 @@ describe('opening a resource', () => {
     const view = mount('/learn')
     await user.type(box(), 'What is ML-KEM?{Enter}')
     await answered('What is ML-KEM?')
+    await user.click(screen.getByRole('tab', { name: 'Glossary, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Read here: ML-KEM' }))
     await user.click(await screen.findByRole('button', { name: 'Open in the glossary' }))
     expect(useRightPanelStore.getState()).toMatchObject({ isOpen: true, activeTab: 'glossary' })
@@ -463,6 +469,7 @@ describe('opening a resource', () => {
     mount('/learn')
     await user.type(box(), 'What is ML-KEM?')
     await user.click(screen.getByRole('button', { name: 'Send' }))
+    await user.click(await screen.findByRole('tab', { name: 'Glossary, 1 resource' }))
     await user.click(await screen.findByRole('button', { name: 'Read here: ML-KEM' }))
     const card = screen.getByRole('region', { name: 'ML-KEM' })
     expect(within(card).getByRole('button', { name: 'Close' })).toBeInTheDocument()

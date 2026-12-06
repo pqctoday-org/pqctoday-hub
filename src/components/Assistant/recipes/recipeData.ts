@@ -38,7 +38,8 @@ export function textOf(row: AssistantRow | null): string | null {
   return t ? t : null
 }
 
-/** The date a library record was last checked, read from the evidence revision: "Verified 2026-09-08, library_11242026_r6". */
+/** The date a library record was last checked, read from the evidence revision. The evidence no longer carries one (owner decision
+ *  6 Dec 2026: no revision information), so this returns null and the recipe headers show no date. */
 export function verifiedDate(p: PreparedAnswer): string | null {
   const m = /Verified (\d{4}-\d{2}-\d{2})/.exec(p.direct?.evidence.revision ?? '')
   return m ? m[1] : null

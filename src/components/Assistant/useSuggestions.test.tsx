@@ -179,6 +179,19 @@ describe('the suggestions the drawer offers, from the learner state', () => {
       kind: 'record',
     })
   })
+
+  it('never offers the Content Revisions or changelog page the Assistant leaves out of its answers', () => {
+    const pages = [
+      { id: 'PAGE:revisions', type: 'page', label: 'Content Revisions', link: '/revisions' },
+      { id: 'PAGE:changelog', type: 'page', label: 'Changelog', link: '/changelog' },
+    ]
+    const reader = {
+      get: (tag: string) => pages.find((p) => p.id === tag) as never,
+      recordAt: (address: string) => pages.find((p) => p.link === address) as never,
+    }
+    expect(viewingFor('/revisions', '', reader)).toBeNull()
+    expect(viewingFor('/changelog', '', reader)).toBeNull()
+  })
 })
 
 describe("the ranker's inputs are read, never written", () => {

@@ -370,8 +370,8 @@ export class Answerer {
     for (const g of new Set([...Object.keys(dp), ...Object.keys(rp)])) prior[g] = { ...(dp[g] ?? {}), ...(rp[g] ?? {}) }
     return { w: { ...d.w, ...(row.w ?? {}) }, prior, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
   }
-  /** True when a group that is not the first comes after the others on the card (`first_turn: strong`, the default): the first group is the
-   *  answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
+  /** True when a group other than Learn and the answer's lead group waits (`first_turn: strong`, the default): Learn is always shown
+   *  first, the lead group (the one holding the closest source) is the answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
    *  chosen by curriculum journey `why`, linked from a named record `follow >= 0.8`, or a threat on a risk question). */
   lateGroup(intent: string, head: Item | undefined): boolean {
     if (this.cfg(intent).first_turn !== 'strong') return false
@@ -738,7 +738,7 @@ export class Answerer {
     const file = this.revisionOf(rec.family)
     const lv = rec.family === 'library' ? rec.last_verified : ''
     if (!file && !lv && !(res.evidence && res.evidence.length)) return null
-    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: lv ? `Verified ${lv}` : 'Source document checked' }
+    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' } // no file, revision or check date is shown
   }
   documentAnswer(reading: Reading): Result | null {
     const shape = (this.data.rules.direct_shape.source_document as string[]).map((r) => new RegExp(r, 'i'))
@@ -962,12 +962,13 @@ export class Answerer {
     const order = this.groupOrder(intent, role) // fixed: the best row never moves its group ahead of Learn
     // The source line still names the closest source: the first row of the group the finder marked as leading, else of
     // the group this kind of question ranks first.
-    const ranked = this.engine.sourceOrder(intent, role).filter((g) => (groups[g] ?? []).length)
-    const leadGroup = ranked.find((g) => groups[g][0].leads) ?? ranked[0]
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
     const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading) : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null
     if (d && d.members) groups = this.membersFirst(groups, d.members)
+    // read after the named members join their groups, so a group they fill counts
+    const ranked = this.engine.sourceOrder(intent, role).filter((g) => (groups[g] ?? []).length)
+    const leadGroup = ranked.find((g) => groups[g][0].leads) ?? ranked[0]
     const outGroups: Item[] = []
     let first: Item | null = null
     for (const g of order) {
@@ -980,8 +981,9 @@ export class Answerer {
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      // the group holding the closest source is the answer and never waits, even now that Learn is shown first
-      const late = outGroups.length > 0 && g !== leadGroup && this.lateGroup(intent, head)
+      // Learn (always shown first) and the group holding the closest source (the answer) never wait; any other group is shown
+      // among the first rows only when its first row is a strong match
+      const late = g !== 'Learn' && g !== leadGroup && this.lateGroup(intent, head)
       outGroups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
     }
     model.groups = outGroups
@@ -1020,6 +1022,8 @@ export class Answerer {
     const sub = { ...reading, named_ids: e.ids, intents: ['name'], intent: 'name' }
     const groups = this.find(sub, PER_GROUP, PER_GROUP)
     const words = this.contentWords(sub)
+    const has = (g: string) => (groups[g] ?? []).some((x) => x.link !== e.link)
+    const leadGroup = this.engine.sourceOrder('name', role).find(has) // the kind of record a name question ranks first never waits
     for (const g of this.groupOrder('name', role)) {
       const items = (groups[g] ?? []).filter((x) => x.link !== e.link)
       if (items.length) {
@@ -1027,7 +1031,7 @@ export class Answerer {
         let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
         const head = shown.length ? items[0] : undefined // read before the page moves anything (see `ask`)
         if (page) [shown, more] = this.orderByPage(g, sub as any, items, rows, shown, more, page)
-        const late = model.groups.length > 0 && this.lateGroup('concept', head)
+        const late = g !== 'Learn' && g !== leadGroup && this.lateGroup('concept', head) // as in `ask`
         model.groups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
       }
     }

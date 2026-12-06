@@ -44,7 +44,7 @@ export type AssistantIntent =
 
 /** What the learner is doing, as far as the Assistant may use it. Every field is optional; none is required to ask. */
 export interface AssistantContext {
-  /** The learner's role: orders the groups when the question has no order of its own (handoff 9.3). */
+  /** The learner's role: chooses which group's closest source leads (the source line); the groups' order is fixed. */
   persona?: PersonaId | null
   /** An industry the learner works in (one of the Hub's fixed industry names). Accepted now; not yet used to order rows. */
   industry?: string | null
@@ -132,12 +132,12 @@ export interface AssistantGroup {
   late?: true
 }
 
-/** The evidence of a direct answer (handoff 9.4): which record, which data file revision. */
+/** The evidence of a direct answer (handoff 9.4): which record it was read from. No file, revision or check date is shown. */
 export interface AssistantEvidence {
   kind: string
   title: string
   tag: string
-  /** "Verified 2026-09-08, library_11242026_r6" for a library document, "Data file compliance_11182026_r3" for others. */
+  /** Always "Source document checked": the line names no data file, revision or check date (owner decision 6 Dec 2026). */
   revision: string
   /** The full line as the copy deck words it: "Evidence: <kind>: <title> (<tag>). <revision>. Checked against the record." */
   line: string
@@ -209,13 +209,13 @@ interface AssistantAnswerBase {
   intent: AssistantIntent
   /** The label the note uses for the intent ("a concept", "a fact, a date or a rule"). */
   intentLabel: string
-  /** The learner's role the group order was chosen for, or null (first visit order). */
+  /** The learner's role the answer was read for, or null (first visit). */
   persona: PersonaId | null
   /** One of the fixed answer texts: "Here is what the Hub holds on this." / "One Hub record matches that name." / ... */
   answerText: string
   /** The exact note of the copy deck (handoff 9.5). */
   note: string
-  /** The four groups in the order this intent calls for. Empty groups are left out. */
+  /** The four groups in their fixed order: Learn, Tools, References, Data pages. Empty groups are left out. */
   groups: AssistantGroup[]
 }
 

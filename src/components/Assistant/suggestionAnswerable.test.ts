@@ -50,7 +50,6 @@ function questionsForLesson(tag: string, title: string): { rule: number; questio
         title: 'Goal',
         next: step,
         prerequisites: [ref],
-        updates: [{ ...ref, kindLabel: 'New section' }],
       },
     },
   ]
@@ -126,7 +125,6 @@ describe('every suggested question can be answered from the Hub', () => {
           title: 'Goal',
           next: { tag: `BT:${tool.toolId}`, title: tool.name, order: 1, kind: 'tool' },
           prerequisites: [],
-          updates: [],
         },
       })
       expect(main.question).toBe(`What does ${tool.name} do?`)

@@ -16,7 +16,7 @@ import type { AnswerSuggestion } from './Suggestions'
  *   2. the next step of the focused objective (with no objective in focus and several active ones: the most recently used
  *      objective first, then the others, each with its next step)
  *   3. a lesson to take first for that step, not yet finished (a prerequisite)
- *   4. an update to a lesson in the objective
+ *   4. (removed 6 Dec 2026: the Assistant gives no revision information)
  *   5. exploring the learner's role
  * The starting questions of the copy deck follow, so there is always something to ask. A question already asked is left out:
  * one asked in this conversation, and one asked earlier while the objective and the progress were as they are now. Ties inside
@@ -59,11 +59,6 @@ export interface ViewingRef {
   lessonTitle?: string
 }
 
-export interface ChangedLesson extends LessonRef {
-  /** "New section", "Tool updated": the plain name of the kind of change. */
-  kindLabel: string
-}
-
 export interface ObjectiveRef {
   /** The learner's own title for the objective. */
   title: string
@@ -71,8 +66,6 @@ export interface ObjectiveRef {
   next: StepRef | null
   /** Lessons to take first for the next step (for a tool: its own lesson) that are not finished. */
   prerequisites: readonly LessonRef[]
-  /** Lessons of the objective that changed since it was built. */
-  updates: readonly ChangedLesson[]
 }
 
 /** One active objective when none is in focus. */

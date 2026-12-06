@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 import { RAIL_ICON_MAP } from '@/components/Layout/railNav'
 import { TAB_ORDER, recordTypeInfo, type ResourceTabKey } from '@/data/recordTypes'
-import type { AssistantRow } from '@/services/assistant/contract'
+import { ASSISTANT_GROUPS, type AssistantRow } from '@/services/assistant/contract'
 import {
   nameCardAsRow,
   prepareAnswer,
@@ -194,7 +194,7 @@ export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): Resourc
 
 const STRUCTURAL_PREFIX = /\bIndex: \d+ List: \w+\s*/
 const STEP_NAME = /\bstep_\d+_\w+/
-const OMITTED_ROW_TAGS = new Set(['PAGE:changelog', 'PAGE:quiz', 'LM:quiz'])
+const OMITTED_ROW_TAGS = new Set(['PAGE:changelog', 'PAGE:revisions', 'PAGE:quiz', 'LM:quiz'])
 const OMITTED_ROW_PREFIXES = [
   'CHG:',
   'QZ:',
@@ -221,9 +221,9 @@ const OMITTED_ROW_KINDS = new Set([
   'role board',
   'role',
 ])
-const OMITTED_ROW_PATH = /^\/(?:changelog|learn\/quiz)(?:$|[/?#])/
+const OMITTED_ROW_PATH = /^\/(?:changelog|revisions|learn\/quiz)(?:$|[/?#])/
 
-/** Internal labels, release notes, standalone quizzes and generic curriculum overview cards are left out of answer cards. */
+/** Internal labels, release notes, the Content Revisions log, standalone quizzes and generic curriculum overview cards are left out of answer cards (an answer saved before they were omitted included). */
 function cleanRow(row: AssistantRow): AssistantRow | null {
   const kindLow = row.kind.trim().toLowerCase()
   if (
@@ -254,7 +254,7 @@ export interface ResourceTab {
 }
 
 export interface ResourceTabs {
-  /** Tabs with the best-matching category first, then the remaining matched tabs in `TAB_ORDER`. */
+  /** Tabs in the answer's fixed group order (Learn, Tools, References, Data pages), `TAB_ORDER` within a group. */
   tabs: ResourceTab[]
   /** Resources shown, once left-out rows and repeats are removed. */
   total: number
@@ -263,11 +263,12 @@ export interface ResourceTabs {
 }
 
 const EMPTY: ResourceTabs = { tabs: [], total: 0, rankOf: {} }
+const GROUP_RANK = new Map<string, number>(ASSISTANT_GROUPS.map((g, i) => [g, i]))
 
 /**
- * The order of the card: strong matches only. The rows of the first group (the kind of resource the
- * question asks for), then the best row of every other strong group in the engine's group order, then
- * those groups' other rows by turns. Weak groups marked `late` and overflow `more` rows are omitted.
+ * The relevance order of the card's rows (the "#n by relevance" line): strong matches only. A name card first, then the rows of
+ * the first group, then the best row of every other strong group in the fixed group order, then those groups' other rows by
+ * turns. Weak groups marked `late` and overflow `more` rows are omitted. The tabs themselves follow the fixed group order.
  */
 function rankedRows(p: PreparedAnswer): AssistantRow[] {
   const byTurns = (lists: AssistantRow[][]): AssistantRow[] => {
@@ -276,7 +277,11 @@ function rankedRows(p: PreparedAnswer): AssistantRow[] {
     for (let i = 0; i < longest; i++) for (const l of lists) if (i < l.length) out.push(l[i])
     return out
   }
-  const [first = [], ...others] = p.groups.map((group) => group.rows)
+  // relevance starts at the group holding the closest source (the source line), not at Learn just because Learn is shown first
+  const sourceTag = p.source?.tag
+  const lead = p.groups.findIndex((group) => group.rows.some((r) => r.tag === sourceTag))
+  const groups = lead > 0 ? [p.groups[lead], ...p.groups.filter((_, i) => i !== lead)] : p.groups
+  const [first = [], ...others] = groups.map((group) => group.rows)
   const ranked = [...first, ...others.map((l) => l[0]), ...byTurns(others.map((l) => l.slice(1)))]
   return p.nameCard ? [nameCardAsRow(p.nameCard), ...ranked] : ranked
 }
@@ -319,13 +324,19 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
     icon: TAB_DEFINITIONS[key].icon,
     rows,
   })
-  const leadKey = tabOf(rank[0])
-  const tabs: ResourceTab[] = [make(leadKey, byTab.get(leadKey)!)]
-  for (const key of TAB_ORDER) {
-    if (key === leadKey) continue
-    const rows = byTab.get(key)
-    if (rows?.length) tabs.push(make(key, rows))
-  }
+  // The tabs follow the answer's fixed group order (Learn, Tools, References, Data pages); tabs of one group keep `TAB_ORDER`.
+  // A tab's group is the first group any of its rows belongs to. The best match never moves its tab ahead of Learn.
+  const listedIn = new Map<string, string>() // the group a row is listed in (a name card keeps its own row group)
+  for (const group of p.groups)
+    for (const r of group.rows) if (!listedIn.has(r.tag)) listedIn.set(r.tag, group.name)
+  const groupRank = (rows: AssistantRow[]): number =>
+    Math.min(
+      ...rows.map((r) => GROUP_RANK.get(listedIn.get(r.tag) ?? r.group) ?? ASSISTANT_GROUPS.length)
+    )
+  const tabs: ResourceTab[] = TAB_ORDER.filter((key) => byTab.get(key)?.length)
+    .map((key, i) => ({ key, i, g: groupRank(byTab.get(key)!) }))
+    .sort((a, b) => a.g - b.g || a.i - b.i)
+    .map(({ key }) => make(key, byTab.get(key)!))
   return { tabs, total: rank.length, rankOf }
 }
 

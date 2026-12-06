@@ -77,7 +77,8 @@ const TEXT_KINDS: [keyof KnowledgeTextEntry, string | null][] = [
 ]
 
 /**
- * The newest dated data file of each family names its revision in the evidence line ("Data file compliance_11182026_r3").
+ * The newest dated data file of each family: a record whose family has one counts as checked against a source document in the
+ * evidence line. The file name itself is never shown.
  * Family of the record -> the file name prefix in `src/data/`. A test checks every prefix against the file's own inputs.
  */
 export const FAMILY_FILE_PREFIX: Record<string, string> = {

@@ -160,6 +160,9 @@ describe('the Assistant answers from the Hub knowledge files', () => {
             /^Evidence: .+: .+ \(.+\)\. .+\. Checked against the record\.$/
           )
           expect(x.direct.evidence.tag).toBe(e.directTag)
+          // no revision information: no data file, no check date
+          expect(x.direct.evidence.revision).toBe('Source document checked')
+          expect(x.direct.evidence.line).not.toMatch(/Verified|\d{4}-\d{2}-\d{2}|_r\d|Data file/)
         }
         if (e.noDirect) expect(x.state).not.toBe('direct')
         if (e.paidTag) {
@@ -221,6 +224,21 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     forgetAssistant()
   })
   const learnRows = (a: Held) => a.groups.find((g) => g.name === 'Learn')?.rows ?? []
+
+  it('keeps the related records of a name answer: Learn is shown first and never waits, nor does the kind of record a name ranks first', async () => {
+    for (const q of ['CNSA 2.0', 'ML-KEM']) {
+      const a = held(await answer(q))
+      expect(a.state, q).toBe('name')
+      const names = a.groups.map((g) => g.name)
+      expect(names, q).toEqual(
+        (['Learn', 'Tools', 'References', 'Data pages'] as const).filter((g) => names.includes(g))
+      )
+      expect(a.groups.find((g) => g.name === 'Learn')?.late, q).toBeUndefined()
+      const data = a.groups.find((g) => g.name === 'Data pages')
+      expect(data, q).toBeDefined()
+      expect(data?.late, q).toBeUndefined()
+    }
+  })
 
   it('offers a lesson as the lesson, and never a known-answer test in its place', async () => {
     const a = held(await answer('Is there a module on TLS?'))
@@ -336,14 +354,19 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     const a = held(await answer('Which HSM vendors support ML-DSA?'))
     expect(a.intent).toBe('products')
     expect(a.groups[0].name).toBe('Learn')
+    // the group holding the closest source is the answer and never waits
+    const leadOf = (x: typeof a) =>
+      x.groups.find((g) => g.rows.some((r) => 'source' in x && r.tag === x.source?.tag))
+    expect(leadOf(a)?.name).toBe('Data pages')
+    expect(leadOf(a)?.late).toBeUndefined()
+    // Learn is always shown first and never waits; any other group whose first row is neither named by the question nor
+    // titled with its words waits
     expect(a.groups[0].late).toBeUndefined()
-    expect(a.groups.find((g) => g.name === 'Data pages')?.late).toBeUndefined()
-    // a group whose first row is neither named by the question nor titled with its words waits
     expect(a.groups.filter((g) => g.late).length).toBeGreaterThan(0)
-    // the same holds for every kind of question, and the first group never waits
+    // the same holds for every kind of question
     const b = held(await answer('What is a lattice?'))
     expect(b.intent).toBe('concept')
-    expect(b.groups[0].late).toBeUndefined()
+    expect(leadOf(b)?.late).toBeUndefined()
     expect(b.groups.every((g) => g.late === undefined || g.late === true)).toBe(true)
   })
 
