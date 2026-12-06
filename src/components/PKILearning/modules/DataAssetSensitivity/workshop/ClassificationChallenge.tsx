@@ -172,9 +172,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
               {/* Card header */}
               <div className="px-4 py-3 bg-muted/40 border-b border-border">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-foreground leading-snug">
-                    {scenario.title}
-                  </h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   {isRevealed && (
                     <span className="shrink-0">
                       {isCorrect ? (
