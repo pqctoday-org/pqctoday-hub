@@ -121,7 +121,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             <p className="text-sm text-muted-foreground">{g.intro}</p>
             {g.rows.map((r) => (
               <div key={r.id} className="space-y-2">
-                <h4 className="text-sm font-semibold text-foreground">{r.ecosystem}</h4>
+                <h4 className="type-eyebrow">{r.ecosystem}</h4>
                 {r.entries.map((e) => (
                   <ClaimLine key={e.claim} id={e.claim} chip={STATUS_LABELS[e.label].text} />
                 ))}
