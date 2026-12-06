@@ -107,7 +107,7 @@ function FunctionCard({
       } bg-card`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
-        <h4 className="text-sm font-bold text-foreground leading-tight">{fn.name}</h4>
+        <span className="type-block-title">{fn.name}</span>
         <span
           className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
         >
@@ -133,7 +133,7 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
     <div className="glass-panel p-4 space-y-4">
       <div className="flex items-center gap-2 mb-1">
         <Car size={16} className="text-primary" />
-        <h4 className="text-sm font-bold text-foreground">{fn.name}</h4>
+        <h4 className="type-block-title">{fn.name}</h4>
         <span
           className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
         >
@@ -203,7 +203,7 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
 function RiskMatrixHeatmap() {
   return (
     <div className="glass-panel p-4">
-      <h4 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+      <h4 className="type-block-title mb-1 flex items-center gap-2">
         <AlertTriangle size={16} className="text-status-warning" />
         Primitive Timing Input Comparison
       </h4>
@@ -292,7 +292,7 @@ function RiskMatrixHeatmap() {
 function ASILRequirementsTable() {
   return (
     <div className="glass-panel p-4">
-      <h4 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+      <h4 className="type-block-title mb-1 flex items-center gap-2">
         <Info size={16} className="text-primary" />
         Example crypto design assumptions by ASIL (not ISO 26262 requirements)
       </h4>
@@ -362,7 +362,7 @@ export const SafetyCryptoAnalyzer: React.FC = () => {
 
       {/* Function Selector */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Car size={16} className="text-primary" />
           Select Automotive Function
         </h3>

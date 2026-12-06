@@ -88,7 +88,7 @@ const ConfigPanel: React.FC<{
   setCrqcArrivalYear,
 }) => (
   <div className="glass-panel p-4 space-y-5">
-    <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+    <h4 className="type-block-title flex items-center gap-2">
       <Target size={16} className="text-primary" />
       Scenario Configuration
     </h4>
@@ -212,7 +212,7 @@ const TimelineVisualization: React.FC<{
 
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <h4 className="type-block-title flex items-center gap-2">
         <Calendar size={16} className="text-primary" />
         Vehicle Lifecycle Timeline
       </h4>
@@ -377,7 +377,7 @@ const RegulatoryTimeline: React.FC<{
 
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <h4 className="type-block-title flex items-center gap-2">
         <Award size={16} className="text-primary" />
         Regulatory Milestones
       </h4>
@@ -423,7 +423,7 @@ const RegulatoryTimeline: React.FC<{
                     </span>
                   )}
                 </div>
-                <h5 className="text-sm font-semibold text-foreground">{m.name}</h5>
+                <h5 className="type-block-title">{m.name}</h5>
                 <p className="text-xs text-muted-foreground mt-1">{m.description}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {m.affectedSystems.map((sys, i) => (
@@ -450,7 +450,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
     <div className="flex items-start gap-2">
       <Server size={16} className="text-primary shrink-0 mt-0.5" />
       <div>
-        <h5 className="text-sm font-bold text-foreground">{tier.name}</h5>
+        <h5 className="type-block-title">{tier.name}</h5>
         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
           <MapPin size={10} /> {tier.location}
         </p>
@@ -532,9 +532,7 @@ const LifecyclePhaseDetail: React.FC<{
           )}
         </div>
         <div>
-          <h5 className="text-sm font-semibold text-foreground">
-            {LIFECYCLE_PHASE_LABELS[phase.id]}
-          </h5>
+          <span className="type-block-title">{LIFECYCLE_PHASE_LABELS[phase.id]}</span>
           <p className="text-xs text-muted-foreground">
             ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
           </p>
@@ -554,7 +552,7 @@ const LifecyclePhaseDetail: React.FC<{
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Crypto Actions */}
           <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
+            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
               <ShieldCheck size={12} className="text-primary" />
               Crypto Actions
             </h6>
@@ -570,7 +568,7 @@ const LifecyclePhaseDetail: React.FC<{
 
           {/* HSM Role */}
           <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
+            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
               <Server size={12} className="text-status-info" />
               HSM Role
             </h6>
@@ -586,7 +584,7 @@ const LifecyclePhaseDetail: React.FC<{
 
           {/* PQC Requirements */}
           <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
+            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
               <AlertTriangle size={12} className="text-status-warning" />
               PQC Requirements
             </h6>
@@ -648,9 +646,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
     <div className="space-y-6">
       {/* Introduction */}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Vehicle-Lifecycle PQC Migration Planner
-        </h3>
+        <h3 className="type-section-title mb-2">Vehicle-Lifecycle PQC Migration Planner</h3>
         <p className="text-sm text-muted-foreground">
           Configure a fictional vehicle scenario against an assumed CRQC arrival year, identify
           vulnerability windows, and map regulatory milestones to HSM migration actions. This is the
@@ -724,7 +720,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
 
       {/* HSM Tier Overview */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Server size={16} className="text-primary" />
           Automotive HSM Tiers
         </h4>
@@ -737,7 +733,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
 
       {/* Lifecycle Phase Detail */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Calendar size={16} className="text-primary" />
           Lifecycle Phase Details
         </h4>
