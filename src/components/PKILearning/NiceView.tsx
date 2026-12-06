@@ -268,7 +268,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                 <div className="flex items-start gap-2 flex-wrap">
                   <span
                     className={clsx(
-                      'text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0',
+                      'type-code font-mono px-1.5 py-0.5 rounded border shrink-0',
                       CA_BADGE[caId]
                     )}
                   >
@@ -279,14 +279,14 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                     const nf = CA_TO_NFCOM[caId]
                     return nf ? (
                       <span
-                        className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-status-info/30 bg-status-info/10 text-status-info shrink-0"
+                        className="type-code font-mono px-1.5 py-0.5 rounded border border-status-info/30 bg-status-info/10 text-status-info shrink-0"
                         title={`Official NICE Framework v2.2.0 competency area: ${NF_COMPETENCY_AREAS[nf].title}`}
                       >
                         NICE {nf}
                       </span>
                     ) : (
                       <span
-                        className="text-[10px] text-muted-foreground shrink-0 self-center"
+                        className="type-small text-muted-foreground shrink-0 self-center"
                         title="No official NICE v2.2.0 competency area maps to this lens"
                       >
                         no official NICE area
@@ -294,7 +294,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                     )
                   })()}
                   {isCoreForRole && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-medium whitespace-nowrap">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-medium whitespace-nowrap">
                       Core for {selectedRoleData?.title}
                     </span>
                   )}
@@ -311,7 +311,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                     <span
                       key={tks.id}
                       title={tks.label}
-                      className="text-[10px] font-mono px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border/50 cursor-default"
+                      className="type-code font-mono px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border/50 cursor-default"
                     >
                       {tks.type}·{tks.id}
                     </span>
@@ -330,7 +330,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                     <div className="flex items-center gap-2 mb-2">
                       <span
                         className={clsx(
-                          'text-[10px] font-semibold px-1.5 py-0.5 rounded',
+                          'type-small font-semibold px-1.5 py-0.5 rounded',
                           className
                         )}
                       >

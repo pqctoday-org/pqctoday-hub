@@ -565,7 +565,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     <td className="p-2">
                       <div className="font-bold text-foreground">{t.classical}</div>
                       {t.keySize && (
-                        <div className="text-[10px] text-muted-foreground">{t.keySize}</div>
+                        <div className="type-small text-muted-foreground">{t.keySize}</div>
                       )}
                     </td>
                     <td className="p-2 text-muted-foreground">{t.function}</td>
@@ -590,7 +590,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] text-muted-foreground italic mt-3">
+            <p className="type-small text-muted-foreground italic mt-3">
               Source: NIST algorithm transitions catalog. Use this slice as the seed for your full
               CBOM — match each row to actual library / HSM owners on your team.
             </p>
@@ -606,7 +606,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             selected bundled sample. Pasted text stays in this mounted module; saved reports do not
             restore pasted source after a reload.
           </p>
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground block mb-2">Sample SBOM</div>
             <FilterDropdown
               items={SAMPLE_SBOMS.map((s) => ({ id: s.id, label: s.filename }))}
@@ -618,7 +618,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               ariaLabel="Sample SBOM"
               size="sm"
             />
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               {SAMPLE_SBOMS.find((s) => s.id === selectedSbom)?.description}
             </p>
             <label
@@ -631,12 +631,12 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               id="cmm-user-sbom"
               value={userSbom}
               onChange={(e) => setUserSbom(e.target.value)}
-              className="w-full h-24 bg-background border border-input rounded px-2 py-1 text-[11px] font-mono text-foreground"
+              className="max-md:min-h-touch w-full h-24 bg-background border border-input rounded px-2 py-1 type-code font-mono text-foreground"
               placeholder="Paste an object with a components array to override the sample"
             />
           </div>
 
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="font-bold text-sm text-foreground mb-2">CBOM slice</div>
             {parsedSbom.valid && cbomSlice.length > 0 && (
               <p role="status" className="text-xs text-muted-foreground mb-2">
@@ -714,7 +714,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         <td className="p-2">{row.version}</td>
                         <td className="p-2">
                           {isPastEol(row) ? (
-                            <span className="inline-block rounded px-1.5 py-0.5 text-[10px] border bg-status-error/15 text-status-error border-status-error/30">
+                            <span className="inline-block rounded px-1.5 py-0.5 type-chip border bg-status-error/15 text-status-error border-status-error/30">
                               {eolLabel(row)}
                             </span>
                           ) : (
@@ -723,26 +723,27 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         </td>
                         <td className="p-2">
                           <span
-                            className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[row.fipsStatus]}`}
+                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[row.fipsStatus]}`}
                           >
                             {FIPS_LABEL[row.fipsStatus]}
                           </span>
                         </td>
                         <td className="p-2">
                           <span
-                            className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[row.esvStatus]}`}
+                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[row.esvStatus]}`}
                           >
                             {ESV_LABEL[row.esvStatus]}
                           </span>
                         </td>
                         <td className="p-2 text-muted-foreground">{row.pqcSupport}</td>
                         <td className="p-2">
-                          <span
-                            role="img"
-                            aria-label={`Posture: ${row.posture}`}
-                            title={`Posture: ${row.posture}`}
-                            className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
-                          />
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
+                            />
+                            <span className="capitalize">{row.posture}</span>
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -794,18 +795,18 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={lib.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{lib.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{lib.vendor}</div>
+                    <div className="type-small text-muted-foreground">{lib.vendor}</div>
                   </td>
                   <td className="p-2 font-mono">{lib.latestVersion}</td>
                   <td className="p-2 text-muted-foreground">{lib.eolDate ?? 'active'}</td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[lib.fipsStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[lib.fipsStatus]}`}
                     >
                       {FIPS_LABEL[lib.fipsStatus]}
                     </span>
                     {lib.cmvpCertNumber && (
-                      <div className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
+                      <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{lib.cmvpCertNumber}</span>
                         <SampleDataBadge />
                         <LiveCmvpBadge
@@ -816,7 +817,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[lib.esvStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[lib.esvStatus]}`}
                     >
                       {ESV_LABEL[lib.esvStatus]}
                     </span>
@@ -824,18 +825,19 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   <td className="p-2 text-muted-foreground max-w-[220px]">{lib.pqcSupport}</td>
                   <td className="p-2 text-center">{lib.openCveHigh}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${lib.posture}`}
-                      title={`Posture: ${lib.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
+                      />
+                      <span className="capitalize">{lib.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             Illustrative values for teaching purposes. Verify live against the NIST CMVP
             validated-modules list and vendor pages.
           </p>
@@ -861,20 +863,20 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={h.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{h.product}</div>
-                    <div className="text-[10px] text-muted-foreground">{h.vendor}</div>
+                    <div className="type-small text-muted-foreground">{h.vendor}</div>
                   </td>
-                  <td className="p-2 font-mono text-[11px]">
+                  <td className="p-2 font-mono type-code">
                     <span>{h.firmwareRev}</span>{' '}
                     <SampleDataBadge tooltip="Firmware revision is an illustrative sample. Verify against the vendor's product page." />
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[h.fipsStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[h.fipsStatus]}`}
                     >
                       L{h.fipsLevel} · {FIPS_LABEL[h.fipsStatus]}
                     </span>
                     {h.cmvpCertNumber && (
-                      <div className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
+                      <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{h.cmvpCertNumber}</span>
                         <SampleDataBadge />
                         <LiveCmvpBadge match={liveCmvp.matchById(h.cmvpCertNumber, 'FIPS 140-3')} />
@@ -883,7 +885,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[h.esvStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[h.esvStatus]}`}
                     >
                       {ESV_LABEL[h.esvStatus]}
                     </span>
@@ -893,23 +895,24 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[180px]">{h.platformBinding}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${getHsmPqcPosture(h)}`}
-                      title={`Posture: ${getHsmPqcPosture(h)}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
+                      />
+                      <span className="capitalize">{getHsmPqcPosture(h)}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             Posture colour shows PQC availability from the product catalog (green: available;
             yellow: partial, roadmap or unverified; red: none). The FIPS level and certificate
             column is separate: green does not mean the PQC algorithms are FIPS-validated.
           </p>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             CMVP certificates bind to a specific firmware revision and platform list. A firmware
             upgrade on an HSM may invalidate its current cert — subscribe to NIST CMVP change
             notices and include the query in the Assurance pillar&apos;s monthly monitor.
@@ -942,24 +945,25 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={f.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{f.label}</div>
-                    <div className="text-[10px] text-muted-foreground">{f.notes}</div>
+                    <div className="type-small text-muted-foreground">{f.notes}</div>
                   </td>
                   <td className="p-2 text-muted-foreground">{f.category}</td>
                   <td className="p-2 font-mono text-foreground">{f.classical}</td>
                   <td className="p-2 font-mono text-foreground max-w-[260px]">{f.pqcTarget}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${f.posture}`}
-                      title={`Posture: ${f.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
+                      />
+                      <span className="capitalize">{f.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             Illustrative defaults for teaching. Replace with the actual file artifacts in your
             environment before quoting.
           </p>

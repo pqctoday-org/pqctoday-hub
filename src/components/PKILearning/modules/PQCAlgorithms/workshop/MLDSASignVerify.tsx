@@ -147,10 +147,6 @@ export const MLDSASignVerify = () => {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
-
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">
@@ -249,7 +245,7 @@ export const MLDSASignVerify = () => {
 
         <div aria-live="polite" className="space-y-2">
           {signed ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1 text-sm">
+            <div className="space-y-1 text-sm">
               <p className="text-xs text-muted-foreground">Signing returned</p>
               <p className="text-foreground">
                 Signature: {signed.signature.length} B (

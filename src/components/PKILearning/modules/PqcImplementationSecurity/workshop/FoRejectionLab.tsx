@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FO_TRACE_STEPS } from '../data/implSecurityData'
 
@@ -77,19 +77,9 @@ export const FoRejectionLab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational FIPS 203 Walkthrough:</strong> Compare how compliant{' '}
-          <code>ML-KEM.Decaps</code> handles a valid ciphertext vs. a 1-bit tampered ciphertext
-          using implicit rejection (<code>K̄ = J(z || c)</code>), and contrast both against a broken
-          early-exit implementation.
-        </span>
-      </div>
-
       {/* Scenario Selector */}
       <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow text-muted-foreground">
           Select Ciphertext &amp; Implementation Scenario
         </span>
         <div
@@ -137,15 +127,15 @@ export const FoRejectionLab: React.FC = () => {
         <p className="text-xs text-foreground/85 leading-relaxed">{meta.summary}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-current/20 text-xs">
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">Returned Key</span>
+            <span className="block type-small text-muted-foreground">Returned Key</span>
             <span className="font-mono font-semibold">{meta.outcomeKey}</span>
           </div>
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">API Status</span>
+            <span className="block type-small text-muted-foreground">API Status</span>
             <span className="font-mono font-semibold">{meta.apiStatus}</span>
           </div>
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">Timing / Trace Profile</span>
+            <span className="block type-small text-muted-foreground">Timing / Trace Profile</span>
             <span className="font-semibold">{meta.timingProfile}</span>
           </div>
         </div>
@@ -169,7 +159,7 @@ export const FoRejectionLab: React.FC = () => {
                 size="sm"
                 aria-pressed={activeStepNumber === st.stepNumber}
                 onClick={() => setActiveStepNumber(st.stepNumber)}
-                className="h-7 px-2.5 text-xs"
+                className="h-7 px-2.5 text-xs max-md:min-h-touch"
               >
                 Stage {st.stepNumber}
               </Button>
@@ -177,7 +167,7 @@ export const FoRejectionLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2.5 text-xs">
+        <div className="space-y-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-foreground text-sm">
               Stage {currentStep.stepNumber}: {currentStep.stage}

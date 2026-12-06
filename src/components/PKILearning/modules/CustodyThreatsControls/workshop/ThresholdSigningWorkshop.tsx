@@ -117,14 +117,6 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">On-Screen Scope Disclaimer:</strong> The RFC 9591
-        secp256k1_FROST threshold protocol runs in page JavaScript, and the browser SoftHSMv3
-        emulator is not a FIPS 140-3 validated module. HSM ML-DSA-65 keys authenticate each
-        party&rsquo;s Round 1 commitment and policy approval (teaching quorum control, not chain
-        migration).
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[
@@ -304,13 +296,13 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
           </p>
         ) : null}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {policies.map((p, idx) => (
             <div
               key={p.partyId}
-              className="p-3 rounded-lg bg-muted/30 border border-border space-y-2"
+              className="space-y-2 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
             >
-              <p className="text-xs font-bold text-foreground">{p.label}</p>
+              <p className="type-block-title text-foreground">{p.label}</p>
               <label
                 htmlFor={`frost-cap-${p.partyId}`}
                 className="block text-xs text-muted-foreground"
@@ -324,7 +316,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 max={200}
                 value={p.maxAmountEth}
                 onChange={(e) => updateCap(idx, Math.max(5, Number(e.target.value) || 5))}
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground max-md:min-h-touch"
               />
             </div>
           ))}
@@ -348,7 +340,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 setTxAmountEth(Math.max(1, Number(e.target.value) || 1))
                 setRunResult(null)
               }}
-              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground"
+              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
           <Button size="sm" onClick={handleSignFrost}>
@@ -401,11 +393,11 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs divide-y md:divide-y-0 md:divide-x divide-border">
             {runResult.partyOutcomes.map((po, idx) => (
               <div
                 key={po.partyId}
-                className="p-3 rounded-lg bg-card border border-border space-y-1"
+                className="space-y-1 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
               >
                 <p className="font-bold text-foreground">{po.label}</p>
                 <p
@@ -419,18 +411,18 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 </p>
                 <p className="text-muted-foreground">{po.reason}</p>
                 {po.hidingCommitmentHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     D_i: {po.hidingCommitmentHex.slice(0, 22)}...
                   </p>
                 ) : null}
                 {po.signatureShareHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     z_i: {po.signatureShareHex.slice(0, 22)}... (verifyShare:{' '}
                     {po.shareVerified ? 'true' : 'false'})
                   </p>
                 ) : null}
                 {activeHsmAuthResults.length === 3 && po.approved ? (
-                  <p className="text-[10px] text-primary font-semibold">
+                  <p className="type-small text-primary font-semibold">
                     HSM ML-DSA-65 Auth: {activeHsmAuthResults[idx] ? 'VERIFIED' : 'FAILED'}
                   </p>
                 ) : null}

@@ -54,7 +54,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
             {system.acronym}: {system.name}
           </h3>
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold border ${DAL_COLORS[system.dalLevel]}`}
+            className={`px-3 py-1 rounded-full type-chip border ${DAL_COLORS[system.dalLevel]}`}
           >
             DAL-{system.dalLevel}: {dalInfo.name}
           </span>
@@ -202,7 +202,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
                 {auth.framework} &middot; {auth.standard}
               </div>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`type-chip px-2 py-0.5 rounded border ${
                   auth.status.includes('Mandated')
                     ? 'bg-status-success/15 text-status-success border-status-success/30'
                     : 'bg-status-warning/15 text-status-warning border-status-warning/30'

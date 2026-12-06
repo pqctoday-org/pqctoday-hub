@@ -174,11 +174,6 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
-      <p className="text-xs text-muted-foreground">
-        This illustrative timing model compares mission operation with an assumed CRQC year; it does
-        not assess deployed cryptography. The sample algorithm decision window starts three years
-        before launch or delivery and is not a prescribed deadline.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
@@ -209,7 +204,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2040}
             value={launchYear}
             onChange={(e) => setLaunchYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{launchYear}</span>
         </div>
@@ -227,7 +222,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={60}
             value={serviceLife}
             onChange={(e) => setServiceLife(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{serviceLife} years</span>
         </div>
@@ -249,7 +244,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2045}
             value={crqcYear}
             onChange={(e) => setCrqcYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{crqcYear}</span>
         </div>
@@ -280,7 +275,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
           <div
             role="list"
             aria-label="Illustrative lifecycle year axis"
-            className="flex justify-between text-[10px] text-muted-foreground mb-1"
+            className="flex justify-between type-small text-muted-foreground mb-1"
           >
             {Array.from({ length: tickCount }, (_, i) => {
               const year =
@@ -307,7 +302,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
                       width: `${Math.min(100 - leftPct, widthPct)}%`,
                     }}
                   >
-                    <span className="text-[10px] font-bold text-foreground whitespace-nowrap truncate">
+                    <span className="type-small font-bold text-foreground whitespace-nowrap truncate">
                       {phase.name} ({phase.start}&ndash;{phase.end})
                     </span>
                   </div>
@@ -323,7 +318,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
               left: `${((crqcYear - timelineStart) / timelineSpan) * 100}%`,
             }}
           >
-            <div className="absolute -top-5 -left-8 text-[10px] font-bold text-status-error whitespace-nowrap">
+            <div className="absolute -top-5 -left-8 type-small font-bold text-status-error whitespace-nowrap">
               Assumed CRQC {crqcYear}
             </div>
           </div>
@@ -338,7 +333,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             <div key={phase.name} className={`rounded-lg p-3 border ${phase.color}`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-foreground">{phase.name}</span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {phase.start}&ndash;{phase.end} ({phase.end - phase.start} yr)
                 </span>
               </div>

@@ -144,7 +144,8 @@ export const TopologyBuilder: React.FC = () => {
                           <Button
                             variant="ghost"
                             onClick={() => handleRemoveComponent(component.id)}
-                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label={`Remove ${component.name}`}
+                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
                           >
                             <X size={10} />
                           </Button>
@@ -170,7 +171,7 @@ export const TopologyBuilder: React.FC = () => {
 
             {/* Connection mode selectors */}
             {connections.length > 0 && (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 <div className="text-xs font-bold text-foreground">Connection Modes</div>
                 {connections.map((conn, idx) => {
                   const fromComp = GATEWAY_COMPONENTS.find((c) => c.id === conn.from)
@@ -179,7 +180,7 @@ export const TopologyBuilder: React.FC = () => {
                   return (
                     <div
                       key={`${conn.from}-${conn.to}`}
-                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-muted/50 rounded-lg p-3"
+                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 py-3"
                     >
                       <span className="text-xs text-foreground shrink-0">
                         {fromComp?.name} &rarr; {toComp?.name}
@@ -232,7 +233,7 @@ export const TopologyBuilder: React.FC = () => {
                   variant="ghost"
                   key={component.id}
                   onClick={() => handleAddComponent(component)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm max-md:min-h-touch"
                 >
                   <Plus size={12} className="text-muted-foreground" />
                   <Icon size={14} className="text-primary" />
@@ -261,11 +262,11 @@ export const TopologyBuilder: React.FC = () => {
           <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div className="type-stat">{analysis.totalSegments}</div>
               <div className="text-xs text-muted-foreground">Total Segments</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div
                 className={`type-stat ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
               >
@@ -273,11 +274,11 @@ export const TopologyBuilder: React.FC = () => {
               </div>
               <div className="text-xs text-muted-foreground">Vulnerable</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div className="type-stat">{analysis.certsNeeded}</div>
               <div className="text-xs text-muted-foreground">Certs Needed</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div
                 className={`type-small font-semibold ${
                   analysis.hndlExposure === 'high'

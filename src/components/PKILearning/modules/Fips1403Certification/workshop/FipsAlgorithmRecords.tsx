@@ -74,7 +74,7 @@ const ExtLink = ({ href, children }: { href: string; children: ReactNode }) => (
 )
 
 const AsOf = ({ cert }: { cert: RecordModuleId }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> records as of{' '}
     {ALGORITHM_RECORDS_AS_OF_LABEL[cert]}
   </span>
@@ -86,7 +86,7 @@ const QuoteList = ({ quotes }: { quotes: readonly RecordQuote[] }) =>
     <ul className="space-y-1">
       {quotes.map((q) => (
         <li key={`${q.source}|${q.text}`} className="text-xs text-foreground/90">
-          <q className="font-mono text-[11px]">{q.text}</q>{' '}
+          <q className="font-mono type-code">{q.text}</q>{' '}
           <span className="whitespace-nowrap text-muted-foreground">
             (<ExtLink href={q.url}>{q.source}</ExtLink>)
           </span>
@@ -117,7 +117,10 @@ const MarkField = ({
     </legend>
     <div className="flex flex-wrap gap-x-4 gap-y-1">
       {(['listed', 'not-listed'] as const).map((answer) => (
-        <label key={answer} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label
+          key={answer}
+          className="flex cursor-pointer items-center gap-2 text-sm max-md:min-h-touch"
+        >
           <input
             type="radio"
             name={`${MARK_NAME_PREFIX}-${itemId}-${markId}`}
@@ -175,10 +178,10 @@ const ModulePanel = ({ module }: { module: RecordModule }) => (
         title="Security Policy file pin"
         className="mt-1 text-xs text-muted-foreground"
       >
-        <p className="mt-1 break-all font-mono text-[11px]">SHA-256 {module.policySha256}</p>
+        <p className="mt-1 break-all font-mono type-code">SHA-256 {module.policySha256}</p>
       </Expander>
       {module.cert === '5450' ? (
-        <p className="mt-1 text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="mt-1 type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
     </div>
   </div>
@@ -245,7 +248,7 @@ const CompareResult = ({
         </div>
       ) : null}
       {item.module === '5450' && hasPolicyQuote(allQuotes) ? (
-        <p className="text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
       <p className="text-xs text-muted-foreground">{item.explanation}</p>
       {item.id === 'ml-dsa-65-deterministic' ? (
@@ -565,7 +568,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
                     {item.choices.map((c) => (
                       <label
                         key={c.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm max-md:min-h-touch"
                       >
                         <input
                           type="radio"

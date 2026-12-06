@@ -104,7 +104,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
           max={2045}
           value={crqcYear}
           onChange={(e) => setCrqcYear(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
           aria-label="CRQC planning year (scenario)"
         />
         <div className="flex justify-between text-xs text-muted-foreground">

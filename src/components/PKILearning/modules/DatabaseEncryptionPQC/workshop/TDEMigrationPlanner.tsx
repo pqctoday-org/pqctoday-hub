@@ -97,7 +97,7 @@ export const TDEMigrationPlanner: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => handleStepClick(idx)}
-                className={`flex flex-col items-center gap-1 px-2 py-1 rounded transition-colors ${
+                className={`max-md:min-h-touch flex flex-col items-center gap-1 px-2 py-1 rounded transition-colors ${
                   idx === currentStep
                     ? 'text-primary'
                     : completedSteps.has(idx)
@@ -116,7 +116,7 @@ export const TDEMigrationPlanner: React.FC = () => {
                 >
                   {completedSteps.has(idx) ? <CheckCircle size={14} /> : s.step}
                 </div>
-                <span className="text-[10px] font-medium hidden sm:block max-w-[80px] text-center leading-tight">
+                <span className="type-small font-medium hidden sm:block max-w-[80px] text-center leading-tight">
                   {s.title.split(' ').slice(0, 2).join(' ')}
                 </span>
               </Button>
@@ -137,11 +137,11 @@ export const TDEMigrationPlanner: React.FC = () => {
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                  <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     Step {step.step} of {TDE_MIGRATION_STEPS.length}
                   </span>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded border font-bold ${RISK_STYLES[step.risk]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${RISK_STYLES[step.risk]}`}
                   >
                     {step.risk.charAt(0).toUpperCase() + step.risk.slice(1)} Risk
                   </span>
@@ -168,7 +168,7 @@ export const TDEMigrationPlanner: React.FC = () => {
 
             {/* Classical vs PQC comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="bg-muted/30 rounded-lg p-4 border border-border">
+              <div className="p-4">
                 <div className="text-xs font-bold text-status-error mb-2">
                   Classical Approach (RSA/ECC)
                 </div>
@@ -192,7 +192,7 @@ export const TDEMigrationPlanner: React.FC = () => {
                 {step.tooling.map((tool) => (
                   <span
                     key={tool}
-                    className="text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border font-mono"
+                    className="type-code px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border font-mono"
                   >
                     {tool}
                   </span>
@@ -217,14 +217,14 @@ export const TDEMigrationPlanner: React.FC = () => {
               variant="ghost"
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
-              className="px-5 py-2.5 rounded-lg border border-border hover:bg-muted disabled:opacity-40 text-foreground text-sm transition-colors"
+              className="max-md:min-h-touch px-5 py-2.5 rounded-lg border border-border hover:bg-muted disabled:opacity-40 text-foreground text-sm transition-colors"
             >
               &larr; Previous
             </Button>
             <Button
               variant="ghost"
               onClick={handleMarkComplete}
-              className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+              className={`max-md:min-h-touch px-5 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                 completedSteps.has(currentStep)
                   ? 'bg-status-success/10 text-status-success border border-status-success/30'
                   : 'bg-primary text-primary-foreground hover:text-primary-foreground hover:bg-primary/90'
@@ -245,24 +245,21 @@ export const TDEMigrationPlanner: React.FC = () => {
             <CheckCircle size={20} className="text-status-success" />
             <h3 className="type-block-title">TDE Migration Plan Generated</h3>
           </div>
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-3">
               Migration Summary — {DB_ITEMS.find((d) => d.id === selectedDbId)?.label}
             </div>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {TDE_MIGRATION_STEPS.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-start gap-3 p-2 rounded bg-background border border-border"
-                >
+                <div key={s.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center border text-[10px] font-bold shrink-0 mt-0.5 ${RISK_STYLES[s.risk]}`}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center border type-small font-bold shrink-0 mt-0.5 ${RISK_STYLES[s.risk]}`}
                   >
                     {s.step}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-foreground">{s.title}</div>
-                    <div className="text-[10px] text-muted-foreground flex items-center gap-2">
+                    <div className="type-small text-muted-foreground flex items-center gap-2">
                       <span>Downtime: {s.downtime}</span>
                       <span className="capitalize">Risk: {s.risk}</span>
                     </div>
@@ -271,15 +268,6 @@ export const TDEMigrationPlanner: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <div className="text-xs font-bold text-primary mb-2">Key Migration Insight</div>
-            <p className="text-xs text-muted-foreground">
-              Keep AES-256 for data encryption when it meets your policy. Inventory the public-key
-              protectors and evaluate a KEM-based replacement where the engine and key manager
-              support it. Measure downtime and test active data, backups, and replicas before
-              retiring a protector.
-            </p>
-          </div>
           <Button
             variant="ghost"
             onClick={() => {
@@ -287,7 +275,7 @@ export const TDEMigrationPlanner: React.FC = () => {
               setCompletedSteps(new Set())
               setShowSummary(false)
             }}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors underline"
+            className="max-md:min-h-touch text-sm text-muted-foreground hover:text-foreground transition-colors underline"
           >
             Reset and start over
           </Button>

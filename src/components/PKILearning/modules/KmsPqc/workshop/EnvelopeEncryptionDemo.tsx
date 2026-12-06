@@ -390,12 +390,12 @@ const BlobHexPanel: React.FC<{ label: string; bytes: Uint8Array }> = ({ label, b
         <Button
           variant="ghost"
           onClick={handleCopy}
-          className="text-[10px] px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground border border-border transition-colors"
+          className="type-small px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground border border-border transition-colors max-md:min-h-touch"
         >
           {copied ? '✓ Copied' : 'Copy hex'}
         </Button>
       </div>
-      <pre className="text-[10px] font-mono bg-muted/50 rounded border border-border p-2 overflow-x-auto whitespace-pre-wrap break-all text-foreground/70 max-h-28 overflow-y-auto leading-relaxed">
+      <pre className="type-code font-mono bg-muted/50 rounded border border-border p-2 overflow-x-auto whitespace-pre-wrap break-all text-foreground/70 max-h-28 overflow-y-auto leading-relaxed">
         {hex}
       </pre>
     </div>
@@ -1131,9 +1131,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           <div className="space-y-3 pb-3 border-b border-border/40">
             {/* KEK algorithm selector */}
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                KEK Algorithm
-              </p>
+              <p className="type-eyebrow text-muted-foreground">KEK Algorithm</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="KEK Algorithm">
                 {(
                   [
@@ -1169,15 +1167,13 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
 
             {/* Wrap mechanism selector (ML-KEM only) */}
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Wrap Mechanism
-              </p>
+              <p className="type-eyebrow text-muted-foreground">Wrap Mechanism</p>
               {isRSA ? (
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-1 text-xs rounded border font-mono bg-primary/20 text-primary border-primary/50 font-semibold">
                     RSA-OAEP
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{RSA_OAEP_STANDARD}</span>
+                  <span className="type-small text-muted-foreground">{RSA_OAEP_STANDARD}</span>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="Wrap Mechanism">
@@ -1198,7 +1194,6 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                       }}
                       disabled={liveRunning}
                       aria-pressed={wrapMech === key}
-                      title={meta.standard}
                       className={`font-mono text-xs h-auto py-1 px-2.5 ${
                         wrapMech === key
                           ? 'bg-primary/20 text-primary border-primary/50 font-semibold'
@@ -1206,9 +1201,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                       }`}
                     >
                       {meta.label}
-                      <span className="ml-1 text-[10px] font-normal hidden sm:inline">
-                        {meta.standard}
-                      </span>
+                      <span className="ml-1 type-code font-normal">{meta.standard}</span>
                     </Button>
                   ))}
                 </div>
@@ -1249,7 +1242,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           {liveLines.length > 0 && (
             <div className="space-y-1">
               <WorkshopOperationLog entries={liveLines} />
-              <p className="text-[10px] text-muted-foreground pl-1">
+              <p className="type-small text-muted-foreground pl-1">
                 Real output from SoftHSM3 WASM · PKCS#11 v3.2
               </p>
             </div>
@@ -1260,7 +1253,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             <div className="space-y-3 pt-3 border-t border-border/40">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="type-block-title">Stored Envelope Blobs</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
+                <span className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
                   {envelopeBlob.hke1
                     ? `HKE1\u202f·\u202f${envelopeBlob.hke1.length}\u00a0B`
                     : envelopeBlob.kemCt
@@ -1336,7 +1329,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   )}
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1.5">
+              <p className="type-small text-muted-foreground mt-1.5">
                 CKA_CHECK_VALUE for an AES key is the first 3 B of AES-ECB(key, 0x00…) (PKCS#11
                 v3.2, AES secret key objects). It is a short fingerprint for cross-checking a key
                 between systems, and PKCS#11 notes that two different keys can have the same value,
@@ -1405,10 +1398,10 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 {displayStep.classicalDescription}
               </p>
               <div className="bg-background rounded p-3 border border-border">
-                <div className="text-[10px] font-bold text-foreground mb-1">Artifact</div>
+                <div className="type-small font-bold text-foreground mb-1">Artifact</div>
                 <p className="text-xs text-muted-foreground">{displayStep.classicalArtifact}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-foreground">Size:</span>
+                  <span className="type-small font-bold text-foreground">Size:</span>
                   <span className="text-xs font-mono text-destructive">
                     {displayStep.classicalSize}
                   </span>
@@ -1428,10 +1421,10 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               </div>
               <p className="text-xs text-muted-foreground mb-3">{displayStep.pqcDescription}</p>
               <div className="bg-background rounded p-3 border border-border">
-                <div className="text-[10px] font-bold text-foreground mb-1">Artifact</div>
+                <div className="type-small font-bold text-foreground mb-1">Artifact</div>
                 <p className="text-xs text-muted-foreground">{displayStep.pqcArtifact}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-foreground">Size:</span>
+                  <span className="type-small font-bold text-foreground">Size:</span>
                   <span className="text-xs font-mono text-primary">{displayStep.pqcSize}</span>
                 </div>
               </div>
@@ -1439,7 +1432,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           </div>
 
           {/* Context note */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-xs text-muted-foreground">
@@ -1503,7 +1496,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   ].map((item, idx) => (
                     <div
                       key={idx}
-                      className={`p-2 rounded border text-[10px] font-bold transition-colors ${
+                      className={`p-2 rounded border type-small font-bold transition-colors ${
                         item.active
                           ? 'bg-destructive/20 text-destructive border-destructive/50'
                           : completedSteps.has(idx)
@@ -1557,7 +1550,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   ).map((step, i) => (
                     <div
                       key={i}
-                      className={`text-[10px] px-2 py-1 rounded ${step.active ? 'bg-primary/20 text-primary font-semibold' : 'text-muted-foreground'}`}
+                      className={`type-small px-2 py-1 rounded ${step.active ? 'bg-primary/20 text-primary font-semibold' : 'text-muted-foreground'}`}
                     >
                       {step.label}
                     </div>
@@ -1593,21 +1586,21 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
                     <div className="type-stat text-destructive">{classRef} B</div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       RSA-{isRSA ? kekAlgo.split('-')[1] : '2048'},{' '}
                       {hke1Covers ? 'complete HKE1 envelope' : 'ciphertext only'}
                     </div>
                   </div>
                   <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
                     <div className="type-stat">{pqcTotalLabel}</div>
-                    <div className="text-[10px] text-muted-foreground">{pqcDesc}</div>
+                    <div className="type-small text-muted-foreground">{pqcDesc}</div>
                   </div>
                   <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
                     <div className="type-stat text-status-warning">{ratio}</div>
-                    <div className="text-[10px] text-muted-foreground">Size increase</div>
+                    <div className="type-small text-muted-foreground">Size increase</div>
                   </div>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-3">
+                <p className="type-small text-muted-foreground mt-3">
                   The {ratio} increase in wrapped key storage is the cost of quantum-safe envelope
                   encryption. For most applications, this overhead is manageable. The larger concern
                   is the operational complexity of the 3-step KEM flow versus RSA-OAEP's single
@@ -1673,13 +1666,6 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               <span className="font-mono text-primary">HSM / PKCS#11 → Key Wrapping</span> tool
               which supports P-256+ML-KEM and X25519+ML-KEM multi-algorithm key-establishment
               combiner modes (not sourced in the Library).
-            </p>
-            <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Educational sandbox vs. production:</strong>{' '}
-              SoftHSMv3 WASM runs locally in the browser and is not a FIPS 140-3 CMVP-validated
-              production HSM. In production KMS/HSM deployments, verify your module&apos;s active
-              CMVP certificate, enforce non-extractable DEK/KEK policies, and test against your
-              provider&apos;s documented envelope format.
             </p>
           </div>
         </div>

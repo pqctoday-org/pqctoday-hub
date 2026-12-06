@@ -15,6 +15,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Assign each Key Risk Indicator to the board, CISO, or operational level and set its status against the framework thresholds.',
     icon: BarChart3,
+    frame: {
+      shows:
+        'How a fixed set of post-quantum migration Key Risk Indicators splits across the board, CISO and operational levels, and how one board indicator in breach trips the board-intervention flag.',
+      limits:
+        'The indicators, thresholds and cadences are a sample framework, and the statuses are values you set by hand, not data from any system. The thresholds depend on your sector and regulators.',
+      withYourTools:
+        'Take your own risk register, give each migration indicator an owner and a reporting level, then check that every level has at least one indicator and that each has a written breach threshold.',
+    },
   },
   {
     id: 'exception-triage',
@@ -22,6 +30,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Triage deferral entries into the SOC suppression list, escalating any exception that is stale or lacks a remediation plan.',
     icon: GitMerge,
+    frame: {
+      shows:
+        'How five fictional deferral entries sort into suppress or escalate under one rule, that an exception is suppressed only while it is at most 6 months old and has a remediation plan.',
+      limits:
+        'The five entries and the 6-month rule are sample material, and your choices produce an exported sample list, not a suppression list any monitoring system reads. Your own policy sets the real age limit.',
+      withYourTools:
+        'Export the exceptions in your own register, sort them by age and by whether a remediation plan exists, and ask the security operations team to confirm which ones their detection rules silence.',
+    },
   },
 ]
 

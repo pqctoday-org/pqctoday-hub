@@ -77,9 +77,6 @@ describe('QKD post-processing teaching scope', () => {
       Array.from(new TextEncoder().encode('qkd-hybrid-key'))
     )
     expect(sample.deriveBits.mock.calls[0][2]).toBe(256)
-    expect(screen.getByRole('note')).toHaveTextContent(
-      'not a secrecy proof, error-correction protocol'
-    )
     expect(screen.getByText(/No ML-KEM operation executes/)).toBeInTheDocument()
     expect(screen.queryByText('Hybrid Key Derived Successfully')).not.toBeInTheDocument()
   })

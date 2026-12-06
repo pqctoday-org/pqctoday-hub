@@ -119,7 +119,7 @@ export function ClosureHandoverRegister() {
                     aria-label={`Handover date for ${c.label}`}
                     value={date[c.id] ?? ''}
                     onChange={(e) => setDate((p) => ({ ...p, [c.id]: e.target.value }))}
-                    className="rounded border border-border bg-transparent px-1.5 py-1 text-xs text-foreground"
+                    className="rounded border border-border bg-transparent px-1.5 py-1 text-xs text-foreground max-md:min-h-touch"
                   />
                 </span>
               </div>
@@ -143,7 +143,7 @@ export function ClosureHandoverRegister() {
                     return next
                   })
                 }
-                className={`h-auto w-full justify-start whitespace-normal border p-2 text-left text-sm ${
+                className={`h-auto w-full justify-start whitespace-normal border p-2 text-left text-sm max-md:min-h-touch ${
                   crit.has(c.id)
                     ? 'border-status-success/40 bg-status-success/5 text-status-success'
                     : 'border-border text-foreground'

@@ -77,7 +77,7 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{exercise.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                   >
                     {exercise.badge}
                   </span>

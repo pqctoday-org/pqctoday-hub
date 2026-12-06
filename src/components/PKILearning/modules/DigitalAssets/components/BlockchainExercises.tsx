@@ -110,9 +110,7 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
@@ -124,7 +122,7 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => onNavigateToWorkshop(scenario.chain)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Load & Run
               </Button>
@@ -148,7 +146,7 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

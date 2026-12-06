@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
-import {
-  Shield,
-  FileCode,
-  Key,
-  Building2,
-  Lock,
-  ArrowRight,
-  ChevronRight,
-  Cpu,
-  Route,
-  ExternalLink,
-} from 'lucide-react'
+import { Shield, Building2, Lock, ArrowRight, Route, ExternalLink } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { findStandard, getStandard } from '@/data/standardsRegistry'
 import { UEFI_KEY_TYPES, BOOT_CHAIN_STAGES, FIRMWARE_ALGO_SIZES } from '../data/secureBootConstants'
@@ -28,49 +17,32 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
+import { ClosedSection } from '@/components/grammar'
 
 interface SecureBootIntroductionProps {
   onNavigateToWorkshop: () => void
 }
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
-  sectionId?: string
+  sectionId: string
 }
 
+/** One closed section of the lesson: the shared ClosedSection, so its heading holds the button. */
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
   title,
   defaultOpen = false,
   children,
   sectionId,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
+}) => (
+  <section data-section-id={sectionId} className="scroll-mt-20">
+    <ClosedSection id={`${sectionId}-section`} title={title} defaultOpen={defaultOpen}>
+      <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    </ClosedSection>
+  </section>
+)
 
 /** A verbatim quotation with its source, used by the "What the lab tests" panel. */
 const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
@@ -79,7 +51,7 @@ const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
 }) => (
   <blockquote className="border-l-2 border-primary/30 pl-3 text-xs text-foreground/80">
     &ldquo;{children}&rdquo;{' '}
-    <cite className="text-[10px] not-italic text-muted-foreground">({source})</cite>
+    <cite className="type-small not-italic text-muted-foreground">({source})</cite>
   </blockquote>
 )
 
@@ -125,11 +97,7 @@ const LibCite: React.FC<{
   std: { title: string; deepLink: string }
   children: React.ReactNode
 }> = ({ std, children }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary hover:underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary hover:underline">
     {children}
   </Link>
 )
@@ -143,7 +111,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
     <div className="space-y-8 w-full">
       {/* Section 1: UEFI Secure Boot Key Hierarchy */}
       <CollapsibleSection
-        icon={<Shield size={24} className="text-primary" />}
         title="UEFI Secure Boot: Key Hierarchy and Chain of Trust"
         defaultOpen
         sectionId="secure-boot-fundamentals"
@@ -177,7 +144,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* Key type table */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">UEFI Key Hierarchy Summary</div>
           <p className="text-xs text-muted-foreground mb-3">
             ML-DSA-65 is this module&apos;s general-purpose target (NIST Security Level 3). For
@@ -195,26 +162,26 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <span key="name" className="font-mono font-bold text-foreground">
                 {kt.name}
               </span>,
-              <span key="owner" className="text-[10px] text-muted-foreground">
+              <span key="owner" className="type-small text-muted-foreground">
                 {kt.owner}
               </span>,
               <span
                 key="current"
-                className={`text-[10px] ${
+                className={`type-small ${
                   kt.quantumVulnerable ? 'text-status-error' : 'text-muted-foreground'
                 }`}
               >
                 {kt.currentAlgorithm}
               </span>,
-              <span key="pqc" className="text-[10px] text-primary">
+              <span key="pqc" className="type-small text-primary">
                 {kt.pqcAlgorithm}
               </span>,
-              <span key="cnsa" className="text-[10px] text-muted-foreground">
+              <span key="cnsa" className="type-small text-muted-foreground">
                 {kt.cnsaAlgorithm}
               </span>,
               <span
                 key="priority"
-                className={`text-[10px] px-1.5 py-0.5 rounded capitalize font-bold ${
+                className={`type-chip px-1.5 py-0.5 rounded capitalize font-bold ${
                   kt.migrationPriority === 'critical'
                     ? 'text-status-error'
                     : kt.migrationPriority === 'high'
@@ -240,14 +207,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </p>
 
         {/* Boot chain visual */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">Boot Chain: Signing Surfaces</div>
           <div className="space-y-2">
             {BOOT_CHAIN_STAGES.map((stage, idx) => (
               <div key={stage.id} className="flex items-start gap-3">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                       stage.forgeryUrgency === 'critical' || stage.forgeryUrgency === 'high'
                         ? 'bg-status-error/20 text-status-error'
                         : stage.forgeryUrgency === 'medium'
@@ -262,11 +229,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 <div className="flex-1 pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-medium text-foreground">{stage.name}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       {stage.currentAlgorithm}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{stage.pqcStatus}</p>
+                  <p className="type-small text-muted-foreground">{stage.pqcStatus}</p>
                 </div>
               </div>
             ))}
@@ -276,7 +243,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 2: ML-DSA-65 Firmware Signing */}
       <CollapsibleSection
-        icon={<FileCode size={24} className="text-primary" />}
         title="ML-DSA-65 for Firmware Signature Migration"
         sectionId="firmware-signing"
       >
@@ -298,7 +264,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <li>&bull; Quantum-safe: No (Shor&apos;s algorithm)</li>
             </ul>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <div className="text-xs font-bold text-primary mb-2">ML-DSA-65 (Target)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>&bull; Raw public key: 1,952 B</li>
@@ -309,7 +275,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* Size comparison table */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">Algorithm Size Reference</div>
           <KeyEncodingSizingExercise />
           <p className="text-xs text-muted-foreground mb-2">
@@ -382,7 +348,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             The last column uses two different measures. PQC rows show the NIST security category
             from FIPS 204 and FIPS 205. Classical rows show the comparable security strength in bits
             from NIST SP 800-57 Part 1 Rev. 5, Table 2 (RSA-2048: 112, P-256: 128, P-384: 192;
@@ -398,7 +364,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">
             Dual-Signature Hybrid Pattern
           </div>
@@ -413,7 +379,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* What the lab tests: verifier vs signer. Every quotation is verbatim from the named document. */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
+        <div className="p-4 space-y-3">
           <h3 className="type-block-title">What the lab tests</h3>
           <p className="text-xs text-muted-foreground">
             Firmware signing has two sides, and they are tested differently. The{' '}
@@ -429,7 +395,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
           <LabTestsSummary />
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+          <div className="p-3 space-y-2">
             <h4 className="type-block-title">1. The verifier: algorithm tests (CAVP)</h4>
             <p className="text-xs text-muted-foreground">
               NIST&apos;s ACVP specification drafts include signature verification for ML-DSA
@@ -466,7 +432,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </p>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+          <div className="border-t border-border p-3 space-y-2">
             <h4 className="type-block-title">2. The signer: SP 800-208 and the CNSA 2.0 FAQ</h4>
             <p className="text-xs text-muted-foreground">
               NIST SP 800-208 sets this rule for key generation and signing with its stateful
@@ -560,7 +526,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </ul>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+          <div className="border-t border-border p-3 space-y-2">
             <h4 className="type-block-title">
               3. Module self-tests and module type (FIPS 140-3 IG)
             </h4>
@@ -632,7 +598,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </p>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+          <div className="border-t border-border p-3 space-y-2">
             <h4 className="type-block-title">
               4. What a certificate for the signing module does and does not cover
             </h4>
@@ -726,7 +692,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* Two integrity checks beside the signature: a sibling of "What the lab tests", not a fifth part of it, because no lab tests SP 800-193. */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
+        <div className="p-4 space-y-3">
           <h3 className="type-block-title">
             Two integrity checks beside the signature: SP 800-193 and the FIPS 140-3 integrity test
           </h3>
@@ -826,7 +792,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 3: TPM 2.0 and PQC */}
       <CollapsibleSection
-        icon={<Key size={24} className="text-primary" />}
         title="TPM 2.0 and the Path to Post-Quantum Attestation"
         sectionId="tpm-attestation"
       >
@@ -858,7 +823,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 divide-y divide-border">
           <div className="text-xs font-bold text-foreground">
             Interim Hybrid Sketch for TPMs Built to Earlier Versions (illustrative, with limits):
           </div>
@@ -882,10 +847,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 'The relying party checks: (1) the TPM AIK certificate chain and quote (hardware-backed evidence, still protected only by a quantum-vulnerable signature), (2) the ML-DSA signature over the same evidence and nonce. The second check adds post-quantum protection only to the extent that the software key’s provenance is established, so do not call the pair quantum-safe attestation until a post-quantum key bound to a hardware root of trust (for example a TPM built to library v185 or later) signs the quote.',
             },
           ].map((item) => (
-            <div
-              key={item.step}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-            >
+            <div key={item.step} className="flex items-start gap-3 p-3">
               <span className="text-xs font-bold text-primary w-5 shrink-0 mt-0.5">
                 {item.step}
               </span>
@@ -897,7 +859,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           ))}
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">PCR[7] and Key Migration</div>
           <p className="text-xs text-muted-foreground">
             PCR[7] records all Secure Boot key changes (PK/KEK/db enrollment). When you migrate UEFI
@@ -908,17 +870,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div
-          className="bg-muted/50 rounded-lg p-4 border border-border"
-          data-testid="tpm-or-caliptra"
-        >
+        <div className="p-4" data-testid="tpm-or-caliptra">
           <div className="text-sm font-bold text-foreground mb-2">TPM or Caliptra?</div>
           <p className="text-xs text-muted-foreground mb-3">
             Both are roots of trust that record measurements and sign reports about them, but they
             sit in different places and measure different things.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-1">
+            <div className="p-3 text-xs text-muted-foreground space-y-1">
               <div className="text-sm font-bold text-foreground">TPM 2.0 (host root of trust)</div>
               <p>
                 <strong>Where:</strong> a hardware TPM, such as a chip on the motherboard, or a
@@ -939,7 +898,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 (sections on Platform Configuration Registers and on initialisation).
               </p>
             </div>
-            <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-1">
+            <div className="p-3 text-xs text-muted-foreground space-y-1">
               <div className="text-sm font-bold text-foreground">
                 Caliptra (root of trust inside a chip)
               </div>
@@ -987,7 +946,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 4: Vendor Roadmaps */}
       <CollapsibleSection
-        icon={<Building2 size={24} className="text-primary" />}
         title="AMI, Insyde, EDK2, Dell, HPE Firmware PQC Roadmaps"
         sectionId="vendor-roadmaps"
       >
@@ -1001,23 +959,23 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           {FIRMWARE_VENDORS.map((vendor) => {
             const status = VENDOR_STATUS_LABELS[vendor.pqcStatus]
             return (
-              <div key={vendor.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={vendor.id} className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
+                  <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                     {vendor.vendor}
                   </span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                    className={`type-chip px-2 py-0.5 rounded border font-bold ${status.className}`}
                   >
                     {status.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     Source dated {formatVendorDate(vendor.statementDate)}
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 mb-2">{vendor.notes}</p>
-                <div className="text-[10px] text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
+                <div className="type-small text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
               </div>
             )
           })}
@@ -1027,7 +985,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           the sources are listed in the Firmware Vendor Matrix.
         </p>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">
             UEFI Forum PQC Specification Work
           </div>
@@ -1053,7 +1011,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
       {/* Section 5: Supply Chain Security */}
       <CollapsibleSection
         sectionId="supply-chain-firmware-integrity"
-        icon={<Cpu size={24} className="text-primary" />}
         title="Hardware Supply Chain and Firmware Integrity at Scale"
       >
         <p>
@@ -1093,7 +1050,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           ].map((item) => {
             const ItemIcon = item.icon
             return (
-              <div key={item.title} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={item.title} className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <ItemIcon size={16} className="text-primary shrink-0" aria-hidden="true" />
                   <div className="text-xs font-bold text-foreground">{item.title}</div>
@@ -1104,9 +1061,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           })}
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">Migration Phase Plan</div>
-          <div className="space-y-2">
+          <div className="space-y-2 divide-y divide-border">
             {[
               {
                 phase: 'Phase 1: Inventory (2025–2026)',
@@ -1124,13 +1081,10 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                   'Retire RSA-only firmware signing. Complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
               },
             ].map((p) => (
-              <div
-                key={p.phase}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
-              >
+              <div key={p.phase} className="flex items-start gap-3 p-3">
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground mb-0.5">{p.phase}</div>
-                  <p className="text-[10px] text-muted-foreground">{p.description}</p>
+                  <p className="type-small text-muted-foreground">{p.description}</p>
                 </div>
               </div>
             ))}

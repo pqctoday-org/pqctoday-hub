@@ -138,7 +138,7 @@ export const MigrationDecisionLab: React.FC = () => {
             variant="ghost"
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`max-md:min-h-touch px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
           >
             {tab === 'wizard'
               ? 'Decision Wizard'
@@ -163,13 +163,17 @@ export const MigrationDecisionLab: React.FC = () => {
                   )}
                 </React.Fragment>
               ))}
-              <Button variant="ghost" onClick={handleBack} className="text-xs text-primary">
+              <Button
+                variant="ghost"
+                onClick={handleBack}
+                className="text-xs text-primary max-md:min-h-touch"
+              >
                 Back
               </Button>
               <Button
                 variant="ghost"
                 onClick={handleReset}
-                className="ml-2 text-xs text-primary flex items-center gap-1 hover:text-primary/80"
+                className="ml-2 text-xs text-primary flex items-center gap-1 hover:text-primary/80 max-md:min-h-touch"
               >
                 <RotateCcw size={12} /> Reset
               </Button>
@@ -216,7 +220,7 @@ export const MigrationDecisionLab: React.FC = () => {
                   {isCustomSource ? `Reference target: ${recommendedPath.to}` : recommendedPath.to}
                 </span>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded border ${EFFORT_COLORS[recommendedPath.effort]}`}
+                  className={`type-chip px-2 py-0.5 rounded border ${EFFORT_COLORS[recommendedPath.effort]}`}
                 >
                   {isCustomSource
                     ? nativeCandidate
@@ -251,7 +255,7 @@ export const MigrationDecisionLab: React.FC = () => {
                     setCustomReference(isCustomSource)
                     setActiveTab('paths')
                   }}
-                  className="mt-3 text-sm text-primary hover:text-primary/80 flex items-center gap-1"
+                  className="mt-3 text-sm text-primary hover:text-primary/80 flex items-center gap-1 max-md:min-h-touch"
                 >
                   {isCustomSource ? 'View existing library reference' : 'View full migration path'}{' '}
                   <ArrowRight size={14} />
@@ -269,7 +273,7 @@ export const MigrationDecisionLab: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={handleReset}
-                className="mt-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                className="mt-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 max-md:min-h-touch"
               >
                 <RotateCcw size={12} /> Start over
               </Button>
@@ -289,7 +293,7 @@ export const MigrationDecisionLab: React.FC = () => {
                     variant="ghost"
                     key={opt.label}
                     onClick={() => handleOption(opt)}
-                    className="text-left px-4 py-3 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-sm text-foreground"
+                    className="text-left px-4 py-3 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-sm text-foreground max-md:min-h-touch"
                   >
                     {opt.label}
                   </Button>
@@ -317,7 +321,7 @@ export const MigrationDecisionLab: React.FC = () => {
                 variant="ghost"
                 key={path.id}
                 type="button"
-                className={`h-auto min-w-0 flex-col items-stretch whitespace-normal glass-panel p-4 cursor-pointer transition-all text-left w-full ${selectedPath?.id === path.id ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
+                className={`max-md:min-h-touch h-auto min-w-0 flex-col items-stretch whitespace-normal glass-panel p-4 cursor-pointer transition-all text-left w-full ${selectedPath?.id === path.id ? 'ring-2 ring-primary' : 'hover:border-primary/50'}`}
                 onClick={() => {
                   setSelectedPath(selectedPath?.id === path.id ? null : path)
                   setCustomReference(false)
@@ -333,7 +337,7 @@ export const MigrationDecisionLab: React.FC = () => {
                     </div>
                   </div>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded border shrink-0 ${EFFORT_COLORS[path.effort]}`}
+                    className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_COLORS[path.effort]}`}
                   >
                     {path.effort}
                   </span>
@@ -367,13 +371,13 @@ export const MigrationDecisionLab: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="type-block-title text-status-error">Before (Classical)</h4>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+                      <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                         {selectedPath.beforeCode.language}
                       </span>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                         onClick={() =>
                           handleCopyCode(`${selectedPath.id}-before`, selectedPath.beforeCode.code)
                         }
@@ -395,13 +399,13 @@ export const MigrationDecisionLab: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="type-block-title text-status-success">After (PQC / Hybrid)</h4>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+                      <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                         {selectedPath.afterCode.language}
                       </span>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                         onClick={() =>
                           handleCopyCode(`${selectedPath.id}-after`, selectedPath.afterCode.code)
                         }
@@ -463,7 +467,7 @@ export const MigrationDecisionLab: React.FC = () => {
                 {p.apis.map((api) => (
                   <span
                     key={api}
-                    className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                    className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
                   >
                     {api}
                   </span>

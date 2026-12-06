@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { Users, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { ClaimLine } from '../components/ClaimLine'
 import {
   MAX_KEYS,
   TUF_ROLES,
@@ -181,16 +181,11 @@ export const RolesAndThresholds = () => {
               </section>
             )
           })}
-          <section className="glass-panel p-6 space-y-3">
-            {!anyCanSign ? <ClaimLine id="SC-3.8" /> : null}
-            <ReadingNote>
-              <p>
-                The yes or no above is counting: the keys held compared with the threshold. It does
-                not say what an attacker could do with a role&rsquo;s signature beyond the sentences
-                shown, and it does not model key theft, expiry or delegation.
-              </p>
-            </ReadingNote>
-          </section>
+          {!anyCanSign ? (
+            <section className="glass-panel p-6 space-y-3">
+              <ClaimLine id="SC-3.8" />
+            </section>
+          ) : null}
         </>
       ) : (
         <>
@@ -255,12 +250,6 @@ export const RolesAndThresholds = () => {
             {outcome.claims.map((c) => (
               <ClaimLine key={c} id={c} />
             ))}
-            <ReadingNote>
-              <p>
-                This step states which sentences apply to the combination you chose. It does not
-                predict what an attacker would achieve, and it does not model a compromised ECU.
-              </p>
-            </ReadingNote>
           </section>
         </>
       )}

@@ -35,7 +35,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] text-status-success font-bold">Evidence available</p>
+          <p className="type-small text-status-success font-bold">Evidence available</p>
           <h3 id={titleId} className="type-block-title">
             {label}
           </h3>
@@ -78,24 +78,23 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
         ))}
       </dl>
 
-      <p className="text-[11px] text-muted-foreground leading-relaxed">{model.method}</p>
+      <p className="type-small text-muted-foreground leading-relaxed">{model.method}</p>
 
       {model.notes && (
         <Expander
           compact
           title="Notes on how this run was set up"
-          className="text-[11px] text-muted-foreground"
+          className="type-small text-muted-foreground"
         >
           <p className="mt-1 leading-relaxed">{model.notes}</p>
         </Expander>
       )}
 
-      <div className="border-t border-border pt-2 text-[11px] text-muted-foreground space-y-1">
+      <div className="border-t border-border pt-2 type-small text-muted-foreground space-y-1">
         <p>
           Raw files:{' '}
           <a
             href={model.primaryFile.url}
-            title={`sha256 ${model.primaryFile.sha256}`}
             target="_blank"
             rel="noopener noreferrer"
             className={FILE_LINK}
@@ -105,20 +104,18 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
           </a>
           {model.files.length > 1 && ` and ${model.files.length - 1} more below`}
         </p>
+        {model.files.length <= 1 && (
+          <p className="font-mono break-all">sha256 {model.primaryFile.sha256}</p>
+        )}
         {model.files.length > 1 && (
           <Expander compact title={`All ${model.files.length} files`}>
             <ul className="mt-1 space-y-0.5">
               {model.files.map((a) => (
                 <li key={a.name}>
-                  <a
-                    href={a.url}
-                    title={`sha256 ${a.sha256}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={FILE_LINK}
-                  >
+                  <a href={a.url} target="_blank" rel="noopener noreferrer" className={FILE_LINK}>
                     {a.name}
                   </a>
+                  <span className="block font-mono break-all">sha256 {a.sha256}</span>
                 </li>
               ))}
             </ul>

@@ -112,7 +112,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
             <span className="text-sm font-bold text-status-error">NOT PASSED</span>
           </div>
         )}
-        <p className="text-[11px] text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Passing grade: {CHECKPOINT_PASS_THRESHOLD}%
         </p>
 

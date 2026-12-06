@@ -39,7 +39,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
             variant="ghost"
             key={kex.id}
             onClick={() => handleKexChange(kex.id)}
-            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors border flex items-center gap-2 ${
+            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors border flex items-center gap-2 max-md:min-h-touch ${
               selectedKex === kex.id
                 ? 'bg-primary/20 border-primary/50 text-primary'
                 : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -99,9 +99,9 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
               variant="ghost"
               key={step.id}
               onClick={() => setCurrentStep(idx)}
-              className={`w-full text-left rounded-lg p-3 border transition-all duration-300 ${
+              className={`w-full text-left rounded-lg p-3 border transition-all duration-300 max-md:min-h-touch ${
                 isCurrent
-                  ? 'bg-primary/10 border-primary/40 shadow-[0_0_8px_hsl(var(--primary)/0.15)]'
+                  ? 'bg-primary/10 border-primary/40 '
                   : isActive
                     ? 'bg-muted/50 border-border'
                     : 'bg-muted/30 border-border/50'
@@ -109,7 +109,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
             >
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex items-center justify-center w-6 h-6 rounded-full border text-[10px] font-bold shrink-0 ${
+                  className={`flex items-center justify-center w-6 h-6 rounded-full border type-small font-bold shrink-0 ${
                     isCurrent
                       ? 'border-primary text-primary bg-primary/10'
                       : isActive
@@ -128,7 +128,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     )}
                     <span className="text-xs font-bold text-foreground">{step.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                      className={`type-chip px-1.5 py-0.5 rounded border font-medium ${
                         step.direction === 'client'
                           ? 'bg-primary/10 text-primary border-primary/30'
                           : 'bg-secondary/10 text-secondary border-secondary/30'
@@ -138,7 +138,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     </span>
                   </div>
                   {isCurrent && (
-                    <p className="text-[10px] text-muted-foreground mt-1">{step.description}</p>
+                    <p className="type-small text-muted-foreground mt-1">{step.description}</p>
                   )}
                 </div>
               </div>
@@ -153,7 +153,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           variant="ghost"
           onClick={() => setCurrentStep((s) => Math.max(0, s - 1))}
           disabled={currentStep === 0}
-          className="px-4 py-2 rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground text-sm"
+          className="px-4 py-2 rounded-lg border border-border hover:bg-muted disabled:opacity-50 transition-colors text-foreground text-sm max-md:min-h-touch"
         >
           &larr; Previous
         </Button>
@@ -164,10 +164,10 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="p-2 rounded-lg border border-border hover:bg-muted transition-colors text-muted-foreground"
-            title="Reset"
+            className="gap-1.5 px-3 py-2 rounded-lg border border-border hover:bg-muted transition-colors text-muted-foreground max-md:min-h-touch"
           >
             <RotateCcw size={14} />
+            Reset
           </Button>
           <Button
             variant="gradient"
@@ -187,21 +187,21 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.publicKeyBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">Public Key (B)</div>
+              <div className="type-small text-muted-foreground">Public Key (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.ciphertextOrShareBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 {kexConfig?.pqcComponent ? 'Ciphertext' : 'Share'} (B)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.sharedSecretBytes}</div>
-              <div className="text-[10px] text-muted-foreground">Shared Secret (B)</div>
+              <div className="type-small text-muted-foreground">Shared Secret (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.totalHandshakeBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">Total Handshake (B)</div>
+              <div className="type-small text-muted-foreground">Total Handshake (B)</div>
             </div>
           </div>
 

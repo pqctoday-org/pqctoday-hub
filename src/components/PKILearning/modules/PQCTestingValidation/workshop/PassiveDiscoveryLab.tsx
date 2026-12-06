@@ -141,7 +141,7 @@ export const PassiveDiscoveryLab: React.FC = () => {
             key={key}
             className={`p-3 rounded-lg border border-border text-center ${cls.split(' ')[1]}`}
           >
-            <div className={`text-2xl font-bold ${cls.split(' ')[0]}`}>{summary[key]}</div>
+            <div className={`type-stat ${cls.split(' ')[0]}`}>{summary[key]}</div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}
@@ -197,7 +197,7 @@ export const PassiveDiscoveryLab: React.FC = () => {
                       variant="ghost"
                       key={opt.id}
                       onClick={() => handleClassify(obs.id, opt.id)}
-                      className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                      className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded-full border transition-colors ${
                         userAnswer === opt.id
                           ? 'bg-primary text-primary-foreground border-primary font-semibold'
                           : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50 hover:text-foreground'
@@ -213,7 +213,7 @@ export const PassiveDiscoveryLab: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleReveal(obs.id)}
-                  className="text-xs px-3 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 transition-colors max-md:min-h-touch"
                 >
                   Reveal answer
                 </Button>

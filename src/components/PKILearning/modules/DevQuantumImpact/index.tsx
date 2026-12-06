@@ -18,12 +18,28 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand how the quantum threat impacts the code you write, the libraries you use, and the protocols you integrate.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'Six developer-facing impacts of the quantum threat, from library transitions to TLS handshake size, each with a worked scenario and sizes taken from a measured handshake capture.',
+      limits:
+        'The scenarios use fictional gateways, proxies and tokens, and the JWT sizes are placeholders for the algorithms named, not signed or verified tokens, while the TLS sizes come from one sample capture. Your own limits and peers decide what actually breaks.',
+      withYourTools:
+        'Connect to a server you control with openssl s_client -connect host:443 -groups X25519MLKEM768 (OpenSSL 3.5 or later) and read the negotiated group in the output.',
+    },
   },
   {
     id: 'what-to-learn',
     title: 'Step 2: What to Learn',
     description: 'Identify the PQC skills and knowledge gaps that developers need to close.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'Where you stand on eight developer skills, from PQC algorithms to testing, scored against fixed target levels, with linked modules for each gap.',
+      limits:
+        'The score comes only from your own ratings and the target levels written into this module. It tests no knowledge, and the ratings are not saved when you leave the step.',
+      withYourTools:
+        'Pick your two biggest gaps and write the next concrete step for each in your team tracker, such as reading the ML-KEM API of the crypto library you already use.',
+    },
   },
   {
     id: 'how-to-act',
@@ -31,6 +47,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a practical action plan from auditing your crypto usage to deploying hybrid TLS.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased action plan for developers, from auditing crypto usage to a hybrid TLS pilot, with before and after code diffs for Go, OpenSSL, Node.js and Java.',
+      limits:
+        'The diffs are fixed reference code for late-2026 runtimes. They are not compiled or run here, and each states what it does not verify, such as proxy behaviour, FIPS scope and buffer sizes.',
+      withYourTools:
+        'Search your repository for the key-exchange and signature calls the diff replaces, list them in the exported plan, and assert the negotiated group in one staging test.',
+    },
   },
   {
     id: 'self-assessment',
@@ -38,6 +62,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your current PQC readiness across nine developer competencies to identify where to focus first.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'A weighted exposure score from nine yes-or-no statements about the code you write, banded into low, moderate and high exposure.',
+      limits:
+        'The weights and the band cut-offs at 40 and 70 percent are fixed by this module, not derived from any standard. The score reflects your answers, not a scan of your code.',
+      withYourTools:
+        'Check each statement against your repository, for example by searching for the TLS and JWT libraries you import, then re-score from what you found.',
+    },
   },
 ]
 
@@ -68,7 +100,10 @@ function SelfAssessmentStep() {
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer group max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"
@@ -134,12 +169,12 @@ function ExercisesTab() {
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these developer-focused scenarios.
         </p>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {DEV_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div>
                 <p className="text-xs text-muted-foreground italic">
                   Use the Why It Matters (Step 1), What to Learn (Step 2), and How to Act (Step 3)
                   tools in the Workshop tab to model your response.

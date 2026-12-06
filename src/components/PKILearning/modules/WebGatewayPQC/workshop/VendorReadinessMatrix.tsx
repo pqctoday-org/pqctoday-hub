@@ -144,14 +144,14 @@ export const VendorReadinessMatrix: React.FC = () => {
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Select All
             </Button>
             <Button
               variant="ghost"
               onClick={clearAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Clear
             </Button>
@@ -160,7 +160,7 @@ export const VendorReadinessMatrix: React.FC = () => {
 
         {Object.entries(grouped).map(([category, vendors]) => (
           <div key={category}>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               {CATEGORY_LABELS[category] || category}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -174,7 +174,7 @@ export const VendorReadinessMatrix: React.FC = () => {
                     key={vendor.id}
                     onClick={() => toggleVendor(vendor.id)}
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors max-md:min-h-touch ${
                       isSelected
                         ? 'border-primary bg-primary/5'
                         : 'border-border bg-background hover:bg-muted'
@@ -315,12 +315,12 @@ export const VendorReadinessMatrix: React.FC = () => {
             <p className="text-xs text-muted-foreground">
               Priority: internet-facing first, then by traffic volume, then FIPS requirements.
             </p>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {migrationSequence.map((v, idx) => {
                 const statusInfo = STATUS_STYLES[v.pqcStatus]
                 const StatusIcon = statusInfo.icon
                 return (
-                  <div key={v.id} className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
+                  <div key={v.id} className="flex items-center gap-3 py-3">
                     <span className="text-sm font-bold text-primary w-6 text-center">
                       {idx + 1}
                     </span>

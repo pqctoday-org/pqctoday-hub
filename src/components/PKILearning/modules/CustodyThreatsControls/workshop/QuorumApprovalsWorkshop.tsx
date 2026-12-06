@@ -179,13 +179,6 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">Simulation Scope Disclaimer:</strong> Browser SoftHSMv3
-        (WASM) is an educational emulator, not a FIPS 140-3 validated module. Quorum nonce/expiry
-        policy checks run in page JavaScript; this control-plane demo uses ML-DSA-65 approvals
-        gating a classical secp256k1 chain signature (not chain-level PQC migration).
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[
@@ -229,10 +222,10 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
               max={500}
               value={amountEth}
               onChange={(e) => setAmountEth(Math.max(1, Number(e.target.value) || 1))}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground"
+              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
-          <div className="p-3 rounded-lg bg-muted/40 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="font-semibold text-foreground">Signer Policy Gate Checks</p>
             <p className="text-muted-foreground mt-1">
               (1) Fresh unused nonce, (2) Not expired, (3) Exact payload match against ML-DSA-65

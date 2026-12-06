@@ -479,7 +479,7 @@ const EthereumPQC: React.FC = () => (
       </p>
       <div className="space-y-2 text-xs">
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             1
           </span>
           <span className="text-muted-foreground">
@@ -488,7 +488,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             2
           </span>
           <span className="text-muted-foreground">
@@ -497,7 +497,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             3
           </span>
           <span className="text-muted-foreground">
@@ -508,7 +508,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             4
           </span>
           <span className="text-muted-foreground">
@@ -799,12 +799,12 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
                       : idx < currentPart
                         ? 'text-status-success'
                         : 'text-muted-foreground'
-                  }`}
+                  } max-md:min-h-touch max-md:min-w-touch`}
                 >
                   <div
                     className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
                       idx === currentPart
-                        ? 'border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary bg-primary/10'
                         : idx < currentPart
                           ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)]'
                           : 'border-border bg-background'
@@ -857,7 +857,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
             variant="ghost"
             onClick={() => setCurrentPart((p) => Math.max(0, p - 1))}
             disabled={currentPart === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed max-md:min-h-touch"
           >
             <ChevronLeft size={16} />
             Previous

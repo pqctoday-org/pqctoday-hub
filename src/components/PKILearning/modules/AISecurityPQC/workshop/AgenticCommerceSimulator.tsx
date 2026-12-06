@@ -6,6 +6,7 @@ import { COMMERCE_FLOWS } from '../data/agentAuthData'
 import { COMMERCE_ACTOR_COLORS, COMMERCE_ACTOR_LABELS } from '../data/aiSecurityConstants'
 import type { CommerceActor } from '../data/aiSecurityConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { relativeChangePercent, commerceOverheadBand } from '../data/scenarioCalculations'
 
 const FLOW_ITEMS = COMMERCE_FLOWS.map((f) => ({ id: f.id, label: f.name }))
@@ -76,7 +77,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
           </Button>
           <label
             htmlFor="quantum-overlay-switch"
-            className="text-sm text-muted-foreground cursor-pointer"
+            className="text-sm text-muted-foreground cursor-pointer max-md:min-h-touch max-md:inline-flex max-md:items-center"
           >
             Quantum Overlay
           </label>
@@ -100,70 +101,68 @@ export const AgenticCommerceSimulator: React.FC = () => {
 
           return (
             <div key={step.id} className={`glass-panel overflow-hidden ${borderClass}`}>
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedStep(isExpanded ? null : step.id)}
-                className="w-full p-4 flex items-center justify-between text-left"
+              <Expander
+                open={isExpanded}
+                onOpenChange={(open) => setExpandedStep(open ? step.id : null)}
+                className="px-4 border-b-0"
+                title={
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="text-sm font-bold text-muted-foreground w-6 shrink-0">
+                      {step.order}
+                    </span>
+                    <span
+                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
+                    >
+                      {COMMERCE_ACTOR_LABELS[step.fromActor as CommerceActor]}
+                    </span>
+                    <ArrowRight size={12} className="text-muted-foreground shrink-0" />
+                    <span
+                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
+                    >
+                      {COMMERCE_ACTOR_LABELS[step.toActor as CommerceActor]}
+                    </span>
+                    <span className="text-sm text-foreground truncate ml-2">{step.label}</span>
+                    {quantumOverlay &&
+                      (step.quantumVulnerable ? (
+                        <AlertTriangle size={16} className="text-status-error shrink-0" />
+                      ) : (
+                        <ShieldCheck size={16} className="text-status-success shrink-0" />
+                      ))}
+                  </span>
+                }
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <span className="text-sm font-bold text-muted-foreground w-6 shrink-0">
-                    {step.order}
-                  </span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
-                  >
-                    {COMMERCE_ACTOR_LABELS[step.fromActor as CommerceActor]}
-                  </span>
-                  <ArrowRight size={12} className="text-muted-foreground shrink-0" />
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
-                  >
-                    {COMMERCE_ACTOR_LABELS[step.toActor as CommerceActor]}
-                  </span>
-                  <span className="text-sm text-foreground truncate ml-2">{step.label}</span>
-                </div>
-                {quantumOverlay && (
-                  <span className="shrink-0 ml-2">
-                    {step.quantumVulnerable ? (
-                      <AlertTriangle size={16} className="text-status-error" />
-                    ) : (
-                      <ShieldCheck size={16} className="text-status-success" />
+                {isExpanded && (
+                  <div className="border-t border-border pt-4 pb-4 space-y-3">
+                    <p className="text-sm text-foreground/80">{step.description}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {step.cryptoUsed.map((c, i) => (
+                        <span
+                          key={i}
+                          className="type-code px-2 py-0.5 rounded border font-mono bg-muted text-muted-foreground border-border"
+                        >
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                    {step.pqcReplacement && (
+                      <p className="text-xs">
+                        <span className="text-muted-foreground">PQC Replacement: </span>
+                        <span className="text-status-success font-mono">{step.pqcReplacement}</span>
+                      </p>
                     )}
-                  </span>
+                    <div className="flex gap-6 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Classical: </span>
+                        <span className="text-foreground font-mono">{step.latencyMs}ms</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">PQC: </span>
+                        <span className="text-foreground font-mono">{step.pqcLatencyMs}ms</span>
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </Button>
-
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3">
-                  <p className="text-sm text-foreground/80">{step.description}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {step.cryptoUsed.map((c, i) => (
-                      <span
-                        key={i}
-                        className="text-[10px] px-2 py-0.5 rounded border font-mono bg-muted text-muted-foreground border-border"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                  {step.pqcReplacement && (
-                    <p className="text-xs">
-                      <span className="text-muted-foreground">PQC Replacement: </span>
-                      <span className="text-status-success font-mono">{step.pqcReplacement}</span>
-                    </p>
-                  )}
-                  <div className="flex gap-6 text-xs">
-                    <div>
-                      <span className="text-muted-foreground">Classical: </span>
-                      <span className="text-foreground font-mono">{step.latencyMs}ms</span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">PQC: </span>
-                      <span className="text-foreground font-mono">{step.pqcLatencyMs}ms</span>
-                    </div>
-                  </div>
-                </div>
-              )}
+              </Expander>
             </div>
           )
         })}
@@ -240,7 +239,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
             <p className="text-xs text-muted-foreground">PQC Total</p>
           </div>
           <div>
-            <p className={`text-2xl font-bold ${latencyVerdict.color}`}>
+            <p className={`type-stat ${latencyVerdict.color}`}>
               {latencyStats.overhead === null
                 ? 'Not defined'
                 : `${latencyStats.overhead >= 0 ? '+' : ''}${latencyStats.overhead.toFixed(1)}%`}
@@ -248,7 +247,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
             <p className="text-xs text-muted-foreground">Overhead</p>
           </div>
           <div>
-            <p className={`text-2xl font-bold ${latencyVerdict.color}`}>{latencyVerdict.label}</p>
+            <p className={`type-block-title ${latencyVerdict.color}`}>{latencyVerdict.label}</p>
             <p className="text-xs text-muted-foreground">Teaching band</p>
           </div>
         </div>

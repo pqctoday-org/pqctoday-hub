@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { StatTiles } from '@/components/grammar'
-import { Layers, Shield, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { Layers, Shield, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CLOUD_WORKLOAD_SURFACES, type ControlOwner } from '../data/cloudPqcData'
 
@@ -57,17 +57,6 @@ export const CloudEstateMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Sample Disclaimer */}
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Sample Mapper:</strong> Use this fictional multi-cloud estate to
-          separate customer-controlled crypto surfaces from provider-managed layers and distinguish
-          cloud services from protected assets. In production, reconcile this map against live cloud
-          inventories (AWS Config, Azure Resource Graph, GCP Cloud Asset Inventory).
-        </span>
-      </div>
-
       {/* Summary Metrics */}
       <StatTiles
         title="Summary"
@@ -150,7 +139,7 @@ export const CloudEstateMapper: React.FC = () => {
                     size="sm"
                     onClick={() => setActiveSurfaceId(surface.id)}
                     aria-pressed={isActive}
-                    className="h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
+                    className="max-md:min-h-touch h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
                   >
                     {surface.layer}
                   </Button>
@@ -168,12 +157,12 @@ export const CloudEstateMapper: React.FC = () => {
                 <p className="text-xs text-muted-foreground mt-1">{surface.serviceExample}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
                   >
                     {OWNER_LABELS[surface.owner]}
                   </span>
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border uppercase ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
                   >
                     HNDL: {surface.hndlUrgency}
                   </span>
@@ -191,7 +180,7 @@ export const CloudEstateMapper: React.FC = () => {
               <p className="text-xs text-muted-foreground">{activeSurface.serviceExample}</p>
             </div>
             <span
-              className={`text-xs font-semibold px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
+              className={`type-chip px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
             >
               {OWNER_LABELS[activeSurface.owner]}
             </span>

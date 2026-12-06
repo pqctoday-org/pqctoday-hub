@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FAMILY_LIST, type FamilyId, type MathFamily } from '../data/families'
@@ -29,7 +29,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
               size="tile"
               onClick={() => setIdx(i)}
               aria-pressed={i === idx}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 i === idx
                   ? `${f.borderClass} ${f.bgClass}`
                   : 'border-border bg-card/40 hover:bg-card'
@@ -38,7 +38,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
               <div className={`text-sm font-bold ${i === idx ? f.colorClass : 'text-foreground'}`}>
                 {f.label}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+              <div className="type-code text-muted-foreground mt-0.5 font-mono">
                 {f.candidateIds.join(' · ').toUpperCase()}
               </div>
             </Button>
@@ -55,7 +55,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
 
         <LaymanPanel family={family} />
 
-        <div className="rounded-lg border border-border bg-card/40 p-4 overflow-hidden">
+        <div className="overflow-hidden">
           {family.id === 'mpcith' && <MpcithVisual />}
           {family.id === 'multivariate' && <MultivariateVisual />}
           {family.id === 'isogeny' && <IsogenyVisual />}
@@ -63,22 +63,16 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Hardness
-            </div>
+          <div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Hardness</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.hardness}</p>
           </div>
-          <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Why kept
-            </div>
+          <div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Why kept</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.whyKept}</p>
           </div>
-          <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Open concerns
-            </div>
+          <div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Open concerns</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.openConcerns}</p>
           </div>
         </div>
@@ -89,7 +83,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
           variant="ghost"
           onClick={() => setIdx(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous family
         </Button>
@@ -190,15 +184,12 @@ const MpcithVisual: React.FC = () => {
           </text>
 
           {/* Secret key */}
-          <motion.circle
+          <circle
             cx={50}
             cy={120}
             r={20}
             className="fill-success/30 stroke-success"
             strokeWidth={2}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.4 }}
           />
           <text
             x={50}
@@ -213,12 +204,7 @@ const MpcithVisual: React.FC = () => {
           {parties.map((i) => {
             const y = 50 + i * 42
             return (
-              <motion.g
-                key={`p-${i}`}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 + i * 0.1, duration: 0.4 }}
-              >
+              <g key={`p-${i}`}>
                 {/* arrow from sk */}
                 <line
                   x1={72}
@@ -264,16 +250,12 @@ const MpcithVisual: React.FC = () => {
                 >
                   C{i + 1}
                 </text>
-              </motion.g>
+              </g>
             )
           })}
 
           {/* Fiat-Shamir challenge column */}
-          <motion.g
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.0, duration: 0.4 }}
-          >
+          <g>
             <line
               x1={310}
               y1={50}
@@ -294,19 +276,14 @@ const MpcithVisual: React.FC = () => {
             <text x={310} y={210} textAnchor="middle" className="fill-destructive text-[9px]">
               picks 1 to hide
             </text>
-          </motion.g>
+          </g>
 
           {/* Reveal / hide column */}
           {parties.map((i) => {
             const y = 50 + i * 42
             const hidden = i === hiddenIdx
             return (
-              <motion.g
-                key={`r-${i}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.3 + i * 0.08, duration: 0.3 }}
-              >
+              <g key={`r-${i}`}>
                 <rect
                   x={335}
                   y={y}
@@ -342,16 +319,12 @@ const MpcithVisual: React.FC = () => {
                     reveal P{i + 1}
                   </text>
                 )}
-              </motion.g>
+              </g>
             )
           })}
 
           {/* Verifier */}
-          <motion.g
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.9, duration: 0.4 }}
-          >
+          <g>
             <rect
               x={440}
               y={70}
@@ -383,10 +356,10 @@ const MpcithVisual: React.FC = () => {
             >
               ✓
             </text>
-          </motion.g>
+          </g>
 
           {/* Arrow to σ */}
-          <motion.line
+          <line
             x1={540}
             y1={120}
             x2={560}
@@ -394,17 +367,10 @@ const MpcithVisual: React.FC = () => {
             className="stroke-foreground/60"
             strokeWidth={2}
             markerEnd="url(#arrow-mpcith)"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 2.2, duration: 0.3 }}
           />
 
           {/* σ output (family color) */}
-          <motion.g
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.4, duration: 0.3 }}
-          >
+          <g>
             <rect
               x={562}
               y={100}
@@ -422,7 +388,7 @@ const MpcithVisual: React.FC = () => {
             >
               σ
             </text>
-          </motion.g>
+          </g>
 
           <text
             x={300}
@@ -471,7 +437,7 @@ const MultivariateVisual: React.FC = () => (
         </defs>
 
         {/* Variable space box (left) */}
-        <motion.rect
+        <rect
           x={30}
           y={30}
           width={260}
@@ -479,9 +445,6 @@ const MultivariateVisual: React.FC = () => (
           rx={6}
           className="fill-warning/5 stroke-warning/50"
           strokeWidth={1.5}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4 }}
         />
         <text x={160} y={48} textAnchor="middle" className="fill-warning text-[10px] font-bold">
           variable space F<tspan dy={-2}>n</tspan>
@@ -504,11 +467,7 @@ const MultivariateVisual: React.FC = () => (
         </text>
 
         {/* Hidden oil subspace — diagonal band, status-warning */}
-        <motion.g
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-        >
+        <g>
           <path
             d="M 75 165 L 260 70"
             className="stroke-warning"
@@ -529,14 +488,10 @@ const MultivariateVisual: React.FC = () => (
             (secret)
           </text>
           <LockGlyph cx={245} cy={80} size={11} tone="text-status-warning" />
-        </motion.g>
+        </g>
 
         {/* Step 1: pick random v */}
-        <motion.g
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.0, duration: 0.4 }}
-        >
+        <g>
           <circle
             cx={140}
             cy={180}
@@ -555,14 +510,10 @@ const MultivariateVisual: React.FC = () => (
           <text x={140} y={210} textAnchor="middle" className="fill-muted-foreground text-[8px]">
             random vinegar
           </text>
-        </motion.g>
+        </g>
 
         {/* Step 2: linearization arrow */}
-        <motion.g
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.5, duration: 0.4 }}
-        >
+        <g>
           <line
             x1={300}
             y1={115}
@@ -578,14 +529,10 @@ const MultivariateVisual: React.FC = () => (
           <text x={322} y={130} textAnchor="middle" className="fill-muted-foreground text-[8px]">
             → linear in oil
           </text>
-        </motion.g>
+        </g>
 
         {/* Right panel: sign steps */}
-        <motion.g
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.8, duration: 0.4 }}
-        >
+        <g>
           <rect
             x={355}
             y={45}
@@ -633,14 +580,10 @@ const MultivariateVisual: React.FC = () => (
           >
             σ — smallest of any family
           </text>
-        </motion.g>
+        </g>
 
         {/* Wedge-attack annotation */}
-        <motion.g
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.3, duration: 0.4 }}
-        >
+        <g>
           <rect
             x={30}
             y={210}
@@ -659,7 +602,7 @@ const MultivariateVisual: React.FC = () => (
             ⚠ 2025 Ran wedge attack: exterior products expose the oil subspace in characteristic-2
             fields
           </text>
-        </motion.g>
+        </g>
       </svg>
       <p className="text-xs text-muted-foreground italic leading-relaxed">
         The verifier sees only the public map P — designed to look random. The signer knows where
@@ -727,7 +670,7 @@ const IsogenyVisual: React.FC = () => {
               signaturePath.includes(b) &&
               Math.abs(signaturePath.indexOf(a) - signaturePath.indexOf(b)) === 1
             return (
-              <motion.line
+              <line
                 key={`e-${i}`}
                 x1={na.x}
                 y1={na.y}
@@ -735,9 +678,6 @@ const IsogenyVisual: React.FC = () => {
                 y2={nb.y}
                 className={inPath ? 'stroke-info' : 'stroke-border'}
                 strokeWidth={inPath ? 3 : 1.2}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ delay: 0.3 + i * 0.1, duration: 0.3 }}
               />
             )
           })}
@@ -750,27 +690,17 @@ const IsogenyVisual: React.FC = () => {
             const mx = (na.x + nb.x) / 2
             const my = (na.y + nb.y) / 2
             return (
-              <motion.g
-                key={`lock-${i}`}
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 1.4, duration: 0.3 }}
-              >
+              <g key={`lock-${i}`}>
                 <circle cx={mx} cy={my} r={9} className="fill-card stroke-info" strokeWidth={1.5} />
                 <LockGlyph cx={mx} cy={my} size={11} tone="text-status-info" />
-              </motion.g>
+              </g>
             )
           })}
 
           {nodes.map((n, i) => {
             const inPath = signaturePath.includes(i)
             return (
-              <motion.g
-                key={`n-${i}`}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: i * 0.1, duration: 0.3 }}
-              >
+              <g key={`n-${i}`}>
                 <circle
                   cx={n.x}
                   cy={n.y}
@@ -794,7 +724,7 @@ const IsogenyVisual: React.FC = () => {
                 >
                   {n.label}
                 </text>
-              </motion.g>
+              </g>
             )
           })}
 
@@ -806,11 +736,7 @@ const IsogenyVisual: React.FC = () => {
           </text>
 
           {/* σ box (family color) */}
-          <motion.g
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.7, duration: 0.3 }}
-          >
+          <g>
             <line
               x1={448}
               y1={100}
@@ -840,7 +766,7 @@ const IsogenyVisual: React.FC = () => {
             <text x={502} y={112} textAnchor="middle" className="fill-muted-foreground text-[8px]">
               φ compactly
             </text>
-          </motion.g>
+          </g>
         </svg>
         <p className="text-xs text-muted-foreground italic leading-relaxed">
           The signer knows a secret isogeny <em>φ</em> from E₀ to E_pub — equivalently, a path
@@ -887,29 +813,15 @@ const LatticeVisual: React.FC = () => {
           {Array.from({ length: cols * rows }).map((_, i) => {
             const cx = 50 + (i % cols) * 50
             const cy = 50 + Math.floor(i / cols) * 35
-            return (
-              <motion.circle
-                key={`pt-${i}`}
-                cx={cx}
-                cy={cy}
-                r={2.5}
-                className="fill-foreground/30"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: i * 0.01, duration: 0.2 }}
-              />
-            )
+            return <circle key={`pt-${i}`} cx={cx} cy={cy} r={2.5} className="fill-foreground/30" />
           })}
           {/* Target derived from the message hash */}
-          <motion.circle
+          <circle
             cx={170}
             cy={120}
             r={9}
             className="fill-warning/30 stroke-warning"
             strokeWidth={2}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.7, duration: 0.4 }}
           />
           <text
             x={170}
@@ -924,7 +836,7 @@ const LatticeVisual: React.FC = () => {
           </text>
 
           {/* Short vector v */}
-          <motion.line
+          <line
             x1={170}
             y1={120}
             x2={100}
@@ -932,19 +844,13 @@ const LatticeVisual: React.FC = () => {
             className="stroke-primary"
             strokeWidth={2.5}
             markerEnd="url(#arrow-lat)"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 1.1, duration: 0.4 }}
           />
-          <motion.circle
+          <circle
             cx={100}
             cy={85}
             r={5}
             className="fill-primary/30 stroke-primary"
             strokeWidth={2}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 1.5, duration: 0.3 }}
           />
           <text x={100} y={75} textAnchor="middle" className="fill-primary text-[10px] font-bold">
             v
@@ -977,21 +883,15 @@ const LatticeVisual: React.FC = () => {
           <text x={440} y={42} textAnchor="middle" className="fill-warning text-[10px] font-bold">
             Falcon — random discrete Gaussian draw
           </text>
-          <motion.path
+          <path
             d="M 310 110 Q 350 110, 380 70 T 450 70 Q 510 70, 530 110 L 560 110"
             fill="none"
             className="stroke-warning"
             strokeWidth={2}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
           />
-          <motion.path
+          <path
             d="M 310 110 Q 350 110, 380 70 T 450 70 Q 510 70, 530 110 L 560 110 L 560 115 L 310 115 Z"
             className="fill-warning/15"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.0, duration: 0.4 }}
           />
           {/* Float sample tick */}
           <line x1={435} y1={70} x2={435} y2={110} className="stroke-warning" strokeWidth={1.5} />
@@ -1035,16 +935,7 @@ const LatticeVisual: React.FC = () => {
             coset 2ℤ+1 (odd integers) · weights fall off around 0
           </text>
           {/* Randomly drawn integer from the coset */}
-          <motion.circle
-            cx={448}
-            cy={195}
-            r={5}
-            className="fill-primary stroke-primary"
-            strokeWidth={2}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 1.7, duration: 0.3 }}
-          />
+          <circle cx={448} cy={195} r={5} className="fill-primary stroke-primary" strokeWidth={2} />
           <text x={502} y={195} textAnchor="middle" className="fill-primary text-[8px] font-mono">
             x = 1 (random draw)
           </text>

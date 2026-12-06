@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef, useState } from 'react'
-import { CheckCircle, AlertCircle, Info, Sparkles } from 'lucide-react'
+import { CheckCircle, AlertCircle, Sparkles } from 'lucide-react'
 import { OutputFormatter } from './OutputFormatter'
 import { CopyButton } from '@/components/ui/CopyButton'
 import { Button } from '@/components/ui/button'
@@ -102,7 +102,6 @@ export const StepWizard: React.FC<StepWizardProps> = ({
   const step = steps[currentStepIndex]
   const outputRef = useRef<HTMLDivElement>(null)
   const [activeTabOverride, setActiveTabOverride] = React.useState<string | null>(null)
-  const [explainerOpen, setExplainerOpen] = useState(false)
   // The strip's marks: a step that has run shows a tick, a step the learner skipped shows the skip
   // mark until it has run.
   const [doneIds, setDoneIds] = useState<string[]>([])
@@ -192,7 +191,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
         )}
 
         <h2 className="type-section-title mb-2">{step.title}</h2>
-        <p className="text-sm sm:text-base text-muted-foreground mb-4">{step.description}</p>
+        <div className="text-sm sm:text-base text-muted-foreground mb-4">{step.description}</div>
 
         {step.attackerSidecar && <div className="mb-4">{step.attackerSidecar}</div>}
 
@@ -261,53 +260,39 @@ export const StepWizard: React.FC<StepWizardProps> = ({
 
             {/* Tabs for dual-engine output */}
             {output && typeof output === 'object' && (
-              <div className="flex items-center px-2 gap-1 border-t border-border bg-background/50">
-                {Object.keys(output).map((tab) => {
-                  const isCanonical = canonicalTabNames?.some((n) => n === tab || tab.startsWith(n))
-                  return (
-                    <Button
-                      key={tab}
-                      variant="ghost"
-                      onClick={() => setActiveTabOverride(tab)}
-                      className={`px-3 py-1.5 h-auto text-xs font-medium rounded-t-lg border-b-2 transition-colors ${
-                        activeTab === tab
-                          ? 'border-primary text-primary bg-muted/40'
-                          : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/20'
-                      }`}
-                    >
-                      {tab}
-                      {isCanonical && (
-                        <span className="ml-1.5 text-[9px] font-mono uppercase tracking-wider text-primary border border-primary/40 rounded px-1 py-[1px]">
-                          canonical
-                        </span>
-                      )}
-                    </Button>
-                  )
-                })}
-                {tabExplainer && (
-                  <div className="relative ml-auto pr-2">
-                    <Button
-                      variant="ghost"
-                      onClick={() => setExplainerOpen((v) => !v)}
-                      onBlur={() => setTimeout(() => setExplainerOpen(false), 150)}
-                      aria-expanded={explainerOpen}
-                      aria-label="Explain the engine tabs"
-                      title={tabExplainer}
-                      className="h-6 w-6 p-0 text-muted-foreground hover:text-primary"
-                    >
-                      <Info size={14} />
-                    </Button>
-                    {explainerOpen && (
-                      <div
-                        role="tooltip"
-                        className="absolute right-0 top-full mt-1 z-20 w-64 p-2 rounded-md border border-border bg-background shadow-lg text-[11px] leading-relaxed text-foreground/90"
+              <>
+                <div className="flex items-center px-2 gap-1 border-t border-border bg-background/50">
+                  {Object.keys(output).map((tab) => {
+                    const isCanonical = canonicalTabNames?.some(
+                      (n) => n === tab || tab.startsWith(n)
+                    )
+                    return (
+                      <Button
+                        key={tab}
+                        variant="ghost"
+                        onClick={() => setActiveTabOverride(tab)}
+                        className={`px-3 py-1.5 h-auto max-md:min-h-touch text-xs font-medium rounded-t-lg border-b-2 transition-colors ${
+                          activeTab === tab
+                            ? 'border-primary text-primary bg-muted/40'
+                            : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/20'
+                        }`}
                       >
-                        {tabExplainer}
-                      </div>
-                    )}
-                  </div>
+                        {tab}
+                        {isCanonical && (
+                          <span className="type-chip ml-1.5 font-mono text-primary border border-primary/40 rounded px-1 py-[1px]">
+                            canonical
+                          </span>
+                        )}
+                      </Button>
+                    )
+                  })}
+                </div>
+                {tabExplainer && (
+                  <p className="px-3 py-2 type-small text-muted-foreground border-t border-border">
+                    {tabExplainer}
+                  </p>
                 )}
-              </div>
+              </>
             )}
           </div>
 
@@ -330,7 +315,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
             ) : (
               <div className="h-full flex flex-col items-center justify-center gap-1 text-sm">
                 <EmptyState thing="output" reason="not-recorded" />
-                <p className="type-small" data-first-verb>
+                <p className="type-code" data-first-verb>
                   <span className="type-eyebrow">{verbLabel('next')}</span>{' '}
                   {step.actionLabel ?? verbLabel('runStep')}
                 </p>

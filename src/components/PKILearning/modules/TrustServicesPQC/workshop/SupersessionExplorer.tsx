@@ -32,9 +32,7 @@ export const SupersessionExplorer = () => {
           </div>
         </div>
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            Standard family
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">Standard family</legend>
           <div className="flex flex-wrap gap-1.5">
             {SUPERSESSION_PAIRS.map((p, i) => (
               <Button
@@ -54,7 +52,7 @@ export const SupersessionExplorer = () => {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="glass-panel p-5 border border-border opacity-80">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Superseded</p>
+          <p className="type-eyebrow text-muted-foreground">Superseded</p>
           <h4 className="type-block-title mt-1">{pair.older.label}</h4>
           <p className="text-xs text-muted-foreground">{pair.older.date}</p>
           <p className="mt-3 text-sm text-muted-foreground">{pair.older.algorithms}</p>
@@ -64,7 +62,7 @@ export const SupersessionExplorer = () => {
         </section>
 
         <section className="glass-panel p-5 border border-primary/30 bg-primary/5">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Current</p>
+          <p className="type-eyebrow text-muted-foreground">Current</p>
           <h4 className="type-block-title mt-1">{pair.newer.label}</h4>
           <p className="text-xs text-muted-foreground">{pair.newer.date}</p>
           <p className="mt-3 text-sm text-foreground">{pair.newer.algorithms}</p>

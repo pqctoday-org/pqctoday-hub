@@ -1,17 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  CheckCircle,
-  Circle,
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  ArrowRight,
-} from 'lucide-react'
+import { CheckCircle, Circle, AlertTriangle, ArrowRight } from 'lucide-react'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import { PRIORITY_COLORS } from '../data/platformEngConstants'
 import { Button } from '@/components/ui/button'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, Expander } from '@/components/grammar'
 
 // ── Migration phase data ──────────────────────────────────────────────────────
 
@@ -335,7 +328,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
                 disabled={isLocked}
                 aria-label={`Mark ${phase.title} ${isComplete ? 'not complete' : 'complete'}`}
                 aria-pressed={isComplete}
-                className="shrink-0"
+                className="shrink-0 max-md:min-h-touch max-md:min-w-touch"
               >
                 {isComplete ? (
                   <CheckCircle size={20} className="text-status-success" aria-hidden="true" />
@@ -356,13 +349,13 @@ export const PlatformMigrationPlanner: React.FC = () => {
                   </span>
                   <span className="text-sm font-bold text-foreground">{phase.title}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
                   >
                     {phase.crqcUrgency.toUpperCase()}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">~{phase.durationWeeks}w</span>
+                  <span className="type-small text-muted-foreground">~{phase.durationWeeks}w</span>
                   {isLocked && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
                       Locked
                     </span>
                   )}
@@ -383,7 +376,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
                     {phase.stageIds.map((sid) => (
                       <span
                         key={sid}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
+                        className="type-small px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
                       >
                         {stageLabel(sid)}
                       </span>
@@ -422,7 +415,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
                       return (
                         <span
                           key={dep}
-                          className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded border type-small font-bold ${
                             completedPhases.has(dep)
                               ? 'bg-status-success/10 text-status-success border-status-success/30'
                               : 'bg-status-error/10 text-status-error border-status-error/30'
@@ -441,85 +434,82 @@ export const PlatformMigrationPlanner: React.FC = () => {
       />
 
       {/* Rollback Decision Tree */}
-      <div className="glass-panel overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setShowRollback((prev) => !prev)
+      <div className="glass-panel px-4">
+        <Expander
+          open={showRollback}
+          onOpenChange={(open) => {
+            setShowRollback(open)
             setRollbackNode('start')
           }}
-          className="w-full text-left p-4 flex items-center justify-between"
+          title={
+            <span className="flex items-center gap-2">
+              <AlertTriangle size={16} className="text-status-warning" />
+              <span>Rollback Decision Tree</span>
+            </span>
+          }
         >
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={16} className="text-status-warning" />
-            <span className="text-sm font-bold text-foreground">Rollback Decision Tree</span>
-          </div>
-          {showRollback ? (
-            <ChevronUp size={16} className="text-muted-foreground" />
-          ) : (
-            <ChevronDown size={16} className="text-muted-foreground" />
-          )}
-        </Button>
+          {showRollback && (
+            <div className="space-y-4">
+              <p className="text-xs text-muted-foreground">
+                Use this decision tree when a post-migration incident occurs. Follow the questions
+                to identify the root cause and the correct rollback action.
+              </p>
 
-        {showRollback && (
-          <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
-            <p className="text-xs text-muted-foreground">
-              Use this decision tree when a post-migration incident occurs. Follow the questions to
-              identify the root cause and the correct rollback action.
-            </p>
-
-            <div className="glass-panel-row p-4 space-y-4">
-              {currentNode && (
-                <>
-                  {currentNode.question ? (
-                    <>
-                      <p className="text-sm font-medium text-foreground">{currentNode.question}</p>
-                      <div className="flex gap-3">
-                        {currentNode.yesId && (
-                          <Button
-                            variant="ghost"
-                            onClick={() => setRollbackNode(currentNode.yesId!)}
-                            className="flex-1 py-2 rounded-lg text-xs font-bold border bg-status-error/10 text-status-error border-status-error/30 hover:bg-status-error/20 transition-colors"
-                          >
-                            Yes
-                          </Button>
-                        )}
-                        {currentNode.noId && (
-                          <Button
-                            variant="ghost"
-                            onClick={() => setRollbackNode(currentNode.noId!)}
-                            className="flex-1 py-2 rounded-lg text-xs font-bold border bg-muted text-foreground border-border hover:border-primary/50 transition-colors"
-                          >
-                            No
-                          </Button>
-                        )}
+              <div className="space-y-4">
+                {currentNode && (
+                  <>
+                    {currentNode.question ? (
+                      <>
+                        <p className="text-sm font-medium text-foreground">
+                          {currentNode.question}
+                        </p>
+                        <div className="flex gap-3">
+                          {currentNode.yesId && (
+                            <Button
+                              variant="ghost"
+                              onClick={() => setRollbackNode(currentNode.yesId!)}
+                              className="flex-1 py-2 rounded-lg text-xs font-bold border bg-status-error/10 text-status-error border-status-error/30 hover:bg-status-error/20 transition-colors max-md:min-h-touch"
+                            >
+                              Yes
+                            </Button>
+                          )}
+                          {currentNode.noId && (
+                            <Button
+                              variant="ghost"
+                              onClick={() => setRollbackNode(currentNode.noId!)}
+                              className="flex-1 py-2 rounded-lg text-xs font-bold border bg-muted text-foreground border-border hover:border-primary/50 transition-colors max-md:min-h-touch"
+                            >
+                              No
+                            </Button>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div
+                        className={`rounded-lg p-3 border ${
+                          currentNode.severity === 'critical'
+                            ? 'bg-status-error/10 border-status-error/20'
+                            : currentNode.severity === 'warning'
+                              ? 'bg-status-warning/10 border-status-warning/20'
+                              : 'bg-status-success/10 border-status-success/20'
+                        }`}
+                      >
+                        <p className="text-xs text-foreground">{currentNode.action}</p>
                       </div>
-                    </>
-                  ) : (
-                    <div
-                      className={`rounded-lg p-3 border ${
-                        currentNode.severity === 'critical'
-                          ? 'bg-status-error/10 border-status-error/20'
-                          : currentNode.severity === 'warning'
-                            ? 'bg-status-warning/10 border-status-warning/20'
-                            : 'bg-status-success/10 border-status-success/20'
-                      }`}
+                    )}
+                    <Button
+                      variant="ghost"
+                      onClick={() => setRollbackNode('start')}
+                      className="text-xs text-primary underline underline-offset-2 hover:opacity-80 max-md:min-h-touch"
                     >
-                      <p className="text-xs text-foreground">{currentNode.action}</p>
-                    </div>
-                  )}
-                  <Button
-                    variant="ghost"
-                    onClick={() => setRollbackNode('start')}
-                    className="text-xs text-primary underline underline-offset-2 hover:opacity-80"
-                  >
-                    Start over
-                  </Button>
-                </>
-              )}
+                      Start over
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </Expander>
       </div>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border">

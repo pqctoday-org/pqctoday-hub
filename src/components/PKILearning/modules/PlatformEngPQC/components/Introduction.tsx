@@ -1,24 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
-import {
-  ShieldX,
-  ChevronDown,
-  ChevronUp,
-  Container,
-  FileCode,
-  Shield,
-  Activity,
-  Map,
-  AlertTriangle,
-  ArrowRight,
-  Brain,
-  GitBranch,
-} from 'lucide-react'
+import { ArrowRight, Brain } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
+import { ClosedSection } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
@@ -27,41 +15,22 @@ import { INTEGRATION_DELIVERY_SECTION } from '../data/integrationDeliverySection
 // ── Local CollapsibleSection ──────────────────────────────────────────────────
 
 interface CollapsibleSectionProps {
+  id: string
   title: string
-  icon: React.ReactNode
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
   title,
-  icon,
   defaultOpen = false,
   children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="type-section-title">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
-    </section>
-  )
-}
+}) => (
+  <ClosedSection id={id} title={title} defaultOpen={defaultOpen}>
+    <div className="space-y-4">{children}</div>
+  </ClosedSection>
+)
 
 // ── Introduction Component ────────────────────────────────────────────────────
 
@@ -77,8 +46,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 1: Quantum Threats to Platform Cryptography */}
       <div data-section-id="quantum-threats-platform" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-quantum-threats-platform"
           title="1. Quantum Threats to Platform Cryptography"
-          icon={<ShieldX size={20} className="text-primary" />}
           defaultOpen
         >
           <p className="text-muted-foreground">
@@ -148,8 +117,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 2: Crypto Asset Discovery in CI/CD Pipelines */}
       <div data-section-id="crypto-asset-discovery" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-crypto-asset-discovery"
           title="2. Crypto Asset Discovery in CI/CD Pipelines"
-          icon={<Map size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Before migration, you must know <em>what</em> to migrate. CI/CD pipelines embed
@@ -192,12 +161,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 risk: 'high',
               },
             ].map((s) => (
-              <div
-                key={s.stage}
-                className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border"
-              >
+              <div key={s.stage} className="flex items-start gap-3">
                 <div
-                  className={`text-[10px] px-1.5 py-1 rounded border font-bold shrink-0 mt-0.5 ${
+                  className={`type-small px-1.5 py-1 rounded border font-bold shrink-0 mt-0.5 ${
                     s.risk === 'high'
                       ? 'bg-status-error/15 text-status-error border-status-error/30'
                       : 'bg-status-warning/15 text-status-warning border-status-warning/30'
@@ -224,8 +190,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 3: Container & Artifact Signing */}
       <div data-section-id="container-signing" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-container-signing"
           title="3. Container &amp; Artifact Signing: ECDSA → ML-DSA"
-          icon={<Container size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Container image signatures anchor the entire supply chain trust model. If the signing
@@ -320,8 +286,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 4: IaC Crypto Configuration */}
       <div data-section-id="iac-crypto-config" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-iac-crypto-config"
           title="4. IaC Crypto Configuration &amp; Quantum-Vulnerable Defaults"
-          icon={<FileCode size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Infrastructure-as-Code tools bake classical cryptography into defaults that persist for
@@ -362,10 +328,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 fix: 'Rotate to an ML-DSA-44 client certificate from an ML-DSA-capable issuer (for example Vault PKI or EJBCA).',
               },
             ].map((item) => (
-              <div
-                key={item.tool}
-                className="p-3 rounded-lg bg-muted/30 border border-border space-y-1"
-              >
+              <div key={item.tool} className="space-y-1">
                 <div className="text-sm font-bold text-foreground">{item.tool}</div>
                 <div className="text-xs text-status-error">{item.problem}</div>
                 <div className="text-xs text-status-success">
@@ -381,8 +344,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 5: Policy Enforcement */}
       <div data-section-id="policy-enforcement" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-policy-enforcement"
           title="5. Policy Enforcement for Algorithm Agility"
-          icon={<Shield size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Policy-as-Code ensures that quantum-vulnerable algorithm choices are caught at admission
@@ -435,8 +398,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 6: Monitoring Cryptographic Posture */}
       <div data-section-id="monitoring-posture" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-monitoring-posture"
           title="6. Monitoring Cryptographic Posture"
-          icon={<Activity size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Continuous monitoring can help detect algorithm drift when the required observations are
@@ -476,10 +439,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   'Verify the exporter version, field mappings and collection coverage before evaluating a known group against policy. Missing group data is Unknown, not evidence of non-PQC negotiation.',
               },
             ].map((item) => (
-              <div
-                key={item.tool}
-                className="p-3 rounded-lg bg-muted/30 border border-border space-y-1.5"
-              >
+              <div key={item.tool} className="space-y-1.5">
                 <div className="font-bold text-foreground">{item.tool}</div>
                 <div className="text-muted-foreground">{item.signal}</div>
                 {item.conceptual && (
@@ -491,7 +451,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   className={
                     item.conceptual
                       ? 'text-xs text-primary bg-muted rounded px-1.5 py-0.5 break-words'
-                      : 'font-mono text-[10px] text-primary bg-muted rounded px-1.5 py-0.5 break-all'
+                      : 'font-mono type-code text-primary bg-muted rounded px-1.5 py-0.5 break-all'
                   }
                 >
                   {item.metric}
@@ -512,8 +472,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 7: Migration Runway */}
       <div data-section-id="migration-runway" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-migration-runway"
           title="7. Migration Runway, Rollback &amp; Cut-Over Planning"
-          icon={<AlertTriangle size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             A phased migration protects against rollback failures and ensures compatibility with
@@ -540,17 +500,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               { phase: 4, title: 'Source Control & CI Identity', weeks: '4w', priority: 'high' },
               { phase: 5, title: 'Policy Enforcement Cut-Over', weeks: '2w', priority: 'medium' },
             ].map((p) => (
-              <div
-                key={p.phase}
-                className="flex items-center gap-3 p-2 rounded bg-muted/30 border border-border text-xs"
-              >
+              <div key={p.phase} className="flex items-center gap-3 text-xs">
                 <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary shrink-0">
                   {p.phase}
                 </div>
                 <span className="flex-1 text-foreground font-medium">{p.title}</span>
                 <span className="text-muted-foreground">{p.weeks}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded border type-small font-bold shrink-0 ${
                     p.priority === 'critical'
                       ? 'bg-status-error/15 text-status-error border-status-error/30'
                       : p.priority === 'high'
@@ -597,8 +554,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 8: Secure software delivery during the PQC transition */}
       <div data-section-id="secure-software-delivery" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-secure-software-delivery"
           title={`8. ${SECURE_DELIVERY_SECTION.title}`}
-          icon={<FileCode size={20} className="text-primary" />}
         >
           <SourcedSectionBody section={SECURE_DELIVERY_SECTION} />
         </CollapsibleSection>
@@ -606,7 +563,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       <div data-section-id="continuous-integration-delivery" className="scroll-mt-20">
         <CollapsibleSection
-          icon={<GitBranch size={24} className="text-primary" />}
+          id="pe-intro-continuous-integration-delivery"
           title={`9. ${INTEGRATION_DELIVERY_SECTION.title}`}
         >
           <SourcedSectionBody section={INTEGRATION_DELIVERY_SECTION} />

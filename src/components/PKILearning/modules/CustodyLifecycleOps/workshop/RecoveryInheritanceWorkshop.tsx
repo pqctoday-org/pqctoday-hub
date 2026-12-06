@@ -54,11 +54,6 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
           <LifeBuoy size={16} className="text-primary" aria-hidden="true" />
           W10: Configure Holder Profile, Recovery Mechanism &amp; Heir Path
         </h3>
-        <p className="text-xs text-muted-foreground">
-          Classical disruption events only (post-quantum horizon planning is in Module B, optional
-          further reading). Inheritance options teach technical patterns only, not legal or estate
-          advice.
-        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {HOLDERS.map((h) => (
@@ -69,7 +64,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{h.label}</span>
-              <span className="text-[11px] opacity-80 mt-0.5">{h.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{h.summary}</span>
             </Button>
           ))}
         </div>
@@ -88,7 +83,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">
               Recovery Delay &amp; Veto Window
             </span>
@@ -110,7 +105,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Heir / Succession Path</span>
             <div className="flex flex-wrap gap-2">
               {(['none', 'seed-in-will', 'sealed-quorum-or-timelock'] as const).map((hp) => (
@@ -130,7 +125,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.independentGuardianChannels}
@@ -144,7 +139,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             <span>Guardians verified on independent out-of-band channels</span>
           </label>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.rehearsedSchedule}

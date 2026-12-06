@@ -16,7 +16,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
+    className={`inline-block type-chip px-1.5 py-0.5 rounded mr-1 align-middle ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'
@@ -62,7 +62,7 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors inline-flex items-center max-md:min-h-touch"
           >
             {s.label}
           </a>

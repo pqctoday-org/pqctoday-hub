@@ -15,6 +15,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Generate SLH-DSA key pairs across all 12 FIPS 205 parameter sets. Observe key sizes and explore the FIPS 205 §11 internal parameter table.',
     icon: KeyRound,
+    frame: {
+      shows:
+        'The twelve FIPS 205 parameter sets, and the key pair the in-browser SoftHSM engine generates for the one you choose, with its public key shown in hex beside that set’s listed key and signature sizes.',
+      limits:
+        'The engine is a browser WebAssembly build of SoftHSM for teaching, not a FIPS 140-3 validated module, so these keys are for practice only, and each key pair can sign at most 2^64 messages in total with copies counting towards that same total (FIPS 205 section 11). The size figures in the parameter table are fixed constants, and production keys need your own module’s key-protection and signing-mode policy, checked against ACVP and CMVP evidence.',
+      withYourTools:
+        'Generate one SLH-DSA key pair on a PKCS#11 token or library your team already uses, and compare the public key length it reports with the size shown here for the same parameter set.',
+    },
   },
   {
     id: 'sign-verify',
@@ -22,6 +30,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Sign messages in Pure SLH-DSA and HashSLH-DSA modes. Verify signatures via PKCS#11 with real WASM-backed crypto.',
     icon: Fingerprint,
+    frame: {
+      shows:
+        'A message signed with the chosen parameter set and pre-hash mode, and the signature checked by the engine’s own verify call, beside the signature size listed for that set.',
+      limits:
+        'A successful round trip shows that the engine verifies its own output. The demo describes this as a functional check, not a known-answer test, and the separate known-answer panels are the place for vector-based evidence.',
+      withYourTools:
+        'Sign one file with SLH-DSA in one library, then verify the signature with a second, independent implementation. Agreement between two implementations is stronger evidence than a single round trip.',
+    },
   },
   {
     id: 'context-deterministic',
@@ -29,6 +45,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Explore context strings in pure and pre-hash signing. Verify with matching and mismatched contexts, then explicitly select deterministic or hedged signing and compare two signatures.',
     icon: Lock,
+    frame: {
+      shows:
+        'How a context string and the deterministic or hedged signing choice change a signature, including a tamper test that flips one byte of a signature and checks the result.',
+      limits:
+        'The tamper test alters one byte of one signature, so a rejection shows only that case. Deterministic and hedged modes are compared on the single message you enter.',
+      withYourTools:
+        'Check whether your signing library passes a context string to SLH-DSA and whether it defaults to deterministic or hedged signing, and write that setting into your signing policy.',
+    },
   },
   {
     id: 'comparison',
@@ -36,6 +60,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare all three hash-based signature schemes side by side: statefulness, signature sizes, signing speed, and deployment considerations.',
     icon: ArrowLeftRight,
+    frame: {
+      shows:
+        'LMS, XMSS and SLH-DSA compared on statefulness, public key and signature sizes, and policy approval, from one fixed table that states its size formulas.',
+      limits:
+        'The table is written by hand. Its speed cells are qualitative, no timings are measured on this page, and the size rows compare size classes rather than equal security.',
+      withYourTools:
+        'Find the policy your organization must follow, such as CNSA 2.0 for national security systems, and check which of the three schemes that policy allows before you compare sizes.',
+    },
   },
 ]
 

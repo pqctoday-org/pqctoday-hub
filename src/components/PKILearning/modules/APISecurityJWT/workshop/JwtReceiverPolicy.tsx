@@ -70,7 +70,7 @@ export function JwtReceiverPolicy({ token, signerAlgorithm, publicKey }: JwtRece
           id={`${id}-algorithm`}
           value={allowed}
           disabled={pending}
-          className="rounded-md border border-input bg-background p-2"
+          className="max-md:min-h-touch rounded-md border border-input bg-background p-2"
           onChange={(event) => {
             setAllowed(event.target.value)
             setResult('')

@@ -80,8 +80,7 @@ export const HNFLTimeline: React.FC = () => {
           Explore a planning scenario for re-issuing signing credentials before a selected CRQC
           year. If a CRQC can recover a classical signing key, an attacker could create new
           signatures under that key. This does not change old files or signatures; preserved
-          timestamps and archive evidence can help establish their history. The year below is a
-          scenario input, not an arrival prediction.
+          timestamps and archive evidence can help establish their history.
         </p>
       </div>
 
@@ -102,11 +101,9 @@ export const HNFLTimeline: React.FC = () => {
               max={30}
               value={credentialValidity}
               onChange={(e) => setCredentialValidity(Number(e.target.value))}
-              className="flex-1 accent-primary"
+              className="flex-1 accent-primary max-md:min-h-touch"
             />
-            <span className="text-lg font-bold text-primary w-20 text-right">
-              {credentialValidity} yrs
-            </span>
+            <span className="type-stat text-primary w-28 text-right">{credentialValidity} yrs</span>
           </div>
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>1 year</span>
@@ -124,7 +121,7 @@ export const HNFLTimeline: React.FC = () => {
                 variant="ghost"
                 key={preset.label}
                 onClick={() => setCredentialValidity(preset.years)}
-                className={`text-xs px-2 py-1 rounded border transition-colors ${
+                className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-colors ${
                   credentialValidity === preset.years
                     ? 'bg-primary/20 border-primary/50 text-primary'
                     : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
@@ -134,7 +131,7 @@ export const HNFLTimeline: React.FC = () => {
               </Button>
             ))}
           </div>
-          <div className="mt-3 bg-muted/50 rounded p-2 border border-border text-xs text-muted-foreground">
+          <div className="mt-3 p-2 text-xs text-muted-foreground">
             <strong className="text-foreground">Credential expiry:</strong>{' '}
             <span
               className={credentialAtRisk ? 'text-destructive font-bold' : 'text-success font-bold'}
@@ -165,9 +162,9 @@ export const HNFLTimeline: React.FC = () => {
                 max={2045}
                 value={crqcYear}
                 onChange={(e) => setCrqcYear(Number(e.target.value))}
-                className="flex-1 accent-secondary"
+                className="flex-1 accent-secondary max-md:min-h-touch"
               />
-              <span className="text-lg font-bold text-secondary w-20 text-right">{crqcYear}</span>
+              <span className="type-stat text-secondary w-28 text-right">{crqcYear}</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>2028</span>
@@ -185,11 +182,9 @@ export const HNFLTimeline: React.FC = () => {
               ))}
             </div>
             <EstimateClaims estimates={CRQC_ESTIMATES.slice(0, 3)} headingLevel={4} collapsible />
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               One published Google Quantum AI and Ethereum Foundation study estimates a secp256k1
-              key-recovery circuit in minutes under its stated hardware assumptions. That
-              algorithm-specific estimate does not establish a general TLS handshake attack time or
-              a CRQC arrival date. Read the{' '}
+              key-recovery circuit in minutes under its stated hardware assumptions. Read the{' '}
               <a
                 href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
                 target="_blank"
@@ -216,11 +211,9 @@ export const HNFLTimeline: React.FC = () => {
                 max={10}
                 value={reissuanceTime}
                 onChange={(e) => setReissuanceTime(Number(e.target.value))}
-                className="flex-1 accent-warning"
+                className="flex-1 accent-warning max-md:min-h-touch"
               />
-              <span className="text-lg font-bold text-warning w-20 text-right">
-                {reissuanceTime} yrs
-              </span>
+              <span className="type-stat text-warning w-28 text-right">{reissuanceTime} yrs</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>1 year</span>
@@ -236,13 +229,13 @@ export const HNFLTimeline: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span
-                className={`text-xs px-2 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
+                className={`type-chip px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}
               >
                 {urgency.label}
               </span>
               <span className="text-sm text-muted-foreground">Re-issuance Deadline</span>
             </div>
-            <div className={`text-3xl font-bold ${urgency.color}`}>{reissuanceDeadline}</div>
+            <div className={`type-stat ${urgency.color}`}>{reissuanceDeadline}</div>
             <p className="text-sm text-muted-foreground mt-1">{urgency.message}</p>
           </div>
           <div className="text-right">
@@ -281,11 +274,11 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${Math.max(0, Math.min(100, getPosition(reissuanceDeadline)))}%` }}
           >
-            <div className="text-[10px] font-bold text-warning whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-warning whitespace-nowrap -translate-x-1/2">
               Re-issue by
             </div>
             <div className="w-0.5 flex-1 bg-warning" />
-            <div className="text-[10px] font-bold text-warning -translate-x-1/2">
+            <div className="type-small font-bold text-warning -translate-x-1/2">
               {reissuanceDeadline}
             </div>
           </div>
@@ -295,13 +288,11 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(CURRENT_YEAR)}%` }}
           >
-            <div className="text-[10px] font-bold text-primary whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-primary whitespace-nowrap -translate-x-1/2">
               Today
             </div>
             <div className="w-0.5 flex-1 bg-primary" />
-            <div className="text-[10px] font-bold text-primary -translate-x-1/2">
-              {CURRENT_YEAR}
-            </div>
+            <div className="type-small font-bold text-primary -translate-x-1/2">{CURRENT_YEAR}</div>
           </div>
 
           {/* Credential expiry marker */}
@@ -311,7 +302,7 @@ export const HNFLTimeline: React.FC = () => {
               style={{ left: `${Math.max(0, Math.min(100, getPosition(credentialExpiryYear)))}%` }}
             >
               <div
-                className={`text-[10px] font-bold whitespace-nowrap -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
+                className={`type-small font-bold whitespace-nowrap -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
               >
                 Cred. expires
               </div>
@@ -319,7 +310,7 @@ export const HNFLTimeline: React.FC = () => {
                 className={`w-0.5 flex-1 ${credentialAtRisk ? 'bg-destructive/60' : 'bg-success/60'}`}
               />
               <div
-                className={`text-[10px] font-bold -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
+                className={`type-small font-bold -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
               >
                 {credentialExpiryYear}
               </div>
@@ -331,29 +322,13 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(crqcYear)}%` }}
           >
-            <div className="text-[10px] font-bold text-destructive whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-destructive whitespace-nowrap -translate-x-1/2">
               CRQC
             </div>
             <div className="w-0.5 flex-1 bg-destructive" />
-            <div className="text-[10px] font-bold text-destructive -translate-x-1/2">
-              {crqcYear}
-            </div>
+            <div className="type-small font-bold text-destructive -translate-x-1/2">{crqcYear}</div>
           </div>
         </div>
-      </div>
-
-      {/* Key insight */}
-      <div className="bg-secondary/5 rounded-lg p-4 border border-secondary/20">
-        <p className="text-xs text-muted-foreground">
-          <strong className="text-secondary">Key difference from HNDL:</strong> HNFL does not
-          require the adversary to intercept any traffic. Signed artifacts — certificate chains,
-          firmware images, code-signing blobs — are often <em>publicly accessible</em>. Any
-          organization relying on RSA or ECDSA signatures must rotate to{' '}
-          <strong>ML-DSA or SLH-DSA</strong> before a CRQC can recover the classical key. This
-          reduces the opportunity to create new forged signatures; long-term validation of old
-          signatures also depends on trusted timestamps, archived certificate status and evidence
-          preservation.
-        </p>
       </div>
     </div>
   )

@@ -69,7 +69,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
             href={org.websiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
+            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors shrink-0 max-md:min-h-touch"
           >
             <ExternalLink size={12} />
             Official Site
@@ -79,14 +79,14 @@ function OrgDetail({ org }: { org: OrgEntry }) {
         {/* Badges */}
         <div className="flex flex-wrap gap-2 mt-3">
           <span
-            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${typeBadgeClass(org.type)}`}
+            className={`inline-flex items-center px-2.5 py-1 rounded-full type-chip border ${typeBadgeClass(org.type)}`}
           >
             {typeLabel(org.type)}
           </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-muted/50 text-foreground border-border">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full type-chip border bg-muted/50 text-foreground border-border">
             {scopeLabel(org.scope)}
           </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-muted/50 text-foreground border-border">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full type-chip border bg-muted/50 text-foreground border-border">
             {authorityLabel(org.authority)}
           </span>
         </div>
@@ -128,7 +128,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
               <Link
                 key={ref}
                 to={`/library?ref=${encodeURIComponent(ref)}`}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                className="max-md:min-h-touch inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full type-chip border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
               >
                 <BookOpen size={11} />
                 {ref}
@@ -168,7 +168,7 @@ export const OrganizationExplorer: React.FC<OrganizationExplorerProps> = ({
                   variant="ghost"
                   key={org.id}
                   onClick={() => onOrgSelect(org.id)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap
+                  className={`max-md:min-h-touch shrink-0 px-3 py-1.5 rounded-full type-chip border transition-colors whitespace-nowrap
                     ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 text-primary'
@@ -191,7 +191,7 @@ export const OrganizationExplorer: React.FC<OrganizationExplorerProps> = ({
                   size="tile"
                   key={org.id}
                   onClick={() => onOrgSelect(org.id)}
-                  className={`text-left px-3 py-2.5 rounded-lg text-sm border transition-colors
+                  className={`max-md:min-h-touch text-left px-3 py-2.5 rounded-lg text-sm border transition-colors
                     ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 text-primary font-semibold'

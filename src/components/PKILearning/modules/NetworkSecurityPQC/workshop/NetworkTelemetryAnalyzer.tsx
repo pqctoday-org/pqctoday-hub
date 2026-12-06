@@ -54,14 +54,14 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                 >
                   <div className="flex flex-col items-start text-left">
                     <span className="font-bold">{p.name}</span>
-                    <span className="text-[10px] opacity-80">
+                    <span className="type-small opacity-80">
                       Payload: {p.payloadBytes.toLocaleString()} B
                     </span>
                   </div>
                 </Button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Payload is the bytes the server sends in the Hub&apos;s measured sample capture
               (handshake messages from the server: all but the ClientHello and the client&apos;s
               Finished; whole capture totals {formatBytes(FACTS.classical.totalBytes)} /{' '}
@@ -71,9 +71,9 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-muted/30 p-4 rounded-lg border border-border">
+          <div>
             <h4 className="type-eyebrow mb-2">Network Constants</h4>
-            <ul className="text-[10px] text-muted-foreground space-y-1 font-mono">
+            <ul className="type-code text-muted-foreground space-y-1 font-mono">
               <li>TCP MTU: {MTU_BYTES} Bytes</li>
               <li>initcwnd: {INIT_CWND} Segments</li>
               <li>Max initial burst: {(MTU_BYTES * INIT_CWND).toLocaleString()} Bytes</li>
@@ -125,14 +125,11 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="w-8 h-10 rounded bg-primary flex items-center justify-center border border-primary-foreground/20 shadow-sm relative group"
+                      className="w-8 h-10 rounded bg-primary flex items-center justify-center border border-primary-foreground/20 shadow-sm"
                     >
-                      <span className="text-[10px] text-primary-foreground font-bold">
+                      <span className="type-small text-primary-foreground font-bold">
                         {p.id + 1}
                       </span>
-                      <div className="absolute -top-8 hidden group-hover:block bg-background border p-1 text-[10px] rounded shadow z-10 whitespace-nowrap">
-                        Segment {p.id + 1} ({MTU_BYTES} B)
-                      </div>
                     </div>
                   ))}
               </div>
@@ -160,14 +157,11 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                       .map((p) => (
                         <div
                           key={p.id}
-                          className="w-8 h-10 rounded bg-secondary flex items-center justify-center border border-secondary-foreground/20 shadow-sm relative group"
+                          className="w-8 h-10 rounded bg-secondary flex items-center justify-center border border-secondary-foreground/20 shadow-sm"
                         >
-                          <span className="text-[10px] text-secondary-foreground font-bold">
+                          <span className="type-small text-secondary-foreground font-bold">
                             {p.id + 1}
                           </span>
-                          <div className="absolute -top-8 hidden group-hover:block bg-background border p-1 text-[10px] rounded shadow z-10 whitespace-nowrap">
-                            Segment {p.id + 1} ({MTU_BYTES} B)
-                          </div>
                         </div>
                       ))}
                   </div>

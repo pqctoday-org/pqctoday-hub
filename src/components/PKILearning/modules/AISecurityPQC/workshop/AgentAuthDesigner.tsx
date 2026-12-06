@@ -63,7 +63,7 @@ export const AgentAuthDesigner: React.FC = () => {
         />
         <div className="flex items-start gap-3">
           <span
-            className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
+            className={`type-chip px-2 py-0.5 rounded border shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
           >
             {AGENT_TYPE_LABELS[agentProfile.type]}
           </span>
@@ -108,14 +108,14 @@ export const AgentAuthDesigner: React.FC = () => {
         {chain.links.map((link, idx) => (
           <div key={idx} className="glass-panel p-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary text-sm font-medium">
+              <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
                 {link.from}
               </span>
               <ArrowRight size={16} className="text-muted-foreground" />
-              <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info text-sm font-medium">
+              <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info type-chip">
                 {link.to}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border ml-auto">
+              <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border ml-auto">
                 {CREDENTIAL_TYPE_LABELS[link.credentialType]}
               </span>
             </div>

@@ -73,7 +73,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             modifying application code.
           </p>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-3">
               Four TLS Termination Patterns
             </div>
@@ -106,7 +106,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Topology Builder (Workshop Step 1)
             </Button>{' '}
@@ -114,7 +114,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               TLS Termination Patterns (Step 2)
             </Button>{' '}
@@ -139,7 +139,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             planning.
           </p>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {[
               {
                 t: 'ACME Automation',
@@ -162,7 +162,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
                 d: 'Applications that pin specific certificate public keys (HPKP, mobile apps) will break during PQC migration unless pin sets are updated first. Plan pin deprecation before algorithm rotation.',
               },
             ].map((item) => (
-              <div key={item.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+              <div key={item.t} className="flex items-start gap-3 py-3">
                 <Lock size={14} className="text-primary shrink-0 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-foreground">{item.t}</div>
@@ -177,7 +177,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Certificate Rotation Planner (Workshop Step 4)
             </Button>{' '}
@@ -204,11 +204,11 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             and traffic, so measure rather than assume.
           </p>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-3">
               Handshake Size Comparison (Full TLS 1.3, 2-cert chain)
             </div>
-            <p className="text-[10px] text-muted-foreground mb-2">
+            <p className="type-small text-muted-foreground mb-2">
               Retained OpenSSL 3.6.3 captures, 9 November 2026: seven handshake-layer messages,
               including headers, leaf plus intermediate (root omitted); record/TCP/IP framing
               excluded. Modelled certificate alternatives are compared separately in the workshop.
@@ -242,9 +242,9 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
 
           <div className="text-xs font-bold text-foreground mb-2">Key Mitigations</div>
           <p className="text-xs text-muted-foreground mb-2">{HANDSHAKE_MITIGATIONS_NOTE}</p>
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {HANDSHAKE_MITIGATIONS.map((m) => (
-              <div key={m.id} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+              <div key={m.id} className="flex items-start gap-3 py-3">
                 <div className="text-xs font-mono text-status-success shrink-0 mt-0.5 w-24 text-right">
                   {m.effect}
                 </div>
@@ -262,7 +262,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Handshake Budget Calculator (Workshop Step 3)
             </Button>{' '}
@@ -288,7 +288,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             visibility into traffic content.
           </p>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {[
               {
                 t: 'NGFW Hardware Buffer Limits',
@@ -317,7 +317,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             ].map((item) => {
               const Icon = item.icon
               return (
-                <div key={item.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+                <div key={item.t} className="flex items-start gap-3 py-3">
                   <Icon size={14} className={`${item.iconColor} shrink-0 mt-0.5`} />
                   <div>
                     <div className="text-sm font-medium text-foreground">{item.t}</div>
@@ -375,7 +375,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             traffic to it uses post-quantum encryption (Cloudflare, 2025).
           </p>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {[
               {
                 t: 'Origin Shielding',
@@ -390,7 +390,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
                 d: 'CDN edge PQC only protects the client-to-edge segment if the client browser also supports PQC. The Cloudflare browser table lists Chrome, Edge, Firefox and Safari 26+ as negotiating post-quantum key agreement by default, but older browsers do not, so the edge keeps a classical fallback.',
               },
             ].map((item) => (
-              <div key={item.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+              <div key={item.t} className="flex items-start gap-3 py-3">
                 <Globe size={14} className="text-primary shrink-0 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-foreground">{item.t}</div>
@@ -423,7 +423,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             release notes before committing to a date.
           </p>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-3">
               Production PQC Support ({productionVendors.length} vendors)
             </div>
@@ -459,7 +459,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-3">
               Planned / Roadmap ({plannedVendors.length} vendors)
             </div>
@@ -481,7 +481,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Vendor Readiness Matrix (Workshop Step 5)
             </Button>{' '}

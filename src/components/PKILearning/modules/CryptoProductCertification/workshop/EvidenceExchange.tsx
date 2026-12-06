@@ -57,12 +57,12 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
         <h4 id="exchange-part-1" className="type-block-title">
           1 — Who stands behind each item?
         </h4>
-        <ol className="space-y-3">
+        <ol className="divide-y divide-border">
           {EVIDENCE_ITEMS.map((item, i) => {
             const chosen = roles[item.id]
             const cls = item.evidenceClass ? LOCAL_EVIDENCE_CLASSES[item.evidenceClass] : undefined
             return (
-              <li key={item.id} className="rounded-lg border border-border p-3">
+              <li key={item.id} className="py-3 first:pt-0 last:pb-0">
                 <p className="text-sm text-foreground">
                   {i + 1}. {item.text}
                 </p>
@@ -124,17 +124,17 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
           (version {EXCHANGE_MANIFEST_VERSION}). It has no opinion on whether the evidence is
           enough.
         </p>
-        <ul className="space-y-2">
+        <ul className="divide-y divide-border">
           {EVIDENCE_PACKAGES.map((p) => {
             const own = issues.filter((x) => x.packageId === p.id)
             return (
               <li
                 key={p.id}
-                className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-3 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
                   <p className="text-sm text-foreground">{p.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     declares {fixed.has(p.id) ? EXCHANGE_MANIFEST_VERSION : p.declaredVersion}
                     {own.length ? '' : ' · complete'}
                   </p>
@@ -161,6 +161,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
             <Send size={14} className="mr-1.5" aria-hidden="true" /> Submit package
           </Button>
           <Button
+            className="max-md:min-h-touch"
             variant="ghost"
             size="sm"
             onClick={() => {

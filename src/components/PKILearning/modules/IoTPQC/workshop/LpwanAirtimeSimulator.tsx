@@ -85,7 +85,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
               onSelect={(id) => setTechId(id as LpwanTech)}
               items={LPWAN_TECHS.map((t) => ({ id: t.id, label: t.name }))}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               {tech.rateSource}. {tech.notes}
             </p>
           </div>
@@ -101,7 +101,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
                     key={id}
                     variant={id === sigAlgId ? 'default' : 'outline'}
                     onClick={() => setSigAlgId(id)}
-                    className="h-auto py-1.5 text-[11px] flex flex-col items-start"
+                    className="h-auto py-1.5 type-small flex flex-col items-start"
                   >
                     <span className="font-bold">{a.name}</span>
                     <span className="opacity-80">{a.outputBytes.toLocaleString('en-US')} B</span>
@@ -139,7 +139,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
               onChange={setHops}
             />
           )}
-          <label className="flex items-center gap-2 text-xs text-foreground">
+          <label className="flex items-center gap-2 text-xs text-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={multicast}
@@ -190,7 +190,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
               </span>
             </div>
           )}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             IP links: rate × {(tech.efficiency * 100).toFixed(0)}% MAC/PHY efficiency, ÷ hops on a
             mesh (each hop re-sends on the shared channel). LoRaWAN: per-frame time on air (SF7/125
             kHz, CR 4/5, 13 B MAC overhead) and a {EU868_DUTY_CYCLE * 100}% duty cycle. Not a packet
@@ -235,7 +235,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full accent-primary max-md:min-h-touch"
       />
     </label>
   )
@@ -244,9 +244,9 @@ function Slider({
 function Box({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="bg-muted/20 p-3 rounded-lg border">
-      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="type-small text-muted-foreground">{label}</div>
       <div className="font-mono font-bold">{value}</div>
-      {note && <div className="text-[10px] text-muted-foreground">{note}</div>}
+      {note && <div className="type-small text-muted-foreground">{note}</div>}
     </div>
   )
 }

@@ -103,7 +103,7 @@ export const VendorComparison: React.FC = () => {
                   filterType === type
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {type === 'all' ? 'All' : type === 'on-prem' ? 'On-Prem' : 'Cloud'}
               </Button>
@@ -123,7 +123,7 @@ export const VendorComparison: React.FC = () => {
                     filterStatus === status
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {chipLabel(status)}
                 </Button>
@@ -144,7 +144,7 @@ export const VendorComparison: React.FC = () => {
                   sortKey === key
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </Button>
@@ -168,7 +168,7 @@ export const VendorComparison: React.FC = () => {
                 <span className="flex flex-wrap items-center gap-2">
                   {/* Type Badge */}
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                    className={`type-code px-1.5 py-0.5 rounded font-mono ${
                       vendor.type === 'on-prem'
                         ? 'bg-primary/10 text-primary'
                         : 'bg-secondary/10 text-secondary'
@@ -188,12 +188,12 @@ export const VendorComparison: React.FC = () => {
                   </span>
                   {/* Status Badge */}
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
                   >
                     {statusInfo.label}
                   </span>
                   {/* FIPS Level */}
-                  <span className="text-[10px] text-muted-foreground">{vendor.fips140Level}</span>
+                  <span className="type-small text-muted-foreground">{vendor.fips140Level}</span>
                 </span>
               }
               open={isExpanded}
@@ -235,7 +235,7 @@ export const VendorComparison: React.FC = () => {
                       {vendor.supportedPQCAlgorithms.map((alg) => (
                         <span
                           key={alg}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                          className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                         >
                           {alg}
                         </span>
@@ -275,16 +275,6 @@ export const VendorComparison: React.FC = () => {
             </p>
           </div>
         )}
-      </div>
-
-      {/* Educational Disclaimer */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> PQC support status, algorithm coverage, and FIPS validation data
-          are based on publicly available vendor documentation and press releases. Status reflects
-          current capabilities as of the module&apos;s last update. Always verify directly with
-          vendors for procurement decisions.
-        </p>
       </div>
     </div>
   )

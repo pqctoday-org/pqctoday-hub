@@ -90,13 +90,6 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           shows which schemes can answer a customer’s question; Part B asks you to match real
           procurement claims to the right record.
         </p>
-        <Callout tone="info">
-          <p>
-            This selector never recommends “the highest level”. A level is chosen for a defined
-            boundary from the threat and the environment; the useful output is the question each
-            scheme answers and what is still missing.
-          </p>
-        </Callout>
       </div>
 
       {/* Part A */}
@@ -132,12 +125,12 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           <strong>{customerLabel(customer)} asks:</strong> “{profile.asks}”
         </p>
 
-        <ul className="space-y-2" aria-label="Scheme applicability">
+        <ul className="divide-y divide-border" aria-label="Scheme applicability">
           {applicability.rows.map((row) => {
             const s = STATUS.get(row.status)
             const Icon = s?.icon ?? CircleHelp
             return (
-              <li key={row.scheme} className="rounded-lg border border-border p-3">
+              <li key={row.scheme} className="py-3 first:pt-0 last:pb-0">
                 <p
                   className={`flex items-center gap-2 text-sm font-semibold ${s?.className ?? ''}`}
                 >
@@ -199,14 +192,14 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           </p>
         ) : null}
 
-        <ol className="space-y-4">
+        <ol className="divide-y divide-border">
           {claims.map((c, i) => {
             const chosen = answers[c.id]
             const done = chosen !== undefined
             const right = chosen === c.answer
             return (
-              <li key={c.id} className="rounded-lg border border-border p-4">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <li key={c.id} className="py-3 first:pt-0 last:pb-0">
+                <p className="type-eyebrow text-muted-foreground">
                   Claim {i + 1} · {customerLabel(c.customer)}
                 </p>
                 <p className="mt-1 text-sm text-foreground">“{c.claim}”</p>

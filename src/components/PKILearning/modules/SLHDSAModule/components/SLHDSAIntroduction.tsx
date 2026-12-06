@@ -82,7 +82,7 @@ const Step1Overview: React.FC = () => (
         copies over the key lifetime and keep it far below the analysis limit. This is not a
         recommendation to add an LMS/XMSS-style per-signature counter to SLH-DSA.
       </p>
-      <div className="rounded-lg border border-border p-4 space-y-2 text-xs text-muted-foreground">
+      <div className="p-4 space-y-2 text-xs text-muted-foreground">
         <h3 className="type-block-title">Practical example: organizational controls</h3>
         <ul className="list-disc pl-5 space-y-1">
           <li>Set a maximum signing-key lifetime and rotate keys on schedule.</li>
@@ -148,7 +148,7 @@ const Step1Overview: React.FC = () => (
             color: 'text-status-error',
           },
         ].map((col) => (
-          <div key={col.title} className="bg-muted/40 rounded-lg p-3 space-y-2">
+          <div key={col.title} className="p-3 space-y-2">
             <div className={`font-semibold ${col.color}`}>{col.title}</div>
             <ul className="text-muted-foreground space-y-1 list-disc list-inside leading-relaxed">
               {col.items.map((item) => (
@@ -200,14 +200,14 @@ const Step2Internals: React.FC = () => (
         </div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
-        <div className="bg-muted/40 rounded p-3 space-y-1">
+        <div className="p-3 space-y-1">
           <div className="font-semibold text-foreground">lg_w = 4 (all FIPS 205 sets)</div>
           <p className="text-muted-foreground leading-relaxed">
             Winternitz parameter <em>w = 2^lg_w = 16</em>. Each WOTS+ digit is 4 bits. Larger{' '}
             <em>w</em> → fewer chains needed → smaller sig, but each chain is longer → slower.
           </p>
         </div>
-        <div className="bg-muted/40 rounded p-3 space-y-1">
+        <div className="p-3 space-y-1">
           <div className="font-semibold text-foreground">One-time property</div>
           <p className="text-muted-foreground leading-relaxed">
             WOTS+ is one-time: each key may sign one message, and forgeries become feasible if a key
@@ -236,7 +236,7 @@ const Step2Internals: React.FC = () => (
           { param: 'a', role: 'Height of each tree', example: 'SHA2-128s: a=12 → 4,096 leaves' },
           { param: 'k × a', role: 'Bits of the message index', example: '14 × 12 = 168 bits' },
         ].map((row) => (
-          <div key={row.param} className="bg-muted/40 rounded p-3 space-y-1">
+          <div key={row.param} className="p-3 space-y-1">
             <div className="font-mono font-bold text-primary">{row.param}</div>
             <div className="text-muted-foreground leading-relaxed">{row.role}</div>
             <div className="text-muted-foreground">{row.example}</div>
@@ -276,7 +276,7 @@ const Step2Internals: React.FC = () => (
         <div className="pl-16">message M</div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
-        <div className="bg-muted/40 rounded p-3 space-y-1">
+        <div className="p-3 space-y-1">
           <div className="font-semibold text-foreground">-s variants (small, slow)</div>
           <p className="text-muted-foreground leading-relaxed">
             Fewer layers (<em>d</em> small, e.g. 7) and taller per-layer trees (<em>h/d</em> large,
@@ -285,7 +285,7 @@ const Step2Internals: React.FC = () => (
             signature is (<em>h</em> + <em>d</em> · <em>len</em>) · <em>n</em> bytes, §7.1).
           </p>
         </div>
-        <div className="bg-muted/40 rounded p-3 space-y-1">
+        <div className="p-3 space-y-1">
           <div className="font-semibold text-foreground">-f variants (fast, large)</div>
           <p className="text-muted-foreground leading-relaxed">
             More layers (<em>d</em> large, e.g. 22) and shorter per-layer trees (<em>h/d</em>
@@ -430,7 +430,7 @@ const Step3Parameters: React.FC = () => (
           </span>,
         ])}
       />
-      <p className="text-[11px] text-muted-foreground leading-relaxed">
+      <p className="type-small text-muted-foreground leading-relaxed">
         SHAKE variants (SHAKE-128s/f, SHAKE-192s/f, SHAKE-256s/f) use identical (n,h,d,a,k) values
         but replace SHA-2 with SHAKE-256 as the tree hash function.
       </p>
@@ -439,7 +439,7 @@ const Step3Parameters: React.FC = () => (
     <section className="glass-panel p-6 space-y-4">
       <h3 className="type-block-title">SHA-2 vs SHAKE — Which to Choose?</h3>
       <div className="grid sm:grid-cols-2 gap-4 text-sm">
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+        <div className="p-4 space-y-2">
           <div className="font-semibold text-foreground">SHA-2 variants (SHA2-*)</div>
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
             <li>
@@ -450,7 +450,7 @@ const Step3Parameters: React.FC = () => (
             <li>Good default for most deployments today</li>
           </ul>
         </div>
-        <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+        <div className="p-4 space-y-2">
           <div className="font-semibold text-foreground">SHAKE variants (SHAKE-*)</div>
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
             <li>Every function is instantiated with SHAKE256 (FIPS 205 section 11.1)</li>
@@ -484,7 +484,7 @@ const Step3Parameters: React.FC = () => (
             avoid: 'Bandwidth-constrained channels or IoT',
           },
         ].map((col) => (
-          <div key={col.variant} className="bg-muted/40 rounded-lg p-3 space-y-2">
+          <div key={col.variant} className="p-3 space-y-2">
             <div className="font-semibold text-foreground">{col.variant}</div>
             <ul className="text-muted-foreground space-y-1 list-disc list-inside leading-relaxed">
               {col.uses.map((u) => (
@@ -509,7 +509,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
       <section className="glass-panel p-6 space-y-4">
         <h2 className="type-section-title">Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)</h2>
         <div className="grid sm:grid-cols-2 gap-4 text-sm">
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground">Pure SLH-DSA (CKM_SLH_DSA)</div>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
               <li>Hashes the raw message M internally</li>
@@ -518,7 +518,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               <li>Best for most applications</li>
             </ul>
           </div>
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground">HashSLH-DSA (CKM_HASH_SLH_DSA_*)</div>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
               <li>Pre-hashes M with an external hash function before signing</li>
@@ -531,7 +531,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             </ul>
           </div>
         </div>
-        <div className="bg-muted/40 rounded-lg px-3 py-2 text-xs text-muted-foreground">
+        <div className="px-3 py-2 text-xs text-muted-foreground">
           <strong className="text-foreground">HashSLH-DSA message construction (§10.2.2):</strong>{' '}
           M&apos; = <span className="font-mono">0x01 ‖ len(ctx) ‖ ctx ‖ OID_DER ‖ H(M)</span>. The
           OID identifies the pre-hash algorithm; example DER encodings appear in Algorithm 23.
@@ -554,7 +554,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <strong className="text-foreground">specific protocol or application context</strong>,
           preventing cross-context signature replay attacks.
         </p>
-        <div className="bg-muted/40 rounded-lg p-4 text-xs space-y-2 text-muted-foreground">
+        <div className="p-4 text-xs space-y-2 text-muted-foreground">
           <p>
             <strong className="text-foreground">Example:</strong> A CA signs both OCSP responses and
             firmware blobs with the same key. By using context{' '}
@@ -629,8 +629,8 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           fourth question, whether the algorithm may be used at all, is answered by CNSA 2.0 for
           national security systems.
         </p>
-        <div className="space-y-4 text-xs text-muted-foreground">
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+        <div className="space-y-4 divide-y divide-border text-xs text-muted-foreground">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
               1. Algorithm tests (ACVP, draft of 2 October 2026)
             </div>
@@ -661,7 +661,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               </li>
             </ul>
           </div>
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
               What a vendor registers: the ACVP capability options
             </div>
@@ -692,7 +692,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               </li>
             </ul>
           </div>
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
               2. Module self-tests (FIPS 140-3 IG 10.3.A, item 16)
             </div>
@@ -732,7 +732,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               </li>
             </ul>
           </div>
-          <div className="bg-muted/40 rounded-lg p-4 space-y-2">
+          <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
               3. The certificate path, and 4. CNSA 2.0 status
             </div>
@@ -816,7 +816,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
+              className="flex max-md:min-h-touch items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
             >
               <ExternalLink size={16} className="text-primary shrink-0" />
               <div>

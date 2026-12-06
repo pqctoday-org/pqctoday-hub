@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Shield, AlertTriangle, CheckCircle, ChevronDown, ChevronRight, Info } from 'lucide-react'
+import { Shield, AlertTriangle, CheckCircle, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { UEFI_KEY_TYPES, BOOT_CHAIN_STAGES } from '../data/secureBootConstants'
 import { DbxRevocationCheck } from './DbxRevocationCheck'
+import { Expander } from '@/components/grammar'
 
 type AnalysisState = 'idle' | 'analyzed'
 
@@ -123,7 +124,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                 )}
                 {idx === 4 && (
                   <div className="mt-3 border-t border-dashed border-border pt-3">
-                    <div className="text-[10px] text-muted-foreground text-center mb-2">
+                    <div className="type-small text-muted-foreground text-center mb-2">
                       User-managed extension (shim)
                     </div>
                   </div>
@@ -136,118 +137,117 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                       : 'border-border bg-muted/30'
                   }`}
                 >
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedKey(isExpanded ? null : keyType.id)}
-                    className="flex items-start gap-3 w-full p-4 text-left"
-                  >
-                    <div
-                      className={`p-2 rounded-lg shrink-0 mt-0.5 ${
-                        keyType.quantumVulnerable ? 'bg-status-error/10' : 'bg-status-success/10'
-                      }`}
-                    >
-                      {keyType.quantumVulnerable ? (
-                        <AlertTriangle
-                          size={16}
-                          className="text-status-error"
-                          aria-label="Quantum vulnerable"
-                        />
-                      ) : (
-                        <CheckCircle
-                          size={16}
-                          className="text-status-success"
-                          aria-label="Quantum safe"
-                        />
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-foreground">
-                          {keyType.fullName}
+                  <Expander
+                    className="px-4 border-b-0"
+                    open={isExpanded}
+                    onOpenChange={(open) => setExpandedKey(open ? keyType.id : null)}
+                    title={
+                      <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
+                        <span
+                          className={`p-2 rounded-lg shrink-0 mt-0.5 ${
+                            keyType.quantumVulnerable
+                              ? 'bg-status-error/10'
+                              : 'bg-status-success/10'
+                          }`}
+                        >
+                          {keyType.quantumVulnerable ? (
+                            <AlertTriangle
+                              size={16}
+                              className="text-status-error"
+                              aria-label="Quantum vulnerable"
+                            />
+                          ) : (
+                            <CheckCircle
+                              size={16}
+                              className="text-status-success"
+                              aria-label="Quantum safe"
+                            />
+                          )}
                         </span>
-                        <code className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
-                          {keyType.name}
-                        </code>
-                        {isAnalyzed && analysis && (
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded border font-bold capitalize ${PRIORITY_COLOR[analysis.risk]} border-current/30 bg-current/5`}
-                          >
-                            {analysis.risk} risk
+
+                        <span className="flex-1 min-w-0">
+                          <span className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-bold text-foreground">
+                              {keyType.fullName}
+                            </span>
+                            <code className="type-code px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
+                              {keyType.name}
+                            </code>
+                            {isAnalyzed && analysis && (
+                              <span
+                                className={`type-chip px-2 py-0.5 rounded border capitalize ${PRIORITY_COLOR[analysis.risk]} border-current/30 bg-current/5`}
+                              >
+                                {analysis.risk} risk
+                              </span>
+                            )}
                           </span>
+                          <span className="flex items-center gap-4 mt-1 flex-wrap">
+                            <span className="type-small text-muted-foreground">
+                              Owner: {keyType.owner}
+                            </span>
+                            <span className="type-small text-muted-foreground">
+                              Current: {keyType.currentAlgorithm}
+                            </span>
+                          </span>
+                        </span>
+                      </span>
+                    }
+                  >
+                    {isExpanded && (
+                      <div className="pb-4 space-y-3 border-t border-border/50 pt-3">
+                        <p className="text-xs text-foreground/80">{keyType.description}</p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="bg-status-error/5 rounded-lg p-3 border border-status-error/20">
+                            <div className="type-small font-bold text-status-error mb-1">
+                              {keyType.id === 'dbx' ? 'Record types' : 'Current (Classical)'}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {keyType.currentAlgorithm}
+                            </div>
+                            <div className="type-small text-muted-foreground mt-1">
+                              Size: {keyType.typicalSize}
+                            </div>
+                          </div>
+                          <div className="p-3">
+                            <div className="type-small font-bold text-primary mb-1">
+                              {keyType.id === 'dbx' ? 'Review action' : 'Target (PQC)'}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {keyType.pqcAlgorithm}
+                            </div>
+                            <div className="type-small text-muted-foreground mt-1">
+                              Size: {keyType.pqcSize}
+                            </div>
+                            <div className="type-small text-muted-foreground mt-1">
+                              National Security Systems (CNSA 2.0): {keyType.cnsaAlgorithm}
+                            </div>
+                          </div>
+                        </div>
+
+                        {isAnalyzed && keyType.id === 'dbx' && <DbxRevocationCheck />}
+
+                        {isAnalyzed && analysis && (
+                          <div className={`rounded-lg p-3 border ${PRIORITY_BG[analysis.risk]}`}>
+                            <div
+                              className={`type-small font-bold mb-1 capitalize ${PRIORITY_COLOR[analysis.risk]}`}
+                            >
+                              {analysis.risk.toUpperCase()} RISK — {analysis.effort}
+                            </div>
+                            <p className="text-xs text-foreground/80 mb-2">{analysis.finding}</p>
+                            <div className="p-2">
+                              <div className="type-small font-bold text-primary mb-1">
+                                PQC Action Required:
+                              </div>
+                              <p className="type-small text-muted-foreground">
+                                {analysis.pqcAction}
+                              </p>
+                            </div>
+                          </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-4 mt-1 flex-wrap">
-                        <span className="text-[10px] text-muted-foreground">
-                          Owner: {keyType.owner}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          Current: {keyType.currentAlgorithm}
-                        </span>
-                      </div>
-                    </div>
-
-                    {isExpanded ? (
-                      <ChevronDown size={16} className="text-muted-foreground shrink-0 mt-1" />
-                    ) : (
-                      <ChevronRight size={16} className="text-muted-foreground shrink-0 mt-1" />
                     )}
-                  </Button>
-
-                  {isExpanded && (
-                    <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
-                      <p className="text-xs text-foreground/80">{keyType.description}</p>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="bg-status-error/5 rounded-lg p-3 border border-status-error/20">
-                          <div className="text-[10px] font-bold text-status-error mb-1">
-                            {keyType.id === 'dbx' ? 'Record types' : 'Current (Classical)'}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {keyType.currentAlgorithm}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground mt-1">
-                            Size: {keyType.typicalSize}
-                          </div>
-                        </div>
-                        <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-                          <div className="text-[10px] font-bold text-primary mb-1">
-                            {keyType.id === 'dbx' ? 'Review action' : 'Target (PQC)'}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {keyType.pqcAlgorithm}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground mt-1">
-                            Size: {keyType.pqcSize}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground mt-1">
-                            National Security Systems (CNSA 2.0): {keyType.cnsaAlgorithm}
-                          </div>
-                        </div>
-                      </div>
-
-                      {isAnalyzed && keyType.id === 'dbx' && <DbxRevocationCheck />}
-
-                      {isAnalyzed && analysis && (
-                        <div className={`rounded-lg p-3 border ${PRIORITY_BG[analysis.risk]}`}>
-                          <div
-                            className={`text-[10px] font-bold mb-1 capitalize ${PRIORITY_COLOR[analysis.risk]}`}
-                          >
-                            {analysis.risk.toUpperCase()} RISK — {analysis.effort}
-                          </div>
-                          <p className="text-xs text-foreground/80 mb-2">{analysis.finding}</p>
-                          <div className="bg-background/60 rounded p-2">
-                            <div className="text-[10px] font-bold text-primary mb-1">
-                              PQC Action Required:
-                            </div>
-                            <p className="text-[10px] text-muted-foreground">
-                              {analysis.pqcAction}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  </Expander>
                 </div>
               </React.Fragment>
             )
@@ -277,25 +277,23 @@ export const SecureBootChainAnalyzer: React.FC = () => {
             <h4 className="type-block-title">db Storage Size Impact</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-status-error">0.8 KB</div>
-              <div className="text-[10px] text-muted-foreground">
+            <div className="p-3 text-center">
+              <div className="type-stat text-status-error">0.8 KB</div>
+              <div className="type-small text-muted-foreground">
                 Minimal RSA-2048 cert in db (809 B)
               </div>
             </div>
-            <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-              <div className="text-lg font-bold text-primary">5.5 KB</div>
-              <div className="text-[10px] text-muted-foreground">
+            <div className="p-3 text-center">
+              <div className="type-stat text-primary">5.5 KB</div>
+              <div className="type-small text-muted-foreground">
                 Minimal ML-DSA-65 cert in db (5,538 B)
               </div>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Minimal self-signed certificates, measured with OpenSSL 3.6.3; real certificates are
-            larger. UEFI NVRAM stores Secure Boot variables (db, dbx, KEK, PK). Secure Boot variable
-            storage is platform-specific; firmware reports it through QueryVariableInfo() (UEFI 2.11
-            section 8.2.4). A full PQC migration may require BIOS NVRAM reallocation — verify your
-            platform&apos;s NVRAM capacity before deployment.
+            Minimal self-signed certificates, measured with OpenSSL 3.6.3. UEFI NVRAM stores Secure
+            Boot variables (db, dbx, KEK, PK). Secure Boot variable storage is platform-specific;
+            firmware reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4).
           </p>
         </div>
       )}
@@ -303,59 +301,54 @@ export const SecureBootChainAnalyzer: React.FC = () => {
       {/* Boot Chain Stages */}
       <div className="glass-panel p-6">
         <h4 className="type-block-title mb-4">Boot Chain: Signing Surfaces</h4>
-        <div className="space-y-3">
+        <div className="space-y-3 divide-y divide-border">
           {BOOT_CHAIN_STAGES.map((stage) => {
             const isExpanded = expandedStage === stage.id
             return (
-              <div
-                key={stage.id}
-                className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-              >
-                <Button
-                  variant="ghost"
-                  onClick={() => setExpandedStage(isExpanded ? null : stage.id)}
-                  className="flex h-auto items-center gap-3 w-full p-3 text-left whitespace-normal"
-                >
-                  <span className="text-xs font-bold text-muted-foreground w-6 text-center shrink-0">
-                    {stage.order + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium text-foreground">{stage.name}</span>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold capitalize ${PRIORITY_COLOR[stage.forgeryUrgency]} border-current/30`}
-                      >
-                        {stage.forgeryUrgency} migration urgency
+              <div key={stage.id} className="overflow-hidden">
+                <Expander
+                  className="px-4 border-b-0"
+                  open={isExpanded}
+                  onOpenChange={(open) => setExpandedStage(open ? stage.id : null)}
+                  title={
+                    <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
+                      <span className="text-xs font-bold text-muted-foreground w-6 text-center shrink-0">
+                        {stage.order + 1}
                       </span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
-                      {stage.currentAlgorithm}
-                    </div>
-                  </div>
-                  {isExpanded ? (
-                    <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-                  ) : (
-                    <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-                  )}
-                </Button>
-
-                {isExpanded && (
-                  <div className="px-4 pb-4 border-t border-border/50 pt-3 space-y-2">
-                    <p className="text-xs text-foreground/80">{stage.description}</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="bg-background rounded p-2 border border-border">
-                        <div className="text-[10px] font-bold text-muted-foreground mb-1">
-                          Signing Key
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-medium text-foreground">{stage.name}</span>
+                          <span
+                            className={`type-chip px-1.5 py-0.5 rounded border capitalize ${PRIORITY_COLOR[stage.forgeryUrgency]} border-current/30`}
+                          >
+                            {stage.forgeryUrgency} migration urgency
+                          </span>
+                        </span>
+                        <span className="block type-small text-muted-foreground mt-0.5">
+                          {stage.currentAlgorithm}
+                        </span>
+                      </span>
+                    </span>
+                  }
+                >
+                  {isExpanded && (
+                    <div className="pb-4 border-t border-border/50 pt-3 space-y-2">
+                      <p className="text-xs text-foreground/80">{stage.description}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="p-2">
+                          <div className="type-small font-bold text-muted-foreground mb-1">
+                            Signing Key
+                          </div>
+                          <div className="text-xs text-foreground">{stage.signingKey}</div>
                         </div>
-                        <div className="text-xs text-foreground">{stage.signingKey}</div>
-                      </div>
-                      <div className="bg-primary/5 rounded p-2 border border-primary/20">
-                        <div className="text-[10px] font-bold text-primary mb-1">PQC Status</div>
-                        <div className="text-xs text-foreground/80">{stage.pqcStatus}</div>
+                        <div className="p-2">
+                          <div className="type-small font-bold text-primary mb-1">PQC Status</div>
+                          <div className="text-xs text-foreground/80">{stage.pqcStatus}</div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </Expander>
               </div>
             )
           })}

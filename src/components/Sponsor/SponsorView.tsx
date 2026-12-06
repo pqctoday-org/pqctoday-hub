@@ -401,7 +401,7 @@ function Goal() {
             {to ? (
               <Link
                 to={to}
-                className={`${roleButtonClass('secondary')} w-full justify-between gap-3`}
+                className={roleButtonClass('secondary', false, 'w-full justify-between gap-3')}
               >
                 <span>{label}</span>
                 <span className="type-small">Verify →</span>

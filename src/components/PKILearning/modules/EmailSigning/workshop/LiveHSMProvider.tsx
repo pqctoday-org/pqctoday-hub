@@ -141,7 +141,7 @@ export function LiveHSMProvider() {
             size="sm"
             onClick={startInit}
             disabled={status.kind === 'loading'}
-            className="gap-1.5"
+            className="max-md:min-h-touch gap-1.5"
           >
             <RefreshCw size={14} className={status.kind === 'loading' ? 'animate-spin' : ''} />
             Re-run init

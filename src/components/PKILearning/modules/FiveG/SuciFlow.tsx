@@ -1424,9 +1424,9 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
       <GsmaTestDataModal open={gsmaModalOpen} onClose={() => setGsmaModalOpen(false)} />
 
       <ConfigureCard isFirstVisit={isFirstVisit} summary={configureSummary}>
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div>
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-foreground">
+            <span className="type-block-title text-foreground">
               Subscriber Permanent Identifier (SUPI)
             </span>
             <span className="text-xs text-muted-foreground">
@@ -1465,16 +1465,16 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         </div>
 
         {/* Profile Selector */}
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div className="border-t border-border pt-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground uppercase tracking-wider font-bold">
+            <div className="type-eyebrow flex items-center gap-2 text-muted-foreground">
               <Shield size={14} />
               Select Protection Scheme
             </div>
             <Button
               variant="ghost"
               onClick={() => setGsmaModalOpen(true)}
-              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors"
+              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors max-md:min-h-touch"
             >
               Reference Vectors
             </Button>
@@ -1488,7 +1488,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('A')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'A'
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground'
@@ -1512,7 +1512,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('B')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'B'
                   ? 'border-secondary bg-secondary/10 text-secondary'
                   : 'border-border text-muted-foreground'
@@ -1536,7 +1536,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('C')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'C'
                   ? 'border-tertiary bg-tertiary/10 text-tertiary'
                   : 'border-border text-muted-foreground'
@@ -1557,7 +1557,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         {/* Profile C Mode Selector */}
         {profile === 'C' && (
           <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20">
-            <div className="flex items-center gap-2 mb-1 text-sm text-tertiary uppercase tracking-wider font-bold">
+            <div className="type-eyebrow flex items-center gap-2 mb-1 text-tertiary">
               <Shield size={14} />
               PQC Mode Configuration
             </div>
@@ -1577,7 +1577,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'hybrid'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'hybrid'
                     ? 'border-highlight-border bg-highlight text-foreground'
@@ -1595,7 +1595,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'pure'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'pure'
                     ? 'border-highlight-border bg-highlight text-foreground'
@@ -1609,9 +1609,9 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         )}
 
-        <div className="bg-muted/50 p-4 rounded-lg border border-border mt-4">
+        <div className="border-t border-border pt-4">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+            <span className="type-eyebrow text-foreground flex items-center gap-2">
               <Shield size={14} /> Perspective
             </span>
             <p className="text-xs text-muted-foreground mb-1">
@@ -1621,7 +1621,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
           <Info size={13} className="shrink-0" />
           <span>
             All keys and identifiers generated here are for <strong>educational use only</strong> —

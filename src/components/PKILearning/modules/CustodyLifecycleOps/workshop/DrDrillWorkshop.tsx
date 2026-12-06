@@ -55,12 +55,12 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{sc.title}</span>
-              <span className="text-[10px] opacity-80 mt-0.5">{sc.rtoTarget}</span>
+              <span className="type-small opacity-80 mt-0.5">{sc.rtoTarget}</span>
             </Button>
           ))}
         </div>
 
-        <div className="p-3 rounded-lg bg-muted/30 border border-border text-xs space-y-1">
+        <div className="text-xs space-y-1">
           <p className="text-foreground/90">{meta.brief}</p>
           <p className="text-muted-foreground">
             <strong>Targets:</strong> {meta.rtoTarget} · {meta.rpoTarget}
@@ -68,7 +68,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">1. Backup Source</span>
             <div className="flex flex-wrap gap-2">
               {(
@@ -90,7 +90,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">2. Restore Order</span>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -114,7 +114,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={choice.quorumPresent}
@@ -125,7 +125,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
             <span>Enforce live-key quorum for backup decryption &amp; restore</span>
           </label>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={choice.reconcileChainBeforeResume}

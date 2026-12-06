@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
-import { ChevronDown, ChevronUp, ArrowDownUp } from 'lucide-react'
+import { ArrowDownUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   scoreAsset,
   getPriorityBand,
@@ -102,7 +103,7 @@ function ScoreBar({
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="text-[10px] font-mono text-muted-foreground w-6 text-right">{value}</span>
+      <span className="type-code font-mono text-muted-foreground w-6 text-right">{value}</span>
     </div>
   )
 }
@@ -116,110 +117,101 @@ function AssetScoreRow({
   rank: number
   weights: ScoringWeights
 }) {
-  const [expanded, setExpanded] = useState(false)
   const band = getPriorityBand(scored.compositeScore)
   const tierConfig = SENSITIVITY_TIERS.find((t) => t.id === scored.sensitivityTier)
   const retConfig = RETENTION_CONFIGS.find((r) => r.id === scored.retentionPeriod)
 
   return (
-    <div
-      className={`border rounded-lg transition-colors ${expanded ? 'border-primary/30' : 'border-border'}`}
-    >
-      <div className="flex items-center gap-3 p-3">
-        <span className="text-xs font-bold text-muted-foreground w-5 text-right shrink-0">
-          {rank}
-        </span>
+    <div className="border border-border rounded-lg px-3">
+      <Expander
+        title={
+          <div className="flex w-full items-center gap-3 font-normal">
+            <span className="text-xs font-bold text-muted-foreground w-5 text-right shrink-0">
+              {rank}
+            </span>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
-            {tierConfig && (
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
+                {tierConfig && (
+                  <span
+                    className={`type-chip px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                  >
+                    {tierConfig.label}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <ScoreBar value={scored.sensitivityScore} colorClass="bg-status-error/70" />
+                <ScoreBar value={scored.retentionScore} colorClass="bg-status-warning/70" />
+                <ScoreBar value={scored.complianceScore} colorClass="bg-primary/70" />
+                <ScoreBar value={scored.hndlScore} colorClass="bg-secondary/70" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div
+                className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
               >
-                {tierConfig.label}
+                {scored.compositeScore}
+              </div>
+              <span
+                className={`hidden sm:inline type-chip px-2 py-0.5 rounded border ${band.colorClass} ${band.bgClass}`}
+              >
+                {band.label}
               </span>
-            )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <ScoreBar value={scored.sensitivityScore} colorClass="bg-status-error/70" />
-            <ScoreBar value={scored.retentionScore} colorClass="bg-status-warning/70" />
-            <ScoreBar value={scored.complianceScore} colorClass="bg-primary/70" />
-            <ScoreBar value={scored.hndlScore} colorClass="bg-secondary/70" />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <div
-            className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
-          >
-            {scored.compositeScore}
-          </div>
-          <span
-            className={`hidden sm:inline text-[10px] px-2 py-0.5 rounded border font-bold ${band.colorClass} ${band.bgClass}`}
-          >
-            {band.label}
-          </span>
-          <Button
-            variant="ghost"
-            onClick={() => setExpanded(!expanded)}
-            className="p-1 h-auto text-muted-foreground"
-            aria-label={expanded ? 'Collapse breakdown' : 'Show breakdown'}
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </Button>
-        </div>
-      </div>
-
-      {expanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-3">
+        }
+      >
+        <div className="pb-4 pt-2 space-y-3">
           <h4 className="type-eyebrow">Score Breakdown</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-muted/30 rounded p-2 text-center">
-              <p className="text-[10px] text-muted-foreground">Sensitivity</p>
-              <p className="text-lg font-bold text-foreground">{scored.sensitivityScore}</p>
-              <p className="text-[9px] text-muted-foreground">{tierConfig?.label}</p>
-              <p className="text-[9px] text-primary font-semibold">
+              <p className="type-small text-muted-foreground">Sensitivity</p>
+              <p className="type-stat">{scored.sensitivityScore}</p>
+              <p className="type-small text-muted-foreground">{tierConfig?.label}</p>
+              <p className="type-small text-primary font-semibold">
                 +{Math.round(scored.sensitivityScore * (weights.sensitivity / 100))} pts (
                 {weights.sensitivity}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
-              <p className="text-[10px] text-muted-foreground">Retention</p>
-              <p className="text-lg font-bold text-foreground">{scored.retentionScore}</p>
-              <p className="text-[9px] text-muted-foreground">{retConfig?.label}</p>
-              <p className="text-[9px] text-primary font-semibold">
+              <p className="type-small text-muted-foreground">Retention</p>
+              <p className="type-stat">{scored.retentionScore}</p>
+              <p className="type-small text-muted-foreground">{retConfig?.label}</p>
+              <p className="type-small text-primary font-semibold">
                 +{Math.round(scored.retentionScore * (weights.retention / 100))} pts (
                 {weights.retention}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
-              <p className="text-[10px] text-muted-foreground">Compliance</p>
-              <p className="text-lg font-bold text-foreground">{scored.complianceScore}</p>
-              <p className="text-[9px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">Compliance</p>
+              <p className="type-stat">{scored.complianceScore}</p>
+              <p className="type-small text-muted-foreground">
                 {scored.complianceFlags.length > 0
                   ? `${scored.complianceFlags.length} framework(s)`
                   : 'Applicability not stated (scored 0)'}
               </p>
-              <p className="text-[9px] text-primary font-semibold">
+              <p className="type-small text-primary font-semibold">
                 +{Math.round(scored.complianceScore * (weights.compliance / 100))} pts (
                 {weights.compliance}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
-              <p className="text-[10px] text-muted-foreground">HNDL Window</p>
-              <p className="text-lg font-bold text-foreground">{scored.hndlScore}</p>
-              <p className="text-[9px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">HNDL Window</p>
+              <p className="type-stat">{scored.hndlScore}</p>
+              <p className="type-small text-muted-foreground">
                 {formatConfidentialityPeriod(scored)}
               </p>
-              <p className="text-[9px] text-primary font-semibold">
+              <p className="type-small text-primary font-semibold">
                 +{Math.round(scored.hndlScore * (weights.hndlWindow / 100))} pts (
                 {weights.hndlWindow}%)
               </p>
             </div>
           </div>
 
-          <div className="bg-muted/20 rounded p-3 text-xs text-muted-foreground border border-border">
+          <div className="border-t border-border pt-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Composite: </strong>
             {scored.sensitivityScore}×{weights.sensitivity}% + {scored.retentionScore}×
             {weights.retention}% + {scored.complianceScore}×{weights.compliance}% +{' '}
@@ -227,7 +219,7 @@ function AssetScoreRow({
             <span className="text-primary font-bold">{scored.compositeScore}</span>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -338,7 +330,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
                     step={5}
                     value={weights[key]}
                     onChange={(e) => handleWeightChange(key, Number(e.target.value))}
-                    className="w-full accent-primary"
+                    className="max-md:min-h-touch w-full accent-primary"
                     aria-label={`${label} weight`}
                   />
                 </div>
@@ -405,10 +397,10 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
           ] as const
         ).map(({ band, colorClass, bgClass, borderClass }) => (
           <div key={band} className={`p-2 rounded-lg border text-center ${bgClass} ${borderClass}`}>
-            <p className={`text-lg font-bold ${colorClass}`}>
+            <p className={`type-stat ${colorClass}`}>
               {bandCounts[band as keyof typeof bandCounts]}
             </p>
-            <p className={`text-[10px] font-bold ${colorClass}`}>{band}</p>
+            <p className={`type-small font-bold ${colorClass}`}>{band}</p>
           </div>
         ))}
       </div>
@@ -420,7 +412,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
           <Button
             variant="ghost"
             onClick={() => setSortDescending((s) => !s)}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="max-md:min-h-touch flex items-center gap-1.5 text-xs text-muted-foreground"
           >
             <ArrowDownUp size={14} />
             {sortDescending ? 'Highest first' : 'Lowest first'}

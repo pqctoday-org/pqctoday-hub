@@ -159,7 +159,7 @@ export const FheUseCasesSection: React.FC = () => (
                 <td className="p-1.5 font-medium text-foreground">{row.useCase}</td>
                 <td className="p-1.5">
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold whitespace-nowrap ${LEVEL_COLORS[row.level]}`}
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold whitespace-nowrap ${LEVEL_COLORS[row.level]}`}
                   >
                     {row.level}
                   </span>
@@ -429,7 +429,7 @@ export const FheOperationsBox: React.FC = () => (
                   <td className="p-1.5 font-medium text-foreground">{op.op}</td>
                   <td className="p-1.5">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold whitespace-nowrap ${RUN_BY_COLORS[op.runBy]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold whitespace-nowrap ${RUN_BY_COLORS[op.runBy]}`}
                     >
                       {op.runBy}
                     </span>
@@ -441,7 +441,7 @@ export const FheOperationsBox: React.FC = () => (
             </tbody>
           </table>
         </div>
-        <div className="text-[11px] font-bold text-foreground">Not native, and how it is done</div>
+        <div className="type-small font-bold text-foreground">Not native, and how it is done</div>
         <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
           {s.notNative.map((w) => (
             <li key={w.what}>
@@ -449,7 +449,7 @@ export const FheOperationsBox: React.FC = () => (
             </li>
           ))}
         </ul>
-        {s.footnote && <p className="text-[11px] text-status-warning">{s.footnote}</p>}
+        {s.footnote && <p className="type-small text-status-warning">{s.footnote}</p>}
       </div>
     ))}
   </div>
@@ -563,7 +563,7 @@ export const FheProgramsBox: React.FC = () => (
 export const FheMarketBox: React.FC = () => (
   <div className="space-y-2">
     <h3 className="type-block-title">How FHE is positioned among privacy technologies</h3>
-    <p className="text-[11px] text-status-warning">
+    <p className="type-small text-status-warning">
       Market figures are analyst estimates, labelled with the firm, the page date and the base year.
       Firms use different scopes and years; the figures are not comparable across firms or rows.
     </p>
@@ -676,7 +676,7 @@ const LibraryLink: React.FC<{ id: string }> = ({ id }) => {
   return (
     <>
       {' · '}
-      <Link to={std.deepLink} title={std.title} className="text-primary hover:underline">
+      <Link to={std.deepLink} className="text-primary hover:underline">
         Library: {id}
       </Link>
     </>

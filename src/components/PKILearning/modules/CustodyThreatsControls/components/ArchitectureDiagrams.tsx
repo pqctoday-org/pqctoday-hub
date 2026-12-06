@@ -13,7 +13,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
   const selected = CONTROL_COMBINATIONS.find((c) => c.id === selectedId) ?? CONTROL_COMBINATIONS[0]
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="type-block-title flex items-center gap-2">
           <Shield size={16} className="text-primary" aria-hidden="true" />
@@ -163,8 +163,8 @@ export const ControlBoundaryDiagram: React.FC = () => {
         </text>
       </svg>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div className="p-3 rounded-lg bg-muted/40 border border-border">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs divide-y md:divide-y-0 md:divide-x divide-border">
+        <div>
           <p className="font-semibold text-foreground mb-1">Mitigates</p>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {selected.mitigates.map((m) => (
@@ -172,11 +172,11 @@ export const ControlBoundaryDiagram: React.FC = () => {
             ))}
           </ul>
         </div>
-        <div className="p-3 rounded-lg bg-muted/40 border border-border">
+        <div className="pt-3 md:pt-0 md:pl-3">
           <p className="font-semibold text-foreground mb-1">Authority Assumptions (Rule G1)</p>
           <p className="text-muted-foreground">{selected.g1Assumptions}</p>
         </div>
-        <div className="p-3 rounded-lg bg-muted/40 border border-border">
+        <div className="pt-3 md:pt-0 md:pl-3">
           <p className="font-semibold text-foreground mb-1">Residual Risk</p>
           <p className="text-muted-foreground">{selected.residualRisk}</p>
         </div>
@@ -201,7 +201,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="type-block-title">
           §5b Variant Inspector: Where the Share Executes &amp; What Attacker Access Yields
@@ -314,12 +314,12 @@ export const MpcHsmVariantDiagram: React.FC = () => {
         </text>
       </svg>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="p-3 rounded-lg bg-muted/40 border border-border space-y-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs divide-y sm:divide-y-0 sm:divide-x divide-border">
+        <div className="space-y-1">
           <p className="font-semibold text-foreground">Compromised MPC Node / Host Root Gets</p>
           <p className="text-muted-foreground">{v.compromisedNodeGets}</p>
         </div>
-        <div className="p-3 rounded-lg bg-muted/40 border border-border space-y-1">
+        <div className="space-y-1 pt-3 sm:pt-0 sm:pl-3">
           <p className="font-semibold text-foreground">
             Stolen HSM Credential / Malicious Operator Gets
           </p>

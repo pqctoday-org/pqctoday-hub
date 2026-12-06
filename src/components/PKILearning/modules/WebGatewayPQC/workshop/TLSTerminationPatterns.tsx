@@ -169,7 +169,7 @@ export const TLSTerminationPatterns: React.FC = () => {
             onClick={() =>
               setCryptoMode((prev) => (prev === 'classical' ? 'pqc-hybrid' : 'classical'))
             }
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm max-md:min-h-touch"
           >
             {cryptoMode === 'classical' ? (
               <ToggleLeft size={18} className="text-status-warning" />
@@ -188,7 +188,7 @@ export const TLSTerminationPatterns: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setCompareMode((prev) => !prev)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm max-md:min-h-touch ${
               compareMode
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-background text-foreground hover:bg-muted'

@@ -20,7 +20,6 @@ interface WalletComponentProps {
 }
 
 export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddCredential }) => {
-  const [inspectId, setInspectId] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -44,7 +43,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
           </h2>
           <p className="text-muted-foreground">Managed by: {wallet.owner.legalName}</p>
         </div>
-        <Button variant="ghost" onClick={onAddCredential} className="gap-2">
+        <Button variant="ghost" onClick={onAddCredential} className="gap-2 max-md:min-h-touch">
           <Plus className="w-4 h-4" /> Add Credential
         </Button>
       </div>
@@ -96,7 +95,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
               <CardContent className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
                 <FileText className="w-12 h-12 mb-2 opacity-50" />
                 <p>No credentials installed yet.</p>
-                <Button variant="link" onClick={onAddCredential}>
+                <Button className="max-md:min-h-touch" variant="link" onClick={onAddCredential}>
                   Get your first ID
                 </Button>
               </CardContent>
@@ -151,16 +150,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                             Encoded time fields are unavailable: {inspection.error}
                           </p>
                         )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="mt-4 text-xs h-8 w-full"
-                          onClick={() => setInspectId(inspectId === cred.id ? null : cred.id)}
-                        >
-                          {inspectId === cred.id ? 'Hide inspection' : 'Inspect encoded sample'}
-                        </Button>
-
-                        {inspectId === cred.id && (
+                        <Expander compact title="Inspect encoded sample" className="mt-4">
                           <div className="mt-2 text-left">
                             {inspection.ok ? (
                               <>
@@ -174,7 +164,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                                   title={inspection.encodedLabel}
                                   className="mb-2"
                                 >
-                                  <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                                  <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspection.encoded}
                                   </pre>
                                 </Expander>
@@ -183,7 +173,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                                   title="Decoded encoded fields — not verified"
                                   className="mb-2"
                                 >
-                                  <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                                  <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspectedJson(inspection.decoded)}
                                   </pre>
                                 </Expander>
@@ -197,12 +187,12 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                               compact
                               title="Stored wrapper / raw field — separate representation"
                             >
-                              <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                              <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                 {cred.raw ?? 'Not recorded'}
                               </pre>
                             </Expander>
                           </div>
-                        )}
+                        </Expander>
                       </div>
                     </CardContent>
                   </Card>
@@ -224,11 +214,11 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
               {wallet.keys.length === 0 ? (
                 <p className="text-muted-foreground">No keys generated yet.</p>
               ) : (
-                <div className="space-y-4">
+                <div className="divide-y divide-border">
                   {wallet.keys.map((key) => (
                     <div
                       key={key.id}
-                      className="flex items-center justify-between p-3 border rounded-lg bg-secondary/10"
+                      className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                     >
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-primary/10 rounded-full">

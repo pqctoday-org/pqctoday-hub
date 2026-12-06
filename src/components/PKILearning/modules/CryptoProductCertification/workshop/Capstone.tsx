@@ -270,13 +270,6 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
           options={PATH_IDS.map((id) => ({ id, label: PATH_LABEL[id] }))}
           onChange={(path) => update({ path })}
         />
-        <Callout tone="info">
-          <p>
-            Practitioner orientation — not laboratory training. The checks below are limited
-            heuristics for this fictional product and its versions. Compare your reasoning with the
-            cited references; the automated checks do not grade every answer for correctness.
-          </p>
-        </Callout>
         {focus ? (
           <Callout tone="success">
             <p>
@@ -304,7 +297,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               (f) => f.severity === 'error'
             )
             return (
-              <div key={l.id} className="rounded-lg border border-border p-3">
+              <div key={l.id} className="p-3">
                 <p className="text-xs font-semibold text-foreground">{l.label}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={l.label}>
                   {ANCHOR_SCENARIO.components.map((c) => {
@@ -323,7 +316,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                   })}
                 </div>
                 {s.boundaries[l.id].length > 0 && errors.length > 0 ? (
-                  <p className="mt-2 text-[11px] text-status-error">
+                  <p className="mt-2 type-small text-status-error">
                     {errors.map((e) => `${componentLabel(e.component)}: ${e.text}`).join(' ')}
                   </p>
                 ) : null}
@@ -665,7 +658,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
         title="Certified baseline versus PQC candidate"
         minutes={minutesFor('a12')}
       >
-        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+        <div className="border-b border-border pb-3 text-xs">
           <p className="font-semibold text-foreground">
             Market deadlines for the anchor customers (read from the Hub timeline)
           </p>
@@ -687,7 +680,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             {ANCHOR_CUSTOMER_PROFILES['payment-processor'].deadlineNote}
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {RELEASE_SCHEMES.map((r) => {
             const row = s.release[r.id]
             const setRow = (patch: Partial<typeof row>) =>
@@ -697,7 +690,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               label: COVERAGE_LABEL[c],
             }))
             return (
-              <div key={r.id} className="space-y-2 rounded-lg border border-border p-3">
+              <div key={r.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <p className="text-sm font-semibold text-foreground">{r.label}</p>
                 <Choice
                   label={`Baseline — firmware ${baseline?.firmware}`}
@@ -866,7 +859,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             <Download size={14} className="mr-1.5" aria-hidden="true" /> .json
           </Button>
           <pre
-            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 text-[11px] text-foreground"
+            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 type-small text-foreground"
             data-testid="capstone-preview"
           >
             {markdown}

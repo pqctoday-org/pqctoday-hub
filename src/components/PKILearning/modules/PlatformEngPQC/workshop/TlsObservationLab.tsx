@@ -66,7 +66,7 @@ export function TlsObservationLab() {
       <label className="block text-sm">
         OpenSSL brief output
         <textarea
-          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2"
+          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2 max-md:min-h-touch"
           value={output}
           onChange={(e) => setOutput(e.target.value)}
         />
@@ -76,7 +76,7 @@ export function TlsObservationLab() {
         <input
           type="number"
           value={exitCode}
-          className="ml-2 border rounded p-1 bg-muted"
+          className="ml-2 border rounded p-1 bg-muted max-md:min-h-touch"
           onChange={(e) => setExitCode(e.target.value === '' ? 1 : Number(e.target.value))}
         />
       </label>

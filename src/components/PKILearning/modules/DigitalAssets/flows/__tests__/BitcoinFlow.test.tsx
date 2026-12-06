@@ -75,7 +75,10 @@ vi.mock('@/hooks/useHSM', () => ({
 vi.mock('@/components/shared/LiveHSMToggle', () => ({ LiveHSMToggle: () => null }))
 vi.mock('@/components/shared/Pkcs11LogPanel', () => ({ Pkcs11LogPanel: () => null }))
 vi.mock('@/components/shared/HsmKeyInspector', () => ({ HsmKeyInspector: () => null }))
-vi.mock('../../components/InfoTooltip', () => ({ InfoTooltip: () => null }))
+vi.mock('../../components/CryptoTerm', () => ({
+  CryptoTerm: () => null,
+  CryptoTermsNote: () => null,
+}))
 vi.mock('../../components/CryptoFlowDiagram', () => ({ BitcoinFlowDiagram: () => null }))
 
 // ── StepWizard mock (stateful, drives the flow) ───────────────────────────────

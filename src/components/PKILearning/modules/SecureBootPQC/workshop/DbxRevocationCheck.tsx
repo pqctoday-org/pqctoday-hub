@@ -35,10 +35,7 @@ export function DbxRevocationCheck() {
   }
 
   return (
-    <section
-      aria-label="Sample dbx record decision"
-      className="space-y-3 rounded-lg border border-border bg-muted/30 p-3"
-    >
+    <section aria-label="Sample dbx record decision" className="space-y-3 p-3">
       <h5 className="type-block-title">Does this dbx entry block the image?</h5>
       <p className="text-xs text-muted-foreground">
         This worksheet models one recorded entry and takes the digest match and timestamp
@@ -52,7 +49,7 @@ export function DbxRevocationCheck() {
         noContainer
         hideDefaultOption
       />
-      <label className="flex min-h-10 items-center gap-2 text-sm">
+      <label className="flex min-h-10 max-md:min-h-touch items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={digestMatches}
@@ -63,7 +60,7 @@ export function DbxRevocationCheck() {
       {certificate && (
         <fieldset className="space-y-1 text-sm">
           <legend className="font-semibold">Certificate revocation</legend>
-          <label className="flex min-h-10 items-center gap-2">
+          <label className="flex min-h-10 max-md:min-h-touch items-center gap-2">
             <input
               type="checkbox"
               checked={datedRevocation}
@@ -71,7 +68,7 @@ export function DbxRevocationCheck() {
             />
             The record contains a nonzero revocation time
           </label>
-          <label className="flex min-h-10 items-center gap-2">
+          <label className="flex min-h-10 max-md:min-h-touch items-center gap-2">
             <input
               type="checkbox"
               checked={supportsTimestamps}

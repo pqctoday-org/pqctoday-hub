@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef, useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { GateReason } from '@/components/shared/GateReason'
 import {
   DATA_STATE_LABELS,
   ENGINE_STATUS_LABELS,
@@ -147,7 +147,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               >
                 {f.label}
               </div>
-              <div className="hidden sm:block text-[10px] text-muted-foreground mt-0.5 font-mono">
+              <div className="hidden sm:block type-code text-muted-foreground mt-0.5 font-mono">
                 {f.tileHint}
               </div>
             </Button>
@@ -178,7 +178,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
                   >
                     {f.label}
                   </div>
-                  <div className="hidden sm:block text-[10px] text-muted-foreground mt-0.5 font-mono">
+                  <div className="hidden sm:block type-code text-muted-foreground mt-0.5 font-mono">
                     {f.tileHint}
                   </div>
                 </Button>
@@ -223,6 +223,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-0.5 sm:gap-1">
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => {
@@ -234,6 +235,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               <RotateCcw size={14} />
             </Button>
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => setStep((s) => Math.max(0, s - 1))}
@@ -253,13 +255,14 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
                 if (step >= last) setStep(0)
                 setPlaying(true)
               }}
-              className="gap-1 sm:min-w-[84px]"
+              className="gap-1 sm:min-w-[84px] max-md:min-w-touch"
               aria-label={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
               <span className="hidden sm:inline">{isPlaying ? 'Pause' : 'Play'}</span>
             </Button>
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => setStep((s) => Math.min(last, s + 1))}
@@ -278,7 +281,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               size="sm"
               onClick={() => setOverlay((o) => !o)}
               aria-pressed={overlay}
-              className="gap-1 text-xs"
+              className="gap-1 text-xs max-md:min-h-touch"
             >
               <ShieldAlert size={14} className={overlay ? 'text-status-error' : ''} />
               <span className="hidden sm:inline">Quantum overlay</span>
@@ -290,7 +293,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               onClick={() => setPqcFixed((f) => !f)}
               aria-pressed={pqcFixed}
               disabled={!overlay}
-              className="gap-1 text-xs"
+              className="gap-1 text-xs max-md:min-h-touch"
             >
               <ShieldCheck size={14} className={pqcFixed ? 'text-status-success' : ''} />
               <span className="hidden sm:inline">Apply PQC fixes</span>
@@ -299,13 +302,13 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1 sm:gap-2 -mt-2">
-          <span className="text-[11px] text-muted-foreground mr-1">Clear result goes to:</span>
+          <span className="type-small text-muted-foreground mr-1">Clear result goes to:</span>
           <Button
             variant={shared ? 'ghost' : 'outline'}
             size="sm"
             onClick={() => setShared(false)}
             aria-pressed={!shared}
-            className="gap-1 text-xs h-7"
+            className="gap-1 text-xs h-7 max-md:min-h-touch"
           >
             Data owner only
           </Button>
@@ -315,12 +318,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             onClick={() => setShared(true)}
             aria-pressed={shared}
             disabled={!canShare}
-            title={
-              canShare
-                ? undefined
-                : 'In this flow the data owner decrypts or fuses the result itself and decides what to share.'
-            }
-            className="gap-1 text-xs h-7"
+            className="gap-1 text-xs h-7 max-md:min-h-touch"
           >
             <Share2 size={13} /> Owner + third party
           </Button>
@@ -329,14 +327,17 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             size="sm"
             onClick={() => setPersisted((v) => !v)}
             aria-pressed={persisted}
-            className="gap-1 text-xs h-7 sm:ml-auto"
+            className="gap-1 text-xs h-7 sm:ml-auto max-md:min-h-touch"
           >
             {persisted ? <Database size={13} /> : <HardDrive size={13} />}
             {persisted ? 'Third party stores at rest' : 'Third party keeps RAM only'}
           </Button>
         </div>
+        <GateReason when={!canShare} className="-mt-2">
+          In this flow the data owner decrypts or fuses the result itself and decides what to share.
+        </GateReason>
         {shared && canShare && (
-          <p className="text-[11px] text-status-warning -mt-2">
+          <p className="type-small text-status-warning -mt-2">
             The data owner’s HSM policy also releases the clear result to the third party. It still
             never sees the data, but a result can leak inputs if the function is too revealing or
             queries are unlimited (e.g. averages over tiny groups), so the policy restricts what, to
@@ -405,7 +406,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           </div>
           <HoldingsLegend />
           {overlay && (
-            <div className="flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 text-[10px] text-muted-foreground mt-2">
+            <div className="flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 type-small text-muted-foreground mt-2">
               <LegendSwatch className="bg-primary" label="FHE (lattice, no known quantum break)" />
               {flow.steps.some((s) => s.link === 'stream') && (
                 <LegendSwatch
@@ -466,13 +467,13 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
 
         <KeySizePanel highlighted={stepKeys} />
 
-        <p className="text-[10px] text-muted-foreground leading-snug">
+        <p className="type-small text-muted-foreground leading-snug">
           {MEASURED_BASIS[flow.id] ??
             `Data, compute and FHE key sizes are order-of-magnitude estimates for ${SIZE_BASIS[flow.id]}. They shift by 10× with parameters, library and hardware. ML-KEM and ML-DSA sizes are exact (FIPS 203 / 204; the ML-KEM private key is counted as its 64 B seed, ML-DSA as the expanded 4,032 B key), as are AES sizes (FIPS 197); RSA sizes are typical DER encodings (RFC 8017).`}
         </p>
 
         {flow.measured && (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             <span className="font-semibold text-foreground">
               Measured data behind this scenario:{' '}
             </span>
@@ -497,7 +498,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           variant="ghost"
           onClick={() => selectFlow(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous scenario
         </Button>
@@ -535,9 +536,7 @@ const LaymanPanel: React.FC<{ flow: FheFlow }> = ({ flow }) => (
 
 const InfoCard: React.FC<{ title: string; body: string }> = ({ title, body }) => (
   <div className="rounded-md border border-border bg-card/40 p-3">
-    <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-      {title}
-    </div>
+    <div className="type-eyebrow text-muted-foreground mb-1">{title}</div>
     <p className="text-xs text-foreground/85 leading-snug">{body}</p>
   </div>
 )
@@ -608,7 +607,7 @@ const StepCaption: React.FC<{
         </Button>
         {step.verdict && (
           <span
-            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${VERDICT_TEXT[step.verdict].cls}`}
+            className={`type-small px-1.5 py-0.5 rounded border font-bold ${VERDICT_TEXT[step.verdict].cls}`}
           >
             {VERDICT_TEXT[step.verdict].label}
           </span>
@@ -619,7 +618,7 @@ const StepCaption: React.FC<{
       <EngineStatusLine flow={flow} step={step} />
       <EvidenceLine flow={flow} step={step} />
       {cost && (
-        <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr] gap-x-4 gap-y-1 items-start text-[11px]">
+        <div className="grid grid-cols-1 sm:grid-cols-[auto_auto_1fr] gap-x-4 gap-y-1 items-start type-small">
           <span className="inline-flex items-center gap-1.5">
             <span className="text-muted-foreground">Data</span>
             <Meter level={cost.dataLevel} className="bg-primary" />
@@ -635,7 +634,7 @@ const StepCaption: React.FC<{
         </div>
       )}
       {overlay && wire && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           <span className="font-semibold text-foreground">Wire size: </span>
           {pqcFixed ? wire.pqc : wire.classical}
           {!pqcFixed && <> → after migration: {wire.pqc}</>}
@@ -643,7 +642,7 @@ const StepCaption: React.FC<{
       )}
       {overlay && link && (
         <div
-          className={`text-[11px] rounded border px-2 py-1 inline-flex flex-wrap gap-x-2 ${
+          className={`type-small rounded border px-2 py-1 inline-flex flex-wrap gap-x-2 ${
             !link.threat
               ? 'border-primary/30 text-primary'
               : exposed
@@ -669,7 +668,7 @@ const StepCaption: React.FC<{
 
 /** The implementation and paper every library step in this scenario traces to. */
 const BaselineBox: React.FC<{ flow: FheFlow }> = ({ flow }) => (
-  <div className="rounded-lg border border-border bg-card/40 p-3 text-[11px] leading-relaxed space-y-0.5">
+  <div className="type-small leading-relaxed space-y-0.5">
     <div>
       <span className="font-bold text-foreground">Public baseline: </span>
       <a
@@ -702,7 +701,7 @@ const BaselineBox: React.FC<{ flow: FheFlow }> = ({ flow }) => (
               href={v.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded border border-success/40 bg-success/10 px-1.5 py-0.5 text-[11px] font-medium text-status-success hover:underline"
+              className="rounded border border-success/40 bg-success/10 px-1.5 py-0.5 type-small font-medium text-status-success hover:underline"
             >
               {v.label}
             </a>{' '}
@@ -747,8 +746,7 @@ const ENGINE_BADGE: Record<EngineStatus, string> = {
 /** Small badge: what the engine can do for this step today. */
 export const EngineBadge: React.FC<{ status: EngineStatus }> = ({ status }) => (
   <span
-    title={ENGINE_STATUS_LABELS[status].long}
-    className={`rounded border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap ${ENGINE_BADGE[status]}`}
+    className={`rounded border px-1.5 py-0.5 type-small font-medium whitespace-nowrap ${ENGINE_BADGE[status]}`}
   >
     {ENGINE_STATUS_LABELS[status].short}
   </span>
@@ -769,7 +767,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
     opener.current?.focus()
   }
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center gap-1.5 type-small">
       <span className="text-muted-foreground">Evidence:</span>
       {found.length === 0 ? (
         <span className="text-muted-foreground">not yet measured in a signed record</span>
@@ -784,8 +782,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
               opener.current = e.currentTarget
               setOpenId(openId === v.record.id ? null : v.record.id)
             }}
-            title={`Show the results · ${v.record.producer ?? v.record.library.name} · ${v.record.library.name} ${v.record.library.version} · ${v.record.status} ${v.record.measuredAt}`}
-            className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal"
+            className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 type-small font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal max-md:min-h-touch"
           >
             {v.label}
           </Button>
@@ -803,7 +800,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
 export const EngineStatusLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow, step }) => {
   const status = engineStatusOf(flow, step)
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center gap-1.5 type-small">
       <span className="text-muted-foreground">pqctoday-hsm:</span>
       <EngineBadge status={status} />
       <span className="text-muted-foreground">
@@ -816,7 +813,7 @@ export const EngineStatusLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ 
 /** Library call this step maps to, and whether its HSM placement is a deployment choice. */
 export const StepRef: React.FC<{ step: FlowStep }> = ({ step }) =>
   step.api || step.deployment ? (
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+    <div className="flex flex-wrap items-center gap-1.5 type-small">
       {step.api && (
         <code className="rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-foreground">
           {step.api}
@@ -897,7 +894,7 @@ export const HoldingsList: React.FC<{
   return (
     <div className="space-y-1">
       <p
-        className={`text-[10px] font-medium ${exposedNow ? 'text-status-error' : 'text-status-success'}`}
+        className={`type-small font-medium ${exposedNow ? 'text-status-error' : 'text-status-success'}`}
       >
         {exposedNow
           ? `${exposedNow} secret item(s) are outside an HSM or the data owner’s device.`
@@ -907,12 +904,11 @@ export const HoldingsList: React.FC<{
         const list = holdings[c.id] ?? []
         if (!list.length) return null
         return (
-          <div key={c.id} className="flex flex-wrap items-center gap-1 text-[10px]">
+          <div key={c.id} className="flex flex-wrap items-center gap-1 type-small">
             <span className="text-muted-foreground">{c.label}:</span>
             {list.map((h) => (
               <span
                 key={h.item}
-                title={`${h.label} · ${h.mode}`}
                 className={`rounded border px-1 py-px whitespace-nowrap ${HOLD_STATUS[h.status].chip}`}
               >
                 {h.isNew ? '● ' : ''}
@@ -925,13 +921,29 @@ export const HoldingsList: React.FC<{
           </div>
         )
       })}
+      <Expander compact title="What each item is">
+        <ul className="mt-1 space-y-0.5 type-small text-muted-foreground">
+          {[
+            ...new Map(
+              holdingColumns(flow)
+                .flatMap((c) => holdings[c.id] ?? [])
+                .map((h) => [`${h.item}|${h.mode}|${h.status}`, h] as const)
+            ).values(),
+          ].map((h) => (
+            <li key={`${h.item}|${h.mode}|${h.status}`}>
+              <span className="font-medium text-foreground">{h.short}</span>: {h.label} · {h.mode} ·{' '}
+              {HOLD_STATUS[h.status].tag}
+            </li>
+          ))}
+        </ul>
+      </Expander>
     </div>
   )
 }
 
 /** Legend for trust zones and the holding chips. */
 const HoldingsLegend: React.FC = () => (
-  <div className="flex flex-wrap gap-x-2 gap-y-1 text-[10px] text-muted-foreground mt-2">
+  <div className="flex flex-wrap gap-x-2 gap-y-1 type-small text-muted-foreground mt-2">
     {(Object.keys(ZONE_LABELS) as TrustZone[]).map((z) => (
       <span key={z} className={`rounded border px-1 ${ZONE_CHIP[z]}`}>
         {ZONE_LABELS[z]}
@@ -980,9 +992,7 @@ const CompactStepList: React.FC<{
         return (
           <li key={`${flow.id}-${i}`}>
             {newPhase && (
-              <div
-                className={`text-[10px] font-bold uppercase tracking-wide pt-1 ${PHASE_TEXT[phase]}`}
-              >
+              <div className={`type-eyebrow pt-1 ${PHASE_TEXT[phase]}`}>
                 {phaseNo}. {PHASE_LABELS[phase]}
               </div>
             )}
@@ -991,7 +1001,7 @@ const CompactStepList: React.FC<{
               size="tile"
               onClick={() => onSelect(i)}
               aria-current={i === step ? 'step' : undefined}
-              className={`w-full h-auto min-h-0 gap-0 block text-left font-normal rounded-md border border-l-4 !px-2 !py-1 transition-opacity ${TONE_ROW[tone]} ${
+              className={`w-full h-auto min-h-0 max-md:min-h-touch gap-0 block text-left font-normal rounded-md border border-l-4 !px-2 !py-1 transition-opacity ${TONE_ROW[tone]} ${
                 i === step
                   ? 'bg-card border-border shadow-sm'
                   : i < step
@@ -999,7 +1009,7 @@ const CompactStepList: React.FC<{
                     : 'bg-muted/30 border-dashed border-border'
               }`}
             >
-              <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <div className="flex items-center gap-1.5 type-small text-muted-foreground">
                 <span className={`font-mono font-bold ${TONE_TEXT[tone]}`}>{i + 1}</span>
                 <span className="truncate">
                   {s.from === s.to
@@ -1015,15 +1025,15 @@ const CompactStepList: React.FC<{
                 {s.verdict === 'no' ? '✗ ' : s.verdict === 'ok' ? '✓ ' : ''}
                 {s.label}
                 {s.deployment && (
-                  <span className="ml-1.5 text-[9px] font-medium text-status-warning">
+                  <span className="ml-1.5 type-small font-medium text-status-warning">
                     deployment
                   </span>
                 )}
-                <span className="ml-1.5 text-[9px] font-medium text-muted-foreground">
+                <span className="ml-1.5 type-small font-medium text-muted-foreground">
                   · {ENGINE_STATUS_LABELS[engineStatusOf(flow, s)].short}
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-[10px] text-muted-foreground mt-0.5">
+              <div className="flex items-center gap-3 type-small text-muted-foreground mt-0.5">
                 {cost && (
                   <>
                     <span className="inline-flex items-center gap-1">
@@ -1090,10 +1100,10 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
   const biggest = rows[rows.length - 1]
   const refPct = barPct(RSA2048_PAIR_BYTES)
   return (
-    <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
+    <div className="border-t border-border pt-3 space-y-2">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h4 className="type-block-title">Key sizes, in RSA-2048 key pairs</h4>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           log scale · highlighted = used in this step
         </span>
       </div>
@@ -1104,8 +1114,7 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
           return (
             <li
               key={k.id}
-              title={k.note}
-              className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] items-center gap-x-2 rounded px-1.5 py-0.5 text-[11px] ${
+              className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] items-center gap-x-2 rounded px-1.5 py-0.5 type-small ${
                 on ? 'bg-primary/10 ring-1 ring-primary/40' : ''
               }`}
             >
@@ -1141,12 +1150,33 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
           )
         })}
       </ul>
-      <p className="text-[10px] text-muted-foreground leading-snug">
+      <p className="type-small text-muted-foreground leading-snug">
         The thin line marks one RSA-2048 key pair (~1.5 KB). If that key pair were 1 cm long, the{' '}
         {biggest.label.toLowerCase()} would be about {asDistance(biggest.bytes)} long. The secret
         the HSM must protect is the 32 B seed, smaller than the RSA key it replaces.
       </p>
+      <KeySizeSources rows={rows} />
     </div>
+  )
+}
+
+/** Where each key size comes from, grouped by source (shown on click, not on hover). */
+export const KeySizeSources: React.FC<{
+  rows: readonly { id: string; label: string; note: string }[]
+}> = ({ rows }) => {
+  const bySource = new Map<string, string[]>()
+  for (const k of rows) if (k.note) bySource.set(k.note, [...(bySource.get(k.note) ?? []), k.label])
+  if (bySource.size === 0) return null
+  return (
+    <Expander compact title="Where these sizes come from">
+      <ul className="mt-1 space-y-1 type-small text-muted-foreground">
+        {[...bySource].map(([note, labels]) => (
+          <li key={note}>
+            <span className="font-medium text-foreground">{labels.join(', ')}</span>: {note}
+          </li>
+        ))}
+      </ul>
+    </Expander>
   )
 }
 
@@ -1274,7 +1304,7 @@ const SequenceDiagram: React.FC<{
   let phaseNo = 0
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <svg
         viewBox={`0 0 ${VB_W} ${height}`}
         className="w-full h-auto"
@@ -1314,7 +1344,7 @@ const SequenceDiagram: React.FC<{
               <text
                 x={x1 + 6}
                 y={ZONE_Y + 11}
-                className={`${ZONE_STYLE[z.zone].text} text-[9px] font-bold`}
+                className={`${ZONE_STYLE[z.zone].text} type-small font-bold`}
               >
                 {ZONE_LABELS[z.zone].length * 5.2 + 12 < x2 - x1
                   ? ZONE_LABELS[z.zone]
@@ -1385,7 +1415,7 @@ const SequenceDiagram: React.FC<{
           x={LANES_W - 4}
           y={HOLD_Y + 9}
           textAnchor="end"
-          className={`${exposedNow ? 'fill-destructive' : 'fill-success'} text-[9px] font-semibold`}
+          className={`${exposedNow ? 'fill-destructive' : 'fill-success'} type-small font-semibold`}
         >
           {exposedNow
             ? `${exposedNow} secret item(s) exposed`
@@ -1396,12 +1426,7 @@ const SequenceDiagram: React.FC<{
             const x = xs[i] - chipW / 2 // eslint-disable-line security/detect-object-injection
             const y = HOLD_Y + HOLD_TITLE + k * (CHIP_H + CHIP_GAP)
             return (
-              <motion.g
-                key={`hold-${c.id}-${h.item}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              >
+              <g key={`hold-${c.id}-${h.item}`}>
                 <title>{`${h.label} · ${h.mode} · ${HOLD_STATUS[h.status].tag}`}</title>
                 <rect
                   x={x}
@@ -1421,7 +1446,7 @@ const SequenceDiagram: React.FC<{
                       ? ' · released'
                       : ''}
                 </text>
-              </motion.g>
+              </g>
             )
           })
         )}
@@ -1441,7 +1466,7 @@ const SequenceDiagram: React.FC<{
                 className="stroke-border"
                 strokeDasharray="2 3"
               />
-              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} text-[9px] font-bold uppercase`}>
+              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} type-eyebrow text-[9px]`}>
                 {`${phaseNo}. ${PHASE_LABELS[p]}`}
               </text>
             </g>
@@ -1469,13 +1494,7 @@ const SequenceDiagram: React.FC<{
             const w = Math.max(70, label.length * 5.6 + 18)
             const x = Math.min(Math.max(xOf(s.from), w / 2 + 22), LANES_W - w / 2 - 4)
             return (
-              <motion.g
-                key={`${flow.id}-${i}`}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity, scale: 1 }}
-                transition={{ duration: 0.35 }}
-                style={{ transformOrigin: `${x}px ${y}px` }}
-              >
+              <g key={`${flow.id}-${i}`} opacity={opacity}>
                 <rect
                   x={x - w / 2}
                   y={y - 11}
@@ -1500,7 +1519,7 @@ const SequenceDiagram: React.FC<{
                   </text>
                 )}
                 <StepNumber x={x - w / 2 - 10} y={y} n={i + 1} tone={tone} />
-              </motion.g>
+              </g>
             )
           }
 
@@ -1510,13 +1529,8 @@ const SequenceDiagram: React.FC<{
           const mid = (x1 + x2) / 2
           const third = shared && s.shareWith ? xOf(s.shareWith) : null
           return (
-            <motion.g
-              key={`${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.25 }}
-            >
-              <motion.line
+            <g key={`${flow.id}-${i}`} opacity={opacity}>
+              <line
                 x1={x1 + dir * 4}
                 y1={y}
                 x2={x2 - dir * 4}
@@ -1525,9 +1539,6 @@ const SequenceDiagram: React.FC<{
                 strokeWidth={isCurrent ? 2.2 : 1.4}
                 strokeDasharray={s.verdict === 'no' ? '5 4' : undefined}
                 markerEnd={`url(#fhehsm-arrow-${tone})`}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5 }}
               />
               <text
                 x={mid}
@@ -1566,7 +1577,7 @@ const SequenceDiagram: React.FC<{
                 </g>
               )}
               <StepNumber x={Math.min(x1, x2) - 12} y={y} n={i + 1} tone={tone} />
-            </motion.g>
+            </g>
           )
         })}
 
@@ -1607,12 +1618,7 @@ const SequenceDiagram: React.FC<{
           const st = data[i] // eslint-disable-line security/detect-object-injection
           const opacity = i === step ? 1 : i < step ? 0.45 : 0.15
           return (
-            <motion.g
-              key={`state-${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.3 }}
-            >
+            <g key={`state-${flow.id}-${i}`} opacity={opacity}>
               <rect
                 x={STATE_X}
                 y={y - 8}
@@ -1625,24 +1631,19 @@ const SequenceDiagram: React.FC<{
                 x={STATE_X + COL_W / 2}
                 y={y + 3}
                 textAnchor="middle"
-                className={`${STATE_STYLE[st].text} text-[8px] font-semibold`}
+                className={`${STATE_STYLE[st].text} type-small font-semibold`}
               >
                 {st === 'encrypted' ? '🔒 ' : ''}
                 {DATA_STATE_LABELS[st]}
               </text>
-            </motion.g>
+            </g>
           )
         })}
         {costs.map((cst, i) => {
           const y = ys[i] // eslint-disable-line security/detect-object-injection
           const opacity = i === step ? 1 : i < step ? 0.45 : 0.15
           return (
-            <motion.g
-              key={`cost-${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.3 }}
-            >
+            <g key={`cost-${flow.id}-${i}`} opacity={opacity}>
               {[
                 { x: DATA_X, level: cst.dataLevel, text: cst.dataShort, fill: 'fill-primary' },
                 {
@@ -1661,26 +1662,24 @@ const SequenceDiagram: React.FC<{
                     rx={2}
                     className="fill-muted"
                   />
-                  <motion.rect
+                  <rect
                     x={col.x}
                     y={y - 10}
                     height={6}
                     rx={2}
                     className={col.fill}
-                    initial={{ width: 0 }}
-                    animate={{ width: (COL_W * col.level) / 4 }}
-                    transition={{ duration: 0.5 }}
+                    width={(COL_W * col.level) / 4}
                   />
                   <text x={col.x} y={y + 7} className="fill-foreground text-[9px] font-medium">
                     {col.text}
                   </text>
                 </g>
               ))}
-            </motion.g>
+            </g>
           )
         })}
       </svg>
-    </MotionConfig>
+    </>
   )
 }
 

@@ -81,7 +81,7 @@ export const ClaimSorter: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground block">
+                    <span className="type-small text-muted-foreground block">
                       Maturity classification
                     </span>
                     <div
@@ -106,7 +106,7 @@ export const ClaimSorter: React.FC = () => {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground block">Target scope</span>
+                    <span className="type-small text-muted-foreground block">Target scope</span>
                     <div
                       className="flex flex-wrap gap-1.5"
                       role="group"

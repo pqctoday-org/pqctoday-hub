@@ -101,7 +101,7 @@ export const ExportControlClassifier: React.FC = () => {
           <Globe size={16} className="text-primary" />
           <h3 className="type-block-title">Export to {destination.country}</h3>
           <span
-            className={`ml-auto px-3 py-1 rounded-full text-xs font-bold border ${LICENSE_EASE_COLORS[destination.licenseEase]}`}
+            className={`ml-auto px-3 py-1 rounded-full type-chip border ${LICENSE_EASE_COLORS[destination.licenseEase]}`}
           >
             {destination.licenseEase.charAt(0).toUpperCase() + destination.licenseEase.slice(1)}
           </span>
@@ -177,7 +177,7 @@ export const ExportControlClassifier: React.FC = () => {
                   <td className="py-2 px-3 text-muted-foreground">{dest.alliance}</td>
                   <td className="text-center py-2 px-3">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
+                      className={`px-2 py-0.5 rounded type-chip border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
                     >
                       {dest.licenseEase}
                     </span>

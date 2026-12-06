@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { StepStrip, WizardFooter } from '@/components/grammar'
+import { LearningFrame, StepStrip, WizardFooter } from '@/components/grammar'
 import { useToolStepParam } from '@/components/Playground/toolFrame/toolAddress'
 import { ExternalLink } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -9,6 +9,13 @@ import { KeyGenStep } from './workshop/KeyGenStep'
 import { CmpInitialReq } from './workshop/CmpInitialReq'
 import { EstSimpleEnroll } from './workshop/EstSimpleEnroll'
 import { CmpKemKeyUpdate } from './workshop/CmpKemKeyUpdate'
+import { WORKSHOP_STEPS } from './constants'
+
+/** The Learn lesson's frame for a step, drawn under the same step here. */
+const StepFrame: React.FC<{ id: string }> = ({ id }) => {
+  const frame = WORKSHOP_STEPS.find((s) => s.id === id)?.frame
+  return frame ? <LearningFrame {...frame} /> : null
+}
 
 const steps = [
   { id: 'key', label: 'Generate end-entity key' },
@@ -53,16 +60,19 @@ export const PKIEnrollmentPlayground: React.FC = () => {
             setEeKeyPem(key)
           }}
         />
+        <StepFrame id="keygen" />
       </section>
 
       <section hidden={step !== 1} className="space-y-3">
         <h2 className="type-section-title">Step 2 — CMP Initial Request (ML-DSA signed)</h2>
         <CmpInitialReq eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
+        <StepFrame id="cmp-ir" />
       </section>
 
       <section hidden={step !== 2} className="space-y-3">
         <h2 className="type-section-title">Step 3 — EST simpleenroll (RFC 7030)</h2>
         <EstSimpleEnroll eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
+        <StepFrame id="est-enroll" />
       </section>
 
       <section hidden={step !== 3} className="space-y-3">
@@ -70,6 +80,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
           Step 4 — CMP KEM Key Update (RFC 9810 / RFC 9883 encrCert POP)
         </h2>
         <CmpKemKeyUpdate />
+        <StepFrame id="cmp-kur" />
       </section>
 
       <WizardFooter

@@ -700,7 +700,7 @@ export const EntropyEvidenceLab: FC = () => {
                 aria-current={i === screen ? 'step' : undefined}
                 disabled={!canGo(i)}
                 onClick={() => setScreen(i)}
-                className={`text-xs ${i === screen ? SELECTED : ''}`}
+                className={`text-xs ${i === screen ? SELECTED : ''} max-md:min-h-touch`}
               >
                 {i + 1}. {sc.title}
               </Button>

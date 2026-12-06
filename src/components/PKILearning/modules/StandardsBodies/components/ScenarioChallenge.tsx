@@ -94,10 +94,10 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               variant="ghost"
               key={s.id}
               onClick={() => setCurrentIdx(idx)}
-              className={`w-9 h-9 rounded-full border-2 text-sm font-bold transition-colors flex items-center justify-center
+              className={`max-md:min-h-touch max-md:min-w-touch w-9 h-9 rounded-full border-2 text-sm font-bold transition-colors flex items-center justify-center
                 ${
                   isCurrent
-                    ? 'border-primary text-primary shadow-[0_0_12px_hsl(var(--primary)/0.3)]'
+                    ? 'border-primary text-primary'
                     : ans.submitted && ans.correct
                       ? 'border-status-success text-status-success bg-status-success/10'
                       : ans.submitted && !ans.correct
@@ -115,7 +115,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
       <div className="space-y-5">
         {/* Situation */}
         <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-1.5">
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          <div className="type-eyebrow text-muted-foreground">
             Scenario {currentIdx + 1} of {WORKSHOP_SCENARIOS.length}
           </div>
           <p className="text-sm text-foreground leading-relaxed">{scenario.situation}</p>
@@ -261,9 +261,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
 
             {/* Detailed explanation */}
             <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-1.5">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Detailed Explanation
-              </div>
+              <div className="type-eyebrow text-muted-foreground">Detailed Explanation</div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {scenario.detailedExplanation}
               </p>
@@ -273,7 +271,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               <Button
                 variant="ghost"
                 onClick={resetAnswer}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
+                className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
               >
                 Try again
               </Button>
@@ -296,7 +294,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               : 'bg-muted/50 border-border'
           }`}
         >
-          <div className="text-lg font-bold text-foreground mb-1">
+          <div className="type-block-title mb-1">
             {correctCount} / {WORKSHOP_SCENARIOS.length} Scenarios Correct
           </div>
           {correctCount === WORKSHOP_SCENARIOS.length ? (

@@ -47,7 +47,7 @@ export const BYOKKeyDesigner: React.FC = () => {
               variant="ghost"
               key={arch.id}
               onClick={() => setSelectedPatternId(arch.id)}
-              className={`text-left rounded-lg border p-4 transition-all ${
+              className={`max-md:min-h-touch text-left rounded-lg border p-4 transition-all ${
                 isSelected
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-muted/20 hover:bg-muted/40'

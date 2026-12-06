@@ -18,7 +18,7 @@ function Field({
   max?: number
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-sm">
+    <label className="flex items-center justify-between gap-3 text-sm max-md:min-h-touch">
       <span className="text-foreground">{label}</span>
       <input
         type="number"

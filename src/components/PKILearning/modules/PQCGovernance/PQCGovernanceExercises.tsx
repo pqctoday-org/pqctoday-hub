@@ -109,7 +109,7 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                   <div className="flex items-center gap-2 mb-2">
                     <h3 className="type-block-title">{exercise.title}</h3>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                     >
                       {exercise.badge}
                     </span>
@@ -135,7 +135,7 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                 open={isOpen}
                 onOpenChange={() => toggleRubric(exercise.id)}
               >
-                <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
+                <div className="space-y-2">
                   <div className="text-xs font-semibold text-foreground">
                     Executive Decision Checklist
                   </div>

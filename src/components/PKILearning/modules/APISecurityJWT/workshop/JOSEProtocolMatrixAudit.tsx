@@ -844,19 +844,16 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             const d = joseRow.dimensions[dim]
             return (
               <div key={dim} className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
-                  {dim}
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">{dim}</div>
                 <div className="text-sm font-bold text-foreground capitalize">{d.value}</div>
-                <div className="text-[10px] text-muted-foreground mt-1">
+                <div className="type-small text-muted-foreground mt-1">
                   {(d.refs ?? []).map((r) => (
                     <a
                       key={r.id}
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={r.id}
-                      className="text-primary underline block truncate"
+                      className="text-primary underline block break-words"
                     >
                       {r.id}
                     </a>
@@ -866,7 +863,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             )
           })}
         </div>
-        <div className="mt-3 text-[11px] text-muted-foreground">
+        <div className="mt-3 type-small text-muted-foreground">
           {joseRow.latestDraft.length} active drafts · {joseRow.ossLibraries.length} OSS libraries ·{' '}
           {joseRow.commercialLibraries.length} commercial · {joseRow.liveDeployments?.length ?? 0}{' '}
           live deployments
@@ -1147,7 +1144,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
                       <td className="p-2 font-medium text-foreground">{l.rowName}</td>
                       <td className="p-2">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                          className={`type-chip px-1.5 py-0.5 rounded border ${
                             l.pqcSupport === 'full'
                               ? 'bg-success/20 text-success border-success/50'
                               : l.pqcSupport === 'partial'
@@ -1184,10 +1181,10 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
               {report.proposedPatch.deltas.length} dimension{' '}
               {report.proposedPatch.deltas.length === 1 ? 'delta' : 'deltas'})
             </h4>
-            <pre className="text-[11px] font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto max-h-72">
+            <pre className="type-code font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto max-h-72">
               {JSON.stringify(report.proposedPatch, null, 2)}
             </pre>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Covers <code className="text-foreground/80">pureSig</code> (via RFC 9964) and{' '}
               <code className="text-foreground/80">hybridSig</code> (via
               draft-ietf-jose-pq-composite-sigs). The maintainers apply this patch with their

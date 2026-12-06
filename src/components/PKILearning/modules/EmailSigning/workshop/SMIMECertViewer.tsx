@@ -25,7 +25,7 @@ export const SMIMECertViewer: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setViewMode('comparison')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             viewMode === 'comparison'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -36,7 +36,7 @@ export const SMIMECertViewer: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setViewMode('extensions')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             viewMode === 'extensions'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -65,25 +65,23 @@ export const SMIMECertViewer: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-primary" />
                     <span className="font-bold text-foreground text-sm">{ext.name}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">({ext.oid})</span>
+                    <span className="font-mono type-code text-muted-foreground">({ext.oid})</span>
                   </div>
                   {ext.critical && (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                    <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                       CRITICAL
                     </span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mb-2">{ext.description}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="bg-muted/50 rounded p-2 border border-border">
-                    <div className="text-[10px] font-bold text-primary mb-1">For Signing</div>
-                    <p className="text-[10px] font-mono text-foreground/80">{ext.signingValue}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+                  <div>
+                    <div className="type-small font-bold text-primary mb-1">For Signing</div>
+                    <p className="type-code font-mono text-foreground/80">{ext.signingValue}</p>
                   </div>
-                  <div className="bg-muted/50 rounded p-2 border border-border">
-                    <div className="text-[10px] font-bold text-secondary mb-1">For Encryption</div>
-                    <p className="text-[10px] font-mono text-foreground/80">
-                      {ext.encryptionValue}
-                    </p>
+                  <div className="pt-2 sm:pt-0 sm:pl-2">
+                    <div className="type-small font-bold text-secondary mb-1">For Encryption</div>
+                    <p className="type-code font-mono text-foreground/80">{ext.encryptionValue}</p>
                   </div>
                 </div>
               </div>
@@ -117,15 +115,6 @@ export const SMIMECertViewer: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Key takeaway:</strong> Inspect the applicable certificate profile, message
-          attributes and peer capabilities with your production tools. A capabilities advertisement
-          alone does not establish usable algorithm support or successful interoperability.
-        </p>
-      </div>
     </div>
   )
 }

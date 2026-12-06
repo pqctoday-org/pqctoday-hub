@@ -6,14 +6,18 @@ import { getStandard } from '@/data/standardsRegistry'
 import { SOURCE_CLAIMS, type SourceClaimId } from '../data/sourceClaims'
 
 /** A sentence the lesson makes about a named document, with the document edition and place it rests on. */
-export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, chip }) => {
+export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boolean }> = ({
+  id,
+  chip,
+  ruled = true,
+}) => {
   // eslint-disable-next-line security/detect-object-injection
   const claim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       {chip ? (
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold mb-1 bg-primary/10 text-primary border-primary/30">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
           {chip}
         </span>
       ) : null}

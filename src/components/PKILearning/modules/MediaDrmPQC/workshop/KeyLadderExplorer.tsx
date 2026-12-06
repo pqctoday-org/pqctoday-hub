@@ -103,7 +103,7 @@ export const KeyLadderExplorer = () => {
                   selected.id === r.id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <span className="mt-0.5 text-muted-foreground">
                   {r.kind === 'public-key' ? <FileSignature size={16} /> : <Lock size={16} />}
@@ -127,19 +127,15 @@ export const KeyLadderExplorer = () => {
         <p className="text-sm text-muted-foreground">{selected.what}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Primitive</dt>
+            <dt className="type-eyebrow text-muted-foreground">Primitive</dt>
             <dd className="mt-1 text-foreground">{selected.primitive}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Where the specification says it
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">Where the specification says it</dt>
             <dd className="mt-1 text-foreground">{selected.where}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              NIST IR 8547 table
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">NIST IR 8547 table</dt>
             <dd className="mt-1 text-foreground">
               {selected.nistTable ??
                 'Not a signature or key-establishment scheme; not in Table 2 or Table 4'}

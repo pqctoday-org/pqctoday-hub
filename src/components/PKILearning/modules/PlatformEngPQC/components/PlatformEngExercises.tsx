@@ -124,7 +124,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
         <div key={scenario.id} className="glass-panel p-6 space-y-4">
           <div className="flex items-start gap-3">
             <div
-              className={`text-[10px] px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
+              className={`type-small px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
             >
               {scenario.badge}
             </div>
@@ -155,7 +155,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
               if (onSetWorkshopConfig) onSetWorkshopConfig(scenario.config)
               onNavigateToWorkshop()
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
           >
             <Play size={14} />
             Open Step {scenario.config.step + 1}

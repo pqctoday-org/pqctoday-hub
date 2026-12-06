@@ -103,7 +103,7 @@ export const CombinerComparison: React.FC = () => (
               <td className="py-1.5 pr-3 font-semibold text-foreground">{r.design}</td>
               <td className="py-1.5 pr-3">
                 {r.combines.startsWith('SHA3-256(') ? (
-                  <code className="text-[10px] break-words">{r.combines}</code>
+                  <code className="type-small break-words">{r.combines}</code>
                 ) : (
                   r.combines
                 )}

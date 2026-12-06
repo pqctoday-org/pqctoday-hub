@@ -104,7 +104,7 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -117,7 +117,7 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleStartExercise(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Start Exercise
               </Button>

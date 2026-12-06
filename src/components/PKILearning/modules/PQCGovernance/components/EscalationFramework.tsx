@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
-import { ChevronDown, ChevronRight, AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
+import { AccordionGroup } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import {
   ESCALATION_TIERS,
@@ -109,14 +110,14 @@ export const EscalationFramework: React.FC = () => {
         <Button
           variant={activeView === 'tiers' ? 'gradient' : 'ghost'}
           onClick={() => setActiveView('tiers')}
-          className="px-4 py-2 text-sm font-medium rounded-lg"
+          className="px-4 py-2 text-sm font-medium rounded-lg max-md:min-h-touch"
         >
           Escalation Tiers
         </Button>
         <Button
           variant={activeView === 'exception' ? 'gradient' : 'ghost'}
           onClick={() => setActiveView('exception')}
-          className="px-4 py-2 text-sm font-medium rounded-lg"
+          className="px-4 py-2 text-sm font-medium rounded-lg max-md:min-h-touch"
         >
           Exception Request Builder
         </Button>
@@ -130,86 +131,67 @@ export const EscalationFramework: React.FC = () => {
             define who owns each class of PQC governance conflict.
           </p>
 
-          {ESCALATION_TIERS.map((tier) => {
-            const isOpen = expandedTier === tier.tier
-            return (
-              <div
-                key={tier.tier}
-                className="glass-panel rounded-lg overflow-hidden border border-border"
-              >
-                <Button
-                  variant="ghost"
-                  className="whitespace-normal w-full flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors h-auto rounded-none"
-                  onClick={() => setExpandedTier(isOpen ? null : tier.tier)}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold border border-primary/40 shrink-0">
+          <AccordionGroup
+            title="Escalation tiers"
+            hideTitle
+            mountClosed={false}
+            openId={expandedTier === null ? null : String(expandedTier)}
+            onOpenChange={(id) => setExpandedTier(id === null ? null : Number(id))}
+            items={ESCALATION_TIERS.map((tier) => ({
+              id: String(tier.tier),
+              title: (
+                <span className="flex items-center justify-between gap-3 whitespace-normal">
+                  <span className="flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold border border-primary/40 shrink-0">
                       T{tier.tier}
+                    </span>
+                    <span>
+                      <span className="font-semibold text-foreground">{tier.name}</span>
+                      <span className="text-muted-foreground text-sm font-normal ml-2">
+                        — {tier.owner}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="text-xs font-normal text-muted-foreground hidden sm:flex items-center gap-1">
+                    <Clock size={12} />
+                    {tier.resolutionTimelineDays}d SLA
+                  </span>
+                </span>
+              ),
+              content: (
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <p className="type-eyebrow text-muted-foreground mb-2">Trigger Examples</p>
+                    <ul className="space-y-1">
+                      {tier.triggerExamples.map((ex, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
+                          <AlertTriangle
+                            size={12}
+                            className="text-status-warning mt-0.5 shrink-0"
+                          />
+                          {ex}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="type-eyebrow text-muted-foreground mb-1">Resolution SLA</p>
+                      <p className="text-sm font-medium text-foreground">
+                        {tier.resolutionTimelineDays} calendar days
+                      </p>
                     </div>
                     <div>
-                      <span className="font-semibold text-foreground">{tier.name}</span>
-                      <span className="text-muted-foreground text-sm ml-2">— {tier.owner}</span>
+                      <p className="type-eyebrow text-muted-foreground mb-1">Escalates To</p>
+                      <p className="text-sm font-medium text-foreground">
+                        {tier.escalatesTo ?? 'Board of Directors (final)'}
+                      </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground hidden sm:flex items-center gap-1">
-                      <Clock size={12} />
-                      {tier.resolutionTimelineDays}d SLA
-                    </span>
-                    {isOpen ? (
-                      <ChevronDown size={16} className="text-muted-foreground" />
-                    ) : (
-                      <ChevronRight size={16} className="text-muted-foreground" />
-                    )}
-                  </div>
-                </Button>
-
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-2 border-t border-border space-y-4">
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                          Trigger Examples
-                        </p>
-                        <ul className="space-y-1">
-                          {tier.triggerExamples.map((ex, i) => (
-                            <li
-                              key={i}
-                              className="flex items-start gap-2 text-sm text-foreground/80"
-                            >
-                              <AlertTriangle
-                                size={12}
-                                className="text-status-warning mt-0.5 shrink-0"
-                              />
-                              {ex}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="space-y-3">
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                            Resolution SLA
-                          </p>
-                          <p className="text-sm font-medium text-foreground">
-                            {tier.resolutionTimelineDays} calendar days
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                            Escalates To
-                          </p>
-                          <p className="text-sm font-medium text-foreground">
-                            {tier.escalatesTo ?? 'Board of Directors (final)'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+                </div>
+              ),
+            }))}
+          />
         </div>
       )}
 
@@ -239,7 +221,7 @@ export const EscalationFramework: React.FC = () => {
                   value={exState.systemName}
                   onChange={(e) => setExState((prev) => ({ ...prev, systemName: e.target.value }))}
                   placeholder="e.g., Payment Gateway v2"
-                  className="w-full bg-muted border border-input rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full bg-muted border border-input rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary max-md:min-h-touch"
                 />
               </div>
               <div>
@@ -257,7 +239,7 @@ export const EscalationFramework: React.FC = () => {
                     setExState((prev) => ({ ...prev, exceptionOwner: e.target.value }))
                   }
                   placeholder="e.g., Payments Engineering Lead"
-                  className="w-full bg-muted border border-input rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full bg-muted border border-input rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary max-md:min-h-touch"
                 />
               </div>
             </div>
@@ -284,17 +266,14 @@ export const EscalationFramework: React.FC = () => {
                         : rating
                     : rating
                 return (
-                  <div
-                    key={criterion.id}
-                    className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border"
-                  >
+                  <div key={criterion.id} className="flex items-start gap-3 py-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-sm font-medium text-foreground">
                           {criterion.label}
                         </span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${
+                          className={`type-chip px-1.5 py-0.5 rounded border ${
                             criterion.weight === 'high'
                               ? 'bg-status-error/10 text-status-error border-status-error/30'
                               : criterion.weight === 'medium'
@@ -310,7 +289,7 @@ export const EscalationFramework: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => cycleRatingForCriterion(criterion.id)}
-                      className={`shrink-0 px-3 py-1.5 h-auto rounded border text-xs font-bold transition-colors ${RATING_COLORS[riskRating]}`}
+                      className={`max-md:min-h-touch shrink-0 px-3 py-1.5 h-auto rounded border text-xs font-bold transition-colors ${RATING_COLORS[riskRating]}`}
                     >
                       {RATING_LABELS[rating]}
                     </Button>
@@ -331,7 +310,7 @@ export const EscalationFramework: React.FC = () => {
                     key={control.id}
                     variant="ghost"
                     onClick={() => toggleControl(control.id)}
-                    className={`text-left p-3 h-auto min-w-0 w-full whitespace-normal rounded-lg border transition-colors justify-start ${
+                    className={`max-md:min-h-touch text-left p-3 h-auto min-w-0 w-full whitespace-normal rounded-lg border transition-colors justify-start ${
                       selected
                         ? 'bg-primary/10 border-primary/40'
                         : 'bg-muted/30 border-border hover:bg-muted/50'
@@ -364,7 +343,7 @@ export const EscalationFramework: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={resetException}
-                className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 h-auto"
+                className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 h-auto max-md:min-h-touch"
               >
                 Reset
               </Button>

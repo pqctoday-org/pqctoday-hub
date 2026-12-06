@@ -183,9 +183,9 @@ export const PharmaIPCalculator: React.FC = () => {
           onChange={(e) =>
             setBaseYear(Math.round(Number(e.target.value)) || PHARMA_SAMPLE_BASE_YEAR)
           }
-          className="h-9 text-sm font-mono w-32"
+          className="h-9 text-sm font-mono w-32 max-md:min-h-touch"
         />
-        <p className="text-[11px] text-muted-foreground mt-1">
+        <p className="type-small text-muted-foreground mt-1">
           Confidentiality years are counted from this year. It is an input you can edit, not
           today&apos;s date, so the results do not change as the calendar moves.
         </p>
@@ -202,7 +202,10 @@ export const PharmaIPCalculator: React.FC = () => {
           {pipeline.map((compound) => {
             const option = getKeyProtectionOption(compound.keyProtection)
             return (
-              <div key={compound.id} className="rounded-lg border border-border bg-muted/20 p-3">
+              <div
+                key={compound.id}
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                   <div>
                     <label
@@ -218,7 +221,7 @@ export const PharmaIPCalculator: React.FC = () => {
                       onChange={(e) =>
                         updateCompound(compound.id, { compoundName: e.target.value })
                       }
-                      className="h-9 text-sm"
+                      className="h-9 text-sm max-md:min-h-touch"
                       maxLength={20}
                     />
                   </div>
@@ -241,7 +244,7 @@ export const PharmaIPCalculator: React.FC = () => {
                           commercialValueM: Math.max(0, Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
 
@@ -267,14 +270,14 @@ export const PharmaIPCalculator: React.FC = () => {
                       size="sm"
                       onClick={() => removeCompound(compound.id)}
                       aria-label={`Remove ${compound.compoundName || 'compound'}`}
-                      className="text-status-error hover:text-status-error h-9"
+                      className="text-status-error hover:text-status-error h-9 max-md:min-h-touch max-md:min-w-touch"
                       disabled={pipeline.length <= 1}
                     >
                       <Trash2 size={14} aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-2">{option.explanation}</p>
+                <p className="type-small text-muted-foreground mt-2">{option.explanation}</p>
 
                 {/* Dates: confidentiality is separate from patent and exclusivity */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
@@ -296,7 +299,7 @@ export const PharmaIPCalculator: React.FC = () => {
                           confidentialityYearsRemaining: Math.max(0, Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div>
@@ -318,7 +321,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             Math.round(Number(e.target.value)) || compound.patentExpiryYear,
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div>
@@ -341,11 +344,11 @@ export const PharmaIPCalculator: React.FC = () => {
                             e.target.value === '' ? null : Math.round(Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   A patent expiring does not end confidentiality, and confidentiality ending does
                   not end a patent. Only &quot;confidentiality years remaining&quot; feeds the
                   result.
@@ -365,7 +368,7 @@ export const PharmaIPCalculator: React.FC = () => {
                         <div className="sm:col-span-5">
                           <label
                             htmlFor={`step-name-${step.id}`}
-                            className="block text-[11px] text-muted-foreground mb-0.5"
+                            className="block type-small text-muted-foreground mb-0.5"
                           >
                             {`Step ${idx + 1} name for ${compound.compoundName}`}
                           </label>
@@ -376,14 +379,14 @@ export const PharmaIPCalculator: React.FC = () => {
                             onChange={(e) =>
                               updateStep(compound.id, step.id, { name: e.target.value })
                             }
-                            className="h-8 text-xs"
+                            className="h-8 text-xs max-md:min-h-touch"
                             maxLength={40}
                           />
                         </div>
                         <div className="sm:col-span-2">
                           <label
                             htmlFor={`step-years-${step.id}`}
-                            className="block text-[11px] text-muted-foreground mb-0.5"
+                            className="block type-small text-muted-foreground mb-0.5"
                           >
                             {`Step ${idx + 1} years for ${compound.compoundName}`}
                           </label>
@@ -399,10 +402,10 @@ export const PharmaIPCalculator: React.FC = () => {
                                 years: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="h-8 text-xs font-mono"
+                            className="h-8 text-xs font-mono max-md:min-h-touch"
                           />
                         </div>
-                        <label className="sm:col-span-4 flex items-center gap-1.5 text-[11px] text-foreground/80 h-8">
+                        <label className="sm:col-span-4 flex items-center gap-1.5 type-small text-foreground/80 h-8 max-md:min-h-touch">
                           <input
                             type="checkbox"
                             checked={step.disclosedRecordAllowsSkip}
@@ -422,7 +425,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             size="sm"
                             onClick={() => removeStep(compound.id, step.id)}
                             aria-label={`Remove step ${idx + 1} of ${compound.compoundName}`}
-                            className="text-status-error hover:text-status-error h-8"
+                            className="text-status-error hover:text-status-error h-8 max-md:min-h-touch max-md:min-w-touch"
                           >
                             <Trash2 size={12} aria-hidden="true" />
                           </Button>
@@ -482,9 +485,9 @@ export const PharmaIPCalculator: React.FC = () => {
           step={1}
           value={crqcYear}
           onChange={(e) => setCrqcYear(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+        <div className="flex justify-between type-small text-muted-foreground mt-1">
           <span>2028 (aggressive)</span>
           <span>2035 (consensus)</span>
           <span>2042 (conservative)</span>
@@ -514,24 +517,24 @@ export const PharmaIPCalculator: React.FC = () => {
                       {compound.compoundName}
                     </span>
                     {tied && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error">
+                      <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error">
                         <AlertTriangle size={10} />
                         Vulnerable path
                       </span>
                     )}
-                    <span className="text-[10px] rounded px-1.5 py-0.5 bg-muted text-muted-foreground font-medium">
+                    <span className="type-small rounded px-1.5 py-0.5 bg-muted text-muted-foreground font-medium">
                       {getKeyProtectionOption(compound.keyProtection).label}
                     </span>
                   </div>
                   <div className="flex items-center gap-4 text-sm">
                     <div className="text-right">
-                      <div className="text-[10px] text-muted-foreground">Total value</div>
+                      <div className="type-small text-muted-foreground">Total value</div>
                       <div className="font-mono text-foreground">
                         {formatMillions(result.totalValueM)}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="type-small text-muted-foreground">
                         Tied to vulnerable path
                       </div>
                       <div
@@ -543,14 +546,14 @@ export const PharmaIPCalculator: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[10px] text-muted-foreground">Confidential until</div>
+                      <div className="type-small text-muted-foreground">Confidential until</div>
                       <div className="font-mono text-foreground">
                         {result.confidentialityEndYear}
                       </div>
                     </div>
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   {STATUS_TEXT[result.status]}. Patent expiry {result.patentExpiryYear}
                   {result.exclusivityEndYear !== null
                     ? `, exclusivity ends ${result.exclusivityEndYear}`
@@ -580,7 +583,7 @@ export const PharmaIPCalculator: React.FC = () => {
             </span>
           </div>
           {portfolio.compoundsPathUnknown > 0 && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               {portfolio.compoundsPathUnknown} compound(s) have no key protection specified and are
               not included in the vulnerable-path figure.
             </p>
@@ -628,34 +631,26 @@ export const PharmaIPCalculator: React.FC = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Total Value
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Total Value</div>
             <div className="type-stat mt-1">{formatMillions(portfolio.totalValueM)}</div>
           </div>
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Tied to Vulnerable Path
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Tied to Vulnerable Path</div>
             <div className="type-stat mt-1">{formatMillions(portfolio.valueOnVulnerablePathM)}</div>
             {portfolio.compoundsPathUnknown > 0 && (
-              <div className="text-[10px] text-muted-foreground mt-1">
+              <div className="type-small text-muted-foreground mt-1">
                 plus {portfolio.compoundsPathUnknown} not determined
               </div>
             )}
           </div>
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Compounds on Vulnerable Path
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Compounds on Vulnerable Path</div>
             <div className="type-stat mt-1">
               {portfolio.compoundsOnVulnerablePath}/{pipeline.length}
             </div>
           </div>
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              R&amp;D Years Omittable
-            </div>
+            <div className="type-eyebrow text-muted-foreground">R&amp;D Years Omittable</div>
             <div className="type-stat mt-1">{portfolio.rdYearsSaved}</div>
           </div>
         </div>

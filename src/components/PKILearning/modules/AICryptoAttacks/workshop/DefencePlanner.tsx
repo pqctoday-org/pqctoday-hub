@@ -78,19 +78,17 @@ export const DefencePlanner: React.FC = () => {
                 variant="ghost"
                 onClick={() => toggleOption(opt.id)}
                 aria-pressed={active}
-                className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
+                className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
                   active
                     ? 'bg-primary/10 border-primary/50'
                     : 'bg-card border-border hover:bg-muted/60'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-                    {opt.layer}
-                  </span>
+                  <span className="type-eyebrow text-primary">{opt.layer}</span>
                   <div className="flex items-center gap-1.5">
                     {recommended ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
                         Priority for system
                       </span>
                     ) : null}
@@ -98,7 +96,7 @@ export const DefencePlanner: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-xs font-semibold text-foreground">{opt.controlLabel}</p>
-                <p className="text-[11px] text-muted-foreground">{opt.addressesDelta}</p>
+                <p className="type-small text-muted-foreground">{opt.addressesDelta}</p>
               </Button>
             )
           })}

@@ -237,12 +237,6 @@ export function PostProcessingDemo() {
 
   return (
     <div className="space-y-5">
-      <p role="note" className="rounded border border-border p-4 text-sm">
-        Compare both parties’ sample bits, reject mismatched batches, and compute a public-seed
-        Toeplitz output under explicit fictional entropy assumptions. The Hub shows sample bits
-        locally; this is not a secrecy proof, error-correction protocol or authenticated
-        key-confirmation exchange.
-      </p>
       <ol
         className="m-0 flex list-none flex-wrap gap-2 p-0 text-xs"
         aria-label="Postprocessing stages"
@@ -295,7 +289,7 @@ export function PostProcessingDemo() {
                   aria-label="Alice retained bits"
                   value={alice}
                   onChange={(event) => changeBits('alice', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
               <label className="min-w-0 text-sm">
@@ -304,7 +298,7 @@ export function PostProcessingDemo() {
                   aria-label="Bob retained bits"
                   value={bob}
                   onChange={(event) => changeBits('bob', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
             </div>
@@ -357,7 +351,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={entropy}
                   onChange={(event) => changeAssumption('entropy', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <label className="block text-sm">
@@ -367,7 +361,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={reserve}
                   onChange={(event) => changeAssumption('reserve', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <Button onClick={extract} disabled={busy}>

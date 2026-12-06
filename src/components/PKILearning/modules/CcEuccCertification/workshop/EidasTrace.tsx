@@ -152,7 +152,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
                     variant={i === layerIndex ? 'secondary' : 'ghost'}
                     size="sm"
                     aria-current={i === layerIndex ? 'step' : undefined}
-                    className="w-full justify-start"
+                    className="w-full justify-start max-md:min-h-touch"
                     onClick={() => setLayerIndex(i)}
                   >
                     {done ? (
@@ -186,7 +186,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
 
         {/* The current layer */}
         <div className="glass-panel min-w-0 space-y-4 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             Layer {layerIndex + 1} — {layer.title}
           </p>
           <h3 className="type-block-title">{layer.question}</h3>

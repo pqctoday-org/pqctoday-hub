@@ -763,7 +763,7 @@ function VendorWorksheet({
                   <th className="py-1.5 px-2 font-medium text-center">Products</th>
                   <th className="py-1.5 px-2 font-medium text-center">Overall</th>
                   {DIMENSIONS.map((d) => (
-                    <th key={d.id} className="py-1.5 px-2 font-medium text-center" title={d.label}>
+                    <th key={d.id} className="py-1.5 px-2 font-medium text-center">
                       {d.label}
                     </th>
                   ))}
@@ -910,7 +910,7 @@ function VendorWorksheet({
                         e.stopPropagation()
                         toggleSliderMode(d.id)
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
+                      className="max-md:min-h-touch inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
                     >
                       {isSliderMode ? (
                         <>
@@ -983,7 +983,7 @@ function VendorWorksheet({
                           type="button"
                           disabled={level === 'not-assessed'}
                           onClick={() => toggleProductForDimension(d.id, key)}
-                          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
+                          className={`w-full max-md:min-h-touch flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
                             isChecked ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
                           }`}
                         >
@@ -999,7 +999,7 @@ function VendorWorksheet({
                           </span>
                           {d.autoDetect && (
                             <span
-                              className={`text-[10px] ml-auto shrink-0 ${
+                              className={`type-small ml-auto shrink-0 ${
                                 d.autoDetect(item)
                                   ? 'text-status-success'
                                   : level === 'not-assessed'
@@ -1033,14 +1033,14 @@ function VendorWorksheet({
                     value={Math.round(effectiveWeight(d.id) * 100)}
                     onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value) || 0)}
                     onClick={(e) => e.stopPropagation()}
-                    className="w-16 text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
+                    className="w-16 max-md:min-h-touch text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
                   />
                   <span className="text-xs text-muted-foreground">%</span>
                   {d.id in weightOverrides && (
                     <Button
                       variant="ghost"
                       type="button"
-                      className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+                      className="h-auto max-md:min-h-touch p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
                       onClick={(e) => {
                         e.stopPropagation()
                         setWeightOverrides((prev) => {

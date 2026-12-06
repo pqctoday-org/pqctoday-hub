@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Network, ShieldCheck, ShieldAlert, ShieldOff, ArrowRight, KeyRound } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
@@ -162,7 +162,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
             <label
               key={protocol.id}
               aria-label={`Select ${protocol.name}`}
-              className={`glass-panel p-4 cursor-pointer transition-all ${
+              className={`glass-panel p-4 cursor-pointer transition-all max-md:min-h-touch ${
                 isSelected ? 'ring-2 ring-primary' : 'hover:border-primary/50'
               }`}
             >
@@ -181,7 +181,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                     {protocol.description}
                   </p>
-                  <div className="flex items-center gap-2 mt-2 flex-wrap text-[10px]">
+                  <div className="flex items-center gap-2 mt-2 flex-wrap type-small">
                     <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5">
                       {protocol.transport}
                     </span>
@@ -191,7 +191,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 mt-2 text-[10px] flex-wrap">
+                  <div className="flex items-center gap-3 mt-2 type-small flex-wrap">
                     <span className="text-status-success">{s.symmetricSafe} symmetric</span>
                     <span className="text-status-error">{s.forgery} forgery</span>
                     <span className="text-status-warning">{s.hndl} HNDL</span>
@@ -224,30 +224,26 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
         </div>
       )}
 
-      {selected.map((protocol: OTProtocol) => {
-        const isExpanded = expandedId === protocol.id
-        return (
-          <div key={protocol.id} className="glass-panel overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => setExpandedId(isExpanded ? null : protocol.id)}
-              className="w-full p-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors h-auto"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
+      {selected.length > 0 && (
+        <AccordionGroup
+          title="Protocol details"
+          hideTitle
+          mountClosed={false}
+          openId={expandedId}
+          onOpenChange={setExpandedId}
+          items={selected.map((protocol: OTProtocol) => ({
+            id: protocol.id,
+            title: (
+              <span className="flex items-center gap-2 flex-wrap">
                 <Network size={16} className="text-primary" />
                 <span className="text-sm font-bold text-foreground">{protocol.name}</span>
-                <span className="text-xs text-muted-foreground whitespace-normal">
+                <span className="text-xs text-muted-foreground whitespace-normal font-normal">
                   ({protocol.standard})
                 </span>
-              </div>
-              <ArrowRight
-                size={14}
-                className={`text-muted-foreground transition-transform shrink-0 ${isExpanded ? 'rotate-90' : ''}`}
-              />
-            </Button>
-
-            {isExpanded && (
-              <div className="px-4 pb-4 space-y-3">
+              </span>
+            ),
+            content: (
+              <div className="space-y-3">
                 <p className="text-xs text-muted-foreground">
                   <strong className="text-foreground">Standard status:</strong>{' '}
                   {protocol.standardStatus}
@@ -265,7 +261,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                           <span className="text-sm font-medium text-foreground">
                             {layer.layerName}
                           </span>
-                          <span className={`text-[10px] rounded px-1.5 py-0.5 ${meta.cls}`}>
+                          <span className={`type-small rounded px-1.5 py-0.5 ${meta.cls}`}>
                             {meta.label}
                           </span>
                         </div>
@@ -290,10 +286,10 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                   )
                 })}
               </div>
-            )}
-          </div>
-        )
-      })}
+            ),
+          }))}
+        />
+      )}
 
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">

@@ -57,13 +57,13 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
           <thead>
             <tr>
               {/* Region header column */}
-              <th className="text-left py-2 pr-3 w-28 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <th className="type-eyebrow text-left py-2 pr-3 w-28 text-muted-foreground">
                 Region
               </th>
               {ORG_TYPES.map((type) => (
                 <th
                   key={type}
-                  className={`text-center py-2 px-2 text-xs font-semibold uppercase tracking-wide ${orgTypeBadgeClass(type)}`}
+                  className={`type-eyebrow text-center py-2 px-2 ${orgTypeBadgeClass(type)}`}
                 >
                   {ORG_TYPE_LABELS[type]}
                 </th>
@@ -85,7 +85,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
                       <Button
                         variant="ghost"
                         onClick={() => onSelect({ region, orgType: type })}
-                        className={`w-full text-left p-2 rounded-lg border text-xs transition-colors min-h-[52px]
+                        className={`max-md:min-h-touch w-full text-left p-2 rounded-lg border text-xs transition-colors min-h-[52px]
                           ${
                             isSelected
                               ? 'bg-primary/10 border-primary/40 text-primary'
@@ -113,7 +113,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
         <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+              <div className="type-eyebrow text-muted-foreground mb-1">
                 {REGION_LABELS[selection.region]} — {ORG_TYPE_LABELS[selection.orgType]}
               </div>
               <h3 className="type-block-title">Organizations</h3>
@@ -125,7 +125,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
             {selectedCell.orgs.map((org, idx) => (
               <span
                 key={idx}
-                className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm border font-medium ${
+                className={`inline-flex items-center px-3 py-1.5 rounded-full type-chip border ${
                   org === '—'
                     ? 'text-muted-foreground border-border bg-muted/20'
                     : 'text-foreground border-primary/30 bg-primary/5'
@@ -138,7 +138,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
 
           {/* Note */}
           {selectedCell.note && (
-            <div className="bg-background rounded-lg border border-border p-3">
+            <div className="p-3">
               <p className="text-xs text-muted-foreground italic">{selectedCell.note}</p>
             </div>
           )}

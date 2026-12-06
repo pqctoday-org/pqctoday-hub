@@ -258,7 +258,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
           Reset verifier
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         The verifier holds one outstanding challenge and accepts it once. Press &quot;Appraise
         recorded report&quot; twice to see the second presentation rejected as a replay; &quot;Reset
         verifier&quot; issues the recorded challenge again. The three negative buttons each start
@@ -287,7 +287,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
                   .join(', ')} failed.`}
           </div>
           {r && (
-            <div className="text-[11px] text-muted-foreground font-mono break-all">
+            <div className="type-code text-muted-foreground font-mono break-all">
               measurement {bytesToHex(r.measurement).slice(0, 32)}... · policy 0x
               {r.policy.toString(16)} (debug allowed: {(r.policy >> 19n) & 1n ? 'yes' : 'no'}) ·
               VMPL {r.vmpl} · TCB bootloader {r.reportedTcb.bl}, TEE {r.reportedTcb.tee}, SNP{' '}

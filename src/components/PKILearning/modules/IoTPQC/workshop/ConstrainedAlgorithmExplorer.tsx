@@ -90,13 +90,13 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                 idx === classIdx
                   ? 'border-primary bg-primary/10 text-foreground'
                   : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <div className="text-sm font-bold">{c.name}</div>
               <div className="text-xs mt-1">
                 {c.ramSpec} RAM · {c.flashSpec} flash
               </div>
-              <div className="text-[10px] mt-1 text-muted-foreground">{c.definedIn}</div>
+              <div className="type-small mt-1 text-muted-foreground">{c.definedIn}</div>
             </Button>
           ))}
         </div>
@@ -156,7 +156,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                   r === role
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'border-border bg-muted/30 text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {ROLE_LABELS[r]}
               </Button>
@@ -181,13 +181,13 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                   b === build
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'border-border bg-muted/30 text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {label}
               </Button>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Algorithms benchmarked with one implementation only use it under both settings. Time is
             cycles at a {MODEL_MCU_HZ / 1e6} MHz clock (model input).
           </p>
@@ -239,7 +239,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
         </>
       )}
 
-      <div className="text-[10px] text-muted-foreground flex items-start gap-1">
+      <div className="type-small text-muted-foreground flex items-start gap-1">
         <Info size={12} className="shrink-0 mt-0.5" />
         <span>
           Benchmarks vary by implementation, compiler and clock. Sources:{' '}
@@ -296,7 +296,7 @@ function AlgorithmRow({
           <Icon size={16} className={tone.text} />
           <span className="text-sm font-bold text-foreground">{alg.name}</span>
           <span
-            className={`text-[10px] rounded px-1.5 py-0.5 ${
+            className={`type-small rounded px-1.5 py-0.5 ${
               alg.quantumSafe ? 'bg-success/20 text-success' : 'bg-destructive/20 text-destructive'
             }`}
           >
@@ -309,7 +309,7 @@ function AlgorithmRow({
       </div>
 
       <div className="mt-2">
-        <div className="flex justify-between text-[10px] mb-0.5">
+        <div className="flex justify-between type-small mb-0.5">
           <span className="text-muted-foreground">
             Peak RAM {fit.peakBytes.toLocaleString('en-US')} B = stack {fmtBytes(fit.stackBytes)}
             {fit.approximate ? ' (upper bound)' : ''} + buffers {fmtBytes(fit.bufferBytes)}
@@ -326,7 +326,7 @@ function AlgorithmRow({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] mt-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 type-small mt-2">
         <div>
           <span className="text-muted-foreground">Public key: </span>
           <span className="font-mono text-foreground">
@@ -360,8 +360,8 @@ function AlgorithmRow({
           </span>
         </div>
       </div>
-      <p className="text-[10px] text-muted-foreground mt-1">{alg.notes}</p>
-      <p className="text-[10px] text-muted-foreground mt-0.5 italic">
+      <p className="type-small text-muted-foreground mt-1">{alg.notes}</p>
+      <p className="type-small text-muted-foreground mt-0.5 italic">
         Sizes: {alg.sizeSource}. Benchmark: {fit.impl} — {src.label}.
       </p>
     </article>

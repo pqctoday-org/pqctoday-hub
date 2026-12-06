@@ -246,7 +246,7 @@ export const SecureBootChain: React.FC = () => {
                 setSelectedAlgorithm(alg.id)
                 setSigningResult(null)
               }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedAlgorithm === alg.id
                   ? alg.stateful
                     ? 'bg-warning/20 text-warning border border-warning/50'
@@ -255,7 +255,7 @@ export const SecureBootChain: React.FC = () => {
               }`}
             >
               <div>{alg.name}</div>
-              <div className="text-[10px]">
+              <div className="type-small">
                 {alg.stateful ? 'Stateful' : 'Stateless'} &middot; {alg.standard}
               </div>
             </Button>
@@ -281,31 +281,31 @@ export const SecureBootChain: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Name</div>
+            <div className="type-small text-muted-foreground">Name</div>
             <div className="text-sm font-mono text-foreground">{MOCK_FIRMWARE_IMAGE.name}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Version</div>
+            <div className="type-small text-muted-foreground">Version</div>
             <div className="text-sm font-mono text-foreground">v{MOCK_FIRMWARE_IMAGE.version}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Target</div>
+            <div className="type-small text-muted-foreground">Target</div>
             <div className="text-sm font-mono text-foreground">{MOCK_FIRMWARE_IMAGE.target}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Size</div>
+            <div className="type-small text-muted-foreground">Size</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1">Components</div>
+          <div className="type-small font-bold text-muted-foreground mb-1">Components</div>
           <div className="bg-background rounded p-2 border border-border">
             {MOCK_FIRMWARE_IMAGE.components.map((file) => (
               <div key={file} className="flex items-center gap-2 py-0.5">
                 <FileText size={10} className="text-muted-foreground shrink-0" />
-                <span className="font-mono text-[11px] text-foreground">{file}</span>
+                <span className="font-mono type-code text-foreground">{file}</span>
               </div>
             ))}
           </div>
@@ -330,9 +330,9 @@ export const SecureBootChain: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStage(idx)}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
+                    className={`max-md:min-h-touch max-md:min-w-touch w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
                       isActive
-                        ? 'border-primary text-primary bg-primary/10 shadow-[0_0_10px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary text-primary bg-primary/10'
                         : isCompleted
                           ? 'border-success text-success bg-success/10'
                           : 'border-border text-muted-foreground bg-muted/50'
@@ -355,7 +355,7 @@ export const SecureBootChain: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStage(idx)}
-                    className="h-auto w-full flex-col items-start whitespace-normal text-left"
+                    className="h-auto w-full flex-col items-start whitespace-normal text-left max-md:min-h-touch"
                   >
                     <div
                       className={`text-sm font-bold ${
@@ -417,7 +417,7 @@ export const SecureBootChain: React.FC = () => {
         >
           <ChevronLeft size={14} className="mr-1" /> Previous
         </Button>
-        <Button variant="ghost" onClick={handleReset} className="text-sm">
+        <Button variant="ghost" onClick={handleReset} className="text-sm max-md:min-h-touch">
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
         <Button
@@ -441,7 +441,7 @@ export const SecureBootChain: React.FC = () => {
           </div>
           <div className="flex items-center gap-4">
             <div className="bg-background rounded-lg p-3 border border-border font-mono text-center">
-              <div className="text-[10px] text-muted-foreground mb-1">Current Leaf Index</div>
+              <div className="type-code text-muted-foreground mb-1">Current Leaf Index</div>
               <div className="type-stat text-warning">{stateCounter}</div>
             </div>
             <div className="text-xs text-muted-foreground flex-1">
@@ -546,7 +546,7 @@ export const SecureBootChain: React.FC = () => {
             {/* Firmware Header Structure */}
             <div className="mt-3">
               <div className="text-xs font-bold text-foreground mb-2">Firmware Image Header</div>
-              <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
+              <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
                   # fwupd verify {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}.bin
                 </div>
@@ -568,7 +568,7 @@ export const SecureBootChain: React.FC = () => {
                   <span className="text-primary">Signature:</span>{' '}
                   {activeAlgorithm.signatureSize.toLocaleString()} B
                 </div>
-                <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                <div className="ml-4 type-code text-muted-foreground break-all">
                   {signingResult.signature.slice(0, 128)}...
                 </div>
                 <div>
@@ -587,7 +587,7 @@ export const SecureBootChain: React.FC = () => {
                 Firmware Signature Verified &mdash; Boot Authorized
               </span>
             </div>
-            <div className="font-mono text-[11px] text-foreground space-y-1">
+            <div className="font-mono type-code text-foreground space-y-1">
               <div className="text-muted-foreground">
                 $ fwupdtool verify-update {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}
                 .bin
@@ -630,7 +630,7 @@ export const SecureBootChain: React.FC = () => {
                   <td className="p-2 font-medium text-foreground">
                     {alg.name}
                     {alg.id === selectedAlgorithm && (
-                      <span className="ml-2 text-[10px] text-primary font-bold">(selected)</span>
+                      <span className="ml-2 type-small text-primary font-bold">(selected)</span>
                     )}
                   </td>
                   <td className="p-2 text-right font-mono text-xs text-foreground">
@@ -688,14 +688,14 @@ export const SecureBootChain: React.FC = () => {
             },
           ].map((milestone) => (
             <div key={milestone.year} className="flex items-start gap-3">
-              <span className="text-xs font-bold text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
+              <span className="type-chip text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
                 {milestone.year}
               </span>
               <p className="text-xs text-muted-foreground">{milestone.text}</p>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Separate general dates, not specific to signing (NSA CNSA 2.0 FAQ v2.2, October 2026):
           CNSA 2.0 required in new NSS acquisitions from 1 January 2027; NSS equipment and services
           that cannot support CNSA 2.0 phased out by 31 December 2030 unless excepted; CNSA 2.0
@@ -703,7 +703,7 @@ export const SecureBootChain: React.FC = () => {
           for quantum-resistant NSS. Check NSA&apos;s current documents for the date that applies to
           your equipment type.
         </p>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           NSA prioritizes firmware signing because the verification algorithm in deployed devices is
           often not easily updated, so firmware-signing algorithms are frequently locked in for the
           life of a system (CNSA 2.0 FAQ v2.2).
@@ -732,17 +732,6 @@ export const SecureBootChain: React.FC = () => {
           </p>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> This simulation demonstrates the secure boot trust chain and
-          firmware signing workflow with realistic data structures and signature sizes. In
-          production, firmware signing keys are typically kept in HSMs, and boot-chain verification
-          is anchored in hardware (ROM, TPM, secure elements). All keys and signatures shown are for
-          educational purposes only.
-        </p>
-      </div>
     </div>
   )
 }

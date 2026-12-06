@@ -220,7 +220,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
           </Button>
         )}
 
-        <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
+        <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5 max-md:min-h-touch">
           <RotateCcw size={14} />
           Reset
         </Button>

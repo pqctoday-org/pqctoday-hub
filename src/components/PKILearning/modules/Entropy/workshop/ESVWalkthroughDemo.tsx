@@ -93,7 +93,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
 
             <div className="space-y-3">
               {/* Source Type */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div>
                 <p className="text-xs font-bold text-foreground block mb-1.5">Source Type</p>
                 <div className="flex flex-wrap gap-2">
                   {SOURCE_TYPES.map((type) => (
@@ -108,7 +108,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
 
               {/* Operating Conditions */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="border-t border-border pt-3">
                 <p className="text-xs font-bold text-foreground block mb-1.5">
                   Operating Conditions
                 </p>
@@ -118,7 +118,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
 
               {/* Expected Entropy Rate */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="border-t border-border pt-3">
                 <p className="text-xs font-bold text-foreground block mb-1.5">
                   Expected Entropy Rate
                 </p>
@@ -152,7 +152,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                     <span className="text-xs font-bold text-foreground block mb-1">
                       {block.label}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">{block.description}</span>
+                    <span className="type-small text-muted-foreground">{block.description}</span>
                   </div>
                   {idx < NOISE_MODEL_BLOCKS.length - 1 && (
                     <ArrowRight size={14} className="text-primary shrink-0" />
@@ -202,14 +202,14 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="border-t border-border pt-3">
               <span className="text-xs font-bold text-foreground block mb-2">
                 Sample Raw Output Preview (hex)
               </span>
-              <pre className="bg-background rounded p-3 border border-input text-[10px] text-muted-foreground font-mono leading-relaxed overflow-x-auto">
+              <pre className="bg-background rounded p-3 border border-input type-code text-muted-foreground font-mono leading-relaxed overflow-x-auto">
                 {MOCK_RAW_OUTPUT}
               </pre>
-              <p className="text-[10px] text-muted-foreground mt-2 italic">
+              <p className="type-small text-muted-foreground mt-2 italic">
                 Must be unconditioned (raw noise) -- no hashing, no compression, no whitening.
               </p>
             </div>
@@ -254,7 +254,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                   </p>
                 </div>
                 <div className="mt-3 bg-primary/5 rounded p-2 border border-primary/20">
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     <strong>Example:</strong> For H=0.97, {'\u03B1'}=2<sup>-20</sup>: C = {'\u2308'}
                     1 + 20/0.97{'\u2309'} = 22. If 22 consecutive identical samples appear, the
                     source is flagged.
@@ -294,7 +294,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                   </p>
                 </div>
                 <div className="mt-3 bg-primary/5 rounded p-2 border border-primary/20">
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     <strong>Example:</strong> SP 800-90B Table 2 (&alpha; = 2<sup>-20</sup>): a
                     non-binary source assessed at H = 8 bits/sample has W = 512 and C = 13. If the
                     window&rsquo;s first sample value occurs 13 or more times in those 512 samples,
@@ -331,10 +331,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                 Vetted conditioning components (SP 800-90B &sect;3.1.5.1.1)
               </span>
               {CONDITIONING_FUNCTIONS.map((fn) => (
-                <div
-                  key={fn.name}
-                  className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-3"
-                >
+                <div key={fn.name} className="flex items-start gap-3">
                   <div className="p-1.5 rounded bg-primary/10 shrink-0 mt-0.5">
                     <Layers size={14} className="text-primary" />
                   </div>
@@ -346,7 +343,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               ))}
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="border-t border-border pt-3">
               <span className="text-xs font-bold text-foreground block mb-2">
                 Conditioning Flow
               </span>
@@ -430,7 +427,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                 variant="ghost"
                 key={step.id}
                 onClick={() => goToStep(idx)}
-                className="h-auto min-w-0 px-1 sm:px-4 relative z-10 flex flex-col items-center gap-1.5 group"
+                className="h-auto min-w-0 px-1 sm:px-4 relative z-10 flex flex-col items-center gap-1.5 group max-md:min-h-touch"
                 aria-label={`Step ${idx + 1}: ${step.title}`}
                 aria-current={isActive ? 'step' : undefined}
               >
@@ -446,7 +443,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                   {isCompleted ? <CheckCircle size={18} /> : <StepIcon size={18} />}
                 </div>
                 <span
-                  className={`text-[10px] font-medium text-center max-w-[80px] leading-tight hidden sm:block ${
+                  className={`type-small font-medium text-center max-w-[80px] leading-tight hidden sm:block ${
                     isActive
                       ? 'text-primary'
                       : isCompleted

@@ -242,7 +242,7 @@ export const JWEEncryption: React.FC = () => {
   }, [alg, useHsm, hsmCtx])
 
   const tabBtn = (active: boolean) =>
-    `h-auto whitespace-normal px-3 py-1.5 rounded text-xs font-medium border ${
+    `h-auto max-md:min-h-touch whitespace-normal px-3 py-1.5 rounded text-xs font-medium border ${
       active
         ? 'bg-primary/20 text-primary border-primary/50'
         : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -253,7 +253,7 @@ export const JWEEncryption: React.FC = () => {
       <div>
         <h3 className="type-section-title mb-2">
           JWE Encryption with HPKE{' '}
-          <span className="text-[10px] align-middle px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+          <span className="type-chip align-middle px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
             experimental · {HPKE_JWE_SPEC.suites}
           </span>
         </h3>
@@ -311,7 +311,7 @@ export const JWEEncryption: React.FC = () => {
               </Button>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Both use the SHAKE256 KDF and AES-256-GCM. The hybrid keeps a classical X25519
             component, so a flaw found in ML-KEM alone would not expose the payload.
           </p>
@@ -344,7 +344,7 @@ export const JWEEncryption: React.FC = () => {
               SoftHSM3 (candidate CKM_HPKE WASM)
             </Button>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             {useHsm
               ? `The whole HPKE operation runs inside SoftHSM3 through the vendor mechanism CKM_HPKE: ${suite.kemName} encapsulation, the SHAKE256 key schedule and AES-256-GCM. The private key (a seed) and the content-encryption key are non-extractable token objects; only the public key, the encapsulated secret and the ciphertext leave the token.`
               : 'The browser path runs @noble/post-quantum (ML-KEM, X-Wing) and @noble/hashes (SHAKE256) inside the hpke package.'}
@@ -388,7 +388,7 @@ export const JWEEncryption: React.FC = () => {
             <span className="px-2 py-1 rounded bg-muted text-muted-foreground">Tag (empty)</span>
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           JWE keeps its 5 parts. In HPKE Integrated Encryption the Encrypted Key carries the HPKE
           encapsulated secret ({suite.Nenc.toLocaleString()} B for {alg}), and the IV and Tag stay
           empty because HPKE manages its own nonce and puts the GCM tag inside the ciphertext.
@@ -402,7 +402,7 @@ export const JWEEncryption: React.FC = () => {
             variant="ghost"
             key={step.id}
             onClick={() => setActiveStep(step.id)}
-            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`max-md:min-h-touch px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
               activeStep === step.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -439,7 +439,7 @@ export const JWEEncryption: React.FC = () => {
                     setActiveStep(step.id)
                   }
                 }}
-                className={`flex-1 text-center p-2 rounded-lg border transition-colors cursor-pointer ${
+                className={`flex-1 text-center p-2 rounded-lg border transition-colors cursor-pointer max-md:min-h-touch ${
                   activeStep === step.id
                     ? 'bg-primary/10 border-primary/50 text-primary'
                     : steps.findIndex((s) => s.id === activeStep) > idx
@@ -447,7 +447,7 @@ export const JWEEncryption: React.FC = () => {
                       : 'bg-muted/50 border-border text-muted-foreground'
                 }`}
               >
-                <div className="text-[10px] font-bold">{step.label.split('.')[0]}</div>
+                <div className="type-small font-bold">{step.label.split('.')[0]}</div>
               </div>
               {idx < steps.length - 1 && (
                 <ArrowRight
@@ -476,7 +476,7 @@ export const JWEEncryption: React.FC = () => {
             variant="ghost"
             onClick={() => void handleDecrypt()}
             disabled={isDecrypting || (keys?.hsmKeys !== undefined && !hsmCtx)}
-            className="px-6 py-3 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors flex items-center gap-2"
+            className="max-md:min-h-touch px-6 py-3 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
             <Unlock size={16} />
             {isDecrypting ? 'Decrypting...' : 'Decrypt'}
@@ -498,7 +498,7 @@ export const JWEEncryption: React.FC = () => {
             <h4 className="type-block-title">Recipient Key</h4>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-[10px] font-bold text-primary mb-1">
+            <div className="type-small font-bold text-primary mb-1">
               {HPKE_JWE_SUITES[keys.alg].kemName} public key ({keys.pubKey.length.toLocaleString()}{' '}
               B) — JWK {'{'} &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;{keys.alg}
               &quot; {'}'}
@@ -508,7 +508,7 @@ export const JWEEncryption: React.FC = () => {
                 </span>
               )}
             </div>
-            <code className="text-[10px] font-mono text-foreground/70 break-all">
+            <code className="type-code font-mono text-foreground/70 break-all">
               {bytesToHex(keys.pubKey).substring(0, 192)}…
             </code>
           </div>
@@ -553,21 +553,21 @@ export const JWEEncryption: React.FC = () => {
               },
             ].map((part) => (
               <div key={part.label} className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className={`text-[10px] font-bold ${part.color} mb-1`}>{part.label}</div>
+                <div className={`type-small font-bold ${part.color} mb-1`}>{part.label}</div>
                 <div className={`${part.bg} rounded p-2 overflow-x-auto`}>
-                  <code className="text-[10px] font-mono text-foreground/70 break-all">
+                  <code className="type-code font-mono text-foreground/70 break-all">
                     {part.value.substring(0, 120)}
                     {part.value.length > 120 && '...'}
                   </code>
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-1">
+                <div className="type-small text-muted-foreground mt-1">
                   {part.value.length} base64url characters
                 </div>
               </div>
             ))}
 
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-foreground mb-1">Total JWE Size</div>
+              <div className="type-small font-bold text-foreground mb-1">Total JWE Size</div>
               <div className="text-sm font-mono font-bold text-foreground">
                 {result.fullToken.length.toLocaleString()} characters (
                 {(result.fullToken.length / 1024).toFixed(1)} KiB)
@@ -594,7 +594,7 @@ export const JWEEncryption: React.FC = () => {
               }
             })()}
           </pre>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             {keys?.hsmKeys
               ? 'Decryption: check alg / no enc, ek / empty IV, Tag → C_DecapsulateKey(CKM_HPKE: Decap + SHAKE256 key schedule, in the token) → C_Decrypt(AES-256-GCM) on the non-extractable key → plaintext'
               : `Decryption: check alg / no enc, ek / empty IV, Tag → ${suite.kemName}.Decap → SHAKE256 key schedule → AES-256-GCM open → plaintext`}
@@ -621,7 +621,7 @@ export const JWEEncryption: React.FC = () => {
           variant="ghost"
           onClick={() => void handleCheckExample()}
           disabled={useHsm && !hsmCtx}
-          className="px-4 py-2 text-xs font-medium rounded border border-border hover:border-primary/30"
+          className="max-md:min-h-touch px-4 py-2 text-xs font-medium rounded border border-border hover:border-primary/30"
         >
           Decrypt the published {alg} example
         </Button>

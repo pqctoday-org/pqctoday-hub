@@ -317,6 +317,68 @@ export function handMadeDisclosureFindings(file: string): Finding[] {
   return out
 }
 
+/** Class-string fragments in a file with the JSX tag they sit on (null outside an element). */
+function classFragments(sf: ts.SourceFile): { node: ts.Node; text: string; tag: string | null }[] {
+  const out: { node: ts.Node; text: string; tag: string | null }[] = []
+  const tagOf = (n: ts.Node): string | null => {
+    for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
+      if (ts.isJsxOpeningElement(p) || ts.isJsxSelfClosingElement(p)) return p.tagName.getText(sf)
+      if (ts.isJsxElement(p)) return p.openingElement.tagName.getText(sf)
+    }
+    return null
+  }
+  const visit = (n: ts.Node) => {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
+      out.push({ node: n, text: n.text, tag: tagOf(n) })
+    else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n))
+      out.push({ node: n, text: n.text, tag: tagOf(n) })
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  return out
+}
+
+const PX_SIZE = /(?:^|\s)(?:[a-z0-9-]+:)*text-\[\d+(?:\.\d+)?(?:px|rem)\](?=\s|$)/
+const SVG_FILL = /(?:^|\s)(?:[a-z0-9-]+:)*fill-/
+
+/** A fixed pixel text size (text-[10px]) on page text: use a type style. SVG drawing labels are exempt. */
+export function pixelTextSizeFindings(file: string): Finding[] {
+  const sf = readSource(file)
+  if (!sf) return []
+  return classFragments(sf)
+    .filter(
+      (f) => PX_SIZE.test(f.text) && !SVG_FILL.test(f.text) && f.tag !== 'text' && f.tag !== 'tspan'
+    )
+    .map((f) => ({
+      file: rel(file),
+      line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
+      text: (f.text.match(PX_SIZE) ?? [''])[0].trim(),
+    }))
+}
+
+/** A hand-made eyebrow label (uppercase + letter-spacing): use type-eyebrow (or type-chip on a pill). */
+export function handEyebrowFindings(file: string): Finding[] {
+  const sf = readSource(file)
+  if (!sf) return []
+  return classFragments(sf)
+    .filter(
+      (f) =>
+        /(?:^|\s)(?:[a-z0-9-]+:)*uppercase(?=\s|$)/.test(f.text) &&
+        // tracked, or set small: either way it is a hand-made label
+        /(?:^|\s)(?:[a-z0-9-]+:)*(?:tracking-|text-xs(?=\s|$)|text-\[|type-small\b|type-code\b)/.test(
+          f.text
+        ) &&
+        !/\btype-(eyebrow|chip)\b/.test(f.text) &&
+        f.tag !== 'text' &&
+        f.tag !== 'tspan'
+    )
+    .map((f) => ({
+      file: rel(file),
+      line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
+      text: 'small or tracked uppercase label without type-eyebrow',
+    }))
+}
+
 /** One workshop step's frame as written in the source (strings only; anything dynamic reads as ''). */
 export interface WorkshopFrameEntry {
   file: string
@@ -352,11 +414,12 @@ function unwrap(e: ts.Expression): ts.Expression {
   return x
 }
 
-function stringOf(e: ts.Expression | undefined, sf: ts.SourceFile): string {
+function stringOf(e: ts.Expression | undefined): string {
   if (!e) return ''
   const x = unwrap(e)
+  // Only plain literals count: an interpolated or computed row reads as empty (write the text out).
   if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text
-  return x.getText(sf).startsWith('`') ? x.getText(sf).slice(1, -1) : ''
+  return ''
 }
 
 function prop(o: ts.ObjectLiteralExpression, name: string, sf: ts.SourceFile) {
@@ -369,9 +432,9 @@ function frameOf(e: ts.Expression | undefined, sf: ts.SourceFile): WorkshopFrame
   const x = unwrap(e)
   if (!ts.isObjectLiteralExpression(x)) return null
   return {
-    shows: stringOf(prop(x, 'shows', sf), sf),
-    limits: stringOf(prop(x, 'limits', sf), sf),
-    withYourTools: stringOf(prop(x, 'withYourTools', sf), sf),
+    shows: stringOf(prop(x, 'shows', sf)),
+    limits: stringOf(prop(x, 'limits', sf)),
+    withYourTools: stringOf(prop(x, 'withYourTools', sf)),
   }
 }
 
@@ -429,9 +492,9 @@ export function workshopFrameEntries(file: string): WorkshopFrameEntry[] {
       out.push({
         file: rel(file),
         line: lineOf(x),
-        id: stringOf(prop(x, 'id', sf), sf) || '?',
-        title: stringOf(prop(x, 'title', sf), sf),
-        description: stringOf(prop(x, 'description', sf), sf),
+        id: stringOf(prop(x, 'id', sf)) || '?',
+        title: stringOf(prop(x, 'title', sf)),
+        description: stringOf(prop(x, 'description', sf)),
         frame: frameOf(prop(x, 'frame', sf), sf),
       })
     }

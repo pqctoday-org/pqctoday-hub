@@ -70,7 +70,7 @@ const MEASURABLE_ALGS = new Set<string>([
   'ML-DSA-65',
   'ML-DSA-87',
   'SLH-DSA-SHA2-128s',
-  'MLDSA65-Ed25519',
+  'ML-DSA-65-Ed25519',
 ])
 
 export const TokenSizeAnalyzer: React.FC = () => {
@@ -201,9 +201,9 @@ export const TokenSizeAnalyzer: React.FC = () => {
         <h3 className="type-section-title mb-2">Interactive Token Size Comparison</h3>
         <p className="text-sm text-muted-foreground">
           Edit the JWT payload below and see how total token size changes across every signing
-          algorithm in scope. PQC rows are <span className="font-bold text-primary">measured</span>{' '}
-          against the real signature bytes produced by @noble/post-quantum; classical rows use spec
-          sizes.
+          algorithm in scope. The ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-65-Ed25519 composite rows are{' '}
+          <span className="font-bold text-primary">measured</span> against real signatures made in
+          the browser; the other rows use spec sizes.
         </p>
       </div>
 
@@ -239,7 +239,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
           spellCheck={false}
         />
         {!isPayloadValid && (
-          <p className="text-[10px] text-status-error mt-1">
+          <p className="type-small text-status-error mt-1">
             Invalid JSON. Fix the payload to see size calculations.
           </p>
         )}
@@ -260,7 +260,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
           value={lineBudgetInput}
           onChange={(event) => setLineBudgetInput(event.target.value)}
           aria-invalid={lineBudget === null}
-          className="w-full sm:max-w-xs rounded-md border border-border bg-background px-3 py-2 text-sm font-mono"
+          className="w-full sm:max-w-xs rounded-md border border-border bg-background px-3 py-2 text-sm font-mono max-md:min-h-touch"
         />
         <p className="mt-2 text-xs text-muted-foreground">
           Each complete line adds the 22 B prefix and 2 B CRLF to the compact token. This adjustable
@@ -311,23 +311,23 @@ export const TokenSizeAnalyzer: React.FC = () => {
                         {item.name}
                       </span>
                       {item.broken ? (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="type-chip px-1.5 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable
                         </span>
                       ) : (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                        <span className="type-chip px-1.5 py-0.5 rounded border bg-success/20 text-success border-success/50">
                           L{item.nistLevel}
                         </span>
                       )}
                       {item.measured && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+                        <span className="type-chip px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
                           measured
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[10px] font-bold ${getSizeLabelColor(item.totalLength)}`}
+                        className={`type-small font-bold ${getSizeLabelColor(item.totalLength)}`}
                       >
                         {getSizeLabel(item.totalLength)}
                       </span>
@@ -344,30 +344,26 @@ export const TokenSizeAnalyzer: React.FC = () => {
                     <div
                       className="bg-primary/40 h-5 transition-all"
                       style={{ width: `${headerPct}%` }}
-                      title={`Header: ${item.headerB64Length} chars`}
                     />
                     <div
                       className="bg-success/40 h-5 transition-all"
                       style={{ width: `${payloadPct}%` }}
-                      title={`Payload: ${item.payloadB64Length} chars`}
                     />
                     <div
                       className={`${getBarColor(item.totalLength)} h-5 transition-all`}
                       style={{ width: `${sigPct}%` }}
-                      title={`Signature: ${item.signatureB64Length} chars`}
                     />
 
                     {maxSize > ILLUSTRATIVE_TOKEN_REFERENCE_BYTES && (
                       <div
                         className="absolute top-0 bottom-0 w-0.5 bg-destructive z-10"
                         style={{ left: `${(ILLUSTRATIVE_TOKEN_REFERENCE_BYTES / maxSize) * 100}%` }}
-                        title="8 KiB illustrative compact-token reference"
                       />
                     )}
                   </div>
 
                   {/* Segment labels */}
-                  <div className="flex gap-3 mt-1 text-[10px] text-muted-foreground">
+                  <div className="flex gap-3 mt-1 type-small text-muted-foreground">
                     <span>Header: {item.headerB64Length}</span>
                     <span>Payload: {item.payloadB64Length}</span>
                     <span>Signature: {item.signatureB64Length}</span>

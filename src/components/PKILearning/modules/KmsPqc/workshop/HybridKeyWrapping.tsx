@@ -224,7 +224,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     ? 'bg-success/20 text-success border border-success/50'
                     : 'bg-warning/20 text-warning border border-warning/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
+            } max-md:min-h-touch`}
           >
             {mode === 'hybrid' && <Shuffle size={14} />}
             {mode === 'classical' && <Shield size={14} />}
@@ -244,20 +244,20 @@ export const HybridKeyWrapping: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{fmtBytes(hke1TotalBytes(1))}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 RSA-2048 complete HKE1 envelope (256 B ciphertext inside)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">1 step</div>
-              <div className="text-[10px] text-muted-foreground">Direct encryption</div>
+              <div className="type-small text-muted-foreground">Direct encryption</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
               <div className="type-small font-semibold text-destructive">Vulnerable</div>
-              <div className="text-[10px] text-muted-foreground">to quantum attack</div>
+              <div className="type-small text-muted-foreground">to quantum attack</div>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+          <div className="border-t border-border pt-3 mt-4">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" />
               <p className="text-xs text-foreground/80">
@@ -279,20 +279,20 @@ export const HybridKeyWrapping: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{fmtBytes(hke1TotalBytes(2))}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 ML-KEM-768 complete HKE1 envelope
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">3 steps</div>
-              <div className="text-[10px] text-muted-foreground">Encaps → KDF → AES-KW</div>
+              <div className="type-small text-muted-foreground">Encaps → KDF → AES-KW</div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
               <div className="type-small font-semibold text-success">Quantum-Safe</div>
-              <div className="text-[10px] text-muted-foreground">NIST Level 3</div>
+              <div className="type-small text-muted-foreground">NIST Level 3</div>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+          <div className="border-t border-border pt-3 mt-4">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" />
               <p className="text-xs text-foreground/80">
@@ -326,7 +326,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     selectedMode === mode.id
                       ? 'bg-primary/10 border-primary/50'
                       : 'bg-muted/50 border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <Shuffle
@@ -337,7 +337,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     />
                     <span className="text-sm font-bold text-foreground">{mode.name}</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{mode.useCase}</p>
+                  <p className="type-small text-muted-foreground">{mode.useCase}</p>
                 </Button>
               ))}
             </div>
@@ -360,7 +360,7 @@ export const HybridKeyWrapping: React.FC = () => {
 
                 <div className="min-w-0 bg-background rounded-lg p-4 border border-border">
                   <div className="text-xs font-bold text-foreground mb-2">Combiner Formula</div>
-                  <pre className="text-[10px] font-mono text-foreground/80 whitespace-pre-wrap break-words overflow-x-auto">
+                  <pre className="type-code font-mono text-foreground/80 whitespace-pre-wrap break-words overflow-x-auto">
                     {activeHybrid.combiner}
                   </pre>
                 </div>
@@ -378,7 +378,7 @@ export const HybridKeyWrapping: React.FC = () => {
                   </div>
                 )}
 
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   This is the KMS-wrap combiner of this module, one of the choices SP 800-227
                   Section 4.6 allows. TLS&apos;s X25519MLKEM768 group (RFC 10024) concatenates the
                   same two secrets, ML-KEM first, and feeds them to the TLS 1.3 key schedule, so it
@@ -388,13 +388,13 @@ export const HybridKeyWrapping: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
                     <div className="type-stat">{activeHybrid.outputKeySize * 8}-bit</div>
-                    <div className="text-[10px] text-muted-foreground">Output Key Size</div>
+                    <div className="type-small text-muted-foreground">Output Key Size</div>
                   </div>
                   <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
                     <div className="text-sm font-bold text-warning">
                       {activeHybrid.totalOverhead}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       Listed Hybrid Component Bytes
                     </div>
                   </div>
@@ -402,7 +402,7 @@ export const HybridKeyWrapping: React.FC = () => {
                     <div className="text-sm font-bold text-foreground truncate px-1">
                       {activeHybrid.useCase.split(' — ')[0]}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">Use Case</div>
+                    <div className="type-small text-muted-foreground">Use Case</div>
                   </div>
                 </div>
               </div>
@@ -415,7 +415,7 @@ export const HybridKeyWrapping: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <h4 className="type-block-title">HKE1 Sample Envelope: Every Byte Counted</h4>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+          <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
             {HKE1_FORMAT_LABEL}
           </span>
         </div>
@@ -462,7 +462,7 @@ export const HybridKeyWrapping: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-3">
+        <p className="type-small text-muted-foreground mt-3">
           The 40 B wrapped DEK is AES-256-KW (RFC 3394): the 32 B key plus an 8 B integrity block,
           with no separate nonce or tag. The hybrid feeds ML-KEM secret first, then X25519, into
           HKDF-SHA-256. Totals are added to the table below only where HKE1 defines the full
@@ -491,11 +491,11 @@ export const HybridKeyWrapping: React.FC = () => {
                   selectedProvider === provider.id
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {provider.product}
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${status.className}`}
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${status.className}`}
                 >
                   {status.label}
                 </span>
@@ -507,28 +507,26 @@ export const HybridKeyWrapping: React.FC = () => {
         {/* Provider detail + API example */}
         {activeProvider && providerStatus && (
           <div className="space-y-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-sm font-bold text-foreground">{activeProvider.product}</span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${providerStatus.className}`}
+                  className={`type-small px-2 py-0.5 rounded border font-bold ${providerStatus.className}`}
                 >
                   {providerStatus.label}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
-                  {activeProvider.fipsLevel}
-                </span>
+                <span className="type-small text-muted-foreground">{activeProvider.fipsLevel}</span>
               </div>
               <p className="text-xs text-muted-foreground mb-2">
                 {activeProvider.envelopeEncryptionModel}
               </p>
-              <p className="text-[10px] text-muted-foreground mb-2">
+              <p className="type-small text-muted-foreground mb-2">
                 Auto-rotation: {activeProvider.autoRotationNote}
               </p>
               {activeProvider.launchStageNote && (
-                <p className="text-[10px] text-warning mb-2">{activeProvider.launchStageNote}</p>
+                <p className="type-small text-warning mb-2">{activeProvider.launchStageNote}</p>
               )}
-              <div className="flex flex-wrap gap-2 text-[10px]">
+              <div className="flex flex-wrap gap-2 type-small">
                 {activeProvider.autoRotation && (
                   <span className="px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Auto-Rotation (scoped, see note)
@@ -552,12 +550,12 @@ export const HybridKeyWrapping: React.FC = () => {
               <div className="text-xs font-bold text-foreground mb-2">
                 {WRAP_MODE_LABELS[wrapMode].label} API Example
               </div>
-              <pre className="text-[10px] bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre max-w-full">
+              <pre className="type-code bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre max-w-full">
                 {PROVIDER_WRAP_EXAMPLES[selectedProvider]?.[wrapMode] ??
                   '// API example not available for this combination'}
               </pre>
               {PROVIDER_WRAP_NOTES[selectedProvider]?.[wrapMode] && (
-                <p className="text-[10px] text-muted-foreground mt-2">
+                <p className="type-small text-muted-foreground mt-2">
                   {PROVIDER_WRAP_NOTES[selectedProvider]?.[wrapMode]}
                 </p>
               )}

@@ -149,7 +149,7 @@ export const SignatureLongevityCalculator = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">
             Required validity horizon
           </legend>
           <div className="flex flex-wrap gap-1.5">
@@ -218,15 +218,11 @@ export const SignatureLongevityCalculator = () => {
 
       <section className="space-y-3">
         <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
-        <p className="text-xs text-muted-foreground">
-          The stage windows are this module&apos;s illustrative ranges, not dates for your algorithm
-          or your certificates.
-        </p>
         {inScope.map((s) => (
           <div key={s.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h5 className="type-block-title">{s.label}</h5>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {s.horizon}
               </span>
             </div>

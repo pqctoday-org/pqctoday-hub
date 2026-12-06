@@ -204,7 +204,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               <div key={item.phase} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-sm font-bold text-foreground">{item.phase}</div>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-medium">
+                  <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-medium">
                     {item.years}
                   </span>
                 </div>
@@ -348,7 +348,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                     </td>
                     <td className="p-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${
                           row.risk === 'critical'
                             ? 'bg-status-error/20 text-status-error border-status-error/50'
                             : 'bg-status-warning/20 text-status-warning border-status-warning/50'
@@ -615,7 +615,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.layer}</div>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${
                       item.priority === 'Critical'
                         ? 'bg-status-error/20 text-status-error border-status-error/50'
                         : item.priority === 'Highest' || item.priority === 'High'

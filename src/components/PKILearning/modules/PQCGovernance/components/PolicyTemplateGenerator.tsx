@@ -991,8 +991,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
         Select a policy type, fill in the template fields, and export a customized educational PQC
         policy draft. Framework options, jurisdiction, and industry are auto-populated from your
         assessment data when available; key rotation intervals are chosen per key type rather than
-        inferred. Formal policy approval and enforcement take place in your organization&apos;s
-        production governance tools.
+        inferred.
         {simplified && (
           <>
             {' '}
@@ -1125,7 +1124,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="KPI (e.g., FIPS coverage %)"
                   value={row.kpi}
                   onChange={(e) => updateKpiDriftRule(idx, { kpi: e.target.value })}
@@ -1133,7 +1132,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Threshold (e.g., < 80%)"
                   value={row.threshold}
                   onChange={(e) => updateKpiDriftRule(idx, { threshold: e.target.value })}
@@ -1142,7 +1141,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="Policy action"
                     value={row.policyAction}
                     onChange={(e) => updateKpiDriftRule(idx, { policyAction: e.target.value })}
@@ -1154,7 +1153,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                     size="sm"
                     onClick={() => removeKpiDriftRule(idx)}
                     aria-label="Remove drift rule"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>

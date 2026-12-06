@@ -146,7 +146,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -159,7 +159,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -184,7 +184,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+              className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
             </Button>

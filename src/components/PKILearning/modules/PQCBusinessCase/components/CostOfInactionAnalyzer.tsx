@@ -610,7 +610,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               step={10000}
               value={migrationCostUSD}
               onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
             <p className="text-xs text-muted-foreground">
               {migrationCostOverrideUSD === null
@@ -654,7 +654,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedEffectiveYear(Number(e.target.value))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -669,7 +669,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedAnnualConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -684,7 +684,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedOneTimeConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -698,7 +698,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setConfirmedConsequenceScope(null)
               }}
               placeholder="e.g. Legal memo, 2026-10-01"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
         </div>

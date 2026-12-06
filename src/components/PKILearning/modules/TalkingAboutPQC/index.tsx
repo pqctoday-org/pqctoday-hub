@@ -14,12 +14,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Claim Checker',
     description: 'Pick the most accurate version of six claims you will hear in pitches and press.',
     icon: MessageSquareWarning,
+    frame: {
+      shows:
+        'Which of six common quantum claims is accurate and checkable, with the reason each wrong version fails.',
+      limits:
+        'The dates come from the regulatory timeline data the Hub uses, so they are only as current as that data. The drill covers these six claims and does not test anything you write yourself.',
+      withYourTools:
+        'Take one quantum claim from your own product page or a vendor deck and check the standard, version and certificate it names against the standard’s own document and NIST’s validated-modules listing.',
+    },
   },
   {
     id: 'question-practice',
     title: 'Step 2: Customer Questions',
     description: 'Pick the strongest answer to four questions customers and buyers ask.',
     icon: MessagesSquare,
+    frame: {
+      shows:
+        'Which of four customer questions has the answer that is honest, specific and backed by evidence, with the reason each other option falls short.',
+      limits:
+        'Each question has one answer the module marks as best. Choosing it shows the reasoning, but it does not make that answer true for any product you sell.',
+      withYourTools:
+        'Send your product’s PQC answer to your security lead and ask them to point to the document behind each sentence in it.',
+    },
   },
 ]
 

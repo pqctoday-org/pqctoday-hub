@@ -38,27 +38,29 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
 }
 
 /** A claim anchored to one Library document, with maturity label, edition, and locator. */
-export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, chip }) => {
+export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boolean }> = ({
+  id,
+  chip,
+  ruled = true,
+}) => {
   // eslint-disable-next-line security/detect-object-injection
   const claim: SourceClaim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   const maturity = MATURITY_BADGE[claim.maturity]
 
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}
-        <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-semibold ${maturity.className}`}
-        >
+        <span className={`inline-block type-chip px-2 py-0.5 rounded border ${maturity.className}`}>
           {maturity.label}
         </span>
         {claim.asOfDate ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
             As of {claim.asOfDate}
           </span>
         ) : null}

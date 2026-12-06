@@ -188,7 +188,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
               variant="ghost"
               onClick={handleResetCA}
               disabled={phase === 'ca' || phase === 'sending'}
-              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch"
             >
               <RefreshCw size={12} /> Regenerate CA
             </Button>
@@ -286,19 +286,19 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
               </span>
             }
             defaultOpen
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
             <div className="mt-2">
-              <CopyableOutput value={result.certText} rows={8} className="text-[10px]" />
+              <CopyableOutput value={result.certText} rows={8} className="type-small" />
             </div>
           </Expander>
 
           <Expander
             title={`CMP exchange transcript (${result.transcript.length} events)`}
             defaultOpen
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
-            <ul className="mt-2 space-y-1 font-mono text-[11px]">
+            <ul className="mt-2 space-y-1 font-mono type-code">
               {result.transcript.map((t, i) => (
                 <li key={i} className="flex gap-2">
                   <span className={t.side === 'server' ? 'text-primary' : 'text-status-info'}>
@@ -311,17 +311,14 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
             </ul>
           </Expander>
 
-          <Expander
-            title="Issued cert (PEM)"
-            className="rounded border border-border bg-muted/30 px-3"
-          >
+          <Expander title="Issued cert (PEM)" className="border-t border-border">
             <div className="mt-2">
               <CopyableOutput
                 value={result.certPem}
                 label="Issued Certificate PEM"
                 rows={5}
                 downloadFilename="issued-cert.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
           </Expander>

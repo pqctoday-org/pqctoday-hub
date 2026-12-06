@@ -121,7 +121,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(SIGNING_SOLUTION)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0 max-md:min-h-touch"
               >
                 Insert Solution Snippet
               </Button>
@@ -129,7 +129,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(ML_KEM_OPTIONAL)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0 max-md:min-h-touch"
               >
                 Insert optional ML-KEM snippet
               </Button>
@@ -140,7 +140,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
             value={policyJson}
             onChange={(e) => setPolicyJson(e.target.value)}
             spellCheck={false}
-            className="w-full h-full p-4 font-mono text-sm bg-transparent border-none outline-none resize-none text-foreground leading-relaxed"
+            className="w-full h-full p-4 font-mono text-sm bg-transparent border-none outline-none resize-none text-foreground leading-relaxed max-md:min-h-touch"
           />
         </div>
 
@@ -227,7 +227,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
           id={`${id}-request`}
           value={requestId}
           onChange={(event) => setRequestId(event.target.value)}
-          className="w-full rounded-md border border-input bg-background p-2 sm:w-auto"
+          className="w-full rounded-md border border-input bg-background p-2 sm:w-auto max-md:min-h-touch"
         >
           {SAMPLE_REQUESTS.map((sample) => (
             <option key={sample.id} value={sample.id}>
@@ -290,7 +290,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
 
 function ValidationRow({ label, isSuccess }: { label: string; isSuccess: boolean }) {
   return (
-    <div className="flex items-center justify-between p-3 rounded-md bg-muted/30 border border-border/50">
+    <div className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center justify-between">
       <span className="text-sm font-medium">{label}</span>
       <div
         className={`w-5 h-5 rounded-full flex items-center justify-center ${isSuccess ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'}`}

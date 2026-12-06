@@ -50,7 +50,6 @@ const BitCell: React.FC<{
         interactive ? 'cursor-pointer hover:ring-1 hover:ring-primary/50' : ''
       }`}
       onClick={interactive ? onClick : undefined}
-      title={`Byte ${byteIdx}, Bit ${bitIdx} = ${value ? '1' : '0'}`}
       aria-label={interactive ? `Byte ${byteIdx} bit ${bitIdx} is ${value ? '1' : '0'}` : undefined}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
@@ -71,9 +70,8 @@ BitCell.displayName = 'BitCell'
 
 const ByteCell: React.FC<{
   value: number
-  byteIdx: number
   compact: boolean
-}> = React.memo(({ value, byteIdx, compact }) => {
+}> = React.memo(({ value, compact }) => {
   const opacity = value / 255
   const size = compact ? 'w-[7px] h-[7px]' : 'w-[10px] h-[10px]'
   return (
@@ -83,7 +81,6 @@ const ByteCell: React.FC<{
         backgroundColor: `hsl(var(--primary) / ${Math.max(opacity, 0.05)})`,
         transition: 'background-color 200ms',
       }}
-      title={`Byte ${byteIdx}: 0x${value.toString(16).padStart(2, '0')} (${value})`}
     />
   )
 })
@@ -142,7 +139,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'bit' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 text-[10px]"
+              className="h-6 px-2 type-small max-md:min-h-touch"
               onClick={() => setViewMode('bit')}
             >
               <Grid3x3 size={10} className="mr-1" />
@@ -151,7 +148,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'byte' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 text-[10px]"
+              className="h-6 px-2 type-small max-md:min-h-touch"
               onClick={() => setViewMode('byte')}
             >
               <Layers size={10} className="mr-1" />
@@ -187,14 +184,14 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             style={{ gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))` }}
           >
             {Array.from(data).map((byte, i) => (
-              <ByteCell key={i} value={byte} byteIdx={i} compact={compact} />
+              <ByteCell key={i} value={byte} compact={compact} />
             ))}
           </div>
         )}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+      <div className="flex items-center gap-3 type-small text-muted-foreground">
         {viewMode === 'bit' ? (
           <>
             <span className="flex items-center gap-1">

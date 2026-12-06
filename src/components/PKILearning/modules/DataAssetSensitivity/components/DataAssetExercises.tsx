@@ -110,14 +110,12 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
                 <p className="text-sm text-foreground/80 mb-3">{scenario.description}</p>
-                <div className="bg-muted/40 rounded-lg p-3 border border-border space-y-1.5">
+                <div className="space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     <strong className="text-foreground">What to observe:</strong> {scenario.observe}
                   </p>
@@ -130,7 +128,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
+                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -155,7 +153,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+              className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
             >
               Take Quiz <ArrowRight size={14} />
             </Button>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
+import { CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
 import {
   CONFLICT_SCENARIOS,
   SENSITIVITY_TIERS,
@@ -9,6 +9,7 @@ import {
   type ConflictResolutionRule,
 } from '../data/sensitivityConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface SensitivityConflictResolverProps {
   assets: DataAsset[]
@@ -51,7 +52,6 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
 }) => {
   const [answers, setAnswers] = useState<Record<string, SensitivityTier | null>>({})
   const [revealed, setRevealed] = useState<Set<string>>(new Set())
-  const [rulesOpen, setRulesOpen] = useState(true)
 
   const handleSelect = (scenarioId: string, tier: SensitivityTier) => {
     if (revealed.has(scenarioId)) return
@@ -99,17 +99,9 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
       </div>
 
       {/* Resolution Rules */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setRulesOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-muted hover:bg-muted/80 transition-colors text-sm font-semibold text-foreground"
-        >
-          <span>Four Sample-Policy Resolution Rules</span>
-          {rulesOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </Button>
-        {rulesOpen && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-border">
+      <div className="border border-border rounded-lg px-4">
+        <Expander title="Four Sample-Policy Resolution Rules" defaultOpen>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-border -mx-4">
             {(
               Object.entries(RULE_LABELS) as [
                 ConflictResolutionRule,
@@ -122,7 +114,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
               </div>
             ))}
           </div>
-        )}
+        </Expander>
       </div>
 
       {/* Score bar */}
@@ -257,7 +249,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
                             variant="ghost"
                             key={tier}
                             onClick={() => handleSelect(scenario.id, tier)}
-                            className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors min-w-[70px] ${cfg?.bgClass ?? ''} ${cfg?.colorClass ?? ''} ${cfg?.borderClass ?? ''} hover:opacity-80`}
+                            className={`max-md:min-h-touch px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors min-w-[70px] ${cfg?.bgClass ?? ''} ${cfg?.colorClass ?? ''} ${cfg?.borderClass ?? ''} hover:opacity-80`}
                           >
                             {cfg?.label ?? tier}
                           </Button>
@@ -315,12 +307,12 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
       </div>
 
       {/* Personalized Analysis */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <div className="px-4 py-3 bg-muted/40 border-b border-border flex items-center gap-2">
+      <div>
+        <div className="pb-3 border-b border-border flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           <h3 className="type-block-title">Your Asset Conflicts (from Step 1)</h3>
         </div>
-        <div className="px-4 py-3">
+        <div className="py-3">
           {conflictedAssets.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               None of your Step 1 assets have multiple compliance flags — no multi-framework
@@ -328,13 +320,13 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
               HIPAA, or FIPS-140-3 + CNSA-2.0) to see how conflicts are resolved.
             </p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border">
               {conflictedAssets.map(({ asset, tier, hasKeyMaterial, hasHighUrgency }) => (
-                <li key={asset.id} className="border border-border rounded-md px-3 py-2 space-y-1">
+                <li key={asset.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-foreground">{asset.name}</span>
                     <span
-                      className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
+                      className={`type-chip px-1.5 py-0.5 rounded-full ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
                     >
                       {tier?.label ?? asset.sensitivityTier} (current)
                     </span>
@@ -343,7 +335,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
                     {asset.complianceFlags.map((f) => (
                       <span
                         key={f}
-                        className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
+                        className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
                       >
                         {f}
                       </span>
@@ -387,7 +379,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
           }`}
         >
           <p
-            className={`text-2xl font-bold ${
+            className={`type-stat ${
               correct >= 5
                 ? 'text-status-success'
                 : correct >= 3

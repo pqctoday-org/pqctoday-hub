@@ -509,7 +509,7 @@ export function StatefulSignaturesDemo() {
         </CardHeader>
 
         <CardContent className="p-0">
-          <p className="px-4 pt-2 text-[11px] font-medium text-muted-foreground sm:hidden">
+          <p className="px-4 pt-2 type-small font-medium text-muted-foreground sm:hidden">
             Scroll sideways to see all sections →
           </p>
           <PageTabBar
@@ -582,11 +582,11 @@ export function StatefulSignaturesDemo() {
                     {/* Step 1 — Select key pair */}
                     <div className="glass-panel p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
                         </span>
                         <span className="text-sm font-semibold">Select Key Pair</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           generated above · public key imported into C++ on selection
                         </span>
                       </div>
@@ -607,7 +607,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -621,11 +621,11 @@ export function StatefulSignaturesDemo() {
                                       [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
                                     </span>
                                     {cppHandle !== undefined ? (
-                                      <span className="text-status-success font-mono text-[10px]">
+                                      <span className="text-status-success font-mono type-code">
                                         [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
                                       </span>
                                     ) : selectedPubHandle === k.handle ? (
-                                      <span className="text-status-warning text-[10px]">
+                                      <span className="text-status-warning type-small">
                                         importing into C++…
                                       </span>
                                     ) : null}
@@ -642,18 +642,18 @@ export function StatefulSignaturesDemo() {
                       className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           2
                         </span>
                         <span className="text-sm font-semibold">Message &amp; Signature</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           copy signature hex from signing log above
                         </span>
                       </div>
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-message"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signed message
                         </label>
@@ -671,7 +671,7 @@ export function StatefulSignaturesDemo() {
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-signature"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signature hex
                         </label>
@@ -683,11 +683,11 @@ export function StatefulSignaturesDemo() {
                             setVerifyResult(null)
                           }}
                           placeholder="Paste signature hex here (copy from signature log above)"
-                          className="font-mono text-[10px] h-20"
+                          className="font-mono type-code h-20"
                         />
                       </div>
                       {verifySignatureHex && (
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="type-small text-muted-foreground">
                           {verifySignatureHex.length / 2} B
                         </p>
                       )}
@@ -699,11 +699,11 @@ export function StatefulSignaturesDemo() {
                     className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono type-code bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -716,11 +716,11 @@ export function StatefulSignaturesDemo() {
                             className="text-status-warning shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="text-[11px] font-semibold text-status-warning">
+                          <span className="type-small font-semibold text-status-warning">
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -732,7 +732,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -745,7 +745,7 @@ export function StatefulSignaturesDemo() {
                           Tamper with signature — flip byte[8] before C_Verify
                         </label>
                         {(tamperMessage || tamperSignature) && (
-                          <p className="text-[10px] text-status-warning font-mono">
+                          <p className="type-code text-status-warning font-mono">
                             Expected result: CKR_SIGNATURE_INVALID (0x000000C0)
                           </p>
                         )}
@@ -765,7 +765,7 @@ export function StatefulSignaturesDemo() {
                     />
                     <p
                       id="cross-engine-verify-reason"
-                      className="text-[10px] text-muted-foreground"
+                      className="type-small text-muted-foreground"
                       hidden={verifyBlockedReason === null}
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
@@ -879,11 +879,11 @@ export function StatefulSignaturesDemo() {
                     {/* Step 1 — Select key pair */}
                     <div className="glass-panel p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
                         </span>
                         <span className="text-sm font-semibold">Select Key Pair</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           generated above · public key imported into C++ on selection
                         </span>
                       </div>
@@ -904,7 +904,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -918,11 +918,11 @@ export function StatefulSignaturesDemo() {
                                       [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
                                     </span>
                                     {cppHandle !== undefined ? (
-                                      <span className="text-status-success font-mono text-[10px]">
+                                      <span className="text-status-success font-mono type-code">
                                         [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
                                       </span>
                                     ) : selectedPubHandle === k.handle ? (
-                                      <span className="text-status-warning text-[10px]">
+                                      <span className="text-status-warning type-small">
                                         importing into C++…
                                       </span>
                                     ) : null}
@@ -939,18 +939,18 @@ export function StatefulSignaturesDemo() {
                       className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           2
                         </span>
                         <span className="text-sm font-semibold">Message &amp; Signature</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           copy signature hex from signing log above
                         </span>
                       </div>
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-message"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signed message
                         </label>
@@ -968,7 +968,7 @@ export function StatefulSignaturesDemo() {
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-signature"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signature hex
                         </label>
@@ -980,11 +980,11 @@ export function StatefulSignaturesDemo() {
                             setVerifyResult(null)
                           }}
                           placeholder="Paste signature hex here (copy from signature log above)"
-                          className="font-mono text-[10px] h-20"
+                          className="font-mono type-code h-20"
                         />
                       </div>
                       {verifySignatureHex && (
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="type-small text-muted-foreground">
                           {verifySignatureHex.length / 2} B
                         </p>
                       )}
@@ -996,11 +996,11 @@ export function StatefulSignaturesDemo() {
                     className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono type-code bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -1013,11 +1013,11 @@ export function StatefulSignaturesDemo() {
                             className="text-status-warning shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="text-[11px] font-semibold text-status-warning">
+                          <span className="type-small font-semibold text-status-warning">
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -1029,7 +1029,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -1042,7 +1042,7 @@ export function StatefulSignaturesDemo() {
                           Tamper with signature — flip byte[8] before C_Verify
                         </label>
                         {(tamperMessage || tamperSignature) && (
-                          <p className="text-[10px] text-status-warning font-mono">
+                          <p className="type-code text-status-warning font-mono">
                             Expected result: CKR_SIGNATURE_INVALID (0x000000C0)
                           </p>
                         )}
@@ -1062,7 +1062,7 @@ export function StatefulSignaturesDemo() {
                     />
                     <p
                       id="cross-engine-verify-reason"
-                      className="text-[10px] text-muted-foreground"
+                      className="type-small text-muted-foreground"
                       hidden={verifyBlockedReason === null}
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
@@ -1395,7 +1395,10 @@ export function StatefulSignaturesDemo() {
                   <legend className="sr-only">KAT scheme selection</legend>
                   <div className="flex items-center gap-6">
                     {(['hss', 'xmss'] as const).map((s) => (
-                      <label key={s} className="flex items-center gap-2 cursor-pointer">
+                      <label
+                        key={s}
+                        className="max-md:min-h-touch flex items-center gap-2 cursor-pointer"
+                      >
                         <input
                           type="radio"
                           name="kat-scheme"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, ShieldOff, Wrench, ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle, ShieldOff, Wrench } from 'lucide-react'
+import { AccordionGroup } from '@/components/grammar'
 import { LIFECYCLE_EVENTS } from '../data/rounds'
 import { CANDIDATES_BY_ID } from '../data/candidates'
 
@@ -51,62 +51,61 @@ export const CryptanalysisTimeline: React.FC = () => {
         </p>
       </div>
 
-      <div className="space-y-2">
-        {filtered.map((evt) => {
-          const isOpen = expanded === evt.id
+      <AccordionGroup
+        title="Cryptanalysis events"
+        hideTitle
+        mountClosed={false}
+        openId={expanded}
+        onOpenChange={setExpanded}
+        items={filtered.map((evt) => {
           const affected = (evt.affects ?? [])
             .map((id) => CANDIDATES_BY_ID[id]) // eslint-disable-line security/detect-object-injection
             .filter(Boolean)
-          return (
-            <div key={evt.id} className={`rounded-lg border ${KIND_TONE[evt.kind]} p-3`}>
-              <Button
-                variant="ghost"
-                onClick={() => setExpanded(isOpen ? null : evt.id)}
-                className="w-full text-left flex items-start gap-3 p-0 h-auto bg-transparent hover:bg-transparent"
-              >
-                <div className="shrink-0 pt-0.5">{KIND_ICON[evt.kind]}</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs font-mono text-muted-foreground">{evt.date}</span>
+          return {
+            id: evt.id,
+            title: (
+              <span className={`flex items-start gap-3 border-l-2 pl-3 ${KIND_TONE[evt.kind]}`}>
+                <span className="shrink-0 pt-0.5">{KIND_ICON[evt.kind]}</span>
+                <span className="block flex-1 min-w-0">
+                  <span className="flex items-center gap-2 flex-wrap mb-1">
+                    <span className="text-xs font-mono font-normal text-muted-foreground">
+                      {evt.date}
+                    </span>
                     <span className="text-sm font-semibold text-foreground">{evt.title}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed whitespace-normal">
+                  </span>
+                  <span className="block text-xs font-normal text-muted-foreground leading-relaxed whitespace-normal">
                     {evt.detail}
-                  </p>
-                </div>
-                <div className="shrink-0 pt-1">
-                  {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                </div>
-              </Button>
-
-              {isOpen && (
-                <div className="mt-3 pl-7 space-y-3 border-l-2 border-border/60">
-                  <div className="text-xs text-foreground/85 italic">{KIND_LESSON[evt.kind]}</div>
-                  {affected.length > 0 ? (
-                    <div className="space-y-2">
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                        Schemes affected — and their response
-                      </div>
-                      {affected.map((c) => (
-                        <div key={c.id} className="rounded border border-border bg-card/40 p-2">
-                          <div className="text-xs font-semibold text-foreground">{c.name}</div>
-                          <p className="text-[11px] text-muted-foreground leading-snug mt-1">
-                            {c.caveats}
-                          </p>
-                        </div>
-                      ))}
+                  </span>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className={`pl-3 space-y-3 border-l-2 ${KIND_TONE[evt.kind]}`}>
+                <div className="text-xs text-foreground/85 italic">{KIND_LESSON[evt.kind]}</div>
+                {affected.length > 0 ? (
+                  <div className="space-y-2">
+                    <div className="type-eyebrow text-muted-foreground">
+                      Schemes affected — and their response
                     </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No specific candidate flagged for this event — broader process implication.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )
+                    {affected.map((c) => (
+                      <div key={c.id}>
+                        <div className="text-xs font-semibold text-foreground">{c.name}</div>
+                        <p className="type-small text-muted-foreground leading-snug mt-1">
+                          {c.caveats}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    No specific candidate flagged for this event — broader process implication.
+                  </p>
+                )}
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
     </div>
   )
 }

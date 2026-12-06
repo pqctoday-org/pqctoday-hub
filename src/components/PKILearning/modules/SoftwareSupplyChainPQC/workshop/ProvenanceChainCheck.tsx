@@ -10,7 +10,7 @@
 import { useState } from 'react'
 import { FileSearch } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { ClaimLine } from '../components/ClaimLine'
 import { ENCODINGS, SIGNATURE_CHOICES, STAGES, VERIFICATION_CHECKS } from '../data/provenanceData'
 
 export const ProvenanceChainCheck = () => {
@@ -114,16 +114,6 @@ export const ProvenanceChainCheck = () => {
           ) : null}
         </section>
       ))}
-
-      <section className="glass-panel p-6">
-        <ReadingNote>
-          <p>
-            The signature stage shows which sentences exist for the algorithm you chose. It does not
-            rate the algorithm or say which one to use, and a missing sentence is a gap in this
-            lesson&rsquo;s reading, not a finding about the ecosystem.
-          </p>
-        </ReadingNote>
-      </section>
     </div>
   )
 }

@@ -129,7 +129,7 @@ export const ActivePQCScanner: React.FC = () => {
             variant="ghost"
             key={p}
             onClick={() => setFilterProto(p)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors ${
+            className={`max-md:min-h-touch text-xs px-3 py-1 rounded-full border transition-colors ${
               filterProto === p
                 ? 'bg-primary text-primary-foreground border-primary font-semibold'
                 : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'
@@ -143,7 +143,7 @@ export const ActivePQCScanner: React.FC = () => {
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Select all
             </Button>
@@ -163,7 +163,7 @@ export const ActivePQCScanner: React.FC = () => {
             <Button
               variant="ghost"
               onClick={resetScan}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Reset
             </Button>
@@ -180,7 +180,7 @@ export const ActivePQCScanner: React.FC = () => {
               size="tile"
               key={t.id}
               onClick={() => toggleTarget(t.id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 selected.has(t.id)
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -198,7 +198,7 @@ export const ActivePQCScanner: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[t.protocol]}`}
+                  className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[t.protocol]}`}
                 >
                   {t.protocol}
                 </span>
@@ -255,7 +255,7 @@ export const ActivePQCScanner: React.FC = () => {
                             {target.hostname}:{target.port}
                           </span>
                           <span
-                            className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[target.protocol]}`}
+                            className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[target.protocol]}`}
                           >
                             {target.protocol}
                           </span>
@@ -274,9 +274,7 @@ export const ActivePQCScanner: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span
-                          className={`text-2xl font-bold tabular-nums ${RISK_COLOR(r.riskScore)}`}
-                        >
+                        <span className={`type-stat ${RISK_COLOR(r.riskScore)}`}>
                           {r.riskScore}
                         </span>
                         <span className="text-xs text-muted-foreground">risk score</span>

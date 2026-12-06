@@ -20,12 +20,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: S/MIME Certificates',
     description: 'Compare classical and PQC certificate structures for email signing.',
     icon: ShieldCheck,
+    frame: {
+      shows:
+        'Field-by-field size and encoding differences between captured RSA-3072 with RSA-PSS and ML-DSA-65 signed-email samples, from the certificate to the MIME entity, plus the S/MIME certificate extensions.',
+      limits:
+        'It measures two fixed captured samples, one self-signed signer certificate and a fictional message with no chain, so the sizes are not typical of your mail. Inspect the applicable certificate profile, message attributes and peer capabilities with your own tools: a capabilities advertisement alone does not establish usable algorithm support or interoperability.',
+      withYourTools:
+        'Save the smime.p7s attachment of a signed message from your mail client and run openssl cms -cmsout -print -inform DER -in smime.p7s to read the algorithm identifiers and certificate it carries.',
+    },
   },
   {
     id: 'cms-signing',
     title: 'Step 2: CMS Signing',
     description: 'Walk through the CMS SignedData workflow and ASN.1 structure.',
     icon: PenLine,
+    frame: {
+      shows:
+        'The four stages of building a CMS SignedData for ECDSA and for ML-DSA-65 against its ASN.1 tree: the structure is the same for both, and only the algorithm identifiers and the signature size change, as RFC 5652 intended and RFC 9882 defines for ML-DSA.',
+      limits:
+        'The tree is a fixed reference structure and no message is signed here. The known-answer checks below run real FIPS 204 and FIPS 203 operations in the browser, but they do not parse CMS, encode signed attributes, process MIME or test interoperability.',
+      withYourTools:
+        'Sign a test file with openssl cms -sign -in msg.txt -signer cert.pem -inkey key.pem -outform DER -out msg.p7s, then print it with openssl cms -cmsout -print -inform DER -in msg.p7s and match the fields to the tree.',
+    },
   },
   {
     id: 'cms-encryption',
@@ -33,6 +49,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare RSA key transport with KEM-based encryption (RFC 9629) using AuthEnvelopedData.',
     icon: Lock,
+    frame: {
+      shows:
+        'How a CMS AuthEnvelopedData changes when RSA key transport is replaced by an ML-KEM KEMRecipientInfo (RFC 9629), which a sender can carry next to the RSA recipient entry for the same recipient during the transition.',
+      limits:
+        'The structure and stages are a fixed reference and nothing is encrypted here. KEMRecipientInfo is a new CHOICE that existing CMS code is expected to skip, but you must test how your own clients react. Plain EnvelopedData gives confidentiality only, which is why modern S/MIME uses AuthEnvelopedData with an AEAD cipher.',
+      withYourTools:
+        'Take an encrypted test message from your own mail system, save its smime.p7m part and print it with openssl cms -cmsout -print -inform DER -in smime.p7m to see which recipient info types it carries.',
+    },
   },
   {
     id: 'live-hsm',
@@ -40,6 +64,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Check CMS worker/provider initialization, then inspect the separate sample-operation outputs.',
     icon: FlaskConical,
+    frame: {
+      shows:
+        'Whether the bundled OpenSSL 3.6.3 worker and PKCS#11 provider start in this browser, and then real ML-DSA-65 signing, ML-KEM encryption and dual-signature runs through that provider with a software token key.',
+      limits:
+        'The token is a software token inside the browser, so a pass does not establish physical-HSM protection, deployed trust or support for every mechanism. A start-up check is not an operation result, and the sample PIN is a public fictional value.',
+      withYourTools:
+        'Repeat the worked recipe in your own OpenSSL with your provider configured, using a token key you created, then compare the recovered bytes with the input file.',
+    },
   },
 ]
 

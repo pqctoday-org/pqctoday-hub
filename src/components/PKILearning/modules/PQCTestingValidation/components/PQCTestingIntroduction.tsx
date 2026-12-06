@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -10,7 +10,6 @@ import {
   BarChart2,
   GitBranch,
   Cpu,
-  ChevronRight,
   ArrowRight,
   AlertTriangle,
   CheckCircle,
@@ -22,6 +21,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Cite } from '@/components/PKILearning/modules/AcvpLabWorkflow/components/Cite'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
+import { ClosedSection } from '@/components/grammar'
 import manifest from '../manifest'
 import { CERTIFICATION_PATH } from '../data/learnPathTags'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
@@ -29,7 +29,8 @@ import { SYSTEM_INTEGRATION_SECTION } from '../data/systemIntegrationSection'
 import { STATIC_DISCOVERY_SECTION } from '../data/staticDiscoverySection'
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
+  /** Kept for the call sites; the closed-section row has no icon slot. */
+  icon?: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
@@ -37,35 +38,24 @@ interface CollapsibleSectionProps {
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
   title,
   defaultOpen = false,
   children,
   sectionId,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
+}) => (
+  <div data-section-id={sectionId} className="scroll-mt-20">
+    <ClosedSection
+      id={`pqctest-${title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}`}
+      title={title}
+      defaultOpen={defaultOpen}
+    >
+      <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    </ClosedSection>
+  </div>
+)
 
 interface PQCTestingIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -253,7 +243,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="space-y-3 mt-2">
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">1</span>
+            <span className="type-block-title text-primary">1</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Establish Classical Baseline</p>
               <p className="text-xs text-muted-foreground">
@@ -264,7 +254,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">2</span>
+            <span className="type-block-title text-primary">2</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Test Hybrid Configuration First
@@ -277,7 +267,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">3</span>
+            <span className="type-block-title text-primary">3</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Identify Certificate Size Impact
@@ -292,7 +282,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">4</span>
+            <span className="type-block-title text-primary">4</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Stress Test at Scale</p>
               <p className="text-xs text-muted-foreground">
@@ -612,7 +602,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </Link>
             .
           </p>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Sources: ISO catalogue pages above; NIST SP 800-140F (March 2020) abstract and §6.2; SP
             800-140F Rev. 1 draft (August 2021) §6.2; FIPS 140-3 Implementation Guidance (last
             update 19 August 2026) IG 12.A, Additional Comments and Resolution.

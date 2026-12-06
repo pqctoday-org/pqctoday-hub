@@ -279,19 +279,19 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <h3 className="type-block-title mt-4">Delegation Chains</h3>
         <div className="glass-panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium">
+            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
               Human
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info font-medium">
+            <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info type-chip">
               Coordinator Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-warning/20 text-status-warning font-medium">
+            <span className="px-3 py-1.5 rounded-full bg-status-warning/20 text-status-warning type-chip">
               Task Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-success/20 text-status-success font-medium">
+            <span className="px-3 py-1.5 rounded-full bg-status-success/20 text-status-success type-chip">
               Service
             </span>
           </div>
@@ -386,7 +386,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.tech} className="glass-panel p-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">{item.tech}</p>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
+                <span className="type-chip px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
                   {item.badge}
                 </span>
               </div>
@@ -460,7 +460,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Source: Applied Quantum PQC Migration Framework §5.7 (AI-assisted migration).
         </p>
         <ReadingCompleteButton />

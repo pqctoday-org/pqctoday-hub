@@ -58,9 +58,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
           <div className="w-full text-left rounded-md border border-primary/40 bg-primary/10 p-3">
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-sm font-bold text-primary">NIST PQC</span>
-              <span className="text-[10px] font-mono uppercase text-muted-foreground">
-                United States
-              </span>
+              <span className="type-eyebrow font-mono text-muted-foreground">United States</span>
             </div>
             <p className="text-xs text-muted-foreground leading-snug">
               The reference track. FIPS 203/204/205 published; on-ramp Round 3 underway. The
@@ -76,7 +74,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
                 key={body.id}
                 variant="ghost"
                 onClick={() => setSelected(body)}
-                className={`w-full text-left rounded-md border p-3 transition-colors h-auto block ${
+                className={`max-md:min-h-touch w-full text-left rounded-md border p-3 transition-colors h-auto block ${
                   isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border bg-card/40 hover:bg-card'
@@ -85,12 +83,12 @@ export const WorldwideStandardizationMap: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{body.name}</span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${relation.tone}`}
+                    className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${relation.tone}`}
                   >
                     {relation.icon} {relation.label}
                   </span>
                 </div>
-                <div className="text-[10px] font-mono uppercase text-muted-foreground mb-1">
+                <div className="type-eyebrow font-mono text-muted-foreground mb-1">
                   {body.region} · {STAGE_LABEL[body.stage]}
                 </div>
                 <p className="text-xs text-muted-foreground leading-snug">{body.role}</p>
@@ -105,18 +103,18 @@ export const WorldwideStandardizationMap: React.FC = () => {
             <>
               <div className="flex items-baseline justify-between gap-2 flex-wrap">
                 <h3 className="type-block-title">{selected.name}</h3>
-                <span className="text-xs font-mono uppercase text-muted-foreground">
+                <span className="type-eyebrow font-mono text-muted-foreground">
                   {selected.region}
                 </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
+                  className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
                 >
                   {RELATION_LABEL[selected.nistRelation].icon}{' '}
                   {RELATION_LABEL[selected.nistRelation].label} to NIST
                 </span>
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded border border-border text-muted-foreground">
+                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {STAGE_LABEL[selected.stage]}
                 </span>
               </div>
@@ -149,19 +147,19 @@ const NationalFinalists: React.FC<{ trackId: 'kpqc' | 'cacr' }> = ({ trackId }) 
   const finalists = NATIONAL_CANDIDATES.filter((c) => c.track === trackId)
   if (finalists.length === 0) return null
   return (
-    <div className="rounded-md border border-border bg-card/40 p-3">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+    <div>
+      <div className="type-eyebrow text-muted-foreground mb-2">
         {trackId === 'kpqc' ? 'KpqC' : 'CACR'} finalists
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {finalists.map((c) => (
-          <div key={c.id} className="rounded border border-border/60 bg-background/60 p-2">
+          <div key={c.id}>
             <div className="text-xs font-semibold text-foreground">
               {c.name}{' '}
-              <span className="text-[10px] text-muted-foreground font-normal">({c.kind})</span>
+              <span className="type-small text-muted-foreground font-normal">({c.kind})</span>
             </div>
-            <div className="text-[11px] text-muted-foreground italic">{c.family}</div>
-            <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{c.summary}</p>
+            <div className="type-small text-muted-foreground italic">{c.family}</div>
+            <p className="type-small text-muted-foreground mt-1 leading-snug">{c.summary}</p>
           </div>
         ))}
       </div>

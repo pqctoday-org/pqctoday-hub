@@ -443,8 +443,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                 <Button
                   variant="ghost"
                   onClick={() => removeEntry(entry.id)}
-                  className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-status-error transition-colors"
-                  title="Remove entry"
+                  className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-status-error transition-colors max-md:min-h-touch max-md:min-w-touch"
                   aria-label={`Remove entry ${idx + 1}`}
                 >
                   <Trash2 size={14} />
@@ -463,7 +462,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                   <input
                     id={`asset-name-${entry.id}`}
                     type="text"
-                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm max-md:min-h-touch"
                     placeholder="e.g., TLS Certificates, VPN Gateway"
                     value={entry.assetName}
                     onChange={(e) => updateEntry(entry.id, 'assetName', e.target.value)}
@@ -551,7 +550,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                   <input
                     id={`owner-role-${entry.id}`}
                     type="text"
-                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm max-md:min-h-touch"
                     placeholder="A role, not a name — e.g., PKI lead"
                     value={entry.ownerRole ?? ''}
                     onChange={(e) => updateEntry(entry.id, 'ownerRole', e.target.value)}
@@ -567,7 +566,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                   <input
                     id={`next-review-${entry.id}`}
                     type="date"
-                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+                    className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm max-md:min-h-touch"
                     value={entry.nextReview ?? ''}
                     onChange={(e) => updateEntry(entry.id, 'nextReview', e.target.value)}
                   />
@@ -584,7 +583,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                 </label>
                 <textarea
                   id={`mitigation-${entry.id}`}
-                  className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[60px] resize-y text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[60px] resize-y text-sm max-md:min-h-touch"
                   placeholder="Describe the recommended PQC migration or mitigation approach..."
                   value={entry.mitigation}
                   onChange={(e) => updateEntry(entry.id, 'mitigation', e.target.value)}

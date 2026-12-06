@@ -79,18 +79,20 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
                   )
                 })}
               </div>
-              {done && (
-                <p className="text-sm text-foreground/90 bg-muted/50 rounded-lg p-3 border border-border">
-                  {item.why}
-                </p>
-              )}
+              {done && <p className="text-sm text-foreground/90 p-3">{item.why}</p>}
             </fieldset>
           </div>
         )
       })}
 
       {answered.length > 0 && (
-        <Button type="button" variant="link" size="sm" onClick={() => setPicked({})}>
+        <Button
+          className="max-md:min-h-touch"
+          type="button"
+          variant="link"
+          size="sm"
+          onClick={() => setPicked({})}
+        >
           Start again
         </Button>
       )}

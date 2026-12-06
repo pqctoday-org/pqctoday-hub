@@ -111,7 +111,7 @@ export const OffloadLab: React.FC = () => {
                 step={c.step}
                 value={c.value}
                 onChange={(e) => c.set(Number(e.target.value))}
-                className="w-full accent-primary"
+                className="w-full accent-primary max-md:min-h-touch"
                 aria-label={c.label}
               />
             </div>
@@ -148,7 +148,7 @@ export const OffloadLab: React.FC = () => {
                 : `Break-even at about ${breakEven.toLocaleString()} jobs per call.`}
             </span>
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Starts at our measured values: {OFFLOAD_ROUND_TRIP.note} Move the sliders to see what a
             better engine would need.
           </p>
@@ -175,7 +175,7 @@ export const OffloadLab: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setThreads(t)}
-              className={`px-3 py-1.5 rounded-md border text-xs font-bold ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded-md border text-xs font-bold ${
                 threads === t
                   ? 'border-primary/50 bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground'
@@ -258,7 +258,7 @@ export const OffloadLab: React.FC = () => {
               : `p99 rises to ${FPGA_HASHSIG.concurrency.p99s} s`}
           </text>
         </svg>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           {FPGA_HASHSIG.concurrency.note} Options: a queue in front of the engine, more engines (if
           area allows — see step 4), or giving each tenant a fixed share. On-chip ASIC crypto blocks
           face exactly the same design choice.
@@ -296,26 +296,22 @@ export const OffloadLab: React.FC = () => {
                 { label: 'CPU, all cores', v: k.cpuAll, cls: 'bg-secondary/60' },
                 { label: 'GPU', v: k.gpu, cls: 'bg-info/70' },
               ].map((r) => (
-                <div
-                  key={r.label}
-                  className="flex items-center gap-2"
-                  title={`${r.label}: ${r.v} M keys/s`}
-                >
-                  <span className="text-[11px] w-24 shrink-0 text-foreground">{r.label}</span>
+                <div key={r.label} className="flex items-center gap-2">
+                  <span className="type-small w-24 shrink-0 text-foreground">{r.label}</span>
                   <div className="h-3 flex-1 bg-muted/40 rounded-sm overflow-hidden">
                     <div
                       className={`h-full rounded-r ${r.cls}`}
                       style={{ width: `${Math.max(1, (r.v / maxGpu) * 100)}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-mono w-28 text-right shrink-0">
+                  <span className="type-code font-mono w-28 text-right shrink-0">
                     {(r.v * 1000).toLocaleString(undefined, { maximumFractionDigits: 0 })}k keys/s
                   </span>
                 </div>
               ))}
             </div>
           ))}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             {GPU_BATCH.note} Crossover ≈ {GPU_BATCH.crossover}. {GPU_BATCH.signAt16k.note}
           </p>
         </div>

@@ -49,7 +49,7 @@ export function SigningRolloutExercise() {
         changing the fallback policy. The sample signs and verifies fresh data using these declared
         capabilities.
       </p>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
         <input
           type="checkbox"
           checked={fallback}

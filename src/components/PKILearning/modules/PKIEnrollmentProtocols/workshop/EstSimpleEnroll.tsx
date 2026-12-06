@@ -252,9 +252,9 @@ export const EstSimpleEnroll: React.FC<EstSimpleEnrollProps> = ({
             </span>
           }
           defaultOpen
-          className="rounded border border-border bg-muted/30 px-3"
+          className="border-t border-border"
         >
-          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
             {csrPem}
           </pre>
         </Expander>
@@ -269,9 +269,9 @@ export const EstSimpleEnroll: React.FC<EstSimpleEnrollProps> = ({
             </span>
           }
           defaultOpen
-          className="rounded border border-border bg-muted/30 px-3"
+          className="border-t border-border"
         >
-          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
             {pkcs7Pem}
           </pre>
         </Expander>

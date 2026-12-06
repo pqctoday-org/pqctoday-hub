@@ -80,7 +80,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{prof.label}</span>
-              <span className="text-[11px] opacity-80 mt-1">{prof.description}</span>
+              <span className="type-small opacity-80 mt-1">{prof.description}</span>
             </Button>
           ))}
         </div>
@@ -112,7 +112,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
           ).map((item) => (
             <label
               key={item.key}
-              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
             >
               <input
                 type="checkbox"

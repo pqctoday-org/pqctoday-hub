@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { CkksAccuracyCheck } from './CkksAccuracyCheck'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
 import {
   BatteryMedium,
   Ruler,
@@ -80,7 +79,7 @@ const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 )
 
 const IllustrationLabel: React.FC = () => (
-  <p className="inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+  <p className="type-chip inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
     Illustration (simplified, not real encryption)
   </p>
 )
@@ -101,7 +100,6 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
   tone,
   label,
 }) => {
-  const reduced = usePrefersReducedMotion()
   const color = tone === 'ok' ? 'bg-success' : tone === 'warn' ? 'bg-warning' : 'bg-destructive'
   return (
     <div
@@ -112,12 +110,7 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
     >
-      <motion.div
-        className={`h-full ${color}`}
-        initial={false}
-        animate={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
-        transition={{ duration: reduced ? 0 : 0.3 }}
-      />
+      <div className={`h-full ${color}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   )
 }
@@ -228,7 +221,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
         <Button size="sm" onClick={doBootstrap}>
           Bootstrap
         </Button>
-        <Button size="sm" variant="ghost" onClick={doReset}>
+        <Button className="max-md:min-h-touch" size="sm" variant="ghost" onClick={doReset}>
           <RotateCcw size={14} className="mr-1" />
           Reset
         </Button>
@@ -360,7 +353,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setMsg(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE 4-bit message"
           />
         </label>
@@ -377,7 +370,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setErr(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE noise"
           />
         </label>
@@ -395,7 +388,6 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
             <span
               key={i}
               className={`w-6 h-7 rounded border text-xs font-mono flex items-center justify-center text-foreground ${cls}`}
-              title={r}
             >
               {b}
             </span>
@@ -482,7 +474,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setLogDelta(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Scale Delta exponent"
           />
         </label>
@@ -497,7 +489,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setNoiseBits(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Illustrative noise exponent"
           />
         </label>
@@ -512,7 +504,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setPrecision(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Release precision bits"
           />
         </label>
@@ -918,7 +910,6 @@ export const FheConceptsWorkshop: React.FC<{
   /** Open this card first (a link from the Learn tab); default is the noise card. */
   initialCard?: CardId
 }> = ({ onComplete, initialCard }) => {
-  const reduced = usePrefersReducedMotion()
   const activePath = useActiveLearnPathId('homomorphic-encryption')
   const advanced = activePath === 'hsm-custody'
   const visibleCardIds = advanced ? CARD_IDS : CORE_CARD_IDS
@@ -1008,7 +999,7 @@ export const FheConceptsWorkshop: React.FC<{
   const cards = allCards.filter((card) => visibleCardIds.includes(card.id))
 
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+    <>
       <div className="space-y-5">
         <p className="text-muted-foreground leading-relaxed">
           Start with three hands-on views of what makes FHE different from ordinary encryption:
@@ -1028,7 +1019,7 @@ export const FheConceptsWorkshop: React.FC<{
           {cards.map((c) => (
             <span
               key={c.id}
-              className={`px-2 py-0.5 rounded-full border text-xs ${
+              className={`type-chip px-2 py-0.5 rounded-full border ${
                 done.has(c.id)
                   ? 'border-success text-success bg-success/10'
                   : 'border-border text-muted-foreground'
@@ -1053,6 +1044,6 @@ export const FheConceptsWorkshop: React.FC<{
           </ConceptSection>
         ))}
       </div>
-    </MotionConfig>
+    </>
   )
 }

@@ -154,7 +154,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
-    <p className="text-[10px] text-muted-foreground border-t border-border pt-1">
+    <p className="type-small text-muted-foreground border-t border-border pt-1">
       <strong>Limit:</strong> {result.sampleLimit}
     </p>
   </div>
@@ -166,19 +166,19 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
   const maxCount = Math.max(...bins, 1)
 
   return (
-    <div className="flex items-end gap-1 h-[48px] px-1">
+    <div className="flex items-end gap-1 h-[64px] pt-4 px-1">
       {bins.map((count, i) => {
         const heightPct = (count / maxCount) * 100
         return (
-          <div
-            key={i}
-            className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} B`}
-          >
+          <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
             <div
-              className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+              className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
               style={{ height: `${Math.max(heightPct, 3)}%` }}
-            />
+            >
+              <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                {count}
+              </span>
+            </div>
           </div>
         )
       })}
@@ -765,7 +765,7 @@ export const SourceCombiningDemo: React.FC = () => {
           <h3 className="type-block-title">
             Step 3: Assemble the request samples ({combineLabel})
           </h3>
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1 text-xs">
+          <div className="space-y-1 text-xs">
             <p className="text-foreground" data-testid="entropy-credited">
               <strong>Entropy credited to the assembled bitstring:</strong> {credited} bits.
             </p>
@@ -863,7 +863,7 @@ export const SourceCombiningDemo: React.FC = () => {
                 onCopy={copyHex}
               />
               {includedInputs.length === 2 && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <div className="border-t border-border pt-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {COMBINATION_DESCRIPTIONS[combinationMode]}
                   </p>
@@ -914,7 +914,7 @@ export const SourceCombiningDemo: React.FC = () => {
                 value={conditionedResult}
                 onCopy={copyHex}
               />
-              <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+              <div className="border-t border-border pt-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
                 </p>

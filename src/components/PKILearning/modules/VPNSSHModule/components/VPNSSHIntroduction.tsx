@@ -89,7 +89,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             exchange while limiting the changes to the exchanged messages and the IKEv2 state
             machine (RFC 9370).
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <blockquote className="text-sm italic text-foreground/90">
               &ldquo;The initiator generates an ML-KEM keypair (pk, sk) using KeyGen(), and sends
               the public key (pk) to the responder inside a KEi(1) payload. The responder will
@@ -101,13 +101,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Classical DH</div>
               <p className="text-xs text-muted-foreground">
                 ECP-256 or MODP-2048 in KE payload during IKE_SA_INIT. Quantum-vulnerable.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">
                 Additional key exchange (RFC 9370)
               </div>
@@ -115,7 +115,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 ML-KEM-768 encapsulation key (1,184 B) in IKE_INTERMEDIATE. Adds one round trip.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Combined Secret</div>
               <p className="text-xs text-muted-foreground">
                 SKEYSEED derived from both DH and KEM shared secrets via PRF. The keys stay secret
@@ -189,7 +189,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             </table>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The CNSA 2.0 squeeze</div>
               <p className="text-xs text-muted-foreground">
                 CNSA 2.0 lists ML-KEM-1024 for key establishment. The draft says ML-KEM-512 MAY be
@@ -200,7 +200,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 RFC 9329) is used or a sufficient PMTU is guaranteed.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">
                 The draft&apos;s own way round
               </div>
@@ -245,7 +245,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             ML-KEM-768 (FIPS 203, standardised by NIST) and X25519, was added, and in OpenSSH 10.0
             (April 2025) it became the default key exchange.
           </p>
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {[
               {
                 version: 'OpenSSH 8.5',
@@ -276,10 +276,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 statusColor: 'text-success',
               },
             ].map((entry) => (
-              <div
-                key={entry.version}
-                className="flex items-center gap-3 bg-muted/50 rounded-lg p-3"
-              >
+              <div key={entry.version} className="flex items-center gap-3 py-3">
                 <span className="text-sm font-bold text-primary shrink-0 w-28">
                   {entry.version}
                 </span>
@@ -321,14 +318,14 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             &mdash; algorithms cannot be negotiated.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The Challenge</div>
               <p className="text-xs text-muted-foreground">
                 WireGuard&apos;s fixed X25519 is quantum-vulnerable. Adding PQC requires modifying
                 the protocol or layering a separate negotiation on top.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">Rosenpass Solution</div>
               <p className="text-xs text-muted-foreground">
                 <InlineTooltip term="Rosenpass">
@@ -340,7 +337,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="space-y-2 text-center">
               <div className="p-2 rounded bg-primary/10 text-primary text-xs font-bold">
                 Rosenpass Daemon (Classic McEliece-460896 + Kyber-512)
@@ -443,7 +440,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             authentication that must be migrated.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">IKEv2 (IKE_AUTH)</div>
               <p className="text-xs text-muted-foreground">
                 In addition to the additional key exchanges, draft-ietf-ipsecme-ikev2-pqc-auth
@@ -455,7 +452,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 identities using post-quantum certificates.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">SSH Host &amp; User Auth</div>
               <p className="text-xs text-muted-foreground">
                 SSH requires PQC host keys (server identity) and user keys (UserAuth). While OpenSSH
@@ -464,7 +461,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </p>
             </div>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <h3 className="type-block-title mb-1">Control Plane vs. Data Plane</h3>
             <p className="text-xs text-muted-foreground">
               The migration to PQC only applies to the <strong>Control Plane</strong> (key exchange

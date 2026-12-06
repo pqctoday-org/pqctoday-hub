@@ -50,20 +50,21 @@ export function AlgorithmNormalizer() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. CKM_ECDSA_SHA256"
-          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 max-md:min-h-touch text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
           {PRESETS.map((p) => (
-            <Button
-              key={p.input}
-              variant="outline"
-              size="sm"
-              onClick={() => setQuery(p.input)}
-              className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
-              title={p.source}
-            >
-              {p.input}
-            </Button>
+            <div key={p.input} className="flex flex-col items-start gap-0.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuery(p.input)}
+                className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
+              >
+                {p.input}
+              </Button>
+              <span className="type-small text-muted-foreground">{p.source}</span>
+            </div>
           ))}
         </div>
       </div>
@@ -100,7 +101,7 @@ export function AlgorithmNormalizer() {
                 <CheckCircle2 size={16} /> Resolved to a canonical family
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{match.family.family}</span>
+                <span className="type-block-title">{match.family.family}</span>
                 <span className="text-xs text-muted-foreground">
                   matched via {match.matchedOn.replace('-', ' ')}
                 </span>
@@ -109,7 +110,7 @@ export function AlgorithmNormalizer() {
                 {[...new Set(match.family.variant.map((v) => v.primitive))].map((p) => (
                   <span
                     key={p}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
+                    className="type-chip rounded bg-muted/50 px-1.5 py-0.5 text-muted-foreground"
                   >
                     {p}
                   </span>

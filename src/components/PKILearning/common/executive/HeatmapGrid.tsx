@@ -90,7 +90,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                         {cell.labels.map((l) => (
                           <div
                             key={l}
-                            className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                            className="bg-background/80 rounded px-1 py-0.5 type-small font-medium text-foreground truncate leading-tight"
                           >
                             {l}
                           </div>

@@ -30,7 +30,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{c.title}</span>
-              <span className="text-[10px] opacity-80 mt-0.5">{c.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{c.summary}</span>
             </Button>
           ))}
         </div>
@@ -61,7 +61,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                         size="sm"
                         variant={pickedOrder === n ? 'default' : 'outline'}
                         onClick={() => setOrders((prev) => ({ ...prev, [step.id]: n }))}
-                        className="h-7 px-2 text-xs"
+                        className="h-7 px-2 text-xs max-md:min-h-touch"
                       >
                         #{n}
                       </Button>
@@ -76,7 +76,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                       size="sm"
                       variant={pickedKeep === 'destroy' ? 'default' : 'outline'}
                       onClick={() => setKeepFlags((prev) => ({ ...prev, [step.id]: 'destroy' }))}
-                      className="h-7 px-2 text-xs"
+                      className="h-7 px-2 text-xs max-md:min-h-touch"
                     >
                       Execute / Destroy
                     </Button>
@@ -84,7 +84,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                       size="sm"
                       variant={pickedKeep === 'keep' ? 'default' : 'outline'}
                       onClick={() => setKeepFlags((prev) => ({ ...prev, [step.id]: 'keep' }))}
-                      className="h-7 px-2 text-xs"
+                      className="h-7 px-2 text-xs max-md:min-h-touch"
                     >
                       Retain
                     </Button>

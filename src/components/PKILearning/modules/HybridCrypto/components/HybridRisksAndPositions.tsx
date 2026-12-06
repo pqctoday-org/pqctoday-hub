@@ -31,7 +31,7 @@ interface PositionGroup {
 }
 
 const SourceLinks: React.FC<{ sources: SourceRef[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -346,7 +346,7 @@ export const HybridRisks: React.FC = () => (
         cryptanalysis and on new implementations. Hybrid adds a second algorithm and the machinery
         to combine the two. Each item below names the document that states it.
       </p>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-3">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           What pure PQC alone is exposed to
@@ -369,7 +369,7 @@ export const HybridRisks: React.FC = () => (
           <RiskList items={SIGNATURE_RISKS} />
         </div>
       </div>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-3">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Layers size={16} className="text-primary" />
           Risks common to both
@@ -415,7 +415,7 @@ export const HybridPositions: React.FC = () => (
                 <th
                   colSpan={4}
                   scope="colgroup"
-                  className="text-left text-[10px] font-bold uppercase tracking-wider text-foreground pt-3 pb-1"
+                  className="type-eyebrow text-left text-foreground pt-3 pb-1"
                 >
                   {group.heading}
                 </th>

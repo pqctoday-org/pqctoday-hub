@@ -93,7 +93,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
               variant="ghost"
               key={t.id}
               onClick={() => setSelectedTarget(t.id)}
-              className={`h-auto whitespace-normal text-left justify-start items-start p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch h-auto whitespace-normal text-left justify-start items-start p-3 rounded-lg border transition-all ${
                 selectedTarget === t.id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -103,7 +103,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="font-semibold text-xs text-foreground">{t.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border shrink-0 ${
+                    className={`type-small px-1.5 py-0.5 rounded font-semibold border shrink-0 ${
                       t.implementation === 'masked'
                         ? 'text-status-success bg-status-success/10 border-status-success/30'
                         : 'text-status-error bg-destructive/10 border-destructive/30'
@@ -138,7 +138,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
           step="0.5"
           value={threshold}
           onChange={(e) => setThreshold(parseFloat(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>Strict (2.0)</span>

@@ -5,6 +5,7 @@
  * this checks the text is real: long enough, not boilerplate, not a copy of the step's own
  * title or description, and no sentence repeated anywhere in Learn.
  */
+import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SRC_ROOT, sourceFiles, workshopFrameEntries } from './grammarGuards'
@@ -17,7 +18,7 @@ const FIELDS = ['shows', 'limits', 'withYourTools'] as const
 const MIN = 30
 const BANNED: [RegExp, string][] = [
   [
-    /^this (tool|step|workshop|module|exercise|lesson) (helps|lets|allows|enables)/i,
+    /^this (tool|step|workshop|module|exercise|lesson|demo) (helps|lets|allows|enables|shows|demonstrates|teaches)/i,
     'opens with "This tool helps…"',
   ],
   [/educational (use|purposes) only/i, '"educational use only"'],
@@ -36,7 +37,7 @@ const sentences = (t: string) =>
   t
     .split(/(?<=[.?])\s+/)
     .map(norm)
-    .filter((s) => s.split(' ').length >= 6)
+    .filter((s) => s.split(' ').length >= 4)
 const words = (t: string) =>
   new Set(
     norm(t)
@@ -102,5 +103,82 @@ describe('Learn workshop frames: the text is real (R-Frame)', () => {
         bad.push(`${where(e)}: two rows say nearly the same`)
     }
     expect(bad).toEqual([])
+  })
+
+  it('no two steps share a template (near-identical rows that swap a word or two)', () => {
+    const rows = framed.flatMap((e) =>
+      FIELDS.map((f) => ({ at: `${where(e)} ${f}`, f, w: words(e.frame![f]) }))
+    )
+    const bad: string[] = []
+    for (let i = 0; i < rows.length; i++)
+      for (let j = i + 1; j < rows.length; j++)
+        if (rows[i].f === rows[j].f && rows[i].w.size >= 6 && jaccard(rows[i].w, rows[j].w) > 0.75)
+          bad.push(`${rows[j].at} is a near copy of ${rows[i].at}`)
+    expect(bad).toEqual([])
+  })
+})
+
+/**
+ * Completeness from the other side: every workshop step a lesson's manifest lists has a framed
+ * step with that id somewhere in the lesson's folder, whatever shape its step list takes. A lesson
+ * still being framed is listed in learnWorkshopFrames.pending.json, which may only shrink.
+ */
+describe('Learn workshop frames: every manifest step is framed', () => {
+  const PENDING = path.join(__dirname, 'learnWorkshopFrames.pending.json')
+  const missing: Record<string, string[]> = {}
+  const customNoFrame: string[] = []
+  for (const dir of fs.readdirSync(MODULES)) {
+    const manifest = path.join(MODULES, dir, 'manifest.ts')
+    if (!fs.existsSync(manifest)) continue
+    const text = fs.readFileSync(manifest, 'utf8')
+    // The field itself, not a comment that names it (IoTPQC and MerkleTreeCerts mention it above).
+    const at = text.search(/\bworkshopSteps\s*:/)
+    if (at < 0) continue
+    // The whole array: steps carry their own `paths: [...]`, so the first ']' is not the end.
+    const open = text.indexOf('[', at)
+    let end = open
+    for (let depth = 0; end < text.length; end++) {
+      if (text[end] === '[') depth++
+      else if (text[end] === ']' && --depth === 0) break
+    }
+    const block = text.slice(at, end + 1)
+    // Step ids only: a step object opens with `{` and its id, while nested objects have none.
+    const ids = [...block.matchAll(/\{\s*id:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
+    const files = sourceFiles(path.join(MODULES, dir))
+    const here = files.flatMap(workshopFrameEntries)
+    const framedIds = new Set(
+      here
+        .filter(
+          (e) =>
+            e.frame && e.frame.shows.trim() && e.frame.limits.trim() && e.frame.withYourTools.trim()
+        )
+        .map((e) => e.id)
+    )
+    const gaps = ids.filter((id) => !framedIds.has(id))
+    if (gaps.length) missing[dir] = gaps
+    // A lesson with its own workshop layout (no shared stepper) must draw the frame itself.
+    const src = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n')
+    if (
+      framedIds.size > 0 &&
+      !/workshopParts=\{/.test(src) &&
+      /\bworkshop=\{/.test(src) &&
+      !/<LearningFrame\b/.test(src)
+    )
+      customNoFrame.push(dir)
+  }
+
+  it('a lesson with its own workshop layout draws the frame', () => {
+    expect(customNoFrame).toEqual([])
+  })
+
+  it('no manifest step lacks a frame beyond the pending list, and the list only shrinks', () => {
+    if (process.env.UPDATE_FRAMES_PENDING)
+      fs.writeFileSync(PENDING, JSON.stringify(missing, null, 2) + '\n')
+    const pending = JSON.parse(fs.readFileSync(PENDING, 'utf8')) as Record<string, string[]>
+    const over: string[] = []
+    for (const [dir, ids] of Object.entries(missing))
+      for (const id of ids)
+        if (!(pending[dir] ?? []).includes(id)) over.push(`${dir}: step '${id}' has no frame`)
+    expect(over).toEqual([])
   })
 })

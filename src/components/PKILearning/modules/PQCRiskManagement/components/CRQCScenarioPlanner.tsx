@@ -479,27 +479,28 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Tracked threats from /threats ({myTrackedThreats.length})
           </div>
-          <p className="text-[11px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             These threats are part of your scenario. Adjust the slider below to model when CRQC
             arrives and re-evaluate exposure.
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <ul className="space-y-1.5">
             {myTrackedThreats.slice(0, 6).map((t) => (
-              <Link
-                key={t.threatId}
-                to={`/threats?id=${encodeURIComponent(t.threatId)}`}
-                className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
-                title={t.description}
-              >
-                {t.threatId}
-              </Link>
+              <li key={t.threatId} className="type-small text-muted-foreground">
+                <Link
+                  to={`/threats?id=${encodeURIComponent(t.threatId)}`}
+                  className="font-bold text-primary-legible underline underline-offset-2 max-md:inline-flex max-md:min-h-touch max-md:items-center"
+                >
+                  {t.threatId}
+                </Link>
+                {t.description ? <span>: {t.description}</span> : null}
+              </li>
             ))}
             {myTrackedThreats.length > 6 && (
-              <span className="text-[10px] text-muted-foreground">
+              <li className="type-small text-muted-foreground">
                 +{myTrackedThreats.length - 6} more
-              </span>
+              </li>
             )}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -572,7 +573,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
         {/* Context from assessment */}
         {(industry || country || migrationDeadlineYear) && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg border border-border">
+          <div className="mt-4 border-t border-border pt-3">
             <p className="text-xs font-medium text-muted-foreground mb-1">From your assessment:</p>
             <div className="flex flex-wrap gap-2 text-xs">
               {industry && (
@@ -726,7 +727,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={checkboxId}
-                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer"
+                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer max-md:min-h-touch"
                     >
                       <input
                         id={checkboxId}

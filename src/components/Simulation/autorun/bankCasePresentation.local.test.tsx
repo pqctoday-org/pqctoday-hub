@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { RiskRegisterBuilderStandalone } from '@/components/BusinessCenter/adapters/RiskRegisterBuilderStandalone'
 import { useRiskRegisterStore } from '@/store/useRiskRegisterStore'
 import { useSimulationStore } from '@/store/useSimulationStore'
@@ -15,7 +16,12 @@ describe('bank risk presentation', () => {
     useRiskRegisterStore.getState().setRiskEntries(saved)
     useSimulationStore.setState({ sector: 'financial' })
     setAutoRunFill(true, true)
-    render(<RiskRegisterBuilderStandalone />)
+    // The app always renders inside a router; the guide's standard links need one.
+    render(
+      <MemoryRouter>
+        <RiskRegisterBuilderStandalone />
+      </MemoryRouter>
+    )
     expect(screen.getByDisplayValue('Customer portal — connection confidentiality')).toBeVisible()
     expect(
       screen.getByDisplayValue(

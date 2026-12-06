@@ -95,7 +95,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           noContainer
         />
         <span
-          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
+          className={`type-chip px-2 py-0.5 rounded border ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
         >
           {scenario.riskLevel.toUpperCase()} RISK
         </span>
@@ -125,7 +125,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
                 type="button"
                 aria-pressed={isEnabled}
                 key={layer.id}
-                className={`flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`max-md:min-h-touch flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isEnabled ? 'border-primary/50 ring-1 ring-primary/30' : ''
                 }`}
                 onClick={() => toggleLayer(layer.id)}
@@ -145,12 +145,12 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {isRecommended && (
-                      <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
+                      <span className="type-chip px-2 py-0.5 rounded border bg-primary/20 text-primary border-primary/50">
                         Recommended
                       </span>
                     )}
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
+                      className={`type-chip px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
                     >
                       {layer.maturity}
                     </span>
@@ -232,9 +232,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           />
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div>
-              <p className="text-lg font-bold text-foreground">
-                {signingProfile.signatureSize.toLocaleString()}
-              </p>
+              <p className="type-stat">{signingProfile.signatureSize.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">
                 {signingProfile.id === 'ecdsa-p256'
                   ? 'Raw r || s signature (bytes)'
@@ -242,20 +240,20 @@ export const DataAuthenticityVerifier: React.FC = () => {
               </p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.signTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.signTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative signing time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.verifyTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.verifyTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative verification time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.nistLevel || '—'}</p>
+              <p className="type-stat">{signingProfile.nistLevel || '—'}</p>
               <p className="text-xs text-muted-foreground">NIST Level</p>
             </div>
             <div>
               <span
-                className={`inline-block text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`inline-block type-chip px-2 py-0.5 rounded border ${
                   signingProfile.quantumSafe
                     ? 'bg-status-success/20 text-status-success border-status-success/50'
                     : 'bg-status-error/20 text-status-error border-status-error/50'

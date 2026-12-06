@@ -150,12 +150,6 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Checking these sample planning items records your review; it does not test database or
-        provider compatibility or establish migration readiness. With your own tools, evaluate
-        supported versions, confidentiality requirements, dependencies and representative workload
-        tests.
-      </p>
       {/* Sample checklist coverage */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-4 mb-3">
@@ -203,7 +197,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                       variant="ghost"
                       key={item.id}
                       type="button"
-                      className={`h-auto whitespace-normal w-full text-left rounded-lg border p-3 transition-colors ${
+                      className={`max-md:min-h-touch h-auto whitespace-normal w-full text-left rounded-lg border p-3 transition-colors ${
                         isChecked
                           ? 'border-status-success/30 bg-status-success/5'
                           : 'border-border bg-muted/20 hover:bg-muted/40'
@@ -226,7 +220,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                               {item.label}
                             </span>
                             <span
-                              className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_STYLES[item.priority]}`}
+                              className={`type-chip px-1.5 py-0.5 rounded border ${PRIORITY_STYLES[item.priority]}`}
                             >
                               {item.priority}
                             </span>

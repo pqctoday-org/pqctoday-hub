@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
-import { ChevronDown, ChevronUp, CheckSquare, Square, ShieldCheck } from 'lucide-react'
+import { CheckSquare, Square, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 import { SIGNING_TOOLS } from '../data/signingToolsData'
 import {
   PQC_READINESS_COLORS,
@@ -73,11 +74,6 @@ export const ContainerSigningMigration: React.FC = () => {
     })
   }, [readinessFilter])
 
-  const toggleExpand = useCallback(
-    (id: string) => setExpandedId((prev) => (prev === id ? null : id)),
-    []
-  )
-
   const toggleCompare = useCallback((id: string) => {
     setSelectedForCompare((prev) => {
       const next = new Set(prev)
@@ -118,7 +114,7 @@ export const ContainerSigningMigration: React.FC = () => {
       case 'pqcReadiness':
         return (
           <span
-            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
+            className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
           >
             {PQC_READINESS_LABELS[tool.pqcReadiness]}
           </span>
@@ -137,6 +133,28 @@ export const ContainerSigningMigration: React.FC = () => {
         return null
     }
   }
+
+  const renderToolSummary = (tool: (typeof SIGNING_TOOLS)[0]): React.ReactNode => (
+    <span className="block min-w-0 flex-1">
+      <span className="mb-1 flex flex-wrap items-center gap-2">
+        <span className="text-sm font-bold text-foreground">{tool.name}</span>
+        <span className="text-xs text-muted-foreground">{tool.vendor}</span>
+        <span
+          className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
+        >
+          {PQC_READINESS_LABELS[tool.pqcReadiness]}
+        </span>
+        {tool.transparencyLog && (
+          <span className="type-small px-1.5 py-0.5 rounded bg-status-info/10 text-status-info border border-status-info/30 font-bold">
+            Transparency Log
+          </span>
+        )}
+      </span>
+      <span className="block truncate text-xs font-normal text-muted-foreground">
+        {tool.description}
+      </span>
+    </span>
+  )
 
   return (
     <div className="space-y-6">
@@ -171,21 +189,20 @@ export const ContainerSigningMigration: React.FC = () => {
       </div>
 
       {/* Tool Cards */}
-      <div className="space-y-2">
-        {filtered.map((tool) => {
-          const isExpanded = expandedId === tool.id
-          const isSelected = selectedForCompare.has(tool.id)
-          return (
-            <div
-              key={tool.id}
-              className={`glass-panel overflow-hidden ${isSelected ? 'ring-2 ring-primary' : ''}`}
-            >
-              <Button
-                variant="ghost"
-                onClick={() => (compareMode ? toggleCompare(tool.id) : toggleExpand(tool.id))}
-                className="w-full text-left p-4 flex items-center gap-3"
+      {compareMode ? (
+        <div className="space-y-2">
+          {filtered.map((tool) => {
+            const isSelected = selectedForCompare.has(tool.id)
+            return (
+              <div
+                key={tool.id}
+                className={`glass-panel overflow-hidden ${isSelected ? 'ring-2 ring-primary' : ''}`}
               >
-                {compareMode && (
+                <Button
+                  variant="ghost"
+                  onClick={() => toggleCompare(tool.id)}
+                  className="w-full text-left p-4 flex items-center gap-3 max-md:min-h-touch"
+                >
                   <span className="shrink-0">
                     {isSelected ? (
                       <CheckSquare size={18} className="text-primary" />
@@ -193,108 +210,94 @@ export const ContainerSigningMigration: React.FC = () => {
                       <Square size={18} className="text-muted-foreground" />
                     )}
                   </span>
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-foreground">{tool.name}</span>
-                    <span className="text-xs text-muted-foreground">{tool.vendor}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
-                    >
-                      {PQC_READINESS_LABELS[tool.pqcReadiness]}
-                    </span>
-                    {tool.transparencyLog && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-info/10 text-status-info border border-status-info/30 font-bold">
-                        Transparency Log
+                  {renderToolSummary(tool)}
+                </Button>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <AccordionGroup
+          title="Signing tools"
+          hideTitle
+          openId={expandedId}
+          onOpenChange={setExpandedId}
+          mountClosed={false}
+          items={filtered.map((tool) => ({
+            id: tool.id,
+            title: renderToolSummary(tool),
+            content: (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="space-y-2">
+                    <div>
+                      <span className="text-muted-foreground">Current Algorithm:</span>{' '}
+                      <span className="font-mono text-status-error">
+                        {ALGORITHM_LABELS[tool.signingAlgorithm]}
                       </span>
-                    )}
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Signature Format:</span>{' '}
+                      <span className="text-foreground">{tool.signatureFormat}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">PQC ETA:</span>{' '}
+                      <span className="font-bold text-foreground">{tool.estimatedPqcYear}</span>
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">{tool.description}</p>
+                  <div>
+                    <span className="text-muted-foreground font-bold">Strengths:</span>
+                    <ul className="mt-1 space-y-0.5">
+                      {tool.strengths.map((s) => (
+                        <li key={s} className="text-status-success">
+                          &bull; {s}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                {!compareMode && (
-                  <span className="shrink-0">
-                    {isExpanded ? (
-                      <ChevronUp size={16} className="text-muted-foreground" />
-                    ) : (
-                      <ChevronDown size={16} className="text-muted-foreground" />
-                    )}
-                  </span>
-                )}
-              </Button>
-
-              {isExpanded && !compareMode && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-muted-foreground">Current Algorithm:</span>{' '}
-                        <span className="font-mono text-status-error">
-                          {ALGORITHM_LABELS[tool.signingAlgorithm]}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Signature Format:</span>{' '}
-                        <span className="text-foreground">{tool.signatureFormat}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">PQC ETA:</span>{' '}
-                        <span className="font-bold text-foreground">{tool.estimatedPqcYear}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground font-bold">Strengths:</span>
-                      <ul className="mt-1 space-y-0.5">
-                        {tool.strengths.map((s) => (
-                          <li key={s} className="text-status-success">
-                            &bull; {s}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                <div className="bg-status-success/10 rounded-lg p-3 border border-status-success/20">
+                  <div className="flex items-center gap-1 mb-1">
+                    <ShieldCheck size={12} className="text-status-success" />
+                    <span className="text-xs font-bold text-foreground">PQC Migration Path</span>
                   </div>
-                  <div className="bg-status-success/10 rounded-lg p-3 border border-status-success/20">
-                    <div className="flex items-center gap-1 mb-1">
-                      <ShieldCheck size={12} className="text-status-success" />
-                      <span className="text-xs font-bold text-foreground">PQC Migration Path</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{tool.pqcNotes}</p>
-                    {tool.sources && tool.sources.length > 0 && (
-                      <div
-                        className="mt-2 flex flex-wrap gap-x-3 gap-y-1"
-                        aria-label={`${tool.name} sources`}
-                      >
-                        {tool.sources.map((source) => (
-                          <a
-                            key={source.url}
-                            href={source.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs text-primary underline underline-offset-2"
-                          >
-                            {source.label}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  {tool.limitations.length > 0 && (
-                    <div>
-                      <span className="text-xs text-muted-foreground font-bold">Limitations:</span>
-                      <ul className="mt-1 space-y-0.5">
-                        {tool.limitations.map((l) => (
-                          <li key={l} className="text-xs text-status-warning">
-                            &bull; {l}
-                          </li>
-                        ))}
-                      </ul>
+                  <p className="text-xs text-muted-foreground">{tool.pqcNotes}</p>
+                  {tool.sources && tool.sources.length > 0 && (
+                    <div
+                      className="mt-2 flex flex-wrap gap-x-3 gap-y-1"
+                      aria-label={`${tool.name} sources`}
+                    >
+                      {tool.sources.map((source) => (
+                        <a
+                          key={source.url}
+                          href={source.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-primary underline underline-offset-2"
+                        >
+                          {source.label}
+                        </a>
+                      ))}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
+                {tool.limitations.length > 0 && (
+                  <div>
+                    <span className="text-xs text-muted-foreground font-bold">Limitations:</span>
+                    <ul className="mt-1 space-y-0.5">
+                      {tool.limitations.map((l) => (
+                        <li key={l} className="text-xs text-status-warning">
+                          &bull; {l}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ),
+          }))}
+        />
+      )}
 
       {/* Comparison Table */}
       {compareMode && comparedTools.length >= 2 && (

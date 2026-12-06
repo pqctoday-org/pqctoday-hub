@@ -55,7 +55,7 @@ export const TLSComparisonTable: React.FC = () => {
             clearRunHistory()
             setBaselineId(null)
           }}
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors"
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors max-md:min-h-touch"
         >
           <Trash2 size={12} />
           Clear

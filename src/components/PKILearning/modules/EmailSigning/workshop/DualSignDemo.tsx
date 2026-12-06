@@ -256,7 +256,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
         <h2 className="type-section-title flex items-center gap-2">
           <Combine size={18} className="text-primary" />
           PQ + classical dual signature (multi-SignerInfo)
-          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning">
+          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 type-chip text-status-warning">
             Multi-SignerInfo ≠ Composite ML-DSA
           </span>
         </h2>
@@ -311,18 +311,13 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             </div>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             }`}
-            title={
-              providerReady
-                ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
-                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'
-            }
           >
             <input
               type="checkbox"
@@ -334,6 +329,11 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             <ShieldCheck size={12} />
             Use HSM keys
           </label>
+          <span className="type-small text-muted-foreground">
+            {providerReady
+              ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
+              : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'}
+          </span>
           <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
             {busy ? (
               <>
@@ -348,7 +348,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} variant="ghost" size="sm">
+            <Button className="max-md:min-h-touch" onClick={reset} variant="ghost" size="sm">
               Clear
             </Button>
           )}
@@ -462,7 +462,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             ) : null}
             {result.signedP7m && (
               <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
-                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {smimeEnvelopeSigned(result.signedP7m, {
                     subject: 'PQC workshop dual-signed message',
                   })}
@@ -483,7 +483,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
                   word="Valid"
                   detail={`${result.signerCount} SignerInfo${result.signerCount === 1 ? '' : 's'} verified — ${resultInputs?.pqAlg ?? pqAlg} + ${resultInputs?.clAlg ?? clAlg}`}
                 />
-                <p className="text-[11px] italic text-muted-foreground">
+                <p className="type-small italic text-muted-foreground">
                   The expected distinct certificate identities and selected signature profiles were
                   inspected, then <code>cms -verify -noverify</code> checked all signatures
                   together. Chain validation was skipped; no per-signer trust outcome or
@@ -500,7 +500,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
                 />
                 {result.stderr && (
                   <Expander compact title="Show verify stderr" className="mt-2">
-                    <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                    <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {result.stderr}
                     </pre>
                   </Expander>
@@ -509,7 +509,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
             {result.payload && recoveredText && result.ok && (
               <Expander compact title="Show recovered payload" className="mt-2">
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {recoveredText}
                 </pre>
               </Expander>
@@ -553,7 +553,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

@@ -150,7 +150,7 @@ export const TransitionPlanner = () => {
           <p>
             {verifier === 'rom'
               ? 'In this lesson’s reading, a verifier that cannot change checks only the algorithms it shipped with, so a second signature or a composite signature helps only if that verifier already knows the new algorithm.'
-              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm; whether and when to do so is a decision this step does not make.'}{' '}
+              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm.'}{' '}
             For LMS state management, see{' '}
             <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
               Stateful Signatures

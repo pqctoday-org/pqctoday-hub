@@ -68,14 +68,14 @@ export const PostureKPIDesigner: React.FC = () => {
             {AUDIENCE_LABELS[a]}
           </Button>
         ))}
-        <span className="text-[11px] text-muted-foreground ml-2">
+        <span className="type-small text-muted-foreground ml-2">
           ({filteredByAudience.length} KPIs suggested for {AUDIENCE_LABELS[audience]})
         </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {PILLARS.map((p) => (
-          <div key={p.id} className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div key={p.id} className="p-3">
             <div className="font-bold text-sm text-foreground mb-2">{p.label}</div>
             <div className="space-y-2">
               {byPillar[p.id].map((k) => {
@@ -85,7 +85,7 @@ export const PostureKPIDesigner: React.FC = () => {
                   <label
                     key={k.id}
                     htmlFor={inputId}
-                    className={`flex items-start gap-2 text-xs cursor-pointer rounded p-1 hover:bg-muted/40 ${
+                    className={`flex items-start gap-2 text-xs cursor-pointer rounded p-1 max-md:min-h-touch hover:bg-muted/40 ${
                       hidden ? 'opacity-40' : ''
                     }`}
                   >
@@ -99,8 +99,8 @@ export const PostureKPIDesigner: React.FC = () => {
                     />
                     <div className="flex-1">
                       <div className="font-bold text-foreground">{k.name}</div>
-                      <div className="text-[10px] text-muted-foreground">{k.description}</div>
-                      <div className="text-[10px] text-muted-foreground italic mt-0.5">
+                      <div className="type-small text-muted-foreground">{k.description}</div>
+                      <div className="type-small text-muted-foreground italic mt-0.5">
                         Example: {k.example}
                       </div>
                     </div>
@@ -116,7 +116,7 @@ export const PostureKPIDesigner: React.FC = () => {
         <div className="flex justify-between items-center mb-3">
           <div>
             <div className="font-bold text-foreground">CPM Posture Dashboard — Preview</div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               All {selectedForPreview.length} selected KPIs retained · Emphasis:{' '}
               {AUDIENCE_LABELS[audience]}
             </div>
@@ -132,8 +132,8 @@ export const PostureKPIDesigner: React.FC = () => {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {selectedForPreview.map((k) => (
-              <div key={k.id} className="bg-muted/40 rounded-lg p-3 border border-border">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+              <div key={k.id} className="p-3">
+                <div className="type-eyebrow text-muted-foreground">
                   {PILLARS.find((p) => p.id === k.pillar)?.label}
                 </div>
                 <div className="text-xs font-bold text-foreground mt-1">{k.name}</div>

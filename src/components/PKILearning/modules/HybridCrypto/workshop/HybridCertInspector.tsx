@@ -7,8 +7,6 @@ import {
   FileText,
   ExternalLink,
   Download,
-  ChevronDown,
-  ChevronRight,
   FlaskConical,
   Globe,
   ShieldCheck,
@@ -34,6 +32,7 @@ import {
   type IETFCertVector,
 } from '../data/ietfTestVectors'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface ParsedField {
   key: string
@@ -97,41 +96,27 @@ const TreeNode: React.FC<{
   field: ParsedField
   defaultOpen?: boolean
 }> = ({ field, defaultOpen = false }) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-  const hasChildren = field.children.length > 0
-
+  const label = (
+    <>
+      <span className="text-primary type-small font-medium shrink-0">{field.key}</span>
+      {field.value && (
+        <span className="text-foreground type-code font-mono break-all">{field.value}</span>
+      )}
+    </>
+  )
+  if (field.children.length === 0)
+    return <div className="ml-3 flex items-start gap-1 py-0.5 pl-4">{label}</div>
   return (
     <div className="ml-3">
-      <div
-        role={hasChildren ? 'button' : undefined}
-        tabIndex={hasChildren ? 0 : undefined}
-        className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/30 rounded' : ''}`}
-        onClick={() => hasChildren && setIsOpen(!isOpen)}
-        onKeyDown={(e) => {
-          if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault()
-            setIsOpen(!isOpen)
-          }
-        }}
+      <Expander
+        compact
+        defaultOpen={defaultOpen}
+        title={<span className="flex items-start gap-1 text-left no-underline">{label}</span>}
       >
-        {hasChildren ? (
-          isOpen ? (
-            <ChevronDown size={12} className="text-muted-foreground shrink-0 mt-0.5" />
-          ) : (
-            <ChevronRight size={12} className="text-muted-foreground shrink-0 mt-0.5" />
-          )
-        ) : (
-          <span className="w-3 shrink-0" />
-        )}
-        <span className="text-primary text-[10px] font-medium shrink-0">{field.key}</span>
-        {field.value && (
-          <span className="text-foreground text-[10px] font-mono break-all">{field.value}</span>
-        )}
-      </div>
-      {isOpen &&
-        field.children.map((child, i) => (
+        {field.children.map((child, i) => (
           <TreeNode key={`${child.key}-${i}`} field={child} defaultOpen={child.depth < 8} />
         ))}
+      </Expander>
     </div>
   )
 }
@@ -315,7 +300,7 @@ export const HybridCertInspector: React.FC = () => {
             source === 'generated'
               ? 'bg-primary/10 text-primary border-primary/40'
               : 'bg-muted/30 text-muted-foreground border-border hover:border-primary/20'
-          }`}
+          } max-md:min-h-touch`}
         >
           <FlaskConical size={15} />
           Your Certificates
@@ -330,7 +315,7 @@ export const HybridCertInspector: React.FC = () => {
             source === 'ietf'
               ? 'bg-primary/10 text-primary border-primary/40'
               : 'bg-muted/30 text-muted-foreground border-border hover:border-primary/20'
-          }`}
+          } max-md:min-h-touch`}
         >
           <Globe size={15} />
           IETF Reference Certs
@@ -359,9 +344,7 @@ export const HybridCertInspector: React.FC = () => {
                 <h3 className="type-block-title mb-2">Select Certificate</h3>
                 {certs.map((group) => (
                   <div key={group.formatId} className="space-y-1">
-                    <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      {group.formatLabel}
-                    </div>
+                    <div className="type-eyebrow text-muted-foreground">{group.formatLabel}</div>
                     {group.certs.map((cert) => {
                       const isSelected = selected?.file === cert.file
                       const badgeClass = 'bg-muted/30 text-muted-foreground border-border'
@@ -374,11 +357,11 @@ export const HybridCertInspector: React.FC = () => {
                             isSelected
                               ? 'bg-primary/10 text-primary border border-primary/30'
                               : 'bg-muted/30 text-foreground border border-border hover:border-primary/20'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           <span className="truncate">{cert.label}</span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ml-2 ${badgeClass}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ml-2 ${badgeClass}`}
                           >
                             {cert.error ? 'Incomplete' : 'Saved'}
                           </span>
@@ -403,7 +386,7 @@ export const HybridCertInspector: React.FC = () => {
                             viewMode === 'tree'
                               ? 'bg-primary/20 text-primary border border-primary/50'
                               : 'bg-muted/50 text-muted-foreground border border-border'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           <Search size={12} />
                           Tree View
@@ -415,7 +398,7 @@ export const HybridCertInspector: React.FC = () => {
                             viewMode === 'raw'
                               ? 'bg-primary/20 text-primary border border-primary/50'
                               : 'bg-muted/50 text-muted-foreground border border-border'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           <FileText size={12} />
                           Raw Output
@@ -427,7 +410,7 @@ export const HybridCertInspector: React.FC = () => {
                             viewMode === 'size'
                               ? 'bg-primary/20 text-primary border border-primary/50'
                               : 'bg-muted/50 text-muted-foreground border border-border'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           <BarChart3 size={12} />
                           Size Breakdown
@@ -437,7 +420,7 @@ export const HybridCertInspector: React.FC = () => {
                         variant="ghost"
                         onClick={handleDownload}
                         disabled={!selected.inspection}
-                        className="flex items-center gap-1 px-3 py-2 rounded text-xs bg-muted/50 text-muted-foreground border border-border hover:border-primary/30 transition-colors"
+                        className="flex items-center gap-1 px-3 py-2 rounded text-xs bg-muted/50 text-muted-foreground border border-border hover:border-primary/30 transition-colors max-md:min-h-touch"
                       >
                         <Download size={12} />
                         Export PEM
@@ -482,7 +465,7 @@ export const HybridCertInspector: React.FC = () => {
                           <span className="text-xs font-bold text-foreground">
                             Filename group: {selectedFormat.formatLabel}
                           </span>
-                          <span className="text-[10px] text-muted-foreground ml-2">
+                          <span className="type-small text-muted-foreground ml-2">
                             {HYBRID_CERT_FORMATS.find((f) => f.id === selectedFormat.formatId)
                               ?.approach || ''}
                           </span>
@@ -494,7 +477,7 @@ export const HybridCertInspector: React.FC = () => {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-primary text-[10px] flex items-center gap-0.5 hover:underline"
+                          className="text-primary type-small flex items-center gap-0.5 hover:underline"
                         >
                           {HYBRID_CERT_FORMATS.find((f) => f.id === selectedFormat.formatId)
                             ?.standard || ''}
@@ -527,7 +510,7 @@ export const HybridCertInspector: React.FC = () => {
                               ? 'Selected composite self-signature checks passed'
                               : 'Selected composite self-signature check failed'}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono ml-auto truncate">
+                          <span className="type-code text-muted-foreground font-mono ml-auto truncate">
                             {compositeVerify.profileLabel}
                           </span>
                         </div>
@@ -538,7 +521,7 @@ export const HybridCertInspector: React.FC = () => {
                               c && (
                                 <div
                                   key={i}
-                                  className="flex items-center gap-2 text-[10px] font-mono bg-background/60 rounded px-2 py-1"
+                                  className="flex items-center gap-2 type-code font-mono bg-background/60 rounded px-2 py-1"
                                 >
                                   <span
                                     className={
@@ -574,7 +557,7 @@ export const HybridCertInspector: React.FC = () => {
                             ))}
                           </ul>
                         )}
-                        <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">
+                        <p className="type-small text-muted-foreground mt-2 leading-relaxed">
                           This selected self-signature check uses RFC 10073: the key and signature
                           are split at ML-DSA&apos;s fixed length (no ASN.1 framing to read), both
                           components are checked over the shared message representative M&apos;, and
@@ -604,7 +587,7 @@ export const HybridCertInspector: React.FC = () => {
                       <div className="space-y-3">
                         <div>
                           <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h4>
-                          <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
+                          <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                             {selected.parsed.trim()}
                           </pre>
                         </div>
@@ -612,7 +595,7 @@ export const HybridCertInspector: React.FC = () => {
                           <h4 className="type-eyebrow mb-1">PEM Encoding</h4>
                           <pre
                             aria-label="Encoded certificate PEM"
-                            className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
+                            className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
                           >
                             {selected.pem.trim()}
                           </pre>
@@ -743,22 +726,12 @@ export const HybridCertInspector: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Educational disclaimer */}
-                    <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                      <p className="text-[10px] text-muted-foreground">
-                        The workspace can contain CA-issued, self-issued, unsigned or replaced
-                        sample files. Their names and structural display do not establish origin,
-                        signature validity or trust. Inspect the actual exported bytes with your
-                        tools, for example{' '}
-                        <code className="font-mono">openssl x509 -in cert.pem -text -noout</code>.
-                        If your tool does not understand an algorithm,{' '}
-                        <code className="font-mono">openssl asn1parse -in cert.pem -i</code> can
-                        show encoded structure without verifying that algorithm. For production,
-                        evaluate algorithm support, signatures, validity, path policy and revocation
-                        with your relying-party tools; these sample files are not production
-                        credentials.
-                      </p>
-                    </div>
+                    <p className="type-small text-muted-foreground">
+                      The workspace can hold CA-issued, self-issued, unsigned or replaced samples.
+                      If your tool does not understand an algorithm,{' '}
+                      <code className="font-mono">openssl asn1parse -in cert.pem -i</code> shows the
+                      encoded structure without verifying that algorithm.
+                    </p>
                   </>
                 ) : (
                   <div className="flex items-center justify-center h-64 text-muted-foreground text-sm">
@@ -777,7 +750,7 @@ export const HybridCertInspector: React.FC = () => {
           {/* Attribution note */}
           <div className="flex items-center gap-2 bg-muted/20 rounded-lg px-3 py-2 border border-border">
             <Globe size={13} className="text-primary shrink-0" />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Real DER test certificates from the{' '}
               <a
                 href="https://github.com/IETF-Hackathon/pqc-certificates"
@@ -808,20 +781,20 @@ export const HybridCertInspector: React.FC = () => {
                       isSelected
                         ? 'bg-primary/10 text-primary border-primary/30'
                         : 'bg-muted/30 text-foreground border-border hover:border-primary/20'
-                    }`}
+                    } max-md:min-h-touch`}
                   >
                     <div className="flex items-center justify-between mb-1 w-full min-w-0">
                       <span className="font-medium truncate pr-2">{vector.label}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${badgeClass}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${badgeClass}`}
                       >
                         {vector.certType}
                       </span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground font-mono truncate w-full">
+                    <div className="type-code text-muted-foreground font-mono truncate w-full">
                       {vector.algorithmOID}
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="type-small text-muted-foreground mt-0.5">
                       {vector.provider} · {decodeDer(vector.derBase64).length.toLocaleString()} B
                     </div>
                   </Button>
@@ -851,7 +824,7 @@ export const HybridCertInspector: React.FC = () => {
                           ietfViewMode === mode
                             ? 'bg-primary/20 text-primary border border-primary/50'
                             : 'bg-muted/50 text-muted-foreground border border-border'
-                        }`}
+                        } max-md:min-h-touch`}
                       >
                         <Icon size={12} />
                         {label}
@@ -862,7 +835,7 @@ export const HybridCertInspector: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleIETFDownload(selectedIETFVector)}
-                  className="flex items-center gap-1 px-3 py-2 rounded text-xs bg-muted/50 text-muted-foreground border border-border hover:border-primary/30 transition-colors"
+                  className="flex items-center gap-1 px-3 py-2 rounded text-xs bg-muted/50 text-muted-foreground border border-border hover:border-primary/30 transition-colors max-md:min-h-touch"
                 >
                   <Download size={12} />
                   Export PEM
@@ -875,7 +848,7 @@ export const HybridCertInspector: React.FC = () => {
                   <span className="text-xs font-bold text-foreground">
                     {selectedIETFVector.provider}
                   </span>
-                  <span className="text-[10px] text-muted-foreground ml-2">
+                  <span className="type-small text-muted-foreground ml-2">
                     {selectedIETFVector.hackathonRef}
                   </span>
                 </div>
@@ -883,7 +856,7 @@ export const HybridCertInspector: React.FC = () => {
                   href={selectedIETFVector.providerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary text-[10px] flex items-center gap-0.5 hover:underline"
+                  className="text-primary type-small flex items-center gap-0.5 hover:underline"
                 >
                   View source
                   <ExternalLink size={10} />
@@ -897,18 +870,18 @@ export const HybridCertInspector: React.FC = () => {
               <div className="bg-background rounded-lg p-3 border border-border">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[10px] text-muted-foreground font-medium mb-0.5">
+                    <div className="type-small text-muted-foreground font-medium mb-0.5">
                       Reference signature algorithm metadata (not parsed identity)
                     </div>
                     <div className="font-mono text-xs text-foreground">
                       {selectedIETFVector.algorithmOID}
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="type-small text-muted-foreground mt-0.5">
                       {selectedIETFVector.algorithmLabel}
                     </div>
                   </div>
                   <div
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${certTypeBadge(selectedIETFVector.certType)}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${certTypeBadge(selectedIETFVector.certType)}`}
                   >
                     {selectedIETFVector.certType}
                   </div>
@@ -929,7 +902,7 @@ export const HybridCertInspector: React.FC = () => {
                         <TreeNode key={`${field.key}-${i}`} field={field} defaultOpen={true} />
                       ))
                     ) : (
-                      <pre className="text-[10px] font-mono whitespace-pre-wrap text-foreground">
+                      <pre className="type-code font-mono whitespace-pre-wrap text-foreground">
                         {selectedIETFResult.openSSLText}
                       </pre>
                     )
@@ -954,7 +927,7 @@ export const HybridCertInspector: React.FC = () => {
                     ) : (
                       <pre
                         aria-label="Reference structural certificate fields"
-                        className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
+                        className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
                       >
                         {selectedIETFResult?.openSSLText.trim() ??
                           '(not yet parsed — select the cert)'}
@@ -963,7 +936,7 @@ export const HybridCertInspector: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="type-eyebrow mb-1">PEM Encoding (derived from DER)</h4>
-                    <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
+                    <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                       {derToPem(decodeDer(selectedIETFVector.derBase64))}
                     </pre>
                   </div>
@@ -1059,7 +1032,7 @@ export const HybridCertInspector: React.FC = () => {
                   <div className="text-xs font-bold text-warning mb-1">
                     Composite OID — Legacy Compatibility Note
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     OID <code className="font-mono">{selectedIETFVector.algorithmOID}</code> names{' '}
                     {rfc10073ProfileName(selectedIETFVector.algorithmOID)}. A certificate validator
                     needs support for the encoded profile and both signature components.
@@ -1082,14 +1055,14 @@ export const HybridCertInspector: React.FC = () => {
                     <div className="space-y-2">
                       {selectedIETFVector.specialExtensions.map((ext) => (
                         <div key={ext.oid} className="flex gap-3">
-                          <code className="text-[10px] font-mono text-primary shrink-0">
+                          <code className="type-code font-mono text-primary shrink-0">
                             {ext.oid}
                           </code>
                           <div>
-                            <div className="text-[10px] font-medium text-foreground">
+                            <div className="type-small font-medium text-foreground">
                               {ext.label}
                             </div>
-                            <div className="text-[10px] text-muted-foreground">
+                            <div className="type-small text-muted-foreground">
                               {ext.description}
                             </div>
                           </div>
@@ -1107,12 +1080,10 @@ export const HybridCertInspector: React.FC = () => {
                     </div>
                     {selectedIETFVector.specialExtensions.map((ext) => (
                       <div key={ext.oid} className="flex gap-3">
-                        <code className="text-[10px] font-mono text-primary shrink-0">
-                          {ext.oid}
-                        </code>
+                        <code className="type-code font-mono text-primary shrink-0">{ext.oid}</code>
                         <div>
-                          <div className="text-[10px] font-medium text-foreground">{ext.label}</div>
-                          <div className="text-[10px] text-muted-foreground">{ext.description}</div>
+                          <div className="type-small font-medium text-foreground">{ext.label}</div>
+                          <div className="type-small text-muted-foreground">{ext.description}</div>
                         </div>
                       </div>
                     ))}
@@ -1147,17 +1118,27 @@ export const HybridCertInspector: React.FC = () => {
                     return (
                       <tr
                         key={v.id}
-                        className={`border-b border-border/50 cursor-pointer transition-colors ${
-                          ietfSelectedId === v.id ? 'bg-primary/5' : 'hover:bg-muted/20'
+                        className={`border-b border-border/50 transition-colors ${
+                          ietfSelectedId === v.id ? 'bg-primary/5' : ''
                         }`}
-                        onClick={() => handleIETFSelect(v)}
                       >
-                        <td className="p-2 font-medium text-foreground">{v.label.split(':')[0]}</td>
+                        <td className="p-2 font-medium text-foreground">
+                          <Button
+                            type="button"
+                            variant="quiet"
+                            size="dense"
+                            aria-pressed={ietfSelectedId === v.id}
+                            onClick={() => handleIETFSelect(v)}
+                            className="text-left"
+                          >
+                            {v.label.split(':')[0]}
+                          </Button>
+                        </td>
                         <td className="p-2 text-muted-foreground">{v.provider}</td>
                         <td className="p-2 text-right font-mono">
                           {decodeDer(v.derBase64).length.toLocaleString()} B
                         </td>
-                        <td className="p-2 font-mono text-[10px] text-muted-foreground">
+                        <td className="p-2 font-mono type-code text-muted-foreground">
                           {oidToLabel(v.algorithmOID).split('(')[0].trim()}
                         </td>
                         <td className="p-2 text-center">
@@ -1180,8 +1161,8 @@ export const HybridCertInspector: React.FC = () => {
                 </tbody>
               </table>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
-              Click any row to inspect that certificate. These certs are interoperability test
+            <p className="type-small text-muted-foreground mt-2">
+              Choose a certificate's name to inspect it. These certs are interoperability test
               artifacts from IETF PQC hackathon testing.
             </p>
           </div>

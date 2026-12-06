@@ -91,13 +91,13 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
           {fleetAircraft.map((ac) => (
             <div
               key={ac.id}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${GENERATION_COLORS[ac.generation]}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full type-chip border ${GENERATION_COLORS[ac.generation]}`}
             >
               {ac.name}
               <Button
                 variant="ghost"
                 onClick={() => handleRemoveAircraft(ac.id)}
-                className="hover:text-foreground transition-colors"
+                className="hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 aria-label={`Remove ${ac.name}`}
               >
                 <X size={12} />
@@ -117,7 +117,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setAddAircraft('')}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 max-md:min-h-touch rounded-full type-chip border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                 >
                   <Plus size={12} /> Add
                 </Button>
@@ -173,7 +173,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                       return (
                         <td key={colAc.id} className="text-center py-2 px-3">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${INTEROP_COLORS[status]}`}
+                            className={`inline-block px-2 py-0.5 rounded type-chip ${INTEROP_COLORS[status]}`}
                           >
                             {PLANNING_LABELS[status]}
                           </span>
@@ -217,7 +217,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
             step={5}
             value={pqcPenetration}
             onChange={(e) => setPqcPenetration(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
         </div>
 
@@ -260,7 +260,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="font-bold text-foreground">{ac.name}</span>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border ${GENERATION_COLORS[ac.generation]}`}
+                  className={`px-2 py-0.5 rounded type-chip border ${GENERATION_COLORS[ac.generation]}`}
                 >
                   {ac.generation}
                 </span>

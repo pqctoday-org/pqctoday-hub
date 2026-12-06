@@ -346,7 +346,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   />
                   <label
                     htmlFor="drbg-nonce"
-                    className="text-[10px] uppercase font-bold text-muted-foreground mt-2 block"
+                    className="type-eyebrow text-muted-foreground mt-2 block"
                   >
                     Custom nonce (hex, optional)
                   </label>
@@ -369,10 +369,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   </Expander>
                 </div>
                 <div>
-                  <label
-                    htmlFor="drbg-perso"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-perso" className="type-eyebrow text-muted-foreground">
                     Personalization (String)
                   </label>
                   <Input
@@ -411,10 +408,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="col-span-1">
-                  <label
-                    htmlFor="drbg-bytes"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-bytes" className="type-eyebrow text-muted-foreground">
                     Bytes
                   </label>
                   <Input
@@ -429,10 +423,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   />
                 </div>
                 <div className="col-span-2">
-                  <label
-                    htmlFor="drbg-addl"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-addl" className="type-eyebrow text-muted-foreground">
                     Additional Input (Opt.)
                   </label>
                   <Input
@@ -455,7 +446,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               {isReseedRequired && (
                 <div className="flex items-start gap-2 rounded-md bg-status-warning/10 border border-status-warning/30 p-2">
                   <AlertTriangle size={14} className="text-status-warning mt-0.5 shrink-0" />
-                  <p className="text-[10px] text-status-warning leading-relaxed">
+                  <p className="type-small text-status-warning leading-relaxed">
                     <strong>Reseed required.</strong> reseed_counter ({reseedCounter}) is greater
                     than this demo&rsquo;s reseed_interval of {DEMO_RESEED_INTERVAL}, so Generate
                     refuses (&sect;10.1.2.5 step 1). SP 800-90A Rev. 1 Table 2 sets the HMAC_DRBG
@@ -484,11 +475,13 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   className="w-full"
                   onClick={handleReseed}
                   disabled={!instantiated || isProcessing}
-                  title="Reseeds using the current Additional Input and fresh entropy"
                 >
                   <RotateCw size={16} className="mr-2" /> Reseed
                 </Button>
               </div>
+              <p className="type-small text-muted-foreground">
+                Reseed uses the current Additional Input and fresh entropy.
+              </p>
             </div>
           </div>
         </div>
@@ -562,14 +555,12 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             {historyLog.length > 0 && (
               <div className="mt-4 border-t border-border/50 pt-3">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground mb-2 block">
-                  Action Log
-                </span>
+                <span className="type-eyebrow text-muted-foreground mb-2 block">Action Log</span>
                 <div className="space-y-1">
                   {historyLog.map((log, i) => (
                     <div
                       key={i}
-                      className={`text-[10px] ${i === 0 ? 'text-foreground font-medium' : 'text-muted-foreground opacity-60'}`}
+                      className={`type-small ${i === 0 ? 'text-foreground font-medium' : 'text-muted-foreground opacity-60'}`}
                     >
                       • {log}
                     </div>
@@ -584,7 +575,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 size="sm"
                 onClick={handleReset}
                 disabled={isProcessing}
-                className="w-full mt-4 border border-border"
+                className="w-full mt-4 border border-border max-md:min-h-touch"
               >
                 {verbLabel('startOver')}
               </Button>
@@ -649,7 +640,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               }))}
             />
             {katRun.outcomes[0] && (
-              <div className="rounded-md border border-border p-3 text-xs">
+              <div className="border-t border-border pt-3 text-xs">
                 <Expander compact title={`Compare output bytes for ${katRun.outcomes[0].id}`}>
                   <dl className="mt-2 space-y-2">
                     <div>

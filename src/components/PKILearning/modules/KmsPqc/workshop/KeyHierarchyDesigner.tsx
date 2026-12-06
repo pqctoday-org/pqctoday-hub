@@ -157,7 +157,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                         <KeyRound size={14} className={modeInfo.color} />
                         <span className="text-sm font-bold text-foreground">{level.name}</span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${
                             config.mode === 'classical'
                               ? 'bg-destructive/10 text-status-error border-destructive/20'
                               : config.mode === 'hybrid'
@@ -167,7 +167,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                         >
                           {modeInfo.label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="type-small text-muted-foreground">
                           &times;{count} logical profiles
                         </span>
                       </div>
@@ -190,7 +190,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                                 ? 'P-256 + ML-KEM-768 constituent material'
                                 : 'ML-KEM-768 constituent material'}
                       </div>
-                      <div className="flex gap-4 text-[10px] text-muted-foreground mt-1">
+                      <div className="flex gap-4 type-small text-muted-foreground mt-1">
                         <span>
                           {level.id === 'dek' ? 'Symmetric secret' : 'Public material'}:{' '}
                           {sizes[config.mode].pubKey.toLocaleString()} B &times; {count} ={' '}
@@ -215,7 +215,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                                   ? 'bg-warning/20 text-warning border border-warning/50'
                                   : 'bg-success/20 text-foreground border border-success/50'
                               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           {MODE_LABELS[mode].label}
                         </Button>
@@ -238,15 +238,15 @@ export const KeyHierarchyDesigner: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat">{formatBytes(analysis.publicBytes)}</div>
-            <div className="text-[10px] text-muted-foreground">Asymmetric public material</div>
+            <div className="type-small text-muted-foreground">Asymmetric public material</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat">{formatBytes(analysis.privateBytes)}</div>
-            <div className="text-[10px] text-muted-foreground">Asymmetric private material</div>
+            <div className="type-small text-muted-foreground">Asymmetric private material</div>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
             <div className="type-stat">{formatBytes(analysis.totalMaterialBytes)}</div>
-            <div className="text-[10px] text-muted-foreground">All sample material (AES once)</div>
+            <div className="type-small text-muted-foreground">All sample material (AES once)</div>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
             <div className="type-stat text-warning">
@@ -254,7 +254,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                 ? 'Not assessed'
                 : `${analysis.publicMultiplier.toFixed(1)}x`}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               Public-material ratio vs chosen traditional profiles
             </div>
           </div>
@@ -280,18 +280,18 @@ export const KeyHierarchyDesigner: React.FC = () => {
             return (
               <div
                 key={level.id}
-                className="flex items-center gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center gap-3"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs font-bold text-foreground">
                       {level.name.split('(')[0].trim()}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="type-small text-muted-foreground">
                       ({count} logical profiles)
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px]">
+                  <div className="flex items-center gap-2 type-small">
                     <span className="text-destructive">
                       {level.id === 'dek'
                         ? 'AES secret (unchanged)'

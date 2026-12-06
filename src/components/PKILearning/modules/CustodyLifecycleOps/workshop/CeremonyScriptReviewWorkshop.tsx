@@ -52,7 +52,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
                   onChange={() => toggleFlag(step.id)}
                   className="mt-1 cursor-pointer"
                 />
-                <label htmlFor={inputId} className="flex-1 cursor-pointer">
+                <label htmlFor={inputId} className="flex-1 cursor-pointer max-md:min-h-touch">
                   <span className="block text-xs font-bold text-foreground">
                     Step {step.stepNumber}: {step.title}
                   </span>

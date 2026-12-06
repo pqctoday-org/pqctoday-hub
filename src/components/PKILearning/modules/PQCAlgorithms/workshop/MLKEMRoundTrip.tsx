@@ -146,10 +146,6 @@ export const MLKEMRoundTrip = () => {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
-
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">
@@ -193,13 +189,13 @@ export const MLKEMRoundTrip = () => {
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
           {keys ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="space-y-1.5">
               <dt className="text-xs text-muted-foreground">Key pair</dt>
               <dd className="text-foreground">Generated for {alg}</dd>
             </div>
           ) : null}
           {ciphertext && secret ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Encapsulation returned</dt>
               <dd className="text-foreground">Ciphertext: {ciphertext.length} B</dd>
               <dd className="text-foreground">Shared secret: {secret.length} B</dd>
@@ -207,7 +203,7 @@ export const MLKEMRoundTrip = () => {
             </div>
           ) : null}
           {decapsulated ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Decapsulation returned</dt>
               <dd className="font-mono text-xs break-all text-foreground">
                 {decapsulated.secretHex}
@@ -248,13 +244,13 @@ export const MLKEMRoundTrip = () => {
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
           {altered ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="space-y-1.5">
               <dt className="text-xs text-muted-foreground">Changed ciphertext</dt>
               <dd className="text-foreground">Byte {altered.index} was flipped.</dd>
             </div>
           ) : null}
           {alteredOutcome ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Decapsulation returned</dt>
               <dd className="text-foreground">The command finished without an error.</dd>
               <dd className="font-mono text-xs break-all text-foreground">

@@ -477,13 +477,13 @@ export const Pkcs11Simulator: React.FC = () => {
                       : completedSteps.has(idx)
                         ? 'border-success/30 bg-success/5 text-success'
                         : 'border-border bg-muted/50 text-muted-foreground hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div className="flex items-center gap-1 mb-0.5">
                   {completedSteps.has(idx) ? (
                     <CheckCircle size={10} className="text-success shrink-0" />
                   ) : (
-                    <span className="text-[10px] font-bold">{op.step}.</span>
+                    <span className="type-small font-bold">{op.step}.</span>
                   )}
                   <span className="font-medium truncate">
                     {op.name.split(' ').slice(0, 3).join(' ')}
@@ -509,7 +509,7 @@ export const Pkcs11Simulator: React.FC = () => {
               variant="ghost"
               onClick={handleReset}
               disabled={stepRunning !== null}
-              className="text-xs"
+              className="text-xs max-md:min-h-touch"
             >
               <RotateCcw size={12} className="mr-1" />
               Reset
@@ -544,7 +544,7 @@ export const Pkcs11Simulator: React.FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="mt-2 h-6 px-2 text-xs"
+              className="mt-2 h-6 px-2 text-xs max-md:min-h-touch"
               onClick={handleExecuteStep}
             >
               Retry
@@ -585,7 +585,7 @@ export const Pkcs11Simulator: React.FC = () => {
                 {stepOutput ?? currentOp.output}
               </pre>
               {stepOutput && (
-                <p className="text-[10px] text-status-success mt-2 font-semibold">
+                <p className="type-small text-status-success mt-2 font-semibold">
                   Real output from SoftHSM3 WASM — PKCS#11 v3.2 · FIPS 203/204/205
                 </p>
               )}
@@ -698,7 +698,7 @@ export const Pkcs11Simulator: React.FC = () => {
                       <td className="p-2 text-xs text-muted-foreground">{vendor.product}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                          className={`type-code px-1.5 py-0.5 rounded font-mono ${
                             vendor.type === 'on-prem'
                               ? 'bg-primary/10 text-primary'
                               : 'bg-secondary/10 text-secondary'
@@ -709,7 +709,7 @@ export const Pkcs11Simulator: React.FC = () => {
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
                         >
                           {statusInfo.label}
                         </span>
@@ -729,17 +729,6 @@ export const Pkcs11Simulator: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Educational Disclaimer */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> This simulator demonstrates the PKCS#11 API call sequence and
-          expected outputs for PQC HSM operations. In live mode, operations execute in SoftHSM3 WASM
-          (a reference PKCS#11 v3.2 implementation) — all key generation and cryptographic
-          operations are real. In production, these would execute within a FIPS 140-3 validated
-          hardware security module. For educational purposes only.
-        </p>
-      </div>
 
       <KatValidationPanel
         specs={HSMPQC_KAT_SPECS}

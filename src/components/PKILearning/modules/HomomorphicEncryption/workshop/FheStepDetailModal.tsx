@@ -3,7 +3,13 @@ import React from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Cpu, Inbox, Send, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LINK_LABELS, type FheFlow } from '../data/fheHsmFlows'
-import { EngineStatusLine, EvidenceLine, HoldingsList, StepRef } from './FheHsmFlows'
+import {
+  EngineStatusLine,
+  EvidenceLine,
+  HoldingsList,
+  KeySizeSources,
+  StepRef,
+} from './FheHsmFlows'
 import {
   KEY_SIZES,
   LINK_SIZES,
@@ -95,7 +101,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] text-muted-foreground font-mono">
+          <p className="type-code text-muted-foreground font-mono">
             {flow.label} · step {index + 1} of {flow.steps.length}
           </p>
           <h3 id={titleId} className="type-block-title">
@@ -123,7 +129,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
               Computation
             </div>
             <span
-              className={`inline-block text-[10px] px-1.5 py-0.5 rounded border font-bold ${KIND_CLASS[io.kind]}`}
+              className={`inline-block type-small px-1.5 py-0.5 rounded border font-bold ${KIND_CLASS[io.kind]}`}
             >
               {COMPUTE_KIND_LABELS[io.kind]}
             </span>
@@ -139,9 +145,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
         <StepRef step={step} />
         <EngineStatusLine flow={flow} step={step} />
         <EvidenceLine flow={flow} step={step} />
-        <p className="text-[11px] text-muted-foreground">
-          Baseline: {flow.baseline.implementation}
-        </p>
+        <p className="type-small text-muted-foreground">Baseline: {flow.baseline.implementation}</p>
       </div>
 
       {/* Where keys and data sit at this step */}
@@ -214,8 +218,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
             {keyRows.map((k) => (
               <span
                 key={k.id}
-                title={k.note}
-                className={`text-[11px] rounded border px-2 py-0.5 ${
+                className={`type-small rounded border px-2 py-0.5 ${
                   k.secret ? 'border-success/40 bg-success/10' : 'border-primary/30 bg-primary/5'
                 }`}
               >
@@ -229,6 +232,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
               </span>
             ))}
           </div>
+          <KeySizeSources rows={keyRows} />
         </div>
       )}
 
@@ -241,7 +245,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
           size="sm"
           onClick={() => onNavigate(index - 1)}
           disabled={index === 0}
-          className="gap-1"
+          className="gap-1 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous step
         </Button>

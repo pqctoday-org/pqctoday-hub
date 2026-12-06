@@ -87,11 +87,7 @@ const CC_CONTINUITY_SCENARIOS = getStandard('ENISA-EUCC-Assurance-Continuity-Cha
 // ── Small presentational helpers ────────────────────────────────────────────
 
 const Cite = ({ std, children }: { std: StandardRef; children?: ReactNode }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary underline">
     {children ?? std.id}
   </Link>
 )
@@ -112,11 +108,7 @@ const Ext = ({ href, children }: { href: string; children: ReactNode }) => (
 /** A certificate number: opens the hub's record, with NIST's own page as a secondary link. */
 const CertLink = ({ cert }: { cert: string }) => (
   <span className="inline-flex items-center gap-1">
-    <Link
-      to={`/compliance?cert=${encodeURIComponent(cert)}`}
-      className="text-primary underline"
-      title={`Open certificate #${cert} in the hub's compliance records`}
-    >
+    <Link to={`/compliance?cert=${encodeURIComponent(cert)}`} className="text-primary underline">
       #{cert}
     </Link>
     <Ext href={cmvpCertificateUrl(cert)}>
@@ -126,7 +118,7 @@ const CertLink = ({ cert }: { cert: string }) => (
 )
 
 const AsOf = () => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
   </span>
 )
@@ -377,7 +369,7 @@ export const FipsWhatItIs = () => (
       {CERT_ANATOMY.map((f) => (
         <div key={f.field} className="rounded-lg border border-border bg-muted/30 p-3">
           <dt className="text-xs font-semibold text-foreground">{f.field}</dt>
-          <dd className="mt-1 font-mono text-[11px] text-foreground/90">{f.value}</dd>
+          <dd className="mt-1 font-mono type-code text-foreground/90">{f.value}</dd>
           <dd className="mt-1 text-xs text-muted-foreground">{f.means}</dd>
         </div>
       ))}

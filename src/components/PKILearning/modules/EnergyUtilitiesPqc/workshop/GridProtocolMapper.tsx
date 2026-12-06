@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { StatTiles } from '@/components/grammar'
-import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Info, Layers } from 'lucide-react'
+import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_ARCHITECTURE_ZONES, type GridDomainId } from '../data/energyGridData'
 
@@ -41,18 +41,6 @@ export const GridProtocolMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Educational Scope Disclaimer */}
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Sample Mapper:</strong> Explore a fictional utility estate across
-          generation/transmission substations, SCADA control centers, AMI meshes, and DER edge
-          gateways. Separate each <strong>operational grid service</strong> from its{' '}
-          <strong>protected asset</strong>, and reconcile against passive OT discovery in
-          production.
-        </span>
-      </div>
-
       {/* Summary Metrics */}
       <StatTiles
         title="Summary"
@@ -130,7 +118,7 @@ export const GridProtocolMapper: React.FC = () => {
                     size="sm"
                     onClick={() => setSelectedZoneId(zone.id)}
                     aria-pressed={isSelected}
-                    className="h-auto p-0 text-left flex-1 min-w-0 justify-start flex-col items-start hover:bg-transparent"
+                    className="h-auto p-0 text-left flex-1 min-w-0 justify-start flex-col items-start hover:bg-transparent max-md:min-h-touch"
                   >
                     <span className="text-sm font-bold text-foreground block">{zone.zoneName}</span>
                     <span className="text-xs text-muted-foreground font-normal block mt-0.5">
@@ -138,7 +126,7 @@ export const GridProtocolMapper: React.FC = () => {
                     </span>
                   </Button>
                   <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
+                    className={`type-chip px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
                   >
                     HNDL: {zone.hndlRisk}
                   </span>
@@ -148,7 +136,7 @@ export const GridProtocolMapper: React.FC = () => {
                   {zone.protocols.slice(0, 3).map((proto) => (
                     <span
                       key={proto}
-                      className="text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground"
+                      className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground"
                     >
                       {proto}
                     </span>
@@ -160,7 +148,7 @@ export const GridProtocolMapper: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => setSelectedZoneId(zone.id)}
-                    className="h-auto p-0 text-xs font-medium text-primary hover:bg-transparent hover:underline"
+                    className="h-auto p-0 text-xs font-medium text-primary hover:bg-transparent hover:underline max-md:min-h-touch"
                   >
                     Inspect migration pattern
                   </Button>
@@ -170,7 +158,7 @@ export const GridProtocolMapper: React.FC = () => {
                     aria-pressed={isInScope}
                     aria-label={`${isInScope ? 'Remove' : 'Include'} ${zone.zoneName} in estate scope`}
                     onClick={() => toggleInScope(zone.id)}
-                    className="h-7 px-2.5 text-xs"
+                    className="h-7 px-2.5 text-xs max-md:min-h-touch"
                   >
                     {isInScope ? 'In Scope' : 'Excluded'}
                   </Button>
@@ -213,12 +201,12 @@ export const GridProtocolMapper: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div className="space-y-1">
               <p className="font-semibold text-foreground">Cryptographic Role</p>
               <p className="text-muted-foreground leading-relaxed">{activeZone.cryptoRole}</p>
             </div>
-            <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+            <div className="space-y-1 pt-3 sm:pt-0 sm:pl-3">
               <p className="font-semibold text-foreground">Latency &amp; Frame Constraint</p>
               <p className="text-muted-foreground leading-relaxed">
                 {activeZone.latencyBudget}. {activeZone.mtuOrFrameLimit}.
@@ -242,7 +230,7 @@ export const GridProtocolMapper: React.FC = () => {
             <p className="text-foreground/90 leading-relaxed">{activeZone.whatNotToDo}</p>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1 text-xs">
+          <div className="border-t border-border pt-3 space-y-1 text-xs">
             <div className="flex items-center gap-1.5 font-semibold text-foreground">
               <ShieldAlert size={14} className="text-primary shrink-0" />
               <span>Production Verification Evidence</span>

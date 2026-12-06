@@ -104,7 +104,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </p>
 
           {/* Part A: Supply Chain Attack Surface */}
-          <div className="text-xs font-bold text-foreground uppercase tracking-wide">
+          <div className="type-eyebrow text-foreground">
             The Software Supply Chain Attack Surface
           </div>
           <div className="space-y-2">
@@ -141,7 +141,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </div>
 
           {/* Part B: How Quantum Computing Changes the Equation */}
-          <div className="text-xs font-bold text-foreground uppercase tracking-wide mt-6">
+          <div className="type-eyebrow text-foreground mt-6">
             How Quantum Computing Changes the Equation
           </div>
 
@@ -309,7 +309,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 { name: 'SLH-DSA-128s', size: 7856, pct: 100, color: 'bg-primary/60' },
               ].map((item) => (
                 <div key={item.name}>
-                  <div className="flex justify-between text-[10px] mb-0.5">
+                  <div className="flex justify-between type-small mb-0.5">
                     <span className="text-muted-foreground">{item.name}</span>
                     <span className="font-mono text-foreground">
                       {item.size.toLocaleString()} B
@@ -324,7 +324,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Raw signature sizes vary by algorithm: ML-DSA-44 is 2,420 B and SLH-DSA-SHA2-128s is
               7,856 B, about 38&ndash;123 times a 64 B raw ECDSA P-256 signature. These ratios
               exclude certificates, artifact framing, and transparency proofs. Signatures may be
@@ -625,14 +625,14 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 },
               ].map((m) => (
                 <div key={m.year} className="flex items-start gap-2">
-                  <span className="text-[10px] font-bold text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+                  <span className="type-chip text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
                     {m.year}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{m.text}</span>
+                  <span className="type-small text-muted-foreground">{m.text}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Separate general dates, not specific to signing (NSA CNSA 2.0 FAQ v2.2, October 2026):
               CNSA 2.0 required in new NSS acquisitions from 1 January 2027; NSS equipment and
               services that cannot support CNSA 2.0 phased out by 31 December 2030 unless excepted;

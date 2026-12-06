@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Clock, AlertTriangle, Compass, GitBranch } from 'lucide-react'
+import { Clock, Compass, GitBranch } from 'lucide-react'
 import { KEM_HISTORY } from '../data/kemHistory'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES } from '../data/families'
@@ -47,26 +47,14 @@ export const FutureRoundsForecaster: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border border-status-warning/30 bg-status-warning/5">
-        <div className="flex items-start gap-2">
-          <AlertTriangle size={16} className="text-status-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-foreground/85 leading-relaxed">
-            <strong className="text-status-warning">Forecast, not commitment.</strong> Round 3
-            started on 14 May 2026 and NIST has named no standardisation year. The numbers below are
-            illustrative — actual standardisation cadence depends on Round 3 cryptanalysis,
-            reparameterisation outcomes, and international body alignment.
-          </p>
-        </div>
-      </div>
-
       {/* Phased timeline */}
       <div className="glass-panel p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Standardisation cadence
         </h3>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {PHASES.map((p) => (
-            <div key={p.id} className="rounded-md border border-border bg-card/50 p-3">
+            <div key={p.id} className="py-2 first:pt-0 last:pb-0">
               <div className="text-sm font-semibold text-foreground mb-1">{p.label}</div>
               <p className="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
             </div>
@@ -118,11 +106,11 @@ export const FutureRoundsForecaster: React.FC = () => {
           (Classic McEliece, FrodoKEM), and casualties of cryptanalysis (SIKE). Our expectation:
           signatures will show the same shape.
         </p>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {KEM_HISTORY.map((entry) => (
             <div
               key={entry.name}
-              className="rounded-md border border-border bg-card/40 p-3 flex items-start gap-3 flex-wrap"
+              className="flex items-start gap-3 flex-wrap py-2 first:pt-0 last:pb-0"
             >
               <div className="flex-1 min-w-[200px]">
                 <div className="text-sm font-semibold text-foreground">
@@ -132,7 +120,7 @@ export const FutureRoundsForecaster: React.FC = () => {
                 <p className="text-xs text-muted-foreground leading-snug mt-1">{entry.summary}</p>
               </div>
               <span
-                className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}
+                className={`type-chip px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}
               >
                 {entry.outcome}
                 {entry.finalName ? ` · ${entry.finalName}` : ''}

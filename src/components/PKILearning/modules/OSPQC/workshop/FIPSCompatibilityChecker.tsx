@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Shield, CheckCircle, AlertTriangle, Clock, ChevronDown, ChevronUp } from 'lucide-react'
+import { Shield, CheckCircle, AlertTriangle, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 interface FIPSPlatform {
   id: string
@@ -229,7 +229,6 @@ const FIPS_STATUS_BADGE: Record<FIPSPlatform['fipsStatus'], { label: string; cla
 
 export const FIPSCompatibilityChecker: React.FC = () => {
   const [selectedPlatform, setSelectedPlatform] = useState('All')
-  const [expandedId, setExpandedId] = useState<string | null>('rhel-fips')
 
   const platforms =
     selectedPlatform === 'All'
@@ -275,14 +274,14 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     <td className="py-2 px-2 font-medium text-foreground">{p.os}</td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
                       >
                         {fipsLabel.label}
                       </span>
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                       >
                         {mlKemBadge.icon}
                         {mlKemBadge.label}
@@ -290,7 +289,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                       >
                         {mlDsaBadge.icon}
                         {mlDsaBadge.label}
@@ -302,20 +301,12 @@ export const FIPSCompatibilityChecker: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <div className="mt-3 p-3 bg-status-info/5 rounded border border-status-info/20">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Key insight:</strong> Shipping ML-KEM in an
-            operating system library is not the same as having it inside a FIPS 140-3 validated
-            module. The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP
-            snapshot, whereas the Go Cryptographic Module (certificate #5247, a library for Go
-            applications rather than an operating system) lists ML-KEM key generation and
-            encapsulation/decapsulation. Check the validated-module list for your exact module,
-            approved algorithm and operational environment rather than assuming your platform is
-            covered: a platform shipping an ML-KEM implementation is not the same as that
-            implementation being inside a validated module boundary, and a module with no cited
-            certificate stays unresolved, not unconstrained.
-          </p>
-        </div>
+        <p className="type-small text-muted-foreground mt-3">
+          The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP snapshot,
+          whereas the Go Cryptographic Module (certificate #5247, a library for Go applications
+          rather than an operating system) lists ML-KEM key generation and
+          encapsulation/decapsulation.
+        </p>
       </div>
 
       {/* Platform filter */}
@@ -329,75 +320,71 @@ export const FIPSCompatibilityChecker: React.FC = () => {
       />
 
       {/* Platform detail cards */}
-      <div className="space-y-3">
-        {platforms.map((platform) => {
-          const isExpanded = expandedId === platform.id
+      <AccordionGroup
+        title="Platforms"
+        hideTitle
+        mountClosed={false}
+        defaultOpenId="rhel-fips"
+        items={platforms.map((platform) => {
           const mlKemBadge = INCLUSION_BADGE[platform.mlKemInFips]
           const mlDsaBadge = INCLUSION_BADGE[platform.mlDsaInFips]
-          return (
-            <div key={platform.id} className="glass-panel overflow-hidden">
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedId(isExpanded ? null : platform.id)}
-                className="h-auto whitespace-normal flex items-center gap-3 w-full p-4 text-left"
-              >
+          return {
+            id: platform.id,
+            title: (
+              <span className="flex items-center gap-3">
                 <Shield size={18} className="text-primary shrink-0" />
-                <div className="flex-1">
-                  <div className="text-sm font-bold text-foreground">{platform.os}</div>
-                  <div className="text-xs text-muted-foreground">{platform.fipsModule}</div>
-                </div>
-                <div className="flex items-center gap-2">
+                <span className="flex-1">
+                  <span className="block text-sm font-bold text-foreground">{platform.os}</span>
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {platform.fipsModule}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                   >
                     {mlKemBadge.icon} ML-KEM
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                   >
                     {mlDsaBadge.icon} ML-DSA
                   </span>
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {isExpanded && (
-                <div className="px-4 pb-4 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-muted/30 rounded p-3 border border-border">
-                      <div className="text-[10px] font-bold text-muted-foreground mb-1">
-                        FIPS Certification
-                      </div>
-                      <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="type-small font-bold text-muted-foreground mb-1">
+                      FIPS Certification
                     </div>
-                    <div className="bg-primary/5 rounded p-3 border border-primary/20">
-                      <div className="text-[10px] font-bold text-primary mb-1">PQC FIPS Target</div>
-                      <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
-                    </div>
+                    <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
                   </div>
-
-                  <div className="bg-muted/30 rounded p-3 border border-border">
-                    <div className="text-[10px] font-bold text-muted-foreground mb-2">
-                      Hybrid FIPS + PQC Strategy
-                    </div>
-                    <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                  <div>
+                    <div className="type-small font-bold text-primary mb-1">PQC FIPS Target</div>
+                    <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
                   </div>
-
-                  <p className="text-xs text-muted-foreground">{platform.notes}</p>
-
-                  <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
-                    {platform.commands}
-                  </pre>
                 </div>
-              )}
-            </div>
-          )
+
+                <div>
+                  <div className="type-small font-bold text-muted-foreground mb-2">
+                    Hybrid FIPS + PQC Strategy
+                  </div>
+                  <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                </div>
+
+                <p className="text-xs text-muted-foreground">{platform.notes}</p>
+
+                <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                  {platform.commands}
+                </pre>
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Migration path recommendation */}
       <div className="glass-panel p-4 border-primary/20">

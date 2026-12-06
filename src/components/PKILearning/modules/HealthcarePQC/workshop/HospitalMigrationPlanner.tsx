@@ -2,12 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo } from 'react'
 import { ClosedSection } from '@/components/grammar'
-import {
-  Shield,
-  DollarSign,
-  AlertTriangle,
-  Globe,
-} from 'lucide-react'
+import { Shield, DollarSign, AlertTriangle, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
@@ -214,7 +209,12 @@ export const HospitalMigrationPlanner: React.FC = () => {
       >
         <div className="p-4 space-y-3">
           <div className="flex justify-end">
-            <Button variant="ghost" size="sm" onClick={resetAll} className="text-xs">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetAll}
+              className="text-xs max-md:min-h-touch"
+            >
               Reset All
             </Button>
           </div>
@@ -245,24 +245,24 @@ export const HospitalMigrationPlanner: React.FC = () => {
                       </span>
                       <span className="text-sm font-bold text-foreground">{layer.name}</span>
                       {layer.internetFacing && (
-                        <span className="flex items-center gap-1 text-[10px] bg-status-error/20 text-status-error rounded px-1.5 py-0.5">
+                        <span className="flex items-center gap-1 type-small bg-status-error/20 text-status-error rounded px-1.5 py-0.5">
                           <Globe size={10} />
                           Internet-facing
                         </span>
                       )}
                       <span
-                        className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[layer.dataSensitivity]}`}
+                        className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[layer.dataSensitivity]}`}
                       >
                         {layer.dataSensitivity.toUpperCase()}
                       </span>
                       <span
-                        className={`text-[10px] rounded px-1.5 py-0.5 ${VENDOR_READINESS_STYLES[layer.vendorReadiness]}`}
+                        className={`type-small rounded px-1.5 py-0.5 ${VENDOR_READINESS_STYLES[layer.vendorReadiness]}`}
                       >
                         {VENDOR_READINESS_LABELS[layer.vendorReadiness]}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">{layer.description}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                    <p className="type-small text-muted-foreground mt-0.5">
                       Current crypto:{' '}
                       <span className="font-mono text-foreground">{layer.defaultCrypto}</span>
                     </p>
@@ -287,7 +287,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                   <div className="w-32">
                     <label
                       htmlFor={`endpoints-${layer.id}`}
-                      className="block text-[10px] text-muted-foreground mb-1"
+                      className="block type-small text-muted-foreground mb-1"
                     >
                       Endpoints
                     </label>
@@ -300,11 +300,11 @@ export const HospitalMigrationPlanner: React.FC = () => {
                       onChange={(e) =>
                         handleEndpointsChange(layer.id, parseInt(e.target.value) || 1)
                       }
-                      className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground font-mono"
+                      className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground mb-1">Priority</div>
+                    <div className="type-small text-muted-foreground mb-1">Priority</div>
                     <span
                       className={`text-xs font-bold rounded px-2 py-1 border ${PRIORITY_COLORS[priorityLevel]}`}
                     >
@@ -330,7 +330,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
           {/* Timeline axis */}
           <div className="relative">
             {/* Year markers */}
-            <div className="flex justify-between text-[10px] text-muted-foreground mb-2 px-1">
+            <div className="flex justify-between type-small text-muted-foreground mb-2 px-1">
               {Array.from({ length: TIMELINE_SPAN + 1 }, (_, i) => (
                 <span key={i} className="font-mono">
                   {TIMELINE_START_YEAR + i}
@@ -372,7 +372,6 @@ export const HospitalMigrationPlanner: React.FC = () => {
                           : 'bg-muted-foreground'
                     }`}
                     style={{ left: `${Math.min(Math.max(position, 1), 99)}%` }}
-                    title={`${ms.name} (${ms.year} ${ms.quarter})`}
                   />
                 )
               })}
@@ -389,23 +388,23 @@ export const HospitalMigrationPlanner: React.FC = () => {
                           {ms.year} {ms.quarter}
                         </span>
                         <span className="text-xs font-bold text-foreground">{ms.name}</span>
-                        <span className="text-[10px] bg-muted text-muted-foreground rounded px-1.5 py-0.5">
+                        <span className="type-small bg-muted text-muted-foreground rounded px-1.5 py-0.5">
                           {ms.authority}
                         </span>
                         <span
-                          className={`text-[10px] rounded px-1.5 py-0.5 ${RELEVANCE_STYLES[ms.pqcRelevance]}`}
+                          className={`type-small rounded px-1.5 py-0.5 ${RELEVANCE_STYLES[ms.pqcRelevance]}`}
                         >
                           {ms.pqcRelevance}
                         </span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">{ms.description}</p>
+                      <p className="type-small text-muted-foreground mt-1">{ms.description}</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {ms.affectedLayers.map((lid) => (
                       <span
                         key={lid}
-                        className="text-[9px] bg-primary/10 text-primary rounded px-1.5 py-0.5"
+                        className="type-small bg-primary/10 text-primary rounded px-1.5 py-0.5"
                       >
                         {layerNameById(lid)}
                       </span>
@@ -458,7 +457,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                     <tr key={layer.id} className="border-b border-border/50 hover:bg-muted/30">
                       <td className="p-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             L{layer.level}
                           </span>
                           <span className="text-xs font-medium text-foreground">{layer.name}</span>
@@ -475,7 +474,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                         </span>
                       </td>
                       <td className="p-2 hidden md:table-cell">
-                        <span className="text-[10px] text-muted-foreground">{postureLabel}</span>
+                        <span className="type-small text-muted-foreground">{postureLabel}</span>
                       </td>
                       <td className="p-2 text-right">
                         <span
@@ -553,7 +552,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                   <tr key={p.layer.id} className="border-b border-border/50 hover:bg-muted/30">
                     <td className="p-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-mono text-muted-foreground">
+                        <span className="type-code font-mono text-muted-foreground">
                           L{p.layer.level}
                         </span>
                         <span className="text-xs font-medium text-foreground">{p.layer.name}</span>
@@ -564,7 +563,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                     </td>
                     <td className="p-2 text-center">
                       <span
-                        className={`text-[10px] font-bold rounded px-2 py-0.5 border ${PRIORITY_COLORS[p.priorityLevel]}`}
+                        className={`type-small font-bold rounded px-2 py-0.5 border ${PRIORITY_COLORS[p.priorityLevel]}`}
                       >
                         {p.priorityLevel.toUpperCase()}
                       </span>
@@ -576,12 +575,12 @@ export const HospitalMigrationPlanner: React.FC = () => {
                       {p.layer.internetFacing ? (
                         <Globe size={14} className="text-status-error mx-auto" />
                       ) : (
-                        <span className="text-[10px] text-muted-foreground">&mdash;</span>
+                        <span className="type-small text-muted-foreground">&mdash;</span>
                       )}
                     </td>
                     <td className="p-2 text-center hidden sm:table-cell">
                       <span
-                        className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[p.layer.dataSensitivity]}`}
+                        className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[p.layer.dataSensitivity]}`}
                       >
                         {p.layer.dataSensitivity.toUpperCase()}
                       </span>
@@ -635,7 +634,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <p className="text-[10px] text-muted-foreground mb-3">{pg.description}</p>
+                <p className="type-small text-muted-foreground mb-3">{pg.description}</p>
 
                 <div className="space-y-1.5">
                   {pg.layers.map((p) => {
@@ -647,7 +646,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                         className="flex items-center justify-between bg-background/50 rounded px-3 py-2"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             L{p.layer.level}
                           </span>
                           <span className="text-xs font-medium text-foreground truncate">
@@ -658,10 +657,10 @@ export const HospitalMigrationPlanner: React.FC = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                          <span className="type-small text-muted-foreground hidden sm:inline">
                             {postureLabel}
                           </span>
-                          <span className="text-[10px] font-mono text-foreground">
+                          <span className="type-code font-mono text-foreground">
                             ${p.subtotal.toLocaleString()}
                           </span>
                         </div>

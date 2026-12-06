@@ -30,24 +30,24 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   return (
     <div className="p-3.5 rounded-lg bg-muted/50 border border-border space-y-2" data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-card border border-border text-muted-foreground">
+        <span className="type-code font-mono px-1.5 py-0.5 rounded bg-card border border-border text-muted-foreground">
           {claim.id}
         </span>
         <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-bold uppercase tracking-wide ${
+          className={`type-chip inline-block px-2 py-0.5 rounded border ${
             MATURITY_BADGE[claim.claimStatus]
           }`}
         >
           {claim.claimStatus}
         </span>
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           AI role: {claim.causalRole}
         </span>
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           scope: {claim.scopeLevel}
         </span>
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}

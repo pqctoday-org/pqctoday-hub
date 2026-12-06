@@ -311,7 +311,7 @@ export const OSCryptoInventory: React.FC = () => {
                   <td className="py-3 px-3">
                     <div className="font-medium text-foreground">{comp.component}</div>
                     <div className="text-muted-foreground mt-0.5">{comp.category}</div>
-                    <p className="text-[10px] text-foreground/60 mt-1 hidden sm:block">
+                    <p className="type-small text-foreground/60 mt-1 hidden sm:block">
                       {comp.notes}
                     </p>
                   </td>
@@ -323,7 +323,7 @@ export const OSCryptoInventory: React.FC = () => {
                   </td>
                   <td className="py-3 px-3 text-center">
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${risk.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${risk.className}`}
                     >
                       {risk.label}
                     </span>

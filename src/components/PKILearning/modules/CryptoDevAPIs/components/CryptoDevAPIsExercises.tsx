@@ -125,7 +125,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
                   }
                   onNavigateToWorkshop()
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
               >
                 <Play size={16} />
                 Open Workshop Step {scenario.config.step + 1}

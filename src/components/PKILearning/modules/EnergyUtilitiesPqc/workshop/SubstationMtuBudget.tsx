@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Cpu, AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
+import { Cpu, AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_LINK_PROFILES, GRID_CRYPTO_MECHANISMS } from '../data/energyGridData'
 
@@ -63,17 +63,6 @@ export const SubstationMtuBudget: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational MTU &amp; Latency Budget Lab:</strong> Compare exact FIPS 203/204 wire
-          sizes (ML-KEM-768 ciphertext 1,088 B / pk 1,184 B; ML-DSA-44 sig 2,420 B; ML-DSA-65 sig
-          3,309 B) against ECDSA P-256 (64 B), RSA-2048 (256 B), and symmetric HMAC-SHA-256 (32 B).
-          Timing figures are illustrative engineering estimates — verify on vendor HIL testbeds in
-          production.
-        </span>
-      </div>
-
       {/* Selectors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-5 space-y-3">
@@ -87,7 +76,7 @@ export const SubstationMtuBudget: React.FC = () => {
                   variant="ghost"
                   aria-pressed={active}
                   onClick={() => setSelectedLinkId(profile.id)}
-                  className={`w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
+                  className={`max-md:min-h-touch w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
                     active
                       ? 'border-primary bg-primary/10 hover:bg-primary/15'
                       : 'border-border bg-muted/20 hover:border-primary/40'
@@ -95,11 +84,11 @@ export const SubstationMtuBudget: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-bold text-foreground">{profile.name}</span>
-                    <span className="text-[11px] font-mono text-primary">
+                    <span className="type-code font-mono text-primary">
                       MTU {profile.mtuBytes} B · &lt;{profile.latencyBudgetMs} ms
                     </span>
                   </div>
-                  <p className="text-[11px] font-normal text-muted-foreground mt-1">
+                  <p className="type-small font-normal text-muted-foreground mt-1">
                     {profile.protocol}
                   </p>
                 </Button>
@@ -119,7 +108,7 @@ export const SubstationMtuBudget: React.FC = () => {
                   variant="ghost"
                   aria-pressed={active}
                   onClick={() => setSelectedMechId(m.id)}
-                  className={`w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
+                  className={`max-md:min-h-touch w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
                     active
                       ? 'border-primary bg-primary/10 hover:bg-primary/15'
                       : 'border-border bg-muted/20 hover:border-primary/40'
@@ -127,11 +116,11 @@ export const SubstationMtuBudget: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-bold text-foreground">{m.label}</span>
-                    <span className="text-[11px] font-mono font-normal text-muted-foreground">
+                    <span className="type-code font-mono font-normal text-muted-foreground">
                       Wire: {m.wirePayloadBytes.toLocaleString()} B
                     </span>
                   </div>
-                  <p className="text-[11px] font-normal text-muted-foreground mt-1">{m.standard}</p>
+                  <p className="type-small font-normal text-muted-foreground mt-1">{m.standard}</p>
                 </Button>
               )
             })}
@@ -154,7 +143,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(64)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Small (64 B)
             </Button>
@@ -162,7 +151,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(180)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Typical GOOSE (180 B)
             </Button>
@@ -170,7 +159,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(512)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Telemetry Block (512 B)
             </Button>
@@ -184,13 +173,13 @@ export const SubstationMtuBudget: React.FC = () => {
           step={16}
           value={appPayloadBytes}
           onChange={(e) => setAppPayloadBytes(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
       </div>
 
       {/* Verdict & Computed Breakdown */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
-        <div className="flex items-center gap-2 font-bold text-sm">
+        <div className="flex items-center gap-2 type-block-title">
           {verdict.icon}
           <span>{verdict.status}</span>
         </div>
@@ -201,7 +190,7 @@ export const SubstationMtuBudget: React.FC = () => {
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Total Frame Size</p>
           <p className="type-stat mt-1">{totalFrameBytes.toLocaleString()} B</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Hdr {link.headerOverheadBytes} + App {appPayloadBytes} + Crypto {mech.wirePayloadBytes}
           </p>
         </div>
@@ -212,7 +201,7 @@ export const SubstationMtuBudget: React.FC = () => {
           >
             {fragmentsRequired}x
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Link MTU: {link.mtuBytes.toLocaleString()} B
           </p>
         </div>
@@ -223,7 +212,7 @@ export const SubstationMtuBudget: React.FC = () => {
           >
             {estimatedLatencyMs} ms
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Budget: &lt;{link.latencyBudgetMs} ms
           </p>
         </div>
@@ -232,7 +221,7 @@ export const SubstationMtuBudget: React.FC = () => {
           <p className="type-stat mt-1">
             {mech.publicKeyBytes === 0 ? 'Symmetric' : `${mech.publicKeyBytes.toLocaleString()} B`}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             {mech.quantumStatus === 'quantum-safe' ? 'Quantum-resistant' : 'Shor-vulnerable'}
           </p>
         </div>

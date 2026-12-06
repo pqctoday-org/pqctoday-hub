@@ -68,9 +68,7 @@ export const MandateExplorer = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            System type
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">System type</legend>
           <div className="flex flex-wrap gap-1.5">
             {KINDS.map((k) => (
               <Button

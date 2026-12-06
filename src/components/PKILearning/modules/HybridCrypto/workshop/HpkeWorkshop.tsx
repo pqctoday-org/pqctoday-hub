@@ -1205,16 +1205,14 @@ export const HpkeWorkshop: React.FC = () => {
       </p>
 
       <div className="px-6 mb-4">
-        <div className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
-          PKCS#11 sequence
-        </div>
+        <div className="type-eyebrow block text-muted-foreground mb-1">PKCS#11 sequence</div>
         <div
           className="flex flex-wrap items-start gap-3"
           role="group"
           aria-label="HPKE engine mode"
         >
           <div>
-            <div className="text-[10px] text-muted-foreground mb-1">
+            <div className="type-small text-muted-foreground mb-1">
               Before 3.3 (standard, today)
             </div>
             <Button
@@ -1229,7 +1227,7 @@ export const HpkeWorkshop: React.FC = () => {
             </Button>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground mb-1">Not part of any standard</div>
+            <div className="type-small text-muted-foreground mb-1">Not part of any standard</div>
             <Button
               type="button"
               variant={engineMode === 'candidate' ? 'default' : 'outline'}
@@ -1242,7 +1240,7 @@ export const HpkeWorkshop: React.FC = () => {
             </Button>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground mb-1">After 3.3 (working draft)</div>
+            <div className="type-small text-muted-foreground mb-1">After 3.3 (working draft)</div>
             <Button
               type="button"
               variant={engineMode === 'v33' ? 'default' : 'outline'}
@@ -1256,8 +1254,8 @@ export const HpkeWorkshop: React.FC = () => {
             </Button>
           </div>
         </div>
-        {v33Reason && <p className="mt-1 text-[11px] text-muted-foreground">{v33Reason}</p>}
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        {v33Reason && <p className="mt-1 type-small text-muted-foreground">{v33Reason}</p>}
+        <p className="mt-1 type-small text-muted-foreground">
           Switching resets step progress and generated keys. The v3.2 sequence and the v3.3 draft
           sequence generate their keys with a random seed, so neither can replay the published
           HPKE-PQ seed-based vectors (the engine&apos;s own tests check the composite KEM against
@@ -1274,9 +1272,7 @@ export const HpkeWorkshop: React.FC = () => {
       <div className="px-6 mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-wrap gap-3 basis-full min-w-0">
           <div className="min-w-[15rem] max-w-full flex-[1.6_1_15rem]">
-            <div className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
-              KEM
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">KEM</div>
             <FilterDropdown
               items={KEM_OPTIONS}
               selectedId={String(kemId)}
@@ -1287,9 +1283,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
-              KDF
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">KDF</div>
             <FilterDropdown
               items={
                 engineMode === 'candidate' ? [...KDF_OPTIONS, SHAKE256_KDF_OPTION] : KDF_OPTIONS
@@ -1302,9 +1296,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
-              AEAD
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">AEAD</div>
             <FilterDropdown
               items={AEAD_OPTIONS}
               selectedId={String(aeadId)}
@@ -1315,9 +1307,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
-              Mode
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">Mode</div>
             <FilterDropdown
               items={modeOptions}
               selectedId={String(mode)}
@@ -1338,18 +1328,18 @@ export const HpkeWorkshop: React.FC = () => {
           Reset
         </Button>
       </div>
-      <p className="px-6 -mt-2 mb-4 text-[11px] text-muted-foreground">
+      <p className="px-6 -mt-2 mb-4 type-small text-muted-foreground">
         Reset clears all generated keys and step progress — use it after changing KEM/KDF/AEAD/Mode
         to start a clean run with the new suite.
       </p>
       {engineMode !== 'candidate' && (
-        <p className="px-6 -mt-2 mb-4 text-[11px] text-muted-foreground">
+        <p className="px-6 -mt-2 mb-4 type-small text-muted-foreground">
           The SHAKE256 key derivation (draft-ietf-hpke-pq) is offered only in the PQCToday proposal
           sequence: the other two sequences here do not build this one-stage KDF from v3.2 pieces.
         </p>
       )}
       {!handlePath && (
-        <p className="px-6 -mt-2 mb-4 text-[11px] text-muted-foreground">
+        <p className="px-6 -mt-2 mb-4 type-small text-muted-foreground">
           Auth and AuthPSK are RFC 9180 only: removed in the successor, draft-ietf-hpke-hpke-06 (RFC
           Editor queue, November 2026). That draft does not specify them but reserves their mode
           values (0x02, 0x03) and does not deprecate them, so existing RFC 9180 deployments can keep
@@ -1357,7 +1347,7 @@ export const HpkeWorkshop: React.FC = () => {
         </p>
       )}
       {handlePath && (
-        <p className="px-6 -mt-2 mb-4 text-[11px] text-muted-foreground">
+        <p className="px-6 -mt-2 mb-4 type-small text-muted-foreground">
           Auth/AuthPSK are hidden for this KEM — draft-ietf-hpke-pq&apos;s ML-KEM entries mark the
           Auth column &quot;no&quot;; only classical DHKEMs support AuthEncap/AuthDecap.
         </p>

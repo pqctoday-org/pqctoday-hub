@@ -307,7 +307,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
               {/* Actions */}
               {step === 'START' && (
-                <Button variant="ghost" onClick={handleStart} className="w-full">
+                <Button variant="ghost" onClick={handleStart} className="w-full max-md:min-h-touch">
                   Login to Student Portal
                 </Button>
               )}
@@ -336,7 +336,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                       variant="ghost"
                       onClick={handlePresentation}
                       disabled={loading}
-                      className="w-full"
+                      className="w-full max-md:min-h-touch"
                     >
                       {loading && <Loader2 className="animate-spin mr-2" />} Share PID Data
                     </Button>
@@ -380,7 +380,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     variant="ghost"
                     onClick={handleIssuance}
                     disabled={loading || !proofIsCurrent}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     {loading && <Loader2 className="animate-spin mr-2" />} Issue Diploma
                   </Button>
@@ -411,7 +411,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'protocol'
                       ? 'text-secondary bg-muted/50 border-b-2 border-secondary'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   Protocol log
                 </Button>
@@ -422,7 +422,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'openssl'
                       ? 'text-success bg-muted/50 border-b-2 border-success'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   OpenSSL log
                 </Button>

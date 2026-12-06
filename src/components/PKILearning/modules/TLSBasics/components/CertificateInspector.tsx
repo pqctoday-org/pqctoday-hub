@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
-import { X, Search, Loader2, ChevronDown, ChevronRight, AlertTriangle, Info } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { X, Search, Loader2, AlertTriangle, Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 
@@ -149,7 +148,6 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   const [parsedOutput, setParsedOutput] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const reduced = usePrefersReducedMotion()
 
   useEffect(() => {
     if (isOpen && pem) {
@@ -198,40 +196,31 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
     children?: React.ReactNode
     defaultOpen?: boolean
   }> = ({ label, value, children, defaultOpen = false }) => {
-    const [isOpen, setIsOpen] = useState(defaultOpen)
-    const hasChildren = !!children
+    if (children) {
+      return (
+        <div className="text-xs">
+          <Expander
+            compact
+            defaultOpen={defaultOpen}
+            title={
+              <>
+                {label}:{value && <span className="text-foreground ml-1 break-all">{value}</span>}
+              </>
+            }
+          >
+            <div className="ml-4 border-l border-border pl-2">{children}</div>
+          </Expander>
+        </div>
+      )
+    }
 
     return (
       <div className="text-xs">
-        <div
-          role={hasChildren ? 'button' : undefined}
-          tabIndex={hasChildren ? 0 : undefined}
-          className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/10' : ''}`}
-          onClick={(e) => {
-            if (hasChildren) {
-              e.stopPropagation()
-              setIsOpen(!isOpen)
-            }
-          }}
-          onKeyDown={(e) => {
-            if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              setIsOpen(!isOpen)
-            }
-          }}
-        >
-          {hasChildren && (
-            <span className="text-muted-foreground mt-0.5">
-              {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </span>
-          )}
-          {!hasChildren && <span className="w-[14px]" />}
+        <div className="flex items-start gap-1 py-0.5">
+          <span className="w-[14px]" />
           <span className="text-primary font-medium">{label}:</span>
           {value && <span className="text-foreground ml-1 break-all">{value}</span>}
         </div>
-        {hasChildren && isOpen && (
-          <div className="ml-4 border-l border-border pl-2">{children}</div>
-        )}
       </div>
     )
   }
@@ -344,15 +333,10 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   // --- Main Render ---
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
         <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
-          <motion.div
-            initial={{ opacity: reduced ? 1 : 0, scale: reduced ? 1 : 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: reduced ? 1 : 0.95 }}
-            className="bg-card w-full max-w-3xl h-[80vh] flex flex-col rounded-xl border border-border shadow-2xl overflow-hidden"
-          >
+          <div className="bg-card w-full max-w-3xl h-[80vh] flex flex-col rounded-xl border border-border shadow-2xl overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b bg-muted/30">
               <div className="flex items-center gap-3">
@@ -370,7 +354,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                     <Button
                       variant="ghost"
                       onClick={() => setViewMode('tree')}
-                      className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
+                      className={`px-3 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
                         viewMode === 'tree'
                           ? 'bg-background shadow text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
@@ -381,7 +365,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                     <Button
                       variant="ghost"
                       onClick={() => setViewMode('raw')}
-                      className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
+                      className={`px-3 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
                         viewMode === 'raw'
                           ? 'bg-background shadow text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
@@ -394,9 +378,10 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                 <Button
                   variant="ghost"
                   onClick={onClose}
-                  className="p-2 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
+                  aria-label="Close"
                 >
-                  <X size={20} />
+                  <X size={20} aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -430,7 +415,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                             : `Certificate signed with ${pqcAlgos.primary.name} (${pqcAlgos.primary.info.level})`}
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 type-small">
                         {pqcAlgos.key && (
                           <>
                             <div className="text-muted-foreground">Public Key Size</div>
@@ -473,13 +458,13 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t bg-muted/30 text-[10px] text-muted-foreground flex justify-between">
+            <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
               <span>Powered by OpenSSL 3.6.3 (WASM)</span>
               <span className="font-mono">{pem.length} B loaded</span>
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </>
   )
 }

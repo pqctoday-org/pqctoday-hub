@@ -10,20 +10,20 @@ export const SourceList: React.FC<{ ids: string[]; label?: string }> = ({
 }) => {
   if (ids.length === 0) return null
   return (
-    <p className="text-[11px] text-muted-foreground leading-snug">
+    <p className="type-small text-muted-foreground leading-snug">
       {label}:{' '}
       {ids.map((id, i) => {
-        const { short, full } = sourceLabel(id)
+        const { full } = sourceLabel(id)
         return (
           <React.Fragment key={id}>
             {i > 0 && '; '}
             <Link
               to={`/library?ref=${encodeURIComponent(id)}`}
               className="text-primary hover:underline"
-              title={`${full} (${id})`}
             >
-              {short}
+              {full}
             </Link>
+            {full !== id && <> ({id})</>}
           </React.Fragment>
         )
       })}

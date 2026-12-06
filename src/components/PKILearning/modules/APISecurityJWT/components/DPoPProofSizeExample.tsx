@@ -92,7 +92,7 @@ export function DPoPProofSizeExample() {
       <label className="flex min-w-0 flex-col gap-1 text-sm">
         htu sample target (no query or fragment)
         <input
-          className="min-w-0 w-full rounded border border-border bg-background p-2"
+          className="max-md:min-h-touch min-w-0 w-full rounded border border-border bg-background p-2"
           type="text"
           value={target}
           onChange={(event) => {

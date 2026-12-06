@@ -178,7 +178,7 @@ export const ModelWeightVault: React.FC = () => {
             <label key={label} className="text-sm text-foreground">
               {label}
               <input
-                className="mt-1 w-full rounded border border-border bg-background p-2"
+                className="max-md:min-h-touch mt-1 w-full rounded border border-border bg-background p-2"
                 type="number"
                 min="0"
                 step={step}

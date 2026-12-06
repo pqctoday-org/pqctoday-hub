@@ -158,7 +158,7 @@ export function FormatChooser() {
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX 1.7 ✓ expresses the crypto
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(cycloneDX(asset), null, 2)}
           </pre>
         </div>
@@ -166,7 +166,7 @@ export function FormatChooser() {
           <div className="mb-2 text-xs font-semibold text-status-error">
             SPDX 3.0.1 ✗ no crypto model
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(asset), null, 2)}
           </pre>
         </div>

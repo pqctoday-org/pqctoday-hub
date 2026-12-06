@@ -311,11 +311,11 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="glass-panel p-4">
           <h3 className="type-block-title mb-3">Mobile Wallets</h3>
-          <div className="grid gap-3">
+          <div className="divide-y divide-border">
             {MOBILE_WALLETS.map((w) => (
               <div
                 key={w.id}
-                className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border/50"
+                className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 first:pt-0 last:pb-0"
               >
                 <div className="flex-1">
                   <span className="font-medium text-foreground text-sm">{w.name}</span>
@@ -413,10 +413,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           <h3 className="type-block-title mb-3">Terminal Types</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {POS_TERMINAL_PROFILES.map((t) => (
-              <div
-                key={t.id}
-                className="p-2 rounded bg-muted/50 border border-border/50 text-center"
-              >
+              <div key={t.id} className="p-2 text-center">
                 <span className="text-sm font-medium text-foreground">{t.name}</span>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {t.ramKB >= 1024 ? `${(t.ramKB / 1024).toFixed(0)} MB` : `${t.ramKB} KB`} RAM
@@ -483,21 +480,15 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <p className="mt-1 text-sm text-muted-foreground">{rail.description}</p>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Protected today by
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Protected today by</dt>
                   <dd className="mt-0.5 text-foreground">{rail.classical}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Data lifetime
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Data lifetime</dt>
                   <dd className="mt-0.5 text-foreground">{rail.dataLifetime}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    PQC posture
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">PQC posture</dt>
                   <dd className="mt-0.5 text-foreground">{rail.pqcPosture}</dd>
                 </div>
               </dl>
@@ -766,14 +757,11 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="glass-panel p-4">
           <h3 className="type-block-title mb-3">Payment Component Risk Summary</h3>
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {MIGRATION_VECTORS.filter((v) => v.severity === 'critical' || v.severity === 'high')
               .slice(0, 6)
               .map((v) => (
-                <div
-                  key={v.id}
-                  className="flex items-center gap-3 p-2 rounded bg-muted/50 border border-border/50"
-                >
+                <div key={v.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <span
                     className={`shrink-0 px-2 py-0.5 rounded text-xs font-medium border ${SEVERITY_COLORS[v.severity]}`}
                   >

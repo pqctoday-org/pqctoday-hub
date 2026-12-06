@@ -75,7 +75,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           handshake, and a dramatically simplified cipher suite list.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-success mb-1">Removed</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>RSA key exchange (no forward secrecy)</li>
@@ -83,7 +83,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>Renegotiation & compression</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-primary mb-1">Added</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Mandatory ECDHE forward secrecy</li>
@@ -96,7 +96,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>Encrypted handshake messages</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-warning mb-1">Simplified</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>5 cipher suites (vs hundreds in 1.2)</li>
@@ -220,7 +220,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           Key Derivation Function). The shared secret from key exchange feeds into a chain of
           Extract and Expand operations:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">1.</span>
             <span className="text-foreground/80">
@@ -251,7 +251,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         <p className="text-xs text-muted-foreground mt-2">
           These exact secrets are visible in the Simulate tab after running a handshake.
         </p>
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="mt-4">
           <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>
           <p className="text-xs text-muted-foreground">
             After a successful handshake, the server issues a{' '}
@@ -282,7 +282,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           alert.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-1">When Does HRR Happen?</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -299,7 +299,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               </li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-1">PQC Migration Impact</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -349,7 +349,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           approach (e.g., X25519MLKEM768) provides quantum resistance while maintaining classical
           security as a fallback.
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Hash size={12} /> SLH-DSA: Hash-Based Alternative (FIPS 205)
           </h3>
@@ -368,7 +368,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         <Button
           variant="ghost"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2"
+          className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
         </Button>
@@ -387,7 +387,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </p>
 
         {/* Certificate Compression */}
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Minimize2 size={12} /> TLS Certificate Compression (RFC 8879)
           </h3>
@@ -401,7 +401,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </div>
 
         {/* Certificate Transparency context */}
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <FileSearch size={12} /> Certificate Transparency (RFC 9162)
           </h3>
@@ -438,7 +438,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           compression — it replaces entire certificate chains with compact Merkle proofs.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-status-warning mb-1">
               Problem: X.509 Certificate Chains
             </div>
@@ -453,7 +453,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               measured.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-status-success mb-1">
               Solution: Merkle Tree Proofs
             </div>
@@ -465,7 +465,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div>
           <h3 className="type-block-title mb-2">Deployment Roadmap</h3>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
@@ -521,7 +521,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           is not in itself sufficient to protect the identity of the server: the target may still be
           visible through plaintext DNS queries or the server&apos;s IP address.
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div>
           <p className="text-xs text-muted-foreground">
             {
               "Encrypted Client Hello (ECH), published as RFC 9849, encrypts the inner ClientHello with HPKE under the server's ECH key."

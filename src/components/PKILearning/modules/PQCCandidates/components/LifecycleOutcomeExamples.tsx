@@ -52,7 +52,7 @@ export const LifecycleOutcomeExamples: React.FC = () => (
             ))}
           </ol>
           <p className="text-xs text-muted-foreground leading-relaxed">{ex.meaning}</p>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 type-small">
             {ex.sources.map((s) => (
               <SourceLink key={s.label} source={s} />
             ))}

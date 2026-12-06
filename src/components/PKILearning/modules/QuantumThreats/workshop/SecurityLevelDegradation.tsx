@@ -110,9 +110,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
               <span className="block text-xs font-medium text-muted-foreground mb-1">
                 Quantum Attack Type
               </span>
-              <div className="bg-muted/50 border border-border rounded px-3 py-2 text-sm">
-                {getAttackLabel(algorithmData.quantumAttack)}
-              </div>
+              <div className="px-3 py-2 text-sm">{getAttackLabel(algorithmData.quantumAttack)}</div>
             </div>
             <div>
               <span className="block text-xs font-medium text-muted-foreground mb-1">
@@ -150,7 +148,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                     className="h-full bg-primary rounded-full transition-all duration-500 flex items-center justify-end pr-2"
                     style={{ width: `${(algorithmData.classicalBits / maxBits) * 100}%` }}
                   >
-                    <span className="text-[10px] font-bold text-primary-foreground">
+                    <span className="type-small font-bold text-primary-foreground">
                       {algorithmData.classicalBits}-bit
                     </span>
                   </div>
@@ -171,7 +169,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                       className={`h-full ${getBarColor(algorithmData.status)} rounded-full transition-all duration-500 flex items-center justify-end pr-2`}
                       style={{ width: `${(algorithmData.quantumBits / maxBits) * 100}%` }}
                     >
-                      <span className="text-[10px] font-bold text-primary-foreground">
+                      <span className="type-small font-bold text-primary-foreground">
                         {algorithmData.quantumBits}-bit
                       </span>
                     </div>
@@ -211,7 +209,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
           </div>
 
           {/* Details */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
                 <span className="text-muted-foreground">Algorithm Type:</span>
@@ -231,7 +229,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
               algorithmData.quantumAttack === 'shor' &&
               algorithmData.estimatedQubits !== null &&
               algorithmData.estimatedQubits <= 1200 && (
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Qubit estimate revised per{' '}
                   <a
                     href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"

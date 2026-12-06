@@ -49,7 +49,6 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       onClick={handleDownload}
       className={`inline-flex items-center gap-2 px-3 py-2 min-h-touch min-w-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors ${className}`}
       aria-label={label}
-      title={label}
     >
       <Download size={16} className="text-muted-foreground" />
       <span className="text-xs text-muted-foreground font-medium">{label}</span>

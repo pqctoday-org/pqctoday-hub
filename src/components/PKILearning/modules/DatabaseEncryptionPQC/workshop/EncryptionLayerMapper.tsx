@@ -142,7 +142,7 @@ export const EncryptionLayerMapper: React.FC = () => {
                   variant="ghost"
                   key={layer.id}
                   onClick={() => handleLayerClick(layer.id)}
-                  className={`w-full h-auto whitespace-normal text-left px-4 py-3 rounded-lg border transition-all text-sm font-medium flex items-center justify-between gap-2 ${
+                  className={`max-md:min-h-touch w-full h-auto whitespace-normal text-left px-4 py-3 rounded-lg border transition-all text-sm font-medium flex items-center justify-between gap-2 ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary'
                       : isSupported
@@ -160,11 +160,11 @@ export const EncryptionLayerMapper: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-2 shrink-0">
                     {isSupported ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-bold">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                         Supported
                       </span>
                     ) : (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                         Not Available
                       </span>
                     )}
@@ -191,7 +191,7 @@ export const EncryptionLayerMapper: React.FC = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <Layers size={18} className="text-primary" />
                   <h3 className="type-block-title">{activeLayerInfo.label}</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                  <span className="type-chip px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     {activeLayerInfo.depth}
                   </span>
                 </div>
@@ -271,15 +271,15 @@ export const EncryptionLayerMapper: React.FC = () => {
                     </span>
                   </div>
                   <div className="pt-1">
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       FIPS 140 scope (module, certificate, configuration)
                     </div>
-                    <div className="text-[10px] text-foreground">{selectedDb.fipsScope}</div>
+                    <div className="type-small text-foreground">{selectedDb.fipsScope}</div>
                   </div>
                   {selectedDb.pqcTimeline && (
                     <div className="pt-1">
-                      <div className="text-[10px] text-muted-foreground">PQC Timeline</div>
-                      <div className="text-[10px] text-primary">{selectedDb.pqcTimeline}</div>
+                      <div className="type-small text-muted-foreground">PQC Timeline</div>
+                      <div className="type-small text-primary">{selectedDb.pqcTimeline}</div>
                     </div>
                   )}
                 </div>

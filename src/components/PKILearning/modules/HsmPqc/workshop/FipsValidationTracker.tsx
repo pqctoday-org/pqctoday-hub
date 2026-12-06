@@ -182,7 +182,7 @@ export const FipsValidationTracker: React.FC = () => {
                 certTypeFilter === 'all'
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               All
             </Button>
@@ -195,7 +195,7 @@ export const FipsValidationTracker: React.FC = () => {
                   certTypeFilter === type
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {type}
               </Button>
@@ -215,7 +215,7 @@ export const FipsValidationTracker: React.FC = () => {
                     statusFilter === status
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {status}
                 </Button>
@@ -233,7 +233,7 @@ export const FipsValidationTracker: React.FC = () => {
                 algorithmFilter === 'all'
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               All
             </Button>
@@ -246,7 +246,7 @@ export const FipsValidationTracker: React.FC = () => {
                   algorithmFilter === alg
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {alg}
               </Button>
@@ -272,7 +272,7 @@ export const FipsValidationTracker: React.FC = () => {
                   {validations.map((v, i) => (
                     <span
                       key={i}
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
                     >
                       {v.certType === 'FIPS 140-3'
                         ? 'FIPS'
@@ -294,12 +294,12 @@ export const FipsValidationTracker: React.FC = () => {
                         <h4 className="type-block-title">{v.vendorName}</h4>
                         <div className="flex items-center gap-2 mt-1">
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
+                            className={`type-small px-2 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
                           >
                             {v.certType}
                           </span>
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded border font-bold ${STATUS_COLORS[v.status]}`}
+                            className={`type-small px-2 py-0.5 rounded border font-bold ${STATUS_COLORS[v.status]}`}
                           >
                             {v.status}
                           </span>
@@ -344,21 +344,21 @@ export const FipsValidationTracker: React.FC = () => {
                           {v.algorithms.map((alg) => (
                             <span
                               key={alg}
-                              className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                              className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                             >
                               {alg}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[10px] text-muted-foreground mt-1 italic">
+                        <p className="type-small text-muted-foreground mt-1 italic">
                           None listed as approved on this certificate
                         </p>
                       )}
                     </div>
 
                     {v.note && (
-                      <p className="text-[10px] text-muted-foreground border-t border-border/50 pt-2 mt-2">
+                      <p className="type-small text-muted-foreground border-t border-border/50 pt-2 mt-2">
                         {v.note}
                       </p>
                     )}
@@ -387,7 +387,7 @@ export const FipsValidationTracker: React.FC = () => {
         <div className="space-y-2">
           {timelineEntries.map((entry, idx) => (
             <div key={idx} className="flex items-center gap-3">
-              <span className="text-[10px] font-mono text-muted-foreground w-20 shrink-0">
+              <span className="type-code font-mono text-muted-foreground w-20 shrink-0">
                 {entry.date}
               </span>
               <div
@@ -404,7 +404,7 @@ export const FipsValidationTracker: React.FC = () => {
                   {entry.vendorName}
                 </span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${CERT_TYPE_COLORS[entry.certType]}`}
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${CERT_TYPE_COLORS[entry.certType]}`}
                 >
                   {entry.certType === 'FIPS 140-3'
                     ? 'FIPS'
@@ -416,7 +416,7 @@ export const FipsValidationTracker: React.FC = () => {
                   {entry.algorithms.map((alg) => (
                     <span
                       key={alg}
-                      className="text-[10px] px-1 py-0.5 rounded bg-muted/50 text-muted-foreground font-mono"
+                      className="type-code px-1 py-0.5 rounded bg-muted/50 text-muted-foreground font-mono"
                     >
                       {alg}
                     </span>

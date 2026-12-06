@@ -42,13 +42,11 @@ export const FpkiProfilePair = () => (
             <p className="mt-1 text-xs text-muted-foreground">{p.status}</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Algorithms
-                </dt>
+                <dt className="type-eyebrow text-muted-foreground">Algorithms</dt>
                 <dd className="mt-0.5 font-mono text-foreground">{p.algorithms}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">Notes</dt>
+                <dt className="type-eyebrow text-muted-foreground">Notes</dt>
                 <dd className="mt-0.5 text-muted-foreground">{p.note}</dd>
               </div>
             </dl>

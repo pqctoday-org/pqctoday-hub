@@ -110,7 +110,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               variant="ghost"
               size="sm"
               onClick={() => setConfirmingReset(false)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Cancel
             </Button>
@@ -149,7 +149,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               Complete{' '}
               <Button
                 variant="link"
-                className="h-auto p-0 text-sm underline text-primary hover:text-primary/80"
+                className="h-auto p-0 text-sm underline text-primary hover:text-primary/80 max-md:min-h-touch"
                 onClick={() => setCurrentPart(0)}
               >
                 Step 1: Build Tree

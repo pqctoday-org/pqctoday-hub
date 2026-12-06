@@ -45,7 +45,7 @@ const VendorStatusBadge: React.FC<{ vendorId: string }> = ({ vendorId }) => {
   if (!vendor) return null
   const status = STATUS_LABELS[getVendorPqcSupportStatus(vendor)]
   return (
-    <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}>
+    <span className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}>
       {status.label}
     </span>
   )
@@ -58,13 +58,13 @@ const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
 }) => (
   <blockquote className="border-l-2 border-primary/30 pl-3 text-xs text-foreground/80">
     &ldquo;{children}&rdquo;{' '}
-    <cite className="text-[10px] not-italic text-muted-foreground">({source})</cite>
+    <cite className="type-small not-italic text-muted-foreground">({source})</cite>
   </blockquote>
 )
 
 /** Links to the Library rows a card's statements come from. */
 const LibLinks: React.FC<{ refs: { id: string; label: string }[] }> = ({ refs }) => (
-  <p className="text-[11px]">
+  <p className="type-small">
     Library:{' '}
     {refs.map((r, i) => (
       <React.Fragment key={r.id}>
@@ -507,7 +507,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="type-block-title">Securosys Primus HSM CyberVault</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   PQC LISTED
                 </span>
               </div>
@@ -675,7 +675,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="type-block-title">AWS CloudHSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   LIMITED
                 </span>
               </div>
@@ -764,7 +764,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="type-block-title">Azure Cloud HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
               </div>
@@ -822,7 +822,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="type-block-title">Azure Managed HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
               </div>
@@ -929,7 +929,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="type-block-title">Google Cloud HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NOT IN HSM
                 </span>
               </div>
@@ -966,7 +966,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="type-block-title">Tessera (specification and open designs)</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NO PRODUCT OR CERTIFICATE YET
                 </span>
               </div>
@@ -1092,7 +1092,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                       <h3 className="type-block-title">{vector.name}</h3>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
+                      className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${
                         vector.hsmRelevance === 'high'
                           ? 'bg-destructive/10 text-status-error border-destructive/20'
                           : vector.hsmRelevance === 'medium'
@@ -1108,7 +1108,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     {vector.affectedAlgorithms.map((alg) => (
                       <span
                         key={alg}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                        className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                       >
                         {alg}
                       </span>
@@ -1190,7 +1190,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </span>,
               <span
                 key="c"
-                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`type-small px-2 py-0.5 rounded border font-bold ${
                   path.upgradeComplexity === 'low'
                     ? 'bg-success/10 text-success border-success/20'
                     : path.upgradeComplexity === 'medium'
@@ -1234,7 +1234,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               footnote and reference-number markers left out.
             </p>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
@@ -1284,7 +1284,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 2. The module certificate (CMVP) and its Security Policy
               </h4>
@@ -1321,7 +1321,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </p>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
               </h4>
@@ -1404,7 +1404,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 4. Adding PQC to a validated HSM: which submission?
               </h4>

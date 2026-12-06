@@ -55,10 +55,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
     hardwareLinks.unshift('https://research.google/blog/making-quantum-error-correction-work/')
 
   return (
-    <section
-      aria-label="Qubit quantities worked comparison"
-      className="bg-muted/50 rounded-lg p-4 border border-border space-y-4"
-    >
+    <section aria-label="Qubit quantities worked comparison" className="p-4 space-y-4">
       <h4 className="type-block-title flex items-center gap-2">
         <Cpu className="h-4 w-4 text-primary" />
         Compare quantities and source conditions
@@ -80,11 +77,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
         noContainer
       />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div
-          className="rounded border border-border p-3"
-          role="group"
-          aria-label="Recorded physical qubits"
-        >
+        <div className="p-3" role="group" aria-label="Recorded physical qubits">
           <h5 className="type-block-title">Hardware physical count</h5>
           <p className="font-bold text-primary">
             {machine.physicalQubits.toLocaleString('en-US')} physical qubits
@@ -93,11 +86,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
             {machine.vendor} {machine.name} · {machine.year} · {machine.qubitType}
           </p>
         </div>
-        <div
-          className="rounded border border-border p-3"
-          role="group"
-          aria-label="Recorded experimental logical qubits"
-        >
+        <div className="p-3" role="group" aria-label="Recorded experimental logical qubits">
           <h5 className="type-block-title">Experimental logical count</h5>
           <p className="font-bold text-foreground">
             {hasLogical
@@ -110,11 +99,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
               : 'No reported logical count is not zero error-correction overhead or a zero-qubit attack requirement.'}
           </p>
         </div>
-        <div
-          className="rounded border border-border p-3"
-          role="group"
-          aria-label="Algorithm model logical qubits"
-        >
+        <div className="p-3" role="group" aria-label="Algorithm model logical qubits">
           <h5 className="type-block-title">Algorithm logical-count model</h5>
           <p className="font-bold text-foreground">
             {hasRequirement
@@ -163,7 +148,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
           {CHOICES.map((option) => (
             <label
               key={option.id}
-              className="flex items-start gap-2 rounded border border-border p-3 text-xs cursor-pointer"
+              className="flex items-start gap-2 rounded border border-border p-3 text-xs cursor-pointer max-md:min-h-touch"
             >
               <input
                 type="radio"

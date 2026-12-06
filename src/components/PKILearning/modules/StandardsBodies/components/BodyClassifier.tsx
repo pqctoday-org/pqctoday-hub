@@ -137,7 +137,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
               </div>
 
               {/* Hint */}
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div className="p-2">
                 <div className="flex items-start gap-1.5">
                   <HelpCircle size={12} className="text-muted-foreground shrink-0 mt-0.5" />
                   <p className="text-xs text-muted-foreground italic">{card.hint}</p>
@@ -158,7 +158,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
                         key={opt.id}
                         disabled={isSubmitted}
                         onClick={() => updateResult(card.id, { selectedType: opt.id })}
-                        className={`h-auto min-h-[2rem] whitespace-normal justify-start text-xs px-2 py-1.5 rounded border transition-colors text-left
+                        className={`max-md:min-h-touch h-auto min-h-[2rem] whitespace-normal justify-start text-xs px-2 py-1.5 rounded border transition-colors text-left
                           ${
                             showFeedback && isCorrectOption
                               ? 'bg-status-success/10 border-status-success/40 text-status-success font-semibold'
@@ -190,7 +190,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
                         key={opt.id}
                         disabled={isSubmitted}
                         onClick={() => updateResult(card.id, { selectedScope: opt.id })}
-                        className={`flex-1 h-auto min-h-[2rem] whitespace-normal text-xs px-2 py-1.5 rounded border transition-colors
+                        className={`max-md:min-h-touch flex-1 h-auto min-h-[2rem] whitespace-normal text-xs px-2 py-1.5 rounded border transition-colors
                           ${
                             showFeedback && isCorrectOption
                               ? 'bg-status-success/10 border-status-success/40 text-status-success font-semibold'
@@ -222,7 +222,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
                         key={opt.id}
                         disabled={isSubmitted}
                         onClick={() => updateResult(card.id, { selectedAuthority: opt.id })}
-                        className={`flex-1 h-auto min-h-[2rem] whitespace-normal text-xs px-2 py-1.5 rounded border transition-colors
+                        className={`max-md:min-h-touch flex-1 h-auto min-h-[2rem] whitespace-normal text-xs px-2 py-1.5 rounded border transition-colors
                           ${
                             showFeedback && isCorrectOption
                               ? 'bg-status-success/10 border-status-success/40 text-status-success font-semibold'
@@ -267,7 +267,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
                   <Button
                     variant="ghost"
                     onClick={() => resetCard(card.id)}
-                    className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
+                    className="max-md:min-h-touch w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
                   >
                     Try again
                   </Button>
@@ -287,7 +287,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
               : 'bg-muted/50 border-border'
           }`}
         >
-          <div className="text-lg font-bold text-foreground mb-1">
+          <div className="type-block-title mb-1">
             {correctCount} / {CLASSIFY_CARDS.length} Correctly Classified
           </div>
           {correctCount === CLASSIFY_CARDS.length ? (

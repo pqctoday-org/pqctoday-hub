@@ -187,7 +187,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                         setN(next)
                         if (t > next) setT(next)
                       }}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
@@ -195,7 +195,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setN(Math.min(5, n + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -213,7 +213,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.max(1, t - 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
@@ -221,7 +221,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.min(n, t + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -253,15 +253,6 @@ export const ThresholdSigningDemo: React.FC = () => {
                 )}
               </div>
 
-              <div className="rounded-lg bg-muted/40 border border-border p-3 text-sm text-muted-foreground flex gap-2">
-                <Info size={16} className="shrink-0 mt-0.5 text-primary" />
-                <span>
-                  This is an <strong className="text-foreground">educational simulation</strong>.
-                  Shares and signatures are illustrative — no real LMS cryptography is performed.
-                  Real CRV sizes are shown in the side panel.
-                </span>
-              </div>
-
               <Button variant="gradient" onClick={handleBeginSetup} className="w-full py-3">
                 Begin Dealer Setup →
               </Button>
@@ -287,7 +278,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Dealer */}
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-primary text-sm">
                     <ShieldCheck size={16} />
                     Trusted Dealer
@@ -302,7 +293,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* CRV */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Network size={16} className="text-primary" />
                     CRV (Published)
@@ -328,7 +319,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* Trustees */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Users size={16} className="text-primary" />
                     Trustees ({n})
@@ -367,7 +358,10 @@ export const ThresholdSigningDemo: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="threshold-message" className="text-sm font-medium text-foreground">
+                <label
+                  htmlFor="threshold-message"
+                  className="text-sm font-medium text-foreground max-md:min-h-touch"
+                >
                   Message to sign
                 </label>
                 <input
@@ -375,7 +369,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 max-md:min-h-touch"
                 />
               </div>
 
@@ -396,7 +390,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                       key={tr.id}
                       variant="ghost"
                       onClick={() => toggleTrustee(tr.id)}
-                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start ${
+                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start max-md:min-h-touch ${
                         tr.selected
                           ? 'border-primary/60 bg-primary/10 text-foreground'
                           : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/30 hover:bg-primary/5'
@@ -445,9 +439,7 @@ export const ThresholdSigningDemo: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  Simulated LMS Signature
-                </span>
+                <span className="type-eyebrow text-muted-foreground">Simulated LMS Signature</span>
                 <code className="block text-xs font-mono text-foreground bg-muted/60 rounded px-3 py-2 break-all">
                   {signature}
                 </code>
@@ -496,7 +488,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={handleReset}
-                  className="flex-1 flex items-center justify-center gap-2 text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 text-sm max-md:min-h-touch"
                 >
                   <RotateCcw size={14} />
                   Reset Demo

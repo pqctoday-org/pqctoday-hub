@@ -140,11 +140,6 @@ export const CertRotationPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground">
-        This sequential sample schedule is a teaching template, not a measurement of security
-        exposure or proof of completed deployment. Preparation is additional to the selected rollout
-        duration. Empty batches retain template time and must be adapted for an actual plan.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
@@ -276,7 +271,7 @@ export const CertRotationPlanner: React.FC = () => {
                     className={`absolute inset-y-0 left-0 ${colors[idx]} rounded-full flex items-center px-2`}
                     style={{ width: `${widthPercent}%` }}
                   >
-                    <span className="text-[10px] text-primary-foreground font-medium truncate">
+                    <span className="type-small text-primary-foreground font-medium truncate">
                       {phase.days}d
                     </span>
                   </div>
@@ -308,7 +303,7 @@ export const CertRotationPlanner: React.FC = () => {
             and a successful verification by an internal staging client. The record covers an
             internal trust anchor and includes no public log acceptance result.
           </p>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={stagingRecord}
@@ -316,7 +311,7 @@ export const CertRotationPlanner: React.FC = () => {
             />
             Use the Northstar staging ACME record
           </label>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={publicLogRequired}
@@ -338,11 +333,6 @@ export const CertRotationPlanner: React.FC = () => {
               X.509 encoding and chain.
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            The ratio above uses illustrative leaf file sizes. For a real rollout, exercise the
-            exact CA profile, enrollment client and relying party. Check the intended log separately
-            when policy requires public logging.
-          </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
               className="text-primary underline"

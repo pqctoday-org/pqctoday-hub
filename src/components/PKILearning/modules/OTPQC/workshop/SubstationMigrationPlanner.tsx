@@ -80,9 +80,9 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
-        className="w-full accent-primary"
+        className="w-full accent-primary max-md:min-h-touch"
       />
-      <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
+      <div className="flex justify-between type-small text-muted-foreground mt-0.5">
         <span>{min}</span>
         <span>{max}</span>
       </div>
@@ -221,17 +221,17 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
                     </span>
                     <span className="text-sm font-bold text-foreground">{zone.name}</span>
                     <span
-                      className={`text-[10px] rounded px-1.5 py-0.5 ${COMPLEXITY_COLORS[zone.migrationComplexity]}`}
+                      className={`type-small rounded px-1.5 py-0.5 ${COMPLEXITY_COLORS[zone.migrationComplexity]}`}
                     >
                       {zone.migrationComplexity} complexity
                     </span>
                     {zone.requiresTruckRoll && (
-                      <span className="text-[10px] bg-status-warning/10 text-status-warning rounded px-1.5 py-0.5">
+                      <span className="type-small bg-status-warning/10 text-status-warning rounded px-1.5 py-0.5">
                         Site visit
                       </span>
                     )}
                     {noCryptoToday && (
-                      <span className="text-[10px] bg-muted text-muted-foreground rounded px-1.5 py-0.5 border border-border">
+                      <span className="type-small bg-muted text-muted-foreground rounded px-1.5 py-0.5 border border-border">
                         No crypto at this IEC 62351 level — deploy it first
                       </span>
                     )}
@@ -247,7 +247,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
                       {zone.nercCip.map((cip) => (
                         <span
                           key={cip}
-                          className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 font-mono"
+                          className="type-code bg-primary/10 text-primary rounded px-1.5 py-0.5 font-mono"
                         >
                           {cip}
                         </span>
@@ -257,11 +257,11 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
                 </div>
                 <div className="flex flex-row sm:flex-col items-center sm:items-end gap-3 sm:gap-1 shrink-0">
                   <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground">Priority</div>
+                    <div className="type-small text-muted-foreground">Priority</div>
                     <div className={`type-stat ${priorityColor(priority)}`}>{priority}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-muted-foreground">Effort</div>
+                    <div className="type-small text-muted-foreground">Effort</div>
                     <div className="text-sm font-bold font-mono text-foreground">{effort}h</div>
                   </div>
                 </div>
@@ -283,20 +283,20 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
           <h3 className="type-block-title">Migration summary</h3>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-[10px] text-muted-foreground mb-1">Zones</div>
+          <div>
+            <div className="type-small text-muted-foreground mb-1">Zones</div>
             <div className="type-stat">{results.length}</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-[10px] text-muted-foreground mb-1">Total effort</div>
+          <div>
+            <div className="type-small text-muted-foreground mb-1">Total effort</div>
             <div className="type-stat">{totalEffort}h</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-[10px] text-muted-foreground mb-1">Zones needing a site visit</div>
+          <div>
+            <div className="type-small text-muted-foreground mb-1">Zones needing a site visit</div>
             <div className="type-stat text-status-warning">{truckRolls}</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-[10px] text-muted-foreground mb-1">First zone</div>
+          <div>
+            <div className="type-small text-muted-foreground mb-1">First zone</div>
             <div className="text-sm font-bold text-foreground">{results[0]?.zone.name}</div>
           </div>
         </div>

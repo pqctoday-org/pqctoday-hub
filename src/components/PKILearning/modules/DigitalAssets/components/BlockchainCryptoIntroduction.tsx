@@ -3,7 +3,7 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Key, Wallet, PenTool, GitBranch, ArrowRight } from 'lucide-react'
 import { HDWalletFlowDiagram } from './CryptoFlowDiagram'
-import { InfoTooltip } from './InfoTooltip'
+import { CryptoTerm, CryptoTermsNote } from './CryptoTerm'
 import { PQCThreatSummary } from './PQCThreatSummary'
 import { DERIVATION_PATH_EXPLANATIONS } from '../utils/cryptoConstants'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -35,25 +35,25 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           from elliptic curve mathematics. There is no central authority — cryptography alone
           establishes ownership and prevents fraud.
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">Keys & Signatures</div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
+            <div className="type-block-title text-primary mb-1">Keys & Signatures</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Private key controls funds (256-bit secret)</li>
               <li>Public key derived via elliptic curve math</li>
               <li>Digital signatures prove transaction authority</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">Hash Functions</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-success mb-1">Hash Functions</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>SHA-256 secures Bitcoin blocks and addresses</li>
               <li>Keccak-256 derives Ethereum addresses</li>
               <li>RIPEMD-160 shortens Bitcoin address hashes</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-warning mb-1">Address Derivation</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-warning mb-1">Address Derivation</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Addresses are hashes of public keys</li>
               <li>Each chain uses a different derivation pipeline</li>
@@ -77,29 +77,29 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-1">
-              <InfoTooltip term="secp256k1" />
+            <div className="type-block-title text-primary mb-1">
+              <CryptoTerm term="secp256k1" />
             </div>
             <p className="text-xs text-muted-foreground">
               Used by Bitcoin and Ethereum. Defined in SEC 2 (Certicom, 2010). 128-bit security
               level. Public keys are 33 B (compressed) or 65 B (uncompressed). Signatures use{' '}
-              <InfoTooltip term="ecdsa" />; Bitcoin Taproot (P2TR) spends use Schnorr signatures
+              <CryptoTerm term="ecdsa" />; Bitcoin Taproot (P2TR) spends use Schnorr signatures
               (BIP-340) on the same curve.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">
-              <InfoTooltip term="ed25519" />
+            <div className="type-block-title text-success mb-1">
+              <CryptoTerm term="ed25519" />
             </div>
             <p className="text-xs text-muted-foreground">
               Used by Solana. Defined in RFC 8032. Twisted Edwards curve with 128-bit security. 32 B
-              public keys. Signatures use <InfoTooltip term="eddsa" />, which derives each
+              public keys. Signatures use <CryptoTerm term="eddsa" />, which derives each
               signature&apos;s nonce by hashing a secret part of the key together with the message,
               so signing needs no random number generator.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
-            <div className="text-sm font-bold text-warning mb-1">Key Differences</div>
+            <div className="type-block-title text-warning mb-1">Key Differences</div>
             <p className="text-xs text-muted-foreground">
               ECDSA needs a fresh, unique and unpredictable nonce k for every signature; reusing it
               or biasing it can reveal the private key. An implementation can draw k from a secure
@@ -111,6 +111,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             </p>
           </div>
         </div>
+        <CryptoTermsNote terms={['secp256k1', 'ecdsa', 'ed25519', 'eddsa']} />
       </section>
 
       {/* Section 3: Address Derivation */}
@@ -127,23 +128,23 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div>
             <span className="text-primary font-bold">Bitcoin</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              PubKey &rarr; <InfoTooltip term="sha256" /> &rarr; <InfoTooltip term="ripemd160" />{' '}
-              &rarr; <InfoTooltip term="base58check" /> &rarr;{' '}
+              PubKey &rarr; <CryptoTerm term="sha256" /> &rarr; <CryptoTerm term="ripemd160" />{' '}
+              &rarr; <CryptoTerm term="base58check" /> &rarr;{' '}
               <code className="text-primary">1...</code>
             </span>
           </div>
           <div>
             <span className="text-accent font-bold">Ethereum</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (uncompressed, 64 B) &rarr; <InfoTooltip term="keccak256" /> &rarr; Last 20 B
-              &rarr; <InfoTooltip term="eip55" /> &rarr; <code className="text-accent">0x...</code>
+              PubKey (uncompressed, 64 B) &rarr; <CryptoTerm term="keccak256" /> &rarr; Last 20 B
+              &rarr; <CryptoTerm term="eip55" /> &rarr; <code className="text-accent">0x...</code>
             </span>
           </div>
           <div>
             <span className="text-success font-bold">Solana</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (32 B) &rarr; <InfoTooltip term="base58" /> encoding &rarr; Address = public
-              key itself
+              PubKey (32 B) &rarr; <CryptoTerm term="base58" /> encoding &rarr; Address = public key
+              itself
             </span>
           </div>
         </div>
@@ -153,6 +154,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           NIST SHA3-256 standard — they differ in padding). Solana is the simplest: the 32 B Ed25519
           public key is directly Base58-encoded as the address.
         </p>
+        <CryptoTermsNote
+          terms={['sha256', 'ripemd160', 'base58check', 'keccak256', 'eip55', 'base58']}
+        />
       </section>
 
       {/* Section 4: Digital Signatures */}
@@ -165,7 +169,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           without revealing the key itself. Each chain uses a different signature scheme with
           different trade-offs:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-start gap-2">
             <span className="text-muted-foreground font-mono text-xs mt-0.5">1.</span>
             <span className="text-foreground/80">
@@ -178,9 +182,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             <span className="text-muted-foreground font-mono text-xs mt-0.5">2.</span>
             <span className="text-foreground/80">
               <strong className="text-warning">Sign with private key</strong> —{' '}
-              <InfoTooltip term="ecdsa" /> produces (r, s) using a per-signature nonce k that must
-              be unique and unpredictable (random, or derived deterministically per RFC 6979).{' '}
-              <InfoTooltip term="eddsa" /> produces (R, s) using a nonce derived deterministically
+              <CryptoTerm term="ecdsa" /> produces (r, s) using a per-signature nonce k that must be
+              unique and unpredictable (random, or derived deterministically per RFC 6979).{' '}
+              <CryptoTerm term="eddsa" /> produces (R, s) using a nonce derived deterministically
               from the private key and message — no random number generator needed at signing time.
             </span>
           </div>
@@ -196,13 +200,13 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             <span className="text-muted-foreground font-mono text-xs mt-0.5">4.</span>
             <span className="text-foreground/80">
               <strong className="text-accent">Ethereum special case</strong> — ECDSA signatures
-              include a <InfoTooltip term="recoveryParam" /> (v) per EIP-155, allowing the
-              signer&apos;s public key (and therefore address) to be recovered from the signature
-              itself. This is why Ethereum transactions don&apos;t need to include the sender&apos;s
-              public key.
+              include a <CryptoTerm term="recoveryParam" /> per EIP-155, allowing the signer&apos;s
+              public key (and therefore address) to be recovered from the signature itself. This is
+              why Ethereum transactions don&apos;t need to include the sender&apos;s public key.
             </span>
           </div>
         </div>
+        <CryptoTermsNote terms={['ecdsa', 'eddsa', 'recoveryParam']} />
       </section>
 
       {/* Section 5: HD Wallets */}
@@ -213,9 +217,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         <p className="text-foreground/80 leading-relaxed mb-3">
           Rather than managing separate private keys for each address,{' '}
           <InlineTooltip term="HD Wallet">Hierarchical Deterministic (HD) wallets</InlineTooltip>{' '}
-          derive an unlimited number of keys from a single seed. The <InfoTooltip term="bip39" />{' '}
+          derive an unlimited number of keys from a single seed. The <CryptoTerm term="bip39" />{' '}
           standard converts random entropy into a 24-word mnemonic phrase for human-readable backup.{' '}
-          <InfoTooltip term="bip32" /> defines the tree derivation, and <InfoTooltip term="bip44" />{' '}
+          <CryptoTerm term="bip32" /> defines the tree derivation, and <CryptoTerm term="bip44" />{' '}
           standardizes the path structure across chains.
         </p>
 
@@ -260,7 +264,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
                   {DERIVATION_PATH_EXPLANATIONS.solana.path}
                 </td>
                 <td className="p-2">
-                  <InfoTooltip term="slip0010" />
+                  <CryptoTerm term="slip0010" />
                 </td>
                 <td className="p-2 text-xs">
                   All segments hardened — Ed25519 does not support non-hardened derivation
@@ -269,6 +273,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             </tbody>
           </table>
         </div>
+        <CryptoTermsNote terms={['bip39', 'bip32', 'bip44', 'slip0010']} />
       </section>
 
       {/* Section 6: PQC Threats */}
@@ -277,10 +282,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           Post-Quantum Threats to Blockchains
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          Every cryptographic algorithm covered above — <InfoTooltip term="secp256k1" /> (ECDSA),{' '}
-          <InfoTooltip term="ed25519" /> (EdDSA), and the elliptic curves underlying HD wallets — is
-          vulnerable to <InfoTooltip term="shors" />. Understanding these threats is essential
-          before working with blockchain cryptography hands-on.
+          Every cryptographic algorithm covered above — <CryptoTerm term="secp256k1" /> (ECDSA),{' '}
+          <CryptoTerm term="ed25519" /> (EdDSA), and the elliptic curves underlying HD wallets — is
+          vulnerable to <CryptoTerm term="shors" />. Understanding these threats is essential before
+          working with blockchain cryptography hands-on.
         </p>
 
         <PQCThreatSummary />
@@ -289,11 +294,12 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-4 py-2"
+            className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Try It in the Workshop <ArrowRight size={16} />
           </Button>
         </div>
+        <CryptoTermsNote terms={['secp256k1', 'ed25519', 'shors']} />
       </section>
 
       <SourcedSectionPanel section={AIR_GAPPED_VAULT_SECTION} />

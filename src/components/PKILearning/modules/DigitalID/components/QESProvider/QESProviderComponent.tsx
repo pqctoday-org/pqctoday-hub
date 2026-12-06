@@ -311,7 +311,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   variant="ghost"
                   onClick={handleUpload}
                   disabled={loading}
-                  className="w-full"
+                  className="w-full max-md:min-h-touch"
                 >
                   Proceed to Sign
                 </Button>
@@ -342,7 +342,12 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                     Continue the simulated authorization; this does not contact a QTSP.
                   </p>
                 </div>
-                <Button variant="ghost" onClick={handleAuth} disabled={loading} className="w-full">
+                <Button
+                  variant="ghost"
+                  onClick={handleAuth}
+                  disabled={loading}
+                  className="w-full max-md:min-h-touch"
+                >
                   {loading && <Loader2 className="animate-spin mr-2" />} Authorize Access
                 </Button>
               </div>
@@ -357,7 +362,12 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                 <div className="flex items-center gap-2 text-sm text-muted-foreground justify-center">
                   <PenTool className="w-4 h-4" /> Ready to sign the sample document hash
                 </div>
-                <Button variant="ghost" onClick={handleSign} disabled={loading} className="w-full">
+                <Button
+                  variant="ghost"
+                  onClick={handleSign}
+                  disabled={loading}
+                  className="w-full max-md:min-h-touch"
+                >
                   {loading && <Loader2 className="animate-spin mr-2" />} Sign Document
                 </Button>
               </div>
@@ -393,7 +403,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   activeLogTab === 'protocol'
                     ? 'text-warning bg-muted/50 border-b-2 border-warning'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 Protocol log
               </Button>
@@ -404,7 +414,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   activeLogTab === 'openssl'
                     ? 'text-success bg-muted/50 border-b-2 border-success'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 OpenSSL log
               </Button>

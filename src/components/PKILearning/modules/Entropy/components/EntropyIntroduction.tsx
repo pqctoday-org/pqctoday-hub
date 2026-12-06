@@ -169,7 +169,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div key={mech.name} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-bold text-primary">{mech.name}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {mech.section}
                 </span>
               </div>
@@ -181,10 +181,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-3">
+        <div className="border-t border-border pt-3 mb-3">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-foreground">SP 800-90A Rev. 2</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+            <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
               {SP800_90A_REV2_STATUS.stage} — not a draft, not a standard
             </span>
           </div>
@@ -256,8 +256,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground mb-2">
               Min-entropy measures worst-case predictability per sample,{' '}
-              <code className="text-[11px]">H_min = &minus;log₂(max p_i)</code>. For non-IID
-              sources, SP 800-90B takes the conservative minimum across all applicable estimators.
+              <code className="type-small">H_min = &minus;log₂(max p_i)</code>. For non-IID sources,
+              SP 800-90B takes the conservative minimum across all applicable estimators.
             </p>
             <div className="space-y-2">
               <div>
@@ -339,7 +339,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </div>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>
               Separate from a FIPS 140-3 module certificate. Since 7 November 2020 CMVP has required
@@ -479,7 +479,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         <p className="text-foreground/80 leading-relaxed mb-4">
           Combining sources can add assurance, but only under stated conditions:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-4">
+        <div className="border-t border-border pt-3 mb-4">
           <ul className="text-xs text-muted-foreground space-y-2">
             <li>
               <span className="font-medium text-foreground/70">Defense-in-depth:</span> A second
@@ -569,7 +569,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               </span>,
             ])}
           />
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             Errata state checked {PQC_ERRATA_STATE.checkedOn}:{' '}
             {PQC_ERRATA_STATE.entries.map((entry, i) => (
               <React.Fragment key={entry.standard}>
