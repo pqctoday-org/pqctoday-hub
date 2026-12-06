@@ -885,7 +885,7 @@ function VendorWorksheet({
                   {notAssessed ? (
                     <span className="text-sm font-medium text-muted-foreground">Not assessed</span>
                   ) : (
-                    <span className={`text-lg font-bold tabular-nums ${getScoreColor(score)}`}>
+                    <span className={`type-stat tabular-nums ${getScoreColor(score)}`}>
                       {score}
                     </span>
                   )}
