@@ -54,6 +54,7 @@ const MetricsTab: React.FC = () => {
 
       <AccordionGroup
         title="Monitoring examples"
+        mountClosed={false}
         openId={expandedId}
         onOpenChange={setExpandedId}
         items={MONITORING_TOOLS.map((tool) => {
@@ -191,6 +192,7 @@ const SIEMTab: React.FC = () => {
 
       <AccordionGroup
         title="SIEM queries"
+        mountClosed={false}
         openId={expandedId}
         onOpenChange={setExpandedId}
         items={SIEM_QUERIES.map((query) => {
