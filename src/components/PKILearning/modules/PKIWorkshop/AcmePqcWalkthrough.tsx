@@ -188,7 +188,7 @@ export function AcmePqcWalkthrough() {
         <div className="min-w-0 space-y-4">
           <div className="glass-panel p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
-              <h2 className="text-base font-bold text-foreground">{currentStep.title}</h2>
+              <h2 className="type-section-title">{currentStep.title}</h2>
               <span className="text-[10px] font-mono text-muted-foreground shrink-0 mt-0.5">
                 {currentStep.rfc}
               </span>
@@ -202,7 +202,7 @@ export function AcmePqcWalkthrough() {
                 aria-label="Account JWK thumbprint calculation"
                 className="space-y-3 mb-4 min-w-0"
               >
-                <h3 className="text-sm font-bold">Calculated sample key authorization</h3>
+                <h3 className="type-block-title">Calculated sample key authorization</h3>
                 <p className="text-xs text-muted-foreground">
                   This public RFC 9964 Appendix A.1 account test key is distinct from the Step 5
                   certificate-request key. The canonicalization and SHA-256 calculation below run

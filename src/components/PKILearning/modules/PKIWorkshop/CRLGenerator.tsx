@@ -340,7 +340,7 @@ authorityKeyIdentifier = keyid:always
       {/* Panel 1: Revoke a Certificate */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+          <h3 className="type-block-title flex items-center gap-3">
             <span className="text-primary font-mono text-xl">01</span>
             <span className="text-muted-foreground">|</span>
             Revoke a certificate
@@ -437,7 +437,7 @@ authorityKeyIdentifier = keyid:always
       {/* Panel 2: Generate CRL */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+          <h3 className="type-block-title flex items-center gap-3">
             <span className="text-primary font-mono text-xl">02</span>
             <span className="text-muted-foreground">|</span>
             GENERATE REVOCATION LIST (CRL)
@@ -497,7 +497,7 @@ authorityKeyIdentifier = keyid:always
 
       {/* Output Section */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+        <h3 className="type-block-title">Console Output</h3>
         <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
           <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
             {output}
@@ -516,7 +516,7 @@ authorityKeyIdentifier = keyid:always
       {/* Parsed CRL tree view */}
       {parsedCrl && (
         <div className="bg-card/80 border border-border rounded-2xl p-5">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             {revokedEntries.length > 0 ? (
               <AlertTriangle className="text-status-warning" size={18} />
             ) : (

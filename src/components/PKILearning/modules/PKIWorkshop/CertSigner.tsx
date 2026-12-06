@@ -543,7 +543,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         {/* Step 1: CSR Selection */}
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
               Receive & validate
@@ -581,7 +581,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         {/* Step 2: Profile Selection */}
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
@@ -650,7 +650,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       {/* Row 2: Step 3 (Attributes) */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
@@ -687,7 +687,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         {/* Step 4: Signing */}
         <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
@@ -749,7 +749,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
 
         {/* Output Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+          <h3 className="type-block-title">Console Output</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
             <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
               {output}

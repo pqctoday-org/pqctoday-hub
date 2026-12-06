@@ -690,7 +690,7 @@ S8Y=
       />
       {/* Artifact Selection */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Search className="text-primary" size={20} />
           Inspect Generated Artifacts
         </h3>
@@ -772,7 +772,7 @@ S8Y=
         {/* Input Section */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-foreground">Input Content (PEM)</h3>
+            <h3 className="type-block-title">Input Content (PEM)</h3>
           </div>
 
           <textarea
@@ -1080,7 +1080,7 @@ S8Y=
         {/* Output Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Parsed Output</h3>
+            <h3 className="type-block-title">Parsed Output</h3>
             {parsedOutput && (
               <div className="flex gap-2">
                 <Button
