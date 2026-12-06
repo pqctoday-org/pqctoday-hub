@@ -10,7 +10,7 @@ import type { AnswerSuggestion } from './Suggestions'
  * setter and imports no journey or objective code (a test reads this file's imports to keep it so). The same state always gives
  * the same questions.
  *
- * Five rules, in order. Each adds its questions; the first question of the first rule that applies is the main one.
+ * Five rules (1, 2, 3, 5 and the starting questions, 6; rule 4 was removed on 6 Dec 2026), in order. Each adds its questions; the first question of the first rule that applies is the main one.
  *   1. what the learner just read, finished or is viewing: the rows of the last answer, then a lesson finished a moment ago,
  *      then the page the learner is on
  *   2. the next step of the focused objective (with no objective in focus and several active ones: the most recently used
@@ -26,12 +26,12 @@ import type { AnswerSuggestion } from './Suggestions'
  * answer engine can answer it (tests ask every lesson, section, tool and role of the catalog).
  */
 
-export type SuggestionRule = 1 | 2 | 3 | 4 | 5 | 6
+export type SuggestionRule = 1 | 2 | 3 | 5 | 6
 
 export interface RankedSuggestion extends AnswerSuggestion {
   /** The plain-language reason, shown under "Why this question?": it starts with what the question is based on. */
   why: string
-  /** The rule that produced it; 6 is the starting questions that follow the five rules. */
+  /** The rule that produced it; 6 is the starting questions that follow the other rules. */
   rule: SuggestionRule
   /** What it is based on, as a short phrase: "next step in your objective, TLS Basics". */
   basedOn: string

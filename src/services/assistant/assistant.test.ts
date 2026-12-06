@@ -727,6 +727,8 @@ describe('what the file builder reads from the knowledge files', () => {
 
   it('groups links as the Hub pages do, and keeps an extract to one short line', () => {
     expect(groupOf('/learn/pqc-101')).toBe('Learn')
+    // a lesson's workshop step is hands-on: Tools, not Learn
+    expect(groupOf('/learn/pqc-101?tab=workshop&step=4', 'step')).toBe('Tools')
     expect(groupOf('/learn?glossary=ML-KEM', 'term')).toBe('References')
     expect(groupOf('/playground?lesson=x')).toBe('Tools')
     expect(groupOf('/library?ref=FIPS%20203')).toBe('References')

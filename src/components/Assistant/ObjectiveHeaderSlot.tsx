@@ -23,7 +23,7 @@ function useCloseSheetOnFollow(): () => void {
 
 /**
  * The drawer header's objective area: "Objective", the focused objective's title, its state chip,
- * "Switch", "Go to your current step" and the update link. The objective comes from the journey
+ * "Switch" and "Go to your current step". The objective comes from the journey
  * store (the one for the learner's current role). With none it shows "No objective yet": the drawer
  * works without an objective and never asks for one.
  */

@@ -42,7 +42,7 @@
         "intent": "name",
         "nameCardTag": "ALG:ML-KEM",
         "answerText": "One Hub record matches that name.",
-        "note": "Matched by name: one Hub record, shown above. Related resources follow, best first.",
+        "note": "Matched by name: one Hub record, shown above. Related resources follow: lessons first, then tools, references and data pages.",
         "noSource": true
       }
     },

@@ -68,12 +68,12 @@ const next = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: /^Next resource/ }))
 
 describe('direct answer', () => {
-  it('shows the value, the evidence on one line with the whole line as its title, and "From:" for the source', () => {
+  it('shows the value, the evidence on one line with the whole line as its title (no data file, even in a stored answer), and "From:" for the source', () => {
     show(directAnswerCnsa as RenderableAnswer)
     const box = screen.getByRole('group', { name: 'Direct answer' })
     expect(within(box).getByText(/2030 for software and firmware signing/)).toBeInTheDocument()
     const evidence =
-      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Data file compliance_11182026_r3. Checked against the record.'
+      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Source document checked. Checked against the record.'
     expect(within(box).getByText(evidence)).toHaveAttribute('title', evidence)
     const source = screen.getByText('From: Compliance framework: CNSA 2.0 (CMP:CNSA-2)')
     expect(source).toHaveAttribute(

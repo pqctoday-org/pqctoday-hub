@@ -16,10 +16,11 @@ import {
   type PreparedAnswer,
   type RenderableAnswer,
 } from '../answerRules'
-import { buildResourceTabs, tabOf } from '../resourceTabs'
+import { buildResourceTabs } from '../resourceTabs'
 import {
   dateWords,
   initialsOf,
+  answerRowsOf,
   leadOnTabs,
   leadRowOf,
   rowsOf,
@@ -121,7 +122,7 @@ export const DirectAnswerRecipe: Recipe = ({ p, onOpen }) => {
 
 /** 5. list: how many records, and the first three by name. */
 export const CompactCountHeader: Recipe = ({ p }) => {
-  const rows = rowsOf(p)
+  const rows = answerRowsOf(p)
   if (!rows.length) return null
   const shown = rows.slice(0, 3)
   return (
@@ -145,7 +146,7 @@ export const CompactCountHeader: Recipe = ({ p }) => {
 
 /** 6. compare: up to three records side by side on a wide drawer; a one-line summary with "Open ›" on the phone. */
 export const CompareTable: Recipe = ({ p, phone, onOpen }) => {
-  const rows = rowsOf(p).slice(0, 3)
+  const rows = answerRowsOf(p).slice(0, 3)
   if (rows.length < 2) return null
   const attr = rows.some((r) => r.status) ? 'Status' : rows.some((r) => r.source) ? 'Source' : null
   const cell = (r: AssistantRow) => (attr === 'Status' ? r.status : r.source) ?? 'Not recorded'
@@ -428,26 +429,15 @@ export const PersonCard: Recipe = ({ p, phone, onOpen }) => {
   )
 }
 
-/** 17. site: a page of the Hub or a release note, with its first words. */
+/** 17. site: a page of the Hub, with its first words. Release notes are never offered (the Assistant gives no revision information). */
 export const PageOrReleaseBlock: Recipe = ({ p, phone, onOpen }) => {
-  const lead = leadOnTabs(p, ['releases', 'pages'])
+  const lead = leadOnTabs(p, ['pages'])
   if (!lead) return null
-  const release = tabOf(lead) === 'releases'
   const text = textOf(lead)
   return (
-    <RecipeShell recipe="site" label={release ? 'Release note' : 'Page'}>
-      <HeadLine
-        action={
-          <OpenLink
-            row={lead}
-            onOpen={onOpen}
-            label={release ? 'Open the changelog' : 'Open page'}
-          />
-        }
-      >
-        <span className="truncate">
-          {release ? 'Release note' : 'Page'} · {lead.title}
-        </span>
+    <RecipeShell recipe="site" label="Page">
+      <HeadLine action={<OpenLink row={lead} onOpen={onOpen} label="Open page" />}>
+        <span className="truncate">Page · {lead.title}</span>
       </HeadLine>
       {text && <Words lines={phone ? 2 : 3}>{text}</Words>}
     </RecipeShell>

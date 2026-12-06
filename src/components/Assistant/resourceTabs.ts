@@ -55,7 +55,6 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
       'module',
       'section',
       'module section',
-      'workshop step',
       'quiz question',
       'quiz category',
       'role path',
@@ -103,6 +102,7 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
     icon: railIcon('/business/tools', Wrench),
     prefixes: ['TOOL:', 'BT:', 'PT-', 'PL:', 'PG:', 'toolitem:', 'assessment:', 'CHK:'],
     kinds: [
+      'workshop step',
       'playground tool',
       'playground lesson',
       'playground',
@@ -180,6 +180,7 @@ export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): Resourc
   const byType = row.type ? recordTypeInfo(row.type)?.tab : undefined
   if (byType) return byType
   const tag = row.tag ?? ''
+  if (tag.includes('/w:')) return 'tools' // a lesson's workshop step (an answer saved without a type): hands-on
   for (const key of TAB_ORDER) {
     if (TAB_DEFINITIONS[key].prefixes.some((p) => tag.startsWith(p))) return key
   }
@@ -267,7 +268,7 @@ const GROUP_RANK = new Map<string, number>(ASSISTANT_GROUPS.map((g, i) => [g, i]
 
 /**
  * The relevance order of the card's rows (the "#n by relevance" line): strong matches only. A name card first, then the rows of
- * the first group, then the best row of every other strong group in the fixed group order, then those groups' other rows by
+ * the group holding the closest source (else the first group), then the best row of every other strong group in the fixed group order, then those groups' other rows by
  * turns. Weak groups marked `late` and overflow `more` rows are omitted. The tabs themselves follow the fixed group order.
  */
 function rankedRows(p: PreparedAnswer): AssistantRow[] {
@@ -326,7 +327,7 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
   })
   // The tabs follow the answer's fixed group order (Learn, Tools, References, Data pages); tabs of one group keep `TAB_ORDER`.
   // A tab's group is the first group any of its rows belongs to. The best match never moves its tab ahead of Learn.
-  const listedIn = new Map<string, string>() // the group a row is listed in (a name card keeps its own row group)
+  const listedIn = new Map<string, string>() // the group a row is listed in (a name card is not listed: it carries its record's own group)
   for (const group of p.groups)
     for (const r of group.rows) if (!listedIn.has(r.tag)) listedIn.set(r.tag, group.name)
   const groupRank = (rows: AssistantRow[]): number =>

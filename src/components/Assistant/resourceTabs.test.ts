@@ -337,10 +337,11 @@ describe('buildResourceTabs', () => {
       },
     ])
     const { tabs, total } = buildResourceTabs(answer)
-    expect(tabs.find((t) => t.key === 'learn')!.rows.map((r) => r.tag)).toEqual(['LM-069/w:suite'])
+    // a workshop step is hands-on: the Tools tab
+    expect(tabs.find((t) => t.key === 'tools')!.rows.map((r) => r.tag)).toEqual(['LM-069/w:suite'])
     expect(tabs.find((t) => t.key === 'more')!.rows.map((r) => r.tag)).toEqual(['KAT:KAT-2'])
     expect(total).toBe(2)
-    const stripped = tabs.find((t) => t.key === 'learn')!.rows[0]
+    const stripped = tabs.find((t) => t.key === 'tools')!.rows[0]
     expect(stripped.extract).toBe('Compare the listed options.')
   })
 

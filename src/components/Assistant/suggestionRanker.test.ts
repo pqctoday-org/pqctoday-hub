@@ -163,7 +163,7 @@ describe('rule 3: a prerequisite for the next step', () => {
 describe('rule 4 is gone: no suggestion asks what changed', () => {
   it('offers no rule 4 and no question about what changed, for any state', () => {
     const got = rankSuggestions(FULL)
-    expect(got.filter((x) => x.rule === 4)).toEqual([])
+    expect(got.filter((x) => (x.rule as number) === 4)).toEqual([])
     expect(got.some((x) => /what changed/i.test(x.question))).toBe(false)
   })
 })
