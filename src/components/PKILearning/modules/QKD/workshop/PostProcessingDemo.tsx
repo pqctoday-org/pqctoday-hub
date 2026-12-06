@@ -237,12 +237,6 @@ export function PostProcessingDemo() {
 
   return (
     <div className="space-y-5">
-      <p role="note" className="rounded border border-border p-4 text-sm">
-        Compare both parties’ sample bits, reject mismatched batches, and compute a public-seed
-        Toeplitz output under explicit fictional entropy assumptions. The Hub shows sample bits
-        locally; this is not a secrecy proof, error-correction protocol or authenticated
-        key-confirmation exchange.
-      </p>
       <ol
         className="m-0 flex list-none flex-wrap gap-2 p-0 text-xs"
         aria-label="Postprocessing stages"

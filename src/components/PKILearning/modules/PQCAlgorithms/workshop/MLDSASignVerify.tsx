@@ -147,10 +147,6 @@ export const MLDSASignVerify = () => {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
-
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">

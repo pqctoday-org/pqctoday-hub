@@ -132,10 +132,6 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
   it('Step 3 (MaskingCostExplorer) updates masking order, fault defense, and target primitive with educational caveat', () => {
     render(<MaskingCostExplorer />)
 
-    expect(
-      screen.getByText(/Illustrative Educational Profiles — Not Vendor Benchmarks/i)
-    ).toBeInTheDocument()
-
     const secondOrderBtn = screen.getByRole('button', { name: /2nd-Order \(3 Shares\)/i })
     fireEvent.click(secondOrderBtn)
     expect(secondOrderBtn).toHaveAttribute('aria-pressed', 'true')

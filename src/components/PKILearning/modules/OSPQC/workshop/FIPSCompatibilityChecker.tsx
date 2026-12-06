@@ -302,20 +302,12 @@ export const FIPSCompatibilityChecker: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <div className="mt-3 p-3 bg-status-info/5 rounded border border-status-info/20">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Key insight:</strong> Shipping ML-KEM in an
-            operating system library is not the same as having it inside a FIPS 140-3 validated
-            module. The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP
-            snapshot, whereas the Go Cryptographic Module (certificate #5247, a library for Go
-            applications rather than an operating system) lists ML-KEM key generation and
-            encapsulation/decapsulation. Check the validated-module list for your exact module,
-            approved algorithm and operational environment rather than assuming your platform is
-            covered: a platform shipping an ML-KEM implementation is not the same as that
-            implementation being inside a validated module boundary, and a module with no cited
-            certificate stays unresolved, not unconstrained.
-          </p>
-        </div>
+        <p className="type-small text-muted-foreground mt-3">
+          The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP snapshot,
+          whereas the Go Cryptographic Module (certificate #5247, a library for Go applications
+          rather than an operating system) lists ML-KEM key generation and
+          encapsulation/decapsulation.
+        </p>
       </div>
 
       {/* Platform filter */}

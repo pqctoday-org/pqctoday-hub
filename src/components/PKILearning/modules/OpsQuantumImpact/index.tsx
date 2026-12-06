@@ -17,6 +17,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand how the quantum threat impacts certificate operations, VPN/SSH infrastructure, and deployment pipelines.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'The ways the quantum threat reaches IT operations, including certificate rotation, VPN and SSH key exchange, monitoring thresholds and deployment pipelines, each with a severity and a worked scenario.',
+      limits:
+        'Timeframes are editorial planning windows, not regulatory dates, and the scenarios use round illustrative numbers. Size figures come from the GSMA table cited in the lesson, so check them against the algorithms you actually deploy.',
+      withYourTools:
+        'Pick one service and read its certificate with openssl x509 -in cert.pem -noout -text to note the key type and signature algorithm, then multiply the size difference by your certificate count.',
+    },
   },
   {
     id: 'what-to-learn',
@@ -24,6 +32,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Identify operational skills needed for PQC certificate management, network protocol migration, and monitoring.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'The operational skills and infrastructure domains a PQC migration touches for IT operations, and a readiness score from the knowledge level you rate for each skill.',
+      limits:
+        'The skill list is authored for an operations role, and the readiness score only reflects your own ratings. Nothing tests the skills, so a high score is a self-report, not evidence of ability.',
+      withYourTools:
+        'Share the skill list with your on-call team, have each person rate it independently, and turn the largest disagreement into the first lab or runbook session.',
+    },
   },
   {
     id: 'how-to-act',
@@ -31,6 +47,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build an operational action plan from infrastructure inventory to pilot migration execution.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased action plan for operations, from immediate quick wins through 30-day, 90-day and six-month work, with a checklist per action and a completion percentage.',
+      limits:
+        'The phases and checklists are generic guidance, not a project plan for your estate. A ticked item records only that you ticked it, and nothing checks that the work was done.',
+      withYourTools:
+        'Export the plan, copy the 30-day items into your ticket tracker with owners and dates, and replace any item that does not fit your estate with one that does.',
+    },
   },
   {
     id: 'self-assessment',
@@ -38,6 +62,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your operational exposure across nine criteria to identify which infrastructure areas need the most urgent attention.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'How much of your operational infrastructure sits directly in the path of PQC migration work, scored from nine statements you check and banded as low, moderate or high exposure.',
+      limits:
+        'Each statement carries a fixed weight and the bands are cut at 40 and 70 percent. The result is a prompt for where to look first, not a risk assessment, and it knows nothing about your actual systems.',
+      withYourTools:
+        'Have two colleagues from different teams answer the same nine statements, then settle each disagreement by looking at the real systems before you accept the score.',
+    },
   },
 ]
 

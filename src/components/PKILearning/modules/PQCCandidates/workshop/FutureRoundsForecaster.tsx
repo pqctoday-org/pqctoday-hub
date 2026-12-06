@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Clock, AlertTriangle, Compass, GitBranch } from 'lucide-react'
+import { Clock, Compass, GitBranch } from 'lucide-react'
 import { KEM_HISTORY } from '../data/kemHistory'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES } from '../data/families'
@@ -47,18 +47,6 @@ export const FutureRoundsForecaster: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border border-status-warning/30 bg-status-warning/5">
-        <div className="flex items-start gap-2">
-          <AlertTriangle size={16} className="text-status-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-foreground/85 leading-relaxed">
-            <strong className="text-status-warning">Forecast, not commitment.</strong> Round 3
-            started on 14 May 2026 and NIST has named no standardisation year. The numbers below are
-            illustrative — actual standardisation cadence depends on Round 3 cryptanalysis,
-            reparameterisation outcomes, and international body alignment.
-          </p>
-        </div>
-      </div>
-
       {/* Phased timeline */}
       <div className="glass-panel p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">

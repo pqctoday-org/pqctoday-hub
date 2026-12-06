@@ -16,7 +16,6 @@
 import { useMemo, useState, type FC } from 'react'
 import clsx from 'clsx'
 import {
-  AlertTriangle,
   CheckCircle2,
   ClipboardList,
   ExternalLink,
@@ -391,15 +390,6 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
           once checked, the expected answer and why. Paste it into a review ticket or the capstone.
         </p>
         <CodeBlock code={memo} language="text" />
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <AlertTriangle
-            size={14}
-            className="mt-0.5 shrink-0 text-status-warning"
-            aria-hidden="true"
-          />
-          Payment brands decide who must validate and which evidence they accept. This review
-          teaches how to read evidence; it is not an assessment.
-        </p>
       </section>
     </div>
   )

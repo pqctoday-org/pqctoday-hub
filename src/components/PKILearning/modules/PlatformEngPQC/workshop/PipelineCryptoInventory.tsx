@@ -258,14 +258,6 @@ export const PipelineCryptoInventory: React.FC = () => {
           </div>
         )}
       </div>
-
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> Crypto asset inventory data reflects common configurations as of
-          early 2026. Actual algorithms depend on your tool versions and configuration. Always
-          validate against your specific deployment with a CBOM scanner.
-        </p>
-      </div>
     </div>
   )
 }
