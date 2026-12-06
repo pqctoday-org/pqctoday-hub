@@ -1168,7 +1168,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       </section>
 
       {/* Hybrid certificates */}
-      <section data-section-id="cert-formats" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="cert-formats" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
@@ -1440,7 +1440,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             TBD; composite KEM will enable hybrid key encapsulation in S/MIME once published.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       <HybridInCryptoApis />
 

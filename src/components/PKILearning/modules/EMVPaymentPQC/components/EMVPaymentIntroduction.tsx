@@ -852,7 +852,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               post-quantum algorithm (
               <Link
                 to="/library?ref=PCI-SSC-Blog-Publishes-PTS-HSM-v5-0"
-                className="text-primary hover:underline"
+                className="text-primary underline"
               >
                 PCI SSC announcement
               </Link>
@@ -861,7 +861,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               April 2033 (
               <Link
                 to="/library?ref=PCI-PTS-Listing-Field-Definitions"
-                className="text-primary hover:underline"
+                className="text-primary underline"
               >
                 PTS listing definitions
               </Link>
@@ -871,15 +871,12 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <strong className="text-foreground">PCI P2PE and PKCS#11:</strong> The public P2PE
               pages (the program page and the P2PE v3.2 announcement) do not mention post-quantum
               cryptography, so this module states no P2PE algorithm requirement or deadline (
-              <Link
-                to="/library?ref=PCI-SSC-P2PE-Program-Page"
-                className="text-primary hover:underline"
-              >
+              <Link to="/library?ref=PCI-SSC-P2PE-Program-Page" className="text-primary underline">
                 P2PE program page
               </Link>
               ). On the interface side, PKCS#11 v3.2 (OASIS Standard, 3 June 2026) now defines
               ML-KEM key-encapsulation mechanisms (
-              <Link to="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary hover:underline">
+              <Link to="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary underline">
                 PKCS#11 v3.2
               </Link>
               )

@@ -112,7 +112,7 @@ export const AgentAuthDesigner: React.FC = () => {
                 {link.from}
               </span>
               <ArrowRight size={16} className="text-muted-foreground" />
-              <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info type-chip">
+              <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
                 {link.to}
               </span>
               <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border ml-auto">

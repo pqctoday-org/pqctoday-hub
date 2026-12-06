@@ -283,15 +283,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               Human
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info type-chip">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
               Coordinator Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-warning/20 text-status-warning type-chip">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border type-chip">
               Task Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-success/20 text-status-success type-chip">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border type-chip">
               Service
             </span>
           </div>

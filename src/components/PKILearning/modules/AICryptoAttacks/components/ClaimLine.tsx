@@ -12,9 +12,9 @@ import {
 } from '../data/sourceClaims'
 
 const MATURITY_BADGE: Record<ClaimMaturity, string> = {
-  demonstrated: 'bg-status-success/15 text-status-success border-status-success/40',
-  reported: 'bg-status-warning/15 text-status-warning border-status-warning/40',
-  hypothesised: 'bg-status-info/15 text-status-info border-status-info/40',
+  demonstrated: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
+  reported: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
+  hypothesised: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
 }
 
 /**
