@@ -168,9 +168,9 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
           exercise includes a concise decision checklist for what to verify in your own production
           tools.
         </p>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {OPS_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="space-y-3">
+            <div key={idx} className="space-y-3 py-5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h3 className="type-block-title">{exercise.title}</h3>
                 <Button

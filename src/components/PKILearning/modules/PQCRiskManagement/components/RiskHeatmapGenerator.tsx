@@ -224,7 +224,7 @@ function TreatmentSelector({
 
       {/* Residual risk overrides for "mitigate" and "transfer" */}
       {(decision?.strategy === 'mitigate' || decision?.strategy === 'transfer') && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-muted/30 rounded-lg border border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <p className="text-xs text-muted-foreground sm:col-span-2">
             Baseline: likelihood {entry.likelihood} × impact {entry.impact}. Choose both ratings
             explicitly to explore an unverified hypothetical case. Missing or invalid values are not
@@ -345,7 +345,7 @@ function PriorityRankingList({
   )
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border">
       {priorityOrder.map((id, idx) => {
         const entry = entryMap.get(id)
         if (!entry) return null
@@ -355,10 +355,7 @@ function PriorityRankingList({
         const treatment = treatmentDecisions[id]
 
         return (
-          <div
-            key={id}
-            className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border border-border"
-          >
+          <div key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
             <div className="flex flex-col gap-1 shrink-0 pt-1">
               <Button
                 variant="ghost"
@@ -958,12 +955,9 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           </h3>
 
           {selectedEntries.length > 0 ? (
-            <div className="space-y-4 mt-4">
+            <div className="divide-y divide-border mt-4">
               {selectedEntries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="p-4 bg-muted/50 rounded-lg border border-border space-y-3"
-                >
+                <div key={entry.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-foreground">
                       #{entryIndexMap.get(entry.id)} {entry.assetName || 'Unnamed Asset'}
