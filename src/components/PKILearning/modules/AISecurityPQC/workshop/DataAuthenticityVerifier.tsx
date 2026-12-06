@@ -95,7 +95,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           noContainer
         />
         <span
-          className={`type-small px-2 py-0.5 rounded border font-bold ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
+          className={`type-chip px-2 py-0.5 rounded border ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
         >
           {scenario.riskLevel.toUpperCase()} RISK
         </span>
@@ -125,7 +125,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
                 type="button"
                 aria-pressed={isEnabled}
                 key={layer.id}
-                className={`flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`max-md:min-h-touch flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isEnabled ? 'border-primary/50 ring-1 ring-primary/30' : ''
                 }`}
                 onClick={() => toggleLayer(layer.id)}
@@ -145,12 +145,12 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {isRecommended && (
-                      <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
+                      <span className="type-chip px-2 py-0.5 rounded border bg-primary/20 text-primary border-primary/50">
                         Recommended
                       </span>
                     )}
                     <span
-                      className={`type-small px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
+                      className={`type-chip px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
                     >
                       {layer.maturity}
                     </span>
@@ -253,7 +253,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
             </div>
             <div>
               <span
-                className={`inline-block type-small px-2 py-0.5 rounded border font-bold ${
+                className={`inline-block type-chip px-2 py-0.5 rounded border ${
                   signingProfile.quantumSafe
                     ? 'bg-status-success/20 text-status-success border-status-success/50'
                     : 'bg-status-error/20 text-status-error border-status-error/50'

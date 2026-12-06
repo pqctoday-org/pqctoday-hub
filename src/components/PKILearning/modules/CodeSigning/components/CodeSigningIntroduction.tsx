@@ -625,7 +625,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 },
               ].map((m) => (
                 <div key={m.year} className="flex items-start gap-2">
-                  <span className="type-small font-bold text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+                  <span className="type-chip text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
                     {m.year}
                   </span>
                   <span className="type-small text-muted-foreground">{m.text}</span>

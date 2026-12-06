@@ -139,7 +139,7 @@ export const CloudEstateMapper: React.FC = () => {
                     size="sm"
                     onClick={() => setActiveSurfaceId(surface.id)}
                     aria-pressed={isActive}
-                    className="h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
+                    className="max-md:min-h-touch h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
                   >
                     {surface.layer}
                   </Button>
@@ -157,7 +157,7 @@ export const CloudEstateMapper: React.FC = () => {
                 <p className="text-xs text-muted-foreground mt-1">{surface.serviceExample}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span
-                    className={`type-small font-medium px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
                   >
                     {OWNER_LABELS[surface.owner]}
                   </span>
@@ -180,7 +180,7 @@ export const CloudEstateMapper: React.FC = () => {
               <p className="text-xs text-muted-foreground">{activeSurface.serviceExample}</p>
             </div>
             <span
-              className={`text-xs font-semibold px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
+              className={`type-chip px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
             >
               {OWNER_LABELS[activeSurface.owner]}
             </span>

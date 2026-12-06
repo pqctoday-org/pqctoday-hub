@@ -132,7 +132,7 @@ export const JWTInspector: React.FC = () => {
             variant="ghost"
             key={key}
             onClick={() => handleSampleChange(key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selectedSample === key
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -152,7 +152,7 @@ export const JWTInspector: React.FC = () => {
           <Button
             variant="ghost"
             onClick={handleCopy}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="max-md:min-h-touch flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy'}
@@ -241,18 +241,18 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
                     </span>
                   ) : (
-                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50 flex items-center gap-1">
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
                     </span>
                   )
                 ) : (
-                  <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
+                  <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
                     Unknown Algorithm
                   </span>
                 )}

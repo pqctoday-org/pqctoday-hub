@@ -222,6 +222,7 @@ export const ResponseArtifactLab: React.FC = () => {
                 variant={fixtureId === id ? 'secondary' : 'ghost'}
                 aria-pressed={fixtureId === id}
                 onClick={() => chooseFixture(id)}
+                className="max-md:min-h-touch"
               >
                 {PUBLIC_FIXTURES[id].label}
               </Button>

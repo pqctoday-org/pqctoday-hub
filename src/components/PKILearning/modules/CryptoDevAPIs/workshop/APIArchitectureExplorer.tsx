@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, CheckSquare, Square } from 'lucide-react'
+import { CheckSquare, Square } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CRYPTO_APIS,
@@ -69,11 +70,11 @@ const APICard: React.FC<APICardProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="type-block-title">{api.name}</h3>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
+                className={`type-chip px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
               >
                 {api.abstractionLevel}-level
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground">
                 {api.platform}
               </span>
             </div>
@@ -84,8 +85,9 @@ const APICard: React.FC<APICardProps> = ({
               <Button
                 variant="ghost"
                 onClick={onToggleSelect}
-                className="text-muted-foreground hover:text-primary transition-colors"
-                title={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                aria-label={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                aria-pressed={isSelected}
               >
                 {isSelected ? (
                   <CheckSquare size={20} className="text-primary" />
@@ -94,83 +96,80 @@ const APICard: React.FC<APICardProps> = ({
                 )}
               </Button>
             )}
-            <Button
-              variant="ghost"
-              onClick={onToggleExpand}
-              aria-label={isExpanded ? `Collapse ${api.name}` : `Expand ${api.name}`}
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              {isExpanded ? (
-                <ChevronUp size={20} aria-hidden="true" />
-              ) : (
-                <ChevronDown size={20} aria-hidden="true" />
-              )}
-            </Button>
           </div>
         </div>
       </div>
 
-      {isExpanded && (
-        <div className="border-t border-border p-4 space-y-4">
-          <div>
-            <h4 className="type-eyebrow mb-1">Architecture</h4>
-            <p className="text-sm text-muted-foreground">{api.architectureSummary}</p>
-          </div>
-          <div>
-            <h4 className="type-eyebrow mb-1">Provider Pattern</h4>
-            <p className="text-sm text-muted-foreground">{api.providerPattern}</p>
-          </div>
-          <div>
-            <h4 className="type-eyebrow mb-1">Key Objects</h4>
-            <ul className="space-y-1">
-              {api.keyObjects.map((obj) => (
-                <li key={obj.name} className="text-sm">
-                  <span className="font-mono text-primary">{obj.name}</span>
-                  <span className="text-muted-foreground"> — {obj.description}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <h4 className="type-eyebrow mb-1">Session Model</h4>
-              <p className="text-sm text-muted-foreground">{api.sessionModel}</p>
+      <div className="border-t border-border px-4">
+        <Expander
+          title={`${api.name} details`}
+          open={isExpanded}
+          onOpenChange={() => onToggleExpand()}
+          className="border-b-0"
+        >
+          {isExpanded && (
+            <div className="space-y-4 pb-4">
+              <div>
+                <h4 className="type-eyebrow mb-1">Architecture</h4>
+                <p className="text-sm text-muted-foreground">{api.architectureSummary}</p>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Provider Pattern</h4>
+                <p className="text-sm text-muted-foreground">{api.providerPattern}</p>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Key Objects</h4>
+                <ul className="space-y-1">
+                  {api.keyObjects.map((obj) => (
+                    <li key={obj.name} className="text-sm">
+                      <span className="font-mono text-primary">{obj.name}</span>
+                      <span className="text-muted-foreground"> — {obj.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <h4 className="type-eyebrow mb-1">Session Model</h4>
+                  <p className="text-sm text-muted-foreground">{api.sessionModel}</p>
+                </div>
+                <div>
+                  <h4 className="type-eyebrow mb-1">PQC Status</h4>
+                  <p className="text-sm text-muted-foreground">{api.pqcStatus}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
+                  <ul className="space-y-0.5">
+                    {api.strengths.map((s, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">
+                        • {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
+                  <ul className="space-y-0.5">
+                    {api.limitations.map((s, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">
+                        • {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Origin &amp; Year</h4>
+                <p className="text-sm text-muted-foreground">
+                  {api.origin} ({api.yearIntroduced})
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 className="type-eyebrow mb-1">PQC Status</h4>
-              <p className="text-sm text-muted-foreground">{api.pqcStatus}</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
-              <ul className="space-y-0.5">
-                {api.strengths.map((s, i) => (
-                  <li key={i} className="text-sm text-muted-foreground">
-                    • {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
-              <ul className="space-y-0.5">
-                {api.limitations.map((s, i) => (
-                  <li key={i} className="text-sm text-muted-foreground">
-                    • {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div>
-            <h4 className="type-eyebrow mb-1">Origin &amp; Year</h4>
-            <p className="text-sm text-muted-foreground">
-              {api.origin} ({api.yearIntroduced})
-            </p>
-          </div>
-        </div>
-      )}
+          )}
+        </Expander>
+      </div>
     </div>
   )
 }
@@ -286,7 +285,7 @@ export const APIArchitectureExplorer: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
             compareMode
               ? 'border-primary text-primary bg-primary/10'
               : 'border-border text-muted-foreground hover:border-primary hover:text-primary'

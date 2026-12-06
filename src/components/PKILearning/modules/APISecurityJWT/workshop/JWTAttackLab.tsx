@@ -115,7 +115,7 @@ export const JWTAttackLab: React.FC = () => {
               key={s.id}
               variant="ghost"
               onClick={() => void handleSelect(s.id)}
-              className={`px-3 py-1.5 rounded text-xs font-medium border ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border ${
                 selected === s.id
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'

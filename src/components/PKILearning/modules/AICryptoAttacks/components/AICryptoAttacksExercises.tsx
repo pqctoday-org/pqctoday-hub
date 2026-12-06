@@ -106,9 +106,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
@@ -120,7 +118,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -144,7 +142,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz?category=ai-crypto-threats')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+            className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

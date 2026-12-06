@@ -45,7 +45,10 @@ export function AuditSampleScopeExercise() {
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Fictional evidence record</legend>
         {AUDIT_SAMPLE_RECORDS.map((item) => (
-          <label key={item.id} className="flex gap-2 text-sm p-2 border border-border rounded">
+          <label
+            key={item.id}
+            className="flex gap-2 text-sm p-2 border border-border rounded max-md:min-h-touch"
+          >
             <input
               type="radio"
               name={id}

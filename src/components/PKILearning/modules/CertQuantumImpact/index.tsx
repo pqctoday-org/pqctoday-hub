@@ -2,14 +2,8 @@
 import { useState, useEffect, type FC } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import {
-  AlertTriangle,
-  BookOpen,
-  Rocket,
-  ClipboardCheck,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { CERT_GUIDE_DATA } from './data'
 import { CERT_QUANTUM_EXERCISES } from './exercises'
@@ -248,31 +242,21 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
                       Separate algorithm validation from module validation, mark unverified scope as
                       Unknown, and check primary registry records before sign-off.
                     </p>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => toggleRubric(idx)}
-                      className="shrink-0 text-xs"
-                    >
-                      {isOpen ? (
-                        <>
-                          Hide decision checklist <ChevronUp size={14} className="ml-1" />
-                        </>
-                      ) : (
-                        <>
-                          Show decision checklist <ChevronDown size={14} className="ml-1" />
-                        </>
-                      )}
-                    </Button>
                   </div>
-                  {isOpen && (
-                    <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
-                      {exercise.decisionChecklist.map((point, pointIdx) => (
-                        <li key={pointIdx}>{point}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <Expander
+                    compact
+                    title="Decision checklist"
+                    open={isOpen}
+                    onOpenChange={() => toggleRubric(idx)}
+                  >
+                    {isOpen && (
+                      <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
+                        {exercise.decisionChecklist.map((point, pointIdx) => (
+                          <li key={pointIdx}>{point}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </Expander>
                 </div>
               </div>
             )

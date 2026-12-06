@@ -242,7 +242,7 @@ export const JWEEncryption: React.FC = () => {
   }, [alg, useHsm, hsmCtx])
 
   const tabBtn = (active: boolean) =>
-    `h-auto whitespace-normal px-3 py-1.5 rounded text-xs font-medium border ${
+    `h-auto max-md:min-h-touch whitespace-normal px-3 py-1.5 rounded text-xs font-medium border ${
       active
         ? 'bg-primary/20 text-primary border-primary/50'
         : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -253,7 +253,7 @@ export const JWEEncryption: React.FC = () => {
       <div>
         <h3 className="type-section-title mb-2">
           JWE Encryption with HPKE{' '}
-          <span className="type-small align-middle px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+          <span className="type-chip align-middle px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
             experimental · {HPKE_JWE_SPEC.suites}
           </span>
         </h3>
@@ -402,7 +402,7 @@ export const JWEEncryption: React.FC = () => {
             variant="ghost"
             key={step.id}
             onClick={() => setActiveStep(step.id)}
-            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`max-md:min-h-touch px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
               activeStep === step.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -476,7 +476,7 @@ export const JWEEncryption: React.FC = () => {
             variant="ghost"
             onClick={() => void handleDecrypt()}
             disabled={isDecrypting || (keys?.hsmKeys !== undefined && !hsmCtx)}
-            className="px-6 py-3 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors flex items-center gap-2"
+            className="max-md:min-h-touch px-6 py-3 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors flex items-center gap-2"
           >
             <Unlock size={16} />
             {isDecrypting ? 'Decrypting...' : 'Decrypt'}
@@ -621,7 +621,7 @@ export const JWEEncryption: React.FC = () => {
           variant="ghost"
           onClick={() => void handleCheckExample()}
           disabled={useHsm && !hsmCtx}
-          className="px-4 py-2 text-xs font-medium rounded border border-border hover:border-primary/30"
+          className="max-md:min-h-touch px-4 py-2 text-xs font-medium rounded border border-border hover:border-primary/30"
         >
           Decrypt the published {alg} example
         </Button>

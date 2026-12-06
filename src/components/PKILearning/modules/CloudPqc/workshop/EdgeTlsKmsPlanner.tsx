@@ -141,7 +141,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
                     <span className="font-bold text-foreground">
                       Phase {phase.phase}: {phase.title}
                     </span>
-                    <span className="type-small px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                    <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground">
                       {phase.ownerRoles}
                     </span>
                   </div>

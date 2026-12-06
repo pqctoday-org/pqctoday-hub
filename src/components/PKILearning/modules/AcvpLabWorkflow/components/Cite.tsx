@@ -25,7 +25,7 @@ export const Cite: React.FC<CiteProps> = ({ s, at }) => {
         target="_blank"
         rel="noopener noreferrer"
         className="text-primary hover:underline"
-        title={src.revision ? `${src.title} (${src.revision})` : src.title}
+        aria-label={`${label}: ${src.revision ? `${src.title} (${src.revision})` : src.title}`}
       >
         {label}
       </a>

@@ -100,7 +100,7 @@ function FunctionCard({
       variant="ghost"
       size="tile"
       onClick={onSelect}
-      className={`min-w-0 text-left rounded-lg border p-3 transition-all ${
+      className={`max-md:min-h-touch min-w-0 text-left rounded-lg border p-3 transition-all ${
         isSelected
           ? 'border-primary ring-1 ring-primary/40'
           : 'border-border hover:border-primary/30'
@@ -109,7 +109,7 @@ function FunctionCard({
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <span className="type-block-title">{fn.name}</span>
         <span
-          className={`shrink-0 type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
+          className={`shrink-0 type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
         >
           {ASIL_LABELS[fn.asilLevel]}
         </span>
@@ -134,12 +134,10 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
       <div className="flex items-center gap-2 mb-1">
         <Car size={16} className="text-primary" />
         <h4 className="type-block-title">{fn.name}</h4>
-        <span
-          className={`type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
-        >
+        <span className={`type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}>
           {ASIL_LABELS[fn.asilLevel]}
         </span>
-        <span className="type-small font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+        <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
           {FAIL_MODE_LABELS[fn.failMode]}
         </span>
       </div>
@@ -151,7 +149,7 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
           {fn.cryptoInPath.map((cp) => (
             <span
               key={cp}
-              className="type-small px-2 py-1 rounded bg-muted border border-border text-foreground"
+              className="type-chip px-2 py-1 rounded bg-muted border border-border text-foreground"
             >
               {cp}
             </span>
@@ -257,10 +255,10 @@ function RiskMatrixHeatmap() {
                     <td key={alg.algorithm} className="p-1.5 text-center">
                       <div
                         className={`rounded px-1.5 py-1 border type-code font-mono font-bold ${colors}`}
-                        title={`${alg.algorithm}: ${alg.verificationTimeMs}ms vs ${fn.maxVerificationMs}ms budget — ${timingStatusLabel(status)}`}
                       >
                         {alg.verificationTimeMs}ms
                       </div>
+                      <div className="type-small mt-0.5">{timingStatusLabel(status)}</div>
                     </td>
                   )
                 })}
@@ -323,7 +321,7 @@ function ASILRequirementsTable() {
               <tr key={req.asilLevel} className={idx % 2 === 1 ? 'bg-muted/30' : ''}>
                 <td className="p-2">
                   <span
-                    className={`type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}
                   >
                     {ASIL_LABELS[req.asilLevel]}
                   </span>

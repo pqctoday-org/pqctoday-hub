@@ -237,7 +237,7 @@ export const HybridJWT: React.FC = () => {
             setVerifyValid(null)
             setStep(0)
           }}
-          className={`border transition-colors ${
+          className={`max-md:min-h-touch border transition-colors ${
             selectedApproach === 'nested'
               ? 'bg-primary/10 border-primary/50'
               : 'bg-muted/50 border-border hover:border-primary/30'
@@ -268,7 +268,7 @@ export const HybridJWT: React.FC = () => {
             setVerifyValid(null)
             setStep(0)
           }}
-          className={`border transition-colors ${
+          className={`max-md:min-h-touch border transition-colors ${
             selectedApproach === 'composite'
               ? 'bg-primary/10 border-primary/50'
               : 'bg-muted/50 border-border hover:border-primary/30'
@@ -310,7 +310,7 @@ export const HybridJWT: React.FC = () => {
                 setResult(null)
                 setVerifyValid(null)
               }}
-              className={`px-3 py-1.5 rounded text-xs font-medium border ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border ${
                 effectiveBackend === 'noble'
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -326,7 +326,7 @@ export const HybridJWT: React.FC = () => {
                 setVerifyValid(null)
               }}
               disabled={selectedApproach === 'composite'}
-              className={`px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
                 effectiveBackend === 'softhsmv3'
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -444,7 +444,7 @@ export const HybridJWT: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-warning" />
               <h4 className="type-block-title">Inner JWT (ES256, WebCrypto)</h4>
-              <span className="type-small px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+              <span className="type-chip px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
                 Classical signature
               </span>
             </div>
@@ -469,7 +469,7 @@ export const HybridJWT: React.FC = () => {
                   : '@noble/post-quantum'}
                 )
               </h4>
-              <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+              <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                 PQC signature
               </span>
             </div>
@@ -492,7 +492,7 @@ export const HybridJWT: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={16} className="text-success" />
             <h4 className="type-block-title">Composite JWT (ML-DSA-65-Ed25519)</h4>
-            <span className="type-small px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+            <span className="type-chip px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
               draft-ietf-jose-pq-composite-sigs-06 · experimental
             </span>
           </div>

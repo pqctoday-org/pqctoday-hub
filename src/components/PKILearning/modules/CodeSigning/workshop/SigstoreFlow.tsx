@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { SIGSTORE_STEPS } from '../constants'
 
 /** Map icon string names to actual components */
@@ -147,7 +148,7 @@ export const SigstoreFlow: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setCompareMode('classical')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             compareMode === 'classical'
               ? 'bg-warning/20 text-warning border border-warning/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-warning/30'
@@ -158,7 +159,7 @@ export const SigstoreFlow: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setCompareMode('pqc')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             compareMode === 'pqc'
               ? 'bg-success/20 text-success border border-success/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-success/30'
@@ -183,9 +184,9 @@ export const SigstoreFlow: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStep(idx)}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
+                    className={`max-md:min-h-touch max-md:min-w-touch w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
                       isActive
-                        ? 'border-primary text-primary bg-primary/10 shadow-[0_0_10px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary text-primary bg-primary/10'
                         : isCompleted
                           ? 'border-success text-success bg-success/10'
                           : 'border-border text-muted-foreground bg-muted/50'
@@ -208,7 +209,7 @@ export const SigstoreFlow: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStep(idx)}
-                    className="h-auto whitespace-normal flex-col items-start text-left w-full"
+                    className="h-auto whitespace-normal flex-col items-start text-left w-full max-md:min-h-touch"
                   >
                     <div
                       className={`text-sm font-bold ${
@@ -259,7 +260,7 @@ export const SigstoreFlow: React.FC = () => {
         >
           <ChevronLeft size={14} className="mr-1" /> Previous
         </Button>
-        <Button variant="ghost" onClick={handleReset} className="text-sm">
+        <Button variant="ghost" onClick={handleReset} className="text-sm max-md:min-h-touch">
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
         <Button
@@ -280,13 +281,6 @@ export const SigstoreFlow: React.FC = () => {
               <Database size={16} className="text-primary" />
               <h4 className="type-block-title">Rekor Transparency Log Entry</h4>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => setShowLogEntry(!showLogEntry)}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {showLogEntry ? 'Collapse' : 'Expand'}
-            </Button>
           </div>
 
           <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1 text-xs">
@@ -306,54 +300,62 @@ export const SigstoreFlow: React.FC = () => {
             </div>
           </div>
 
-          {showLogEntry && (
-            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground">
-              <div className="text-muted-foreground mb-2">
-                # rekor-cli get --uuid {logEntry.uuid.slice(0, 16)}...
+          <Expander
+            compact
+            title="Rekor entry details"
+            open={showLogEntry}
+            onOpenChange={setShowLogEntry}
+            className="mt-3"
+          >
+            {showLogEntry && (
+              <div className="mt-1 bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground">
+                <div className="text-muted-foreground mb-2">
+                  # rekor-cli get --uuid {logEntry.uuid.slice(0, 16)}...
+                </div>
+                <div className="space-y-1">
+                  <div>
+                    <span className="text-primary">LogIndex:</span> {logEntry.logIndex}
+                  </div>
+                  <div>
+                    <span className="text-primary">RekordObj:</span>
+                  </div>
+                  <div className="ml-4">
+                    <span className="text-primary">Hash:</span>
+                  </div>
+                  <div className="ml-8">
+                    <span className="text-muted-foreground">Algorithm:</span> sha256
+                  </div>
+                  <div className="ml-8">
+                    <span className="text-muted-foreground">Value:</span> {generateHex(32)}
+                  </div>
+                  <div className="ml-4">
+                    <span className="text-primary">Signature:</span>
+                  </div>
+                  <div className="ml-8">
+                    <span className="text-muted-foreground">Format:</span>{' '}
+                    {compareMode === 'pqc' ? 'ml-dsa-65' : 'x509'}
+                  </div>
+                  <div className="ml-8">
+                    <span className="text-muted-foreground">Content:</span>{' '}
+                    {compareMode === 'pqc' ? '3,309 B' : '64 B'}
+                  </div>
+                  <div className="ml-4">
+                    <span className="text-primary">PublicKey:</span>
+                  </div>
+                  <div className="ml-8">
+                    <span className="text-muted-foreground">Content:</span>{' '}
+                    {compareMode === 'pqc' ? '1,952 B (ML-DSA-65)' : '65 B (ECDSA P-256)'}
+                  </div>
+                  <div>
+                    <span className="text-primary">IntegratedTime:</span> {logEntry.integratedTime}
+                  </div>
+                  <div>
+                    <span className="text-primary">LogID:</span> {logEntry.logID.slice(0, 32)}...
+                  </div>
+                </div>
               </div>
-              <div className="space-y-1">
-                <div>
-                  <span className="text-primary">LogIndex:</span> {logEntry.logIndex}
-                </div>
-                <div>
-                  <span className="text-primary">RekordObj:</span>
-                </div>
-                <div className="ml-4">
-                  <span className="text-primary">Hash:</span>
-                </div>
-                <div className="ml-8">
-                  <span className="text-muted-foreground">Algorithm:</span> sha256
-                </div>
-                <div className="ml-8">
-                  <span className="text-muted-foreground">Value:</span> {generateHex(32)}
-                </div>
-                <div className="ml-4">
-                  <span className="text-primary">Signature:</span>
-                </div>
-                <div className="ml-8">
-                  <span className="text-muted-foreground">Format:</span>{' '}
-                  {compareMode === 'pqc' ? 'ml-dsa-65' : 'x509'}
-                </div>
-                <div className="ml-8">
-                  <span className="text-muted-foreground">Content:</span>{' '}
-                  {compareMode === 'pqc' ? '3,309 B' : '64 B'}
-                </div>
-                <div className="ml-4">
-                  <span className="text-primary">PublicKey:</span>
-                </div>
-                <div className="ml-8">
-                  <span className="text-muted-foreground">Content:</span>{' '}
-                  {compareMode === 'pqc' ? '1,952 B (ML-DSA-65)' : '65 B (ECDSA P-256)'}
-                </div>
-                <div>
-                  <span className="text-primary">IntegratedTime:</span> {logEntry.integratedTime}
-                </div>
-                <div>
-                  <span className="text-primary">LogID:</span> {logEntry.logID.slice(0, 32)}...
-                </div>
-              </div>
-            </div>
-          )}
+            )}
+          </Expander>
         </div>
       )}
 

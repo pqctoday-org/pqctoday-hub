@@ -40,14 +40,14 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
         >
           {claim.claimStatus}
         </span>
-        <span className="inline-block type-small px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           AI role: {claim.causalRole}
         </span>
-        <span className="inline-block type-small px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           scope: {claim.scopeLevel}
         </span>
         {chip ? (
-          <span className="inline-block type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}

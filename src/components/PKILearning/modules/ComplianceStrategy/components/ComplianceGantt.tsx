@@ -161,7 +161,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
           >
             <Button
               variant="ghost"
-              className={`w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
+              className={`max-md:min-h-touch w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
               onClick={() => onPhaseClick(phaseData)}
               aria-label={`${phaseData.phase}: ${phaseData.title}`}
               tabIndex={isFirst ? 0 : -1}
@@ -228,7 +228,6 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
               <span
                 className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md max-w-[80px] truncate"
                 style={{ color: catColors.color }}
-                title={yearMilestones.map((m) => m.label).join(', ')}
               >
                 {first.label}
                 {yearMilestones.length > 1 ? ` +${yearMilestones.length - 1}` : ''}
@@ -361,10 +360,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                     </td>
                   )}
                   <td className="sticky left-[160px] z-20 bg-background p-3 align-top border-r border-border">
-                    <span
-                      className="text-xs text-muted-foreground truncate block max-w-[160px]"
-                      title={dl.label}
-                    >
+                    <span className="text-xs text-muted-foreground break-words block max-w-[160px]">
                       {dl.label}
                     </span>
                   </td>
@@ -386,7 +382,6 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                           <div
                             className="w-full h-full flex items-center justify-center relative"
                             role="img"
-                            title={`${dl.label}: ${dl.year} — ${dl.alignmentLabel ?? (dl.status === 'unknown' ? 'Obligation satisfaction not assessed' : dl.status)}`}
                             aria-label={`${dl.label}: ${dl.year} — ${dl.alignmentLabel ?? (dl.status === 'unknown' ? 'Obligation satisfaction not assessed' : dl.status)}`}
                             style={{ zIndex: 20 }}
                           >

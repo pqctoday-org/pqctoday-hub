@@ -1,19 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useMemo, useCallback } from 'react'
-import {
-  ChevronDown,
-  ChevronUp,
-  Shield,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  ArrowDown,
-  Lock,
-  Info,
-} from 'lucide-react'
+import React, { useState, useMemo } from 'react'
+import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowDown, Lock, Info } from 'lucide-react'
 import { MEMORY_ENCRYPTION_ENGINES } from '../data/attestationData'
 import type { QuantumImpact } from '../data/ccConstants'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 const QUANTUM_IMPACT_BADGES: Record<QuantumImpact, { label: string; className: string }> = {
   none: {
@@ -81,10 +71,6 @@ export const EncryptionMechanisms: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [groverKeyWidth, setGroverKeyWidth] = useState(128)
 
-  const toggleExpand = useCallback((id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id))
-  }, [])
-
   const groverCalc = useMemo(() => {
     const classicalBits = groverKeyWidth
     // Exponent of the idealized sequential Grover iteration count, about 2^(n/2) for an n-bit key.
@@ -109,19 +95,19 @@ export const EncryptionMechanisms: React.FC = () => {
       </div>
 
       {/* Engine Cards */}
-      <div className="space-y-2">
-        {MEMORY_ENCRYPTION_ENGINES.map((engine) => {
-          const isExpanded = expandedId === engine.id
+      <AccordionGroup
+        hideTitle
+        title="Memory encryption engines"
+        mountClosed={false}
+        openId={expandedId}
+        onOpenChange={setExpandedId}
+        items={MEMORY_ENCRYPTION_ENGINES.map((engine) => {
           const badge = QUANTUM_IMPACT_BADGES[engine.quantumImpact]
 
-          return (
-            <div key={engine.id} className="glass-panel overflow-hidden">
-              {/* Collapsed Row */}
-              <Button
-                variant="ghost"
-                onClick={() => toggleExpand(engine.id)}
-                className="h-auto whitespace-normal w-full text-left p-4 flex items-center gap-3"
-              >
+          return {
+            id: engine.id,
+            title: (
+              <span className="flex min-w-0 flex-1 items-center gap-3 font-normal">
                 <Lock size={16} className="text-primary shrink-0" />
 
                 <div className="flex-1 min-w-0">
@@ -136,91 +122,77 @@ export const EncryptionMechanisms: React.FC = () => {
                     <span className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
                       {engine.keyWidth}-bit
                     </span>
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${badge.className}`}
-                    >
+                    <span className={`type-chip px-1.5 py-0.5 rounded border ${badge.className}`}>
                       {badge.label}
                     </span>
                   </div>
                 </div>
-
-                <span className="shrink-0">
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </span>
-              </Button>
-
-              {/* Expanded Details */}
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-muted-foreground">Granularity:</span>{' '}
-                        <span className="text-foreground">{engine.granularity}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Integrity / ownership checks:</span>{' '}
-                        <span className="text-foreground font-bold">{engine.integrityKind}</span>
-                      </div>
-                      {engine.integrityMechanism && (
-                        <div>
-                          <span className="text-muted-foreground">Mechanism:</span>{' '}
-                          <span className="text-foreground">{engine.integrityMechanism}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-muted-foreground font-bold">Quantum Notes:</span>
-                        <p className="text-muted-foreground mt-1">{engine.quantumNotes}</p>
-                      </div>
-                    </div>
-
+              </span>
+            ),
+            content: (
+              <div className="px-4 pb-4 border-t border-border pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="space-y-2">
                     <div>
-                      <span className="text-muted-foreground font-bold">Protection Scope:</span>
-                      <ul className="mt-1 space-y-0.5">
-                        {engine.protectionScope.map((scope) => (
-                          <li key={scope} className="text-foreground flex items-center gap-1">
-                            <Shield size={10} className="text-primary shrink-0" />
-                            {scope}
-                          </li>
-                        ))}
-                      </ul>
+                      <span className="text-muted-foreground">Granularity:</span>{' '}
+                      <span className="text-foreground">{engine.granularity}</span>
                     </div>
-
-                    {/* Sealing Key Derivation Chain */}
                     <div>
-                      <span className="text-muted-foreground font-bold">
-                        Sealing Key Derivation:
-                      </span>
-                      <div className="mt-2 space-y-1">
-                        {parseSealingChain(engine.sealingKeyDerivation).map((step, idx, arr) => (
-                          <div key={idx} className="flex flex-col items-start">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
-                              <span className="text-foreground font-mono type-code">{step}</span>
-                            </div>
-                            {idx < arr.length - 1 && (
-                              <div className="ml-0.5 flex items-center">
-                                <ArrowDown size={12} className="text-muted-foreground" />
-                              </div>
-                            )}
+                      <span className="text-muted-foreground">Integrity / ownership checks:</span>{' '}
+                      <span className="text-foreground font-bold">{engine.integrityKind}</span>
+                    </div>
+                    {engine.integrityMechanism && (
+                      <div>
+                        <span className="text-muted-foreground">Mechanism:</span>{' '}
+                        <span className="text-foreground">{engine.integrityMechanism}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div>
+                      <span className="text-muted-foreground font-bold">Quantum Notes:</span>
+                      <p className="text-muted-foreground mt-1">{engine.quantumNotes}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="text-muted-foreground font-bold">Protection Scope:</span>
+                    <ul className="mt-1 space-y-0.5">
+                      {engine.protectionScope.map((scope) => (
+                        <li key={scope} className="text-foreground flex items-center gap-1">
+                          <Shield size={10} className="text-primary shrink-0" />
+                          {scope}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Sealing Key Derivation Chain */}
+                  <div>
+                    <span className="text-muted-foreground font-bold">Sealing Key Derivation:</span>
+                    <div className="mt-2 space-y-1">
+                      {parseSealingChain(engine.sealingKeyDerivation).map((step, idx, arr) => (
+                        <div key={idx} className="flex flex-col items-start">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                            <span className="text-foreground font-mono type-code">{step}</span>
                           </div>
-                        ))}
-                      </div>
+                          {idx < arr.length - 1 && (
+                            <div className="ml-0.5 flex items-center">
+                              <ArrowDown size={12} className="text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-              )}
-            </div>
-          )
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Grover Impact Calculator */}
       <div className="glass-panel p-4">
@@ -254,7 +226,7 @@ export const EncryptionMechanisms: React.FC = () => {
             step={64}
             value={groverKeyWidth}
             onChange={(e) => setGroverKeyWidth(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <div className="flex justify-between type-small text-muted-foreground mt-1">
             <span>AES-128</span>

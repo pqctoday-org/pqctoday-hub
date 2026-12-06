@@ -124,7 +124,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How each agility pattern moves the algorithm choice out of the calling code, shown as short code and configuration examples that you can filter by language.',
       limits:
-        'The examples are illustrative snippets that are not executed here. These patterns shrink a PQC migration but do not remove it: identifiers, key and signature sizes, encodings, storage and error paths still change.',
+        'The examples are illustrative snippets that are not executed here. These patterns shrink a PQC migration but do not remove it: identifiers, key and signature sizes, encodings, storage, negotiation and error paths still change.',
       withYourTools:
         'Pick one pattern and apply it to a single algorithm choice in your code, then change the algorithm and list every other place that broke.',
     },

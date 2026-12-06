@@ -78,7 +78,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart3,
     frame: {
       shows:
-        'How much larger a compact JWT becomes with each signing algorithm, from ES256 to ML-DSA, SLH-DSA and the composite forms, using browser-measured ML-DSA and SLH-DSA-SHA2-128s signatures and specified sizes for the rest, and the Authorization header line they create.',
+        'How much larger a compact JWT becomes with each signing algorithm, from ES256 to ML-DSA, SLH-DSA and the composite forms, using browser-measured ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-65-Ed25519 composite signatures and specified sizes for the rest, and the Authorization header line they create.',
       limits:
         'Sizes cover the sample claims you edit and one HTTP/1 header line only. The 4 KiB and 8 KiB markers and the line budget are illustrative references, not limits of any server, cookie or proxy.',
       withYourTools:

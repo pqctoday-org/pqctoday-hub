@@ -379,7 +379,7 @@ export const BinarySigning: React.FC = () => {
                 setKeyPair(null)
                 setSignatureResult(null)
               }}
-              className={`h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedAlgorithm === alg.name
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -426,7 +426,7 @@ export const BinarySigning: React.FC = () => {
                 variant="ghost"
                 onClick={handleReset}
                 disabled={isGenerating || isSigning}
-                className="text-sm"
+                className="text-sm max-md:min-h-touch"
               >
                 <RotateCcw size={14} className="mr-1" /> Reset
               </Button>
@@ -451,7 +451,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(keyPair.publicKey, 'pubkey')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   {copiedField === 'pubkey' ? (
                     <CheckCircle size={12} className="text-success" />
@@ -478,7 +478,7 @@ export const BinarySigning: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => handleCopy(keyPair.privateKey, 'privkey')}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
                   >
                     {copiedField === 'privkey' ? (
                       <CheckCircle size={12} className="text-success" />
@@ -523,7 +523,7 @@ export const BinarySigning: React.FC = () => {
                   setInputText(e.target.value)
                   setSignatureResult(null)
                 }}
-                className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/50"
+                className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/50 max-md:min-h-touch"
                 rows={3}
                 placeholder="Enter text to sign..."
               />
@@ -590,7 +590,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(signatureResult.signature, 'sig')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   {copiedField === 'sig' ? (
                     <CheckCircle size={12} className="text-success" />
@@ -667,7 +667,7 @@ export const BinarySigning: React.FC = () => {
               setReceivedVerified(null)
               setOperationError(null)
             }}
-            className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm font-mono text-foreground focus:outline-none focus:border-primary/50"
+            className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm font-mono text-foreground focus:outline-none focus:border-primary/50 max-md:min-h-touch"
             rows={3}
           />
           <div className="flex flex-wrap gap-2">
@@ -675,6 +675,7 @@ export const BinarySigning: React.FC = () => {
               Verify against original signature
             </Button>
             <Button
+              className="max-md:min-h-touch"
               variant="ghost"
               onClick={() => {
                 setReceivedData(signatureResult.message)

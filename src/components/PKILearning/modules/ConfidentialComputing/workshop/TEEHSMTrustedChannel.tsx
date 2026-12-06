@@ -974,7 +974,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setSelectedHsmVendor(preset.hsm)
                     setCurrentStep(0)
                   }}
-                  className="text-xs px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+                  className="type-chip px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   {preset.label}
                 </Button>
@@ -1067,7 +1067,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <div className="flex-1 border-t-2 border-dashed border-primary/50" />
                 </div>
                 <span className="type-small font-medium text-foreground">TLS 1.3 Channel</span>
-                <span className="type-small px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                 </span>
               </div>
@@ -1104,7 +1104,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setCurrentStep(0)
                     setCompletedSteps(new Set())
                   }}
-                  className="rounded-none"
+                  className="rounded-none max-md:min-h-touch"
                 >
                   Classical
                 </Button>
@@ -1118,7 +1118,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setCurrentStep(0)
                     setCompletedSteps(new Set())
                   }}
-                  className="rounded-none"
+                  className="rounded-none max-md:min-h-touch"
                 >
                   PQC
                 </Button>
@@ -1266,7 +1266,12 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                 <ChevronLeft size={14} className="mr-1" />
                 Previous
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleReset}>
+              <Button
+                className="max-md:min-h-touch"
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+              >
                 <RotateCcw size={14} className="mr-1" />
                 Reset
               </Button>
@@ -1356,7 +1361,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               <div className="flex items-center gap-2 text-xs pt-1 border-t border-border">
                 <span className="text-muted-foreground">PQC migration complexity:</span>
                 <span
-                  className={`type-small font-bold rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
+                  className={`type-chip rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
                 >
                   {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                     integration.migrationComplexity}
@@ -1400,7 +1405,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   >
                     <div className="flex items-start gap-2 flex-wrap">
                       <span
-                        className={`type-small font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`type-chip px-1.5 py-0.5 rounded shrink-0 ${
                           threat.severity === 'critical'
                             ? 'bg-status-error/20 text-status-error'
                             : threat.severity === 'high'
@@ -1411,7 +1416,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                         {threat.severity.toUpperCase()}
                       </span>
                       {threat.hndlExposure && (
-                        <span className="type-small font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
+                        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
                           HNDL
                         </span>
                       )}
@@ -1454,7 +1459,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-foreground">{eng.name}</span>
                       <span
-                        className={`type-small font-bold px-1.5 py-0.5 rounded ${
+                        className={`type-chip px-1.5 py-0.5 rounded ${
                           eng.quantumImpact === 'grover-halved'
                             ? 'bg-status-warning/20 text-status-warning'
                             : eng.quantumImpact === 'none'
@@ -1544,7 +1549,10 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     ['replayed-challenge', 'The challenge was already used once (replay)'],
                   ] as const
                 ).map(([id, label]) => (
-                  <label key={id} className="flex items-center gap-2 text-muted-foreground">
+                  <label
+                    key={id}
+                    className="flex items-center gap-2 text-muted-foreground max-md:min-h-touch"
+                  >
                     <input
                       type="radio"
                       name="channel-fault"
@@ -1602,7 +1610,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                       <CheckCircle size={13} className="text-status-success shrink-0" />
                       <span className="text-xs font-semibold text-foreground">{r.title}</span>
                       <span
-                        className={`inline-flex items-center gap-1 type-small font-medium px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
+                        className={`inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
                       >
                         {PURPOSE_ICON[r.purpose]}
                         {PURPOSE_DISPLAY[r.purpose]}

@@ -246,7 +246,7 @@ export const SecureBootChain: React.FC = () => {
                 setSelectedAlgorithm(alg.id)
                 setSigningResult(null)
               }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedAlgorithm === alg.id
                   ? alg.stateful
                     ? 'bg-warning/20 text-warning border border-warning/50'
@@ -330,9 +330,9 @@ export const SecureBootChain: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStage(idx)}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
+                    className={`max-md:min-h-touch max-md:min-w-touch w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
                       isActive
-                        ? 'border-primary text-primary bg-primary/10 shadow-[0_0_10px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary text-primary bg-primary/10'
                         : isCompleted
                           ? 'border-success text-success bg-success/10'
                           : 'border-border text-muted-foreground bg-muted/50'
@@ -355,7 +355,7 @@ export const SecureBootChain: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setActiveStage(idx)}
-                    className="h-auto w-full flex-col items-start whitespace-normal text-left"
+                    className="h-auto w-full flex-col items-start whitespace-normal text-left max-md:min-h-touch"
                   >
                     <div
                       className={`text-sm font-bold ${
@@ -417,7 +417,7 @@ export const SecureBootChain: React.FC = () => {
         >
           <ChevronLeft size={14} className="mr-1" /> Previous
         </Button>
-        <Button variant="ghost" onClick={handleReset} className="text-sm">
+        <Button variant="ghost" onClick={handleReset} className="text-sm max-md:min-h-touch">
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
         <Button
@@ -688,7 +688,7 @@ export const SecureBootChain: React.FC = () => {
             },
           ].map((milestone) => (
             <div key={milestone.year} className="flex items-start gap-3">
-              <span className="text-xs font-bold text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
+              <span className="type-chip text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
                 {milestone.year}
               </span>
               <p className="text-xs text-muted-foreground">{milestone.text}</p>

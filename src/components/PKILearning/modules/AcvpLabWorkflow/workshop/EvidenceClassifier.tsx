@@ -47,7 +47,12 @@ export const EvidenceClassifier: React.FC = () => {
             {answered} of {EVIDENCE_SCENARIOS.length} answered · {correct} correct
           </p>
           {answered > 0 ? (
-            <Button variant="ghost" size="sm" onClick={() => setAnswers({})}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setAnswers({})}
+              className="max-md:min-h-touch"
+            >
               <RotateCcw className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Start over
             </Button>
           ) : null}
