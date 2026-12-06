@@ -221,7 +221,7 @@ export function DPoPProofSizeExample() {
             />
           </div>
           <Expander title="Inspect public artifacts and key placement">
-            <h4 className="type-eyebrow mt-3">
+            <h4 className="type-block-title mt-3">
               Actual protected-header JSON (then base64url encoded)
             </h4>
             <CodeBlock
@@ -229,9 +229,11 @@ export function DPoPProofSizeExample() {
               code={result.headerJson}
               aria-label="Actual DPoP protected header"
             />
-            <h4 className="type-eyebrow">Actual proof claims JSON</h4>
+            <h4 className="type-block-title">Actual proof claims JSON</h4>
             <CodeBlock tabIndex={0} code={result.payloadJson} aria-label="Actual DPoP claims" />
-            <h4 className="type-eyebrow">Authorization-server public JWKS (outside the token)</h4>
+            <h4 className="type-block-title">
+              Authorization-server public JWKS (outside the token)
+            </h4>
             <CodeBlock tabIndex={0} code={result.asJwksJson} aria-label="Separate sample AS JWKS" />
           </Expander>
           <p className="text-sm">

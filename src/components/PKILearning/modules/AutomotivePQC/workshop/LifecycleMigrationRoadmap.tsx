@@ -552,10 +552,10 @@ const LifecyclePhaseDetail: React.FC<{
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Crypto Actions */}
           <div>
-            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
+            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
               <ShieldCheck size={12} className="text-primary" />
               Crypto Actions
-            </h6>
+            </h5>
             <ul className="space-y-1.5">
               {phase.cryptoActions.map((action, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
@@ -568,10 +568,10 @@ const LifecyclePhaseDetail: React.FC<{
 
           {/* HSM Role */}
           <div>
-            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
+            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
               <Server size={12} className="text-status-info" />
               HSM Role
-            </h6>
+            </h5>
             <ul className="space-y-1.5">
               {phase.hsmRole.map((role, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
@@ -584,10 +584,10 @@ const LifecyclePhaseDetail: React.FC<{
 
           {/* PQC Requirements */}
           <div>
-            <h6 className="type-eyebrow mb-2 flex items-center gap-1">
+            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
               <AlertTriangle size={12} className="text-status-warning" />
               PQC Requirements
-            </h6>
+            </h5>
             <ul className="space-y-1.5">
               {phase.pqcRequirements.map((req, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">

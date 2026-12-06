@@ -904,7 +904,7 @@ x509_extensions = v3_ca
                 )}
               </div>
               {showProfileInfo && (
-                <Expander title="Profile documentation" open onOpenChange={setShowProfileInfo}>
+                <Expander title="Profile Documentation" open onOpenChange={setShowProfileInfo}>
                   <div className="text-sm max-w-none">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
                   </div>

@@ -80,7 +80,7 @@ export const TeamAllocationEditor: React.FC<{
             className="glass-panel p-4 space-y-2"
           >
             {id === 'exec-sponsor' ? (
-              <h4 className="type-block-title">{ROLE_CROSSWALK[id].label}</h4>
+              <p className="type-small font-semibold">{ROLE_CROSSWALK[id].label}</p>
             ) : (
               <label className="block text-sm font-semibold" htmlFor={`allocation-${id}`}>
                 {ROLE_CROSSWALK[id].label}
