@@ -115,7 +115,7 @@ function DetectionPlannerStep() {
                   }
                 }}
                 aria-label={`${uc.title}: currently ${COVERAGE_LABEL[state]}. Activate to advance state.`}
-                className="glass-panel p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+                className="glass-panel-row p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
               >
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center gap-2">
@@ -270,7 +270,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
         </p>
         <div className="space-y-4">
           {SOC_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="glass-panel-row p-5 space-y-3">
               <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/50 rounded-lg p-3 border border-border">
