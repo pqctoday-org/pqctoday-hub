@@ -371,6 +371,7 @@ export function DataTable<T>({
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
+        data-block="table"
         // A read-only table has no focusable row, so its scrolling area takes focus itself.
         {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
@@ -431,7 +432,10 @@ export function DataTable<T>({
           <tbody>{visible.flatMap((r) => tableRows(r, 0, []))}</tbody>
         </table>
       </div>
-      <ul className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}>
+      <ul
+        data-block="table"
+        className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}
+      >
         {visible.map((r) => {
           const tag = getTag(r)
           if (!onOpen)
@@ -621,7 +625,7 @@ export function StatTiles({
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[19px]"
+                className="type-stat"
                 data-tile-value
                 data-testid={t.valueTestId}
               >

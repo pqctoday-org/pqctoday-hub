@@ -374,6 +374,7 @@ export {
 export { PinSaveOnPhoneContext } from './tool/components'
 
 // Closed sections (decision 115) and the four page shapes (decisions 113 to 116)
+export { ImageLightbox, type ImageLightboxProps } from './ImageLightbox'
 export {
   ClosedSection,
   LADDER_LABELS,

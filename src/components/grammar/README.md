@@ -73,7 +73,8 @@ the header — never a generic educational banner. Filters come after.
 expand (`Expander`, one or two lines; tooltips hold glossary definitions only — icon-only buttons
 keep `aria-label`), ② closed section (`ClosedSection` / `AccordionGroup`, sorted by ladder level
 with ties keeping the page's order), ③ the one record viewer (`RecordViewer`). Dialogs confirm
-actions only and never hold content. Raw `<details>` outside the grammar, content dialogs and
+actions only and never hold content; the one exception is the image viewer (`ImageLightbox`), which is the
+one non-confirmation dialog and holds a picture only. Raw `<details>` outside the grammar, content dialogs and
 non-glossary tooltips are ratcheted to zero. On chronological or grouped feeds (such as Changelog),
 keep only the active/latest group open with its inner categories collapsible (primary category open,
 secondary/long categories closed with counts) and start older groups collapsed with date/version,
@@ -488,3 +489,4 @@ hard-coded colour or heading size in the grammar (and any increase elsewhere, ag
 - 4.229.0 (catalog pages, phone role pill): `ListPage` takes optional `roleNarrowing` (`RoleNarrowing`: `role`, `onClear`, optional `onClearAll`; null when the Role pill reads All roles). On a phone, where the lens sits in the Filters sheet, the role is the first of the filters in force, "Role: <role>"; a tap clears it and Clear filters clears it too (decision 47). `withRoleNarrowing` builds that list; Library, Timeline, Threats, Compliance (through `ListChrome.role`) and Migrate pass it.
 - 4.230.0 (canvas pages on a phone, `R-Canvas`): `PageHeader` takes optional `phone` (`'full'`, the default, or `'compact'`: below 768 px the eyebrow and summary are not drawn). New exported classes `CANVAS_PAGE_COLUMN` (the page column, which scrolls itself so the stage's bottom controls clear the phone's bottom bar) and `CANVAS_STAGE` (the stage of a canvas page: fills the height under the header, at least `max(70dvh, 18rem)`; pin the canvas host inside it with `absolute inset-0`). Navigate uses both.
 - 4.230.x (P7 hardening): shared chart token helper `chartTokens.ts` (`GRAPH_SERIES_TOKENS`, `chartCssColor`, `resolveChartColor`, `buildMermaidClassDef`) removes hard-coded hex/rgba colours from `FrameworkConceptGraph`, `graphVisuals`, and `ForceClusterView`, pairing series with non-colour border/dash patterns; `useFocusTrap` added to `PersonaSwitchModal`, `ReportMethodologyModal`, `SectionInfoModal`, `FilterDrawer`, and `ScopeConflictModal`; `grammarGuards.baseline.json` ratcheted down by 38 colour findings.
+- 4.232.0 (type styles): new `type-stat` in `grammar-tokens.css`, the one style for a standalone number a reader scans (a count, a score, a result): display font, bold, 26 px (19 px under 768 px), line 1.15, heading colour; a status class may set another colour. `StatTiles` values use it. The bold-heading guard accepts it (it carries no heading-size utility).

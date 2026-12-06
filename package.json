@@ -78,6 +78,7 @@
     "test:e2e": "playwright test --project=chromium --timeout=180000",
     "pretest:e2e:smoke": "npm run build",
     "test:e2e:smoke": "playwright test --project=smoke",
+    "test:e2e:visual": "RUN_VISUAL_SNAPSHOTS=1 E2E_SERVER=dev playwright test --project=chromium e2e/visual-grammar-snapshots.spec.ts",
     "test:e2e:dev": "E2E_SERVER=dev playwright test --project=chromium",
     "test:e2e:cacp-visual": "E2E_SERVER=dev playwright test --project=local e2e/playground-cacp-visual.local.spec.ts",
     "test:e2e:cacp-local": "E2E_SERVER=dev playwright test --project=local e2e/cacp-policy-scenarios.local.spec.ts e2e/cacp-sim-fidelity.local.spec.ts e2e/cacp-engine-trace.local.spec.ts e2e/cacp-migration.local.spec.ts e2e/cacp-scenario-picker.local.spec.ts e2e/playground-cacp-visual.local.spec.ts",
