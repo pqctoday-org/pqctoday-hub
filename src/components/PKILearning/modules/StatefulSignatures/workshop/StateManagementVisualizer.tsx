@@ -1007,7 +1007,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
 
           {/* Exhaustion warning */}
           {isExhausted && (
-            <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30 animate-pulse">
+            <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30">
               <div className="flex items-center gap-2 mb-2">
                 <ShieldAlert size={18} className="text-destructive" />
                 <span className="text-sm font-bold text-destructive">Key exhausted</span>
