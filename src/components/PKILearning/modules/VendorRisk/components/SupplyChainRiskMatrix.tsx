@@ -1550,6 +1550,12 @@ function SupplyChainWorksheet({
       )}
 
       {/* Domain cards */}
+      {domainStats.some((s) => s.criticalHigh > 0) && (
+        <p className="text-xs text-muted-foreground">
+          Priority = products flagged Critical/High pqcMigrationPriority by the catalog curator;
+          informational, no longer used as the Impact axis input.
+        </p>
+      )}
       <div className="space-y-4">
         {domainStats.map((stat) => {
           const Icon = DOMAIN_ICONS[stat.domainId] ?? Package
@@ -1602,10 +1608,7 @@ function SupplyChainWorksheet({
                   </span>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20"
-                    title="Products flagged Critical/High pqcMigrationPriority by the catalog curator — informational, no longer used as the Impact axis input"
-                  >
+                  <span className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
                     {stat.criticalHigh} priority
                   </span>
                 )}
