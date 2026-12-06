@@ -64,7 +64,7 @@ export const IDSSignatureUpdater: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">IDS/IPS Signature Updater</h3>
+        <h3 className="type-section-title mb-2">IDS/IPS Signature Updater</h3>
         <p className="text-sm text-muted-foreground">
           Configure IDS/IPS rule categories for PQC-aware traffic detection. Toggle rules on and off
           to balance detection coverage against false positive rates.
@@ -111,7 +111,7 @@ export const IDSSignatureUpdater: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <Activity size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Detection Coverage</h4>
+          <h4 className="type-block-title">Detection Coverage</h4>
         </div>
         <div className="w-full h-3 bg-muted rounded-full overflow-hidden mb-1">
           <div
@@ -140,7 +140,7 @@ export const IDSSignatureUpdater: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <Bell size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Base False Positive Rate: {fpRate}%</h4>
+          <h4 className="type-block-title">Base False Positive Rate: {fpRate}%</h4>
         </div>
         <input
           type="range"

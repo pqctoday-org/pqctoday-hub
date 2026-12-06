@@ -32,7 +32,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl font-bold text-foreground">TCP Telemetry & Congestion Analyzer</h2>
+        <h2 className="type-section-title">TCP Telemetry & Congestion Analyzer</h2>
         <p className="text-muted-foreground mt-2">
           Visualize how massive Post-Quantum TLS handshakes interact with the TCP Initial Congestion
           Window (`initcwnd`) and cause fragmentation latency.
@@ -43,7 +43,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
         {/* Profile Selector */}
         <div className="glass-panel p-6 md:col-span-1 space-y-6">
           <div>
-            <h3 className="font-bold text-sm mb-3">TLS Handshake Profile</h3>
+            <h3 className="type-block-title mb-3">TLS Handshake Profile</h3>
             <div className="space-y-2">
               {PROFILES.map((p) => (
                 <Button
@@ -72,7 +72,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
           </div>
 
           <div className="bg-muted/30 p-4 rounded-lg border border-border">
-            <h4 className="font-bold text-xs mb-2">Network Constants</h4>
+            <h4 className="type-eyebrow mb-2">Network Constants</h4>
             <ul className="text-[10px] text-muted-foreground space-y-1 font-mono">
               <li>TCP MTU: {MTU_BYTES} Bytes</li>
               <li>initcwnd: {INIT_CWND} Segments</li>
@@ -114,7 +114,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
           <div className="space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="font-bold text-sm">Flight 1 (Initial Burst)</h4>
+                <h3 className="type-block-title">Flight 1 (Initial Burst)</h3>
                 <span className="text-xs text-muted-foreground font-mono">
                   Max {INIT_CWND} packets
                 </span>
@@ -149,7 +149,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-sm">Flight 2 (Post-ACK)</h4>
+                    <h3 className="type-block-title">Flight 2 (Post-ACK)</h3>
                     <span className="text-xs text-muted-foreground font-mono">
                       Remaining {packets.filter((p) => p.flight > 1).length} packets
                     </span>
@@ -189,10 +189,10 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
 
           {/* Analysis Summary */}
           <div className="mt-8 pt-6 border-t border-border">
-            <h4 className="font-bold text-sm flex items-center gap-2 mb-3">
+            <h3 className="type-block-title flex items-center gap-2 mb-3">
               <Activity size={16} className="text-primary" />
               Telemetry Impact Analysis
-            </h4>
+            </h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div className="bg-muted/20 p-3 rounded border">
                 <span className="text-xs text-muted-foreground block mb-1">Total TCP Segments</span>

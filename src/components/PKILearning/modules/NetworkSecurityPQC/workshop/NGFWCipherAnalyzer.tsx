@@ -142,7 +142,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">NGFW Cipher Policy Analyzer</h3>
+        <h3 className="type-section-title mb-2">NGFW Cipher Policy Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Configure your NGFW cipher policy and observe the impact of enabling PQC — including
           certificate size increases and hardware offload requirements.
@@ -151,7 +151,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Controls */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Policy Configuration</h4>
+        <h4 className="type-block-title mb-4">Policy Configuration</h4>
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
           <div className="flex-1">
             <div className="text-xs text-muted-foreground mb-2">Hardware Platform</div>
@@ -242,7 +242,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
         <div className={`glass-panel p-5 border-2 ${MODE_LABELS[selectedMode].bg}`}>
           <div className="flex items-center gap-2 mb-4">
             <Shield size={16} className={MODE_LABELS[selectedMode].colorClass} />
-            <h4 className="text-sm font-bold text-foreground">Active Cipher Policy</h4>
+            <h4 className="type-block-title">Active Cipher Policy</h4>
             <span
               className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
                 selectedMode === 'classical'
@@ -300,7 +300,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
       {/* Impact Analysis */}
       {analysis && primarySuite && selectedTierData && (
         <div className="glass-panel p-5">
-          <h4 className="text-sm font-bold text-foreground mb-4">Impact Analysis</h4>
+          <h4 className="type-block-title mb-4">Impact Analysis</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-4">
               <BarMeter
@@ -372,7 +372,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Comparison Table */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Cipher Policy Comparison</h4>
+        <h4 className="type-block-title mb-4">Cipher Policy Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
