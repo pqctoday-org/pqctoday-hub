@@ -15,6 +15,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Convert your cryptographic estate size into a program FTE estimate using the 1-FTE-per-500-instances heuristic.',
     icon: Calculator,
+    frame: {
+      shows:
+        'The program FTE total for an estate of cryptographic instances, at one FTE per 500 instances in the first two years or per 1,000 in production, split into delivery and coordination.',
+      limits:
+        'The framework ratios are planning references, not measured staffing requirements. The delivery and coordination split, fractional defaults and role weights are the Hub’s own teaching assumptions.',
+      withYourTools:
+        'Count your cryptographic instances with the same definition your CBOM tool uses, enter that number in the calculator, and compare the FTE total with the staff your program actually has.',
+    },
   },
   {
     id: 'crypto-champions',
@@ -22,6 +30,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Assign one crypto champion per platform team and track their four readiness commitments.',
     icon: Award,
+    frame: {
+      shows:
+        'Which of the six platform areas have a named crypto champion, how many of the four readiness commitments each champion has ticked, and the lists of unstaffed platforms and incomplete readiness.',
+      limits:
+        'The six platform areas are fixed in the module’s data file. The page checks only that a name is entered and that the boxes are ticked; it cannot confirm that any training, briefing or sign-off took place.',
+      withYourTools:
+        'Put your real platform teams into the roster, tick each commitment only when there is a record for it, such as an attendance list or a design-review sign-off, and export the Markdown into your program file.',
+    },
   },
 ]
 

@@ -18,6 +18,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand how the quantum threat impacts research data, academic publishing, and institutional infrastructure.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'Six threat rows the guide ties to research work, each with a severity rating and the point at which that exposure starts.',
+      limits:
+        'Severity and timeframe are ratings typed into the module’s data file, not results of a risk model, and the example scenarios are illustrations rather than recorded incidents.',
+      withYourTools:
+        'In your group’s data management plan, add a column giving how many years each dataset must stay confidential, then sort the datasets by that column.',
+    },
   },
   {
     id: 'what-to-learn',
@@ -25,6 +33,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Identify PQC knowledge areas from algorithm foundations to cross-disciplinary applications.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'The PQC skill areas for researchers, each with a target level, and a readiness percentage that rises as your self-rated levels move toward those targets.',
+      limits:
+        'The ratings are your own, so the percentage and the priority-gap list show the distance you report from each target, not what you can actually do. A gap is flagged only when it is two or more levels short.',
+      withYourTools:
+        'Pick the skills flagged as priority gaps, find one primary standard for each, and read its scope section before the next working session.',
+    },
   },
   {
     id: 'how-to-act',
@@ -32,6 +48,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a research action plan from data risk assessment to PQC publication and collaboration.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased research action plan, from this week to six months, with a progress bar that counts the checklist items you tick.',
+      limits:
+        'The plan items are general guidance from the module’s data file, not tailored to your institution. Ticks are held only on the open page, so nothing is kept when you leave it.',
+      withYourTools:
+        'Use the Copy button or download the .md file, paste the first-phase items into your group’s task tracker, and name an owner for each one.',
+    },
   },
   {
     id: 'self-assessment',
@@ -39,6 +63,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your quantum risk exposure across nine research-specific criteria to prioritise protective actions.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'The weighted total of the nine research-specific exposure statements you tick, out of 100, banded as low, moderate or high exposure.',
+      limits:
+        'The weights and band cut-offs are fixed numbers in the module’s data file. The score sums the weights of the statements you tick, so it is not a measured risk.',
+      withYourTools:
+        'Go through the same nine statements with the person who manages your group’s data storage, note each one where your answers differ, and check the retention period of those datasets.',
+    },
   },
 ]
 

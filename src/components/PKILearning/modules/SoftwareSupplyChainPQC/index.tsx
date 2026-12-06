@@ -16,6 +16,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Set the number of keys and the threshold for each update role (TUF) or choose which Uptane repository an attacker controls, and see which roles the attacker can sign for, with the specification sentence behind each line.',
     icon: Users,
+    frame: {
+      shows:
+        'Whether the key counts and thresholds you set, or the Uptane repository an attacker holds, leave the attacker inside or outside the assumption the standard makes.',
+      limits:
+        'The only computation is counting keys against a threshold. It does not model key theft, expiry or delegation, does not model a compromised ECU, and does not predict what an attacker would achieve beyond the sentences shown.',
+      withYourTools:
+        'Open the root.json of a TUF repository you run, count the keyids listed for each role and read its threshold, then compare those numbers with the ones you set here.',
+    },
   },
   {
     id: 'provenance-chain-check',
@@ -23,6 +31,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Trace one artifact from build to verification: pick the signature algorithm and the encoding, see which documents specify that pair, and mark the verification checks the SLSA page lists.',
     icon: FileSearch,
+    frame: {
+      shows:
+        'Which cited documents say something about the signature algorithm and encoding you pick for each ecosystem, and which of the three SLSA verification checks you mark as performed.',
+      limits:
+        'A missing sentence means this lesson holds no sentence on that pair, not that none exists. The step rates no algorithm and does not say which one to use.',
+      withYourTools:
+        'Run the SLSA verifier you use against one artifact you publish, and list which of the three checks it reports as performed.',
+    },
   },
   {
     id: 'transition-planner',
@@ -30,6 +46,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Choose a verifier that can or cannot change, a transition option and an algorithm, and see the raw public key and signature sizes from the algorithm registry next to the source line for each option.',
     icon: Scale,
+    frame: {
+      shows:
+        'The raw public-key and signature sizes of the current algorithm and a new one you choose, next to the sourced sentences for the verifier and transition option you pick.',
+      limits:
+        'The sizes are raw algorithm sizes only: certificates, envelopes, timestamps and log proofs are not counted, the composite profile’s encoding is not counted, and no total is given for an update.',
+      withYourTools:
+        'Sign a test file with the new algorithm in your signing tool, run wc -c on the signature file it writes, and add the certificate and envelope bytes you need before you size a verifier update.',
+    },
   },
 ]
 

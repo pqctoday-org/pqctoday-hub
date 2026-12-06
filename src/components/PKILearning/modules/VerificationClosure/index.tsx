@@ -15,12 +15,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Decommission Checklist',
     description: 'Retire one classical asset: deprecate → remove → verify removed → log.',
     icon: Trash2,
+    frame: {
+      shows:
+        'Each classical asset in the sample inventory moving through deprecate, remove, verify removed and log, with removal held until its sample dependents are marked migrated.',
+      limits:
+        'The inventory and the observation records are fictional, and nothing is scanned or changed. An absent reading means the sample record says the copy is gone, not that a real system has been retired.',
+      withYourTools:
+        'For one retired endpoint, run openssl s_client -connect host:443 -tls1_2 -cipher ECDHE-RSA-AES128-GCM-SHA256 </dev/null with a handshake that offers only the retired cipher, confirm the server refuses it, and log the result with the date.',
+    },
   },
   {
     id: 'coverage-planner',
     title: 'Step 2: Verification Coverage Planner',
     description: 'Decide which systems to verify and what proof per tier.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'Full Tier-1 verification plus how many checks a sampling plan spreads across waves for Tier-2 and Tier-3, and how a failed sample expands its wave to full lower-tier coverage.',
+      limits:
+        'The plan is arithmetic over the counts you enter, assuming even wave distribution, one shared sample rate for Tier-2 and Tier-3 and at most one failed wave, with each wave sample rounded up to a whole system. It does not choose a sampling policy, and a planned check is not evidence that a system is gone.',
+      withYourTools:
+        'Count the systems in each tier of your own inventory, enter the counts, and see how many checks your wave plan schedules and how many a failed sample would add.',
+    },
   },
   {
     id: 'closure-handover-register',
@@ -28,6 +44,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Prepare and save a fictional capability-handover record; sample entries do not establish actual closure.',
     icon: Archive,
+    frame: {
+      shows:
+        'A closure and handover checklist with an owner and date for each standing capability, a separate list of closure acknowledgments, and the Markdown record it produces.',
+      limits:
+        'Completion checks only that each entry is present, and it does not verify transfer or acceptance. Save only keeps the draft locally, and the owners and dates are fictional samples.',
+      withYourTools:
+        'For one standing capability, take the acceptance from the receiving owner as a ticket or signed acknowledgement in your change system, and record the handover only once that acceptance exists.',
+    },
   },
 ]
 

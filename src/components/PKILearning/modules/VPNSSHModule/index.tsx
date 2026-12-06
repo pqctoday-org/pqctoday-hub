@@ -18,18 +18,42 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: IKEv2 Handshake',
     description: 'Step through IKEv2 handshake in Classical, Hybrid, and Pure PQC modes.',
     icon: Shield,
+    frame: {
+      shows:
+        'An IKEv2 exchange between two strongSwan peers running as WebAssembly in the browser, in the classical, hybrid or pure ML-KEM mode you select, with each message available to inspect as the peers exchanged it.',
+      limits:
+        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication signs with ML-DSA; the pre-shared key mode is simulated.',
+      withYourTools:
+        'On a strongSwan gateway you run, list the negotiated IKE proposal with swanctl --list-sas and compare its key exchange with the mode you chose here.',
+    },
   },
   {
     id: 'ssh-key-exchange',
     title: 'Step 2: SSH Key Exchange',
     description: 'Compare SSH KEX algorithms: curve25519, sntrup761, and mlkem768.',
     icon: Terminal,
+    frame: {
+      shows:
+        'The key exchange you pick run as a sample of PKCS#11 token operations in the browser HSM, with its client and server key-share byte counts set beside the specification values for that method.',
+      limits:
+        'sntrup761 is not run here because its KEM is not bundled, so its figures are specification values only. For the other methods the run uses HSM token operations with a modeled transcript, so it does not establish a network connection, the complete SSH exchange or user authentication.',
+      withYourTools:
+        'Run ssh -Q kex to list the key exchange methods your OpenSSH client supports, then ssh -vv followed by the host name, and find the kex algorithm line to see what your own connection negotiated.',
+    },
   },
   {
     id: 'protocol-comparison',
     title: 'Step 3: Protocol Comparison',
     description: 'IKEv2 vs SSH vs WireGuard vs TLS 1.3 — sizes, RTTs, and features.',
     icon: GitCompareArrows,
+    frame: {
+      shows:
+        'Handshake bytes, round trips and client key or share sizes for IKEv2, SSH, WireGuard and TLS 1.3 in each mode, sortable and filterable from one data table.',
+      limits:
+        'The TLS and SSH rows come from fixed captures with different framing boundaries, IKEv2 from the module teaching model, and WireGuard from field widths plus a hypothetical pure PQC estimate. The table compares sizes and round trips, not measured latency or throughput.',
+      withYourTools:
+        'Capture one TLS 1.3 handshake to a service you run with Wireshark, decrypt it with an SSLKEYLOGFILE from the client, total the handshake messages in both directions without TCP/IP and record framing, and compare with the TLS 1.3 row for the same mode.',
+    },
   },
 ]
 

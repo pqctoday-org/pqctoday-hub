@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { FileJson, Check, X } from 'lucide-react'
+import { FileJson, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   SAMPLE_COMPONENTS,
@@ -147,13 +147,7 @@ export function SbomFormatExplorer() {
             {SBOM_DOCUMENT_META.createdBy}, {SBOM_DOCUMENT_META.created}
           </code>
           . The two <span className="text-status-info">2026</span>-tagged rows show fields the 2026
-          update newly requires. The schemas provide these fields, but generators can omit values
-          when the source data is unavailable; this example does not certify complete CISA
-          conformance. The general SBOM fields shown here do not describe cryptographic assets such
-          as algorithms, key sizes or quantum-vulnerability status; CycloneDX covers cryptographic
-          assets such as algorithms and key lengths through its cryptographic-asset model (CBOM),
-          which is why a crypto inventory uses that extension.{' '}
-          <X size={12} className="inline text-status-error" />
+          update newly requires.
         </p>
       </div>
     </div>
