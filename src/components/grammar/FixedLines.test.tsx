@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import {
+  clearDismissedNotices,
   DataSourceLine,
   EmptyState,
   Expander,
@@ -36,6 +37,10 @@ describe('verb dictionary', () => {
 })
 
 describe('fixed lines', () => {
+  afterEach(() => {
+    clearDismissedNotices()
+  })
+
   it('provenance line: reviewed with a date, or "Not yet reviewed"', () => {
     expect(provenanceText({ reviewed: true, draftedByAi: true, verified: '2026-08-11' })).toBe(
       '✓ Reviewed by PQC Today · verified 11 Aug 2026'
@@ -63,6 +68,40 @@ describe('fixed lines', () => {
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'More ›' }))
     expect(onMore).toHaveBeenCalled()
+  })
+  it('notice line is dismissible by default and persists dismissal across remounts', () => {
+    const { unmount } = render(<NoticeLine notA="legal advice" />)
+    expect(
+      screen.getByText(/About this content: educational — not legal advice\./)
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
+    expect(screen.queryByText(/About this content: educational — not legal advice\./)).toBeNull()
+    unmount()
+
+    // Remounting the same notice stays dismissed from localStorage
+    render(<NoticeLine notA="legal advice" />)
+    expect(screen.queryByText(/About this content: educational — not legal advice\./)).toBeNull()
+
+    // A distinct notice is unaffected
+    render(<NoticeLine notA="a certification" />)
+    expect(
+      screen.getByText(/About this content: educational — not a certification\./)
+    ).toBeInTheDocument()
+  })
+  it('notice line supports explicit dismissKey and dismissible={false}', () => {
+    const { unmount } = render(
+      <NoticeLine text="Custom note." dismissKey="custom-key-1" />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
+    expect(screen.queryByText('Custom note.')).toBeNull()
+    unmount()
+
+    render(<NoticeLine text="Custom note." dismissKey="custom-key-1" />)
+    expect(screen.queryByText('Custom note.')).toBeNull()
+
+    render(<NoticeLine text="Pinned note." dismissible={false} />)
+    expect(screen.getByText('Pinned note.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hide notice' })).toBeNull()
   })
   it('empty state: No x yet, why, one action', () => {
     const onClick = vi.fn()

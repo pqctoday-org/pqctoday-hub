@@ -4,7 +4,7 @@
  * expander and data-source line. Each has one form; a page never writes its own.
  */
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
@@ -85,9 +85,63 @@ export interface NoticeLineProps {
   expanded?: boolean
   /** R-Header: compact one-line text notice without the thick pill banner. */
   compact?: boolean
+  /** Whether the reader can dismiss the notice to reclaim vertical space (default true). */
+  dismissible?: boolean
+  /** Explicit persistence key in localStorage (defaults to a deterministic key derived from notA / text). */
+  dismissKey?: string
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
+}
+
+const DISMISSED_NOTICES_STORAGE_KEY = 'pqc-dismissed-notices'
+
+function readDismissedNotices(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_NOTICES_STORAGE_KEY)
+    if (!raw) return new Set()
+    const parsed: unknown = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((v): v is string => typeof v === 'string'))
+    }
+  } catch {
+    // localStorage unavailable or corrupted
+  }
+  return new Set()
+}
+
+function persistDismissedNotice(key: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    const current = readDismissedNotices()
+    current.add(key)
+    window.localStorage.setItem(DISMISSED_NOTICES_STORAGE_KEY, JSON.stringify([...current]))
+  } catch {
+    // localStorage unavailable or quota exceeded
+  }
+}
+
+/** Reset persisted notice dismissals (for tests and troubleshooting). */
+export function clearDismissedNotices(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(DISMISSED_NOTICES_STORAGE_KEY)
+  } catch {
+    // localStorage unavailable
+  }
+}
+
+function resolveNoticeDismissKey(
+  dismissKey: string | undefined,
+  notA: string | undefined,
+  about: string | undefined,
+  text: React.ReactNode
+): string | null {
+  if (dismissKey) return dismissKey
+  if (typeof text === 'string' && text.trim()) return `text:${text.trim()}`
+  if (notA) return `notA:${about ? `${about}:` : ''}${notA}`
+  return null
 }
 
 function NoticeActionLink({
@@ -136,10 +190,39 @@ export function NoticeLine({
   actions,
   expanded,
   compact = false,
+  dismissible = true,
+  dismissKey,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
+  const resolvedDismissKey = resolveNoticeDismissKey(dismissKey, notA, about, text)
+  const [dismissed, setDismissed] = React.useState(
+    () =>
+      dismissible &&
+      resolvedDismissKey !== null &&
+      readDismissedNotices().has(resolvedDismissKey)
+  )
+  React.useEffect(() => {
+    if (!dismissible) {
+      setDismissed(false)
+      return
+    }
+    if (resolvedDismissKey !== null) {
+      setDismissed(readDismissedNotices().has(resolvedDismissKey))
+    }
+  }, [dismissible, resolvedDismissKey])
+
   const foldId = React.useId()
   const label = moreLabel ?? 'More ›'
+
+  if (dismissible && dismissed) return null
+
+  const handleDismiss = () => {
+    if (resolvedDismissKey !== null) {
+      persistDismissedNotice(resolvedDismissKey)
+    }
+    setDismissed(true)
+  }
+
   return (
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
       <div
@@ -191,6 +274,17 @@ export function NoticeLine({
             </button>
           ))}
         {actions}
+        {dismissible && (
+          // eslint-disable-next-line no-restricted-syntax -- a slim band holds an inline dismiss icon button, which Button's 36 px pill cannot be
+          <button
+            type="button"
+            aria-label="Hide notice"
+            onClick={handleDismiss}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {more && (
         <div
