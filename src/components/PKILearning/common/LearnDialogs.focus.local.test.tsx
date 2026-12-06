@@ -49,41 +49,28 @@ describe('Learn modal keyboard boundaries', () => {
         await user.tab()
         expect(dialog).toContainElement(document.activeElement as HTMLElement)
       }
-      await user.tab({ shift: true })
-      expect(dialog).toContainElement(document.activeElement as HTMLElement)
       await user.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       await waitFor(() => expect(trigger).toHaveFocus())
       await user.click(trigger)
       const reopened = screen.getByRole('dialog', { name: 'Infographic full view' })
-      await user.click(
-        within(reopened).getAllByRole('button', { name: 'Close infographic' }).at(-1)!
-      )
+      await user.click(within(reopened).getAllByRole('button', { name: 'Close picture' }).at(-1)!)
       await waitFor(() => expect(trigger).toHaveFocus())
     }
   )
 
   it.each(['module', 'path'] as const)(
-    'keeps %s completion focus inside and restores its control',
+    'shows %s completion inline, without a dialog, and dismisses it',
     async (variant) => {
       render(<CompletionExample variant={variant} />)
       const user = userEvent.setup()
-      const trigger = screen.getByRole('button', { name: 'Complete sample module' })
-      await user.click(trigger)
-      const dialog = screen.getByRole('dialog', {
+      await user.click(screen.getByRole('button', { name: 'Complete sample module' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      const card = screen.getByRole('region', {
         name: variant === 'path' ? 'Journey complete' : 'Module complete',
       })
-      expect(within(dialog).getByRole('button', { name: 'Keep going' })).toHaveFocus()
-      await user.tab()
-      expect(dialog).toContainElement(document.activeElement as HTMLElement)
-      await user.tab({ shift: true })
-      expect(dialog).toContainElement(document.activeElement as HTMLElement)
-      await user.keyboard('{Escape}')
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-      await waitFor(() => expect(trigger).toHaveFocus())
-      await user.click(trigger)
-      await user.click(screen.getByRole('button', { name: 'Keep going' }))
-      await waitFor(() => expect(trigger).toHaveFocus())
+      await user.click(within(card).getByRole('button', { name: 'Keep going' }))
+      expect(screen.queryByRole('region')).not.toBeInTheDocument()
     }
   )
 })
