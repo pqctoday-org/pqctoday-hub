@@ -435,7 +435,7 @@ export const BinarySigning: React.FC = () => {
         </div>
 
         {keyPair && (
-          <div className="space-y-3 animate-fade-in">
+          <div className="space-y-3">
             {keyPair.isLive && (
               <p className="text-[11px] text-status-success font-semibold">
                 Real key generated in SoftHSM3 WASM via C_GenerateKeyPair(CKM_ML_DSA_KEY_PAIR_GEN,
@@ -503,7 +503,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Sign Input */}
       {keyPair && (
-        <div className="glass-panel p-4 animate-fade-in">
+        <div className="glass-panel p-4">
           <h4 className="text-sm font-bold text-foreground mb-3">3. Sign Data</h4>
           <div className="space-y-3">
             <div>
@@ -553,7 +553,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Signature Result */}
       {signatureResult && (
-        <div className="glass-panel p-4 animate-fade-in">
+        <div className="glass-panel p-4">
           <h4 className="text-sm font-bold text-foreground mb-3">4. Result</h4>
           {signatureResult.isLive && (
             <p className="text-[11px] text-status-success font-semibold mb-3">

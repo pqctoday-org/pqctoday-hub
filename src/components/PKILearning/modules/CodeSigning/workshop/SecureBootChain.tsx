@@ -371,7 +371,7 @@ export const SecureBootChain: React.FC = () => {
 
                   {/* Expanded detail for active stage */}
                   {isActive && stageDetail && (
-                    <div className="mt-2 space-y-2 animate-fade-in">
+                    <div className="mt-2 space-y-2">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                         <div className="bg-muted/50 rounded-lg p-2 border border-border">
                           <span className="text-muted-foreground font-medium">Component:</span>{' '}
@@ -480,7 +480,7 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Signing Steps Animation */}
       {isSimulating && (
-        <div className="glass-panel p-4 animate-fade-in">
+        <div className="glass-panel p-4">
           <h4 className="text-sm font-bold text-foreground mb-3">Firmware Signing Progress</h4>
           <div className="space-y-2">
             {simulationSteps.map((step, idx) => (
@@ -510,7 +510,7 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Signing Result */}
       {signingResult && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-4">
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />

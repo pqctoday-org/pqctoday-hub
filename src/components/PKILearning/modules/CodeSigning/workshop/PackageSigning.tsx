@@ -235,7 +235,7 @@ export const PackageSigning: React.FC = () => {
 
       {/* Signing Result */}
       {signingResult && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-4">
           {/* Signature Header */}
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">

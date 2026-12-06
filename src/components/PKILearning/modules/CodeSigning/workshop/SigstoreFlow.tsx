@@ -222,7 +222,7 @@ export const SigstoreFlow: React.FC = () => {
 
                   {/* Expanded detail for active step */}
                   {isActive && stepDetail && (
-                    <div className="mt-2 space-y-2 animate-fade-in">
+                    <div className="mt-2 space-y-2">
                       <div
                         className={`rounded-lg p-3 border ${
                           compareMode === 'pqc'
@@ -274,7 +274,7 @@ export const SigstoreFlow: React.FC = () => {
 
       {/* Transparency Log Entry */}
       {logEntry && (
-        <div className="glass-panel p-4 animate-fade-in">
+        <div className="glass-panel p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Database size={16} className="text-primary" />
@@ -307,7 +307,7 @@ export const SigstoreFlow: React.FC = () => {
           </div>
 
           {showLogEntry && (
-            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground animate-fade-in">
+            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground">
               <div className="text-muted-foreground mb-2">
                 # rekor-cli get --uuid {logEntry.uuid.slice(0, 16)}...
               </div>

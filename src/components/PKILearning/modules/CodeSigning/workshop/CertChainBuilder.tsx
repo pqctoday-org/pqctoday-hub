@@ -208,7 +208,7 @@ export const CertChainBuilder: React.FC = () => {
 
       {/* Generated Chain */}
       {certificates && (
-        <div className="space-y-3 animate-fade-in">
+        <div className="space-y-3">
           <h4 className="text-sm font-bold text-foreground">Generated Certificate Chain</h4>
 
           {certificates.map((cert, idx) => {
@@ -258,7 +258,7 @@ export const CertChainBuilder: React.FC = () => {
                   </Button>
 
                   {isExpanded && (
-                    <div className="px-4 pb-4 space-y-3 animate-fade-in border-t border-border/50 pt-3">
+                    <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
                       {/* ASN.1-style Info */}
                       <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
                         <div>
