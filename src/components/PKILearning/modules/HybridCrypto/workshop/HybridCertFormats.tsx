@@ -909,10 +909,7 @@ export const HybridCertFormats: React.FC = () => {
   return (
     <div className="flex flex-col h-full relative">
       {/* Header bar — LiveHSMToggle anchored per hsm-ui-layout-pattern.md §2 */}
-      <div
-        className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/10 mb-6 rounded-t-xl"
-        title="Loads softhsmv3 WASM in-browser; required for PKCS#11-backed key generation and signing."
-      >
+      <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/10 mb-6 rounded-t-xl">
         <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
       </div>
 
@@ -985,11 +982,7 @@ export const HybridCertFormats: React.FC = () => {
                 </RoleButton>
               )}
               {generating === null && Object.keys(results).length > 0 && (
-                <RoleButton
-                  emphasis="quiet"
-                  onClick={clearResults}
-                  title="Remove the results and destroy every key these runs created in the HSM"
-                >
+                <RoleButton emphasis="quiet" onClick={clearResults}>
                   <Trash2 size={14} aria-hidden="true" />
                   Clear results
                 </RoleButton>
@@ -997,6 +990,11 @@ export const HybridCertFormats: React.FC = () => {
             </>
           }
         />
+        {generating === null && Object.keys(results).length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Clear results removes the results and destroys every key these runs created in the HSM.
+          </p>
+        )}
 
         {/* Recommended starting point callout */}
         {Object.keys(results).filter((k) => !results[k].error).length === 0 && (

@@ -194,7 +194,7 @@ function toHexDisplay(bytes: Uint8Array): string {
 
 function SizeBadge({ bytes, label }: { bytes: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded animate-in fade-in zoom-in duration-300">
+    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-primary font-semibold">{bytes} B</span>
     </span>
