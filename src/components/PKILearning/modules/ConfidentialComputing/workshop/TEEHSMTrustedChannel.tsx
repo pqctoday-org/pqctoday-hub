@@ -347,6 +347,8 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
   const [liveResults, setLiveResults] = useState<ProvisioningResult[]>([])
   const [liveRunning, setLiveRunning] = useState(false)
   const [liveError, setLiveError] = useState<string | null>(null)
+  // True only when the run stopped at one of the sample's own checks (SampleProvisioningCheckError).
+  const [liveErrorIsCheck, setLiveErrorIsCheck] = useState(false)
   const [logEntries, setLogEntries] = useState<LogEntry[]>([])
   const [channelFault, setChannelFault] = useState<ChannelFault>('none')
   const signerHintId = useId()
@@ -355,14 +357,18 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
   const clearLiveOutcome = () => {
     setLiveResults([])
     setLiveError(null)
+    setLiveErrorIsCheck(false)
     setLogEntries([])
   }
 
   // A rejection the learner asked for (a fault injected, or a signer other than the expected one)
   // is the expected result; any other failure is an error.
   const rejectionExpected = pqcMode && (channelFault !== 'none' || expectedSigner === 'staging')
+  // Only a check that refused the run counts as the expected rejection; an HSM or other failure
+  // during the same run is an error, not a demonstration of the check.
+  const expectedRejection = liveError !== null && liveErrorIsCheck && rejectionExpected
   const provisioningVerdicts: VerdictRowData[] = liveError
-    ? rejectionExpected
+    ? expectedRejection
       ? [
           {
             id: 'provisioning',
@@ -382,6 +388,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
     setLiveResults([])
     setCompletedSteps(new Set())
     setLiveError(null)
+    setLiveErrorIsCheck(false)
     hsm.clearLog()
     hsm.clearKeys()
 
@@ -874,6 +881,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           ? e.message
           : translateCryptoError(e instanceof Error ? e.message : String(e))
       setLiveError(msg)
+      setLiveErrorIsCheck(e instanceof SampleProvisioningCheckError)
       setLogEntries((prev) => {
         const next = [...prev]
         const idx = next.findIndex((e2) => e2.status === 'pending' && e2.message === overallLabel)
@@ -1575,7 +1583,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             state={
               liveRunning
                 ? 'running'
-                : liveError && !rejectionExpected
+                : liveError && !expectedRejection
                   ? 'error'
                   : liveResults.length > 0 || liveError
                     ? 'done'
