@@ -92,7 +92,7 @@ function DetectionPlannerStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">SOC Detection Coverage Planner</h3>
+        <h3 className="type-block-title">SOC Detection Coverage Planner</h3>
         <p className="text-sm text-muted-foreground">
           The SOC&rsquo;s contribution to quantum security centers on five detection capabilities,
           each built on existing SIEM, network-monitoring, and certificate-management
@@ -192,7 +192,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">SOC Quantum-Readiness Checklist</h3>
+        <h3 className="type-block-title">SOC Quantum-Readiness Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that is already true of your SOC. Your score reflects how much of
           the quantum detection, threat-intelligence, and incident-response capability you have
@@ -262,7 +262,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">SOC Tabletop Exercises</h2>
+        <h2 className="type-section-title mb-2">SOC Tabletop Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Run these named tabletop scenarios at least annually with the migration program office,
           the CISO, GRC, and relevant application owners. Produce a structured after-action report
@@ -271,7 +271,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
         <div className="space-y-4">
           {SOC_QUANTUM_EXERCISES.map((exercise, idx) => (
             <div key={idx} className="glass-panel-row p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/50 rounded-lg p-3 border border-border">
                 <p className="text-xs text-muted-foreground italic">
