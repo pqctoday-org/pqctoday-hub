@@ -433,7 +433,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                   Byte Frequency Distribution (16 bins)
                 </span>
               </div>
-              <div className="flex items-end gap-1 h-32">
+              <div className="flex items-end gap-1 h-32 pt-4">
                 {bins.map((count, i) => {
                   const height = maxBinCount > 0 ? (count / maxBinCount) * 100 : 0
                   return (

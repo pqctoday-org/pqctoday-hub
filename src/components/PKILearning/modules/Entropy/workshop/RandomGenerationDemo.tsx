@@ -309,7 +309,6 @@ export const RandomGenerationDemo: React.FC = () => {
     return ids.length > 0 ? ids : ['webcrypto', 'lcg']
   }, [sourcesParam])
   const runOperation = useToolOperation()
-  const [showAdditionalSources, setShowAdditionalSources] = useState(false)
   const [appearancePrediction, setAppearancePrediction] = useState<
     'webcrypto' | 'lcg' | 'cannot-tell' | null
   >(null)
@@ -586,18 +585,9 @@ export const RandomGenerationDemo: React.FC = () => {
                 {src.label}
               </Button>
             ))}
-            <Button
-              className="max-md:min-h-touch"
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowAdditionalSources((shown) => !shown)}
-              aria-expanded={showAdditionalSources}
-            >
-              {showAdditionalSources ? 'Hide optional sources' : 'Explore more sources'}
-            </Button>
           </div>
-          {showAdditionalSources && (
-            <div className="mt-3 border-t border-border/50 pt-3 space-y-2">
+          <Expander compact title="Explore more sources" className="mt-3">
+            <div className="border-t border-border/50 pt-3 space-y-2">
               <p className="type-small text-muted-foreground">
                 Optional extensions; the guided comparison uses Web Crypto and the timestamp LCG.
               </p>
@@ -627,7 +617,7 @@ export const RandomGenerationDemo: React.FC = () => {
                 )}
               </div>
             </div>
-          )}
+          </Expander>
           {hasInsecure && (
             <p className="type-small text-warning mt-2 flex items-center gap-1">
               <AlertTriangle size={10} />

@@ -535,7 +535,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                               isTampered
                                 ? 'bg-destructive/30 text-destructive font-bold'
                                 : 'text-foreground'
-                            } max-md:min-h-touch`}
+                            }`}
                             aria-label={
                               isTampered
                                 ? `Restore ${tamperedPositions.get(key)}`

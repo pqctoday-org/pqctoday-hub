@@ -255,7 +255,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
                 if (step >= last) setStep(0)
                 setPlaying(true)
               }}
-              className="gap-1 sm:min-w-[84px]"
+              className="gap-1 sm:min-w-[84px] max-md:min-w-touch"
               aria-label={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
@@ -927,10 +927,10 @@ export const HoldingsList: React.FC<{
             ...new Map(
               holdingColumns(flow)
                 .flatMap((c) => holdings[c.id] ?? [])
-                .map((h) => [h.item, h] as const)
+                .map((h) => [`${h.item}|${h.mode}`, h] as const)
             ).values(),
           ].map((h) => (
-            <li key={h.item}>
+            <li key={`${h.item}|${h.mode}`}>
               <span className="font-medium text-foreground">{h.short}</span>: {h.label} · {h.mode}
             </li>
           ))}
@@ -1000,7 +1000,7 @@ const CompactStepList: React.FC<{
               size="tile"
               onClick={() => onSelect(i)}
               aria-current={i === step ? 'step' : undefined}
-              className={`w-full h-auto min-h-0 gap-0 block text-left font-normal rounded-md border border-l-4 !px-2 !py-1 transition-opacity ${TONE_ROW[tone]} ${
+              className={`w-full h-auto min-h-0 max-md:min-h-touch gap-0 block text-left font-normal rounded-md border border-l-4 !px-2 !py-1 transition-opacity ${TONE_ROW[tone]} ${
                 i === step
                   ? 'bg-card border-border shadow-sm'
                   : i < step

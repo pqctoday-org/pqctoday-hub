@@ -65,7 +65,6 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const [certs, setCerts] = useState<CertLeaf[]>(initialCerts ?? SAMPLE_CERTS.slice(0, 4))
   const [levels, setLevels] = useState<MerkleNode[][] | null>(null)
   const [isBuilding, setIsBuilding] = useState(false)
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null)
   /** Tap/keyboard-pinned node — touch devices never fire hover, so the full
    *  hash was unreachable on mobile and by keyboard before this. */
   const [pinnedNode, setPinnedNode] = useState<string | null>(null)
@@ -397,7 +396,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               Merkle Tree (height {treeHeight}, {levels[0].length} leaves)
             </h4>
             <span className="type-small text-muted-foreground">
-              Hover for full hash &bull; SHA-256
+              Click a node for its full hash &bull; SHA-256
             </span>
           </div>
 
@@ -419,7 +418,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                   </div>
                   <div className="flex justify-center gap-1 flex-wrap">
                     {level.map((node) => {
-                      const isHovered = hoveredNode === node.hash || pinnedNode === node.hash
+                      const isHovered = pinnedNode === node.hash
                       return (
                         <div
                           key={`${levelIdx}-${node.index}`}
@@ -427,15 +426,13 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                           tabIndex={0}
                           aria-expanded={isHovered}
                           aria-label={`${node.label}${node.carried ? ' (carried up)' : ''} — ${isHovered ? node.hash : 'show full hash'}`}
-                          className={`relative px-2 py-1.5 rounded type-code font-mono border transition-all cursor-pointer ${
+                          className={`relative px-2 py-1.5 rounded type-code font-mono border transition-all cursor-pointer max-md:min-h-touch ${
                             isRoot
                               ? 'bg-accent/20 text-accent border-accent/50 font-bold'
                               : isLeaf
                                 ? 'bg-primary/10 text-primary border-primary/30'
                                 : 'bg-muted text-foreground border-border'
                           } ${isHovered ? 'ring-2 ring-primary shadow-lg' : ''}`}
-                          onMouseEnter={() => setHoveredNode(node.hash)}
-                          onMouseLeave={() => setHoveredNode(null)}
                           onClick={() => setPinnedNode((p) => (p === node.hash ? null : node.hash))}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
@@ -448,12 +445,6 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                             {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
-                          {/* Tooltip showing full hash */}
-                          {isHovered && (
-                            <div className="absolute bottom-full left-1/2 z-10 mb-2 max-w-[70vw] -translate-x-1/2 whitespace-normal break-all rounded border border-border bg-background px-2 py-1 type-code text-foreground shadow-lg sm:max-w-none sm:whitespace-nowrap">
-                              {node.hash}
-                            </div>
-                          )}
                         </div>
                       )
                     })}
@@ -462,6 +453,13 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               )
             })}
           </div>
+
+          {pinnedNode && (
+            <p className="mt-3 type-code font-mono text-foreground break-all">
+              <span className="text-muted-foreground">Full hash: </span>
+              {pinnedNode}
+            </p>
+          )}
 
           {/* Root hash callout */}
           <div className="mt-4 bg-accent/10 rounded-lg p-3 border border-accent/30">

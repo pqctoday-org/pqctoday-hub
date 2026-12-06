@@ -1,16 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  Activity,
-  AlertTriangle,
-  Shield,
-  Cpu,
-  ChevronDown,
-  ChevronUp,
-  Check,
-  X,
-  Zap,
-} from 'lucide-react'
+import { Activity, AlertTriangle, Shield, Cpu, Check, X, Zap } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   MEDICAL_DEVICE_CATALOG,
@@ -20,6 +10,7 @@ import {
   type PatientImpact,
 } from '../data/healthcareConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -210,36 +201,29 @@ const AttackScenarioCard: React.FC<{
   const impactLabel = IMPACT_LABELS[scenario.patientImpact]
 
   return (
-    <div className={`glass-panel overflow-hidden transition-all duration-200`}>
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full h-auto whitespace-normal p-4 flex items-center justify-between text-left hover:bg-muted/20 transition-colors max-md:min-h-touch"
+    <div className="glass-panel overflow-hidden">
+      <Expander
+        open={isExpanded}
+        onOpenChange={onToggle}
+        title={
+          <span className="flex items-center gap-3 min-w-0">
+            <Zap size={16} className="text-status-warning shrink-0" />
+            <span className="block min-w-0">
+              <span className="text-sm font-bold text-foreground">{scenario.vectorLabel}</span>
+              <span className="flex items-center gap-2 mt-1 flex-wrap">
+                <span
+                  className={`inline-flex px-2 py-0.5 rounded text-xs font-medium border ${impactColors}`}
+                >
+                  {impactLabel}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  via {scenario.quantumMechanism}&apos;s algorithm
+                </span>
+              </span>
+            </span>
+          </span>
+        }
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <Zap size={16} className="text-status-warning shrink-0" />
-          <div className="min-w-0">
-            <span className="text-sm font-bold text-foreground">{scenario.vectorLabel}</span>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span
-                className={`inline-flex px-2 py-0.5 rounded text-xs font-medium border ${impactColors}`}
-              >
-                {impactLabel}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                via {scenario.quantumMechanism}&apos;s algorithm
-              </span>
-            </div>
-          </div>
-        </div>
-        {isExpanded ? (
-          <ChevronUp size={16} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-
-      {isExpanded && (
         <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
           <div>
             <span className="type-eyebrow text-muted-foreground">Attack Description</span>
@@ -278,7 +262,7 @@ const AttackScenarioCard: React.FC<{
             </div>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

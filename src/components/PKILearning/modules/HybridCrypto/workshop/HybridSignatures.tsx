@@ -1256,7 +1256,7 @@ export const HybridSignatures: React.FC = () => {
       <p className="text-xs text-muted-foreground">
         Keys live only in browser memory (SoftHSM3 WASM and <code>@noble</code>), and the output is
         not interoperable with RFC 10073 or RFC 10082. The shared-binding model uses fresh random EC
-        signing nonces and follows{' '}
+        signing nonces and is inspired by{' '}
         <a
           href="https://eprint.iacr.org/2025/2059"
           target="_blank"
@@ -1265,7 +1265,8 @@ export const HybridSignatures: React.FC = () => {
         >
           ePrint 2025/2059
         </a>{' '}
-        (Devevey, Guerreau, Roméas), approximated with ML-DSA external-μ operations.
+        (Devevey, Guerreau, Roméas). Its approximation uses ML-DSA external-μ operations; it is not
+        the published scheme or its security proof.
       </p>
     </div>
   )

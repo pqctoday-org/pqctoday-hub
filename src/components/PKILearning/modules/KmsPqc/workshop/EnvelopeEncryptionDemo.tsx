@@ -1201,9 +1201,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                       }`}
                     >
                       {meta.label}
-                      <span className="ml-1 type-code font-normal hidden sm:inline">
-                        {meta.standard}
-                      </span>
+                      <span className="ml-1 type-code font-normal">{meta.standard}</span>
                     </Button>
                   ))}
                 </div>

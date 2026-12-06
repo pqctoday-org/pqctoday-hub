@@ -759,28 +759,43 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     {group.map((d) => {
                       const on = selectedDeadlines.some((x) => deadlineKey(x) === deadlineKey(d))
                       return (
-                        <Button
-                          key={deadlineKey(d)}
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleDeadline(d)}
-                          className={`h-auto rounded px-2 py-0.5 type-small border font-normal ${
-                            on
-                              ? 'bg-primary/15 border-primary/40 text-primary'
-                              : 'bg-background border-border text-muted-foreground'
-                          } max-md:min-h-touch`}
-                        >
-                          {d.year} · {d.label} ·{' '}
-                          <span className="italic">
-                            {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
-                          </span>
-                          {(d.issuer || d.kind) && (
-                            <span className="block">
-                              {[d.issuer, d.kind].filter(Boolean).join(' · ')}
+                        <span key={deadlineKey(d)} className="inline-flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={on}
+                            onClick={() => toggleDeadline(d)}
+                            className={`h-auto flex-wrap whitespace-normal justify-start text-left rounded px-2 py-0.5 type-small border font-normal ${
+                              on
+                                ? 'bg-primary/15 border-primary/40 text-primary'
+                                : 'bg-background border-border text-muted-foreground'
+                            } max-md:min-h-touch`}
+                          >
+                            <span>
+                              {d.year} · {d.label} ·{' '}
+                              <span className="italic">
+                                {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
+                              </span>
                             </span>
+                            {(d.issuer || d.kind) && (
+                              <span className="basis-full">
+                                {[d.issuer, d.kind].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </Button>
+                          {d.sourceUrl && (
+                            <a
+                              href={d.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center type-small text-primary underline max-md:min-h-touch"
+                            >
+                              source{' '}
+                              <span className="sr-only">for {d.label} (opens in a new tab)</span>
+                            </a>
                           )}
-                        </Button>
+                        </span>
                       )
                     })}
                   </div>
@@ -810,7 +825,8 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
             <p className="text-xs text-muted-foreground mt-1">
               For assets where direct migration is blocked, document the gateway / bump-in-the-wire
               that mitigates the risk. We suggest a planned end (sunset) date for each gateway;
-              CSWP.39 §4.6 does not prescribe one.
+              CSWP.39 §4.6 does not prescribe one. + Mine adds a chosen gateway product to My
+              Products, saved on the Migrate page.
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={addMitigation}>

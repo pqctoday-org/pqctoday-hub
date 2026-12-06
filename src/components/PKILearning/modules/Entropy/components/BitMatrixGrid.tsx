@@ -70,9 +70,8 @@ BitCell.displayName = 'BitCell'
 
 const ByteCell: React.FC<{
   value: number
-  byteIdx: number
   compact: boolean
-}> = React.memo(({ value, byteIdx, compact }) => {
+}> = React.memo(({ value, compact }) => {
   const opacity = value / 255
   const size = compact ? 'w-[7px] h-[7px]' : 'w-[10px] h-[10px]'
   return (
@@ -185,7 +184,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             style={{ gridTemplateColumns: `repeat(${effectiveCols}, minmax(0, 1fr))` }}
           >
             {Array.from(data).map((byte, i) => (
-              <ByteCell key={i} value={byte} byteIdx={i} compact={compact} />
+              <ByteCell key={i} value={byte} compact={compact} />
             ))}
           </div>
         )}

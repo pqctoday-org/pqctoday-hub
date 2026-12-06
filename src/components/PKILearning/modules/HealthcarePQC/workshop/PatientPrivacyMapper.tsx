@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { StatTiles } from '@/components/grammar'
-import { HeartPulse, Clock, Shield, AlertTriangle, ChevronDown, ChevronUp, Eye } from 'lucide-react'
+import { Expander, StatTiles } from '@/components/grammar'
+import { HeartPulse, Clock, Shield, AlertTriangle, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   HEALTHCARE_DATA_PROFILES,
@@ -133,8 +133,6 @@ interface StigmaSectionProps {
 }
 
 const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
-  const [expanded, setExpanded] = useState(true)
-
   const uniqueFactors = useMemo(() => {
     const factorSet = new Set<string>()
     profiles.forEach((p) => p.stigmaFactors.forEach((f) => factorSet.add(f)))
@@ -145,26 +143,18 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
 
   return (
     <div className="glass-panel p-4">
-      <Button
-        variant="ghost"
-        onClick={() => setExpanded(!expanded)}
-        className="w-full whitespace-normal flex items-center justify-between p-0 h-auto hover:bg-transparent max-md:min-h-touch"
-      >
-        <div className="flex items-center gap-2">
-          <Eye size={16} className="text-status-error" />
-          <h3 className="type-block-title">Privacy Stigma Amplifiers</h3>
-          <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
-            {uniqueFactors.length} factors
+      <Expander
+        defaultOpen
+        title={
+          <span className="flex items-center gap-2">
+            <Eye size={16} className="text-status-error" aria-hidden="true" />
+            <span className="type-block-title">Privacy Stigma Amplifiers</span>
+            <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
+              {uniqueFactors.length} factors
+            </span>
           </span>
-        </div>
-        {expanded ? (
-          <ChevronUp size={14} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={14} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {expanded && (
+        }
+      >
         <div className="mt-3 space-y-3">
           <p className="text-xs text-muted-foreground">
             Unlike financial data breaches where losses are quantifiable and recoverable, quantum
@@ -194,7 +184,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
             })}
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

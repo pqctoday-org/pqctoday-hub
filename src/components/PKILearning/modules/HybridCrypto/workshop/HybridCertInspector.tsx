@@ -7,8 +7,6 @@ import {
   FileText,
   ExternalLink,
   Download,
-  ChevronDown,
-  ChevronRight,
   FlaskConical,
   Globe,
   ShieldCheck,
@@ -34,6 +32,7 @@ import {
   type IETFCertVector,
 } from '../data/ietfTestVectors'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface ParsedField {
   key: string
@@ -97,41 +96,27 @@ const TreeNode: React.FC<{
   field: ParsedField
   defaultOpen?: boolean
 }> = ({ field, defaultOpen = false }) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-  const hasChildren = field.children.length > 0
-
+  const label = (
+    <>
+      <span className="text-primary type-small font-medium shrink-0">{field.key}</span>
+      {field.value && (
+        <span className="text-foreground type-code font-mono break-all">{field.value}</span>
+      )}
+    </>
+  )
+  if (field.children.length === 0)
+    return <div className="ml-3 flex items-start gap-1 py-0.5 pl-4">{label}</div>
   return (
     <div className="ml-3">
-      <div
-        role={hasChildren ? 'button' : undefined}
-        tabIndex={hasChildren ? 0 : undefined}
-        className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/30 rounded' : ''}`}
-        onClick={() => hasChildren && setIsOpen(!isOpen)}
-        onKeyDown={(e) => {
-          if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault()
-            setIsOpen(!isOpen)
-          }
-        }}
+      <Expander
+        compact
+        defaultOpen={defaultOpen}
+        title={<span className="flex items-start gap-1 text-left no-underline">{label}</span>}
       >
-        {hasChildren ? (
-          isOpen ? (
-            <ChevronDown size={12} className="text-muted-foreground shrink-0 mt-0.5" />
-          ) : (
-            <ChevronRight size={12} className="text-muted-foreground shrink-0 mt-0.5" />
-          )
-        ) : (
-          <span className="w-3 shrink-0" />
-        )}
-        <span className="text-primary type-small font-medium shrink-0">{field.key}</span>
-        {field.value && (
-          <span className="text-foreground type-code font-mono break-all">{field.value}</span>
-        )}
-      </div>
-      {isOpen &&
-        field.children.map((child, i) => (
+        {field.children.map((child, i) => (
           <TreeNode key={`${child.key}-${i}`} field={child} defaultOpen={child.depth < 8} />
         ))}
+      </Expander>
     </div>
   )
 }

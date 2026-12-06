@@ -438,7 +438,8 @@ const PqcKeyTypeMapping: React.FC = () => {
 
 const StatusIcon: React.FC<{ status: string }> = ({ status }) => {
   if (status === 'success') return <CheckCircle2 size={14} className="text-success" />
-  if (status === 'in-progress') return <Loader2 size={14} className="text-primary animate-spin" />
+  // A sample status, not live work: the icon stays still.
+  if (status === 'in-progress') return <Loader2 size={14} className="text-primary" />
   return <Clock size={14} className="text-muted-foreground" />
 }
 
