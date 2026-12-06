@@ -156,7 +156,7 @@ export const KriCascadeBuilder: React.FC = () => {
           return (
             <div key={lvl} className="glass-panel p-4">
               <div className="flex items-baseline justify-between mb-3">
-                <h3 className="text-base font-bold text-gradient">{meta.label}</h3>
+                <h3 className="type-block-title">{meta.label}</h3>
                 <span className="text-[11px] text-muted-foreground">
                   {meta.audience} &mdash; {meta.cadence}
                 </span>
