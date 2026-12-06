@@ -149,7 +149,7 @@ function DetectionPlannerStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Detection coverage score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-small font-semibold ${band.color}`}>
             {score}/{maxScore} &mdash; {band.label}
           </span>
         </div>
@@ -236,7 +236,7 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your readiness score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-small font-semibold ${band.color}`}>
             {score}/{maxScore} &mdash; {band.label}
           </span>
         </div>
