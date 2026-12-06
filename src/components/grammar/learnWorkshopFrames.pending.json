@@ -1,0 +1,502 @@
+{
+  "AICryptoAttacks": [
+    "secret-hunt",
+    "key-policy-review",
+    "trace-learning",
+    "claim-sorter",
+    "defence-planner"
+  ],
+  "AISecurityPQC": [
+    "data-protection-analyzer",
+    "data-authenticity-verifier",
+    "model-weight-vault",
+    "agent-auth-designer",
+    "agentic-commerce-simulator",
+    "agent-to-agent-protocol",
+    "scale-encryption-planner"
+  ],
+  "APISecurityJWT": [
+    "jwt-inspector",
+    "pqc-signing",
+    "hybrid-jwt",
+    "jwe-encryption",
+    "size-analyzer",
+    "matrix-audit",
+    "attack-lab"
+  ],
+  "AcvpLabWorkflow": [
+    "evidence-classifier",
+    "vector-set-anatomy",
+    "response-artifact-lab"
+  ],
+  "AerospacePQC": [
+    "avionics-protocol-analyzer",
+    "satellite-link-budget",
+    "certification-impact-analyzer",
+    "fleet-interoperability-matrix",
+    "export-control-classifier",
+    "mission-crypto-lifecycle"
+  ],
+  "ArchQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment",
+    "strangler-fig",
+    "trust-hardware"
+  ],
+  "AutomotivePQC": [
+    "vehicle-architecture-mapper",
+    "sensor-data-integrity",
+    "safety-crypto-analyzer",
+    "ota-orchestration-planner",
+    "car-key-protocol-explorer",
+    "lifecycle-migration-roadmap"
+  ],
+  "CcEuccCertification": [
+    "cc-claim-decoder"
+  ],
+  "CertQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment"
+  ],
+  "CloudPqc": [
+    "estate-mapper",
+    "provider-capabilities",
+    "edge-tls-kms-plan",
+    "saas-boundary-check"
+  ],
+  "CodeSigning": [
+    "binary-signing",
+    "cert-chain",
+    "package-signing",
+    "sigstore-flow",
+    "secure-boot"
+  ],
+  "ComplianceStrategy": [
+    "jurisdiction-mapper",
+    "audit-readiness",
+    "compliance-timeline",
+    "regulatory-gap-assessment"
+  ],
+  "ConfidentialComputing": [
+    "tee-architecture-explorer",
+    "attestation-workshop",
+    "encryption-mechanisms",
+    "tee-hsm-channel",
+    "quantum-threat-migration"
+  ],
+  "CryptoAgility": [
+    "abstraction-layer",
+    "cbom-scanner",
+    "migration-planning",
+    "agility-assessment"
+  ],
+  "CryptoDevAPIs": [
+    "api-architecture-explorer",
+    "language-ecosystem",
+    "provider-patterns",
+    "build-buy-oss",
+    "pqc-library-explorer",
+    "pqc-support-matrix",
+    "crypto-agility-patterns",
+    "migration-decision-lab"
+  ],
+  "CryptoMgmtModernization": [
+    "maturity-assessment",
+    "inventory-lifecycle",
+    "library-cbom-builder",
+    "no-regret-roi",
+    "posture-kpi",
+    "management-tools-audit",
+    "risk-analysis-engine",
+    "mitigate-migrate",
+    "clm-vendor-evaluator"
+  ],
+  "CryptoProductCertification": [
+    "scheme-selector",
+    "boundary-drawer",
+    "capstone",
+    "change-analyzer",
+    "evidence-exchange"
+  ],
+  "CryptoRegistry": [
+    "algorithm-normalizer",
+    "curve-lookup"
+  ],
+  "CustodyGovernance": [
+    "regulation-control-mapper"
+  ],
+  "CustodyLifecycleOps": [
+    "revoke-or-rotate",
+    "recovery-and-inheritance-planner",
+    "ceremony-script-review",
+    "alert-triage",
+    "access-matrix-review",
+    "dr-drill",
+    "decommission-checklist"
+  ],
+  "CustodyPqcMigration": [
+    "quantum-limits-check",
+    "custody-migration-planner",
+    "shamir-seed-backup",
+    "hw-wallet-claim-reader"
+  ],
+  "CustodyThreatsControls": [
+    "blind-vs-clear",
+    "quorum-approvals",
+    "threshold-signing",
+    "combination-builder",
+    "agent-wallet-scope"
+  ],
+  "DNSSECPQC": [
+    "signature-size-explorer",
+    "validation-chain-walkthrough",
+    "deployment-roadmap-tracker"
+  ],
+  "DataAssetSensitivity": [
+    "asset-inventory",
+    "classification-challenge",
+    "conflict-resolver",
+    "sensitivity-scoring",
+    "priority-map"
+  ],
+  "DatabaseEncryptionPQC": [
+    "encryption-layer-mapper",
+    "tde-migration-planner",
+    "byok-key-designer",
+    "queryable-encryption-lab",
+    "database-readiness"
+  ],
+  "DevQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment"
+  ],
+  "EMVPaymentPQC": [
+    "network-comparator",
+    "transaction-simulator",
+    "card-provisioning",
+    "tokenization-explorer",
+    "pos-crypto-analyzer",
+    "migration-risk-matrix",
+    "settlement-exposure",
+    "regulation-timeline"
+  ],
+  "EmailSigning": [
+    "smime-cert",
+    "cms-signing",
+    "cms-encryption",
+    "live-hsm"
+  ],
+  "EnergyUtilitiesPqc": [
+    "grid-protocol-mapper",
+    "substation-mtu-budget",
+    "smart-meter-lifecycle",
+    "grid-evidence-scope"
+  ],
+  "Entropy": [
+    "random-generation"
+  ],
+  "ExecQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment"
+  ],
+  "Fips1403Certification": [
+    "fips-level-planner",
+    "fips-algorithm-records"
+  ],
+  "GovernmentDefensePQC": [
+    "suite-comparator",
+    "mandate-explorer",
+    "fpki-profile-pair"
+  ],
+  "HealthcarePQC": [
+    "biometric-vault",
+    "pharma-ip-calculator",
+    "patient-privacy-mapper",
+    "device-safety-simulator",
+    "hospital-migration-planner"
+  ],
+  "HomomorphicEncryption": [
+    "fhe-concepts",
+    "fhe-hsm-flows"
+  ],
+  "HsmPqc": [
+    "pkcs11-simulator",
+    "vendor-comparison",
+    "migration-planner",
+    "fips-tracker",
+    "capacity-calculator"
+  ],
+  "HybridCrypto": [
+    "key-generation",
+    "encrypt-sign",
+    "hpke",
+    "hybrid-signatures",
+    "ca-setup",
+    "hybrid-formats",
+    "inspect-compare"
+  ],
+  "IAMPQC": [
+    "iam-crypto-inventory",
+    "token-migration-lab",
+    "directory-services",
+    "vendor-readiness",
+    "zero-trust-identity",
+    "identity-proxy"
+  ],
+  "IoTPQC": [
+    "iot-pqc",
+    "why-iot",
+    "algorithm-selection",
+    "firmware-signing",
+    "constrained-protocols",
+    "certificates-identity",
+    "fleet-keys-lpwan",
+    "hardware-support",
+    "hybrid",
+    "regulations"
+  ],
+  "KmsPqc": [
+    "key-hierarchy",
+    "envelope-encryption",
+    "hybrid-wrapping",
+    "rotation-planner",
+    "kmip-explorer",
+    "aws-policy-lab",
+    "cloud-kms-exchange"
+  ],
+  "MediaDrmPQC": [
+    "key-ladder-explorer",
+    "spec-vs-quantum",
+    "provenance-algorithm-check"
+  ],
+  "MerkleTreeCerts": [
+    "cert-bloat",
+    "how-mtc-works",
+    "mtc-architecture",
+    "cert-types",
+    "adoption-tension",
+    "landmark-certs",
+    "ietf-status"
+  ],
+  "MigrationProgram": [
+    "roadmap-builder",
+    "stakeholder-comms",
+    "kpi-tracker",
+    "deployment-playbook"
+  ],
+  "Module1-Introduction": [
+    "harvest-exposure",
+    "which-locks-break",
+    "replacement-in-action",
+    "which-deadline",
+    "first-six-actions"
+  ],
+  "NetworkSecurityPQC": [
+    "ngfw-cipher-analyzer",
+    "tls-inspection-lab",
+    "ids-signature-updater",
+    "vendor-migration-matrix",
+    "ztna-pqc-designer",
+    "network-telemetry-analyzer"
+  ],
+  "OSPQC": [
+    "crypto-inventory",
+    "system-tls",
+    "ssh-keys",
+    "package-signing",
+    "fips-compat"
+  ],
+  "OTPQC": [
+    "protocol-security-analyzer",
+    "zone-conduit-planner",
+    "substation-migration-planner",
+    "safety-consequence-scorer",
+    "sector-migration-roadmap",
+    "firmware-project-signing-lab"
+  ],
+  "OpsQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment"
+  ],
+  "PQCAlgorithms": [
+    "ml-kem-round-trip",
+    "ml-dsa-sign-verify",
+    "size-comparator"
+  ],
+  "PQCBusinessCase": [
+    "cost-model-explorer",
+    "roi-calculator",
+    "breach-simulator",
+    "cost-of-inaction",
+    "board-pitch"
+  ],
+  "PQCCandidates": [
+    "lifecycle",
+    "family-math",
+    "comparator",
+    "cryptanalysis",
+    "future-rounds",
+    "worldwide-map"
+  ],
+  "PQCGovernance": [
+    "raci-builder",
+    "policy-generator",
+    "kpi-dashboard",
+    "escalation-framework"
+  ],
+  "PQCHardwareAcceleration": [
+    "acceleration-models",
+    "building-blocks",
+    "our-measurements",
+    "fpga-limits",
+    "offload-lab"
+  ],
+  "PQCRiskManagement": [
+    "crqc-scenario-planner",
+    "risk-register-builder",
+    "risk-heatmap",
+    "compliance-gap-analysis"
+  ],
+  "PQCTestingValidation": [
+    "passive-discovery-lab"
+  ],
+  "PciCertification": [
+    "pci-evidence-review"
+  ],
+  "PlatformEngPQC": [
+    "pipeline-crypto-inventory",
+    "quantum-threat-timeline",
+    "container-signing-migration",
+    "policy-as-code-enforcer",
+    "crypto-posture-monitor",
+    "platform-migration-planner"
+  ],
+  "PqcGrc": [
+    "kri-cascade",
+    "exception-triage"
+  ],
+  "PqcImplementationSecurity": [
+    "timing-leak-lab",
+    "fo-rejection-audit",
+    "masking-budget",
+    "tvla-evidence-scope"
+  ],
+  "QKD": [
+    "bb84-simulator",
+    "post-processing",
+    "deployment-explorer",
+    "protocol-integration",
+    "hsm-derivation"
+  ],
+  "QuantumThreats": [
+    "security-levels",
+    "vulnerability-matrix",
+    "key-size-analyzer",
+    "hndl-timeline",
+    "hnfl-timeline",
+    "crqc-trajectory"
+  ],
+  "ResearchQuantumImpact": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "self-assessment"
+  ],
+  "SLHDSAModule": [
+    "keygen",
+    "sign-verify",
+    "context-deterministic",
+    "comparison"
+  ],
+  "Sbom": [
+    "sbom-format-explorer",
+    "sbom-generation-picker"
+  ],
+  "SecretsManagementPQC": [
+    "secrets-architecture-mapper",
+    "vault-pqc-simulator",
+    "rotation-policy-designer",
+    "cloud-secrets-comparator",
+    "pipeline-integration-lab"
+  ],
+  "SecureBootPQC": [
+    "boot-chain-analyzer",
+    "firmware-signing",
+    "tpm-hierarchy",
+    "vendor-matrix",
+    "attestation-designer",
+    "boot-verify-latency"
+  ],
+  "SkillsTeamStructurePqc": [
+    "team-sizing",
+    "crypto-champions"
+  ],
+  "SocImplementationPqc": [
+    "why-it-matters",
+    "what-to-learn",
+    "how-to-act",
+    "detection-planner",
+    "self-assessment"
+  ],
+  "SoftwareSupplyChainPQC": [
+    "roles-and-thresholds",
+    "provenance-chain-check",
+    "transition-planner"
+  ],
+  "StandardsBodies": [
+    "body-classifier",
+    "org-explorer",
+    "chain-builder",
+    "coverage-grid",
+    "scenario-challenge"
+  ],
+  "StatefulSignatures": [
+    "lms-keygen",
+    "xmss-keygen",
+    "state-management",
+    "slh-dsa-live",
+    "threshold-signing"
+  ],
+  "TalkingAboutPQC": [
+    "claim-checker",
+    "question-practice"
+  ],
+  "TrustServicesPQC": [
+    "longevity-calculator",
+    "supersession-explorer",
+    "hybrid-suite-picker"
+  ],
+  "VPNSSHModule": [
+    "ikev2-handshake",
+    "ssh-key-exchange",
+    "protocol-comparison"
+  ],
+  "VendorRisk": [
+    "infrastructure-selector",
+    "vendor-scorecard",
+    "contract-clauses",
+    "supply-chain-matrix"
+  ],
+  "VerificationClosure": [
+    "decommission-checklist",
+    "coverage-planner",
+    "closure-handover-register"
+  ],
+  "WebGatewayPQC": [
+    "topology-builder",
+    "tls-termination",
+    "handshake-budget",
+    "cert-rotation",
+    "vendor-readiness"
+  ]
+}

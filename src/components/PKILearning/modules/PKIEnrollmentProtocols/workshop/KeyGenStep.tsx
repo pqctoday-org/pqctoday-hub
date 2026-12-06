@@ -126,11 +126,6 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
           </Expander>
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        Educational use only — generated keys never leave the browser and are not certified for
-        production. Real CA enrollment requires a vetted HSM and audited issuance pipeline.
-      </p>
     </div>
   )
 }

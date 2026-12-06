@@ -352,11 +352,12 @@ function unwrap(e: ts.Expression): ts.Expression {
   return x
 }
 
-function stringOf(e: ts.Expression | undefined, sf: ts.SourceFile): string {
+function stringOf(e: ts.Expression | undefined): string {
   if (!e) return ''
   const x = unwrap(e)
+  // Only plain literals count: an interpolated or computed row reads as empty (write the text out).
   if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text
-  return x.getText(sf).startsWith('`') ? x.getText(sf).slice(1, -1) : ''
+  return ''
 }
 
 function prop(o: ts.ObjectLiteralExpression, name: string, sf: ts.SourceFile) {
@@ -369,9 +370,9 @@ function frameOf(e: ts.Expression | undefined, sf: ts.SourceFile): WorkshopFrame
   const x = unwrap(e)
   if (!ts.isObjectLiteralExpression(x)) return null
   return {
-    shows: stringOf(prop(x, 'shows', sf), sf),
-    limits: stringOf(prop(x, 'limits', sf), sf),
-    withYourTools: stringOf(prop(x, 'withYourTools', sf), sf),
+    shows: stringOf(prop(x, 'shows', sf)),
+    limits: stringOf(prop(x, 'limits', sf)),
+    withYourTools: stringOf(prop(x, 'withYourTools', sf)),
   }
 }
 
@@ -429,9 +430,9 @@ export function workshopFrameEntries(file: string): WorkshopFrameEntry[] {
       out.push({
         file: rel(file),
         line: lineOf(x),
-        id: stringOf(prop(x, 'id', sf), sf) || '?',
-        title: stringOf(prop(x, 'title', sf), sf),
-        description: stringOf(prop(x, 'description', sf), sf),
+        id: stringOf(prop(x, 'id', sf)) || '?',
+        title: stringOf(prop(x, 'title', sf)),
+        description: stringOf(prop(x, 'description', sf)),
         frame: frameOf(prop(x, 'frame', sf), sf),
       })
     }
