@@ -412,15 +412,15 @@ export const PciV5Changes = () => (
     </ol>
 
     <Panel
-      title="Cited by title and date only (Document Library: content not used)"
+      title="Cited by title and date only"
       tone="info"
       icon={<Lightbulb size={16} className="text-status-info" aria-hidden="true" />}
     >
       <p>
-        Hardware Security Module (HSM) Modular Security Requirements · HSM Security Requirements
-        Modifications: Summary of Changes · Device Testing and Approval Program Guide (all listed 18
-        May 2026) · PTS HSM Technical Frequently Asked Questions (listed 28 October 2026).{' '}
-        <PciPlainCite sourceKey="documentLibrary" />
+        Document Library: content not used. Hardware Security Module (HSM) Modular Security
+        Requirements · HSM Security Requirements Modifications: Summary of Changes · Device Testing
+        and Approval Program Guide (all listed 18 May 2026) · PTS HSM Technical Frequently Asked
+        Questions (listed 28 October 2026). <PciPlainCite sourceKey="documentLibrary" />
       </p>
     </Panel>
 
