@@ -196,6 +196,137 @@ export function contentDialogFindings(file: string): Finding[] {
   return out
 }
 
+// --- (a2) report-only ratchets added for 4.232: how a heading, panel or disclosure is made ----
+
+function parseTsx(file: string) {
+  if (!file.endsWith('.tsx')) return null
+  const text = fs.readFileSync(file, 'utf8')
+  return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+}
+
+/** The element's tag name and its string-valued className (class names in a plain string, a
+ *  template or a helper call such as cn('a', 'b') all count; anything dynamic is read as text). */
+function jsxTagAndClass(node: ts.Node, sf: ts.SourceFile): { tag: string; cls: string } | null {
+  const opening = ts.isJsxElement(node)
+    ? node.openingElement
+    : ts.isJsxSelfClosingElement(node)
+      ? node
+      : null
+  if (!opening) return null
+  let cls = ''
+  for (const attr of opening.attributes.properties)
+    if (ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'className')
+      cls = attr.initializer?.getText(sf) ?? ''
+  return { tag: opening.tagName.getText(sf), cls }
+}
+
+const GLASS_PANEL = /(?<![\w-])glass-panel(?![\w-])/
+
+/** A heading (h1 to h6, CardTitle) painted with `text-gradient`: the gradient belongs to the page title part only. */
+export function textGradientHeadingFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (
+      el &&
+      (/^h[1-6]$/.test(el.tag) || el.tag === 'CardTitle') &&
+      /\btext-gradient\b/.test(el.cls)
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: `<${el.tag} text-gradient>` })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** A `glass-panel` element inside another `glass-panel` element of the same file (a card in a card). */
+export function nestedGlassPanelFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node, inside: boolean) => {
+    const el = jsxTagAndClass(node, sf)
+    const here = !!el && GLASS_PANEL.test(el.cls)
+    if (here && inside) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({
+        file: rel(file),
+        line: line + 1,
+        text: `<${el!.tag} glass-panel> inside glass-panel`,
+      })
+    }
+    ts.forEachChild(node, (child) => visit(child, inside || here))
+  }
+  visit(sf, false)
+  return out
+}
+
+/** A hand-made disclosure: an element with `aria-expanded` that draws a Chevron icon (use Expander or ClosedSection). */
+export function handMadeDisclosureFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const hasChevron = (root: ts.Node): boolean => {
+    let found = false
+    const walk = (n: ts.Node) => {
+      if (found) return
+      if (
+        (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) &&
+        /^Chevron/.test(n.tagName.getText(sf))
+      )
+        found = true
+      else ts.forEachChild(n, walk)
+    }
+    walk(root)
+    return found
+  }
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxElement(node)) {
+      const open = node.openingElement
+      const expanded = open.attributes.properties.some(
+        (a) => ts.isJsxAttribute(a) && a.name.getText(sf) === 'aria-expanded'
+      )
+      if (expanded && hasChevron(node)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        out.push({
+          file: rel(file),
+          line: line + 1,
+          text: `<${open.tagName.getText(sf)} aria-expanded + chevron>`,
+        })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** Bold, heading-sized text on a span, div or p: a heading in disguise (use a heading element with a type style). */
+export function boldHeadingTextFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (
+      el &&
+      /^(span|div|p)$/.test(el.tag) &&
+      /\bfont-(?:bold|semibold|extrabold)\b/.test(el.cls) &&
+      /\btext-(?:lg|xl|[2-9]xl)\b/.test(el.cls)
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: `<${el.tag} bold heading-size text>` })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
 // --- (b) one record viewer -------------------------------------------------------------------
 
 const VIEWER_NAME = /(RecordViewer|RecordDrawer|RecordDetailDrawer|RecordDetailPanel)$/
