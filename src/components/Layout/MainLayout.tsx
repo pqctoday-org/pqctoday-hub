@@ -709,7 +709,7 @@ export const MainLayout = () => {
         <div className="p-3 border-b border-border/40">
           <Link
             to="/"
-            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             aria-label="PQC Today home"
           >
             <span className="flex items-center gap-2">
@@ -991,7 +991,7 @@ export const MainLayout = () => {
               {/* Mobile brand — links home. Desktop copy lives in the rail above. */}
               <Link
                 to="/"
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 aria-label="PQC Today home"
               >
                 <BrandLogo variant="emblem" size={28} decorative />
