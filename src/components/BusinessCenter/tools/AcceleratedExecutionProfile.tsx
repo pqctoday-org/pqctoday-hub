@@ -175,7 +175,9 @@ function sampleProfile(base: ProfileState): ProfileState {
   }
 }
 
-export const AcceleratedExecutionProfile: React.FC = () => {
+export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ProfileState>('accelerated-execution-profile')
   const [state, setState] = useState<ProfileState>(() => {
@@ -210,36 +212,38 @@ export const AcceleratedExecutionProfile: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={() => setState(sampleProfile(blankProfile()))} />
-      <header className="flex items-start gap-3">
-        <Zap size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Accelerated Execution Profile
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Phase 4 — Activity 4.7. A pre-drafted contingency package activated if the quantum
-            timeline accelerates: triggers, a compressed sequence, pre-approved risk acceptances, an
-            emergency resource ask, and the activation authority.
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            These 5 elements mirror the framework&apos;s own Activity 4.7 pre-approved package —
-            each one removes a decision that would otherwise wait on a committee cycle when the
-            timeline compresses.
-          </p>
-          {/* The framework names three trigger conditions; two of the five
-              offered here are this app's additions. A reader would otherwise
-              take all five as framework-sourced. (Audit 2026-08-10, W5.) */}
-          <p className="text-xs text-muted-foreground mt-1">
-            Activity 4.7 names three trigger conditions — a credible reassessment of CRQC timelines,
-            regulatory deadline compression, and a cryptanalytic event against a deployed algorithm.
-            &ldquo;Active HNDL campaign detected&rdquo; and &ldquo;Vendor critical-path slip&rdquo;
-            are this tool&apos;s additions, not the framework&apos;s. This is an educational
-            tabletop template; formal risk acceptances, emergency budgets, and activation authority
-            must be ratified in your organization&apos;s own governance and incident-response
-            systems.
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <Zap size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="text-lg font-semibold font-display text-heading">
+              Accelerated Execution Profile
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Phase 4 — Activity 4.7. A pre-drafted contingency package activated if the quantum
+              timeline accelerates: triggers, a compressed sequence, pre-approved risk acceptances, an
+              emergency resource ask, and the activation authority.
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              These 5 elements mirror the framework&apos;s own Activity 4.7 pre-approved package —
+              each one removes a decision that would otherwise wait on a committee cycle when the
+              timeline compresses.
+            </p>
+            {/* The framework names three trigger conditions; two of the five
+                offered here are this app's additions. A reader would otherwise
+                take all five as framework-sourced. (Audit 2026-08-10, W5.) */}
+            <p className="text-xs text-muted-foreground mt-1">
+              Activity 4.7 names three trigger conditions — a credible reassessment of CRQC timelines,
+              regulatory deadline compression, and a cryptanalytic event against a deployed algorithm.
+              &ldquo;Active HNDL campaign detected&rdquo; and &ldquo;Vendor critical-path slip&rdquo;
+              are this tool&apos;s additions, not the framework&apos;s. This is an educational
+              tabletop template; formal risk acceptances, emergency budgets, and activation authority
+              must be ratified in your organization&apos;s own governance and incident-response
+              systems.
+            </p>
+          </div>
+        </header>
+      )}
 
       <section className="glass-panel p-4 space-y-3">
         <h3 className="text-sm font-semibold font-display text-heading">
