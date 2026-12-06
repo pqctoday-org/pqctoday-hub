@@ -125,7 +125,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">QKD Exercises</h2>
+        <h2 className="type-section-title mb-2">QKD Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise pre-configures the workshop with specific parameters. Click &quot;Load &amp;
           Run&quot; to jump directly into the scenario.
@@ -140,7 +140,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <Icon size={18} className="text-primary" />
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full border ${scenario.badgeColor}`}
                   >
@@ -173,7 +173,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <GraduationCap size={18} className="text-primary" />
-              <h3 className="text-lg font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
             </div>
             <p className="text-sm text-foreground/80">
               Ready to test what you&apos;ve learned about quantum key distribution? Take the PQC
