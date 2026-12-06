@@ -39,9 +39,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         data-reader-kind="prerequisites"
         className="glass-panel p-6 border-l-4 border-l-primary/50 scroll-mt-20"
       >
-        <h2 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">
-          Before You Start
-        </h2>
+        <h2 className="type-eyebrow mb-2">Before You Start</h2>
         <p className="text-xs text-muted-foreground mb-3">
           <strong>Prerequisites:</strong> Familiarity with public-key cryptography (asymmetric keys,
           digital signatures, certificates) and basic HTTPS concepts.
@@ -58,7 +56,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* What is TLS 1.3? */}
       <section data-section-id="what-is-tls-13" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is TLS 1.3?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -111,7 +109,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* The Handshake */}
       <section className="glass-panel p-6" data-section-id="handshake">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Zap size={20} /> The TLS 1.3{' '}
           <InlineTooltip term="TLS Handshake">Handshake</InlineTooltip>
         </h2>
@@ -127,7 +125,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Cipher Suites Explained */}
       <section className="glass-panel p-6" data-section-id="ciphers">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> <InlineTooltip term="Cipher Suite">Cipher Suites</InlineTooltip>{' '}
           Explained
         </h2>
@@ -174,7 +172,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Key Exchange */}
       <section data-section-id="key-exchange" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> Key Exchange: Classical, PQC, and Hybrid
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -214,7 +212,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Key Schedule */}
       <section data-section-id="key-schedule" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> Key Schedule (HKDF)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -254,7 +252,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           These exact secrets are visible in the Simulate tab after running a handshake.
         </p>
         <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
-          <h3 className="text-xs font-bold text-foreground mb-1">Session Resumption &amp; PSK</h3>
+          <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>
           <p className="text-xs text-muted-foreground">
             After a successful handshake, the server issues a{' '}
             <InlineTooltip term="PSK">Pre-Shared Key (PSK)</InlineTooltip> ticket. On reconnection,
@@ -267,7 +265,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* HelloRetryRequest */}
       <section data-section-id="hello-retry-request" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <RefreshCw size={20} /> HelloRetryRequest (HRR)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -331,7 +329,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* PQC in TLS */}
       <section className="glass-panel p-6" data-section-id="pqc-tls">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Post-Quantum Cryptography in TLS
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -352,7 +350,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           security as a fallback.
         </p>
         <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Hash size={12} /> SLH-DSA: Hash-Based Alternative (FIPS 205)
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -378,7 +376,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Certificate Overhead Mitigations */}
       <section className="glass-panel p-6" data-section-id="certificates">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TreePine size={20} /> Scaling PQC for HTTPS
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -390,7 +388,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
         {/* Certificate Compression */}
         <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Minimize2 size={12} /> TLS Certificate Compression (RFC 8879)
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -404,7 +402,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
         {/* Certificate Transparency context */}
         <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <FileSearch size={12} /> Certificate Transparency (RFC 9162)
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -434,7 +432,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </div>
 
         {/* MTC */}
-        <h3 className="text-sm font-bold text-foreground mb-2">Merkle Tree Certificates (MTC)</h3>
+        <h3 className="type-block-title mb-2">Merkle Tree Certificates (MTC)</h3>
         <p className="text-foreground/80 text-sm leading-relaxed mb-3">
           Google&apos;s <strong>MTC</strong> program (announced February 2026) goes further than
           compression — it replaces entire certificate chains with compact Merkle proofs.
@@ -468,7 +466,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           </div>
         </div>
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-2">Deployment Roadmap</h3>
+          <h3 className="type-block-title mb-2">Deployment Roadmap</h3>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
               <span className="text-status-success font-bold shrink-0">Phase 1 (Now)</span>
@@ -509,7 +507,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Encrypted Client Hello */}
       <section data-section-id="encrypted-client-hello" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <EyeOff size={20} /> Encrypted Client Hello (ECH)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">

@@ -401,7 +401,7 @@ export const TLSBasicsModule: React.FC = () => {
           <div className="space-y-6" data-workshop-step="hsm-demo" key={`hsm-demo-${configKey}`}>
             {/* HSM-Backed Server — Live PKCS#11 Demo */}
             <div className="space-y-3">
-              <h3 className="text-base font-semibold text-foreground">
+              <h3 className="type-block-title">
                 Captured TLS CertificateVerify — construct and verify
               </h3>
               <p className="text-xs text-muted-foreground">

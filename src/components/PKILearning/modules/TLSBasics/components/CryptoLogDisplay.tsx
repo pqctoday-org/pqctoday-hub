@@ -390,9 +390,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
       {title && (
         <div className="shrink-0 p-2 border-b border-border bg-background/50 backdrop-blur sticky top-0 z-20">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-              {title}
-            </h3>
+            <h3 className="type-eyebrow text-muted-foreground whitespace-nowrap">{title}</h3>
 
             {/* Search Input - Integrated in Header */}
             <div className="relative group flex-grow max-w-[200px]">

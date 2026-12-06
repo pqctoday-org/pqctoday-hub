@@ -58,7 +58,7 @@ export const FileSelectionModal: React.FC<Props> = ({
         className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]"
       >
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <h3 className="font-bold text-lg">{title}</h3>
+          <h3 className="type-block-title">{title}</h3>
           <Button
             variant="ghost"
             onClick={onClose}
