@@ -122,7 +122,7 @@ const PARTS: WorkshopPart[] = [
     icon: Shuffle,
     frame: {
       shows:
-        'Five design patterns for algorithm-agile code: provider abstraction, config-driven selection, hybrid or composite operations, algorithm negotiation and feature flags, with code examples in five languages.',
+        'How each agility pattern moves the algorithm choice out of the calling code, shown as short code and configuration examples that you can filter by language.',
       limits:
         'The examples are illustrative snippets that are not executed here. These patterns shrink a PQC migration but do not remove it: identifiers, key and signature sizes, encodings, storage and error paths still change.',
       withYourTools:

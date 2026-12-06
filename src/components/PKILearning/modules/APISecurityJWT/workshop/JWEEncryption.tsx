@@ -439,7 +439,7 @@ export const JWEEncryption: React.FC = () => {
                     setActiveStep(step.id)
                   }
                 }}
-                className={`flex-1 text-center p-2 rounded-lg border transition-colors cursor-pointer ${
+                className={`flex-1 text-center p-2 rounded-lg border transition-colors cursor-pointer max-md:min-h-touch ${
                   activeStep === step.id
                     ? 'bg-primary/10 border-primary/50 text-primary'
                     : steps.findIndex((s) => s.id === activeStep) > idx

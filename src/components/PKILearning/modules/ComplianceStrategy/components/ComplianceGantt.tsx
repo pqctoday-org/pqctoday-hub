@@ -154,7 +154,6 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             style={{
               borderRight: isLast ? '1px solid var(--color-border)' : 'none',
               backgroundColor: isMilestone ? 'transparent' : colors.start,
-              boxShadow: isMilestone ? 'none' : `0 0 8px ${colors.glow}`,
               opacity: isMilestone ? 1 : 0.9,
               zIndex: isFirst || isMilestone ? 20 : 0,
               contain: 'layout style',
@@ -162,7 +161,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
           >
             <Button
               variant="ghost"
-              className={`w-full h-full relative flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.02] border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
+              className={`w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
               onClick={() => onPhaseClick(phaseData)}
               aria-label={`${phaseData.phase}: ${phaseData.title}`}
               tabIndex={isFirst ? 0 : -1}
@@ -437,10 +436,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             }
             return (
               <div key={phase} className="flex items-center gap-1.5">
-                <div
-                  className="w-3 h-3 rounded-sm"
-                  style={{ backgroundColor: colors.start, boxShadow: `0 0 4px ${colors.glow}` }}
-                />
+                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colors.start }} />
                 <span className="text-xs text-muted-foreground">{phase}</span>
               </div>
             )

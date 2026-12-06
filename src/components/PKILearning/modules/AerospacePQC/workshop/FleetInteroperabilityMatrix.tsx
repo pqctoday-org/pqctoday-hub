@@ -97,7 +97,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => handleRemoveAircraft(ac.id)}
-                className="hover:text-foreground transition-colors"
+                className="hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 aria-label={`Remove ${ac.name}`}
               >
                 <X size={12} />
@@ -117,7 +117,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setAddAircraft('')}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 max-md:min-h-touch rounded-full text-xs font-medium border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                 >
                   <Plus size={12} /> Add
                 </Button>
