@@ -868,7 +868,7 @@ S8Y=
               onClick={handleVerifyCsr}
               disabled={isMeasuringChain || isVerifyingCsr}
               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify the CSR's self-signature to confirm the requester holds the private key"
+              title="Verify the CSR's self-signature (proves key possession)"
             >
               {isVerifyingCsr ? (
                 <Loader2 className="animate-spin" size={16} />
@@ -1004,7 +1004,7 @@ S8Y=
               onClick={handleVerifyCrl}
               disabled={isMeasuringChain || verificationBusy}
               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Run the configured check with the explicitly selected sample issuer and CRL"
+              title="Check revocation with the selected sample issuer and CRL"
             >
               {isVerifyingCrl ? (
                 <Loader2 className="animate-spin" size={16} />

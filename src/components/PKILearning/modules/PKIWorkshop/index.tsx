@@ -262,7 +262,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
         {/* Content Area */}
         <div
           key={workshopRevision}
-          className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in"
+          className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]"
         >
           <WorkshopStepHeader
             moduleId={MODULE_ID}
