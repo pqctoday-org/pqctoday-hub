@@ -568,9 +568,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </div>
 
             <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-              <h4 className="type-block-title mb-3">
+              <h3 className="type-block-title mb-3">
                 ML-DSA-44 Authentication Component Comparison
-              </h4>
+              </h3>
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">

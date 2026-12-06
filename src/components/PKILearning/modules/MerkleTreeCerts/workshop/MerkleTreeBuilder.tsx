@@ -259,7 +259,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {/* Certificate list */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="type-eyebrow">Certificate Leaves ({certs.length})</h4>
+          <h4 className="type-block-title">Certificate Leaves ({certs.length})</h4>
           <Button
             onClick={handleLoadSample}
             disabled={isBuilding}
@@ -534,7 +534,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="flex items-start gap-2 mb-3">
             <Info size={14} className="text-primary mt-0.5 shrink-0" />
-            <h4 className="type-eyebrow">Tree Statistics</h4>
+            <h4 className="type-block-title">Tree Statistics</h4>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">

@@ -461,7 +461,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       {/* Issued cert list */}
       {issuedCerts.length > 0 && (
         <div>
-          <h4 className="type-eyebrow mb-2">Batch Contents ({issuedCerts.length} certs)</h4>
+          <h4 className="type-block-title mb-2">Batch Contents ({issuedCerts.length} certs)</h4>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {issuedCerts.map((cert, idx) => {
               const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
