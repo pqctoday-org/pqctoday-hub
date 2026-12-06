@@ -6,17 +6,13 @@ import {
   nonCommitReferenceLabel,
   formatRevisionDate,
 } from './revisionProvenance'
-import { Expander } from '@/components/grammar'
-import { useRef } from 'react'
-import { X, GitMerge, Bot } from 'lucide-react'
-import FocusLock from 'react-focus-lock'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
+import { Expander, RecordViewer, type ViewerRecord } from '@/components/grammar'
+import toast from 'react-hot-toast'
+import { GitMerge, Bot } from 'lucide-react'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { byRecord, type RevisionEntry, type FieldChange } from '@/hooks/useRevisions'
-import { Button } from '@/components/ui/button'
 import { BypassChip } from '@/components/ui/BypassChip'
 import { diffList, isListColumn } from '@/utils/listDiff'
-import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareButton'
 
 interface RevisionDrilldownPanelProps {
   domain: string
@@ -221,66 +217,47 @@ export function RevisionDrilldownPanel({
   sharePath,
 }: RevisionDrilldownPanelProps) {
   const matches = byRecord(revisions, domain, entityId)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const ask = useAskAssistant()
 
-  // Esc closes only this panel, not the drawer / pop-up it was opened from.
-  useOverlayEscape(true, onClose, { rootRef: panelRef })
-  useBodyScrollLock(true)
-
-  // aria-modal promises focus stays inside; FocusLock keeps that promise.
-  // It is opened from inside other focus-locked overlays (framework drawer /
-  // pop-ups): react-focus-lock hands focus to the most recently activated
-  // lock and gives it back to the parent's lock when this one unmounts.
-  return (
-    <FocusLock returnFocus>
-      <div
-        className="fixed inset-0 z-50 flex justify-end"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Revision history for ${entityLabel}`}
-      >
-        {/* backdrop */}
-        <div className="absolute inset-0 bg-scrim/60" onClick={onClose} aria-hidden="true" />
-        {/* panel */}
-        <div
-          ref={panelRef}
-          className="relative z-10 w-full max-w-md bg-card border-l-2 border-ink flex flex-col h-full"
-        >
-          <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground capitalize">
-                {domain} · revision history
-              </p>
-              <h2 className="type-section-title truncate">{entityLabel}</h2>
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {sharePath && (
-                <ItemShareButton title={itemShareTitle(entityLabel)} path={sharePath} />
-              )}
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close panel">
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          </header>
-
-          <div className="flex-1 overflow-y-auto px-4 py-2">
-            {matches.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-4 text-center">
-                No revision records found.
-              </p>
-            ) : (
-              <>
-                <p className="text-xs text-muted-foreground pb-2">
-                  {matches.length} revision{matches.length !== 1 ? 's' : ''} · sorted newest first
-                </p>
-                {matches.map((r, i) => (
-                  <RevisionRow key={`${r.pr_number}-${i}`} r={r} entityId={entityId} />
-                ))}
-              </>
-            )}
-          </div>
+  // R-Depth: the history is a record, so it opens in the one record viewer (it used to be its own
+  // drawer). The history rows are the viewer's detail panel, in the same words and order.
+  const record: ViewerRecord = {
+    tag: `REVISIONS:${domain}:${entityId}`,
+    typeLabel: 'Revision history',
+    title: entityLabel,
+    summary:
+      matches.length === 0
+        ? 'No revision records found.'
+        : `${matches.length} revision${matches.length !== 1 ? 's' : ''} · sorted newest first`,
+    identityNote: `${domain} · revision history`,
+    detail:
+      matches.length === 0 ? undefined : (
+        <div>
+          {matches.map((r, i) => (
+            <RevisionRow key={`${r.pr_number}-${i}`} r={r} entityId={entityId} />
+          ))}
         </div>
-      </div>
-    </FocusLock>
+      ),
+    // The history is not in the knowledge file: an empty list keeps the viewer from looking one up.
+    related: [],
+    href: sharePath,
+  }
+
+  const copyLink = () => {
+    const url = sharePath ? `${window.location.origin}${sharePath}` : window.location.href
+    navigator.clipboard
+      .writeText(url)
+      .then(() => toast.success('Link copied'))
+      .catch(() => toast.error('Could not copy the link'))
+  }
+
+  return (
+    <RecordViewer
+      record={record}
+      onClose={onClose}
+      onAskAssistant={() => ask(`What changed in the revision history of ${entityLabel}?`)}
+      onCopyLink={copyLink}
+      onOpenRelated={() => {}}
+    />
   )
 }
