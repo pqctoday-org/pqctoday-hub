@@ -13,11 +13,11 @@ const EMBED_SNIPPETS = [
   },
   {
     label: 'Badge (dark)',
-    code: `<a href="${SITE_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#0f172a;color:#0ea5c8;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #1e293b">🔐 ${SITE_NAME}</a>`,
+    code: `<a href="${SITE_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:darkslategray;color:lightcyan;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-decoration:none;border:1px solid teal">🔐 ${SITE_NAME}</a>`,
   },
   {
     label: 'Badge (light)',
-    code: `<a href="${SITE_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:#f0f9ff;color:#0369a1;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #bae6fd">🔐 ${SITE_NAME}</a>`,
+    code: `<a href="${SITE_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;background:aliceblue;color:darkslategray;border-radius:8px;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;text-decoration:none;border:1px solid lightblue">🔐 ${SITE_NAME}</a>`,
   },
   {
     label: 'Markdown',
@@ -159,14 +159,14 @@ function LinkToUsModal({ onClose }: { onClose: () => void }) {
                       alignItems: 'center',
                       gap: 8,
                       padding: '8px 16px',
-                      background: '#0f172a',
-                      color: '#0ea5c8',
+                      background: 'darkslategray',
+                      color: 'lightcyan',
                       borderRadius: 8,
                       fontFamily: 'system-ui, sans-serif',
                       fontSize: 14,
                       fontWeight: 600,
                       textDecoration: 'none',
-                      border: '1px solid #1e293b',
+                      border: '1px solid teal',
                     }}
                   >
                     🔐 {SITE_NAME}
@@ -185,14 +185,14 @@ function LinkToUsModal({ onClose }: { onClose: () => void }) {
                       alignItems: 'center',
                       gap: 8,
                       padding: '8px 16px',
-                      background: '#f0f9ff',
-                      color: '#0369a1',
+                      background: 'aliceblue',
+                      color: 'darkslategray',
                       borderRadius: 8,
                       fontFamily: 'system-ui, sans-serif',
                       fontSize: 14,
                       fontWeight: 600,
                       textDecoration: 'none',
-                      border: '1px solid #bae6fd',
+                      border: '1px solid lightblue',
                     }}
                   >
                     🔐 {SITE_NAME}

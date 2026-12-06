@@ -286,27 +286,24 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
       label: `Cert ${originalProof.leafIndex + 1}`,
     })
 
-    let idx = originalProof.leafIndex
-    for (let lvl = 0; lvl < originalProof.siblings.length; lvl++) {
-      const siblingIdx = idx % 2 === 0 ? idx + 1 : idx - 1
-      const parentIdx = Math.floor(idx / 2)
-
-      annotations.set(`${lvl}-${siblingIdx}`, {
+    originalProof.siblings.forEach((sibling, i) => {
+      annotations.set(`${sibling.level}-${sibling.index}`, {
         type: 'provided',
-        order: lvl + 1,
-        label: `Sibling ${lvl + 1}`,
+        order: i + 1,
+        label: `Sibling ${i + 1}`,
       })
+    })
 
-      const isRoot = lvl + 1 === levels.length - 1
-      if (lvl + 1 < levels.length) {
-        annotations.set(`${lvl + 1}-${parentIdx}`, {
-          type: isRoot ? 'root' : 'computed',
-          order: lvl + 1,
-          label: isRoot ? 'Root' : `Step ${lvl + 1}`,
-        })
-      }
-
-      idx = parentIdx
+    // A path node with no sibling below it is carried up unchanged (RFC 9162).
+    let step = 0
+    for (const node of originalProof.path.slice(1)) {
+      if (!node.carried) step++
+      const isRoot = node.level === levels.length - 1
+      annotations.set(`${node.level}-${node.index}`, {
+        type: isRoot ? 'root' : 'computed',
+        order: step,
+        label: isRoot ? 'Root' : node.carried ? 'Carried up' : `Step ${step}`,
+      })
     }
 
     return annotations
@@ -342,7 +339,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
 
       <div className="space-y-2 rounded border border-border p-3">
         <label htmlFor="mtc-proof-envelope" className="text-sm">
-          Copied version1 public proof envelope
+          Copied version 2 public proof envelope
         </label>
         <textarea
           id="mtc-proof-envelope"
@@ -449,7 +446,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                           }`}
                         >
                           <div className="text-[9px] text-muted-foreground mb-0.5">
-                            {node.label}
+                            {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
                           {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
@@ -659,7 +656,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                             ? 'bg-warning text-warning-foreground'
                                             : annotation.type === 'root'
                                               ? 'bg-accent text-accent-foreground'
-                                              : 'bg-success text-black'
+                                              : 'bg-success text-success-foreground'
                                     }`}
                                     title={annotation.label}
                                   >
@@ -669,7 +666,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                   </span>
                                 )}
                                 <div className="text-[9px] text-muted-foreground mb-0.5">
-                                  {node.label}
+                                  {node.carried ? `${node.label} ↑` : node.label}
                                 </div>
                                 <div>{truncateHash(node.hash, 6)}</div>
                                 {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
@@ -783,7 +780,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-[10px] text-muted-foreground">
-                          {step.label}: H(left || right)
+                          {step.label}: SHA-256(0x01 || left || right)
                         </span>
                         {step.isDivergencePoint && (
                           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30">

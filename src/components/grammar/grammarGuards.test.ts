@@ -10,9 +10,12 @@ import { describe, expect, it } from 'vitest'
 import {
   GRAMMAR_DIR,
   SRC_ROOT,
+  animateClassFindings,
   colourFindings,
+  contentDialogFindings,
   duplicateWindows,
   headingSizeFindings,
+  nonGlossaryTooltipFindings,
   rawDetailsFindings,
   recordViewerExports,
   sourceFiles,
@@ -23,6 +26,9 @@ type Baseline = {
   colours: Record<string, number>
   headings: Record<string, number>
   rawDetails?: Record<string, number>
+  animateClasses?: Record<string, number>
+  nonGlossaryTooltips?: Record<string, number>
+  contentDialogs?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -44,16 +50,39 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     const colours: Record<string, number> = {}
     const headings: Record<string, number> = {}
     const rawDetails: Record<string, number> = {}
+    const animateClasses: Record<string, number> = {}
+    const nonGlossaryTooltips: Record<string, number> = {}
+    const contentDialogs: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
       const d = rawDetailsFindings(f)
+      const a = animateClassFindings(f)
+      const t = nonGlossaryTooltipFindings(f)
+      const dlg = contentDialogFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
       if (d.length) rawDetails[d[0].file] = d.length
+      if (a.length) animateClasses[a[0].file] = a.length
+      if (t.length) nonGlossaryTooltips[t[0].file] = t.length
+      if (dlg.length) contentDialogs[dlg[0].file] = dlg.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
-      fs.writeFileSync(BASELINE, JSON.stringify({ colours, headings, rawDetails }, null, 2) + '\n')
+      fs.writeFileSync(
+        BASELINE,
+        JSON.stringify(
+          {
+            colours,
+            headings,
+            rawDetails,
+            animateClasses,
+            nonGlossaryTooltips,
+            contentDialogs,
+          },
+          null,
+          2
+        ) + '\n'
+      )
     }
     const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as Baseline
     const over = (now: Record<string, number>, was: Record<string, number>) =>
@@ -74,18 +103,39 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         'raw <details> added outside the grammar: use Expander or ClosedSection (R-Depth)'
       ).toEqual([])
     }
+    if (base.animateClasses) {
+      expect(
+        over(animateClasses, base.animateClasses),
+        'decorative animate-* class added outside allowlist (R-Restraint)'
+      ).toEqual([])
+    }
+    if (base.nonGlossaryTooltips) {
+      expect(
+        over(nonGlossaryTooltips, base.nonGlossaryTooltips),
+        'long explanatory title tooltip added outside glossary (Q10: use Expander instead)'
+      ).toEqual([])
+    }
+    if (base.contentDialogs) {
+      expect(
+        over(contentDialogs, base.contentDialogs),
+        'role="dialog" added outside the grammar (G3: dialogs confirm actions only)'
+      ).toEqual([])
+    }
   })
 
   it('catches what it should', () => {
     const tmp = path.join(GRAMMAR_DIR, '__guard_probe__.tsx')
     fs.writeFileSync(
       tmp,
-      `export const A = () => <details><h2 className="text-xl font-bold text-red-500 bg-[#ff0000]">x</h2><CardTitle className="text-lg">y</CardTitle></details>\nexport const c = 'rgb(1,2,3)'\n`
+      `export const A = () => <div role="dialog" className="animate-bounce" title="This is a very long explanatory tooltip that should really be an inline expander instead"><details><h2 className="text-xl font-bold text-red-500 bg-[#ff0000]">x</h2><h4 className="text-sm">z</h4><CardTitle className="text-lg">y</CardTitle></details></div>\nexport const c = 'rgb(1,2,3)'\n`
     )
     try {
       expect(colourFindings(tmp).length).toBeGreaterThanOrEqual(2)
-      expect(headingSizeFindings(tmp)).toHaveLength(2)
+      expect(headingSizeFindings(tmp)).toHaveLength(3)
       expect(rawDetailsFindings(tmp)).toHaveLength(1)
+      expect(animateClassFindings(tmp)).toHaveLength(1)
+      expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
+      expect(contentDialogFindings(tmp)).toHaveLength(1)
     } finally {
       fs.unlinkSync(tmp)
     }

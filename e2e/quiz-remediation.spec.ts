@@ -54,7 +54,7 @@ test('a missed HNDL question leads to a fresh example without changing the score
   await tab.close()
 
   await expect(stem).toBeVisible()
-  await page.getByText('Try the same concept in a new example', { exact: true }).click()
+  await page.getByRole('button', { name: 'Try the same concept in a new example' }).click()
   const followUp = page.getByRole('group', { name: /A recording must stay confidential/ })
   await followUp.getByRole('button', { name: /only if it is captured after/ }).click()
   await expect(page.getByText(/^Try again\. A captured copy/)).toBeVisible()

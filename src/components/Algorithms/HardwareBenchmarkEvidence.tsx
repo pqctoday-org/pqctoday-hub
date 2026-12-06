@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Cpu, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
+import { Expander } from '@/components/grammar'
 import {
   BENCH_0927_NOTE,
   KV260_FPGA_ROWS,
@@ -92,12 +93,16 @@ export function HardwareBenchmarkEvidence({ bare = false }: { bare?: boolean } =
   // Inside a closed section the section's own row is the title; on its own it is a disclosure.
   if (bare) return body
   return (
-    <details className="rounded-lg border border-primary/25 bg-primary/5">
-      <summary className="flex min-h-touch cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold text-foreground">
-        <Cpu size={16} className="text-primary" aria-hidden="true" />
-        Measured hardware case study: signing throughput
-      </summary>
-      <div className="border-t border-primary/20 p-3">{body}</div>
-    </details>
+    <Expander
+      title={
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Cpu size={16} className="text-primary" aria-hidden="true" />
+          Measured hardware case study: signing throughput
+        </span>
+      }
+      className="rounded-lg border border-primary/25 bg-primary/5 px-3"
+    >
+      <div className="border-t border-primary/20 pt-3">{body}</div>
+    </Expander>
   )
 }

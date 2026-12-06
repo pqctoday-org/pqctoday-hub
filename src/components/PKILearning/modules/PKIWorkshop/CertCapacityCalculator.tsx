@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo } from 'react'
-import { DeltaTable, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
+import { DeltaTable, Expander, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
 import { formatBytes, formatRatio } from '@/lib/format'
 import { CalculatorNumberInput } from '@/components/Playground/common/CalculatorNumberInput'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
@@ -175,8 +175,7 @@ export function CertCapacityCalculator() {
           authentication are excluded. This is not total handshake bandwidth or a latency estimate.
           Signing and key exchange are separate: PQC certificates can accompany hybrid key exchange.
         </p>
-        <details>
-          <summary className="cursor-pointer">Size sources and encoding assumptions</summary>
+        <Expander title="Size sources and encoding assumptions" compact>
           <ul className="list-disc pl-5 mt-2 space-y-1">
             {rows.map((r) => (
               <li key={r.algorithm}>
@@ -188,7 +187,7 @@ export function CertCapacityCalculator() {
             ECDSA DER signatures vary in length; this example uses a 72 B upper bound. The template
             allowance is illustrative, not a measured certificate size.
           </p>
-        </details>
+        </Expander>
       </div>
       <div className="flex flex-wrap gap-2">
         {!framed && <RoleButton onClick={exportCsv}>Download estimate (CSV)</RoleButton>}

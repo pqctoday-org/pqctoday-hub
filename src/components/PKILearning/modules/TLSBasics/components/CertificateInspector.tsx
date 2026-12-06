@@ -346,7 +346,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: reduced ? 1 : 0, scale: reduced ? 1 : 0.95 }}
             animate={{ opacity: 1, scale: 1 }}

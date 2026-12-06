@@ -35,6 +35,7 @@ import {
 import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
+import { Expander } from '@/components/grammar'
 import { installMonacoSelfHost } from '../monacoSelfHost'
 import type { KmipEngine, AuditEvent, KmipObject } from '../../../../wasm/kmip/kmipEngine'
 import { describe as describeAuditEvent } from '../../kmip/AuditTrailPanel'
@@ -925,8 +926,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
               {attempt.explanation}
             </p>
           )}
-          <details>
-            <summary className="cursor-pointer">Attempt code and original inputs</summary>
+          <Expander compact title="Attempt code and original inputs">
             <p>
               Template origin: {attempt.inputs.templateName ?? 'not established'}; template
               explanations apply only to matching, unchanged generated code.
@@ -940,7 +940,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">
               {[attempt.stdout, attempt.stderr].filter(Boolean).join('\n')}
             </pre>
-          </details>
+          </Expander>
         </section>
       )}
 
@@ -1268,11 +1268,8 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
         ) : (
           <>
             {templateName === 'Governed lifecycle' && (
-              <details className="border-b px-4 py-2 text-sm">
-                <summary className="cursor-pointer font-medium">
-                  Practice activating a signing key
-                </summary>
-                <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
+              <Expander className="px-4 text-sm" title="Practice activating a signing key">
+                <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
                   <li>
                     Run the generated Python and open the recorded attempt. Early signing is
                     refused. The private key can sign after Activate.
@@ -1287,7 +1284,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                     complete again.
                   </li>
                 </ol>
-              </details>
+              </Expander>
             )}
             {/* Change 2: explicit "edit as custom script" gate — shown only while the
                 editor is read-only-and-synced. */}

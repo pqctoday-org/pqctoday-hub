@@ -96,6 +96,7 @@ import { SimTermsPanel } from './SimTermsPanel'
 import { EmbedLoading } from './EmbedLoading'
 import {
   BlockFrame,
+  Expander,
   NoticeLine,
   PageHeader,
   PageTabBar,
@@ -2695,8 +2696,7 @@ export function SimulationView() {
           sample plan. They do not execute cryptographic checks. Endpoint operation statuses are
           explicit fictional assumptions, not vendor claims; conditional or missing operations do
           not qualify.
-          <details>
-            <summary>Scenario endpoint capabilities</summary>
+          <Expander compact title="Scenario endpoint capabilities">
             <ul>
               {arch.edges.map((edge) => (
                 <li key={edgeKey(edge)}>
@@ -2705,7 +2705,7 @@ export function SimulationView() {
                 </li>
               ))}
             </ul>
-          </details>
+          </Expander>
           {target === 0 && (
             <p>No operation-eligible links in this case. This step is not complete.</p>
           )}
@@ -3084,11 +3084,15 @@ export function SimulationView() {
               actually required. This is the compact form the plan asks for,
               not the whole desktop layout. */}
           {isMobileShell && (
-            <details className="w-full max-w-[320px] rounded-lg border border-border bg-card text-left">
-              <summary className="cursor-pointer px-3 py-2 text-xs font-bold text-foreground">
-                Progress · {FRAMEWORK_PHASES[sel]?.name ?? sel} — L{levelOf(sel)} of {MAX_LEVEL}
-              </summary>
-              <div className="space-y-1.5 border-t border-border px-3 py-2">
+            <Expander
+              className="w-full max-w-[320px] rounded-lg border border-border bg-card px-3 text-left"
+              title={
+                <span className="text-xs font-bold text-foreground">
+                  Progress · {FRAMEWORK_PHASES[sel]?.name ?? sel} — L{levelOf(sel)} of {MAX_LEVEL}
+                </span>
+              }
+            >
+              <div className="space-y-1.5 border-t border-border pt-2">
                 {SIM_TREES[sel]?.gate && (
                   <p className="text-sim-micro leading-snug text-muted-foreground">
                     <span className="font-bold text-foreground">
@@ -3132,7 +3136,7 @@ export function SimulationView() {
                   )}
                 </p>
               </div>
-            </details>
+            </Expander>
           )}
           {/* W6.4 — compact phone RESOURCES. 09-28 nav remediation (WP6.2): it
               listed the tree's first 8 steps (almost all Level 1), flagged
@@ -3155,11 +3159,15 @@ export function SimulationView() {
               const sectorSteps = sectorStepsForPhase(sector, sel)
               if ((!band || steps.length === 0) && sectorSteps.length === 0) return null
               return (
-                <details className="w-full max-w-[320px] rounded-lg border border-border bg-card text-left">
-                  <summary className="cursor-pointer px-3 py-2 text-xs font-bold text-foreground">
-                    Resources for this phase{band ? ` · L${band.level} in any order` : ''}
-                  </summary>
-                  <div className="space-y-1.5 border-t border-border px-3 py-2">
+                <Expander
+                  className="w-full max-w-[320px] rounded-lg border border-border bg-card px-3 text-left"
+                  title={
+                    <span className="text-xs font-bold text-foreground">
+                      Resources for this phase{band ? ` · L${band.level} in any order` : ''}
+                    </span>
+                  }
+                >
+                  <div className="space-y-1.5 border-t border-border pt-2">
                     {steps.map(({ st, act }, i) => {
                       const done = stepDone(st, sel)
                       const opensInHub =
@@ -3240,7 +3248,7 @@ export function SimulationView() {
                       </div>
                     )}
                   </div>
-                </details>
+                </Expander>
               )
             })()}
           <dl className="w-full max-w-[320px] space-y-2 text-left">

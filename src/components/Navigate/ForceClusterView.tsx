@@ -20,6 +20,13 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import {
+  faceCameraQuaternion,
+  loadNodeShapes,
+  shapeScaleForDistance,
+  writeNodeLayerMatrices,
+  type NodeShapeGeometries,
+} from './nodeShapes'
+import {
   buildForceClusterGraph,
   type ForceClusterGraph,
   type ForceClusterNode,
@@ -28,6 +35,7 @@ import {
 import { NavigateDetailPanel } from './NavigateDetailPanel'
 import { NavigateSearch } from './NavigateSearch'
 import { GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
+import { resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
 import {
   buildVisibleSubgraph,
   DEFAULT_MAX_NODES,
@@ -60,21 +68,26 @@ import { TourCaption } from './TourCaption'
 import { Button } from '@/components/ui/button'
 import { NavigateGuide, NavigateRelatedPages } from './NavigateGuide'
 import { NAVIGATE_ROLE_START } from './navigateRoleStart'
+import { cn } from '@/lib/utils'
 import { PERSONAS } from '@/data/learningPersonas'
-import { BlockFrame, BlockSkeleton, NoticeLine, PageHeader } from '@/components/grammar'
+import {
+  BlockFrame,
+  BlockSkeleton,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
+  NoticeLine,
+  PageHeader,
+} from '@/components/grammar'
 import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
-function resolveGraphColor(varName: string, fallback: string): THREE.Color {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
-  if (!raw) return new THREE.Color(fallback)
-  // The design tokens store channels in the modern space-separated CSS4 form
-  // ("200 75% 32%"), but three.js's Color.setStyle() hsl parser only matches
-  // the legacy comma-separated form ("200, 75%, 32%") — without commas it
-  // silently fails to match and leaves the color unset (found via real
-  // browser verification, 2026-08-28: every node rendered flat gray).
-  const commaSeparated = raw.trim().split(/\s+/).join(', ')
-  return new THREE.Color().setStyle(`hsl(${commaSeparated})`)
+function resolveGraphColor(token: ChartTokenSpec): THREE.Color {
+  const isDark = document.documentElement.classList.contains('dark')
+  const cssColor = resolveChartColor(
+    token.varName,
+    isDark ? token.fallback.dark : token.fallback.light
+  )
+  return new THREE.Color().setStyle(cssColor)
 }
 
 /** Evenly distributes `count` points on a sphere of the given radius (golden-angle spiral). */
@@ -529,24 +542,33 @@ interface BuiltScene {
   initialLayout: LayoutSnapshot
 }
 
+/** Shape orientation before the first frame turns it toward the camera; the per-frame pass in ForceClusterView replaces it. */
+const INITIAL_SHAPE_ORIENTATION = new THREE.Quaternion()
+
 function buildScene(
   graph: ForceClusterGraph,
   handlers: SceneHandlers,
-  initialFilters: GraphFilters
+  initialFilters: GraphFilters,
+  shapes: NodeShapeGeometries
 ): BuiltScene {
   const scene = new THREE.Scene()
-  scene.add(new THREE.AmbientLight(0xffffff, 0.6))
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8)
+  // Sky/ground fill plus a key and a rim light, so the node shapes' bevels and
+  // raised details read as solid forms; flat ambient light hid them.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 0.75))
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9)
   dirLight.position.set(30, 40, 20)
   scene.add(dirLight)
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.35)
+  rimLight.position.set(-25, 10, -30)
+  scene.add(rimLight)
 
   // Sizing stays keyed to each node's degree in the FULL graph (not the
   // filtered subgraph) so a node's size doesn't jump around just because
   // something else got filtered out — only its presence/position does.
   const maxDegree = graph.nodes.reduce((m, n) => Math.max(m, n.degree), 0)
 
-  const geometry = new THREE.SphereGeometry(1, 10, 10)
-  const dummy = new THREE.Object3D()
+  // A type the shape file doesn't provide falls back to this sphere.
+  const fallbackGeometry = new THREE.SphereGeometry(1, 10, 10)
   const rotatingGroup = new THREE.Group()
   rotatingGroup.name = 'force-cluster-graph'
   scene.add(rotatingGroup)
@@ -562,7 +584,9 @@ function buildScene(
     for (const child of [...rotatingGroup.children]) {
       rotatingGroup.remove(child)
       if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
-        child.geometry.dispose()
+        // Node layers share one geometry per type across every re-filter;
+        // only the per-layer edge geometry is owned by the child.
+        if (!child.userData.sharedGeometry) child.geometry.dispose()
         const material = Array.isArray(child.material) ? child.material : [child.material]
         for (const m of material) m.dispose()
       } else if (child instanceof CSS2DObject) {
@@ -625,7 +649,7 @@ function buildScene(
     for (const [type, nodes] of byType) {
       // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union, not user input
       const token = GRAPH_TOKEN[type]
-      const baseColor = resolveGraphColor(token.varName, token.fallback)
+      const baseColor = resolveGraphColor(token)
 
       const nodesByTier = new Map<number, ForceClusterNode[]>()
       for (const node of nodes) {
@@ -642,30 +666,23 @@ function buildScene(
           transparent: opacity < 1,
           opacity,
         })
+        const geometry = shapes.get(type) ?? fallbackGeometry
         const mesh = new THREE.InstancedMesh(geometry, material, tierNodes.length)
+        mesh.userData.sharedGeometry = true
         mesh.name = `graph-layer-${type}-tier${tier}`
         // Click-to-select (§ detail panel) resolves an InstancedMesh raycast hit's
         // instanceId back to a real node via this — three.js's userData bag is the
         // straightforward way to carry app data alongside a scene object.
         mesh.userData.nodes = tierNodes
-        // A category/sub-category spotlight hides non-matching instances by
-        // zeroing their scale (see applySpotlightVisibility) rather than
-        // moving/rebuilding anything — baseMatrices is what lets that be
-        // undone exactly, restoring each instance to its real clustered
-        // position instead of re-running layout.
-        const baseMatrices: THREE.Matrix4[] = []
-        tierNodes.forEach((node, i) => {
-          const pos = positionById.get(node.id)
-          if (!pos) return
-          dummy.position.copy(pos)
-          dummy.scale.setScalar(NODE_RADIUS)
-          dummy.updateMatrix()
-          mesh.setMatrixAt(i, dummy.matrix)
-          // eslint-disable-next-line security/detect-object-injection -- i is tierNodes.forEach's own numeric loop index, not user input
-          baseMatrices[i] = dummy.matrix.clone()
-        })
-        mesh.userData.baseMatrices = baseMatrices
-        mesh.instanceMatrix.needsUpdate = true
+        // Instance matrices are rebuilt from these each time the shapes turn
+        // toward the camera (ForceClusterView's per-frame pass) or a
+        // category/sub-category spotlight hides non-matching instances by
+        // zeroing their scale (applySpotlightVisibility) — nothing moves or
+        // relayouts, and a cleared spotlight restores each instance exactly.
+        mesh.userData.positions = tierNodes.map((node) => positionById.get(node.id))
+        mesh.userData.hidden = tierNodes.map(() => false)
+        mesh.userData.radius = NODE_RADIUS
+        writeNodeLayerMatrices(mesh, INITIAL_SHAPE_ORIENTATION)
         rotatingGroup.add(mesh)
       }
     }
@@ -715,7 +732,7 @@ function buildScene(
     )
     edgeGeometry.setAttribute('position', edgePositionAttr)
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: resolveGraphColor('--muted-foreground', '#8a8f98'),
+      color: new THREE.Color().setStyle(resolveChartColor('--muted-foreground', [220, 10, 48])),
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
@@ -1377,12 +1394,17 @@ export function ForceClusterView() {
     let pointerDownAt: { x: number; y: number } | null = null
     let canvasEl: HTMLCanvasElement | null = null
     let controlsStartHandler: (() => void) | null = null
+    let shapeGeometries: NodeShapeGeometries | null = null
     const container = containerRef.current
 
     async function setup() {
       if (!container) return
 
-      const builtGraph = await buildForceClusterGraph()
+      const [builtGraph, nodeShapes] = await Promise.all([
+        buildForceClusterGraph(),
+        loadNodeShapes(),
+      ])
+      shapeGeometries = nodeShapes
       if (cancelled || !container) return
       setGraph(builtGraph)
       if (builtGraph.nodes.length === 0) {
@@ -1487,7 +1509,8 @@ export function ForceClusterView() {
       const { scene, applyFilters, initialLayout } = buildScene(
         builtGraph,
         handlers,
-        filtersRef.current
+        filtersRef.current,
+        nodeShapes
       )
       applyFiltersRef.current = applyFilters
       layoutSnapshotRef.current = initialLayout
@@ -1744,7 +1767,50 @@ export function ForceClusterView() {
           applyTourLabelFocus({ kind: 'node', type: node.type, node })
       }
 
-      const SPOTLIGHT_HIDE_SCALE = new THREE.Matrix4().makeScale(0, 0, 0)
+      // Every node shape faces the camera (a gear or a page seen edge-on is
+      // a line). In the overview (no spotlight, no selected node) shapes
+      // draw bigger the further out the camera is, so they stay readable
+      // (shapeScaleForDistance); a spotlight or a selection frames a tight
+      // cluster, where that would make shapes overlap, so they ease back to
+      // their own size there. Layers are rewritten only when the orientation
+      // or scale changes, or when a re-filter adds new ones (their
+      // orientedVersion doesn't match yet).
+      const shapeOrientation = new THREE.Quaternion()
+      const nextShapeOrientation = new THREE.Quaternion()
+      let shapeScale = 1
+      let shapeOrientationVersion = 0
+      function orientNodeShapes() {
+        if (!rotatingGroup) return
+        faceCameraQuaternion(camera, rotatingGroup, nextShapeOrientation)
+        const overview = !clusterSelectionRef.current && !selectedNodeIdRef.current
+        const targetScale = overview
+          ? shapeScaleForDistance(
+              controls ? camera.position.distanceTo(controls.target) : camera.position.length()
+            )
+          : 1
+        // Ease toward the target so entering or leaving a spotlight never jumps.
+        const nextScale =
+          Math.abs(targetScale - shapeScale) < 2e-3
+            ? targetScale
+            : shapeScale + (targetScale - shapeScale) * 0.15
+        if (
+          shapeOrientation.angleTo(nextShapeOrientation) > 1e-4 ||
+          Math.abs(nextScale - shapeScale) > 1e-3
+        ) {
+          shapeOrientation.copy(nextShapeOrientation)
+          shapeScale = nextScale
+          shapeOrientationVersion += 1
+        }
+        for (const child of rotatingGroup.children) {
+          if (
+            child instanceof THREE.InstancedMesh &&
+            child.userData.orientedVersion !== shapeOrientationVersion
+          ) {
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
+            child.userData.orientedVersion = shapeOrientationVersion
+          }
+        }
+      }
 
       /** Hides every node/edge outside `target` in place — zeroes non-matching instance scales and collapses non-matching edge segments to a point, using the base matrices/positions captured at layout time, so nothing relayouts or jumps. */
       function applySpotlightVisibility(target: ClusterSelection | null) {
@@ -1754,16 +1820,8 @@ export function ForceClusterView() {
         for (const child of rotatingGroup.children) {
           if (child instanceof THREE.InstancedMesh) {
             const nodes = child.userData.nodes as ForceClusterNode[]
-            const baseMatrices = child.userData.baseMatrices as THREE.Matrix4[]
-            for (let i = 0; i < nodes.length; i++) {
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const node = nodes[i]
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const base = baseMatrices[i]
-              if (!base) continue
-              child.setMatrixAt(i, matches(node.type, node.sub) ? base : SPOTLIGHT_HIDE_SCALE)
-            }
-            child.instanceMatrix.needsUpdate = true
+            child.userData.hidden = nodes.map((node) => !matches(node.type, node.sub))
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
           } else if (child.name === 'graph-edges' && child instanceof THREE.LineSegments) {
             const edgeMeta = child.userData.edgeMeta as {
               fromType: ForceClusterNodeType
@@ -2111,6 +2169,7 @@ export function ForceClusterView() {
             spotlightFlightRef.current = null
         }
         controls?.update()
+        orientNodeShapes()
         if (!touring) updateLod()
         renderer?.render(scene, camera)
         labelRenderer.render(scene, camera)
@@ -2195,6 +2254,7 @@ export function ForceClusterView() {
         controls.removeEventListener('start', controlsStartHandler)
       controls?.dispose()
       renderer?.setAnimationLoop(null)
+      for (const geometry of shapeGeometries?.values() ?? []) geometry.dispose()
       renderer?.dispose()
       container?.replaceChildren()
       applyFiltersRef.current = null
@@ -2218,11 +2278,18 @@ export function ForceClusterView() {
   )
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
+    // A canvas page in the grammar: compact header on a phone, then the
+    // stage (CANVAS_STAGE), which keeps at least 70% of the screen height.
+    // On a phone the header used to leave the graph a strip about 55px tall.
+    // The column scrolls itself (CANVAS_PAGE_COLUMN): its box ends above the
+    // phone's bottom bar, so the stage's bottom controls stay reachable.
+    <div className={cn(CANVAS_PAGE_COLUMN, 'bg-background')}>
       {/* A compact header above the canvas (decision 98): the page name and the record count
           are visible, and the graph keeps the rest of the screen. */}
       <div className="shrink-0 px-3 pb-2 pt-3 sm:px-4">
         <PageHeader
+          // The summary's words are in "About this graph" (NavigateGuide).
+          phone="compact"
           eyebrow="Navigate"
           title="Navigate: the PQC Today knowledge graph"
           summary="Each node is a hub record; each line is a declared relationship."
@@ -2258,8 +2325,10 @@ export function ForceClusterView() {
         />
         {!loading && (!graph || emptyGraph) && <NavigateRelatedPages persona={selectedPersona} />}
       </div>
-      <div className="relative min-h-0 flex-1">
-        <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
+      <div className={CANVAS_STAGE}>
+        {/* Pinned to the edges, not h-full: this box's height can come from
+            its min-height, which a percentage height can't resolve against. */}
+        <div ref={containerRef} className="absolute inset-0" data-scene-viewport="" />
         {listOnly && graph ? (
           <section
             ref={listRegion}

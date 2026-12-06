@@ -8,6 +8,7 @@
 // else on the page changes — that's the agility story made visible.
 import { Diamond } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { KmipEngine, PolicyStatus } from '@/wasm/kmip/kmipEngine'
 import { POLICY_PRESETS, type PolicyPreset } from '@/wasm/kmip/kmipMeta'
 import { PolicyRulesView } from './PolicyRulesView'
@@ -172,12 +173,9 @@ export function PolicyControlStrip({
 
       {/* Expert: the full per-rule breakdown + raw YAML, tucked away by default. */}
       {expert && (
-        <details className="mt-3 group">
-          <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-            What this policy enforces (rule-by-rule)
-          </summary>
+        <Expander compact className="mt-3" title="What this policy enforces (rule-by-rule)">
           <PolicyRulesView yaml={policyYaml} />
-        </details>
+        </Expander>
       )}
     </section>
   )

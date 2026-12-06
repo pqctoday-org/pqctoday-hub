@@ -85,10 +85,11 @@ test.describe('Migrate: vendor roadmaps', () => {
     expect(await page.locator('main [aria-expanded]').count()).toBeLessThan(10)
 
     // The support pills that do not fit on the one filter row sit behind More filters
-    // (grammar rule 114); a chosen pill stays on the row.
+    // (grammar rule 114); when they all fit there is no More filters. A chosen pill stays on the row.
     const pills = page.locator('[data-facet-key="support"]')
     const planned = pills.getByRole('button', { name: /^Planned/ })
-    await pills.getByRole('button', { name: /^More filters/ }).click()
+    const more = pills.getByRole('button', { name: /^More filters/ })
+    if (!(await planned.isVisible())) await more.click()
     await planned.click()
     await expect(page).toHaveURL(/[?&]support=planned/)
     await expect(planned).toHaveAttribute('aria-pressed', 'true')

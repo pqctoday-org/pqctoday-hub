@@ -3,6 +3,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { Expander } from '@/components/grammar'
 import {
   SOURCE_CLAIMS,
   type ClaimMaturity,
@@ -86,10 +87,11 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
         )}
       </p>
 
-      <details className="text-xs text-muted-foreground border-t border-border/60 pt-2">
-        <summary className="cursor-pointer font-medium text-foreground/80 hover:text-primary select-none">
-          Capability rubric details (discovery, reproduction, patch, exploitation &amp; limits)
-        </summary>
+      <Expander
+        compact
+        title="Capability rubric details (discovery, reproduction, patch, exploitation & limits)"
+        className="text-xs text-muted-foreground border-t border-border/60 pt-2"
+      >
         <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
           <div>
             <dt className="font-semibold text-foreground/90">Assistance mode</dt>
@@ -142,7 +144,7 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
             <dd>{claim.productionImpact}</dd>
           </div>
         </dl>
-      </details>
+      </Expander>
     </div>
   )
 }

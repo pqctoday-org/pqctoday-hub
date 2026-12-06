@@ -5,6 +5,7 @@ import samples from '../data/emailSizeSamples.json'
 import { certificateFieldComparison } from '../data/emailSigningConstants'
 import { measureEmailSample } from '../services/emailArtifactMeasurements'
 import { ScrollFadeContainer } from '@/components/ui/ScrollFadeContainer'
+import { Expander } from '@/components/grammar'
 
 export function EmailSizeComparison() {
   const [subject, setSubject] = useState('PQC workshop test message')
@@ -98,8 +99,7 @@ export function EmailSizeComparison() {
           </table>
         </div>
       </ScrollFadeContainer>
-      <details>
-        <summary>Compare actual certificate fields</summary>
+      <Expander title="Compare actual certificate fields">
         <ScrollFadeContainer>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -126,7 +126,7 @@ export function EmailSizeComparison() {
             </table>
           </div>
         </ScrollFadeContainer>
-      </details>
+      </Expander>
       <p className="text-sm">
         For these certificates, the complete DER ratio is{' '}
         {(pq.certDerBytes / rsa.certDerBytes).toFixed(2)}×; complete SPKI DER is{' '}
@@ -152,8 +152,7 @@ export function EmailSizeComparison() {
           </div>
         ))}
       </div>
-      <details>
-        <summary>Inspect the signed message and actual certificate assumptions</summary>
+      <Expander title="Inspect the signed message and actual certificate assumptions">
         <pre className="whitespace-pre-wrap break-words text-xs p-2">{samples.payload}</pre>
         {measured.map(({ sample, value }) => (
           <div key={sample.id} className="mt-3 space-y-2 text-xs break-words">
@@ -204,7 +203,7 @@ export function EmailSizeComparison() {
             </label>
           </div>
         ))}
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         The retained sample signatures were independently checked with OpenSSL and their recovered
         content matched byte for byte. This view parses and counts the captured bytes; editing outer

@@ -51,6 +51,7 @@ describe('HomomorphicEncryption on the phone shell', () => {
   it('step 2: all eight flow scenarios are reachable and the new ones operate', () => {
     renderAt('/learn/homomorphic-encryption?tab=workshop&step=1')
     fireEvent.click(screen.getByRole('button', { name: /Step 2: Advanced HSM custody lab/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Specialist comparisons/ }))
     for (const name of [
       /CKKS single-HSM custody/,
       /TFHE single-HSM custody/,

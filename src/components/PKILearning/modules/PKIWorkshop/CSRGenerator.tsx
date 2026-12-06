@@ -14,6 +14,7 @@ import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
 import { AttributeSemantics, ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { serializeProfileExtensions, ProfileSemanticsError } from '../../common/profileSemantics'
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { X509Attribute } from '../../common/types'
 
 // Import profile documentation
@@ -183,6 +184,7 @@ export const CSRGenerator: React.FC<CSRGeneratorProps> = ({ onComplete }) => {
     }
   }, [profileLog, setProfileLog])
   const [showProfileInfo, setShowProfileInfo] = useState(false)
+  const profileModalRef = useFocusTrap(showProfileInfo, () => setShowProfileInfo(false))
   const [profileDocContent, setProfileDocContent] = useState<string>('')
   const [isKeyGenerating, setIsKeyGenerating] = useState(false)
   const [generatedKeyInfo, setGeneratedKeyInfo] = useState<{
@@ -892,6 +894,7 @@ distinguished_name = dn
         >
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <div
+            ref={profileModalRef}
             role="document"
             tabIndex={-1}
             className="glass-panel p-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"

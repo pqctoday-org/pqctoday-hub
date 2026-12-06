@@ -1,0 +1,52 @@
+[
+  {
+    "platform_name": "Google Cloud Load Balancing",
+    "category": "Cloud Encryption Gateways",
+    "product_name": "Google Cloud Load Balancing",
+    "product_brief": "Google Cloud load balancers that support post-quantum hybrid key exchange (X25519MLKEM768) for client-to-load-balancer TLS connections.",
+    "pqc_support": "Yes — hybrid X25519MLKEM768 key exchange on frontend TLS connections (client to load balancer), enabled by default",
+    "pqc_capability_description": "Supports X25519MLKEM768 hybrid post-quantum key exchange (classical plus post-quantum) in TLS 1.3 for frontend connections only. Enabled by default; used when clients advertise TLS 1.3 and X25519MLKEM768. Can be deferred via SSL policy until October 2027; after that always enabled. Authentication/certificates are not described as PQC.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "X25519MLKEM768 (hybrid), ECDHE, AES-128, AES-256, ChaCha20",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Cloud, Network",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Google Cloud (Global external Application Load Balancers, Classic Application Load Balancers, Regional external Application Load Balancers, Cross-region internal Application Load Balancers, Regional internal Application Load Balancers, Global external proxy Network Load Balancers, Classic proxy Network Load Balancers)",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Post-quantum key exchange enabled by default since October 2026 (for load balancers with no SSL policy or an SSL policy with no PQ setting); can be deferred with post-quantum-key-exchange=DEFERRED in an SSL policy until October 2027; enabled always after October 2027.",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Enabled by default; clients not supporting TLS 1.3 or X25519MLKEM768 are unaffected; incompatible clients can defer via SSL policy field post-quantum-key-exchange=DEFERRED (attach new SSL policy to TargetHttpsProxy/TargetSslProxy or modify existing) until October 2027.",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "evidence": {
+      "PQC Support": "Post-quantum key exchange is enabled by default for connections between clients and load balancers in order to mitigate the risk of harvest now, decrypt later attacks.",
+      "PQC Capability Description": "X25519MLKEM768 is the particular form of post-quantum key exchange supported in Google Cloud load balancers. This is a hybrid key exchange method",
+      "Crypto Primitives": "X25519MLKEM768 is the particular form of post-quantum key exchange supported in Google Cloud load balancers.",
+      "PQC Roadmap Details": "you can set post-quantum-key-exchange to DEFERRED , which lets you delay enabling post-quantum key exchange until October 2027"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-05"
+    }
+  }
+]

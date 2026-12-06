@@ -2,6 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import { useState, type FC } from 'react'
 import { Link } from 'react-router'
+import { Expander } from '@/components/grammar'
 import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { RESEARCH_GUIDE_DATA } from './data'
@@ -162,10 +163,7 @@ function ExercisesTab() {
                   ))}
                 </ul>
               </div>
-              <details className="group">
-                <summary className="cursor-pointer text-sm font-medium text-primary">
-                  Check your answer
-                </summary>
+              <Expander title="Check your answer" compact>
                 <div className="mt-3 space-y-3">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-foreground">
@@ -182,7 +180,7 @@ function ExercisesTab() {
                     <p className="text-sm text-foreground/80">{exercise.workedCheck}</p>
                   </div>
                 </div>
-              </details>
+              </Expander>
             </div>
           ))}
         </div>

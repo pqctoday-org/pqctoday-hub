@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId } from 'react'
+import { Expander } from '@/components/grammar'
 import { edgeLabelFor } from '@/utils/conceptGraphLayout'
 import { DIRECTIONAL_LINK_TYPES, LINK_DEFINITIONS } from '@/utils/conceptLinkWords'
 
@@ -68,19 +69,18 @@ export function ConceptLinkLegend({ types }: ConceptLinkLegendProps) {
   ]
   if (ordered.length === 0) return null
 
-  // A native <details>: one line above the graph, keyboard-operable, closed until a
-  // reader asks. The region is named by its visible heading (the summary).
   return (
     <section className="border-b border-border" aria-labelledby={titleId}>
-      <details>
-        <summary
-          id={titleId}
-          className="min-h-touch cursor-pointer select-none px-4 py-3 text-sm font-semibold"
-        >
-          What the links mean
-        </summary>
+      <Expander
+        title={
+          <span id={titleId} className="text-sm font-semibold">
+            What the links mean
+          </span>
+        }
+        className="border-b-0 px-4"
+      >
         <dl
-          className="grid grid-cols-1 gap-x-4 gap-y-2 px-4 pb-4 text-xs sm:grid-cols-[max-content_1fr]"
+          className="grid grid-cols-1 gap-x-4 gap-y-2 pb-1 text-xs sm:grid-cols-[max-content_1fr]"
           data-testid="legend-list"
         >
           {ordered.map((type) => (
@@ -93,7 +93,7 @@ export function ConceptLinkLegend({ types }: ConceptLinkLegendProps) {
             </div>
           ))}
         </dl>
-      </details>
+      </Expander>
     </section>
   )
 }

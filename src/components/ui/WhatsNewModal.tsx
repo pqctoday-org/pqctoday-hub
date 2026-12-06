@@ -28,6 +28,7 @@ import { useDisclaimerStore, getAppMajorVersion } from '../../store/useDisclaime
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { useIsEmbedded } from '../../embed/EmbedProvider'
 import { useModalPosition } from '../../hooks/useModalPosition'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { PERSONAS, type PersonaId } from '../../data/learningPersonas'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
 import { Button } from './button'
@@ -166,7 +167,7 @@ export const WhatsNewModal = () => {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
   const [expandedItemLists, setExpandedItemLists] = useState<Record<string, boolean>>({})
   const [expandedItem, setExpandedItem] = useState<string | null>(null)
-  const modalRef = useRef<HTMLDivElement>(null)
+  const modalRef = useFocusTrap(isVisible)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const isEmbedded = useIsEmbedded()
   const positionStyle = useModalPosition(isEmbedded)

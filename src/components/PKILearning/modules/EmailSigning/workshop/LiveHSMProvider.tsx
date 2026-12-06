@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CheckCircle2, AlertTriangle, RefreshCw, FlaskConical, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { CodeBlock } from '@/components/ui/code-block'
 import { CopyButton } from '@/components/ui/CopyButton'
 import {
@@ -155,14 +156,13 @@ export function LiveHSMProvider() {
       </div>
 
       {logs.length > 0 && (
-        <details className="glass-panel p-4">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            Worker logs ({logs.length})
-          </summary>
-          <div className="mt-2">
-            <WorkshopOperationLog entries={logs} className="max-h-64" />
-          </div>
-        </details>
+        <div className="glass-panel p-4">
+          <Expander title={`Worker logs (${logs.length})`} className="border-b-0">
+            <div className="mt-2">
+              <WorkshopOperationLog entries={logs} className="max-h-64" />
+            </div>
+          </Expander>
+        </div>
       )}
 
       <div className="glass-panel space-y-2 p-4 text-xs text-muted-foreground">

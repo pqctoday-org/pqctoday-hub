@@ -155,7 +155,7 @@ export function BlockFrame({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <Heading id={headingId} className="type-section-title flex-1 text-heading">
+          <Heading id={headingId} className="type-section-title flex-auto text-heading">
             {title}
             {info && (
               // eslint-disable-next-line no-restricted-syntax -- a small mark inside the heading line

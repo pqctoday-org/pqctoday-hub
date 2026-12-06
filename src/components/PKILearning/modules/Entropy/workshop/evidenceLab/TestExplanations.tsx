@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import type { Track } from './evidenceLabLogic'
 
 const estimators = [
@@ -58,8 +59,7 @@ export function SequentialTestExplanation({ track }: { track: Track }) {
         table converts both to bits of entropy per sample so they can be compared. A dash means no
         value was reported, not zero entropy or a passed test.
       </p>
-      <details>
-        <summary className="cursor-pointer font-semibold">What each estimator tells you</summary>
+      <Expander title="What each estimator tells you">
         <dl className="mt-3 space-y-3">
           {estimators
             .filter((_, index) => track !== 'iid' || index === 0)
@@ -70,7 +70,7 @@ export function SequentialTestExplanation({ track }: { track: Track }) {
               </div>
             ))}
         </dl>
-      </details>
+      </Expander>
       {track === 'iid' && (
         <div className="space-y-2">
           <p>

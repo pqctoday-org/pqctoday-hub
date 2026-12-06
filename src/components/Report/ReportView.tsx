@@ -76,7 +76,10 @@ function MaturityTierChip() {
         <span
           aria-hidden="true"
           className="inline-block w-2 h-2 rounded-full"
-          style={{ backgroundColor: belt.color === '#F5F5F5' ? '#9CA3AF' : belt.color }}
+          style={{
+            backgroundColor:
+              belt.name === 'White Belt' ? 'hsl(var(--muted-foreground))' : belt.color,
+          }}
         />
         <span className="text-foreground font-medium">{tier}</span>
         <span className="text-muted-foreground">· {belt.name}</span>

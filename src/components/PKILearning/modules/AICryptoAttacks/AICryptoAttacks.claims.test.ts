@@ -30,7 +30,7 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       expect(claim.id, key).toBe(key)
       expect(claim.text.length, key).toBeGreaterThan(20)
       expect(['demonstrated', 'reported', 'hypothesised']).toContain(claim.claimStatus)
-      expect(claim.asOfDate, `${key} asOfDate`).toBe('2026-11-21')
+      expect(claim.asOfDate, `${key} asOfDate`).toBe('2026-12-05')
 
       if (claim.recordType === 'PRIMARY') {
         expect(claim.sourceId, `${key} primary sourceId`).toBeTruthy()
@@ -69,6 +69,43 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
         expect(field.trim().length, `${key} rubric field non-empty`).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('carries the 5 Dec 2026 refresh claims with resolvable Library sources and bounded labels', () => {
+    const fresh = {
+      'AI-1.2': 'demonstrated',
+      'AI-1.3': 'demonstrated',
+      'AI-2.7': 'reported',
+      'AI-2.8': 'reported',
+      'AI-3.5': 'reported',
+      'AI-6.8': 'demonstrated',
+      'AI-6.9': 'reported',
+      'AI-7.7': 'demonstrated',
+      'AI-7.8': 'demonstrated',
+      'AI-7.9': 'hypothesised',
+    } as const
+    const claims = SOURCE_CLAIMS as Record<string, SourceClaim>
+    for (const [id, status] of Object.entries(fresh)) {
+      const claim = claims[id]
+      expect(claim, id).toBeDefined()
+      expect(claim.claimStatus, id).toBe(status)
+      for (const src of [claim.sourceId, ...(claim.extraSourceIds ?? [])].filter(Boolean)) {
+        expect(() => getStandard(src as string), `${id} -> ${src}`).not.toThrow()
+      }
+    }
+    // The quantum lattice algorithm is asymptotic: conceptual scope, never a practical break.
+    expect(claims['AI-6.8'].scopeLevel).toBe('conceptual')
+    expect(claims['AI-6.8'].text).toMatch(/impractical/)
+    // The 5 Dec statement names no algorithm and gives the AI no stated causal role.
+    expect(claims['AI-6.9'].causalRole).toBe('not stated')
+    expect(claims['AI-6.9'].text).toMatch(/do not affect NIST.s post-quantum standards/)
+    // The bounded negative finding accounts for both late-2026 disclosures.
+    expect(claims['AI-6.4'].premiseIds).toEqual(expect.arrayContaining(['AI-6.8', 'AI-6.9']))
+    // Corrected facts stay corrected.
+    expect(claims['AI-7.6'].text).toContain('31 Dec 2031')
+    expect(claims['AI-6.3'].text).toContain('Decision-LWE')
+    expect(claims['AI-2.6b'].text).toContain('within the AI-assisted group')
+    expect(claims['AI-5.3'].text).toContain('Azure Cloud HSM')
   })
 
   it('renders every claim somewhere in components, workshop, or data (zero unused claims)', () => {

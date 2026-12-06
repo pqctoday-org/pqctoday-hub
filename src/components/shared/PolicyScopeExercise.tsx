@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useContext, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { LearnModuleContext } from '@/components/PKILearning/common/useLearnPath'
@@ -74,10 +75,9 @@ export function PolicyScopeExercise({
           <p>
             <strong>Transfer question:</strong> {scenario.transferQuestion.prompt}
           </p>
-          <details>
-            <summary className="cursor-pointer">Compare your reasoning</summary>
+          <Expander compact title="Compare your reasoning">
             <p>{scenario.transferQuestion.changedAssumptionOutcome}</p>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm">
@@ -267,11 +267,11 @@ export function PolicyScopeExercise({
   )
   if (bare) return <div className="space-y-3">{body}</div>
   return (
-    <details className="glass-panel p-4 space-y-3">
-      <summary className="font-semibold cursor-pointer">
-        Practice: policy scope, algorithm use and retention risk
-      </summary>
-      {body}
-    </details>
+    <Expander
+      title="Practice: policy scope, algorithm use and retention risk"
+      className="glass-panel border-b-0 px-4 py-1"
+    >
+      <div className="space-y-3">{body}</div>
+    </Expander>
   )
 }

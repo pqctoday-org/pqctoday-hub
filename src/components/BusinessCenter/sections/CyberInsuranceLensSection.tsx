@@ -247,7 +247,7 @@ export function CyberInsuranceLensSection() {
                   <Line
                     type="monotone"
                     dataKey="Pessimistic ALE"
-                    stroke="var(--color-status-error, #f87171)"
+                    stroke="hsl(var(--destructive))"
                     strokeWidth={2}
                     dot={false}
                     strokeDasharray="4 2"

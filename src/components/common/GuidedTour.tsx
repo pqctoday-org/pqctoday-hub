@@ -468,7 +468,7 @@ export const GuidedTour: React.FC = () => {
 
   const overlay = (
     <div
-      className="fixed inset-0 embed-backdrop z-50 bg-black/60"
+      className="fixed inset-0 embed-backdrop z-50 bg-scrim/60"
       onClick={dismiss}
       aria-hidden="true"
     />

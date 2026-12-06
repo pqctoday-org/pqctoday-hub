@@ -15,6 +15,12 @@ describe('sample capacity interpretation', () => {
     expect(observation).toHaveTextContent(
       'existing objects, retained history and operational headroom'
     )
+    const panelId = observation.closest('[hidden]')!.id
+    fireEvent.click(
+      screen
+        .getAllByRole('button', { name: /Reveal expected findings/ })
+        .find((b) => b.getAttribute('aria-controls') === panelId)!
+    )
     expect(observation).not.toHaveTextContent('default 8 GB')
     expect(observation).not.toHaveTextContent('NOT a reason to delay')
     expect(screen.getByRole('link', { name: /etcd v3.5 system limits/ })).toHaveAttribute(

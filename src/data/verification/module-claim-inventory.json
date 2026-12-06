@@ -1368,7 +1368,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 303,
+      "line": 307,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1380,7 +1380,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 312,
+      "line": 316,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1392,7 +1392,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 321,
+      "line": 325,
       "field": "publicKeySize",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1404,7 +1404,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 330,
+      "line": 334,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1416,7 +1416,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 339,
+      "line": 343,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1428,7 +1428,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 348,
+      "line": 352,
       "field": "publicKeySize",
       "value": 2592,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1440,7 +1440,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 357,
+      "line": 361,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1452,7 +1452,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 366,
+      "line": 370,
       "field": "publicKeySize",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",

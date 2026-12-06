@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FRAMEWORK_PHASE_INTROS } from '@/data/frameworkPhaseIntros.generated'
 import type { PhaseId } from '@/data/frameworkPhases'
 
@@ -91,13 +92,13 @@ export function SimPhaseIntroModal({
           </p>
 
           {executiveSummary && (
-            <details className="rounded-lg border border-border p-3 text-[12.5px] text-muted-foreground">
-              <summary className="cursor-pointer font-semibold">
-                Framework context and exit gate
-              </summary>
-              <p className="mt-2">{intro.summary}</p>
+            <Expander
+              className="rounded-lg border border-border px-3 text-[12.5px] text-muted-foreground"
+              title="Framework context and exit gate"
+            >
+              <p className="mt-1">{intro.summary}</p>
               {intro.gate && <p className="mt-2">{intro.gate}</p>}
-            </details>
+            </Expander>
           )}
 
           {!executiveSummary && intro.gate && (

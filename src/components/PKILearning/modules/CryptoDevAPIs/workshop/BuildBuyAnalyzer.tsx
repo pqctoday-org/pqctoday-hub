@@ -8,6 +8,7 @@ import {
   type SourcingStrategy,
 } from '../data/buildBuyData'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   assessBuildBuy,
@@ -395,10 +396,11 @@ export const BuildBuyAnalyzer: React.FC = () => {
                 points.
               </p>
             )}
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-semibold">
-                Inspect selected answer contributions
-              </summary>
+            <Expander
+              compact
+              title="Inspect selected answer contributions"
+              className="mt-3 text-sm"
+            >
               <p className="my-2">
                 Each strategy starts at 5 points. Add the unchanged authored weights below.
               </p>
@@ -416,7 +418,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </details>
+            </Expander>
           </div>
         )}
       </div>

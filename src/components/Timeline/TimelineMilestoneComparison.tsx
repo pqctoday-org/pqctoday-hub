@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { eventLinkKey, timelineData, timelineEventPageUrl } from '@/data/timelineData'
 import { periodLabel } from '@/utils/timelinePeriod'
 import { BindingForcePill } from './TimelineRecordFacts'
@@ -171,15 +172,13 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
   )
   if (bare) return <div data-testid="timeline-comparison">{body}</div>
   return (
-    <details
+    <Expander
       open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="glass-panel my-4 p-3"
+      onOpenChange={setOpen}
+      title="Compare published milestones"
+      className="glass-panel border-b-0 my-4 px-3 py-1"
     >
-      <summary className="min-h-8 cursor-pointer font-semibold text-foreground">
-        Compare published milestones
-      </summary>
       {body}
-    </details>
+    </Expander>
   )
 }

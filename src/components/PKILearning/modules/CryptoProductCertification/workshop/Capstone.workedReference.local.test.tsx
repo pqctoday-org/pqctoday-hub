@@ -197,7 +197,7 @@ describe('read-only worked reference disclosures', () => {
     const moduleState = JSON.stringify(useModuleStore.getState())
     const stored = JSON.stringify({ ...localStorage })
     const reference = screen.getByTestId('capstone-reference-10')
-    const summary = reference.querySelector('summary') as HTMLElement
+    const summary = reference.querySelector('button[aria-expanded]') as HTMLElement
     fireEvent.click(summary)
     expect(
       within(reference).getByText(/Hub-authored fictional Orrin N7 example/)

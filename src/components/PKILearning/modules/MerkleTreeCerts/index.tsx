@@ -39,9 +39,9 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'ct-log',
-    title: 'Step 5: CT Log',
+    title: 'Step 5: Issuance Log',
     description:
-      'Simulate a Certificate Transparency log with ML-DSA-65 signing via SoftHSMv3 (NIST Level 3, configurable), consistency proofs, and misissuance detection.',
+      'Run an MTC issuance log: the CA signs checkpoints and subtrees with ML-DSA-65 via SoftHSMv3 (configurable), an external cosigner checks append-only growth before cosigning, and you prove consistency and spot altered entries.',
     icon: FileCheck,
   },
 ]

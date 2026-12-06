@@ -15,6 +15,7 @@ import { useCallback, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Play, Shield, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Expander } from '@/components/grammar'
 import {
   executeTpmCommandLarge,
   flushAllTransient,
@@ -593,17 +594,22 @@ export function AttestationPanel({ isWasmReady }: Props) {
             />
           </div>
 
-          <details className="mt-4">
-            <summary className="cursor-pointer text-xs font-mono text-muted-foreground hover:text-foreground">
-              show bytes ({result.attest.length} + {result.signature.length} +{' '}
-              {result.pubkey.length})
-            </summary>
+          <Expander
+            compact
+            className="mt-4"
+            title={
+              <span className="font-mono">
+                show bytes ({result.attest.length} + {result.signature.length} +{' '}
+                {result.pubkey.length})
+              </span>
+            }
+          >
             <div className="mt-3 space-y-3 font-mono text-xs">
               <HexBlock label="attest" bytes={result.attest} />
               <HexBlock label="signature" bytes={result.signature} />
               <HexBlock label="AK pubkey" bytes={result.pubkey} />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ import {
   type CertPathId,
 } from '../data/sharedData'
 import { SourceLink } from '../components/sections/CoreSections'
+import { Expander } from '@/components/grammar'
 
 const labels: Record<string, string> = {
   applies: 'Applies',
@@ -71,85 +72,84 @@ export function CapstoneWorkedReference({
             : [SHARED_SOURCES.ptsV5, SHARED_SOURCES.ptsListing, SHARED_SOURCES.kmo]
 
   return (
-    <details
+    <div
       className="rounded-lg border border-primary/20 bg-primary/5 p-3"
       data-testid={`capstone-reference-${artifact}`}
     >
-      <summary className="cursor-pointer text-sm font-semibold text-primary">
-        Worked reference and reasoning — artifact {artifact}
-      </summary>
-      <div className="mt-3 space-y-3 text-xs">
-        <p>
-          Hub-authored fictional Orrin N7 example · reference revision {CAPSTONE_REFERENCE.revision}
-          . Compare decisions and reasoning; this reference does not fill your answers, grade them
-          or establish certification.
-        </p>
-        {artifact >= 3 && artifact <= 6 && (
-          <div>
-            <p className="font-semibold">Worked assumptions — {PATH_LABEL[path]}</p>
-            <ul className="list-disc space-y-1 pl-4">
-              {CAPSTONE_REFERENCE.assumptions.map((assumption) => (
-                <li key={assumption}>{assumption}</li>
+      <Expander compact title={`Worked reference and reasoning — artifact ${artifact}`}>
+        <div className="mt-3 space-y-3 text-xs">
+          <p>
+            Hub-authored fictional Orrin N7 example · reference revision{' '}
+            {CAPSTONE_REFERENCE.revision}. Compare decisions and reasoning; this reference does not
+            fill your answers, grade them or establish certification.
+          </p>
+          {artifact >= 3 && artifact <= 6 && (
+            <div>
+              <p className="font-semibold">Worked assumptions — {PATH_LABEL[path]}</p>
+              <ul className="list-disc space-y-1 pl-4">
+                {CAPSTONE_REFERENCE.assumptions.map((assumption) => (
+                  <li key={assumption}>{assumption}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <dl className="space-y-3">
+            {fields.map((field) => (
+              <div key={field.cell} data-reference-cell={field.cell}>
+                <dt className="font-semibold">
+                  {fieldLabel(field.cell)}
+                  {field.required ? '' : ' (context)'}
+                </dt>
+                <dd className="whitespace-pre-line">
+                  {(Array.isArray(field.answer) ? field.answer : [field.answer])
+                    .map(
+                      (answer) =>
+                        (field.cell.startsWith('eidas.links.')
+                          ? EIDAS_LINKS.find(
+                              (link) => link.id === field.cell.split('.')[2]
+                            )?.options.find((option) => option.id === answer)?.label
+                          : undefined) ??
+                        labels[answer] ??
+                        ANCHOR_SCENARIO.components.find((component) => component.id === answer)
+                          ?.label ??
+                        answer
+                    )
+                    .join('; ')}
+                </dd>
+                <dd className="mt-1 text-muted-foreground">
+                  <strong>Why:</strong> {field.why}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {artifact === 1 && (
+            <ul className="space-y-2">
+              {CAPSTONE_BOUNDARY_DECISIONS.map((decision) => (
+                <li key={decision.cell} data-boundary-reference={decision.cell}>
+                  <strong>
+                    {decision.lens.toUpperCase()} ·{' '}
+                    {ANCHOR_SCENARIO.components.find((c) => c.id === decision.component)?.label}:{' '}
+                    {decision.selected ? 'Inside' : 'Outside'}
+                  </strong>
+                  <p>{decision.why}</p>
+                  <p className="text-muted-foreground">If changed: {decision.contrary}</p>
+                </li>
               ))}
             </ul>
-          </div>
-        )}
-        <dl className="space-y-3">
-          {fields.map((field) => (
-            <div key={field.cell} data-reference-cell={field.cell}>
-              <dt className="font-semibold">
-                {fieldLabel(field.cell)}
-                {field.required ? '' : ' (context)'}
-              </dt>
-              <dd className="whitespace-pre-line">
-                {(Array.isArray(field.answer) ? field.answer : [field.answer])
-                  .map(
-                    (answer) =>
-                      (field.cell.startsWith('eidas.links.')
-                        ? EIDAS_LINKS.find(
-                            (link) => link.id === field.cell.split('.')[2]
-                          )?.options.find((option) => option.id === answer)?.label
-                        : undefined) ??
-                      labels[answer] ??
-                      ANCHOR_SCENARIO.components.find((component) => component.id === answer)
-                        ?.label ??
-                      answer
-                  )
-                  .join('; ')}
-              </dd>
-              <dd className="mt-1 text-muted-foreground">
-                <strong>Why:</strong> {field.why}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {artifact === 1 && (
-          <ul className="space-y-2">
-            {CAPSTONE_BOUNDARY_DECISIONS.map((decision) => (
-              <li key={decision.cell} data-boundary-reference={decision.cell}>
-                <strong>
-                  {decision.lens.toUpperCase()} ·{' '}
-                  {ANCHOR_SCENARIO.components.find((c) => c.id === decision.component)?.label}:{' '}
-                  {decision.selected ? 'Inside' : 'Outside'}
-                </strong>
-                <p>{decision.why}</p>
-                <p className="text-muted-foreground">If changed: {decision.contrary}</p>
-              </li>
+          )}
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            Basis for comparison:{' '}
+            {sources.map((source) => (
+              <SourceLink key={source.id} source={source} />
             ))}
-          </ul>
-        )}
-        <p className="flex flex-wrap gap-x-3 gap-y-1">
-          Basis for comparison:{' '}
-          {sources.map((source) => (
-            <SourceLink key={source.id} source={source} />
-          ))}
-        </p>
-        <p className="text-muted-foreground">
-          In your production tools, inspect the named product, version, configuration and evidence
-          behind each claim. A sample answer or a completed field does not verify that deployed
-          scope.
-        </p>
-      </div>
-    </details>
+          </p>
+          <p className="text-muted-foreground">
+            In your production tools, inspect the named product, version, configuration and evidence
+            behind each claim. A sample answer or a completed field does not verify that deployed
+            scope.
+          </p>
+        </div>
+      </Expander>
+    </div>
   )
 }

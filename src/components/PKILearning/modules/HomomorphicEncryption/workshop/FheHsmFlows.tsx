@@ -18,6 +18,7 @@ import {
   Share2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   DATA_STATE_LABELS,
   ENGINE_STATUS_LABELS,
@@ -152,10 +153,11 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             </Button>
           ))}
         </div>
-        <details open={idx >= 2}>
-          <summary className="cursor-pointer text-xs font-semibold text-primary">
-            Specialist comparisons ({FHE_HSM_FLOWS.length - 2})
-          </summary>
+        <Expander
+          compact
+          defaultOpen={idx >= 2}
+          title={`Specialist comparisons (${FHE_HSM_FLOWS.length - 2})`}
+        >
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {FHE_HSM_FLOWS.slice(2).map((f, offset) => {
               const i = offset + 2
@@ -183,7 +185,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               )
             })}
           </div>
-        </details>
+        </Expander>
       </div>
 
       <div className={`glass-panel p-3 sm:p-5 space-y-4 border ${flow.borderClass}`}>

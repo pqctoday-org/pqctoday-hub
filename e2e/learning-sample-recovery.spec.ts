@@ -85,14 +85,14 @@ for (const width of [1280, 390]) {
       // The practice box lives in the Learn module; the Business tool page no longer carries it.
       await page.goto('/learn/secrets-management-pqc?tab=workshop&step=1')
       const sample = page
-        .locator('details')
+        .locator('[data-fixed-line="expander"]')
         .filter({
           has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
             exact: true,
           }),
         })
         .last()
-      await sample.locator('summary').first().click()
+      await sample.locator(':scope > button[aria-expanded]').first().click()
       await sample.getByLabel('Migration completion year').fill('')
       await sample.getByRole('button', { name: 'Evaluate the fictional scenario' }).click()
       await expect(sample.getByRole('alert')).toContainText('whole completion year')
@@ -135,9 +135,9 @@ for (const width of [1280, 390]) {
     }) => {
       await page.goto('/learn/cc-eucc-certification?tab=workshop&step=0')
       const sample = page
-        .locator('details')
+        .locator('[data-fixed-line="expander"]')
         .filter({ has: page.getByText('Read the exact Security Target scope', { exact: true }) })
-      await sample.locator('summary').click()
+      await sample.locator(':scope > button[aria-expanded]').click()
       await sample.getByLabel('Supported', { exact: true }).check()
       await sample.getByRole('button', { name: 'Check interpretation' }).click()
       await expect(sample.getByRole('status')).toContainText('Review the scope.')
@@ -184,9 +184,9 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 850 })
     await page.goto('/learn/cc-eucc-certification?tab=workshop&step=0')
     const sample = page
-      .locator('details')
+      .locator('[data-fixed-line="expander"]')
       .filter({ has: page.getByText('Read the exact Security Target scope', { exact: true }) })
-    await sample.locator('summary').click()
+    await sample.locator(':scope > button[aria-expanded]').click()
     await sample.getByRole('button', { name: 'Example 12' }).click()
     await expect(sample).toContainText('15.25.19744.00')
     await sample.getByLabel('Not established by the reviewed evidence').check()

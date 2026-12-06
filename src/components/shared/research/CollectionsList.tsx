@@ -9,6 +9,7 @@ import { useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSaveArtifact } from '@/components/BusinessCenter/architecturePack/saveArtifact'
 import type { ExecutiveDocument } from '@/services/storage/types'
@@ -43,16 +44,20 @@ export const CollectionsList: FC = () => {
   return (
     <ul className="space-y-2" data-testid="collections-list">
       {collections.map(({ doc, collection }) => (
-        <li key={doc.id} className="rounded-lg border border-border bg-background/50">
-          <details>
-            <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2 text-sm">
-              <span className="font-semibold text-foreground">{collection.name}</span>
-              <span className="text-[11px] text-muted-foreground">
-                {collection.entries.length} record{collection.entries.length === 1 ? '' : 's'} ·{' '}
-                {doc.approvalStatus ?? 'draft'}
+        <li key={doc.id} className="rounded-lg border border-border bg-background/50 px-3">
+          <Expander
+            className="border-b-0"
+            title={
+              <span className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold text-foreground">{collection.name}</span>
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  {collection.entries.length} record{collection.entries.length === 1 ? '' : 's'} ·{' '}
+                  {doc.approvalStatus ?? 'draft'}
+                </span>
               </span>
-            </summary>
-            <div className="space-y-2 px-3 pb-3">
+            }
+          >
+            <div className="space-y-2 pb-1">
               {collection.entries.length === 0 ? (
                 <p className="text-xs text-muted-foreground">This collection is empty.</p>
               ) : (
@@ -137,7 +142,7 @@ export const CollectionsList: FC = () => {
                 </Button>
               )}
             </div>
-          </details>
+          </Expander>
         </li>
       ))}
     </ul>

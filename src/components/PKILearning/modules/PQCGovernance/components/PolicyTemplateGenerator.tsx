@@ -16,6 +16,7 @@ import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
 import type { ArtifactSection } from '@/components/PKILearning/common/executive'
 import { OptionTile } from '@/components/common/OptionTile'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FileText, KeyRound, Building2, CalendarClock } from 'lucide-react'
 import type { RACIOutput, PolicyOutput } from '../types'
 import type { ExecutiveDocument } from '@/services/storage/types'
@@ -1088,10 +1089,10 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
           )}
         </div>
         {activeRuleDraft.originalPolicySnapshot && (
-          <details className="rounded-lg border border-border p-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Original policy snapshot (read-only)
-            </summary>
+          <Expander
+            title="Original policy snapshot (read-only)"
+            className="rounded-lg border border-border px-3"
+          >
             <p className="text-xs text-muted-foreground my-2">
               The loaded document did not record editable rule inputs. This snapshot preserves its
               original rendered text; these are not recovered editable rules.
@@ -1099,7 +1100,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
             <pre className="whitespace-pre-wrap break-words text-xs">
               {activeRuleDraft.originalPolicySnapshot.data}
             </pre>
-          </details>
+          </Expander>
         )}
         {preservingLegacyRules ? (
           <div className="space-y-2">

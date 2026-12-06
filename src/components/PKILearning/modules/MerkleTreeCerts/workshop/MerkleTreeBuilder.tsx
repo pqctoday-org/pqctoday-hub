@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react'
-import { Plus, TreePine, Loader2, Trash2, Info, AlertTriangle } from 'lucide-react'
+import { Plus, TreePine, Loader2, Trash2, Info } from 'lucide-react'
 import { ToolOutput } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -107,8 +107,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       issuer: 'MTC Authority',
       algorithm: newAlgo,
       publicKeySize: algoInfo.keySize,
-      notBefore: '2026-01-01',
-      notAfter: '2026-03-01',
+      // Seven-day validity, as in the samples (draft §6.5 assumes short lifetimes)
+      notBefore: '2026-12-01',
+      notAfter: '2026-12-08',
     }
     setCerts((prev) => [...prev, cert])
     setNewSubject('')
@@ -220,8 +221,11 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const stats = useMemo(() => {
     if (!levels) return null
     const depth = levels.length - 1
+    // Longest proof in this tree: leaves on a short right edge need fewer hashes.
     const proofBytes = depth * 32
-    const chainSigBytes = 2420 * 3 // 3× ML-DSA-44 signatures
+    // The proof replaces the two certificate signatures (leaf and intermediate).
+    // The server's CertificateVerify signature is still sent with an MTC.
+    const chainSigBytes = 2420 * 2 // 2× ML-DSA-44 certificate signatures
     const reductionPercent = Math.round(((chainSigBytes - proofBytes) / chainSigBytes) * 100)
     return { depth, leafCount: levels[0].length, proofBytes, chainSigBytes, reductionPercent }
   }, [levels])
@@ -233,8 +237,8 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         <p className="text-sm text-muted-foreground">
           Add certificate leaves, then build the tree to see SHA-256 hashes computed at each level.
           Tap (or hover, or focus with the keyboard and press Enter) on any node to see its full
-          hash. For non-power-of-two sample sizes, this visualization duplicates the last leaf. RFC
-          9162 logs use an unbalanced construction instead, so their roots are not interchangeable.
+          hash. Any number of leaves works: like an MTC issuance log (RFC 9162), the tree is not
+          padded, so with an odd count the right edge is shorter.
         </p>
       </div>
 
@@ -425,7 +429,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                           role="button"
                           tabIndex={0}
                           aria-expanded={isHovered}
-                          aria-label={`${node.label} — ${isHovered ? node.hash : 'show full hash'}`}
+                          aria-label={`${node.label}${node.carried ? ' (carried up)' : ''} — ${isHovered ? node.hash : 'show full hash'}`}
                           className={`relative px-2 py-1.5 rounded text-[10px] font-mono border transition-all cursor-pointer ${
                             isRoot
                               ? 'bg-accent/20 text-accent border-accent/50 font-bold'
@@ -444,7 +448,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                           }}
                         >
                           <div className="text-[9px] text-muted-foreground mb-0.5">
-                            {node.label}
+                            {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
                           {/* Tooltip showing full hash */}
@@ -476,24 +480,20 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
             </p>
           </div>
 
-          {/* Padding notice — shown when cert count is not a power of two */}
-          {levels[0].length > certs.length && (
-            <div className="mt-3 bg-warning/5 rounded-lg p-3 border border-warning/20 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-warning">
-                <AlertTriangle size={12} className="shrink-0" />
-                Padding added ({levels[0].length - certs.length} duplicate{' '}
-                {levels[0].length - certs.length === 1 ? 'leaf' : 'leaves'})
+          {/* Uneven-tree notice — shown when a level had a node with no partner */}
+          {levels.some((level) => level.some((node) => node.carried)) && (
+            <div className="mt-3 bg-primary/5 rounded-lg p-3 border border-primary/20 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                <Info size={12} className="shrink-0" />
+                Uneven tree: {certs.length} leaves, no padding
               </div>
               <p className="text-[10px] text-muted-foreground">
-                Binary Merkle trees require a power-of-two leaf count. This demo pads by duplicating
-                the last leaf until the count reaches {levels[0].length}. The actual{' '}
-                <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> spec (and RFC
-                9162) instead uses an{' '}
-                <strong className="text-foreground">unbalanced binary tree</strong> via a recursive
-                split at <span className="font-mono">k = largest power of 2 &lt; n</span>. For
-                non-power-of-two leaf counts the two approaches produce{' '}
-                <strong className="text-foreground">different root hashes</strong>. Use a
-                power-of-two count (2, 4, 8, 16 …) for spec-accurate results.
+                When a level has an odd number of nodes, the last one has no partner. It is carried
+                up unchanged (marked &uarr;) instead of being hashed with a copy of itself. This is
+                the Merkle tree of RFC 9162 that{' '}
+                <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> uses for its
+                issuance logs, so the root here is the one a real log would publish. Proofs for
+                leaves on the short right edge need fewer sibling hashes.
               </p>
             </div>
           )}
@@ -548,14 +548,14 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
             </div>
             <div className="bg-background rounded-lg p-3 border border-success/30 text-center">
               <div className="text-lg font-bold text-success">{formatBytes(stats.proofBytes)}</div>
-              <div className="text-[10px] text-muted-foreground">Inclusion Proof</div>
+              <div className="text-[10px] text-muted-foreground">Longest Inclusion Proof</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-destructive/30 text-center">
               <div className="text-lg font-bold text-destructive">
                 {formatBytes(stats.chainSigBytes)}
               </div>
               <div className="text-[10px] text-muted-foreground">
-                3&times; ML-DSA-44 Sigs (sig bytes only)
+                2&times; ML-DSA-44 certificate sigs
               </div>
             </div>
           </div>
@@ -575,7 +575,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-20 shrink-0">3&times; Sigs</span>
+              <span className="text-[10px] text-muted-foreground w-20 shrink-0">2&times; Sigs</span>
               <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                 <div className="h-full bg-destructive/60 rounded-full" style={{ width: '100%' }} />
               </div>
@@ -586,10 +586,11 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
           </div>
 
           <p className="text-[10px] text-muted-foreground mt-2">
-            Comparing signature bytes only. The full chain also includes public keys, SCTs, and
-            metadata &mdash; see Step 4 for a complete breakdown.{' '}
-            <strong className="text-success">{stats.reductionPercent}% smaller</strong> than 3
-            individual ML-DSA-44 signatures alone.
+            The proof stands in for the two certificate signatures of a leaf-plus-intermediate
+            chain; the server&apos;s CertificateVerify signature is still sent either way. Public
+            keys, SCTs and metadata are left out here &mdash; see Step 4 for the full breakdown.{' '}
+            <strong className="text-success">{stats.reductionPercent}% smaller</strong> than those
+            two ML-DSA-44 signatures.
           </p>
         </div>
       )}

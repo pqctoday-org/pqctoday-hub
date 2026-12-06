@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { Expander, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
@@ -628,10 +628,10 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         ]}
       />
 
-      <details className="glass-panel p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          Inspect symmetric, hash and post-quantum entries
-        </summary>
+      <Expander
+        title="Inspect symmetric, hash and post-quantum entries"
+        className="glass-panel px-4"
+      >
         <dl className="mt-3 space-y-3 text-sm">
           {otherAlgorithms.map((algorithm) => (
             <div key={algorithm.name}>
@@ -648,7 +648,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         >
           NIST IR 8547, Table 1 and Section 4.1.3
         </a>
-      </details>
+      </Expander>
 
       {/* Algorithms Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

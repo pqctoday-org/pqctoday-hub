@@ -180,7 +180,7 @@ export const GanttDetailPopover = ({
                 {/* Badge and Title */}
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                   <div
-                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider text-black flex-shrink-0"
+                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider text-primary-foreground flex-shrink-0"
                     style={{ backgroundColor: colors.start }}
                   >
                     {phase.phase}

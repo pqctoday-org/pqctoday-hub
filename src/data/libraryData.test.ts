@@ -812,7 +812,7 @@ describe('libraryData revision collapse (real data)', () => {
     const surv = libraryData.find((i) => i.referenceId === 'draft-ietf-plants-merkle-tree-certs')!
     expect(surv.priorRevisions?.length ?? 0).toBeGreaterThanOrEqual(2)
     expect(surv.downloadUrl).toBe(
-      'https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-08'
+      'https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09'
     )
     expect(surv.lastVerified).toBe('2026-11-18')
     expect(surv.documentStatus).toContain('not an RFC')

@@ -20,6 +20,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Trophy, ShieldCheck, LayoutDashboard, CalendarClock, Users, FileDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { readTrapTally, remediation, phaseName } from './simTrapTally'
 import { personaDebrief, completionTypeNote } from '@/simulation/personaDebrief'
@@ -190,10 +191,11 @@ export function SimRunComplete({
                   On-time <b>{score.onTimeScore}</b>
                 </div>
               </div>
-              <details className="mt-2 text-[11px] text-foreground/70">
-                <summary className="cursor-pointer font-semibold text-foreground/80">
-                  How scoring works
-                </summary>
+              <Expander
+                compact
+                className="mt-2 text-[11px] text-foreground/70"
+                title="How scoring works"
+              >
                 <p className="mt-1 leading-snug">
                   Each sub-score starts at 100: Pace loses {PACE_POINTS_PER_QUARTER_OVER_PAR} points
                   per quarter over par ({score.parQuarters} quarters for this difficulty),
@@ -202,7 +204,7 @@ export function SimRunComplete({
                   their deadline year. The grade is the average: A ≥ {GRADE_THRESHOLDS.A} · B ≥{' '}
                   {GRADE_THRESHOLDS.B} · C ≥ {GRADE_THRESHOLDS.C} · below that, D.
                 </p>
-              </details>
+              </Expander>
             </div>
           )}
 

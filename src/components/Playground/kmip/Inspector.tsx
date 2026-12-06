@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Boxes, Server, Database, Download, ScanSearch, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type {
   KmipObject,
   AuditEvent,
@@ -320,7 +321,7 @@ function EngineKeyAttrModal({
   return createPortal(
     <div
       role="presentation"
-      className="fixed inset-0 embed-backdrop bg-black/60 flex items-center justify-center z-[100] p-4"
+      className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-[100] p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
@@ -396,14 +397,15 @@ function WirePanel({ result, lastSpec }: { result: OpResult | null; lastSpec: Op
       )}
       <WireTreeView root={result?.responseTree ?? null} />
       {result?.responseWireHex && (
-        <details className="mt-2">
-          <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-            Raw bytes (hex) — the {result.responseWireLen} B exactly as they came off the wire
-          </summary>
+        <Expander
+          compact
+          className="mt-2"
+          title={`Raw bytes (hex) — the ${result.responseWireLen} B exactly as they came off the wire`}
+        >
           <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-border bg-muted/20 p-2 text-[10px] font-mono break-all whitespace-pre-wrap text-foreground">
             {result.responseWireHex}
           </pre>
-        </details>
+        </Expander>
       )}
     </>
   )

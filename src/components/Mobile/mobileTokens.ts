@@ -57,12 +57,10 @@ export const mobileNavTab = cva(
 )
 
 /**
- * Sheet scrim. Deliberately literal black, not a token — matches the
- * existing `bg-black/60` overlay MainLayout.tsx's current mobile "More"
- * sheet already uses (a screen-darkening scrim reads correctly in both
- * themes without varying by theme, unlike foreground/background colors).
+ * Sheet scrim — uses the semantic `--scrim` overlay token so it adapts
+ * cleanly across light and dark themes.
  */
-export const mobileSheetOverlay = 'fixed inset-0 z-overlay bg-black/60'
+export const mobileSheetOverlay = 'fixed inset-0 z-overlay bg-scrim/60'
 
 /** Sheet panel chrome, shared by every sheet in the mobile layer. */
 export const mobileSheetPanel =

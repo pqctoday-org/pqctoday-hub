@@ -87,7 +87,30 @@ export interface PageHeaderProps {
   className?: string
   /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
   headingId?: string
+  /**
+   * `compact` (a canvas page, see `CANVAS_STAGE`): on a phone the eyebrow and the summary are not
+   * drawn, so the stage below gets the height; the title, count chip and For-you line stay. Put
+   * the summary's words where the page explains itself (its About panel). Default `full`.
+   */
+  phone?: 'full' | 'compact'
 }
+
+/**
+ * The stage of a canvas page (a 3D graph, a scene): it fills the height under the header and never
+ * drops below 70 % of the screen (and 18 rem), so a short or landscape phone still gets a usable
+ * canvas; the page scrolls to reach it. The stage is `relative`: pin the canvas host inside it with
+ * `absolute inset-0` (a percentage height cannot resolve against a min-height). Pair it with
+ * `PageHeader phone="compact"`, inside `CANVAS_PAGE_COLUMN`.
+ */
+export const CANVAS_STAGE = 'relative min-h-[max(70dvh,18rem)] flex-1'
+
+/**
+ * The column of a canvas page: the header, then `CANVAS_STAGE`. It scrolls itself rather than
+ * overflowing into the site's scroll area: its box ends above the phone's fixed bottom bar, so
+ * controls pinned to the bottom of the stage can always be scrolled into view (overflow out of a
+ * full-height page cannot be scrolled clear of that bar).
+ */
+export const CANVAS_PAGE_COLUMN = 'flex h-full w-full flex-col overflow-y-auto'
 
 export function PageHeader({
   breadcrumb,
@@ -106,8 +129,10 @@ export function PageHeader({
   takeaway,
   className,
   headingId,
+  phone = 'full',
 }: PageHeaderProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h1'
+  const phoneHidden = phone === 'compact' ? 'max-md:hidden' : undefined
   const inRouter = useInRouterContext()
   return (
     <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
@@ -161,7 +186,7 @@ export function PageHeader({
         </nav>
       )}
       {mark && <div className="mb-1">{mark}</div>}
-      {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
+      {eyebrow && <p className={cn('type-eyebrow text-heading -mb-1', phoneHidden)}>{eyebrow}</p>}
       {count || titleAside ? (
         <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -202,11 +227,11 @@ export function PageHeader({
       )}
       {summary && actions ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="type-body text-muted-foreground">{summary}</p>
+          <p className={cn('type-body text-muted-foreground', phoneHidden)}>{summary}</p>
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
         </div>
       ) : summary ? (
-        <p className="type-body text-muted-foreground">{summary}</p>
+        <p className={cn('type-body text-muted-foreground', phoneHidden)}>{summary}</p>
       ) : actions ? (
         <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
       ) : null}

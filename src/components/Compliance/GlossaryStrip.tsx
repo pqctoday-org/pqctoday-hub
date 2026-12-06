@@ -34,15 +34,13 @@ function Chip({ name, swatch, def }: ChipProps) {
 }
 
 /**
- * Colours are hard-coded (not Tailwind tokens) so they can be referenced
- * verbatim from the type-facet swatch. If your design tokens change, edit
- * both this file and `LandscapeTypeFacet.tsx`.
+ * Semantic theme tokens for each compliance artefact type swatch.
  */
 export const TYPE_COLOURS = {
-  bodies: '#c79bff',
-  standards: '#7aa2ff',
-  certifications: '#5fd49a',
-  regulations: '#f3b760',
+  bodies: 'hsl(var(--tertiary))',
+  standards: 'hsl(var(--info))',
+  certifications: 'hsl(var(--success))',
+  regulations: 'hsl(var(--warning))',
 } as const
 
 export function GlossaryStrip() {

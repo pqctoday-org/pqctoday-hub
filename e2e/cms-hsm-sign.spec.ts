@@ -78,8 +78,11 @@ async function waitForProviderInit(page: Page): Promise<string> {
  * innerText of the first <pre> child.
  */
 async function expandDetailsAndReadPre(page: Page, summaryText: string): Promise<string> {
-  const details = page.locator('details').filter({ hasText: summaryText }).first()
-  await details.locator('summary').click()
+  const details = page
+    .locator('[data-fixed-line="expander"]')
+    .filter({ hasText: summaryText })
+    .first()
+  await details.locator(':scope > button[aria-expanded]').click()
   await details.locator('pre').first().waitFor({ state: 'visible', timeout: 15_000 })
   return details.locator('pre').first().innerText()
 }
@@ -209,12 +212,12 @@ test.describe('S/MIME Workshop — CMS sign+verify and encrypt+decrypt (P0 KAT)'
     let workerLogs = ''
     try {
       const logsDetails = page
-        .locator('details')
+        .locator('[data-fixed-line="expander"]')
         .filter({ hasText: /Worker logs/ })
         .first()
       const isPresent = await logsDetails.count()
       if (isPresent > 0) {
-        await logsDetails.locator('summary').click()
+        await logsDetails.locator(':scope > button[aria-expanded]').click()
         await logsDetails.locator('pre').first().waitFor({ state: 'visible', timeout: 30_000 })
         workerLogs = await logsDetails.locator('pre').first().innerText()
       }

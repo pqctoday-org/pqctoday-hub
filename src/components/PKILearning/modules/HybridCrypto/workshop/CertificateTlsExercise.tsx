@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import {
   runCertificateTlsExercise,
@@ -228,21 +229,21 @@ export function CertificateTlsExercise() {
             </p>
           </div>
           {evidence.checks.map((c) => (
-            <details key={c.label} className="text-sm">
-              <summary>
-                {c.passed ? 'Passed' : 'Failed'} — {c.label}
-              </summary>
+            <Expander
+              key={c.label}
+              compact
+              title={`${c.passed ? 'Passed' : 'Failed'} — ${c.label}`}
+              className="text-sm"
+            >
               <pre className="whitespace-pre-wrap break-all text-xs p-2">{c.detail}</pre>
-            </details>
+            </Expander>
           ))}
           {evidence.certificates.map((cert) => (
-            <details key={cert.label}>
-              <summary className="text-sm">Inspect {cert.label}</summary>
+            <Expander key={cert.label} compact title={`Inspect ${cert.label}`}>
               <pre className="overflow-x-auto text-xs p-2">{cert.pem}</pre>
-            </details>
+            </Expander>
           ))}
-          <details>
-            <summary className="text-sm">Inspect handshake traces</summary>
+          <Expander compact title="Inspect handshake traces">
             <pre className="text-xs whitespace-pre-wrap break-all p-2">
               {JSON.stringify(
                 evidence.runs.map(({ label, trace }) => ({ label, trace })),
@@ -250,7 +251,7 @@ export function CertificateTlsExercise() {
                 2
               )}
             </pre>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm">

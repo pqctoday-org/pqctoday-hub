@@ -31,6 +31,7 @@ import { Play, Loader2, Download, Save, Upload, Trash2, X, Pencil } from 'lucide
 import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
+import { Expander } from '@/components/grammar'
 import { useHsmContext, type EngineMode } from '../../hsm/HsmContext'
 import { ensureDevSlot, ensureDevSlotSession, DEV_SLOT_LABEL } from './devSlot'
 import { discoverHsmObjectsOnSession } from '../../keystore/discoverHsmObjects'
@@ -781,12 +782,14 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
               </pre>
             </div>
           )}
-          <details>
-            <summary>
-              {attempt.inputs.detached && attemptIsCurrent
+          <Expander
+            compact
+            title={
+              attempt.inputs.detached && attemptIsCurrent
                 ? 'Original inputs and submitted code'
-                : 'Original inputs, submitted code and output'}
-            </summary>
+                : 'Original inputs, submitted code and output'
+            }
+          >
             <p>
               Template origin: {attempt.inputs.templateName ?? 'not established'}; template
               explanations require unchanged generated steps.
@@ -798,7 +801,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
                 {[attempt.stdout, attempt.stderr].filter(Boolean).join('\n')}
               </pre>
             )}
-          </details>
+          </Expander>
         </section>
       )}
 

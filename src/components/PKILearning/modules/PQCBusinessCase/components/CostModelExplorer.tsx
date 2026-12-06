@@ -22,7 +22,7 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { ChartPanel, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { ChartPanel, Expander, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
@@ -420,10 +420,7 @@ export const CostModelExplorer: React.FC<{
       </div>
 
       {/* Animated Monte-Carlo detail */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer">
-          Monte Carlo, run live
-        </summary>
+      <Expander title="Monte Carlo, run live" defaultOpen className="glass-panel px-4">
         <div className="mt-4 space-y-3">
           <p className="text-xs text-muted-foreground">
             The probabilistic lens doesn&apos;t give a number — it gives a distribution. Run it and
@@ -484,7 +481,7 @@ export const CostModelExplorer: React.FC<{
             </section>
           )}
         </div>
-      </details>
+      </Expander>
 
       {/* Bridge to the rest of the workshop */}
       <div className="bg-muted/50 rounded-lg p-3 border border-border">

@@ -12,6 +12,7 @@
 //                        cross-plane audit trail every op emits.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import {
   Cpu,
   KeyRound,
@@ -428,6 +429,7 @@ export function KmipPlaygroundView() {
    * policies by scripts/build-kmip-wasm.sh, so it always matches the shipped
    * policy set. Fetched lazily on first open. */
   const [guideOpen, setGuideOpen] = useState(false)
+  const guideModalRef = useFocusTrap(guideOpen)
   const [guideMd, setGuideMd] = useState<string | null>(null)
   const openGuide = () => {
     setGuideOpen(true)
@@ -1685,11 +1687,12 @@ export function KmipPlaygroundView() {
           {/* Decorative click-to-dismiss backdrop; not a tab stop — keyboard
               users dismiss via Escape (handled above) or the close button. */}
           <div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-scrim/60"
             aria-hidden="true"
             onClick={() => setGuideOpen(false)}
           />
           <div
+            ref={guideModalRef}
             className="relative flex h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
             role="dialog"
             aria-modal="true"

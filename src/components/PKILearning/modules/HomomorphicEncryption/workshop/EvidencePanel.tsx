@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ExternalLink, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useIsEmbedded } from '@/embed/EmbedProvider'
 import { useModalPosition } from '@/hooks/useModalPosition'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
@@ -53,7 +54,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
               onClose()
             }}
             aria-hidden="true"
-            className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 embed-backdrop bg-black/60 backdrop-blur-sm`}
+            className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 embed-backdrop bg-scrim/60 backdrop-blur-sm`}
             style={{ zIndex: 10000 }}
           />
           <div
@@ -137,12 +138,13 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
               <p className="text-[11px] text-muted-foreground leading-relaxed">{model.method}</p>
 
               {model.notes && (
-                <details className="text-[11px] text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-foreground/80">
-                    Notes on how this run was set up
-                  </summary>
+                <Expander
+                  compact
+                  title="Notes on how this run was set up"
+                  className="text-[11px] text-muted-foreground"
+                >
                   <p className="mt-1 leading-relaxed">{model.notes}</p>
-                </details>
+                </Expander>
               )}
 
               <div className="border-t border-border pt-2 text-[11px] text-muted-foreground space-y-1">
@@ -161,8 +163,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
                   {model.files.length > 1 && ` and ${model.files.length - 1} more below`}
                 </p>
                 {model.files.length > 1 && (
-                  <details>
-                    <summary className="cursor-pointer">All {model.files.length} files</summary>
+                  <Expander compact title={`All ${model.files.length} files`}>
                     <ul className="mt-1 space-y-0.5">
                       {model.files.map((a) => (
                         <li key={a.name}>
@@ -178,7 +179,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
                         </li>
                       ))}
                     </ul>
-                  </details>
+                  </Expander>
                 )}
               </div>
             </motion.div>

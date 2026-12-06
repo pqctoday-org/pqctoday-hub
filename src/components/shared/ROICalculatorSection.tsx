@@ -401,12 +401,11 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
     onSummaryChange(computed)
   }, [computed, onSummaryChange])
 
-  // Resolve CSS vars for Recharts (runs after mount, safe in component body)
-  const style = getComputedStyle(document.documentElement)
-  const primaryColor = `hsl(${style.getPropertyValue('--primary').trim()})`
-  const successColor = `hsl(${style.getPropertyValue('--success') || '142 71% 45%'})`
-  const destructiveColor = `hsl(${style.getPropertyValue('--destructive').trim()})`
-  const accentColor = `hsl(${style.getPropertyValue('--accent').trim()})`
+  // Semantic CSS vars for Recharts (adapts automatically to light/dark theme)
+  const primaryColor = 'hsl(var(--primary))'
+  const successColor = 'hsl(var(--success))'
+  const destructiveColor = 'hsl(var(--destructive))'
+  const accentColor = 'hsl(var(--accent))'
 
   const chartData = [
     { name: 'Migration Cost', value: computed.migrationCost, fill: destructiveColor },
@@ -651,7 +650,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
             <XAxis
               dataKey="name"
               tick={{
-                fill: `hsl(${style.getPropertyValue('--muted-foreground').trim()})`,
+                fill: 'hsl(var(--muted-foreground))',
                 fontSize: 11,
               }}
               axisLine={false}
@@ -660,7 +659,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
             <YAxis
               tickFormatter={formatUSD}
               tick={{
-                fill: `hsl(${style.getPropertyValue('--muted-foreground').trim()})`,
+                fill: 'hsl(var(--muted-foreground))',
                 fontSize: 11,
               }}
               axisLine={false}

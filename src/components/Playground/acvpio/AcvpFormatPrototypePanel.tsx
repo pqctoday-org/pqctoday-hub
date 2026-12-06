@@ -15,6 +15,7 @@ import { useRef, useState } from 'react'
 import { AlertTriangle, Download, FileJson, Loader2, Play, Trash2, Upload } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { getSoftHSMCppModule, getSoftHSMRustModule, SOFTHSM_PRODUCT_VERSION } from '@/wasm/softhsm'
 import { createPkcs11Engine } from '@/services/acvp/engine'
 import {
@@ -366,10 +367,10 @@ export const AcvpFormatPrototypePanel = ({
                 : 'This prompt is not one of the pinned public samples; there is no local expected answer — only an ACVTS session can issue a verdict.'}
             </p>
             {unsupportedRows.length > 0 && (
-              <details>
-                <summary className="cursor-pointer text-foreground">
-                  Unsupported ({summary.unsupported}) — why each was left out
-                </summary>
+              <Expander
+                compact
+                title={`Unsupported (${summary.unsupported}) — why each was left out`}
+              >
                 <ul className="mt-1 space-y-1 pl-4">
                   {unsupportedRows.map((u, i) => (
                     <li key={i}>
@@ -389,7 +390,7 @@ export const AcvpFormatPrototypePanel = ({
                     rather than one that could never match NIST&rsquo;s value.
                   </p>
                 )}
-              </details>
+              </Expander>
             )}
             {errorCases.length > 0 && (
               <ul className="space-y-0.5 pl-4 text-status-error">

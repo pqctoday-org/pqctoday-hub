@@ -491,7 +491,7 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
       status={frame.status ?? (cols.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'records to compare'}
     >
-      <div className="overflow-x-auto">
+      <div data-block="compare" className="overflow-x-auto">
         <table className="w-full type-small">
           <thead>
             <tr>

@@ -711,7 +711,7 @@ describe('useModuleStore', () => {
     expect(mod.learnSectionChecks!['algorithms']).toBe(true)
     expect(mod.learnSectionChecks!['timeline']).toBe(true)
     expect(mod.learnSectionChecks!['readiness']).toBe(true)
-    expect(mod.learnSectionChecks!['next-steps']).toBe(true)
+    expect(mod.learnSectionChecks!['first-actions']).toBe(true)
     expect(analytics.logModuleComplete).toHaveBeenCalledWith('pqc-101')
   })
 

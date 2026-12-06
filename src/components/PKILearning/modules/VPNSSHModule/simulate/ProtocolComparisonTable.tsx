@@ -9,6 +9,7 @@ import {
   type CryptoMode,
 } from '../data/protocolSizeComparisons'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { tlsSample } from '../data/measuredTlsHandshake'
 import { MeasuredSshSamples } from './MeasuredSshSamples'
 
@@ -264,10 +265,11 @@ export const ProtocolComparisonTable: React.FC = () => {
             .map((entry) => {
               const sample = tlsSample(entry.mode)
               return (
-                <details key={entry.mode} className="rounded-lg border border-border p-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-foreground">
-                    {entry.modeLabel}: {sample.totalBytes.toLocaleString()} B
-                  </summary>
+                <Expander
+                  key={entry.mode}
+                  title={`${entry.modeLabel}: ${sample.totalBytes.toLocaleString()} B`}
+                  className="rounded-lg border border-border px-3"
+                >
                   <p className="mt-2 text-xs text-muted-foreground">
                     Client key share: {sample.clientShareBytes.toLocaleString()} B. Server key
                     share: {sample.serverShareBytes.toLocaleString()} B. ML-KEM ciphertext
@@ -321,7 +323,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                       </tr>
                     </tfoot>
                   </table>
-                </details>
+                </Expander>
               )
             })}
           <p className="text-xs text-muted-foreground">

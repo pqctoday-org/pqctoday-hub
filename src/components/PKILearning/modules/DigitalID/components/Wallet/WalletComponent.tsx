@@ -3,6 +3,7 @@ import React, { useState, useMemo, useEffect } from 'react'
 import type { WalletInstance } from '../../types'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Shield, Key, FileText, Plus, Smartphone } from 'lucide-react'
 import {
@@ -167,36 +168,39 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                                   Encoded sample structure parsed. This is not signature
                                   verification or full profile/conformance validation.
                                 </p>
-                                <details className="mb-2" open>
-                                  <summary className="text-xs font-medium">
-                                    {inspection.encodedLabel}
-                                  </summary>
+                                <Expander
+                                  compact
+                                  defaultOpen
+                                  title={inspection.encodedLabel}
+                                  className="mb-2"
+                                >
                                   <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspection.encoded}
                                   </pre>
-                                </details>
-                                <details className="mb-2">
-                                  <summary className="text-xs font-medium">
-                                    Decoded encoded fields — not verified
-                                  </summary>
+                                </Expander>
+                                <Expander
+                                  compact
+                                  title="Decoded encoded fields — not verified"
+                                  className="mb-2"
+                                >
                                   <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspectedJson(inspection.decoded)}
                                   </pre>
-                                </details>
+                                </Expander>
                               </>
                             ) : (
                               <p role="alert" className="mb-2 text-xs text-destructive">
                                 Inspection incomplete: {inspection.error}
                               </p>
                             )}
-                            <details>
-                              <summary className="text-xs font-medium">
-                                Stored wrapper / raw field — separate representation
-                              </summary>
+                            <Expander
+                              compact
+                              title="Stored wrapper / raw field — separate representation"
+                            >
                               <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                 {cred.raw ?? 'Not recorded'}
                               </pre>
-                            </details>
+                            </Expander>
                           </div>
                         )}
                       </div>

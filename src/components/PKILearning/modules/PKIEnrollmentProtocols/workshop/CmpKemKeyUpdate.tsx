@@ -4,7 +4,7 @@ import { Loader2, RefreshCw, CheckCircle2, Info, BookOpen, ExternalLink } from '
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import {
   WorkshopOperationLog,
   type LogEntry,
@@ -266,8 +266,10 @@ export const CmpKemKeyUpdate: React.FC = () => {
             <CheckCircle2 size={16} />
             New-key possession and explicit confirmation verified for this sample.
           </p>
-          <details className="rounded-md border border-border p-3">
-            <summary>Actual transaction events</summary>
+          <Expander
+            title="Actual transaction events"
+            className="rounded-md border border-border px-3"
+          >
             <ol className="mt-2 space-y-2 text-xs">
               {result.events.map((e, i) => (
                 <li key={i}>
@@ -278,15 +280,13 @@ export const CmpKemKeyUpdate: React.FC = () => {
                 </li>
               ))}
             </ol>
-          </details>
-          <details className="rounded-md border border-border p-3">
-            <summary>Recovered certificate</summary>
+          </Expander>
+          <Expander title="Recovered certificate" className="rounded-md border border-border px-3">
             <pre className="mt-2 overflow-auto text-xs">{result.certificate}</pre>
-          </details>
-          <details className="rounded-md border border-border p-3">
-            <summary>Fresh public key</summary>
+          </Expander>
+          <Expander title="Fresh public key" className="rounded-md border border-border px-3">
             <pre className="mt-2 overflow-auto text-xs">{result.publicKey}</pre>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm text-muted-foreground">
@@ -294,10 +294,14 @@ export const CmpKemKeyUpdate: React.FC = () => {
         recovery, certificate validation, transaction binding and explicit confirmation—including
         rejection cases. This fictional exchange does not validate a deployed CA or its policies.
       </p>
-      <details className="rounded-md border border-border bg-muted/30 p-3 text-sm">
-        <summary className="cursor-pointer font-medium text-foreground flex items-center gap-2">
-          <BookOpen size={14} /> Related standards and further reading
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BookOpen size={14} /> Related standards and further reading
+          </span>
+        }
+        className="rounded-md border border-border bg-muted/30 px-3 text-sm"
+      >
         <div className="mt-3 space-y-2 text-xs text-muted-foreground">
           <p>
             These references describe related formats and operations. A reference link does not
@@ -401,7 +405,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
             </table>
           </div>
         </div>
-      </details>
+      </Expander>
     </div>
   )
 }

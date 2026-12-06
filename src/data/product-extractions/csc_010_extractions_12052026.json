@@ -1,0 +1,50 @@
+[
+  {
+    "platform_name": "AWS Site-to-Site VPN",
+    "category": "VPN and IPsec Software",
+    "product_name": "AWS Site-to-Site VPN",
+    "product_brief": "Fully managed service that creates encrypted IPsec tunnel connections between a data center or branch office and AWS resources.",
+    "pqc_support": "Partial — press release only: announcement that post-quantum key exchange methods can be configured in VPN tunnel options",
+    "pqc_capability_description": "A What's New announcement states AWS Site-to-Site VPN now supports post-quantum key exchanges, configurable in VPN tunnel options via the CreateVpnConnection and ModifyVpnTunnelOptions APIs, supporting migration to PQC based on NIST guidelines. No specific algorithms are named. No additional charge.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Network, Cloud",
+    "license_type": "Commercial",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "AWS (all AWS commercial Regions and AWS GovCloud (US) Regions where the service is available)",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Post-quantum key exchange methods are configured in VPN tunnel options via the CreateVpnConnection and ModifyVpnTunnelOptions APIs.",
+    "financial_&_business_impact": "No additional charge for using post-quantum key exchanges.",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "evidence": {
+      "PQC Support": "AWS Site-to-Site VPN now supports post-quantum key exchanges to help improve the security posture of your VPN tunnels.",
+      "PQC Capability Description": "you can now configure post-quantum key exchange methods in your VPN tunnel options using the CreateVpnConnection and ModifyVpnTunnelOptions APIs."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-05"
+    }
+  }
+]

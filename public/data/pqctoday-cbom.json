@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:ab482b8d-bd58-4d95-b519-447b04e8fe95",
+  "serialNumber": "urn:uuid:f65e848c-0bd5-4069-80d0-d2960b5be326",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T00:00:00.000Z",
+    "timestamp": "2026-12-05T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -5315,7 +5315,7 @@
           "primitive": "kem"
         }
       },
-      "description": "Deploys X25519MLKEM768 post-quantum hybrid key agreement across Cloudflare's edge network (default in major browsers since late 2024); ML-DSA (evaluating ML-DSA-44) is not yet deployed, only under evaluation. Supported via Cloudflare's fork of Go, OpenSSL 3.5.0+, Node.js, BoringSSL, GnuTLS, rustls, and NGINX.",
+      "description": "Deploys X25519MLKEM768 post-quantum hybrid key agreement across Cloudflare's edge network (default in major browsers since late 2024); ML-DSA (evaluating ML-DSA-44) is not yet deployed, only under evaluation. Supported via Cloudflare's fork of Go, OpenSSL 3.5.0+, Node.js, BoringSSL, GnuTLS, rustls, and NGINX. Cloudflare is becoming a certificate authority that will issue Merkle Tree Certificates (MTCs) for post-quantum website authentication, at no cost, targeting early 2027 for inclusion in Chrome's Quantum-resistant Root Store; in an earlier experiment with Chrome it served MTCs to 50% of Chrome Beta 146.",
       "externalReferences": [
         {
           "type": "website",
@@ -6356,7 +6356,7 @@
           "primitive": "other"
         }
       },
-      "description": "The post says Chrome Desktop clients used hybrid X25519 and Kyber key exchange, and announces that Chrome 131 will switch from Kyber to ML-KEM and offer hybrid ML-KEM key-share prediction (0x11EC). That post does not document ML-DSA, certificate signatures, or a released Chrome 131 build. Separately, the Chrome Platform Status record for \"Support for ML-DSA in TLS\" (feature 5174590524489728, record snapshot 2026-10-20) lists Chrome 150 with the feature enabled by default and no flag, and says a user or administrator must configure a trusted root explicitly because a publicly trusted ML-DSA certificate cannot currently be issued; that record's status still reads Proposed. The Chrome Root Program's testing instructions (last updated 28 October 2026) say that beginning in Chrome 150, Chrome supports ML-DSA in private PKI hierarchies, which makes it possible to test post-quantum X.509 certificates other than Merkle Tree Certificates locally or within enterprise environments.",
+      "description": "Hybrid post-quantum key exchange (X25519MLKEM768) is on by default since Chrome 131, replacing the earlier Kyber draft. Since Chrome 150, Chrome accepts ML-DSA certificates in private (enterprise) PKI hierarchies only; a user or administrator must configure the trusted root, and Chrome has no plan to add post-quantum X.509 certificates to its public root store. For the public web, Chrome is moving to Merkle Tree Certificates (MTCs): a feasibility study with Cloudflare is under way, initial public MTC bootstrapping targets Q1 2027, and the MTC-only Chrome Quantum-resistant Root Store targets Q3 2027 under the Chrome Quantum-resistant Root Program Policy (Version 1.0.0, last updated 4 December 2026).",
       "externalReferences": [
         {
           "type": "website",
@@ -6404,7 +6404,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "Post-quantum key agreement (hybrid X25519+ML-KEM, via X25519MLKEM768) enabled by default in Edge 131+, replacing the earlier draft Kyber implementation used in Edge 124-130. Since Edge 147, this can no longer be disabled by administrators (the PostQuantumKeyAgreementEnabled policy was removed).",
+      "description": "Post-quantum key agreement (hybrid X25519+ML-KEM, via X25519MLKEM768) enabled by default in Edge 131+, replacing the earlier draft Kyber implementation used in Edge 124-130. Since Edge 147, this can no longer be disabled by administrators (the PostQuantumKeyAgreementEnabled policy was removed). Microsoft is working with the Microsoft Trusted Root Program and certificate authorities so that Merkle Tree Certificates (MTCs), for post-quantum authentication of websites, are available in Edge in early 2027; the changes also apply to apps using Microsoft WebView2.",
       "externalReferences": [
         {
           "type": "website",
@@ -6452,7 +6452,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "Firefox 132 enabled the post-quantum hybrid key exchange X25519MLKEM768 (mlkem768x25519) BY DEFAULT for TLS 1.3 HTTPS connections (Bugzilla bug 1919097: pref security.tls.enable_kyber flipped to true by default on desktop). Firefox 135 extended default support to HTTP/3 (QUIC).",
+      "description": "Firefox 132 enabled the post-quantum hybrid key exchange X25519MLKEM768 (mlkem768x25519) BY DEFAULT for TLS 1.3 HTTPS connections (Bugzilla bug 1919097: pref security.tls.enable_kyber flipped to true by default on desktop). Firefox 135 extended default support to HTTP/3 (QUIC). In November 2026, post-quantum authentication in TLS landed in Firefox and is usable by organizations running private certificate infrastructures; there are no publicly trusted post-quantum certificate authorities yet. Mozilla backs Merkle Tree Certificates as the path for post-quantum authentication on the public web but has not yet published a date.",
       "externalReferences": [
         {
           "type": "website",
@@ -12418,6 +12418,57 @@
         {
           "name": "pqctoday:confidence_score",
           "value": "75"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fe12868d95e64b86",
+      "name": "Let's Encrypt",
+      "purl": "pkg:github/letsencrypt/boulder",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Let's Encrypt is building the software and infrastructure to issue Merkle Tree Certificates (MTCs), which use the ML-DSA post-quantum signature algorithm, and aims to make MTCs generally available in early February 2027. It recommends that ACME clients add MTC support, including ML-DSA as a supported algorithm.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/letsencrypt/boulder"
+        },
+        {
+          "type": "website",
+          "url": "https://letsencrypt.org/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "let-s-encrypt"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Public Key Infrastructure (PKI) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
         }
       ]
     },
@@ -19929,7 +19980,7 @@
           "algorithmFamily": "ML-DSA"
         }
       },
-      "description": "Cloud certificate authority enabling ML-DSA post-quantum digital signature certificates.",
+      "description": "Cloud certificate authority enabling ML-DSA post-quantum digital signature certificates. AWS Private CA does not support Merkle Tree Certificates (MTC); AWS says most private PKI uses would see little size benefit from them.",
       "externalReferences": [
         {
           "type": "website",
@@ -42191,6 +42242,299 @@
         {
           "name": "pqctoday:layer",
           "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "78f12ca61bfc5618",
+      "name": "AWS Site-to-Site VPN",
+      "manufacturer": {
+        "name": "Amazon Web Services Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Site-to-Site VPN supports hybrid post-quantum key exchange for IKEv2 tunnels: up to seven additional key exchange rounds after the initial Diffie-Hellman exchange, as defined in RFC 9370. When a round uses ML-KEM (FIPS 203), the tunnel keys are derived from both exchanges. Customers opt in per tunnel by adding an additional key exchange round for phase 1 and phase 2 and permitting method 35 (ML-KEM-512), 36 (ML-KEM-768) or 37 (ML-KEM-1024); the customer gateway must support RFC 9370.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AWS-Site-to-Site-VPN"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e20559b1092daa6d",
+      "name": "Google Cloud Load Balancing",
+      "manufacturer": {
+        "name": "Google LLC"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Supports X25519MLKEM768 hybrid post-quantum key exchange (classical plus post-quantum) in TLS 1.3 for frontend connections only. Enabled by default; used when clients advertise TLS 1.3 and X25519MLKEM768. Can be deferred via SSL policy until October 2027; after that always enabled. Authentication/certificates are not described as PQC.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Google-Cloud-Load-Balancing"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cloud Encryption Gateways"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "dec48bdd2cfc35b2",
+      "name": "Microsoft Project Tessera (Open-source Integrated HSM)",
+      "manufacturer": {
+        "name": "Microsoft Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "The Tessera Integrated HSM protocols use post-quantum cryptography to protect communication between HSMs, demonstrated with partition cloning/resiliency rings against a Marvell LiquidSecurity 2 HSM. Authorized workloads can use both classical and post-quantum cryptographic services while keys stay inside the HSM boundary. Specific PQC algorithms are not named. The Tessera chip requirements specification (0.5.0) states that Tessera adopts the Caliptra 2.2 subsystem for its roots of trust for identity and measurements.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Microsoft-Project-Tessera-Open-source-In"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security Module (HSM) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Unknown — described as designed to consistently enforce FIPS 140-3 Level 3 key protection; no validation is stated"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3695bb54c43f9870",
+      "name": "Caliptra (Open-source Silicon Root of Trust)",
+      "version": "v2.1.2",
+      "manufacturer": {
+        "name": "CHIPS Alliance"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Open-source silicon root of trust from CHIPS Alliance, developed with the Open Compute Project. Caliptra verifies firmware with ECDSA P-384 together with ML-DSA-87 signatures or LMS hash-based signatures, supporting FIPS 204 and CNSA 2.0, and provides ML-KEM (alongside ECDH) key-exchange services through its Adams Bridge post-quantum accelerator. Caliptra 2.x adds a Subsystem variant with OCP L.O.C.K., key management for self-encrypting storage drives that wraps keys with ML-KEM and ECDH.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Caliptra-Open-source-Silicon-Root-of-Tru"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4f080dc92d7f6ef1",
+      "name": "Realtek RealSecuriTEE",
+      "version": "2.0",
+      "manufacturer": {
+        "name": "Realtek Semiconductor Corp."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Hardware secure enclave with cryptographic accelerators covering PQC. CAVP validation A9221 lists ML-KEM (KeyGen, EncapDecap), ML-DSA (KeyGen, SigGen, SigVer), SLH-DSA (KeyGen, SigGen, SigVer) and LMS (KeyGen, SigGen, SigVer), tested on a Xilinx Kintex Ultrascale XCKU115 operating environment.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Realtek-RealSecuriTEE"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c8bb8796b68566b0",
+      "name": "Arista Aboot crypto verifier",
+      "manufacturer": {
+        "name": "Arista Networks Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Cryptographic verifier in Arista's Aboot boot loader. NIST CAVP validation A9230 (first validated 6 November 2026) lists ML-DSA signature verification (SigVer) alongside ECDSA SigVer, tested on EOSv4 across AMD, ARM and Intel platforms.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Arista-Aboot-crypto-verifier"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Boot and Firmware Security"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No — CAVP algorithm validation A9230 (first validated 11/6/2026); no FIPS 140-2/140-3 module validation stated"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f7cdaf74a95b77da",
+      "name": "AMD Custom ASIC (CD1624)",
+      "manufacturer": {
+        "name": "Advanced Micro Devices Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Custom AMD ASIC (Protium X2 operating environment). NIST CAVP validation A9216 (first validated 2 November 2026) lists LMS hash-based signature verification (SigVer) alongside ECDSA SigVer, AES-GCM and SHA-2/SHAKE.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AMD-Custom-ASIC-CD1624"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
         },
         {
           "name": "pqctoday:fips_validated",
