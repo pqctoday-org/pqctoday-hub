@@ -191,7 +191,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
           </div>
         )}
 
-        <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2">{step.title}</h2>
+        <h2 className="type-section-title mb-2">{step.title}</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-4">{step.description}</p>
 
         {step.attackerSidecar && <div className="mb-4">{step.attackerSidecar}</div>}

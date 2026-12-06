@@ -83,7 +83,7 @@ const SubComponentCard: React.FC<{ component: ArchitectureSubComponent }> = ({ c
   return (
     <div className="glass-panel p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-semibold text-foreground text-sm">{component.name}</h4>
+        <h4 className="type-block-title">{component.name}</h4>
         <ThreatBadge level={pqcThreat.threatLevel} />
       </div>
 
@@ -206,7 +206,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
         <div className="flex items-start gap-3 mb-4">
           <Landmark size={24} className="text-accent mt-1 shrink-0" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Corporate Custody Architecture</h2>
+            <h2 className="type-section-title">Corporate Custody Architecture</h2>
             <p className="text-muted-foreground text-sm mt-1">
               Explore the five layers of an institutional digital asset custody platform. Click each
               layer to reveal its cryptographic primitives and quantum threat assessment. Then walk
@@ -331,7 +331,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
       {/* Transaction Flow Walkthrough */}
       <div className="space-y-4">
         <div className="glass-panel p-4">
-          <h3 className="text-lg font-bold text-foreground mb-1 flex items-center gap-2">
+          <h3 className="type-section-title mb-1 flex items-center gap-2">
             <Eye size={20} className="text-primary" />
             Transaction Flow Walkthrough
           </h3>
@@ -391,7 +391,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
         {currentTxStep && (
           <div className="glass-panel p-6 min-h-[250px]">
             <div className="mb-4 border-b border-border pb-4">
-              <h3 className="text-xl font-bold text-foreground">
+              <h3 className="type-block-title">
                 Step {currentTxStep.step}: {currentTxStep.title}
               </h3>
               <div className="flex items-center gap-2 mt-1">
