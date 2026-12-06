@@ -20,7 +20,7 @@ const MODULE_ID = 'pqc-101'
 const Step1WhyPQC: React.FC = () => {
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6 border-l-4 border-l-destructive">
+      <div className="glass-panel-row p-6 border-l-4 border-l-destructive">
         <div className="flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-1" size={24} />
           <div>
@@ -31,7 +31,7 @@ const Step1WhyPQC: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-5">
+        <div className="glass-panel-row p-5">
           <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
             <Shield className="text-primary" size={18} />
             What&apos;s at risk?
@@ -48,7 +48,7 @@ const Step1WhyPQC: React.FC = () => {
           </ul>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="glass-panel p-5 border-l-4 border-l-secondary">
+          <div className="glass-panel-row p-5 border-l-4 border-l-secondary">
             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: HNDL
@@ -73,7 +73,7 @@ const Step1WhyPQC: React.FC = () => {
             </p>
           </div>
 
-          <div className="glass-panel p-5">
+          <div className="glass-panel-row p-5">
             <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: signatures and the quantum threat (HNFL)
@@ -155,7 +155,7 @@ const Step2WhatsChanging: React.FC = () => {
     <div className="space-y-6">
       <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.algorithms.intro}</p>
 
-      <div className="glass-panel p-5">
+      <div className="glass-panel-row p-5">
         <h4 className="font-semibold text-foreground mb-4">The Transition at a Glance</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -204,7 +204,7 @@ const Step2WhatsChanging: React.FC = () => {
       <h4 className="font-semibold text-foreground">Three Families of PQC</h4>
       <div className="space-y-3">
         {families.map((f) => (
-          <div key={f.name} className={`glass-panel p-4 border-l-4 ${f.color}`}>
+          <div key={f.name} className={`glass-panel-row p-4 border-l-4 ${f.color}`}>
             <h5 className="font-semibold text-foreground mb-1">{f.name}</h5>
             <p className="text-sm text-muted-foreground mb-2">{f.description}</p>
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
@@ -219,7 +219,7 @@ const Step2WhatsChanging: React.FC = () => {
         ))}
       </div>
 
-      <div className="glass-panel p-5 space-y-3 text-sm text-muted-foreground">
+      <div className="glass-panel-row p-5 space-y-3 text-sm text-muted-foreground">
         <p>{LESSON_TEXT.algorithms.statusNote}</p>
         <p>
           {LESSON_TEXT.algorithms.hybridNote}{' '}
@@ -245,7 +245,7 @@ const Step2WhatsChanging: React.FC = () => {
 const StepWhyNow: React.FC = () => (
   <div className="space-y-6">
     <SourcedSectionBody section={WHY_NOW_SECTION} />
-    <div className="glass-panel p-4 border-l-4 border-l-status-warning">
+    <div className="glass-panel-row p-4 border-l-4 border-l-status-warning">
       <p className="text-sm text-muted-foreground">
         {LESSON_TEXT.whyNow.readingNote}{' '}
         <Link to="/learn/ai-crypto-attacks" className="text-primary hover:underline">
@@ -259,7 +259,7 @@ const StepWhyNow: React.FC = () => (
 const StepFirstActions: React.FC = () => (
   <div className="space-y-6">
     <SourcedSectionBody section={FIRST_ACTIONS_SECTION} />
-    <div className="glass-panel p-4 space-y-2 text-sm text-muted-foreground">
+    <div className="glass-panel-row p-4 space-y-2 text-sm text-muted-foreground">
       <p>{LESSON_TEXT.firstActions.closing}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1">
         <Link to="/learn/migration-program" className="text-primary hover:underline">
@@ -305,7 +305,7 @@ const Step3Timeline: React.FC = () => {
                 >
                   {done ? '✓' : '!'}
                 </div>
-                <div className="glass-panel p-4 flex-1">
+                <div className="glass-panel-row p-4 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{m.year}</span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
@@ -320,7 +320,7 @@ const Step3Timeline: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-5 space-y-3">
+      <div className="glass-panel-row p-5 space-y-3">
         <h4 className="font-semibold text-foreground">Outside the United States</h4>
         <p className="text-sm text-muted-foreground">{LESSON_TEXT.timeline.outsideUsIntro}</p>
         <ul className="space-y-2 text-sm text-muted-foreground">
@@ -332,7 +332,7 @@ const Step3Timeline: React.FC = () => {
         </ul>
       </div>
 
-      <div className="glass-panel p-4 border-l-4 border-l-status-warning">
+      <div className="glass-panel-row p-4 border-l-4 border-l-status-warning">
         <p className="text-sm text-muted-foreground">
           <strong className="text-status-warning">Key takeaway:</strong>{' '}
           {LESSON_TEXT.timeline.takeaway}
@@ -407,7 +407,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {sectors.map((s) => (
-          <div key={s.name} className="glass-panel p-4">
+          <div key={s.name} className="glass-panel-row p-4">
             <div className="flex items-center justify-between mb-2">
               <h4 className="font-semibold text-foreground">{s.name}</h4>
               <span className={`text-xs font-bold ${s.color}`}>{s.urgency}</span>
