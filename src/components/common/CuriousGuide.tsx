@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { Link } from 'react-router'
-import { motion, AnimatePresence } from 'framer-motion'
+import { ClosedSection } from '@/components/grammar'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import {
   X,
   ChevronLeft,
@@ -87,9 +88,10 @@ export const CuriousGuide: React.FC = () => {
   const [stepIndex, setStepIndex] = useState(0)
   // UX fix (B+ round 8, 2026-09-19): the tour no longer opens itself. A
   // first-time Curious visitor sees a one-line "Take the tour" offer instead
-  // of a dialog appearing unbidden over the page; the dialog opens on click.
+  // of a tour appearing unbidden over the page; the tour opens in the page on click.
   // Dismissing the offer is the same permanent dismiss as finishing the tour.
   const [opened, setOpened] = useState(false)
+  useScrollToWhenOpen(opened, 'curious-guide')
 
   const eligible = selectedPersona === 'curious' && !curiousGuideDismissed
   const step = STEPS[stepIndex]
@@ -153,18 +155,19 @@ export const CuriousGuide: React.FC = () => {
   const Icon = step.icon
 
   return (
-    <AnimatePresence>
-      <motion.div
-        key="curious-guide"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 24 }}
-        transition={{ duration: 0.25 }}
-        role="dialog"
+    <ClosedSection
+      id="curious-guide"
+      title={`A ${STEPS.length}-step tour`}
+      summary="Why post-quantum cryptography matters, in five short steps"
+      open={opened}
+      onOpenChange={setOpened}
+      className="mt-6"
+    >
+      <div
+        data-testid="curious-guide"
         aria-labelledby="curious-guide-title"
         aria-describedby="curious-guide-body"
-        className="glass-panel fixed bottom-4 right-4 z-overlay w-[min(360px,calc(100vw-2rem))] p-5"
-        data-testid="curious-guide"
+        role="group"
       >
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
@@ -186,9 +189,9 @@ export const CuriousGuide: React.FC = () => {
           </Button>
         </div>
 
-        <h2 id="curious-guide-title" className="type-section-title mb-2">
+        <h3 id="curious-guide-title" className="type-block-title mb-2">
           {step.title}
-        </h2>
+        </h3>
         <p id="curious-guide-body" className="text-sm text-muted-foreground leading-relaxed mb-4">
           {step.body}
         </p>
@@ -231,7 +234,7 @@ export const CuriousGuide: React.FC = () => {
             </Button>
           </div>
         </div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </ClosedSection>
   )
 }
