@@ -91,7 +91,7 @@ export function ClosedSection({
   const level = useHeadingLevel()
   const [own, setOwn] = React.useState(defaultOpen || byHash)
   const open = controlled ?? own
-  const [mounted, setMounted] = React.useState(open)
+  const [mounted, setMounted] = React.useState(open || Boolean(printOpen))
   if ((open || printOpen) && !mounted) setMounted(true)
   const panelId = `${id}-panel`
   const rowRef = React.useRef<HTMLDivElement>(null)
@@ -159,7 +159,7 @@ export function ClosedSection({
       <div
         id={panelId}
         hidden={!open}
-        data-print-open={printOpen ? '' : undefined}
+        data-print-open={printOpen ? 'flex' : undefined}
         className="flex flex-col gap-3 px-4 pb-4 pt-3"
       >
         {mounted && <HeadingLevelBelow level={level}>{children}</HeadingLevelBelow>}
