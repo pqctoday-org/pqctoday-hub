@@ -119,9 +119,9 @@ export function OperationsPackPanel() {
       data-testid="operations-pack"
       aria-labelledby="operations-pack-title"
     >
-      <h2 id="operations-pack-title" className="flex items-center gap-2 font-semibold text-primary">
+      <h3 id="operations-pack-title" className="type-block-title flex items-center gap-2">
         <PackageCheck size={16} /> {OPERATIONS_PACK_TITLE}
-      </h2>
+      </h3>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
         One document for a change board or an on-call team: your scope, renewal and refresh windows,
         capacity plans, configuration fragments, rollout playbook, rehearsal, test plan, thresholds

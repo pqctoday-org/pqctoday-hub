@@ -281,7 +281,7 @@ export function BatchView({
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Layers size={16} className="text-primary" /> Batch & macros
           <span className="text-xs font-normal text-muted-foreground">
             — many operations, ONE KMIP request

@@ -47,9 +47,7 @@ export function CmsSourceGuide({
       aria-label="CMS specification roles"
       className="rounded-2xl border border-border p-3 text-[12px] leading-relaxed"
     >
-      <h3 className="font-semibold text-foreground">
-        Choose the CMS specification for your question
-      </h3>
+      <h3 className="type-block-title">Choose the CMS specification for your question</h3>
       <ul className="mt-2 space-y-2">
         {CMS_SOURCE_ROLES.map((entry) => (
           <li key={entry.number}>

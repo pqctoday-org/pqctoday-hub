@@ -21,7 +21,7 @@ export const UserManualContent: React.FC<{ pageId: PageId }> = ({ pageId }) => {
 
       {manual.sections.map((section) => (
         <div key={section.heading} className="glass-panel p-4">
-          <h3 className="font-semibold text-foreground mb-2">{section.heading}</h3>
+          <h3 className="type-block-title mb-2">{section.heading}</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">{section.body}</p>
         </div>
       ))}
@@ -29,7 +29,7 @@ export const UserManualContent: React.FC<{ pageId: PageId }> = ({ pageId }) => {
       {/* Tips */}
       {manual.tips && manual.tips.length > 0 && (
         <div className="glass-panel p-4 border-primary/20">
-          <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <Lightbulb size={16} className="text-primary" />
             Tips
           </h3>

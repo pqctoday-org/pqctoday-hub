@@ -108,7 +108,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={15} className="text-primary shrink-0" />
-              <h3 className="font-semibold text-foreground">
+              <h3 className="type-block-title">
                 Layer 1 — Sampled reference vectors and published KATs
               </h3>
             </div>
@@ -152,9 +152,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <BookOpen size={15} className="text-secondary shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 2 — Industry & Interoperability KAT
-              </h3>
+              <h3 className="type-block-title">Layer 2 — Industry & Interoperability KAT</h3>
             </div>
             <div className="pl-5 space-y-2 text-muted-foreground">
               <p className="leading-relaxed">
@@ -199,9 +197,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <GitCompare size={15} className="text-accent shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 3 — Dual-Engine C++ ↔ Rust Cross-Check
-              </h3>
+              <h3 className="type-block-title">Layer 3 — Dual-Engine C++ ↔ Rust Cross-Check</h3>
             </div>
             <div className="pl-5 space-y-3 text-muted-foreground">
               <p className="leading-relaxed">
@@ -265,9 +261,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <FlaskConical size={15} className="text-muted-foreground shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 4 — Oracle Comparisons (Self-Consistency)
-              </h3>
+              <h3 className="type-block-title">Layer 4 — Oracle Comparisons (Self-Consistency)</h3>
             </div>
             <div className="pl-5 space-y-2 text-muted-foreground">
               <p className="leading-relaxed">
@@ -323,7 +317,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={15} className="text-primary shrink-0" />
-              <h3 className="font-semibold text-foreground">PKCS#11 v3.2 Compliance Notes</h3>
+              <h3 className="type-block-title">PKCS#11 v3.2 Compliance Notes</h3>
             </div>
             <div className="pl-5 text-muted-foreground">
               <ul className="space-y-1.5">

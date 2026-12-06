@@ -107,7 +107,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
                       aria-label={`${label} details`}
                       className="min-w-0 space-y-2 break-words rounded-2xl border border-border p-3 text-sm"
                     >
-                      <h3 className="font-semibold text-foreground">{event.title}</h3>
+                      <h3 className="type-block-title">{event.title}</h3>
                       <p>
                         {selected.countryName} · {selected.issuer}
                       </p>

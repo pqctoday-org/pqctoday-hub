@@ -102,7 +102,7 @@ const EMPTY_SUBCATEGORIES: Record<string, string[]> = {}
 function SharedNotIncluded({ title, id }: { title: string; id?: string }) {
   return (
     <section id={id} className="glass-panel p-4 print:break-inside-avoid">
-      <h3 className="font-semibold text-foreground">{title}</h3>
+      <h3 className="type-block-title">{title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">
         Not included in this shared assessment. This link contains no saved {title.toLowerCase()}{' '}
         snapshot; work saved in this browser has not been added to the sender's report.
