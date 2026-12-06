@@ -2,18 +2,8 @@
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
-import {
-  TreePine,
-  ArrowRight,
-  AlertTriangle,
-  Shield,
-  Globe,
-  Scale,
-  ChevronDown,
-  Layers,
-  Eye,
-  Users,
-} from 'lucide-react'
+import { TreePine, ArrowRight, AlertTriangle, Shield, Globe, Scale, Eye, Users } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
@@ -530,23 +520,14 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 4.5: Advanced — Signatureless Certificates */}
-      <section data-section-id="landmark-certs" className="glass-panel scroll-mt-20">
-        <Button
-          variant="ghost"
-          onClick={() => setShowSignatureless((v) => !v)}
-          className="w-full p-6 flex items-center justify-between text-left"
-          aria-expanded={showSignatureless}
+      <section data-section-id="landmark-certs" className="scroll-mt-20">
+        <ClosedSection
+          id="landmark-certs-deep-dive"
+          title="Deep Dive: Landmark-relative Certificates"
+          open={showSignatureless}
+          onOpenChange={setShowSignatureless}
         >
-          <h2 className="type-section-title flex items-center gap-2">
-            <Layers size={20} /> Deep Dive: Landmark-relative Certificates
-          </h2>
-          <ChevronDown
-            size={20}
-            className={`text-muted-foreground transition-transform shrink-0 ${showSignatureless ? 'rotate-180' : ''}`}
-          />
-        </Button>
-        {showSignatureless && (
-          <div className="px-6 pb-6 space-y-4">
+          <div className="space-y-4">
             <p className="text-foreground/80 leading-relaxed">
               Landmark-relative certificates need no embedded signatures. Instead of embedding
               cosignatures, relying parties periodically pre-sync &ldquo;landmark&rdquo; subtrees
@@ -685,7 +666,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               better than air-gapped or intermittently connected devices.
             </div>
           </div>
-        )}
+        </ClosedSection>
       </section>
 
       {/* Section 5: IETF Standardization */}
