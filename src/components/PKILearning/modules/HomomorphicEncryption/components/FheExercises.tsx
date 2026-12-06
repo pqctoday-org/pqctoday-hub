@@ -135,7 +135,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Predict the outcome first, try the linked interaction or Learn section, then reveal the
           explanation. The foundations path focuses on noise, scheme choice and assurance claims;
@@ -149,7 +149,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >

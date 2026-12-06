@@ -312,7 +312,7 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
       <div className="glass-panel p-3 space-y-3" data-testid="rotation-step">
         <RotationIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
@@ -460,7 +460,7 @@ export const SharedDecryptView: React.FC<{ onInteract: () => void }> = ({ onInte
       <div className="glass-panel p-3 space-y-3" data-testid="shared-step">
         <SharedIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">

@@ -69,7 +69,7 @@ export function CkksAccuracyCheck({ onComplete }: { onComplete: () => void }) {
 
   return (
     <section aria-labelledby={id} className="glass-panel p-4 space-y-3">
-      <h4 id={id} className="text-sm font-semibold">
+      <h4 id={id} className="type-block-title">
         Does the CKKS result meet your error limit?
       </h4>
       <p className="text-xs text-muted-foreground">

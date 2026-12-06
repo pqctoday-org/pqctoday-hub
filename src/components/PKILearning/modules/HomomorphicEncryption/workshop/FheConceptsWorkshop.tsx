@@ -82,7 +82,7 @@ const ConceptSection: React.FC<ConceptSectionProps> = ({
             <Icon size={18} className="text-foreground" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               {title}
               {isCompleted && (
                 <motion.span initial={{ scale: reduced ? 1 : 0 }} animate={{ scale: 1 }}>

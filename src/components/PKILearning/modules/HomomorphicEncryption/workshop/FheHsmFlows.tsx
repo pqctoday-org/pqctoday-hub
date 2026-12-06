@@ -190,7 +190,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
 
       <div className={`glass-panel p-3 sm:p-5 space-y-4 border ${flow.borderClass}`}>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className={`text-lg sm:text-xl font-bold ${flow.colorClass}`}>{flow.label}</h3>
+          <h3 className={`type-section-title ${flow.colorClass}`}>{flow.label}</h3>
           <span className="text-xs text-muted-foreground italic">{flow.tagline}</span>
         </div>
 
@@ -519,7 +519,7 @@ const LaymanPanel: React.FC<{ flow: FheFlow }> = ({ flow }) => (
   <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 sm:p-4 space-y-2">
     <div className="flex items-center gap-2">
       <Lightbulb size={16} className="text-warning shrink-0" />
-      <h4 className="text-sm font-bold text-warning">In plain English</h4>
+      <h4 className="type-block-title text-warning">In plain English</h4>
     </div>
     <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">{flow.layman.analogy}</p>
     <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -594,7 +594,7 @@ const StepCaption: React.FC<{
     >
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs font-mono text-primary font-bold">{index + 1}.</span>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <Button
           variant="outline"
           size="sm"
@@ -1089,7 +1089,7 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
   return (
     <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <h4 className="text-sm font-bold text-foreground">Key sizes, in RSA-2048 key pairs</h4>
+        <h4 className="type-block-title">Key sizes, in RSA-2048 key pairs</h4>
         <span className="text-[10px] text-muted-foreground">
           log scale · highlighted = used in this step
         </span>
