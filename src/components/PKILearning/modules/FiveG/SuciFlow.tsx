@@ -1424,7 +1424,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
       <GsmaTestDataModal open={gsmaModalOpen} onClose={() => setGsmaModalOpen(false)} />
 
       <ConfigureCard isFirstVisit={isFirstVisit} summary={configureSummary}>
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div>
           <label className="flex flex-col gap-2">
             <span className="type-block-title text-foreground">
               Subscriber Permanent Identifier (SUPI)
@@ -1465,7 +1465,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         </div>
 
         {/* Profile Selector */}
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div className="border-t border-border pt-4">
           <div className="flex items-center justify-between mb-3">
             <div className="type-eyebrow flex items-center gap-2 text-muted-foreground">
               <Shield size={14} />
@@ -1609,7 +1609,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         )}
 
-        <div className="bg-muted/50 p-4 rounded-lg border border-border mt-4">
+        <div className="border-t border-border pt-4">
           <div className="flex flex-col gap-1">
             <span className="type-eyebrow text-foreground flex items-center gap-2">
               <Shield size={14} /> Perspective
@@ -1621,7 +1621,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
           <Info size={13} className="shrink-0" />
           <span>
             All keys and identifiers generated here are for <strong>educational use only</strong> —

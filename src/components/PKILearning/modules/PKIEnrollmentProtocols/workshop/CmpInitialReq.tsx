@@ -286,7 +286,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
               </span>
             }
             defaultOpen
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
             <div className="mt-2">
               <CopyableOutput value={result.certText} rows={8} className="type-small" />
@@ -296,7 +296,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
           <Expander
             title={`CMP exchange transcript (${result.transcript.length} events)`}
             defaultOpen
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
             <ul className="mt-2 space-y-1 font-mono type-code">
               {result.transcript.map((t, i) => (
@@ -311,10 +311,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
             </ul>
           </Expander>
 
-          <Expander
-            title="Issued cert (PEM)"
-            className="rounded border border-border bg-muted/30 px-3"
-          >
+          <Expander title="Issued cert (PEM)" className="border-t border-border">
             <div className="mt-2">
               <CopyableOutput
                 value={result.certPem}

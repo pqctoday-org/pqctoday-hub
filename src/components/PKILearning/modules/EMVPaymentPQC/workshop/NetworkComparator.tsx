@@ -401,7 +401,7 @@ export const NetworkComparator: React.FC = () => {
                   </div>
                 </div>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                  className={`type-chip px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                 >
                   {PQC_POSTURE_LABELS[net.pqcPosture]}
                 </span>
@@ -593,7 +593,7 @@ export const NetworkComparator: React.FC = () => {
                       <td key={net.id} className="p-3 text-foreground">
                         {row === 'PQC Posture' ? (
                           <span
-                            className={`text-xs px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                            className={`type-chip px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                           >
                             {compareValue(net, row)}
                           </span>

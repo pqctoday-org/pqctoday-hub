@@ -225,7 +225,7 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
               className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
-          <div className="p-3 rounded-lg bg-muted/40 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="font-semibold text-foreground">Signer Policy Gate Checks</p>
             <p className="text-muted-foreground mt-1">
               (1) Fresh unused nonce, (2) Not expired, (3) Exact payload match against ML-DSA-65

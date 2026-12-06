@@ -81,17 +81,15 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
         title: '1. Generate Source Keypair',
         description: (
           <>
-            Generate an Ed25519 <CryptoTerm term="ed25519" /> private key for the sender. Solana
-            uses Ed25519 for high-performance, deterministic signatures with strong security
-            guarantees.
+            Generate an Ed25519 private key for the sender. Solana uses Ed25519 for
+            high-performance, deterministic signatures with strong security guarantees.
             <br />
             <br />
             <strong>Why Ed25519?</strong> Unlike Bitcoin's secp256k1 (ECDSA), Ed25519 uses EdDSA{' '}
-            <CryptoTerm term="eddsa" /> which is faster, more secure against side-channel attacks,
-            and derives its nonce from the key and message (RFC 8032), so a weak RNG at signing
-            cannot repeat a nonce, though implementations still need side-channel defences. ECDSA
-            needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979;
-            reuse leaks the key).
+            which is faster, more secure against side-channel attacks, and derives its nonce from
+            the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though
+            implementations still need side-channel defences. ECDSA needs a unique, unpredictable
+            nonce per signature (random, or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />
             <strong>Demo vs Production Key Generation:</strong> This demo generates a{' '}
@@ -99,7 +97,7 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
             <code className="text-xs font-mono bg-muted px-1 rounded">C_GenerateKeyPair</code>. Real
             Solana wallets (Phantom, Solflare, etc.) use a different flow:
             <br />
-            1. User enters or generates a 12/24-word BIP-39 <CryptoTerm term="bip39" /> mnemonic
+            1. User enters or generates a 12/24-word BIP-39 mnemonic
             <br />
             2. PBKDF2-HMAC-SHA512 derives a 64 B root seed from the mnemonic + optional passphrase
             <br />
@@ -174,9 +172,9 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         title: '3. Generate Source Address',
         description: (
           <>
-            The Solana address is simply the Base58 <CryptoTerm term="base58" /> encoding of the 32
-            B public key. Unlike Bitcoin (which hashes the public key) or Ethereum (which hashes and
-            takes last 20 B), Solana uses the raw public key directly.
+            The Solana address is simply the Base58 encoding of the 32 B public key. Unlike Bitcoin
+            (which hashes the public key) or Ethereum (which hashes and takes last 20 B), Solana
+            uses the raw public key directly.
             <br />
             <br />
             <strong>Why Direct Encoding?</strong> Solana prioritizes performance and simplicity. The
@@ -213,8 +211,8 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         title: '4. Generate Recipient Keypair',
         description: (
           <>
-            Generate an Ed25519 <CryptoTerm term="ed25519" /> keypair for the recipient to receive
-            funds. This follows the same process as step 1.
+            Generate an Ed25519 keypair for the recipient to receive funds. This follows the same
+            process as step 1.
             <br />
             <br />
             <strong>Why show recipient keygen?</strong> In a real transaction you would only receive
@@ -244,8 +242,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         title: '5. Generate Recipient Address',
         description: (
           <>
-            Derive the recipient's address from their public key using Base58{' '}
-            <CryptoTerm term="base58" /> encoding.
+            Derive the recipient's address from their public key using Base58 encoding.
             <br />
             <br />
             <strong>Address Verification:</strong> Always verify the recipient address before
@@ -264,9 +261,8 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         title: '6. Format Transaction',
         description: (
           <>
-            Define the transaction details including <CryptoTerm term="recentBlockhash" /> recent
-            blockhash and <CryptoTerm term="instruction" /> instructions. Verify the recipient
-            address carefully!
+            Define the transaction details including recent blockhash and instructions. Verify the
+            recipient address carefully!
             <br />
             <br />
             <strong>Transaction Structure:</strong> Solana transactions contain a recent blockhash
@@ -281,12 +277,9 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             ).
             <br />
             <br />
-            <strong>
-              Fee Payer <CryptoTerm term="feepayer" />:
-            </strong>{' '}
-            The source account (index 0 in account keys) is both the signer and the fee payer.
-            Solana deducts the base fee (~5,000 lamports) from the fee payer before executing
-            instructions.
+            <strong>Fee Payer:</strong> The source account (index 0 in account keys) is both the
+            signer and the fee payer. Solana deducts the base fee (~5,000 lamports) from the fee
+            payer before executing instructions.
             <br />
             <br />
             <strong>Address Verification:</strong> The recipient address below is decoded back to
@@ -299,7 +292,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         language: 'javascript',
         actionLabel: 'Format transaction',
         customControls: (
-          <div className="mb-4 p-3 bg-muted/20 border border-border rounded-lg">
+          <div className="mb-4">
             <label
               htmlFor="edit-recipient"
               className="text-xs font-medium text-muted-foreground block mb-1.5"
@@ -413,10 +406,10 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         description: (
           <>
             Sign the serialized message using the source private key with{' '}
-            <CryptoTerm term="eddsa" /> (EdDSA). EdDSA derives the nonce from the key and message
-            (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still
-            need side-channel defences. ECDSA needs a unique, unpredictable nonce per signature
-            (random, or derived per RFC 6979; reuse leaks the key).
+            <CryptoTerm term="eddsa" />. EdDSA derives the nonce from the key and message (RFC
+            8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need
+            side-channel defences. ECDSA needs a unique, unpredictable nonce per signature (random,
+            or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />
             <strong>Demo vs Production — What Gets Signed:</strong>{' '}
@@ -529,7 +522,7 @@ const isValid = hsm_eddsaVerify(
       ? {
           ...step,
           customControls: (
-            <fieldset className="mb-4 space-y-2 rounded-lg border border-border p-3 text-sm">
+            <fieldset className="mb-4 space-y-2 text-sm">
               <legend className="font-semibold">Verification sample</legend>
               {(
                 [

@@ -307,12 +307,12 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
       </div>
 
       {/* Personalized Analysis */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <div className="px-4 py-3 bg-muted/40 border-b border-border flex items-center gap-2">
+      <div>
+        <div className="pb-3 border-b border-border flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           <h3 className="type-block-title">Your Asset Conflicts (from Step 1)</h3>
         </div>
-        <div className="px-4 py-3">
+        <div className="py-3">
           {conflictedAssets.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               None of your Step 1 assets have multiple compliance flags — no multi-framework
@@ -320,13 +320,13 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
               HIPAA, or FIPS-140-3 + CNSA-2.0) to see how conflicts are resolved.
             </p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border">
               {conflictedAssets.map(({ asset, tier, hasKeyMaterial, hasHighUrgency }) => (
-                <li key={asset.id} className="border border-border rounded-md px-3 py-2 space-y-1">
+                <li key={asset.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-foreground">{asset.name}</span>
                     <span
-                      className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
+                      className={`type-chip px-1.5 py-0.5 rounded-full ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
                     >
                       {tier?.label ?? asset.sensitivityTier} (current)
                     </span>

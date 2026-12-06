@@ -172,7 +172,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+      <div className="flex items-start gap-2 text-xs text-muted-foreground">
         <Info size={13} className="shrink-0" />
         <p>
           This local 5G-AKA authentication-check sample uses browser software MILENAGE and key
@@ -184,11 +184,8 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
           durable replay protection. KSEAF, KAMF and NAS security mode are not executed.
         </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <section
-          className="rounded-lg border border-border p-3 min-w-0"
-          aria-label="Home-network sample inputs"
-        >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+        <section className="min-w-0 pb-3 sm:pb-0 sm:pr-3" aria-label="Home-network sample inputs">
           <h3 className="type-block-title">Home network — fixed sample credential copy</h3>
           <p className="text-xs break-all">K: {snapshot.networkKHex || 'Not loaded'}</p>
           <p className="text-xs break-all">OPc: {snapshot.networkOPcHex || 'Not computed'}</p>
@@ -205,10 +202,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
             Next network SQN: <span className="font-mono">{snapshot.nextNetworkSqnHex}</span>
           </p>
         </section>
-        <section
-          className="rounded-lg border border-border p-3 min-w-0"
-          aria-label="Subscriber sample inputs"
-        >
+        <section className="min-w-0 pt-3 sm:pt-0 sm:pl-3" aria-label="Subscriber sample inputs">
           <h3 className="type-block-title">Subscriber / UE — independent fixed credential copy</h3>
           <p className="text-xs break-all">K: {snapshot.subscriberKHex || 'Not loaded'}</p>
           <p className="text-xs break-all">OPc: {snapshot.subscriberOPcHex || 'Not computed'}</p>
@@ -221,7 +215,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
           </p>
         </section>
       </div>
-      <div className="rounded-lg border border-border p-3 space-y-3 min-w-0">
+      <div className="border-t border-border pt-3 space-y-3 min-w-0">
         <h3 className="type-block-title">Actual sender outputs and separately received values</h3>
         <p className="text-xs break-all">Network RAND: {snapshot.randHex || 'Not generated'}</p>
         <p className="text-xs break-all">

@@ -50,6 +50,10 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
 
   return (
     <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Pick a tier for each scenario to see the feedback, the HNDL implication and which compliance
+        frameworks apply. Your Step 1 assets are below for reference.
+      </p>
       {/* Reference Panel — user's Step 1 assets */}
       <div className="border border-border rounded-lg px-4">
         <Expander
@@ -81,7 +85,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
                       </td>
                       <td className="px-4 py-2">
                         <span
-                          className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tierCfg?.bgClass ?? ''} ${tierCfg?.colorClass ?? ''}`}
+                          className={`type-chip px-2 py-0.5 rounded-full ${tierCfg?.bgClass ?? ''} ${tierCfg?.colorClass ?? ''}`}
                         >
                           {tierCfg?.label ?? a.sensitivityTier}
                         </span>
@@ -234,7 +238,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
                         {scenario.relevantFrameworks.map((fw) => (
                           <span
                             key={fw}
-                            className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
+                            className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
                           >
                             {fw}
                           </span>

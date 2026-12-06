@@ -110,14 +110,12 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
                 <p className="text-sm text-foreground/80 mb-3">{scenario.description}</p>
-                <div className="bg-muted/40 rounded-lg p-3 border border-border space-y-1.5">
+                <div className="space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     <strong className="text-foreground">What to observe:</strong> {scenario.observe}
                   </p>

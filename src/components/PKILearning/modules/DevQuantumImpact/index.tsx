@@ -169,12 +169,12 @@ function ExercisesTab() {
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these developer-focused scenarios.
         </p>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {DEV_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div>
                 <p className="text-xs text-muted-foreground italic">
                   Use the Why It Matters (Step 1), What to Learn (Step 2), and How to Act (Step 3)
                   tools in the Workshop tab to model your response.

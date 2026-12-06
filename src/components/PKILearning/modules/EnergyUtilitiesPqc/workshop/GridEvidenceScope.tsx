@@ -126,7 +126,7 @@ export const GridEvidenceScope: React.FC = () => {
                 ))}
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+              <div className="border-t border-border pt-3 text-xs">
                 <strong className="text-foreground">Evidence to Request / Verify: </strong>
                 <span className="text-muted-foreground">{item.evidenceRequest}</span>
               </div>

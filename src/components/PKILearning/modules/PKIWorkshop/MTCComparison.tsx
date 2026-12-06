@@ -101,7 +101,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* Visual bar comparison */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-4">
         <h4 className="type-block-title mb-3">Handshake Size Comparison</h4>
         <div className="space-y-3">
           <div>
@@ -140,7 +140,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-3 border border-border">
+      <div className="border-t border-border pt-4">
         <div className="flex items-start gap-2">
           <Info size={16} className="text-primary mt-0.5 shrink-0" />
           <div className="text-xs text-muted-foreground">
@@ -156,7 +156,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* All-algorithm summary table */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
+      <div className="border-t border-border pt-4 overflow-x-auto">
         <h4 className="type-block-title mb-3">All Algorithms Comparison</h4>
         <table className="w-full text-xs">
           <thead>

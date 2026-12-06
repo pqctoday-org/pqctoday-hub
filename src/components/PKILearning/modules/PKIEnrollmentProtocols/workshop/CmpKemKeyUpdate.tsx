@@ -266,10 +266,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
             <CheckCircle2 size={16} />
             New-key possession and explicit confirmation verified for this sample.
           </p>
-          <Expander
-            title="Actual transaction events"
-            className="rounded-md border border-border px-3"
-          >
+          <Expander title="Actual transaction events" className="border-t border-border">
             <ol className="mt-2 space-y-2 text-xs">
               {result.events.map((e, i) => (
                 <li key={i}>
@@ -281,10 +278,10 @@ export const CmpKemKeyUpdate: React.FC = () => {
               ))}
             </ol>
           </Expander>
-          <Expander title="Recovered certificate" className="rounded-md border border-border px-3">
+          <Expander title="Recovered certificate" className="border-t border-border">
             <pre className="mt-2 overflow-auto text-xs">{result.certificate}</pre>
           </Expander>
-          <Expander title="Fresh public key" className="rounded-md border border-border px-3">
+          <Expander title="Fresh public key" className="border-t border-border">
             <pre className="mt-2 overflow-auto text-xs">{result.publicKey}</pre>
           </Expander>
         </div>
@@ -300,7 +297,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
             <BookOpen size={14} /> Related standards and further reading
           </span>
         }
-        className="rounded-md border border-border bg-muted/30 px-3 text-sm"
+        className="border-t border-border text-sm"
       >
         <div className="mt-3 space-y-2 text-xs text-muted-foreground">
           <p>

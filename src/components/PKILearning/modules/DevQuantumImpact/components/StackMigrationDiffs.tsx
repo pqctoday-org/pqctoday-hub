@@ -65,7 +65,7 @@ export const StackMigrationDiffs: React.FC = () => {
       </div>
 
       {/* Active stack metadata */}
-      <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-semibold text-foreground">{current.stackLabel}</span>
           <span className="type-chip font-mono px-2 py-0.5 rounded border border-border text-muted-foreground">
@@ -137,15 +137,15 @@ export const StackMigrationDiffs: React.FC = () => {
 
       {/* Decision & verification boundary cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+        <div className="space-y-1">
           <h5 className="type-eyebrow">API Capability</h5>
           <p className="text-xs text-muted-foreground leading-relaxed">{current.apiCapability}</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+        <div className="space-y-1">
           <h5 className="type-eyebrow">Interoperability &amp; Fallback</h5>
           <p className="text-xs text-muted-foreground leading-relaxed">{current.interopCaveats}</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-3 space-y-1">
+        <div className="space-y-1">
           <div className="flex items-center gap-1.5">
             <ShieldAlert size={13} className="text-status-warning shrink-0" />
             <h5 className="type-eyebrow">What This Diff Proves vs. Production Checks</h5>

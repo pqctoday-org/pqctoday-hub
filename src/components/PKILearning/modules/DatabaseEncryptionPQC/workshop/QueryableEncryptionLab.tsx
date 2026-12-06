@@ -176,11 +176,11 @@ export const QueryableEncryptionLab: React.FC = () => {
               <div className="flex items-center gap-2 mb-2">
                 <Search size={18} className="text-primary" />
                 <h3 className="type-block-title">{scheme.name}</h3>
-                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {scheme.vendor}
                 </span>
                 <span
-                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-chip px-1.5 py-0.5 rounded border ${
                     scheme.pqcCompatible
                       ? 'bg-status-success/10 text-status-success border-status-success/30'
                       : 'bg-status-error/10 text-status-error border-status-error/30'
@@ -198,7 +198,7 @@ export const QueryableEncryptionLab: React.FC = () => {
                   return (
                     <span
                       key={qt.id}
-                      className={`type-small px-2 py-0.5 rounded border font-medium ${
+                      className={`type-chip px-2 py-0.5 rounded border ${
                         supported
                           ? 'bg-primary/10 text-primary border-primary/30'
                           : 'bg-muted text-muted-foreground border-border'

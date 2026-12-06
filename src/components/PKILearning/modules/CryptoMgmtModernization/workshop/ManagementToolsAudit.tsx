@@ -420,7 +420,7 @@ export const ManagementToolsAudit: React.FC = () => {
       </p>
 
       {/* Tool coverage cards */}
-      <div className="space-y-4">
+      <div className="divide-y divide-border">
         {TOOLS.map((tool) => {
           const lvl = levels[tool.id]
           const counts = inventoryCounts[tool.id] ?? EMPTY_COUNTS
@@ -431,7 +431,7 @@ export const ManagementToolsAudit: React.FC = () => {
               key={tool.id}
               role="group"
               aria-label={tool.name}
-              className="bg-muted/40 rounded-lg p-4 border border-border"
+              className="py-3 first:pt-0 last:pb-0"
             >
               <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                 <div className="flex-1">

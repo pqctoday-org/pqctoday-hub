@@ -71,13 +71,13 @@ export function CurveLookup() {
                 <span className="type-eyebrow text-muted-foreground">{match.category.name}</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
+                <div>
                   <div className="type-eyebrow text-primary mb-0.5">OID</div>
                   <p className="font-mono text-xs text-muted-foreground">
                     {match.curve.oid ?? 'Not assigned'}
                   </p>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
+                <div>
                   <div className="type-eyebrow text-primary mb-0.5">Form</div>
                   <p className="text-xs text-muted-foreground">{match.curve.form ?? 'Unknown'}</p>
                 </div>

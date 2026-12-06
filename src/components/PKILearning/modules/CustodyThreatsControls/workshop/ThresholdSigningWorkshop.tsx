@@ -296,11 +296,11 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
           </p>
         ) : null}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {policies.map((p, idx) => (
             <div
               key={p.partyId}
-              className="p-3 rounded-lg bg-muted/30 border border-border space-y-2"
+              className="space-y-2 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
             >
               <p className="type-block-title text-foreground">{p.label}</p>
               <label
@@ -393,11 +393,11 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs divide-y md:divide-y-0 md:divide-x divide-border">
             {runResult.partyOutcomes.map((po, idx) => (
               <div
                 key={po.partyId}
-                className="p-3 rounded-lg bg-card border border-border space-y-1"
+                className="space-y-1 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
               >
                 <p className="font-bold text-foreground">{po.label}</p>
                 <p

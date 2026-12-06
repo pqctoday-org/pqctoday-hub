@@ -201,12 +201,12 @@ export const GridProtocolMapper: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div className="space-y-1">
               <p className="font-semibold text-foreground">Cryptographic Role</p>
               <p className="text-muted-foreground leading-relaxed">{activeZone.cryptoRole}</p>
             </div>
-            <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+            <div className="space-y-1 pt-3 sm:pt-0 sm:pl-3">
               <p className="font-semibold text-foreground">Latency &amp; Frame Constraint</p>
               <p className="text-muted-foreground leading-relaxed">
                 {activeZone.latencyBudget}. {activeZone.mtuOrFrameLimit}.
@@ -230,7 +230,7 @@ export const GridProtocolMapper: React.FC = () => {
             <p className="text-foreground/90 leading-relaxed">{activeZone.whatNotToDo}</p>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1 text-xs">
+          <div className="border-t border-border pt-3 space-y-1 text-xs">
             <div className="flex items-center gap-1.5 font-semibold text-foreground">
               <ShieldAlert size={14} className="text-primary shrink-0" />
               <span>Production Verification Evidence</span>

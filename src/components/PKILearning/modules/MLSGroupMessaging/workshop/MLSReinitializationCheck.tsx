@@ -79,7 +79,7 @@ export function MLSReinitializationCheck() {
           </select>
         </label>
       </div>
-      <div role="status" className="space-y-1 rounded-lg border border-border p-3 text-sm">
+      <div role="status" className="space-y-1 border-t border-border pt-3 text-sm">
         <p className="font-semibold">{ready ? 'Preflight passed' : 'Hold reinitialization'}</p>
         {blockers.length > 0 && (
           <p>Matching KeyPackages still needed for {blockers.join(' and ')}.</p>
