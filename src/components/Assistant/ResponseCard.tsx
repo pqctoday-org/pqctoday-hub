@@ -215,36 +215,41 @@ export function ResponseCard({
   }
 
   const topRow = (
-    <div className="flex items-start justify-between gap-2">
-      {(canArchive || onRemove) && (
-        <div className="flex shrink-0 items-center gap-1">
-          {canArchive && (
-            <StoryButton
-              variant="quiet"
-              onClick={handleArchive}
-              aria-label={COPY.archiveAnswerAria(turn.question)}
-              className="min-h-[36px] gap-1 px-2 text-xs"
-            >
-              <Archive size={14} aria-hidden="true" />
-              {COPY.archiveAnswer}
-            </StoryButton>
-          )}
-          {onRemove && (
-            <StoryButton
-              variant="quiet"
-              onClick={onRemove}
-              aria-label={COPY.deleteAnswerAria(turn.question)}
-              className="min-h-[36px] gap-1 px-2 text-xs"
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              {COPY.deleteAnswer}
-            </StoryButton>
-          )}
-        </div>
-      )}
-      <QuestionBlock question={turn.question} />
+    <div className="space-y-1.5">
+      <div className="flex items-start justify-between gap-2">
+        {(canArchive || onRemove) && (
+          <div className="flex shrink-0 items-center gap-1">
+            {canArchive && (
+              <StoryButton
+                variant="quiet"
+                onClick={handleArchive}
+                aria-label={COPY.archiveAnswerAria(turn.question)}
+                className="min-h-[36px] gap-1 px-2 text-xs"
+              >
+                <Archive size={14} aria-hidden="true" />
+                {COPY.archiveAnswer}
+              </StoryButton>
+            )}
+            {onRemove && (
+              <StoryButton
+                variant="quiet"
+                onClick={onRemove}
+                aria-label={COPY.deleteAnswerAria(turn.question)}
+                className="min-h-[36px] gap-1 px-2 text-xs"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                {COPY.deleteAnswer}
+              </StoryButton>
+            )}
+          </div>
+        )}
+        <QuestionBlock question={turn.question} />
+      </div>
       {turn.carriedSubject && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <div
+          data-testid="followup-context-row"
+          className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground"
+        >
           <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-medium text-foreground">
             {COPY.followingUpOn(turn.carriedSubject)}
           </span>
@@ -304,7 +309,17 @@ export function ResponseCard({
           <NoteBlock note={p.note} />
         </>
       ) : (
-        <AnswerTextBlock text={p.note.trim() ? p.note : COPY.noDirect} />
+        <AnswerTextBlock
+          text={
+            entityProfile
+              ? p.note
+                  .replace(/\s*No direct answer:\s*resources only\.?/gi, '')
+                  .trim() || COPY.atAGlanceIntro
+              : p.note.trim()
+                ? p.note
+                : COPY.noDirect
+          }
+        />
       )}
       {p.passage && <PassageBlock {...p.passage} />}
       {p.nameCard && <NameCardBlock card={p.nameCard} onAction={onAction} />}

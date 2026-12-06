@@ -6,6 +6,7 @@ import type { AssistantRow } from '@/services/assistant/contract'
 import { isGlossaryTag, type TermLesson } from '@/services/assistant/termLessons'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
 import { CopyLinkButton } from './AnswerRowItem'
+import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
 
@@ -48,7 +49,7 @@ export function RecordViewer({
     returnRef.current?.focus()
   }, [row.tag])
 
-  const dims = row.dims
+  const dims = formatDims(row.dims)
   const from = [row.tag, row.source ? `Source: ${row.source}` : null, dims].filter(Boolean)
 
   const onSave = () => {

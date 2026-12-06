@@ -269,6 +269,7 @@ export function AssistantConversation() {
       {/* A pinned record card sits at the top of the phone sheet; the desktop viewer replaces the conversation. */}
       {opened && sheet && (
         <RecordViewer
+          key={opened.row.tag}
           row={opened.row}
           mode={opened.mode}
           variant="pinned"
@@ -281,6 +282,7 @@ export function AssistantConversation() {
       )}
       {opened && !sheet && (
         <RecordViewer
+          key={opened.row.tag}
           row={opened.row}
           mode={opened.mode}
           variant="drawer"
