@@ -49,7 +49,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Network size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             Web Gateway Architecture &amp; TLS Termination Patterns
           </h2>
         </div>
@@ -129,7 +129,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <RefreshCw size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Certificate Lifecycle at Edge Scale</h2>
+          <h2 className="type-section-title">Certificate Lifecycle at Edge Scale</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -192,7 +192,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Zap size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             PQC Handshake Performance &amp; Session Optimization
           </h2>
         </div>
@@ -277,9 +277,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            WAF/IDS Inspection Challenges with PQC
-          </h2>
+          <h2 className="type-section-title">WAF/IDS Inspection Challenges with PQC</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -338,9 +336,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            CDN Edge Deployment &amp; Origin Shielding
-          </h2>
+          <h2 className="type-section-title">CDN Edge Deployment &amp; Origin Shielding</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           {/* RESTORED 2026-08-22, correcting an error made HERE on the same day. The original
@@ -412,7 +408,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Vendor-Specific PQC Migration Paths</h2>
+          <h2 className="type-section-title">Vendor-Specific PQC Migration Paths</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

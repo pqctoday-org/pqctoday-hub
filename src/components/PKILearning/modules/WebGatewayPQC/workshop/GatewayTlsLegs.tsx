@@ -123,7 +123,7 @@ export function GatewayTlsLegs() {
 
   return (
     <section aria-labelledby="gateway-tls-legs" className="glass-panel space-y-3 p-4">
-      <h3 id="gateway-tls-legs" className="text-lg font-bold">
+      <h3 id="gateway-tls-legs" className="type-block-title">
         Check both TLS legs of a re-encrypting gateway
       </h3>
       <p className="text-sm text-muted-foreground">

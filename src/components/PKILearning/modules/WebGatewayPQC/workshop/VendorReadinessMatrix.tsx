@@ -139,7 +139,7 @@ export const VendorReadinessMatrix: React.FC = () => {
       {/* Vendor Selector */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">Select Your Gateway Products</h3>
+          <h3 className="type-block-title">Select Your Gateway Products</h3>
           <div className="flex gap-2">
             <Button
               variant="ghost"
@@ -290,7 +290,7 @@ export const VendorReadinessMatrix: React.FC = () => {
           {/* Gap Analysis */}
           {gapAnalysis.blockers.length > 0 && (
             <div className="glass-panel p-4 space-y-2 border-l-4 border-l-status-warning">
-              <h3 className="text-sm font-bold text-foreground">Gap Analysis</h3>
+              <h3 className="type-block-title">Gap Analysis</h3>
               <p className="text-xs text-muted-foreground">
                 These products are blocking full PQC deployment:
               </p>
@@ -311,7 +311,7 @@ export const VendorReadinessMatrix: React.FC = () => {
 
           {/* Recommended Migration Sequence */}
           <div className="glass-panel p-4 space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Recommended Migration Sequence</h3>
+            <h3 className="type-block-title">Recommended Migration Sequence</h3>
             <p className="text-xs text-muted-foreground">
               Priority: internet-facing first, then by traffic volume, then FIPS requirements.
             </p>
