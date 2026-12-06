@@ -414,7 +414,7 @@ export const PQCJWTSigning: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => setShowJwk((s) => !s)}
-                    className="px-2 py-0.5 type-small rounded border border-border hover:border-primary/30"
+                    className="px-2 py-0.5 type-small rounded border border-border hover:border-primary/30 max-md:min-h-touch"
                   >
                     {showJwk ? 'Hide JWK' : 'View as JWK'}
                   </Button>

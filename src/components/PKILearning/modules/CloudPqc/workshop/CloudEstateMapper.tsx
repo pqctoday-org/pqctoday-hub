@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { StatTiles } from '@/components/grammar'
-import { Layers, Shield, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { Layers, Shield, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CLOUD_WORKLOAD_SURFACES, type ControlOwner } from '../data/cloudPqcData'
 
@@ -57,17 +57,6 @@ export const CloudEstateMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Sample Disclaimer */}
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Sample Mapper:</strong> Use this fictional multi-cloud estate to
-          separate customer-controlled crypto surfaces from provider-managed layers and distinguish
-          cloud services from protected assets. In production, reconcile this map against live cloud
-          inventories (AWS Config, Azure Resource Graph, GCP Cloud Asset Inventory).
-        </span>
-      </div>
-
       {/* Summary Metrics */}
       <StatTiles
         title="Summary"

@@ -385,18 +385,6 @@ export const CertChainBuilder: React.FC = () => {
           </p>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> All certificates are simulated with field structures that follow
-          X.509v3 (RFC 5280). The Code Signing Extended Key Usage OID is 1.3.6.1.5.5.7.3.3
-          (id-kp-codeSigning in RFC 5280). Profile, validity and key-protection rules for real
-          certificates come from the issuing CA&apos;s policy; for publicly trusted code signing,
-          the CA/Browser Forum Code Signing Baseline Requirements set requirements a CA must meet.
-          Generated certificates are for educational purposes only.
-        </p>
-      </div>
     </div>
   )
 }

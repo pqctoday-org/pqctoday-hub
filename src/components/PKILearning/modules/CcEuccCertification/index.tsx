@@ -21,6 +21,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Decode a Common Criteria claim: the EAL, each named augmentation, and what the claim does and does not cover.',
     icon: FileSearch,
+    frame: {
+      shows:
+        "Three real certificate records, two HSM listings that both read EAL4+ and one EUCC certificate, decoded into the full claim, the record's scope and the claims it does and does not support.",
+      limits:
+        'The three records are a fixed set checked on 24 September 2026 against the official certificate and report, with the CC:2022 baseline checked on 16 October 2026. Later maintenance, withdrawals or new certificates are not reflected, and this is practitioner orientation, not laboratory training.',
+      withYourTools:
+        'Open the certificate and certification report of a product you buy, write out its EAL with every augmentation component, and check its scope, scheme and Protection Profile against what your procurement text claims.',
+    },
   },
   {
     id: 'eidas-trace',
@@ -28,6 +36,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Distinguish eIDAS obligations from the selected EUCC evidence route and Protection Profile in each scenario.',
     icon: Scale,
+    frame: {
+      shows:
+        'Two scenarios, remote qualified signing at an EU trust service provider and a signatory-held card, traced from the eIDAS regulation down to the certificate, separating legal obligations from the certification evidence.',
+      limits:
+        'The products are fictional, and both scenarios assume the manufacturer or buyer selected an EUCC route, which eIDAS does not make universal. The trace does not decide QSCD status or qualified trust-service status, and its references are dated 24 September 2026.',
+      withYourTools:
+        "Write the same layer trace for one of your own products: the regulation article, service or product, scheme and level, Protection Profile and certificate number, then check each against the issuing body's published certificate list.",
+    },
   },
 ]
 

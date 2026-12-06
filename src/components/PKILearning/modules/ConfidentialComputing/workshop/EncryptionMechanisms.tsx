@@ -432,17 +432,6 @@ export const EncryptionMechanisms: React.FC = () => {
           })}
         </div>
       </div>
-
-      {/* Educational Disclaimer */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> Memory encryption implementations vary by CPU generation and
-          firmware version. Grover's algorithm impact assumes a fault-tolerant quantum computer with
-          sufficient logical qubits. Real-world quantum attacks on AES would require sustained
-          quantum computation over extended periods. This calculator is for educational assessment
-          only.
-        </p>
-      </div>
     </div>
   )
 }

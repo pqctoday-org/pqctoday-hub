@@ -174,11 +174,6 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
-      <p className="text-xs text-muted-foreground">
-        This illustrative timing model compares mission operation with an assumed CRQC year; it does
-        not assess deployed cryptography. The sample algorithm decision window starts three years
-        before launch or delivery and is not a prescribed deadline.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>

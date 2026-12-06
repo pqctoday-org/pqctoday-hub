@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { KEY_POLICY_TEMPLATES, POLICY_SETTING_META } from '../data/keyPolicyData'
-import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { ClaimLine } from '../components/ClaimLine'
 
 export const KeyPolicyReview: React.FC = () => {
   const [templateId, setTemplateId] = useState<string>(KEY_POLICY_TEMPLATES[0].id)
@@ -155,15 +155,6 @@ export const KeyPolicyReview: React.FC = () => {
             </div>
           ) : null}
         </div>
-
-        <ReadingNote title="Scope boundary: classical model checking vs hypothesised AI">
-          <p>
-            This configuration simulator checks static policy attributes and IAM separation only. It
-            generates no PKCS #11 API call sequences, never exports keys, and distinguishes
-            classical formal model checking (Tookan, <code>AI-5.1</code>) from{' '}
-            <strong>hypothesised</strong> AI-automated API search (<code>AI-5.4</code>).
-          </p>
-        </ReadingNote>
 
         <div className="space-y-3">
           {template.claimIds.map((cid) => (

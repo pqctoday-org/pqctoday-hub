@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, RotateCcw, Terminal, ListChecks, Info } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, RotateCcw, Terminal, ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CUTOVER_FAILURE_MODES, CUTOVER_PHASES } from '../data/cloudPqcData'
 
@@ -19,15 +19,6 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Cutover &amp; Failure-Mode Lab:</strong> Inspect four high-frequency
-          cloud PQC cutover failure modes and practice sequencing validation gates. Sample telemetry
-          below illustrates what your own staging probes, CloudTrail, and CMVP checks must confirm.
-        </span>
-      </div>
-
       {/* Failure Mode Selector */}
       <div className="space-y-3">
         <h3 className="type-block-title">1. Select a Cloud Cutover Failure Mode to Diagnose</h3>

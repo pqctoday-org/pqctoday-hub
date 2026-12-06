@@ -17,6 +17,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Classify ten test-log observations into the eight evidence classes and see the highest claim each one permits.',
     icon: Scale,
+    frame: {
+      shows:
+        "Ten written-up test-log observations, each sorted into one of the Hub's eight evidence classes (or marked not test evidence), with the highest claim that class permits.",
+      limits:
+        'The ten observations are authored examples, not real lab logs, and the module is not a laboratory training resource or a substitute for an accredited testing laboratory. Passing a case here says nothing about a real validation.',
+      withYourTools:
+        'Take the last test report your team wrote and label each sentence with the evidence class it actually supports, then cut any claim that goes beyond it.',
+    },
   },
   {
     id: 'vector-set-anatomy',
@@ -24,6 +32,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Open a public NIST ACVP-Server sample vector set and predict, group by group, what standard PKCS#11 calls can answer. Step 3 then shows what the engines’ test-only inputs add.',
     icon: ListChecks,
+    frame: {
+      shows:
+        'The structure of a public NIST ACVP-Server sample vector set (vector set, test groups, test cases), and which groups a standard PKCS#11 v3.2 interface can answer.',
+      limits:
+        'It parses the published sample file and builds an execution plan, but no engine runs here and nothing is tested. The sample is public, so it does not show how an ACVTS session issues vector sets or checks answers.',
+      withYourTools:
+        'Download the same sample prompt.json from the NIST ACVP-Server repository, open it in a JSON viewer, and count the test groups and cases for one algorithm your product claims.',
+    },
   },
   {
     id: 'response-artifact-lab',
@@ -31,6 +47,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Generate response.json and evidence.json on a real engine, compare with NIST’s expected results, and audit the evidence.',
     icon: FileJson,
+    frame: {
+      shows:
+        "A full round trip on a public NIST sample: save prompt.json, run it on a real ML-KEM or ML-DSA engine in the browser, compare response.json with NIST's expectedResults.json, and audit evidence.json.",
+      limits:
+        'The local comparison only works because NIST published the expected answers for this sample. A match is evidence for this vector set, these parameters and this engine build, not an ACVTS verdict or a CAVP certificate. Answers that needed test-only inputs are counted and labelled apart.',
+      withYourTools:
+        "Run the same saved prompt.json through your own implementation's test harness, then diff its response against the published expectedResults.json and record the engine build you used.",
+    },
   },
 ]
 

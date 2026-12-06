@@ -732,17 +732,6 @@ export const SecureBootChain: React.FC = () => {
           </p>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> This simulation demonstrates the secure boot trust chain and
-          firmware signing workflow with realistic data structures and signature sizes. In
-          production, firmware signing keys are typically kept in HSMs, and boot-chain verification
-          is anchored in hardware (ROM, TPM, secure elements). All keys and signatures shown are for
-          educational purposes only.
-        </p>
-      </div>
     </div>
   )
 }

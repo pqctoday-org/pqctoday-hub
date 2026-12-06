@@ -238,7 +238,7 @@ function AnswerButton({
     <Button
       variant="ghost"
       onClick={onSelect}
-      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
+      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto max-md:min-h-touch rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
     >
       <Icon size={14} />
       {label}

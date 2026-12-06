@@ -373,7 +373,7 @@ export const MigrationDecisionLab: React.FC = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                         onClick={() =>
                           handleCopyCode(`${selectedPath.id}-before`, selectedPath.beforeCode.code)
                         }
@@ -401,7 +401,7 @@ export const MigrationDecisionLab: React.FC = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                         onClick={() =>
                           handleCopyCode(`${selectedPath.id}-after`, selectedPath.afterCode.code)
                         }
