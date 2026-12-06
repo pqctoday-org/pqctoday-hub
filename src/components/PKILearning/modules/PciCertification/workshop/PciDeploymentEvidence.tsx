@@ -44,7 +44,7 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
 
   return (
     <section aria-labelledby={id} className="rounded-lg border border-border p-4 space-y-3">
-      <h4 id={id} className="font-semibold text-sm">
+      <h4 id={id} className="type-block-title">
         Check the device evidence for PIN translation
       </h4>
       <p className="text-xs text-muted-foreground">
