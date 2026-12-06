@@ -152,7 +152,7 @@ const P = ({ children }: { children: ReactNode }) => (
 )
 
 const H3 = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-semibold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 const Code = ({ children }: { children: ReactNode }) => (
@@ -255,7 +255,7 @@ const MA = () => <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
 const CC_PORTAL_URL = 'https://www.commoncriteriaportal.org/cc/index.cfm'
 
 const H4 = ({ children }: { children: ReactNode }) => (
-  <h4 className="pt-1 text-sm font-semibold text-foreground">{children}</h4>
+  <h4 className="type-block-title pt-1">{children}</h4>
 )
 
 /**

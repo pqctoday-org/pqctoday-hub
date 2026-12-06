@@ -189,7 +189,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Layer {layerIndex + 1} — {layer.title}
           </p>
-          <h3 className="text-base font-semibold text-foreground">{layer.question}</h3>
+          <h3 className="type-block-title">{layer.question}</h3>
           <div className="grid gap-2" role="group" aria-label="Answer options">
             {layer.options.map((o) => {
               const isPicked = picked?.id === o.id
@@ -279,7 +279,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div className="glass-panel space-y-2 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-foreground">Your trace</h3>
+          <h3 className="type-block-title">Your trace</h3>
           <CopyButton text={artifact} label="Copy trace" />
         </div>
         <CodeBlock
