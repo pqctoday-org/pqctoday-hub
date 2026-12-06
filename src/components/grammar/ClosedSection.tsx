@@ -46,6 +46,8 @@ export interface ClosedSectionProps {
   /** Controlled: the section is open. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** The content is always in the page: hidden on screen while closed, printed open. */
+  printOpen?: boolean
   className?: string
   children: React.ReactNode
 }
@@ -81,6 +83,7 @@ export function ClosedSection({
   defaultOpen = false,
   open: controlled,
   onOpenChange,
+  printOpen,
   className,
   children,
 }: ClosedSectionProps) {
@@ -89,7 +92,7 @@ export function ClosedSection({
   const [own, setOwn] = React.useState(defaultOpen || byHash)
   const open = controlled ?? own
   const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
+  if ((open || printOpen) && !mounted) setMounted(true)
   const panelId = `${id}-panel`
   const rowRef = React.useRef<HTMLDivElement>(null)
   // `#<id>` opens the section also when the page holds its open state itself (a controlled
@@ -153,7 +156,12 @@ export function ClosedSection({
           <ExpanderIcon open={open} />
         </button>
       </Heading>
-      <div id={panelId} hidden={!open} className="flex flex-col gap-3 px-4 pb-4 pt-3">
+      <div
+        id={panelId}
+        hidden={!open}
+        data-print-open={printOpen ? '' : undefined}
+        className="flex flex-col gap-3 px-4 pb-4 pt-3"
+      >
         {mounted && <HeadingLevelBelow level={level}>{children}</HeadingLevelBelow>}
       </div>
     </div>

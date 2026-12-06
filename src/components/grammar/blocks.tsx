@@ -624,11 +624,7 @@ export function StatTiles({
         {tiles.map((t) => {
           const inner = (
             <>
-              <span
-                className="type-stat"
-                data-tile-value
-                data-testid={t.valueTestId}
-              >
+              <span className="type-stat" data-tile-value data-testid={t.valueTestId}>
                 {t.value}
               </span>
               <span className="text-[12.5px] text-muted-foreground max-md:text-[11.5px] max-md:leading-tight">

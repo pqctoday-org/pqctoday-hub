@@ -359,6 +359,8 @@ export interface ExpanderProps {
    * text opens under it. Still 44 px to touch on a phone.
    */
   compact?: boolean
+  /** Printed open: the closed text is in the page already (hidden on screen) and shows on paper. */
+  printOpen?: boolean
   className?: string
 }
 
@@ -370,6 +372,7 @@ export function Expander({
   open,
   onOpenChange,
   compact,
+  printOpen,
   className,
 }: ExpanderProps) {
   const [inner, setInner] = React.useState(defaultOpen)
@@ -402,7 +405,12 @@ export function Expander({
             ▸
           </span>
         </button>
-        <div id={id} hidden={!isOpen} className="type-small text-fg2">
+        <div
+          id={id}
+          hidden={!isOpen}
+          data-print-open={printOpen ? '' : undefined}
+          className="type-small text-fg2"
+        >
           {children}
         </div>
       </div>
@@ -427,7 +435,7 @@ export function Expander({
           )}
         />
       </button>
-      <div id={id} hidden={!isOpen} className="pb-3">
+      <div id={id} hidden={!isOpen} data-print-open={printOpen ? '' : undefined} className="pb-3">
         {children}
       </div>
     </div>

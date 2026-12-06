@@ -656,6 +656,12 @@
 
   /* Print: force light-mode values so dark-theme text is visible on white paper */
   @media print {
+    /* A closed Expander or ClosedSection with printOpen prints open. The base layer hides
+       [hidden] with an important rule, so this joins that layer with a more specific selector. */
+    [data-print-open][hidden] {
+      display: block !important;
+    }
+
     /* Repeating header — position:fixed at top:0 renders on every page */
     .print-header {
       position: fixed;

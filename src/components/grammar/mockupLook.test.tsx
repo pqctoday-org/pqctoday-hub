@@ -202,10 +202,10 @@ describe('shared parts, mockup look', () => {
     expect(screen.getByText('12')).toHaveClass('type-stat')
     const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
     const rule = css.match(/\.type-stat \{([^}]*)\}/)?.[1] ?? ''
-    expect(rule).toMatch(/font-size:\s*26px/)
+    expect(rule).toMatch(/font-size:\s*19px/)
     expect(rule).toMatch(/line-height:\s*1\.15/)
     expect(rule).toMatch(/font-weight:\s*700/)
     expect(rule).toMatch(/color:\s*hsl\(var\(--heading\)\)/)
-    expect(css).toMatch(/max-width:\s*767px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*19px/)
+    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*26px/)
   })
 })
