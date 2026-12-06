@@ -208,4 +208,13 @@ describe('shared parts, mockup look', () => {
     expect(rule).toMatch(/color:\s*hsl\(var\(--heading\)\)/)
     expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*26px/)
   })
+
+  it('type-stat and type-hero-stat draw equal-width digits', () => {
+    const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
+    for (const name of ['type-stat', 'type-hero-stat']) {
+      const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? ''
+      expect(rule, name).toMatch(/font-variant-numeric:\s*tabular-nums/)
+    }
+    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*48px/)
+  })
 })

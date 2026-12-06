@@ -74,7 +74,7 @@ export const StranglerFigArchitect: React.FC = () => {
               />
               <div>
                 <h3
-                  className={`font-bold ${migrationStep === 2 ? 'text-muted-foreground' : 'text-destructive'}`}
+                  className={`type-block-title ${migrationStep === 2 ? 'text-muted-foreground' : 'text-destructive'}`}
                 >
                   Legacy Monolith
                 </h3>

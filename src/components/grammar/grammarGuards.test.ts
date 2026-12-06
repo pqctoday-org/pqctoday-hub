@@ -17,6 +17,7 @@ import {
   duplicateWindows,
   handMadeDisclosureFindings,
   headingSizeFindings,
+  headingWithoutTypeStyleFindings,
   nestedGlassPanelFindings,
   nonGlossaryTooltipFindings,
   rawDetailsFindings,
@@ -37,6 +38,7 @@ type Baseline = {
   nestedGlassPanels?: Record<string, number>
   handMadeDisclosures?: Record<string, number>
   boldHeadingText?: Record<string, number>
+  headingsWithoutTypeStyle?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -65,6 +67,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     const nestedGlassPanels: Record<string, number> = {}
     const handMadeDisclosures: Record<string, number> = {}
     const boldHeadingText: Record<string, number> = {}
+    const headingsWithoutTypeStyle: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
@@ -76,6 +79,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       const n = nestedGlassPanelFindings(f)
       const m = handMadeDisclosureFindings(f)
       const b = boldHeadingTextFindings(f)
+      const w = headingWithoutTypeStyleFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
       if (d.length) rawDetails[d[0].file] = d.length
@@ -86,6 +90,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       if (n.length) nestedGlassPanels[n[0].file] = n.length
       if (m.length) handMadeDisclosures[m[0].file] = m.length
       if (b.length) boldHeadingText[b[0].file] = b.length
+      if (w.length) headingsWithoutTypeStyle[w[0].file] = w.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
       fs.writeFileSync(
@@ -102,6 +107,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
             nestedGlassPanels,
             handMadeDisclosures,
             boldHeadingText,
+            headingsWithoutTypeStyle,
           },
           null,
           2
@@ -109,6 +115,11 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       )
     }
     const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as Baseline
+    // The grammar's own files hold to the same rule with no baseline at all.
+    expect(
+      grammarFiles.flatMap(headingWithoutTypeStyleFindings).map((f) => `${f.file}:${f.line}`),
+      'a heading in the grammar has no type-* class'
+    ).toEqual([])
     const over = (now: Record<string, number>, was: Record<string, number>) =>
       Object.entries(now)
         .filter(([file, n]) => n > (was[file] ?? 0))
@@ -169,6 +180,12 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         'bold heading-size text on a span, div or p added: use a heading element with a type style'
       ).toEqual([])
     }
+    if (base.headingsWithoutTypeStyle) {
+      expect(
+        over(headingsWithoutTypeStyle, base.headingsWithoutTypeStyle),
+        'h2 to h6 without a type-* class: give the heading a grammar type style (h1 is excluded)'
+      ).toEqual([])
+    }
   })
 
   it('catches what it should', () => {
@@ -209,7 +226,13 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       tmp,
       `export const A = () => (
   <div className="glass-panel">
+    <h1>page title is not read</h1>
     <h2 className="text-gradient">x</h2>
+    <h3 className="type-block-title">typed heading is fine</h3>
+    <h4 className="sr-only">hidden heading is fine</h4>
+    <h5 style={{ fontSize: 12 }} className="mb-2">sized by style: counted elsewhere</h5>
+    <h5 {...props} className="mb-2">spread: unreadable</h5>
+    <h6 style={{ color: 'x' }} className="mb-2">colour-only style still needs a type style</h6>
     <div className="glass-panel p-2"><span className="text-lg font-bold">fake heading</span></div>
     <button aria-expanded={open}><ChevronDown /></button>
     <button aria-expanded={open}>no chevron here</button>
@@ -224,6 +247,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       expect(nestedGlassPanelFindings(tmp)).toHaveLength(1)
       expect(handMadeDisclosureFindings(tmp)).toHaveLength(1)
       expect(boldHeadingTextFindings(tmp)).toHaveLength(1)
+      expect(headingWithoutTypeStyleFindings(tmp)).toHaveLength(2)
     } finally {
       fs.unlinkSync(tmp)
     }

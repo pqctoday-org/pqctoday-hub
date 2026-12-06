@@ -178,5 +178,6 @@
     "components/shared/ROICalculatorSection.tsx": 5,
     "components/shared/widgets/RiskGauge.tsx": 1,
     "components/ui/TrustScoreTooltip.tsx": 1
-  }
+  },
+  "headingsWithoutTypeStyle": {}
 }
