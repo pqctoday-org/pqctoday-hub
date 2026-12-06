@@ -49,6 +49,8 @@ describe('Learn modal keyboard boundaries', () => {
         await user.tab()
         expect(dialog).toContainElement(document.activeElement as HTMLElement)
       }
+      await user.tab({ shift: true })
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
       await user.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       await waitFor(() => expect(trigger).toHaveFocus())

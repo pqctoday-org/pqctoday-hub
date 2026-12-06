@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
-import { AlertTriangle, Shield, Clock, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, Shield, Clock } from 'lucide-react'
 import type { RoleGuideData } from './types'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 const SEVERITY_STYLES: Record<string, string> = {
   critical: 'border-status-error/40 bg-status-error/5',
@@ -33,8 +33,6 @@ interface Props {
 }
 
 export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = [] }) => {
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-
   return (
     <div className="space-y-8 w-full">
       {/* Role-specific urgency statement */}
@@ -53,7 +51,6 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {data.threatImpacts.map((impact) => {
-            const isExpanded = expandedId === impact.id
             return (
               <div
                 key={impact.id}
@@ -75,24 +72,13 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                       <span className="text-[11px] text-muted-foreground">{impact.timeframe}</span>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedId(isExpanded ? null : impact.id)}
-                    className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${impact.title} scenario`}
-                    aria-expanded={isExpanded}
-                  >
-                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </Button>
                 </div>
-                {isExpanded && (
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-xs text-foreground/80 italic">
-                      <strong className="not-italic text-foreground">Scenario:</strong>{' '}
-                      {impact.exampleScenario}
-                    </p>
-                  </div>
-                )}
+                <Expander compact title={`Scenario: ${impact.title}`} className="mt-2">
+                  <p className="text-xs text-foreground/80 italic">
+                    <strong className="not-italic text-foreground">Scenario:</strong>{' '}
+                    {impact.exampleScenario}
+                  </p>
+                </Expander>
               </div>
             )
           })}
