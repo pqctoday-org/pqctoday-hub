@@ -686,10 +686,10 @@ const LibraryLink: React.FC<{ id: string }> = ({ id }) => {
 /** One References list for the whole Learn tab, grouped by topic. */
 export const FheReferencesList: React.FC = () => (
   <ReaderSection sectionId="fhe-references" steps="auto" bodyClassName="space-y-4">
-    <h3 className="type-section-title">References</h3>
+    <h2 className="type-section-title">References</h2>
     {FHE_REFERENCE_GROUPS.map((group) => (
       <div key={group.topic} className="space-y-1">
-        <h4 className="type-eyebrow">{group.topic}</h4>
+        <h3 className="type-eyebrow">{group.topic}</h3>
         <ul className="text-xs text-muted-foreground space-y-1">
           {group.refs.map((ref) => (
             <li key={ref.text}>

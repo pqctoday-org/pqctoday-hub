@@ -128,7 +128,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
         <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-4">
           {/* PQC Recommendation */}
           <div>
-            <h5 className="type-eyebrow mb-2">PQC Migration Path</h5>
+            <h4 className="type-eyebrow mb-2">PQC Migration Path</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {scored.pqcRecommendation.kem && (
                 <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -165,7 +165,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
           {/* Compliance + Effort */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <h5 className="type-eyebrow mb-1">Primary Mandate</h5>
+              <h4 className="type-eyebrow mb-1">Primary Mandate</h4>
               {primaryMandate ? (
                 <div>
                   <p className="text-xs text-foreground font-medium">{primaryMandate.fullName}</p>
@@ -182,7 +182,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
               )}
             </div>
             <div>
-              <h5 className="type-eyebrow mb-1">Migration Effort</h5>
+              <h4 className="type-eyebrow mb-1">Migration Effort</h4>
               <span
                 className={`text-sm font-bold ${MIGRATION_EFFORT_COLOR[scored.migrationEffort]}`}
               >

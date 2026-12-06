@@ -145,7 +145,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle size={16} className="text-warning" />
-              <h4 className="type-eyebrow text-warning">Downgrade risk</h4>
+              <h3 className="type-eyebrow text-warning">Downgrade risk</h3>
             </div>
             <p className="text-xs text-muted-foreground">
               RFC 6840 recommends lenient validators accept any single valid signature path. If a

@@ -447,7 +447,7 @@ export const FipsValidationTracker: React.FC = () => {
 
       {/* References */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h5 className="type-eyebrow mb-2">Reference Databases</h5>
+        <h4 className="type-eyebrow mb-2">Reference Databases</h4>
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             <strong>NIST CMVP</strong> &mdash; Cryptographic Module Validation Program —{' '}

@@ -173,7 +173,7 @@ function AssetScoreRow({
 
       {expanded && (
         <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-3">
-          <h5 className="type-eyebrow">Score Breakdown</h5>
+          <h4 className="type-eyebrow">Score Breakdown</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">Sensitivity</p>
