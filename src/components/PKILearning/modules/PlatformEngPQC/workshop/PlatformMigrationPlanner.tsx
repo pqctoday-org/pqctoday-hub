@@ -489,7 +489,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
               identify the root cause and the correct rollback action.
             </p>
 
-            <div className="glass-panel p-4 space-y-4">
+            <div className="glass-panel-row p-4 space-y-4">
               {currentNode && (
                 <>
                   {currentNode.question ? (
