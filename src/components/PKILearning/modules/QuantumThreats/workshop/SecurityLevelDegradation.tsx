@@ -117,7 +117,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                 Post-Quantum Status
               </span>
               <div
-                className={`bg-muted/50 border border-border rounded px-3 py-2 text-sm font-bold ${getStatusColor(algorithmData.status)}`}
+                className={`px-3 py-2 text-sm font-bold ${getStatusColor(algorithmData.status)}`}
               >
                 {algorithmData.status === 'broken'
                   ? 'CRQC-VULNERABLE'

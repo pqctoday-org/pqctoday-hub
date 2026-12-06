@@ -53,7 +53,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Harvest Now, Decrypt Later</div>
               <p className="text-xs text-muted-foreground">
                 Vendors handling sensitive data in transit are immediate{' '}
@@ -65,7 +65,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 .
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Compliance Cascade</div>
               <p className="text-xs text-muted-foreground">
                 Ask first which requirement applies to you.{' '}
@@ -81,7 +81,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 date is met.
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Single Points of Failure</div>
               <p className="text-xs text-muted-foreground">
                 A single vendor dependency on classical-only crypto can block your entire PQC
@@ -107,7 +107,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             dimensions that map to real migration risk factors.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-foreground mb-1">Key Dimensions</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -121,7 +121,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <li>&bull; Hybrid mode support</li>
               </ul>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-foreground mb-1">Scoring Methodology</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Each dimension scored 0&ndash;100</li>
@@ -159,7 +159,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             support, testing, and contractual commitments rather than in place of them.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">What a CBOM Reveals</div>
               <p className="text-xs text-muted-foreground">
                 Algorithm inventory, key sizes, protocol versions, certificate types, and quantum
@@ -167,7 +167,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 Completeness is something to check, not assume.
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Standard Format</div>
               <p className="text-xs text-muted-foreground">
                 CycloneDX 1.7, the current version on cyclonedx.org, models cryptographic assets, so
@@ -175,7 +175,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 Foundation and is also standardized as ECMA-424 (Ecma TC54).
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Vendor Requirement</div>
               <p className="text-xs text-muted-foreground">
                 Include CBOM delivery requirements in vendor contracts with defined frequency,
@@ -252,21 +252,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             before it goes into an agreement.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Timeline and scope</div>
               <p className="text-xs text-muted-foreground">
                 Tie vendor deadlines to your own migration plan and to the requirement that actually
                 applies to you, and name the products, versions, and configurations in scope.
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Version support</div>
               <p className="text-xs text-muted-foreground">
                 State which product versions will receive PQC support and how long each version
                 stays supported, so a CBOM for one version is not read as a promise for another.
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Validation and testing</div>
               <p className="text-xs text-muted-foreground">
                 Where your policy or contract requires validated modules, ask for the CMVP
@@ -274,7 +274,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 independent testing results where the risk justifies them.
               </p>
             </div>
-            <div className="p-3">
+            <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">
                 CBOM, change notice, and audit
               </div>
