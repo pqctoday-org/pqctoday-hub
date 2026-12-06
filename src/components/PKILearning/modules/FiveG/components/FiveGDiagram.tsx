@@ -38,42 +38,26 @@ export const FiveGDiagram: React.FC<FiveGDiagramProps> = ({ step, profile }) => 
 
         {/* Labels based on Step — aligned with 11-step SUCI flow */}
         <div className="absolute top-1/3 w-full text-center">
-          {step === 0 && (
-            <span className="text-xs text-secondary animate-pulse">Generating HN Key Pair...</span>
-          )}
-          {step === 1 && (
-            <span className="text-xs text-secondary animate-pulse">Provisioning USIM...</span>
-          )}
-          {step === 2 && (
-            <span className="text-xs text-primary animate-pulse">Retrieving HN Public Key...</span>
-          )}
-          {step === 3 && (
-            <span className="text-xs text-primary animate-pulse">Generating Ephemeral Keys...</span>
-          )}
+          {step === 0 && <span className="text-xs text-secondary">Generating HN Key Pair...</span>}
+          {step === 1 && <span className="text-xs text-secondary">Provisioning USIM...</span>}
+          {step === 2 && <span className="text-xs text-primary">Retrieving HN Public Key...</span>}
+          {step === 3 && <span className="text-xs text-primary">Generating Ephemeral Keys...</span>}
           {step === 4 && (
-            <span className="text-xs text-secondary animate-pulse">
+            <span className="text-xs text-secondary">
               Computing Shared Secret{profile === 'C' ? ' (Hybrid/KEM)' : ' (ECDH)'}
             </span>
           )}
           {step === 5 && (
-            <span className="text-xs text-secondary animate-pulse">
-              Deriving Encryption Keys...
-            </span>
+            <span className="text-xs text-secondary">Deriving Encryption Keys...</span>
           )}
           {step === 6 && (
-            <span className="text-xs text-destructive animate-pulse">
+            <span className="text-xs text-destructive">
               Encrypting MSIN {profile === 'C' ? '(AES-256)' : '(AES-128)'}
             </span>
           )}
-          {step === 7 && (
-            <span className="text-xs text-destructive animate-pulse">Computing MAC Tag...</span>
-          )}
-          {step === 8 && (
-            <span className="text-xs text-primary animate-pulse">Inspecting SUPI vs SUCI...</span>
-          )}
-          {step === 9 && (
-            <span className="text-xs text-primary animate-pulse">Assembling SUCI...</span>
-          )}
+          {step === 7 && <span className="text-xs text-destructive">Computing MAC Tag...</span>}
+          {step === 8 && <span className="text-xs text-primary">Inspecting SUPI vs SUCI...</span>}
+          {step === 9 && <span className="text-xs text-primary">Assembling SUCI...</span>}
           {step === 10 && (
             <span className="text-xs text-primary font-bold">Network decryption</span>
           )}

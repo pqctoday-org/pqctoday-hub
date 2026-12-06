@@ -40,7 +40,7 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
 
         {/* Step 3: Encrypt for Transport (Lock Icon appears on line) */}
         {step === 3 && (
-          <div className="absolute top-1/2 left-1/4 -translate-y-1/2 bg-background/80 p-2 rounded-full border border-secondary animate-bounce">
+          <div className="absolute top-1/2 left-1/4 -translate-y-1/2 bg-background/80 p-2 rounded-full border border-secondary">
             <Lock size={16} className="text-secondary" />
           </div>
         )}
@@ -57,12 +57,8 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
 
         {/* Labels */}
         <div className="absolute top-1/3 w-full text-center">
-          {step === 0 && (
-            <span className="text-xs text-primary animate-pulse">Sample key generation</span>
-          )}
-          {step === 1 && (
-            <span className="text-xs text-secondary animate-pulse">Computing OPc...</span>
-          )}
+          {step === 0 && <span className="text-xs text-primary">Sample key generation</span>}
+          {step === 1 && <span className="text-xs text-secondary">Computing OPc...</span>}
           {step === 2 && (
             <span className="text-xs text-primary font-bold">Illustrated card writing</span>
           )}
