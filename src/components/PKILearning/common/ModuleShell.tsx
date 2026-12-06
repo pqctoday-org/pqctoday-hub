@@ -307,7 +307,7 @@ function WorkshopStepperBody({
           the titled chip stepper WorkshopStepHeader renders inside the card (same
           steps, same click, same aria-current). The chips carry the step titles;
           the rail only repeated the numbers and cost ~90 px above the fold. */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
+      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         {currentOptional ? <OptionalReferenceBadge className="mb-2" /> : null}
         <WorkshopStepHeader
           moduleId={moduleId}

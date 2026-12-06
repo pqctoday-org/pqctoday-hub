@@ -47,7 +47,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
 
       {/* Impact Matrix */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Shield size={18} className="text-primary" />
           Quantum Threat Impact on Your Role
         </h3>
@@ -62,7 +62,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-sm font-semibold text-foreground">{impact.title}</h4>
+                      <h4 className="type-block-title">{impact.title}</h4>
                       <span
                         className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${SEVERITY_BADGE[impact.severity]}`}
                       >
@@ -100,7 +100,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
       </div>
       {practiceResources.length > 0 && (
         <section aria-label="Put the role guidance into practice" className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Try the linked sample tools</h3>
+          <h3 className="type-block-title">Try the linked sample tools</h3>
           <p className="text-sm text-muted-foreground">
             Use these separate Hub resources to test the decisions introduced here. Each opens its
             own sample; returning to this guide does not establish a production result.

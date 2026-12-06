@@ -326,7 +326,7 @@ function LessonBox({ moduleId }: LessonResourcesBoxProps) {
   return (
     <StickerCard as="section" aria-labelledby={headingId} data-testid="lesson-resources">
       <style>{PRINT_CSS}</style>
-      <h2 id={headingId} className="mb-2 text-base font-extrabold text-heading">
+      <h2 id={headingId} className="type-section-title mb-2">
         Related resources
       </h2>
       <div className="space-y-1">

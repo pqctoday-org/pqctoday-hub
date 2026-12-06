@@ -121,9 +121,7 @@ export function ModuleCompletionCard({
           <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
             {isPath ? 'Journey complete' : 'Module complete'}
           </div>
-          <h2 className={`mb-3 font-bold text-foreground ${isPath ? 'text-xl' : 'text-lg'}`}>
-            {title}
-          </h2>
+          <h2 className="type-section-title mb-3">{title}</h2>
 
           <div className="mb-3 flex items-center justify-center gap-2 text-sm">
             <span

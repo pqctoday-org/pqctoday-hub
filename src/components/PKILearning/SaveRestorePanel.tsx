@@ -111,7 +111,7 @@ export const SaveRestorePanel: React.FC = () => {
 
   return (
     <div className="glass-panel p-6">
-      <h2 className="text-2xl font-bold mb-4 text-foreground flex items-center gap-2">
+      <h2 className="type-section-title mb-4 flex items-center gap-2">
         <Save className="text-primary" />
         Progress Management
       </h2>
@@ -138,7 +138,7 @@ export const SaveRestorePanel: React.FC = () => {
       <div className="space-y-6">
         {/* Export Section */}
         <div>
-          <h3 className="text-lg font-semibold mb-2 text-foreground">💾 Export Progress</h3>
+          <h3 className="type-block-title mb-2">💾 Export Progress</h3>
           <p className="text-sm text-muted-foreground mb-3">
             Download a backup file to transfer between devices or keep as safety backup.
           </p>
@@ -157,7 +157,7 @@ export const SaveRestorePanel: React.FC = () => {
 
         {/* Import Section */}
         <div>
-          <h3 className="text-lg font-semibold mb-2 text-foreground">📥 Import Progress</h3>
+          <h3 className="type-block-title mb-2">📥 Import Progress</h3>
           <p className="text-sm text-muted-foreground mb-3">
             Restore from a previously exported file (overwrites current progress)
           </p>
@@ -182,7 +182,7 @@ export const SaveRestorePanel: React.FC = () => {
 
         {/* Reset Section */}
         <div className="pt-4 border-t border-border">
-          <h3 className="text-lg font-semibold mb-2 text-status-error">🗑️ Reset All Progress</h3>
+          <h3 className="type-block-title mb-2 text-status-error">🗑️ Reset All Progress</h3>
           <p className="text-sm text-muted-foreground mb-3">
             Delete all modules, artifacts, and preferences. This cannot be undone.
           </p>

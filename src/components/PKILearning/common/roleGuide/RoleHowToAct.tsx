@@ -136,7 +136,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* Progress Bar */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Rocket size={18} className="text-primary" />
             Action Plan Progress
           </h3>
@@ -156,7 +156,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* Quick Wins */}
       {data.quickWins.length > 0 && (
         <div className="glass-panel p-6">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Zap size={18} className="text-status-warning" />
             Quick Wins &mdash; Start Today
           </h3>
@@ -186,7 +186,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
 
       {/* Phased Action Plan */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4">Phased Action Plan</h3>
+        <h3 className="type-block-title mb-4">Phased Action Plan</h3>
         <div className="space-y-6">
           {PHASES.map((phase) => {
             const items = actionsByPhase[phase]
@@ -210,7 +210,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
                       <div key={item.id} className="glass-panel p-4">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div>
-                            <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
+                            <h4 className="type-block-title">{item.title}</h4>
                             <p className="text-xs text-muted-foreground">{item.description}</p>
                           </div>
                           <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -264,7 +264,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* KPI Metrics */}
       {data.kpiMetrics.length > 0 && (
         <div className="glass-panel p-6">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Target size={18} className="text-primary" />
             Success Metrics
           </h3>
@@ -284,7 +284,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       <div className="glass-panel p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Export Your Action Plan</h3>
+            <h3 className="type-block-title">Export Your Action Plan</h3>
             <p className="text-xs text-muted-foreground">
               Download your personalized plan with all checked items preserved.
             </p>

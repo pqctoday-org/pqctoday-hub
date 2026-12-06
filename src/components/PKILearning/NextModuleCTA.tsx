@@ -53,7 +53,7 @@ export const NextModuleCTA: React.FC<NextModuleCTAProps> = ({ moduleId }) => {
   if (!allComplete) return null
 
   return (
-    <div className="mt-6 p-4 glass-panel border-primary/20 animate-fade-in">
+    <div className="mt-6 p-4 glass-panel border-primary/20">
       <div className="flex items-center gap-3 mb-2">
         <PartyPopper size={18} className="text-primary shrink-0" />
         <span className="text-sm font-semibold text-foreground">All workshop steps complete!</span>
