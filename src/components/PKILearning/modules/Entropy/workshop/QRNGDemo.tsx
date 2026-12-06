@@ -495,7 +495,7 @@ export const QRNGDemo: React.FC = () => {
         firstVerb={trngData ? 'Run the checks on all three samples' : 'Generate CSPRNG'}
         grid={
           hasComparison && (
-            <div className="glass-panel p-4 space-y-3">
+            <div className="rounded-lg border border-border bg-card p-4 space-y-3">
               <h2 className="type-block-title">Comparison Results</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Read each group on its own. Visual checks describe these bytes and give no security
