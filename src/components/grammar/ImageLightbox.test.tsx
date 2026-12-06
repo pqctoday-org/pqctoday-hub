@@ -58,4 +58,16 @@ describe('ImageLightbox', () => {
       window.matchMedia = real
     }
   })
+
+  it('keeps Tab and Shift+Tab inside: focus starts on Close, Shift+Tab from the first control lands on the last, Tab from the last wraps to the first', () => {
+    render(<ImageLightbox {...base} open onClose={vi.fn()} />)
+    const frame = document.querySelector('[data-slot="image-frame"]') as HTMLElement
+    const close = screen.getByRole('button', { name: 'Close' })
+    expect(document.activeElement).toBe(close)
+    frame.focus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(close)
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(document.activeElement).toBe(frame)
+  })
 })

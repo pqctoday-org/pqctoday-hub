@@ -150,14 +150,26 @@ export function animateClassFindings(file: string): Finding[] {
   return out
 }
 
-/** Long explanatory `title="..."` tooltips outside glossary components (Q10: tooltips hold glossary definitions only). */
+/** Long explanatory `title="..."` tooltips on HTML elements outside glossary components (Q10: tooltips hold glossary definitions only). */
 export function nonGlossaryTooltipFindings(file: string): Finding[] {
   if (!file.endsWith('.tsx') || /Glossary|InlineTooltip/.test(file)) return []
   const text = fs.readFileSync(file, 'utf8')
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out: Finding[] = []
   const visit = (node: ts.Node) => {
-    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'title' && node.initializer) {
+    // Only a lowercase HTML element's `title` is a tooltip; the `title` prop of a component
+    // (ReadingNote, Callout, Expander ...) is a visible heading.
+    const owner = ts.isJsxAttribute(node) ? node.parent.parent : null
+    const isHtmlElement =
+      !!owner &&
+      (ts.isJsxOpeningElement(owner) || ts.isJsxSelfClosingElement(owner)) &&
+      /^[a-z]/.test(owner.tagName.getText(sf))
+    if (
+      isHtmlElement &&
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sf) === 'title' &&
+      node.initializer
+    ) {
       if (ts.isStringLiteral(node.initializer) && node.initializer.text.trim().length > 60) {
         const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
         out.push({

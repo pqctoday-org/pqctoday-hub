@@ -8,6 +8,7 @@
  * scrolling frame that keeps the browser's own pinch-zoom and two-finger pan, so small text in a
  * diagram can be read. From a tablet up it fits the screen. With reduced motion there is no fade.
  */
+import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -43,6 +44,37 @@ export function ImageLightbox({
 }: ImageLightboxProps) {
   const reduced = usePrefersReducedMotion()
   const trapRef = useFocusTrap(open, onClose)
+  const closeRef = React.useRef<HTMLButtonElement>(null)
+  // Focus starts on Close (the backdrop button is not a place to land).
+  React.useEffect(() => {
+    if (open) closeRef.current?.focus()
+  }, [open])
+  // Tab and Shift+Tab wrap inside the dialog over the controls a keyboard can reach (the backdrop
+  // button is out of the tab order). Capture phase, so it runs before the trap's own Tab handling.
+  React.useEffect(() => {
+    if (!open) return
+    const wrapTab = (e: KeyboardEvent) => {
+      const box = trapRef.current
+      if (e.key !== 'Tab' || !box) return
+      const stops = [
+        ...box.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]'),
+      ].filter((el) => el.getAttribute('tabindex') !== '-1')
+      if (stops.length === 0) return
+      const first = stops[0]
+      const last = stops[stops.length - 1]
+      const active = document.activeElement
+      const outside = !box.contains(active)
+      if (e.shiftKey && (active === first || outside)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (active === last || outside)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', wrapTab, true)
+    return () => document.removeEventListener('keydown', wrapTab, true)
+  }, [open, trapRef])
   if (!open) return null
   return createPortal(
     <div
@@ -68,6 +100,11 @@ export function ImageLightbox({
       />
       <div
         data-slot="image-frame"
+        // Focusable so a keyboard can scroll a picture that is larger than the screen.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must take focus to be scrolled by keyboard
+        tabIndex={0}
+        role="region"
+        aria-label={`${label ?? alt}, scrollable`}
         className="relative z-10 max-h-[90dvh] max-w-full overflow-auto rounded-2xl"
         style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
       >
@@ -81,6 +118,7 @@ export function ImageLightbox({
         />
       </div>
       <RoleButton
+        ref={closeRef}
         emphasis="quiet"
         dense
         className="absolute right-4 top-4 z-10 max-md:min-h-touch"

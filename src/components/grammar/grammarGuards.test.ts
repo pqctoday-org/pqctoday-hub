@@ -189,6 +189,20 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     }
   })
 
+  it("reads title only on HTML elements: a component's title prop is a visible heading", () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe3__.tsx')
+    const long = 'This is a very long explanatory text that goes well past sixty characters'
+    fs.writeFileSync(
+      tmp,
+      `export const A = () => (<div><Callout title="${long}" /><Expander title="${long}" /><span title="${long}">x</span></div>)\n`
+    )
+    try {
+      expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
   it('catches the 4.232 guards: gradient headings, nested panels, hand-made disclosures, bold heading text', () => {
     const tmp = path.join(GRAMMAR_DIR, '__guard_probe2__.tsx')
     fs.writeFileSync(

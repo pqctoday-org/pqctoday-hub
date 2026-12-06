@@ -60,6 +60,22 @@ describe('SectionReadControl', () => {
     expect(boxes[0]).not.toBeChecked()
   })
 
+  it('shows a quiet inline line with the count where a section is ticked, and drops it on untick', async () => {
+    const user = userEvent.setup()
+    const id = 'pqc-business-case'
+    renderLesson(id)
+    const required = requiredLearnSectionIdsFor(id, undefined)
+    expect(document.querySelector('[data-completion-line]')).toBeNull()
+    const box = screen.getAllByRole('checkbox', { name: /^Mark section as read/ })[0]
+    await user.click(box)
+    const line = document.querySelector('[data-completion-line]')
+    expect(line).not.toBeNull()
+    expect(line).toHaveTextContent(/Section read:/)
+    expect(line).toHaveTextContent(`1 of ${required.length} sections in this lesson`)
+    await user.click(box)
+    expect(document.querySelector('[data-completion-line]')).toBeNull()
+  })
+
   it('works from the keyboard', async () => {
     const user = userEvent.setup()
     renderLesson('pqc-business-case')
