@@ -68,7 +68,7 @@ export const PipelineCryptoInventory: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Pipeline Crypto Asset Inventory</h3>
+        <h3 className="type-section-title mb-2">Pipeline Crypto Asset Inventory</h3>
         <p className="text-sm text-muted-foreground">
           Map every cryptographic primitive embedded in your CI/CD pipeline — from source control to
           runtime. Identify which assets are quantum-vulnerable and their harvest-now-decrypt-later

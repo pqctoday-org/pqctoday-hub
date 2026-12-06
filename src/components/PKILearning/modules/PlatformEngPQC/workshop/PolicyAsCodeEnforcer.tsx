@@ -83,9 +83,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Policy-as-Code Algorithm Enforcer
-        </h3>
+        <h3 className="type-section-title mb-2">Policy-as-Code Algorithm Enforcer</h3>
         <p className="text-sm text-muted-foreground">
           Match each policy to its actual engine and target resource. Kubernetes admission rules
           evaluate their declared manifests; native OpenBao ACLs restrict API requests. A policy
@@ -145,9 +143,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
       {/* SLSA Level Reference */}
       {showSlsa && (
         <div className="glass-panel p-4 space-y-4">
-          <h4 className="text-sm font-bold text-foreground">
-            SLSA Build Levels and Post-Quantum Cryptography
-          </h4>
+          <h4 className="type-block-title">SLSA Build Levels and Post-Quantum Cryptography</h4>
           <div className="flex gap-2 flex-wrap">
             {SLSA_LEVELS.map((level) => (
               <Button

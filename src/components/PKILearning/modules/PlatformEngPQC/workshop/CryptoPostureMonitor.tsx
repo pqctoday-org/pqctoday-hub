@@ -292,9 +292,7 @@ const CapacityTab: React.FC = () => {
       {/* Size Comparison Table */}
       <div className="glass-panel overflow-hidden">
         <div className="p-4 border-b border-border">
-          <h4 className="text-sm font-bold text-foreground">
-            Cryptographic Object Size Comparison
-          </h4>
+          <h4 className="type-block-title">Cryptographic Object Size Comparison</h4>
         </div>
         <div
           className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
@@ -352,7 +350,7 @@ const CapacityTab: React.FC = () => {
 
       {/* Interactive Calculator */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground">Infrastructure Impact Calculator</h4>
+        <h4 className="type-block-title">Infrastructure Impact Calculator</h4>
         <p className="text-xs text-muted-foreground">
           Adjust the sample counts to estimate stored key/certificate material and daily handshake
           traffic volume. Traffic uses the sample bytes per handshake, not the latency in
@@ -554,7 +552,7 @@ const ACMETab: React.FC = () => {
               {activeStep.step}
             </div>
             <div>
-              <h4 className="text-sm font-bold text-foreground">{activeStep.title}</h4>
+              <h4 className="type-block-title">{activeStep.title}</h4>
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${ACME_STATUS_COLORS[activeStep.status]}`}
               >
@@ -584,7 +582,7 @@ const ACMETab: React.FC = () => {
 
       {/* Summary legend */}
       <div className="glass-panel p-4">
-        <h4 className="text-xs font-bold text-foreground mb-3">Learning Topic Legend</h4>
+        <h4 className="type-eyebrow mb-3">Learning Topic Legend</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(Object.keys(ACME_STATUS_LABELS) as ACMEStep['status'][]).map((status) => (
             <div key={status} className="flex items-center gap-2">
@@ -617,7 +615,7 @@ export const CryptoPostureMonitor: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Crypto Posture Monitor</h3>
+        <h3 className="type-section-title mb-2">Crypto Posture Monitor</h3>
         <p className="text-sm text-muted-foreground">
           Test captured TLS observations with copyable Prometheus rules, then explore monitoring and
           SIEM capability checklists, illustrative capacity planning, and an educational ACME

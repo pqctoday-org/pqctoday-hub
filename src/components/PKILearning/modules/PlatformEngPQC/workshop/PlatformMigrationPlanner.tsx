@@ -279,7 +279,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Platform Migration Planner</h3>
+        <h3 className="type-section-title mb-2">Platform Migration Planner</h3>
         <p className="text-sm text-muted-foreground">
           Six-phase migration runway covering the entire software delivery pipeline — from crypto
           asset inventory through root CA replacement, TLS key exchange, artifact signing, and
