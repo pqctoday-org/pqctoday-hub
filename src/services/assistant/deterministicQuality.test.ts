@@ -224,4 +224,41 @@ describe('Hub 4.233.0 deterministic Assistant quality & held-out regression gate
     expect(answeredInScope).toBe(45)
     expect(directOrProfile / 45).toBeGreaterThanOrEqual(0.55)
   }, 60000)
+
+  it('covers all December 2026 NSA/CNSA announcements and Sept-Dec 2026 trending PQC questions', async () => {
+    const recentCases = [
+      { q: 'What is NSA advisory PP-26-4956?', mustContain: 'RFC 10024' },
+      { q: 'What did the NSA December 2026 PQC guidance say?', mustContain: '6 steps' },
+      { q: 'What is the January 1, 2027 CNSA 2.0 acquisition gate?', mustContain: '2027' },
+      { q: 'Can I use hybrid mode under CNSA 2.0?', mustContain: 'RFC 10024' },
+      { q: 'How does CNSA 2.0 compare to NIST IR 8547?', mustContain: '2035' },
+      { q: 'What is Executive Order 14412?', mustContain: 'OMB M-26-15' },
+      { q: 'What is OMB M-26-15?', mustContain: '5-phase' },
+      { q: 'What is the FAR Council December 2026 PQC rule?', mustContain: 'December 19, 2026' },
+      { q: 'What did the nine technology companies joint statement on PQC say?', mustContain: 'NIST PQC' },
+      { q: 'Did Anthropic break ML-KEM or ML-DSA?', mustContain: 'not broken' },
+      { q: 'Are NIST PQC standards still safe to use?', mustContain: 'FIPS 203' },
+      { q: 'What are Merkle Tree Certificates?', mustContain: 'X.509' },
+      { q: 'Should I use ML-DSA or SLH-DSA for long-lived root certificates?', mustContain: 'hash-based' },
+      { q: 'How do I use ML-KEM in OpenSSL?', mustContain: 'OpenSSL 3.5+' },
+    ]
+    for (const { q, mustContain } of recentCases) {
+      const res = await answerOnThisThread(q)
+      expect(res.state, `Expected direct answer for "${q}"`).toBe('direct')
+      if (res.state !== 'direct') continue
+      expect(res.direct.value).toContain(mustContain)
+      expect(res.direct.value).not.toMatch(/[,;:]\.$/)
+    }
+
+    // Additional adversarial off-topic traps
+    for (const trap of [
+      'Who is the president of France?',
+      'How tall is Mount Everest?',
+      'How do I sort a list in Python?',
+      'Translate hello to Spanish',
+    ]) {
+      const res = await answerOnThisThread(trap)
+      expect(res.state, `Expected not-held for "${trap}"`).toBe('not-held')
+    }
+  }, 30000)
 })

@@ -31,7 +31,7 @@ const REVISION_REFUSAL_RE =
 
 /** Non-PQC everyday anchor patterns that are out of scope unless paired with a PQC domain term. */
 const NON_PQC_EVERYDAY_RE =
-  /\b(?:weather|forecast|temperature|price\s+of|stock\s+price|recipe|bake|cooking|world\s+cup|sports?\s+score|movie|flight|hotel|capital\s+of|population\s+of|pizza|restaurant)\b/i
+  /\b(?:weather|forecast|temperature|price\s+of|stock\s+price|recipe|bake|cooking|world\s+cup|sports?\s+score|movie|flight|hotel|capital\s+of|population\s+of|pizza|restaurant|president\s+of|how\s+tall\s+is|mount\s+everest|translate\s+\w+\s+to|sort\s+a\s+list\s+in\s+python|best\s+laptop)\b/i
 
 /** Positive PQC domain vocabulary: presence confirms the query is in-scope for the Hub. */
 const PQC_DOMAIN_RE =
@@ -67,26 +67,22 @@ function contentTokens(text: string): Set<string> {
   return new Set(raw.filter((t) => t.length > 1 && !FAQ_STOP.has(t)))
 }
 
-/** Extracts the first 1-2 complete sentences of an FAQ answer, up to maxChars, never cutting mid-sentence. */
-function conciseSentences(text: string, maxChars = 250): string {
+/** Extracts the first 1-2 complete sentences of an FAQ answer, up to maxChars, never cutting mid-sentence or leaving trailing punctuation. */
+function conciseSentences(text: string, maxChars = 320): string | null {
   const clean = text.replace(/\s+/g, ' ').trim()
   const parts = clean.split(/(?<=[.!?])\s+(?=[A-Z0-9"“])/)
   let out = ''
   for (const s of parts) {
     if (!out) {
       if (s.length <= maxChars) out = s
-      else {
-        const cut = s.slice(0, maxChars - 1)
-        const sp = cut.lastIndexOf(' ')
-        out = (sp > 60 ? cut.slice(0, sp) : cut) + '.'
-      }
+      else return null
     } else if (out.length + 1 + s.length <= maxChars) {
       out += ' ' + s
     } else {
       break
     }
   }
-  return out
+  return out || null
 }
 
 interface IndexedFaq {
@@ -107,10 +103,12 @@ function getIndexedFaqs(): IndexedFaq[] {
       if (toks.size < 2) continue
       // Skip speculative "when might one exist" or purely subjective "when should I use" FAQs
       if (/\b(?:when\s+might|when\s+will.*break)\b/i.test(item.question)) continue
+      const shortAnswer = conciseSentences(item.answer, 320)
+      if (!shortAnswer) continue
       out.push({
         question: item.question,
         tokens: toks,
-        shortAnswer: conciseSentences(item.answer, 250),
+        shortAnswer,
         deepLink: item.deepLink,
       })
     }
@@ -239,6 +237,62 @@ const CONCISE_FACT_RULES: readonly ConciseFactRule[] = [
       'CNSA 2.0 applies to US National Security Systems (NSS), DoD/defense contractors, and vendors supplying cryptographic products for NSS.',
   },
   {
+    matchesAll: [/\bcnsa\s*2\.0\b/i, /\bhybrid\b/i],
+    tag: 'CMP:CNSA-2',
+    field: 'cnsa_hybrid',
+    value:
+      'CNSA 2.0 targets pure PQC (ML-KEM-1024, ML-DSA-87, LMS/XMSS) for NSS exclusive deadlines, while NSA Dec 2026 Immediate Actions recommends TLS 1.3 hybrid key exchange (RFC 10024) as an immediate interim step.',
+  },
+  {
+    matchesAll: [/\bcnsa\s*2\.0\b/i, /\bnist\s*ir\s*8547\b/i],
+    tag: 'CMP:CNSA-2',
+    field: 'cnsa_vs_8547',
+    value:
+      'CNSA 2.0 sets stricter Category-5 algorithms (ML-KEM-1024, ML-DSA-87) and earlier 2025–2033 deadlines for US National Security Systems; NIST IR 8547 sets broader 2030 deprecation / 2035 disallowance guidance for general federal and commercial systems.',
+  },
+  {
+    matchesAll: [/\bcnssp\s*15\b|\bnsa\b.*\bmeasures\b.*\bnss\b/i],
+    tag: 'LIB:NSA-Announces-Post-Quantum-Cryptography-Measures-to-Safeguar',
+    field: 'nsa_cnssp15_measures',
+    value:
+      'Under CNSSP 15 and EO 14412, NSA requires new commercial National Security Systems to support CNSA 2.0 quantum-resistant algorithms on the 2025–2033 transition schedule.',
+  },
+  {
+    matchesAll: [/\b(?:eo\s*14412|executive\s+order\s+14412)\b/i],
+    tag: 'CMP:EO-14412',
+    field: 'eo_14412',
+    value:
+      'Executive Order 14412 (June 22, 2026) mandates federal civilian-agency PQC migration via OMB M-26-15 (2026–2035), directs a FAR contractor PQC rule (Dec 19, 2026), and tasks CISA with CBOM guidance (March 19, 2027).',
+  },
+  {
+    matchesAll: [/\bomb\s*m[\s-]?26[\s-]?15\b/i],
+    tag: 'CMP:OMB-M-26-15',
+    field: 'omb_m_26_15',
+    value:
+      'OMB Memorandum M-26-15 (June 24, 2026) implements EO 14412 for federal civilian agencies with a 5-phase migration schedule (2026–2035); National Security Systems follow NSA CNSA 2.0 / CNSSP 15.',
+  },
+  {
+    matchesAll: [/\bfar\s+council\b|\bfederal\s+contractor\b/i, /\b(?:pqc|14412|december\s+2026|rule)\b/i],
+    tag: 'TL:united-states-far-council-far-council-proposed-rule-contractor-pqc-fips-complian',
+    field: 'far_rule_dec2026',
+    value:
+      'Under EO 14412, the FAR Council is directed to publish a proposed rule by December 19, 2026 requiring covered US federal contractors to comply with NIST PQC FIPS standards.',
+  },
+  {
+    matchesAll: [/\banthropic\b/i, /\bopenai\b/i, /\b(?:cryptograph|joint\s+statement|model)/i],
+    tag: 'LIB:Anthropic-OpenAI-Joint-Statement-Cryptography-2026',
+    field: 'anthropic_openai_2026',
+    value:
+      'In December 2026, Anthropic and OpenAI jointly reported that unreleased frontier models uncovered weaknesses in some deployed cryptography; IBM Research confirmed ML-KEM and ML-DSA remain secure.',
+  },
+  {
+    matchesAll: [/\bnine\s+(?:tech|technology)?\s*compan/i, /\bpqc|post[\s-]?quantum/i],
+    tag: 'LIB:Joint-Statement-Transition-to-PQC-Nine-Companies-2026',
+    field: 'nine_companies_2026',
+    value:
+      'In December 2026, nine major technology companies issued a joint statement backing US government guidance and urging organizations to accelerate transition to NIST PQC standards.',
+  },
+  {
     matchesAll: [/\bjoint\s+statement\b/i, /\b(?:oncd|cisa|december\s+2026)\b/i],
     tag: 'LIB:Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
     field: 'joint_statement_dec2026',
@@ -246,11 +300,46 @@ const CONCISE_FACT_RULES: readonly ConciseFactRule[] = [
       'The Dec 2026 ONCD/NSA/CISA Joint Statement notes frontier AI findings affecting some deployed cryptography — no immediate widespread threat, but urges accelerating PQC migration under EO 14412.',
   },
   {
-    matchesAll: [/\bnsa\b/i, /\b(?:immediate\s+actions|december\s+2026)\b/i],
+    matchesAll: [/\b(?:anthropic|lattice\s+disclosure|frontier\s+ai)\b/i, /\b(?:break|broken|safe|ml[\s-]?kem|ml[\s-]?dsa|pause|threaten)\b/i],
+    tag: 'LIB:IBM-Research-Anthropic-PQC-Security-2026',
+    field: 'anthropic_pqc_safe',
+    value:
+      "No — ML-KEM (FIPS 203) and ML-DSA (FIPS 204) are not broken. IBM Research and NIST confirmed Anthropic's theoretical module-lattice finding is impractical on real hardware and advised continuing PQC migration.",
+  },
+  {
+    matchesAll: [/\bare\b/i, /\bnist\s+pqc\s+standards\b/i, /\bsafe\b/i],
+    tag: 'LIB:IBM-Research-Anthropic-PQC-Security-2026',
+    field: 'nist_pqc_safe',
+    value:
+      'Yes — NIST reaffirmed ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205) remain safe to deploy; recent research accelerates phasing out legacy RSA/ECC, not NIST PQC standards.',
+  },
+  {
+    matchesAll: [/\bmerkle\s+tree\s+certificat/i],
+    tag: 'LIB:draft-ietf-plants-merkle-tree-certs',
+    field: 'merkle_tree_certs',
+    value:
+      'Merkle Tree Certificates (IETF draft-ietf-plants-merkle-tree-certs) are a compact X.509 certificate format integrating issuance logging to avoid large PQC signature-chain bloat in TLS.',
+  },
+  {
+    matchesAll: [/\bcnsa\s*2\.0\b/i, /\b(?:2027|acquisition\s+gate|new\s+procurement)\b/i],
+    tag: 'CMP:CNSA-2',
+    field: 'cnsa_2027_gate',
+    value:
+      'Under CNSA 2.0 and CNSSP 15, new National Security Systems acquisitions must support CNSA 2.0 starting January 1, 2027, with non-upgradable legacy equipment phased out by December 31, 2030.',
+  },
+  {
+    matchesAll: [/\bml[\s-]?dsa\b/i, /\b(?:hash[\s-]?based|slh[\s-]?dsa|lms|xmss)\b/i, /\b(?:root|firmware|long[\s-]?lived|ca)\b/i],
+    tag: 'ALG:SLH-DSA',
+    field: 'mldsa_vs_hashbased_roots',
+    value:
+      'Use ML-DSA (FIPS 204) for general certificates and high-throughput signing; use hash-based signatures (SLH-DSA stateless, or LMS/XMSS stateful for controlled firmware) when long-term root diversity matters most.',
+  },
+  {
+    matchesAll: [/\bnsa\b|\bpp[\s-]?26[\s-]?4956\b/i, /\b(?:immediate\s+actions|december\s+2026|pp[\s-]?26[\s-]?4956)\b/i],
     tag: 'LIB:Immediate-Actions-to-Push-Toward-Post-Quantum',
     field: 'nsa_immediate_actions',
     value:
-      'NSA Immediate Actions (Dec 2026) sets 6 steps: crypto inventory, TLS 1.3 hybrid key exchange (RFC 10024), PQC-capable CAs/roots, cert & code-signing replacement, vendor updates, and containing non-upgradable systems.',
+      'NSA Immediate Actions (PP-26-4956, Dec 2026) sets 6 steps: crypto inventory, TLS 1.3 hybrid key exchange (RFC 10024), PQC-capable CAs/roots, cert & code-signing replacement, vendor updates, and containing non-upgradable systems.',
   },
   {
     matchesAll: [/\bnist\s*ir\s*8547\b/i, /\b(?:deprecat|disallow|rsa|when|deadline|2030|2035)\b/i],
@@ -604,8 +693,10 @@ export function refineAssistantAnswer(
     }
   }
 
-  // 3. Vendor false-positive source demotion when user did not ask for a vendor/product
-  if (source?.tag.startsWith('VND-') && !VENDOR_INTENT_RE.test(question)) {
+  // 3. Vendor & Patent false-positive source demotion when user did not ask for a vendor/product or patent
+  const badVendorSrc = source?.tag.startsWith('VND-') && !VENDOR_INTENT_RE.test(question)
+  const badPatentSrc = source?.tag.startsWith('PAT:') && !PATENTS_QUERY_RE.test(question)
+  if (badVendorSrc || badPatentSrc) {
     const jointTag = 'LIB:Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'
     const jointRec = /\bjoint\s+statement\b/i.test(question) ? reader.get(jointTag) : undefined
     if (jointRec) {
@@ -620,7 +711,9 @@ export function refineAssistantAnswer(
     } else {
       const alt = groups
         .flatMap((g) => g.rows)
-        .find((r) => !r.tag.startsWith('VND-') && r.tag !== 'PAGE:sponsor')
+        .find(
+          (r) => !r.tag.startsWith('VND-') && !r.tag.startsWith('PAT:') && r.tag !== 'PAGE:sponsor'
+        )
       if (alt) {
         source = {
           label: 'Closest source',
@@ -630,6 +723,25 @@ export function refineAssistantAnswer(
           goLink: alt.goLink,
           recordLink: null,
         }
+      }
+    }
+  }
+
+  // 3c. Global regulatory deadlines query without a country: cite Compliance & Regulatory Strategy instead of a German BSI event
+  if (
+    /\btop\s+regulatory\s+deadlines\b/i.test(question) &&
+    !/\bgerman|bsi\b/i.test(question) &&
+    source?.tag.startsWith('TL:bsi-')
+  ) {
+    const comp = reader.get('LM-035')
+    if (comp) {
+      source = {
+        label: 'Closest source',
+        kind: 'Module',
+        title: comp.label,
+        tag: comp.id,
+        goLink: assistantGoLink(comp.id),
+        recordLink: null,
       }
     }
   }
