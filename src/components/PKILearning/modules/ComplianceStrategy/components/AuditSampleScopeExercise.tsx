@@ -18,9 +18,9 @@ export function AuditSampleScopeExercise() {
   const gaps = checked ? compareAuditSampleScope(record, reviewDate) : []
   return (
     <section className="glass-panel p-4 space-y-3" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-bold">
+      <h3 id={`${id}-title`} className="type-block-title">
         Practice: does the record cover the sample system?
-      </h2>
+      </h3>
       <p className="text-sm">
         You are reviewing the fictional customer portal’s cryptographic module:{' '}
         {AUDIT_SAMPLE_REQUIREMENT.module} {AUDIT_SAMPLE_REQUIREMENT.version},{' '}

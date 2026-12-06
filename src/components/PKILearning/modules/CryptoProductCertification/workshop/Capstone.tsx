@@ -143,7 +143,7 @@ const Artifact = ({
 }) => (
   <section id={id} className="glass-panel space-y-4 p-5 scroll-mt-24" aria-labelledby={`${id}-h`}>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h4 id={`${id}-h`} className="font-semibold text-foreground">
+      <h4 id={`${id}-h`} className="type-block-title">
         Artifact {n} — {title}
       </h4>
       {minutes ? (
