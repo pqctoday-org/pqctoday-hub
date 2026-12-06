@@ -11,16 +11,8 @@
  * The rubric's minimum pass conditions are enforced as explicit checks.
  */
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  CircleDashed,
-  Download,
-  Timer,
-  XCircle,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleDashed, Download, Timer, XCircle } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea, type TextareaProps } from '@/components/ui/textarea'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
@@ -734,44 +726,34 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
       </Artifact>
 
       {/* Extended (optional) */}
-      <section className="glass-panel p-5">
-        <Button
-          variant="ghost"
-          onClick={() => setShowExtended((v) => !v)}
-          aria-expanded={showExtended}
-          className="w-full justify-between"
-        >
-          <span>Extended capstone — the full 13 artifacts (optional, not timed)</span>
-          {showExtended ? (
-            <ChevronUp size={16} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={16} aria-hidden="true" />
-          )}
-        </Button>
-        {showExtended ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Artifacts 3–6 for the other three schemes are written at applicability depth; 7, 8, 9,
-              11 and 13 complete the dossier. Everything you write here is included in the export.
-            </p>
-            {EXTENDED_ARTIFACTS.filter((a) => a.n !== pathArtifact.n).map((a) => (
-              <TextField
-                key={a.key}
-                id={`capstone-ext-${a.key}`}
-                label={
-                  <>
-                    Artifact {a.n} — {a.title}
-                  </>
-                }
+      <ClosedSection
+        id="capstone-extended"
+        title="Extended capstone — the full 13 artifacts (optional, not timed)"
+        open={showExtended}
+        onOpenChange={setShowExtended}
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Artifacts 3–6 for the other three schemes are written at applicability depth; 7, 8, 9,
+            11 and 13 complete the dossier. Everything you write here is included in the export.
+          </p>
+          {EXTENDED_ARTIFACTS.filter((a) => a.n !== pathArtifact.n).map((a) => (
+            <TextField
+              key={a.key}
+              id={`capstone-ext-${a.key}`}
+              label={
+                <>
+                  Artifact {a.n} — {a.title}
+                </>
+              }
 
-                rows={3}
-                value={s.extended[a.key] ?? ''}
-                onChange={(e) => update({ extended: { ...s.extended, [a.key]: e.target.value } })}
-              />
-            ))}
-          </div>
-        ) : null}
-      </section>
+              rows={3}
+              value={s.extended[a.key] ?? ''}
+              onChange={(e) => update({ extended: { ...s.extended, [a.key]: e.target.value } })}
+            />
+          ))}
+        </div>
+      </ClosedSection>
 
       {/* Checks and rubric */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="capstone-checks">
