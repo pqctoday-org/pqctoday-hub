@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { ChevronDown, ChevronUp, AlertTriangle, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
@@ -77,24 +78,16 @@ export const PipelineCryptoInventory: React.FC = () => {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.totalStages}</div>
-          <div className="text-xs text-muted-foreground">Pipeline Stages</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{stats.quantumVulnerable}</div>
-          <div className="text-xs text-muted-foreground">Vulnerable Assets</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{stats.criticalAssets}</div>
-          <div className="text-xs text-muted-foreground">High HNDL Risk</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.totalAssets}</div>
-          <div className="text-xs text-muted-foreground">Total Assets</div>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary"
+        columns={4}
+        tiles={[
+          { id: 'stages', label: 'Pipeline Stages', value: String(stats.totalStages) },
+          { id: 'vuln', label: 'Vulnerable Assets', value: String(stats.quantumVulnerable) },
+          { id: 'hndl', label: 'High HNDL Risk', value: String(stats.criticalAssets) },
+          { id: 'assets', label: 'Total Assets', value: String(stats.totalAssets) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="glass-panel p-4">

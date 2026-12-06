@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
+import { StatTiles } from '@/components/grammar'
 import {
   ChevronDown,
   ChevronUp,
@@ -96,20 +97,15 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
       <ProvenanceSampleLab />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{POLICY_RULES.length}</div>
-          <div className="text-xs text-muted-foreground">Total Policies</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{enforceCount}</div>
-          <div className="text-xs text-muted-foreground">Enforce (Block)</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{auditCount}</div>
-          <div className="text-xs text-muted-foreground">Audit (Warn)</div>
-        </div>
-      </div>
+      <StatTiles
+        title="Policy counts"
+        columns={3}
+        tiles={[
+          { id: 'total', label: 'Total Policies', value: String(POLICY_RULES.length) },
+          { id: 'enforce', label: 'Enforce (Block)', value: String(enforceCount) },
+          { id: 'audit', label: 'Audit (Warn)', value: String(auditCount) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="glass-panel p-4 flex flex-wrap items-center gap-3">
