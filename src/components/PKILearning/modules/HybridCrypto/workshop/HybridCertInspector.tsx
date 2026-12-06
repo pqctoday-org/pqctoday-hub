@@ -603,13 +603,13 @@ export const HybridCertInspector: React.FC = () => {
                     {viewMode === 'raw' && (
                       <div className="space-y-3">
                         <div>
-                          <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h3>
+                          <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h4>
                           <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                             {selected.parsed.trim()}
                           </pre>
                         </div>
                         <div>
-                          <h4 className="type-eyebrow mb-1">PEM Encoding</h3>
+                          <h4 className="type-eyebrow mb-1">PEM Encoding</h4>
                           <pre
                             aria-label="Encoded certificate PEM"
                             className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar"
@@ -624,7 +624,7 @@ export const HybridCertInspector: React.FC = () => {
                     {viewMode === 'size' && sizeBreakdown && (
                       <div className="space-y-4">
                         <div className="bg-background rounded-lg p-4 border border-border">
-                          <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h3>
+                          <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h4>
                           <p className="text-xs text-muted-foreground mb-3">
                             PEM UTF8 transport: {sizeBreakdown.pemSize} B. Base64, envelope and
                             line-break expansion beyond DER:{' '}
@@ -690,7 +690,7 @@ export const HybridCertInspector: React.FC = () => {
                         <div className="bg-background rounded-lg p-4 border border-border">
                           <h4 className="type-eyebrow mb-3">
                             Saved group PEM UTF8 totals (all listed files)
-                          </h3>
+                          </h4>
                           <p className="text-xs text-muted-foreground mb-3">
                             Groups can contain different numbers and roles of saved files. These
                             totals are not equivalent authentication payloads or a format-efficiency
@@ -945,7 +945,7 @@ export const HybridCertInspector: React.FC = () => {
               {ietfViewMode === 'raw' && (
                 <div className="space-y-3">
                   <div>
-                    <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h3>
+                    <h4 className="type-eyebrow mb-1">Custom structural X.509 display</h4>
                     {isIETFLoading ? (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground p-3">
                         <Loader2 size={14} className="animate-spin" />
@@ -962,7 +962,7 @@ export const HybridCertInspector: React.FC = () => {
                     )}
                   </div>
                   <div>
-                    <h4 className="type-eyebrow mb-1">PEM Encoding (derived from DER)</h3>
+                    <h4 className="type-eyebrow mb-1">PEM Encoding (derived from DER)</h4>
                     <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap custom-scrollbar">
                       {derToPem(decodeDer(selectedIETFVector.derBase64))}
                     </pre>
@@ -974,7 +974,7 @@ export const HybridCertInspector: React.FC = () => {
               {ietfViewMode === 'size' && selectedIETFCertInfo && (
                 <div className="space-y-4">
                   <div className="bg-background rounded-lg p-4 border border-border">
-                    <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h3>
+                    <h4 className="type-eyebrow mb-3">DER Certificate Size Breakdown</h4>
                     <div className="space-y-3">
                       {(() => {
                         const total = selectedIETFResult!.inspection.sizes.derSize
@@ -1023,7 +1023,7 @@ export const HybridCertInspector: React.FC = () => {
 
                   {/* Cross-IETF cert size comparison */}
                   <div className="bg-background rounded-lg p-4 border border-border">
-                    <h4 className="type-eyebrow mb-3">IETF Reference Cert Size Comparison</h3>
+                    <h4 className="type-eyebrow mb-3">IETF Reference Cert Size Comparison</h4>
                     <div className="space-y-2">
                       {IETF_CERT_VECTORS.map((v) => {
                         const maxSize = Math.max(
