@@ -25,7 +25,7 @@ export const StackMigrationDiffs: React.FC = () => {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Code2 size={18} className="text-primary shrink-0" />
-          <h3 className="text-lg font-semibold text-foreground">
+          <h3 className="type-block-title">
             Before → After Code Migration Diffs (Late-2026 Core Stacks)
           </h3>
         </div>
@@ -80,7 +80,7 @@ export const StackMigrationDiffs: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-lg border border-status-error/40 bg-card p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-semibold text-sm text-status-error">{current.beforeTitle}</h4>
+            <h4 className="type-block-title text-status-error">{current.beforeTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
@@ -108,7 +108,7 @@ export const StackMigrationDiffs: React.FC = () => {
 
         <div className="rounded-lg border border-status-success/40 bg-card p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-semibold text-sm text-status-success">{current.afterTitle}</h4>
+            <h4 className="type-block-title text-status-success">{current.afterTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
@@ -138,23 +138,17 @@ export const StackMigrationDiffs: React.FC = () => {
       {/* Decision & verification boundary cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div className="rounded-lg border border-border bg-card p-3 space-y-1">
-          <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-            API Capability
-          </h5>
+          <h5 className="type-eyebrow">API Capability</h5>
           <p className="text-xs text-muted-foreground leading-relaxed">{current.apiCapability}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-3 space-y-1">
-          <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-            Interoperability &amp; Fallback
-          </h5>
+          <h5 className="type-eyebrow">Interoperability &amp; Fallback</h5>
           <p className="text-xs text-muted-foreground leading-relaxed">{current.interopCaveats}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-3 space-y-1">
           <div className="flex items-center gap-1.5">
             <ShieldAlert size={13} className="text-status-warning shrink-0" />
-            <h5 className="text-xs font-semibold uppercase tracking-wide text-foreground">
-              What This Diff Proves vs. Production Checks
-            </h5>
+            <h5 className="type-eyebrow">What This Diff Proves vs. Production Checks</h5>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             {current.verificationBoundary}
