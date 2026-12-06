@@ -2,16 +2,8 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import {
-  Play,
-  ChevronDown,
-  ChevronUp,
-  CheckCircle,
-  Server,
-  Cloud,
-  RotateCcw,
-  Loader2,
-} from 'lucide-react'
+import { Play, CheckCircle, Server, Cloud, RotateCcw, Loader2 } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import {
   HSM_PKCS11_OPERATIONS,
@@ -472,7 +464,6 @@ export const Pkcs11Simulator: React.FC = () => {
                 variant="ghost"
                 key={op.id}
                 disabled={locked || stepRunning !== null}
-                title={locked ? 'Run the previous steps first' : undefined}
                 onClick={() => {
                   setCurrentStep(idx)
                   setExpandedClassical(null)
@@ -604,63 +595,42 @@ export const Pkcs11Simulator: React.FC = () => {
 
         {/* Classical Comparison (collapsible) */}
         {currentOp.classicalEquivalent && (
-          <div className="border border-border rounded-lg overflow-hidden mb-3">
-            <Button
-              variant="ghost"
-              onClick={() =>
-                setExpandedClassical(expandedClassical === currentStep ? null : currentStep)
-              }
-              className="w-full flex items-center justify-between px-4 py-3 bg-muted/30 text-sm font-medium text-foreground"
-            >
-              <span>Classical Comparison</span>
-              {expandedClassical === currentStep ? (
-                <ChevronUp size={16} className="text-muted-foreground" />
-              ) : (
-                <ChevronDown size={16} className="text-muted-foreground" />
-              )}
-            </Button>
-            {expandedClassical === currentStep && (
-              <div className="px-4 py-3 text-sm text-foreground/80">
-                <p className="font-mono text-xs">{currentOp.classicalEquivalent}</p>
-              </div>
-            )}
-          </div>
+          <Expander
+            title="Classical Comparison"
+            open={expandedClassical === currentStep}
+            onOpenChange={(o) => setExpandedClassical(o ? currentStep : null)}
+            className="mb-3"
+          >
+            <p className="py-2 font-mono text-xs text-foreground/80">
+              {currentOp.classicalEquivalent}
+            </p>
+          </Expander>
         )}
 
         {/* On-Prem vs Cloud Notes (collapsible) */}
         {currentOp.vendorNotes && (
-          <div className="border border-border rounded-lg overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => setExpandedVendor(expandedVendor === currentStep ? null : currentStep)}
-              className="w-full flex items-center justify-between px-4 py-3 bg-muted/30 text-sm font-medium text-foreground"
-            >
-              <span>On-Prem vs Cloud</span>
-              {expandedVendor === currentStep ? (
-                <ChevronUp size={16} className="text-muted-foreground" />
-              ) : (
-                <ChevronDown size={16} className="text-muted-foreground" />
-              )}
-            </Button>
-            {expandedVendor === currentStep && (
-              <div className="px-4 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                  <div className="flex items-center gap-1 mb-1">
-                    <Server size={12} className="text-primary" />
-                    <span className="text-xs font-bold text-foreground">On-Prem</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{currentOp.vendorNotes.onPrem}</p>
+          <Expander
+            title="On-Prem vs Cloud"
+            open={expandedVendor === currentStep}
+            onOpenChange={(o) => setExpandedVendor(o ? currentStep : null)}
+          >
+            <div className="py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="flex items-center gap-1 mb-1">
+                  <Server size={12} className="text-primary" />
+                  <span className="text-xs font-bold text-foreground">On-Prem</span>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                  <div className="flex items-center gap-1 mb-1">
-                    <Cloud size={12} className="text-primary" />
-                    <span className="text-xs font-bold text-foreground">Cloud</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{currentOp.vendorNotes.cloud}</p>
-                </div>
+                <p className="text-xs text-muted-foreground">{currentOp.vendorNotes.onPrem}</p>
               </div>
-            )}
-          </div>
+              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="flex items-center gap-1 mb-1">
+                  <Cloud size={12} className="text-primary" />
+                  <span className="text-xs font-bold text-foreground">Cloud</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{currentOp.vendorNotes.cloud}</p>
+              </div>
+            </div>
+          </Expander>
         )}
       </div>
 
@@ -681,7 +651,6 @@ export const Pkcs11Simulator: React.FC = () => {
             variant="outline"
             onClick={handleNext}
             disabled={!stepCompleted || stepRunning !== null}
-            title={!stepCompleted ? 'Run this step first' : undefined}
           >
             Next &rarr;
           </Button>
