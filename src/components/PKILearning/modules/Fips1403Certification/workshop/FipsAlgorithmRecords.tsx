@@ -136,7 +136,7 @@ const MarkField = ({
 const ModulePanel = ({ module }: { module: RecordModule }) => (
   <div className="glass-panel space-y-3 p-5" data-testid={`fips-records-module-${module.cert}`}>
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="text-base font-bold text-foreground">{module.heading}</h3>
+      <h3 className="type-block-title">{module.heading}</h3>
       <AsOf cert={module.cert} />
     </div>
     <p className="text-xs text-muted-foreground">{module.source}</p>
@@ -419,7 +419,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
       <div className="glass-panel space-y-3 p-5">
         <div className="mb-1 flex items-center gap-2">
           <ScrollText size={20} className="text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="type-section-title">
             The algorithm validation and the Security Policy, side by side
           </h2>
         </div>
@@ -447,7 +447,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </p>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">How to work through it</h3>
+          <h3 className="type-block-title">How to work through it</h3>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-foreground/90">
             <li>Open the records for the module in new tabs, from the list above its items.</li>
             <li>
@@ -472,7 +472,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">Terms used in the items</h3>
+          <h3 className="type-block-title">Terms used in the items</h3>
           <dl className="mt-1 space-y-1 text-sm text-foreground/90">
             <div>
               <dt className="inline font-semibold">Operation</dt>
@@ -531,7 +531,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
               aria-labelledby={itemHeadingId(item.id)}
               className={`rounded-lg border p-4 ${highlight ? 'border-primary bg-primary/5' : 'border-border'}`}
             >
-              <h3 id={itemHeadingId(item.id)} className="text-sm font-bold text-foreground">
+              <h3 id={itemHeadingId(item.id)} className="type-block-title">
                 {index + 1}. {item.title}
               </h3>
               <p className="mt-1 text-sm text-foreground/90">{item.prompt}</p>
@@ -619,7 +619,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">Your reading note</h3>
+          <h3 className="type-block-title">Your reading note</h3>
           <CopyButton text={noteText} label="Copy reading note" />
         </div>
         <CodeBlock

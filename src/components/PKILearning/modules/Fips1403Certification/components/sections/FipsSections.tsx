@@ -163,7 +163,7 @@ const Callout = ({
 )
 
 const SubHeading = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-bold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 const ClaimRow = ({ ok, children }: { ok: boolean; children: ReactNode }) => (
