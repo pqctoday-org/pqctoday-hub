@@ -95,7 +95,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Presets */}
       <div className="glass-panel p-4">
-        <h4 className="type-eyebrow mb-2">Quick Presets</h4>
+        <h4 className="type-block-title mb-2">Quick Presets</h4>
         <div className="flex flex-wrap gap-2">
           {PLANNER_PRESETS.map((ref) => (
             <Button key={ref.id} variant="outline" size="sm" onClick={() => loadPreset(ref.id)}>
