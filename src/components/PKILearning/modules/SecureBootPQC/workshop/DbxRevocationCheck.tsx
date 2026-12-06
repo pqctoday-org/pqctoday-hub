@@ -39,9 +39,7 @@ export function DbxRevocationCheck() {
       aria-label="Sample dbx record decision"
       className="space-y-3 rounded-lg border border-border bg-muted/30 p-3"
     >
-      <h5 className="text-sm font-semibold text-foreground">
-        Does this dbx entry block the image?
-      </h5>
+      <h5 className="type-block-title">Does this dbx entry block the image?</h5>
       <p className="text-xs text-muted-foreground">
         This worksheet models one recorded entry and takes the digest match and timestamp
         verification as inputs.

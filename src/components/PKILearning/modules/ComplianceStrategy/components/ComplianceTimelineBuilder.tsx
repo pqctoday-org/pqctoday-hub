@@ -12,8 +12,6 @@ import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock,
   Info,
   Globe,
@@ -23,6 +21,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -732,7 +731,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return (
       <div className="glass-panel p-8 text-center">
         <Globe size={36} className="mx-auto text-muted-foreground mb-3" />
-        <h3 className="text-lg font-semibold text-foreground mb-2">No Jurisdictions Selected</h3>
+        <h3 className="type-block-title mb-2">No Jurisdictions Selected</h3>
         <p className="text-sm text-muted-foreground">
           Select your operating jurisdictions above (or in Step 1 of the workshop) to see the
           regulatory timeline and build your sample migration plan.
@@ -780,7 +779,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Add Milestone Form */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-3">Add Migration Milestone</h4>
+        <h4 className="type-block-title mb-3">Add Migration Milestone</h4>
         <label className="block text-sm mb-3">
           Sample scenario as-of year
           <input
@@ -1023,40 +1022,23 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Obligation Review */}
       {externalDeadlines.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => setGapExpanded((prev) => !prev)}
-              aria-expanded={gapExpanded}
-              className="flex items-center gap-2"
-            >
-              {gapExpanded ? (
-                <ChevronDown size={16} className="text-primary" />
-              ) : (
-                <ChevronRight size={16} className="text-muted-foreground" />
-              )}
-              <h3 className="text-lg font-semibold text-foreground">Obligation Review</h3>
-              <span className="text-xs text-muted-foreground">
-                ({gapAnalysis.length} deadline{gapAnalysis.length !== 1 ? 's' : ''})
-              </span>
-            </Button>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Info size={12} /> {unknownCount} without an on-time plan result
-              </span>
-            </div>
-          </div>
+        <ClosedSection
+          id={`${gapId}-obligation-review`}
+          title="Obligation Review"
+          count={`${gapAnalysis.length} deadline${gapAnalysis.length !== 1 ? 's' : ''}`}
+          summary={`${unknownCount} without an on-time plan result`}
+          open={gapExpanded}
+          onOpenChange={setGapExpanded}
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Obligation satisfaction is not assessed. Explicit links compare fictional activity
+              dates only; Done flags do not record technical results or supporting checks. Review
+              the applicable obligation, planned work and evidence with your production tools; the
+              calendar remains a planning view. Publication/status entries are excluded from this
+              deadline list.
+            </p>
 
-          <p className="text-xs text-muted-foreground -mt-2">
-            Obligation satisfaction is not assessed. Explicit links compare fictional activity dates
-            only; Done flags do not record technical results or supporting checks. Review the
-            applicable obligation, planned work and evidence with your production tools; the
-            calendar remains a planning view. Publication/status entries are excluded from this
-            deadline list.
-          </p>
-
-          {gapExpanded && (
             <>
               <div className="space-y-2">
                 {gapAnalysis.map((item, idx) => (
@@ -1160,8 +1142,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                 </div>
               )}
             </>
-          )}
-        </div>
+          </div>
+        </ClosedSection>
       )}
 
       {/* Export */}

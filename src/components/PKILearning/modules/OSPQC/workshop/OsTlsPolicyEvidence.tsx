@@ -9,7 +9,7 @@ export function OsTlsPolicyEvidence() {
 
   return (
     <section aria-labelledby="os-tls-policy-evidence" className="glass-panel space-y-3 p-4">
-      <h3 id="os-tls-policy-evidence" className="text-sm font-bold">
+      <h3 id="os-tls-policy-evidence" className="type-block-title">
         Check which clients follow the host TLS policy
       </h3>
       <p className="text-sm text-muted-foreground">

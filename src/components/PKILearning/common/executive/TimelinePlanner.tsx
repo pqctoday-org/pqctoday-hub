@@ -144,7 +144,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
 
   return (
     <div className="space-y-6">
-      {title && <h3 className="text-lg font-semibold text-foreground">{title}</h3>}
+      {title && <h3 className="type-block-title">{title}</h3>}
 
       {/* Deadline picker */}
       {deadlines.length > 0 && (

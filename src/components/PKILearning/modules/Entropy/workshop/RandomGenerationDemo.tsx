@@ -163,15 +163,11 @@ const TestComparisonTable: React.FC<{
   const groups = groupResults(results[enabledSources[0]] ?? [])
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h3 className="text-sm font-semibold text-foreground">
-        4 · Check Outputs — read each group on its own
-      </h3>
+      <h3 className="type-block-title">4 · Check Outputs — read each group on its own</h3>
       {groups.map((g) => (
         <div key={g.group} className="space-y-2">
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              {g.label}
-            </h4>
+            <h4 className="type-eyebrow text-muted-foreground">{g.label}</h4>
             {GROUP_NOTES[g.group] && (
               <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
                 {GROUP_NOTES[g.group]}
@@ -249,7 +245,7 @@ const SourceCard: React.FC<{
         ) : (
           <ShieldAlert size={14} className="text-warning shrink-0" />
         )}
-        <h3 className="text-sm font-semibold text-foreground truncate">{source.label}</h3>
+        <h3 className="type-block-title truncate">{source.label}</h3>
       </div>
     </div>
 
@@ -526,7 +522,7 @@ export const RandomGenerationDemo: React.FC = () => {
       <div className="flex items-center gap-3">
         <Dice5 size={24} className="text-primary" />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Random Byte Generation</h2>
+          <h2 className="type-section-title">Random Byte Generation</h2>
           <p className="text-sm text-muted-foreground">
             Compare cryptographically secure and insecure random sources side by side, and see why
             output that looks random can still be fully predictable.
@@ -541,9 +537,7 @@ export const RandomGenerationDemo: React.FC = () => {
       >
         <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
           <div className="text-xs font-bold text-primary uppercase tracking-wider">1 · Predict</div>
-          <h3 className="text-sm font-semibold text-foreground">
-            Which 128 B sample will look less random?
-          </h3>
+          <h3 className="type-block-title">Which 128 B sample will look less random?</h3>
           <p className="text-xs text-muted-foreground">
             Commit to a prediction before generating. You will test whether appearance reveals
             predictability.
@@ -727,9 +721,7 @@ export const RandomGenerationDemo: React.FC = () => {
             className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
             data-testid="visual-similarity-callout"
           >
-            <h3 className="text-sm font-semibold text-foreground">
-              The pictures may look alike. That is the result.
-            </h3>
+            <h3 className="type-block-title">The pictures may look alike. That is the result.</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               A {byteCount} B snapshot is too small—and visual inspection is the wrong tool—to
               establish unpredictability. The timestamp LCG can resemble Web Crypto here even though
@@ -754,7 +746,7 @@ export const RandomGenerationDemo: React.FC = () => {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-warning" />
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="type-block-title">
                   3 · Prove Predictability — Recover and Continue the LCG
                 </h3>
               </div>
@@ -910,7 +902,7 @@ export const RandomGenerationDemo: React.FC = () => {
         {/* Byte Frequency Histograms */}
         {hasResults && (
           <div className="glass-panel p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground">Byte Frequency Distribution</h3>
+            <h3 className="type-block-title">Byte Frequency Distribution</h3>
             <p className="text-xs text-muted-foreground">
               Each bar counts bytes in a 16-value range. Every chart uses the same vertical scale;
               this small sample can describe output, but cannot establish entropy or security.
@@ -936,7 +928,7 @@ export const RandomGenerationDemo: React.FC = () => {
         {/* Lag Plots */}
         {hasResults && (
           <div className="glass-panel p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground">Autocorrelation (Lag Plot)</h3>
+            <h3 className="type-block-title">Autocorrelation (Lag Plot)</h3>
             <p className="text-xs text-muted-foreground">
               Plots (byte[i], byte[i+k]) pairs. Random data fills the square uniformly; patterns
               create lines, clusters, or voids that reveal sequential correlations.
@@ -971,9 +963,7 @@ export const RandomGenerationDemo: React.FC = () => {
             <div className="text-xs font-bold text-primary uppercase tracking-wider">
               5 · Conclude
             </div>
-            <h3 className="text-sm font-semibold text-foreground">
-              What can this experiment establish?
-            </h3>
+            <h3 className="type-block-title">What can this experiment establish?</h3>
             <div className="flex flex-col items-start gap-2">
               {(
                 [
@@ -1010,7 +1000,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
       {/* Production entropy products */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">Production Entropy Sources</h3>
+        <h3 className="type-block-title">Production Entropy Sources</h3>
         <p className="text-xs text-muted-foreground">
           Products marketed as entropy sources for DRBGs and HSMs. Where a CMVP Entropy Validation
           Certificate exists it is named (checked 2026-09-24); a certificate covers the listed

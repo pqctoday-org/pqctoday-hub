@@ -121,7 +121,7 @@ export function LiveHSMProvider() {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" />
           Live HSM Provider — bundle smoke test
         </h2>

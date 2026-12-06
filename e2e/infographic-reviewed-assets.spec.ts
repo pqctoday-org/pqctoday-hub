@@ -64,10 +64,7 @@ for (const width of [1280, 390]) {
           'src',
           (await image.getAttribute('src')) ?? ''
         )
-        await dialog
-          .getByRole('button', { name: 'Close infographic', exact: true })
-          .last()
-          .press('Escape')
+        await dialog.getByRole('button', { name: 'Close', exact: true }).last().press('Escape')
         await expect(dialog).toHaveCount(0)
         await expect(open).toBeFocused()
         await page.screenshot({

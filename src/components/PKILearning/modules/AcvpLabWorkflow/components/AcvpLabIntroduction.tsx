@@ -42,7 +42,7 @@ const Section: React.FC<SectionProps> = ({ id, title, icon, children }) => (
   <section data-section-id={id} className="glass-panel p-6 scroll-mt-20">
     <div className="mb-4 flex items-center gap-3">
       <div className="rounded-lg bg-primary/10 p-2">{icon}</div>
-      <h2 className="text-xl font-bold text-gradient">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
   </section>

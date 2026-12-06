@@ -46,9 +46,7 @@ const Step1WhyAndCascade: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Gauge size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          Why Quantum Risk Breaks the ERM Playbook
-        </h2>
+        <h2 className="type-section-title">Why Quantum Risk Breaks the ERM Playbook</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -81,7 +79,7 @@ const Step1WhyAndCascade: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <BarChart3 size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">KRIs: The Three-Level Cascade</h2>
+        <h2 className="type-section-title">KRIs: The Three-Level Cascade</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -131,7 +129,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Scale size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Risk Appetite &amp; Tolerance</h2>
+        <h2 className="type-section-title">Risk Appetite &amp; Tolerance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -172,7 +170,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Radar size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
+        <h2 className="type-section-title">
           Regulatory Intelligence: The Quarterly Horizon Report
         </h2>
       </div>
@@ -187,7 +185,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           and required action.
         </p>
         <div className="rounded-lg border border-primary/20 bg-muted/50 p-4">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             U.S. federal example — NIST IR 8547 (final, October 2026)
           </h3>
           <p className="mt-2 text-xs text-foreground/80">
@@ -236,7 +234,7 @@ const Step3HandoffAndVendors: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <GitMerge size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The GRC-SOC Handoff</h2>
+        <h2 className="type-section-title">The GRC-SOC Handoff</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -275,7 +273,7 @@ const Step3HandoffAndVendors: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Network size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Third-Party Quantum Readiness</h2>
+        <h2 className="type-section-title">Third-Party Quantum Readiness</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -322,7 +320,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <ShieldCheck size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Audit, Assurance &amp; Insurance</h2>
+        <h2 className="type-section-title">Audit, Assurance &amp; Insurance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -360,9 +358,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Megaphone size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          Crisis Communications &amp; Crisis Governance
-        </h2>
+        <h2 className="type-section-title">Crisis Communications &amp; Crisis Governance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

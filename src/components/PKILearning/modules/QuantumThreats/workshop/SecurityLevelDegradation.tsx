@@ -85,7 +85,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Security Level Degradation</h3>
+        <h3 className="type-block-title mb-2">Security Level Degradation</h3>
         <p className="text-sm text-muted-foreground">
           Select an algorithm to see how its security level changes under quantum attack.
         </p>

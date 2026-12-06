@@ -56,9 +56,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
       >
         <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
+        <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
         <ChevronRight
           size={18}
           className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}

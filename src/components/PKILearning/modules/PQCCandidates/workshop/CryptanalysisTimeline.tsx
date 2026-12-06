@@ -43,9 +43,7 @@ export const CryptanalysisTimeline: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4">
-        <h3 className="text-base font-bold text-foreground mb-2">
-          Cryptanalysis is part of the process
-        </h3>
+        <h3 className="type-block-title mb-2">Cryptanalysis is part of the process</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
           Every event below shaped the surviving candidates. Click an entry to see the schemes it
           affected and how each team responded. The PQC standardisation portfolio is more

@@ -96,7 +96,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Secure Boot Chain Analyzer</h3>
+        <h3 className="type-block-title mb-2">Secure Boot Chain Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Inspect the UEFI Secure Boot key hierarchy (PK → KEK → db) and identify which keys are
           quantum-vulnerable. Click Analyze to see PQC migration requirements for each key type.
@@ -105,7 +105,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
 
       {/* Key Hierarchy Diagram */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">UEFI Key Hierarchy</h4>
+        <h4 className="type-block-title mb-4">UEFI Key Hierarchy</h4>
 
         {/* Visual hierarchy */}
         <div className="space-y-3">
@@ -274,7 +274,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <Info size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">db Storage Size Impact</h4>
+            <h4 className="type-block-title">db Storage Size Impact</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
@@ -302,7 +302,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
 
       {/* Boot Chain Stages */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">Boot Chain: Signing Surfaces</h4>
+        <h4 className="type-block-title mb-4">Boot Chain: Signing Surfaces</h4>
         <div className="space-y-3">
           {BOOT_CHAIN_STAGES.map((stage) => {
             const isExpanded = expandedStage === stage.id

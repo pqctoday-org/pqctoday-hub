@@ -29,7 +29,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">AI Pipeline Crypto Audit</h3>
+        <h3 className="type-section-title mb-1">AI Pipeline Crypto Audit</h3>
         <p className="text-sm text-muted-foreground">
           Select a pipeline type, then walk through each stage to identify quantum-vulnerable
           cryptographic operations and HNDL exposure.
@@ -126,7 +126,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
                   <p className="text-sm text-foreground/80">{stage.description}</p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="glass-panel p-3">
+                    <div className="rounded-lg border border-border bg-card p-3">
                       <p className="text-xs text-muted-foreground mb-1">Classical Algorithm</p>
                       <p
                         className={`text-sm font-mono ${stage.quantumVulnerable ? 'text-status-error' : 'text-foreground'}`}
@@ -134,7 +134,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
                         {stage.classicalAlgorithm}
                       </p>
                     </div>
-                    <div className="glass-panel p-3">
+                    <div className="rounded-lg border border-border bg-card p-3">
                       <p className="text-xs text-muted-foreground mb-1">PQC Replacement</p>
                       <p className="text-sm font-mono text-status-success">{stage.pqcAlgorithm}</p>
                     </div>
@@ -169,7 +169,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
 
       {/* Scorecard */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Pipeline Security Scorecard
         </h4>

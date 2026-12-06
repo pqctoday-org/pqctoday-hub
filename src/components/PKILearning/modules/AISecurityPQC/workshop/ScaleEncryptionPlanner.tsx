@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react'
 import { Calculator, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, StatTiles } from '@/components/grammar'
 import {
   estimateDEKCount,
   estimateKEKCount,
@@ -86,7 +86,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Scale Encryption Planner</h3>
+        <h3 className="type-section-title mb-1">Scale Encryption Planner</h3>
         <p className="text-sm text-muted-foreground">
           Explore illustrative key counts, operation volumes and retention-window comparisons from
           sample inputs. These estimates do not establish production capacity or security.
@@ -95,7 +95,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Presets */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">Quick Presets</h4>
+        <h4 className="type-block-title mb-2">Quick Presets</h4>
         <div className="flex flex-wrap gap-2">
           {PLANNER_PRESETS.map((ref) => (
             <Button key={ref.id} variant="outline" size="sm" onClick={() => loadPreset(ref.id)}>
@@ -116,7 +116,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Input parameters */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Calculator size={16} className="text-primary" />
           Infrastructure Parameters
         </h4>
@@ -208,74 +208,38 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Results */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Illustrative Sizing Estimates
         </h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Estimated DEKs"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {formatCount(analysis.totalDEKs)}
-            </p>
-            <p className="text-xs text-muted-foreground">Estimated DEKs</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Estimated KEKs"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {formatCount(analysis.totalKEKs)}
-            </p>
-            <p className="text-xs text-muted-foreground">Estimated KEKs</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Modeled KMS operations per day"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-primary break-words">
-              {formatCount(analysis.kmsOps)}
-            </p>
-            <p className="text-xs text-muted-foreground">Modeled KMS Ops/Day</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Modeled storage delta"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {analysis.storageOverhead === null
-                ? 'Unknown'
-                : `${analysis.storageOverhead.toFixed(6)} GiB`}
-            </p>
-            <p className="text-xs text-muted-foreground">Modeled Storage Delta</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Illustrative bandwidth overhead"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {analysis.bwOverhead === null ? 'Unknown' : `${analysis.bwOverhead.toFixed(2)}%`}
-            </p>
-            <p className="text-xs text-muted-foreground">Illustrative Bandwidth Overhead</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Illustrative retention window"
-          >
-            <p className="text-sm font-bold text-foreground">
-              {analysis.hndlRisk?.split('—')[0] ?? 'Not assessed'}
-            </p>
-            <p className="text-xs text-muted-foreground">Illustrative Retention Window</p>
-          </div>
-        </div>
+        <StatTiles
+          title="Illustrative sizing estimates"
+          columns={3}
+          tiles={[
+            { id: 'deks', label: 'Estimated DEKs', value: formatCount(analysis.totalDEKs) },
+            { id: 'keks', label: 'Estimated KEKs', value: formatCount(analysis.totalKEKs) },
+            { id: 'kms-ops', label: 'Modeled KMS Ops/Day', value: formatCount(analysis.kmsOps) },
+            {
+              id: 'storage',
+              label: 'Modeled Storage Delta',
+              value:
+                analysis.storageOverhead === null
+                  ? 'Unknown'
+                  : `${analysis.storageOverhead.toFixed(6)} GiB`,
+            },
+            {
+              id: 'bandwidth',
+              label: 'Illustrative Bandwidth Overhead',
+              value:
+                analysis.bwOverhead === null ? 'Unknown' : `${analysis.bwOverhead.toFixed(2)}%`,
+            },
+            {
+              id: 'retention',
+              label: 'Illustrative Retention Window',
+              value: analysis.hndlRisk?.split('—')[0] ?? 'Not assessed',
+            },
+          ]}
+        />
         <p className="text-xs text-muted-foreground mt-3">
           {retentionYears === null
             ? 'Enter retention years to compare the sample window.'
@@ -308,7 +272,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Migration phases */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Phased Migration Roadmap</h4>
+        <h4 className="type-block-title mb-3">Phased Migration Roadmap</h4>
         <p className="text-sm text-muted-foreground mb-3" aria-label="Migration schedule basis">
           Hub-authored sequential schedule:{' '}
           {MIGRATION_PHASE_TEMPLATES.map((phase) => phase.durationMonths).join(' + ')}
@@ -323,7 +287,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           {MIGRATION_PHASE_TEMPLATES.map((phase) => (
             <div key={phase.phase} className="glass-panel p-4">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="text-sm font-bold text-foreground">
+                <h5 className="type-block-title">
                   Phase {phase.phase}: {phase.name}
                 </h5>
                 <div className="flex items-center gap-2">
@@ -376,7 +340,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             {PRIVACY_TECH_PROFILES.map((tech) => (
               <div key={tech.id} className="glass-panel p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h5 className="text-sm font-bold text-foreground">{tech.name}</h5>
+                  <h5 className="type-block-title">{tech.name}</h5>
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}

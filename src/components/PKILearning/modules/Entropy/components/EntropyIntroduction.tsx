@@ -32,7 +32,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
     <div className="space-y-6 w-full">
       {/* Section 1: Why Entropy Matters */}
       <section data-section-id="entropy" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shuffle size={20} /> Why Entropy Matters
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -90,7 +90,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 2: NIST SP 800-90 Family */}
       <section data-section-id="nist-sp-800-90-family" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <FileText size={20} /> NIST SP 800-90 Family
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -154,7 +154,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 3: DRBG Mechanisms (SP 800-90A) */}
       <section data-section-id="drbg" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cog size={20} /> DRBG Mechanisms (SP 800-90A)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -210,7 +210,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 4: Entropy Testing (SP 800-90B) */}
       <section data-section-id="testing" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TestTubes size={20} /> Entropy Testing (SP 800-90B)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -306,7 +306,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 5: CMVP ESV process */}
       <section data-section-id="esv" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ShieldCheck size={20} /> CMVP Entropy Source Validation (ESV) Process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -379,7 +379,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="ig-says-what"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mt-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <FileText size={16} className="text-primary" /> Which IG says what
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
@@ -417,7 +417,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 6: TRNG vs QRNG */}
       <section data-section-id="qrng" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cpu size={20} className="shrink-0" /> <InlineTooltip term="TRNG">TRNG</InlineTooltip> vs{' '}
           <Atom size={20} className="shrink-0" /> <InlineTooltip term="QRNG">QRNG</InlineTooltip>
         </h2>
@@ -467,7 +467,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 7: Combining Sources for PQC */}
       <section data-section-id="combining" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Combining Sources for PQC
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -511,7 +511,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="pqc-random-inputs"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mb-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <Atom size={16} className="text-primary" /> Random inputs in FIPS 203, 204 and 205
           </h3>
           <p className="text-xs text-foreground/80 mb-3">

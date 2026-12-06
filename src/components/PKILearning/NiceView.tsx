@@ -274,7 +274,7 @@ export function NiceView({ navigate, activePersonaId }: NiceViewProps) {
                   >
                     {caId}
                   </span>
-                  <h3 className="text-sm font-semibold text-foreground">{ca.title}</h3>
+                  <h3 className="type-block-title">{ca.title}</h3>
                   {(() => {
                     const nf = CA_TO_NFCOM[caId]
                     return nf ? (

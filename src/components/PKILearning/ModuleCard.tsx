@@ -206,7 +206,7 @@ export const ModuleCard = ({
         </div>
       </div>
 
-      <h3 className="text-xl font-bold mb-2">{module.title}</h3>
+      <h3 className="type-block-title mb-2">{module.title}</h3>
       {learnOrder ? (
         <CategoryBadge
           category="global"

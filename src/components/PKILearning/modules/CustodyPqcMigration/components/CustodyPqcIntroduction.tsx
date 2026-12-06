@@ -22,7 +22,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
     <div className="space-y-8 w-full">
       {/* Intro framing */}
       <ReaderSection sectionId="introduction" kind="prerequisites" bodyClassName="space-y-3">
-        <h2 className="text-xl font-bold text-gradient">
+        <h2 className="type-section-title">
           What a Quantum Attacker Changes for Custody — and How to Migrate
         </h2>
         <p className="text-sm text-foreground/90">
@@ -49,7 +49,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       {/* Section 7: quantum-limits */}
       <section id="quantum-limits" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <ShieldAlert size={18} className="text-primary" aria-hidden="true" />
             7. Quantum Limits of HSM, MPC &amp; Enclaves (Delta)
           </h2>
@@ -78,9 +78,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
-            HSM Delta — Classical Channels (HNDL)
-          </h3>
+          <h3 className="type-block-title">HSM Delta — Classical Channels (HNDL)</h3>
           <p className="text-sm text-muted-foreground">
             Even when signing keys never leave the HSM, TLS/mTLS channels into HSM clusters carry
             key-share fragments, encrypted backups, and confidential policy payloads under classical
@@ -93,7 +91,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             MPC Delta — Classical Output, Factoring Internals &amp; No NIST PQ Threshold Standard
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -111,7 +109,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             Confidential Computing Delta — Classical Attestation Chains &amp; Attested TLS
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -134,7 +132,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
       {/* Section 8: evolution */}
       <section id="evolution" className="glass-panel p-6 space-y-4 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <Layers size={18} className="text-primary" aria-hidden="true" />
           8. How Each Custody Model Is Evolving (Standard / Draft / Vendor)
         </h2>
@@ -145,7 +143,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </p>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             HSM Firmware, PKCS#11 v3.2 &amp; Hybrid TLS (RFC 10024)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -159,7 +157,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             PQ Hardware Attestation &amp; FIDO2 / WebAuthn Status
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -177,9 +175,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
-            Chain-Side Proposals (Linked to LM-045)
-          </h3>
+          <h3 className="type-block-title">Chain-Side Proposals (Linked to LM-045)</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <ClaimLine id="DA-7.3a" chip="Bitcoin Draft" />
             <ClaimLine id="DA-7.3b" chip="Bitcoin Draft" />
@@ -190,7 +186,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
       {/* Section 8b: pq-mpc-research */}
       <section id="pq-mpc-research" className="glass-panel p-6 space-y-4 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <Cpu size={18} className="text-primary" aria-hidden="true" />
           8b. Post-Quantum Threshold Signing &amp; MPC (Research — Not Standardised)
         </h2>
@@ -250,7 +246,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       {/* Section 5c: shamir-seeds */}
       <section id="shamir-seeds" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <KeyRound size={18} className="text-primary" aria-hidden="true" />
             5c. Shamir Secret Sharing for Seeds (SLIP-39) &amp; VSS Deltas
           </h2>
@@ -300,7 +296,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       {/* Section 5d: pq-hardware-wallets */}
       <section id="pq-hardware-wallets" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Cpu size={18} className="text-primary" aria-hidden="true" />
             5d. What &ldquo;Quantum-Ready&rdquo; Means on a Hardware Wallet
           </h2>
@@ -348,7 +344,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       {/* Section 8d: pq-smart-accounts */}
       <section id="pq-smart-accounts" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Layers size={18} className="text-primary" aria-hidden="true" />
             8d. Post-Quantum Smart Accounts from the Custody Point of View
           </h2>
@@ -403,7 +399,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       {/* Section 8c: custody-migration-path */}
       <section id="custody-migration-path" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Route size={18} className="text-primary" aria-hidden="true" />
             8c. Phased PQC Migration Path for a Custody Platform
           </h2>
@@ -482,14 +478,14 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
       {/* Section 7b: quantum-views-of-module-A */}
       <section id="quantum-views-of-module-A" className="glass-panel p-6 space-y-4 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <Eye size={18} className="text-primary" aria-hidden="true" />
           7b. Quantum Views of Custody Operations (Cross-Module Deltas)
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-muted-foreground">
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">MPC + HSM Hybrids (Module A1 §5b)</h3>
+            <h3 className="type-block-title">MPC + HSM Hybrids (Module A1 §5b)</h3>
             <p>
               Output remains classical ECDSA/EdDSA; replace RSA/ECDH share wrapping with a KEM-DEM
               envelope (ML-KEM encapsulation + KDF + AEAD, not ML-KEM wrapping alone; PKCS#11 v3.2
@@ -499,9 +495,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">
-              Rotation &amp; Revocation (Module A2 §5e)
-            </h3>
+            <h3 className="type-block-title">Rotation &amp; Revocation (Module A2 §5e)</h3>
             <p>
               After a CRQC arrives, an exposed on-chain key cannot be revoked — only outrun. MPC
               refresh and classical HSM rotation do not remove on-chain Shor exposure; planned
@@ -510,9 +504,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">
-              Recovery &amp; Inheritance (Module A2 §5f)
-            </h3>
+            <h3 className="type-block-title">Recovery &amp; Inheritance (Module A2 §5f)</h3>
             <p>
               Recovery envelopes are long-lived HNDL targets — re-wrap them under hybrid KEM-DEM now
               (§5c). A classical heir key behind a multi-year timelock may outlive CRQC arrival; a
@@ -523,7 +515,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">
+            <h3 className="type-block-title">
               Key Ceremonies &amp; Backup DR (Module A2 §5g, §5j)
             </h3>
             <p>
@@ -537,7 +529,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">
+            <h3 className="type-block-title">
               Audit Evidence, Monitoring &amp; Insurance (Module A2 §5h; Module C §6c, optional
               further reading)
             </h3>
@@ -553,7 +545,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-            <h3 className="font-bold text-foreground text-sm">
+            <h3 className="type-block-title">
               Access Control &amp; Destruction (Module A2 §5i, §5k)
             </h3>
             <p>
@@ -575,7 +567,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
       {/* Section 9B: takeaways */}
       <section id="takeaways" className="glass-panel p-6 space-y-4 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <Table2 size={18} className="text-primary" aria-hidden="true" />
           9B. Takeaways Matrix
         </h2>

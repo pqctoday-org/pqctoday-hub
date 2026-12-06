@@ -61,7 +61,7 @@ export const FutureRoundsForecaster: React.FC = () => {
 
       {/* Phased timeline */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Standardisation cadence
         </h3>
         <div className="space-y-2">
@@ -76,7 +76,7 @@ export const FutureRoundsForecaster: React.FC = () => {
 
       {/* Per-candidate bucketing */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Compass size={16} className="text-primary" /> Where each candidate sits
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -109,7 +109,7 @@ export const FutureRoundsForecaster: React.FC = () => {
 
       {/* KEM history rationale */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <GitBranch size={16} className="text-primary" /> The KEM track tells the future
         </h3>
         <p className="text-sm text-muted-foreground leading-relaxed">

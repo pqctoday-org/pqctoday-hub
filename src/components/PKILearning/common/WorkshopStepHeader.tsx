@@ -101,7 +101,7 @@ export const WorkshopStepHeader: React.FC<WorkshopStepHeaderProps> = ({
         <h2
           ref={titleRef}
           tabIndex={titleRef ? -1 : undefined}
-          className="text-2xl font-bold text-foreground break-words min-w-0 scroll-mt-28"
+          className="type-section-title break-words min-w-0 scroll-mt-28"
         >
           {stepTitle}
         </h2>

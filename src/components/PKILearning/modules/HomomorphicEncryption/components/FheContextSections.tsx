@@ -47,7 +47,7 @@ const TH = 'text-left p-1.5 text-muted-foreground font-medium'
 /** Section 1 box: what "fully homomorphic" promises, and what it does not. */
 export const FhePromiseBox: React.FC = () => (
   <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Sparkles size={14} className="text-primary" />
       What &ldquo;fully homomorphic&rdquo; promises, and what it does not
     </h3>
@@ -84,7 +84,7 @@ export const FhePromiseBox: React.FC = () => (
 export const FheFixedPointAndFit: React.FC = () => (
   <div className="space-y-3">
     <div>
-      <h3 className="text-sm font-bold text-foreground mb-1">Fixed-point, not floating-point</h3>
+      <h3 className="type-block-title mb-1">Fixed-point, not floating-point</h3>
       <p className="text-xs text-muted-foreground">
         CKKS was built as &ldquo;a homomorphic encryption scheme for approximate arithmetic&rdquo;
         (Cheon, Kim, Kim &amp; Song 2017). A real value is multiplied by a scaling factor and
@@ -94,7 +94,7 @@ export const FheFixedPointAndFit: React.FC = () => (
       </p>
     </div>
     <div>
-      <h3 className="text-sm font-bold text-foreground mb-1">Which scheme for which data</h3>
+      <h3 className="type-block-title mb-1">Which scheme for which data</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -134,7 +134,7 @@ export const FheUseCasesSection: React.FC = () => (
     <KeyTakeaways items={TAKEAWAYS.useCases} />
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <ListChecks size={16} className="text-primary" />
         Use cases, ranked by evidence
       </h3>
@@ -183,9 +183,7 @@ export const FheUseCasesSection: React.FC = () => (
     </div>
 
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground">
-        When FHE&apos;s value justifies its cost
-      </h3>
+      <h3 className="type-block-title">When FHE&apos;s value justifies its cost</h3>
       <p className="text-xs text-muted-foreground">
         A pattern runs through the deployments above, offered as a reading of the sources rather
         than a rule. The query or computation is small or simple (a lookup, a match, a count, a
@@ -221,7 +219,7 @@ export const FheCostSection: React.FC = () => (
     <KeyTakeaways items={TAKEAWAYS.cost} />
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Gauge size={16} className="text-primary" />
         How much slower?
       </h3>
@@ -256,7 +254,7 @@ export const FheCostSection: React.FC = () => (
     </div>
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Scale size={16} className="text-primary" />
         FHE and the other privacy-enhancing technologies
       </h3>
@@ -289,7 +287,7 @@ export const FheCostSection: React.FC = () => (
     <FheMarketBox />
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground">How the cost is being reduced</h3>
+      <h3 className="type-block-title">How the cost is being reduced</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -324,9 +322,7 @@ export const FheCostSection: React.FC = () => (
     </div>
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground">
-        A hands-on example: our own CKKS measurements
-      </h3>
+      <h3 className="type-block-title">A hands-on example: our own CKKS measurements</h3>
       <p className="text-xs text-muted-foreground">
         Single runs with Lattigo v6.2.0&apos;s default bootstrappable parameter set (N = 2^16, 51
         evaluation keys) and the educational software token from this workshop, one CPU core each
@@ -407,7 +403,7 @@ const RUN_BY_COLORS: Record<string, string> = {
 /** Section 2 box: what each scheme computes natively, which key each operation needs. */
 export const FheOperationsBox: React.FC = () => (
   <div className="space-y-3">
-    <h3 className="text-sm font-bold text-foreground">Operations each scheme supports</h3>
+    <h3 className="type-block-title">Operations each scheme supports</h3>
     <p className="text-xs text-muted-foreground">
       Each scheme has a small set of native operations. Only decryption (and key generation) needs
       the secret key; the server runs everything else with public evaluation keys. Whatever is not
@@ -462,9 +458,7 @@ export const FheOperationsBox: React.FC = () => (
 /** Section 2 box: how inputs are encoded and results decoded, per scheme. */
 export const FheEncodingBox: React.FC = () => (
   <div className="space-y-2">
-    <h3 className="text-sm font-bold text-foreground">
-      Encoding the input and decoding the result
-    </h3>
+    <h3 className="type-block-title">Encoding the input and decoding the result</h3>
     <p className="text-xs text-muted-foreground">
       FHE computes on polynomials with integer coefficients, so every input is encoded before
       encryption and every result decoded after decryption. The encoding sets the precision and what
@@ -503,9 +497,7 @@ export const FheEncodingBox: React.FC = () => (
 /** Section 2 box: turning an ordinary program into an FHE computation. */
 export const FheProgramsBox: React.FC = () => (
   <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-    <h3 className="text-sm font-bold text-foreground">
-      From an ordinary program to an FHE computation
-    </h3>
+    <h3 className="type-block-title">From an ordinary program to an FHE computation</h3>
     <p className="text-xs text-muted-foreground">
       An FHE program is a circuit: a fixed sequence of the native operations above, the same for
       every input. The SoK on FHE compilers describes it as “gates (or operations) connected by
@@ -570,9 +562,7 @@ export const FheProgramsBox: React.FC = () => (
 /** Section 4 box: where FHE sits among privacy technologies by market and maturity. */
 export const FheMarketBox: React.FC = () => (
   <div className="space-y-2">
-    <h3 className="text-sm font-bold text-foreground">
-      How FHE is positioned among privacy technologies
-    </h3>
+    <h3 className="type-block-title">How FHE is positioned among privacy technologies</h3>
     <p className="text-[11px] text-status-warning">
       Market figures are analyst estimates, labelled with the firm, the page date and the base year.
       Firms use different scopes and years; the figures are not comparable across firms or rows.
@@ -639,7 +629,7 @@ export const FheStandardsSection: React.FC = () => (
     </div>
 
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground">What you can and cannot claim</h3>
+      <h3 className="type-block-title">What you can and cannot claim</h3>
       <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
         <li>
           <strong>Can:</strong> the conventional cryptography around an FHE service (TLS, AES, key
@@ -696,10 +686,10 @@ const LibraryLink: React.FC<{ id: string }> = ({ id }) => {
 /** One References list for the whole Learn tab, grouped by topic. */
 export const FheReferencesList: React.FC = () => (
   <ReaderSection sectionId="fhe-references" steps="auto" bodyClassName="space-y-4">
-    <h3 className="text-lg font-bold text-gradient">References</h3>
+    <h2 className="type-section-title">References</h2>
     {FHE_REFERENCE_GROUPS.map((group) => (
       <div key={group.topic} className="space-y-1">
-        <h4 className="text-sm font-bold text-foreground">{group.topic}</h4>
+        <h3 className="type-eyebrow">{group.topic}</h3>
         <ul className="text-xs text-muted-foreground space-y-1">
           {group.refs.map((ref) => (
             <li key={ref.text}>

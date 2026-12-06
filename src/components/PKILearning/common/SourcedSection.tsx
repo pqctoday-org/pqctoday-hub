@@ -89,7 +89,7 @@ export const SourcedSectionPanel: React.FC<{
   steps?: boolean | 'headings' | 'auto'
 }> = ({ section, steps }) => (
   <ReaderSection sectionId={section.id} steps={steps} bodyClassName="space-y-4">
-    <h2 className="text-xl font-bold text-gradient">{section.title}</h2>
+    <h2 className="type-section-title">{section.title}</h2>
     <SourcedSectionBody section={section} />
   </ReaderSection>
 )

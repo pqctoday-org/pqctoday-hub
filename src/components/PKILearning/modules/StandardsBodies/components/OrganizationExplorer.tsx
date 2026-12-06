@@ -60,7 +60,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-xl font-bold text-foreground">{org.name}</h3>
+            <h3 className="type-section-title">{org.name}</h3>
             <div className="text-sm text-muted-foreground mt-0.5">
               {org.acronym} &bull; Founded {org.founded} &bull; {org.region}
             </div>
@@ -94,13 +94,13 @@ function OrgDetail({ org }: { org: OrgEntry }) {
 
       {/* Mission */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Mission</h4>
+        <h4 className="type-block-title">Mission</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{org.mission}</p>
       </div>
 
       {/* Decision-making process */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Decision-Making Process</h4>
+        <h4 className="type-block-title">Decision-Making Process</h4>
         <div className="bg-muted/40 rounded-lg p-3 border border-border">
           <p className="text-sm text-muted-foreground leading-relaxed">{org.decisionMaking}</p>
         </div>
@@ -108,7 +108,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
 
       {/* Key PQC Outputs */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Key PQC Outputs</h4>
+        <h4 className="type-block-title">Key PQC Outputs</h4>
         <ul className="space-y-1.5">
           {org.keyPqcOutputs.map((output, idx) => (
             <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -122,7 +122,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
       {/* Library References */}
       {org.libraryRefs.length > 0 && (
         <div className="space-y-1.5">
-          <h4 className="text-sm font-semibold text-foreground">Library References</h4>
+          <h4 className="type-block-title">Library References</h4>
           <div className="flex flex-wrap gap-2">
             {org.libraryRefs.map((ref) => (
               <Link

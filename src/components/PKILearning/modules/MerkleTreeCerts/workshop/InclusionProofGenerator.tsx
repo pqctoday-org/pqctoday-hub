@@ -180,7 +180,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Inclusion Proof Generator</h3>
+        <h3 className="type-block-title mb-2">Inclusion Proof Generator</h3>
         <p className="text-sm text-muted-foreground">
           {sharedLevels
             ? 'Your tree from Step 1 is loaded — click any leaf to generate its inclusion proof.'
@@ -374,7 +374,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
           {proof && (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-bold text-foreground">
+                <h4 className="type-block-title">
                   Inclusion Proof for Cert {selectedLeaf! + 1} ({certs[selectedLeaf!]?.subject})
                 </h4>
                 <Button

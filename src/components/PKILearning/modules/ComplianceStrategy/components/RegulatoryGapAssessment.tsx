@@ -230,7 +230,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
 
       {/* Per-jurisdiction breakdown */}
       <div className="space-y-4">
-        <h4 className="text-sm font-semibold text-foreground">Per-Jurisdiction Review Topics</h4>
+        <h4 className="type-block-title">Per-Jurisdiction Review Topics</h4>
         {coveredJurisdictions.map((jf) => {
           const gaps = jf.requirements.filter((r) => r.commonGap)
           const met = jf.requirements.filter((r) => !r.commonGap)
@@ -328,7 +328,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
       {/* Consolidated action plan */}
       {consolidatedGaps.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground">
+          <h4 className="type-block-title">
             Consolidated Planning Topics
             <span className="ml-2 text-xs font-normal text-muted-foreground">
               effort-first review order, not a risk priority

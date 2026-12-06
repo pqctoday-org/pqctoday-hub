@@ -809,9 +809,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Mitigation Gateways (CSWP.39 §4.6)
-            </h3>
+            <h3 className="type-block-title">Mitigation Gateways (CSWP.39 §4.6)</h3>
             <p className="text-xs text-muted-foreground mt-1">
               For assets where direct migration is blocked, document the gateway / bump-in-the-wire
               that mitigates the risk. We suggest a planned end (sunset) date for each gateway;
@@ -886,7 +884,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     value={row.sunset}
                     onChange={(e) => updateMitigation(idx, { sunset: e.target.value })}
                     aria-label="Suggested sunset date"
-                    title="A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one."
+                    aria-describedby={`sunset-note-${idx}`}
                   />
                   <Button
                     type="button"
@@ -899,6 +897,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     ×
                   </Button>
                 </div>
+                <p id={`sunset-note-${idx}`} className="type-small text-muted-foreground">
+                  A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one.
+                </p>
               </div>
             ))}
           </div>

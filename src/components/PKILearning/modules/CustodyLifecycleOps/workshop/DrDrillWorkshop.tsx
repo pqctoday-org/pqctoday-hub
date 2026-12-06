@@ -41,7 +41,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <DatabaseBackup size={16} className="text-primary" aria-hidden="true" />
           W16: Select Disaster Recovery Scenario &amp; Restore Procedure
         </h3>

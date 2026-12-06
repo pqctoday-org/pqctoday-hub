@@ -233,7 +233,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Interactive Merkle Tree Builder</h3>
+        <h3 className="type-block-title mb-2">Interactive Merkle Tree Builder</h3>
         <p className="text-sm text-muted-foreground">
           Add certificate leaves, then build the tree to see SHA-256 hashes computed at each level.
           Tap (or hover, or focus with the keyboard and press Enter) on any node to see its full
@@ -259,7 +259,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {/* Certificate list */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-foreground">Certificate Leaves ({certs.length})</h4>
+          <h4 className="type-block-title">Certificate Leaves ({certs.length})</h4>
           <Button
             onClick={handleLoadSample}
             disabled={isBuilding}
@@ -396,7 +396,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {levels && (
         <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               Merkle Tree (height {treeHeight}, {levels[0].length} leaves)
             </h4>
             <span className="text-[10px] text-muted-foreground">
@@ -534,7 +534,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="flex items-start gap-2 mb-3">
             <Info size={14} className="text-primary mt-0.5 shrink-0" />
-            <h4 className="text-sm font-bold text-foreground">Tree Statistics</h4>
+            <h4 className="type-block-title">Tree Statistics</h4>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">

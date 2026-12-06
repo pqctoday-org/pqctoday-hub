@@ -219,9 +219,7 @@ const BitcoinP2QRH: React.FC = () => (
     <div className="flex items-start gap-3">
       <Bitcoin size={24} className="text-warning mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">
-          BIP-360: Pay-to-Merkle-Root (P2MR)
-        </h3>
+        <h3 className="type-block-title mb-1">BIP-360: Pay-to-Merkle-Root (P2MR)</h3>
         <p className="text-sm text-muted-foreground">
           A draft BIP by Hunter Beast, Ethan Heilman and Isabel Foxen Duke (number assigned
           2024-12-18). A proposed soft fork that adds a new native SegWit output type, working like
@@ -296,7 +294,7 @@ const BitcoinP2QRH: React.FC = () => (
     {/* Comparison with P2TR */}
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-2">P2TR (Current Taproot)</h4>
+        <h4 className="type-block-title mb-2">P2TR (Current Taproot)</h4>
         <ul className="text-xs text-muted-foreground space-y-1">
           <li className="flex items-start gap-1.5">
             <span className="text-status-success mt-0.5">✓</span> Small key-path spend (32 B pubkey)
@@ -314,7 +312,7 @@ const BitcoinP2QRH: React.FC = () => (
         </ul>
       </div>
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-2">P2MR (Proposed BIP-360)</h4>
+        <h4 className="type-block-title mb-2">P2MR (Proposed BIP-360)</h4>
         <ul className="text-xs text-muted-foreground space-y-1">
           <li className="flex items-start gap-1.5">
             <span className="text-status-success mt-0.5">✓</span> Removes quantum-vulnerable
@@ -376,9 +374,7 @@ const EthereumPQC: React.FC = () => (
     <div className="flex items-start gap-3">
       <Hexagon size={24} className="text-accent mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">
-          Ethereum: Two Paths to Quantum Resistance
-        </h3>
+        <h3 className="type-block-title mb-1">Ethereum: Two Paths to Quantum Resistance</h3>
         <p className="text-sm text-muted-foreground">
           Ethereum has a structural advantage over Bitcoin and Solana: smart accounts can deploy
           prototype PQ signature verifiers today without a hard fork using its Account Abstraction
@@ -560,7 +556,7 @@ const EthereumPQC: React.FC = () => (
 
     {/* Why Ethereum is better positioned */}
     <div className="glass-panel p-4 bg-muted/30">
-      <h4 className="font-semibold text-foreground mb-2 text-sm">
+      <h4 className="type-block-title mb-2">
         Why Ethereum is Better Positioned than Bitcoin or Solana
       </h4>
       <ul className="text-xs text-muted-foreground space-y-1">
@@ -593,7 +589,7 @@ const SolanaHardProblem: React.FC = () => (
     <div className="flex items-start gap-3">
       <Zap size={24} className="text-success mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Solana: The Structural Challenge</h3>
+        <h3 className="type-block-title mb-1">Solana: The Structural Challenge</h3>
         <p className="text-sm text-muted-foreground">
           Solana&apos;s quantum vulnerability is architecturally different from Bitcoin and
           Ethereum. Its design decision — making addresses equal to Ed25519 public keys — creates a
@@ -851,7 +847,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
       {currentPart < 4 ? (
         <div className="glass-panel p-6 min-h-[400px] md:min-h-[600px]">
           <div className="mb-6 border-b border-border pb-4">
-            <h2 className="text-2xl font-bold text-foreground">{PARTS[currentPart].title}</h2>
+            <h2 className="type-section-title">{PARTS[currentPart].title}</h2>
           </div>
           {currentPart === 0 && <VulnerabilityLandscape />}
           {currentPart === 1 && <BitcoinP2QRH />}

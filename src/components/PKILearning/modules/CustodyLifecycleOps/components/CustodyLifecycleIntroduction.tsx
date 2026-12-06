@@ -58,7 +58,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
       <section id="key-lifecycle" className="glass-panel p-6 space-y-4">
         <div className="flex items-center gap-3">
           <KeyRound size={22} className="text-primary shrink-0" aria-hidden="true" />
-          <h2 className="text-xl font-bold text-foreground">
+          <h2 className="type-section-title">
             5a. Threshold Key Lifecycle (DKG, Refresh, Membership &amp; Availability)
           </h2>
         </div>
@@ -104,9 +104,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
               <RefreshCw size={22} className="text-primary shrink-0" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-foreground">
-                5e. Rotation &amp; Revocation Across Key Types
-              </h2>
+              <h2 className="type-section-title">5e. Rotation &amp; Revocation Across Key Types</h2>
             </div>
             <Button
               variant="outline"
@@ -218,7 +216,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <LifeBuoy size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">5f. Recovery &amp; Inheritance</h2>
+            <h2 className="type-section-title">5f. Recovery &amp; Inheritance</h2>
           </div>
           <Button
             variant="outline"
@@ -289,7 +287,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <ScrollText size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
+            <h2 className="type-section-title">
               5g. Key Ceremonies (Procedure, Evidence &amp; Failure Modes)
             </h2>
           </div>
@@ -356,9 +354,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <BellRing size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
-              5h. Custody Monitoring &amp; Alerting
-            </h2>
+            <h2 className="type-section-title">5h. Custody Monitoring &amp; Alerting</h2>
           </div>
           <Button
             variant="outline"
@@ -425,9 +421,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <ShieldCheck size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
-              5i. Access Control &amp; Path Separation
-            </h2>
+            <h2 className="type-section-title">5i. Access Control &amp; Path Separation</h2>
           </div>
           <Button
             variant="outline"
@@ -496,9 +490,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <DatabaseBackup size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
-              5j. Operational Backup &amp; Disaster Recovery
-            </h2>
+            <h2 className="type-section-title">5j. Operational Backup &amp; Disaster Recovery</h2>
           </div>
           <Button
             variant="outline"
@@ -553,9 +545,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Trash2 size={22} className="text-primary shrink-0" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-foreground">
-              5k. Destruction &amp; Decommissioning
-            </h2>
+            <h2 className="type-section-title">5k. Destruction &amp; Decommissioning</h2>
           </div>
           <Button
             variant="outline"
@@ -617,7 +607,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
       <section id="takeaways" className="glass-panel p-6 space-y-4">
         <div className="flex items-center gap-3">
           <TableProperties size={22} className="text-primary shrink-0" aria-hidden="true" />
-          <h2 className="text-xl font-bold text-foreground">
+          <h2 className="type-section-title">
             9A. Lifecycle Control, Evidence &amp; Residual Risk Matrix
           </h2>
         </div>

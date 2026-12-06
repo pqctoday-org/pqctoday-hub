@@ -270,7 +270,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
             <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
               Step {step.id} of {MIGRATION_STEPS.length}
             </span>
-            <h3 className="text-sm font-bold text-foreground">{step.title}</h3>
+            <h3 className="type-block-title">{step.title}</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-3">{step.description}</p>
 

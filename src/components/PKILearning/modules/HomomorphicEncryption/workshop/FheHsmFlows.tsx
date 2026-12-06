@@ -190,7 +190,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
 
       <div className={`glass-panel p-3 sm:p-5 space-y-4 border ${flow.borderClass}`}>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className={`text-lg sm:text-xl font-bold ${flow.colorClass}`}>{flow.label}</h3>
+          <h3 className={`type-section-title ${flow.colorClass}`}>{flow.label}</h3>
           <span className="text-xs text-muted-foreground italic">{flow.tagline}</span>
         </div>
 
@@ -442,7 +442,8 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           index={step}
           overlay={overlay}
           pqcFixed={pqcFixed}
-          onDetails={() => setDetailOpen(true)}
+          detailsOpen={detailOpen}
+          onDetails={() => setDetailOpen((o) => !o)}
         />
 
         <FheStepDetailModal
@@ -519,7 +520,7 @@ const LaymanPanel: React.FC<{ flow: FheFlow }> = ({ flow }) => (
   <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 sm:p-4 space-y-2">
     <div className="flex items-center gap-2">
       <Lightbulb size={16} className="text-warning shrink-0" />
-      <h4 className="text-sm font-bold text-warning">In plain English</h4>
+      <h4 className="type-block-title text-warning">In plain English</h4>
     </div>
     <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">{flow.layman.analogy}</p>
     <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
@@ -582,8 +583,9 @@ const StepCaption: React.FC<{
   index: number
   overlay: boolean
   pqcFixed: boolean
+  detailsOpen: boolean
   onDetails: () => void
-}> = ({ flow, step, cost, index, overlay, pqcFixed, onDetails }) => {
+}> = ({ flow, step, cost, index, overlay, pqcFixed, detailsOpen, onDetails }) => {
   const link = step.link ? LINK_LABELS[step.link] : null
   const wire = step.link ? LINK_SIZES[step.link] : null
   const exposed = overlay && link?.threat && !pqcFixed
@@ -594,10 +596,11 @@ const StepCaption: React.FC<{
     >
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs font-mono text-primary font-bold">{index + 1}.</span>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <Button
           variant="outline"
           size="sm"
+          aria-expanded={detailsOpen}
           onClick={onDetails}
           className="ml-auto gap-1 text-xs h-7"
         >
@@ -776,10 +779,10 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
             key={v.record.id}
             type="button"
             variant="ghost"
-            aria-haspopup="dialog"
+            aria-expanded={openId === v.record.id}
             onClick={(e) => {
               opener.current = e.currentTarget
-              setOpenId(v.record.id)
+              setOpenId(openId === v.record.id ? null : v.record.id)
             }}
             title={`Show the results · ${v.record.producer ?? v.record.library.name} · ${v.record.library.name} ${v.record.library.version} · ${v.record.status} ${v.record.measuredAt}`}
             className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal"
@@ -1089,7 +1092,7 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
   return (
     <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <h4 className="text-sm font-bold text-foreground">Key sizes, in RSA-2048 key pairs</h4>
+        <h4 className="type-block-title">Key sizes, in RSA-2048 key pairs</h4>
         <span className="text-[10px] text-muted-foreground">
           log scale · highlighted = used in this step
         </span>

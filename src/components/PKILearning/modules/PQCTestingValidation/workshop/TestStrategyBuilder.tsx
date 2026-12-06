@@ -227,7 +227,7 @@ export const TestStrategyBuilder: React.FC = () => {
 
       {/* Generated test sequence */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <CheckCircle size={14} className="text-primary" />
           Generated Test Sequence — {PHASE_OPTIONS.find((p) => p.id === phase)?.label} /{' '}
           {ENV_OPTIONS.find((e) => e.id === environment)?.label}

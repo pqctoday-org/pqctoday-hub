@@ -131,7 +131,7 @@ const Prose = ({ children }: { children: ReactNode }) => (
 )
 
 const H3 = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-semibold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 // ── Term key above the scheme table ────────────────────────────────────────

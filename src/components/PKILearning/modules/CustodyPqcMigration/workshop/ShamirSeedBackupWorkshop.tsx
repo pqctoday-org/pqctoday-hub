@@ -44,9 +44,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       <div className="glass-panel p-6 space-y-2">
         <div className="flex items-center gap-2">
           <KeyRound className="text-primary" size={20} aria-hidden="true" />
-          <h2 className="text-xl font-bold text-gradient">
-            W8: Shamir Seed &amp; Hybrid KEM-DEM Envelope Demo
-          </h2>
+          <h2 className="type-section-title">W8: Shamir Seed &amp; Hybrid KEM-DEM Envelope Demo</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Interactive GF(256) 2-of-3 secret-sharing lab using a fictional 128-bit sample master
@@ -57,9 +55,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
 
       {/* Panel 1: Ideal Shamir vs SLIP-39 t-1 behavior */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-bold text-foreground">
-          Panel 1: Ideal Shamir (t−1 Shares) vs SLIP-39 Encoding
-        </h3>
+        <h3 className="type-block-title">Panel 1: Ideal Shamir (t−1 Shares) vs SLIP-39 Encoding</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
           <div className="p-3 rounded-lg bg-muted/40 border border-border">
             <p className="text-muted-foreground font-sans font-semibold mb-1">Share #1 (x = 1)</p>
@@ -174,7 +170,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Lock size={18} className="text-primary" aria-hidden="true" />
-          <h3 className="text-base font-bold text-foreground">
+          <h3 className="type-block-title">
             Panel 2: Share Envelope (RSA / ECDH vs Hybrid KEM-DEM)
           </h3>
         </div>

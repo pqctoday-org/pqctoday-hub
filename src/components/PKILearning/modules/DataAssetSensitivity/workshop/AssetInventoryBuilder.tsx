@@ -178,7 +178,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
 
       {/* Add Asset Form */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-semibold text-foreground">Add Data Asset</h3>
+        <h3 className="type-block-title">Add Data Asset</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -331,9 +331,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       {/* Asset Table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">
-            Asset Inventory ({assets.length})
-          </h3>
+          <h3 className="type-block-title">Asset Inventory ({assets.length})</h3>
           <Button onClick={handleReset} variant="ghost" className="text-xs text-muted-foreground">
             Reset to examples
           </Button>

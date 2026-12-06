@@ -63,15 +63,18 @@ export const ComplianceStrategyExercises: React.FC<ComplianceStrategyExercisesPr
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Compliance Strategy Exercises</h2>
+        <h2 className="type-section-title mb-2">Compliance Strategy Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these real-world compliance scenarios. Use the
           Workshop tab tools to model your answers.
         </p>
         <div className="space-y-4">
           {EXERCISES.map((exercise, idx) => (
-            <div key={exercise.id} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">
+            <div
+              key={exercise.id}
+              className="rounded-lg border border-border bg-card p-5 space-y-3"
+            >
+              <h3 className="type-block-title">
                 <span className="text-primary mr-2">{idx + 1}.</span>
                 {exercise.title}
               </h3>

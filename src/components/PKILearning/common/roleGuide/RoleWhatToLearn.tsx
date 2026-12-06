@@ -81,7 +81,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
       {/* Gap Summary */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <BarChart3 size={18} className="text-primary" />
             Learning Self-Check
           </h3>
@@ -110,16 +110,14 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
 
       {/* Skills Gap Table */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <BookOpen size={18} className="text-primary" />
           Self-Rate Your Knowledge
         </h3>
 
         {groupedSkills.map(([category, skills]) => (
           <div key={category} className="mb-6">
-            <h4 className="text-sm font-bold text-foreground/90 uppercase tracking-wide mb-3">
-              {category}
-            </h4>
+            <h4 className="type-eyebrow text-foreground/90 mb-3">{category}</h4>
             <div className="space-y-3">
               {skills.map((skill) => {
                 const currentLevel = ratings[skill.id] || 'none'
@@ -183,7 +181,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
 
       {/* Recommended Learning Domains */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Layers size={18} className="text-primary" />
           Recommended Learning Path
         </h3>
@@ -194,7 +192,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
                 <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                   {idx + 1}
                 </span>
-                <h4 className="text-sm font-semibold text-foreground">{domain.name}</h4>
+                <h4 className="type-block-title">{domain.name}</h4>
               </div>
               <p className="text-xs text-muted-foreground mb-3">{domain.description}</p>
               <div className="flex flex-wrap gap-1.5">

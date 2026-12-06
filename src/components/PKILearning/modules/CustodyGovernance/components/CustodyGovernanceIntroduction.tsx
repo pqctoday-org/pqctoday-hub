@@ -157,7 +157,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <ShieldCheck size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground">
+              <h2 className="type-section-title">
                 6. Six Questions to Test a Custody Design or Vendor Claim
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -187,7 +187,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                         <span className="text-xs font-bold px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
                           {q.number}
                         </span>
-                        <h3 className="font-semibold text-foreground text-base">{q.title}</h3>
+                        <h3 className="type-block-title">{q.title}</h3>
                       </div>
                       <p className="text-xs text-muted-foreground italic">{q.question}</p>
                       <div className="space-y-1.5 text-xs">
@@ -235,7 +235,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <Scale size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground">
+              <h2 className="type-section-title">
                 6b. Regulatory Requirements &amp; Jurisdiction Control Map
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -310,7 +310,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <div className="p-4 rounded-lg bg-status-warning/10 border border-status-warning/30 space-y-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
-                <h3 className="font-semibold text-foreground text-sm">
+                <h3 className="type-block-title">
                   Instrument-Type Gate: US Federal Accounting &amp; Permissibility Context Band
                 </h3>
               </div>
@@ -345,7 +345,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
 
           <ReaderSubsection subsectionId="quantum-supervisory-roadmaps">
             <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-3">
-              <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+              <h3 className="type-block-title flex items-center gap-2">
                 <BookOpen size={15} className="text-primary" aria-hidden="true" />
                 Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Module B §8c)
               </h3>
@@ -389,7 +389,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <FileCheck2 size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground">
+              <h2 className="type-section-title">
                 6c. Insurance, Audit &amp; Proof of Reserves: What They Do and Do Not Prove
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -403,7 +403,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           {/* Insurance subsection */}
           <ReaderSubsection subsectionId="custody-insurance">
             <div className="space-y-3">
-              <h3 className="font-semibold text-foreground text-base">
+              <h3 className="type-block-title">
                 1. Custody Insurance: Statutory Hooks vs Broker-Reported Market Practice
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -425,7 +425,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           {/* Audit & Assurance subsection */}
           <ReaderSubsection subsectionId="assurance-regimes">
             <div className="space-y-3">
-              <h3 className="font-semibold text-foreground text-base">
+              <h3 className="type-block-title">
                 2. Assurance Regimes, DORA TLPT Scoping &amp; Proof of Reserves
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -486,7 +486,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <ClipboardList size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground">
+              <h2 className="type-section-title">
                 9C. Takeaways: Control × Regulatory Anchors × Market-Practice Assurance
               </h2>
               <p className="text-sm text-muted-foreground">

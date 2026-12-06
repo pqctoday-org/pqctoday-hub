@@ -136,7 +136,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       <div className="glass-panel p-6 space-y-2">
         <div className="flex items-center gap-2">
           <Route className="text-primary" size={20} aria-hidden="true" />
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             W7: Custody Migration Planner &amp; Account-Type Audit
           </h2>
         </div>
@@ -151,9 +151,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       {/* Part 1: 15-Component Classification Table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-foreground">
-            Part 1: Classify 15 Custody Components
-          </h3>
+          <h3 className="type-block-title">Part 1: Classify 15 Custody Components</h3>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="ghost"
@@ -333,7 +331,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
 
       {/* Part 2: Account-Type Residual Classical Dependencies */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-bold text-foreground">
+        <h3 className="type-block-title">
           Part 2: Account-Type Selector &amp; Residual Classical Dependencies
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -394,7 +392,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Clock size={18} className="text-primary" aria-hidden="true" />
-          <h3 className="text-base font-bold text-foreground">
+          <h3 className="type-block-title">
             Part 3: Recovery &amp; Inheritance Material Horizon Check
           </h3>
         </div>

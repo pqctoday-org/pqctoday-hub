@@ -75,7 +75,7 @@ export const HNFLTimeline: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">HNFL Credential Risk Calculator</h3>
+        <h3 className="type-block-title mb-2">HNFL Credential Risk Calculator</h3>
         <p className="text-sm text-muted-foreground">
           Explore a planning scenario for re-issuing signing credentials before a selected CRQC
           year. If a CRQC can recover a classical signing key, an attacker could create new
@@ -259,7 +259,7 @@ export const HNFLTimeline: React.FC = () => {
 
       {/* Visual timeline */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">Visual Timeline</h4>
+        <h4 className="type-block-title mb-4">Visual Timeline</h4>
         <div className="relative h-16">
           {/* Timeline bar */}
           <div className="absolute top-1/2 left-0 right-0 h-1 bg-border -translate-y-1/2 rounded" />

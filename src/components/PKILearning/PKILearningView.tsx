@@ -187,7 +187,7 @@ export const PKILearningView: React.FC = () => {
   }, [showModuleActions, moduleMeta, moduleId, hasReviewRecord])
 
   return (
-    <div className="animate-fade-in">
+    <div className="">
       {showStandaloneBackLink && (
         <div className="mb-6">
           <Button

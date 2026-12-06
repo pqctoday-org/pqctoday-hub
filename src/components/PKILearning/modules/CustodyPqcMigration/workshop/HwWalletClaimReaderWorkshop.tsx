@@ -51,7 +51,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Cpu className="text-primary" size={20} aria-hidden="true" />
-            <h2 className="text-xl font-bold text-gradient">
+            <h2 className="type-section-title">
               W13: Hardware Wallet &ldquo;Quantum-Ready&rdquo; Claim Reader
             </h2>
           </div>

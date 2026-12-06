@@ -158,7 +158,7 @@ export const VectorSetAnatomy: React.FC = () => {
                 aria-labelledby={`tg-${g.tgId}`}
                 data-testid={`tg-${g.tgId}`}
               >
-                <h3 id={`tg-${g.tgId}`} className="text-sm font-semibold text-foreground">
+                <h3 id={`tg-${g.tgId}`} className="type-block-title">
                   tgId {g.tgId} · {g.testType} · {g.tests.length} test cases
                 </h3>
                 <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs sm:grid-cols-2">

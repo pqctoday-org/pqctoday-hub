@@ -100,7 +100,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       {scenarios.map((s) => (
         <div key={s.id} className="glass-panel p-5 space-y-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
-            <h3 className="text-base font-bold text-foreground">{s.title}</h3>
+            <h3 className="type-block-title">{s.title}</h3>
             <span
               className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${s.badgeColor}`}
             >

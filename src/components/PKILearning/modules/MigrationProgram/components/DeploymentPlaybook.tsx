@@ -370,7 +370,7 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
           {/* A sample to read, not a tool output: it has a Copy, and no export bar of its own. */}
           <section aria-label="Fictional retirement packet" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold">Inspect or copy the fictional packet</h3>
+              <h3 className="type-block-title">Inspect or copy the fictional packet</h3>
               <RoleButton
                 onClick={async () => {
                   if (await copyToClipboard(retirementPacketMarkdown(packet))) {
@@ -384,13 +384,13 @@ export const DeploymentPlaybook: React.FC<DeploymentPlaybookProps> = ({ roadmapO
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div>
-                <h4 className="text-sm font-semibold">Before cutover records</h4>
+                <h4 className="type-eyebrow">Before cutover records</h4>
                 <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
                   {JSON.stringify(RETIREMENT_PACKETS[0], null, 2)}
                 </pre>
               </div>
               <div>
-                <h4 className="text-sm font-semibold">Selected records and observations</h4>
+                <h4 className="type-eyebrow">Selected records and observations</h4>
                 <pre className="overflow-x-auto rounded bg-muted/50 p-3 text-xs">
                   {JSON.stringify(packet, null, 2)}
                 </pre>

@@ -26,7 +26,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
     <div className="space-y-6 w-full">
       {/* Qubits & Superposition */}
       <section data-section-id="qubits-superposition" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Atom size={20} /> Qubits &amp; Superposition
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -79,7 +79,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* Shor's Algorithm */}
       <section data-section-id="shors-algorithm" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Calculator size={20} /> Shor&apos;s Algorithm — Threat to{' '}
           <InlineTooltip term="RSA">RSA</InlineTooltip> &amp;{' '}
           <InlineTooltip term="ECC">ECC</InlineTooltip>
@@ -159,7 +159,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* Grover's Algorithm */}
       <section data-section-id="grovers-algorithm" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Search size={20} /> Grover&apos;s Algorithm — Search and Symmetric-Key Effects
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -256,7 +256,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       {/* CRQC Timeline */}
       <ReaderSection sectionId="crqc" steps="auto">
         <ReaderSubsection subsectionId="crqc-timeline-projections">
-          <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+          <h2 className="type-section-title flex items-center gap-2 mb-3">
             <Clock size={20} /> CRQC Timeline Projections
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4">
@@ -330,7 +330,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* HNDL Attack Model */}
       <section data-section-id="hndl" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} />{' '}
           <InlineTooltip term="HNDL">Harvest Now, Decrypt Later (HNDL)</InlineTooltip>
         </h2>
@@ -384,7 +384,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* HNFL Attack Model */}
       <section data-section-id="security-levels" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <PenLine size={20} />{' '}
           <InlineTooltip term="HNFL">Harvest Now, Forge Later (HNFL)</InlineTooltip>
         </h2>
@@ -480,7 +480,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground text-lg">Explore Interactively</h3>
+            <h3 className="type-block-title">Explore Interactively</h3>
             <p className="text-sm text-muted-foreground">
               Use the Workshop to visualize security degradation, compare algorithms, and calculate
               your HNDL migration deadline.

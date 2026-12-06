@@ -6,14 +6,16 @@
  * shown empty. Clicking the figure opens the picture dialog: focus stays inside it, Escape closes
  * it, the picture has its alt text, and focus returns to the control that opened it.
  */
-import { useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import FocusLock from 'react-focus-lock'
+import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { X } from 'lucide-react'
-import { CardGrid, EmptyState, ProvenanceLine, RoleButton, verbLabel } from '@/components/grammar'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import {
+  CardGrid,
+  EmptyState,
+  ImageLightbox,
+  ProvenanceLine,
+  verbLabel,
+} from '@/components/grammar'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
 import { MODULE_CATALOG } from '../moduleData'
@@ -44,47 +46,6 @@ function Markdown({ children }: { children: string }) {
         {children}
       </ReactMarkdown>
     </div>
-  )
-}
-
-/** The picture dialog: the infographic at full size. Focus is trapped, Escape and the backdrop close it. */
-function PictureDialog({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useOverlayEscape(true, onClose, { rootRef: ref })
-  return createPortal(
-    <FocusLock returnFocus className="contents">
-      <div
-        ref={ref}
-        className="fixed inset-0 embed-backdrop z-dialog bg-card/95 backdrop-blur-sm flex items-center justify-center p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Infographic full view"
-      >
-        {/* Invisible backdrop: clicking outside the picture closes the dialog. */}
-        <RoleButton
-          emphasis="quiet"
-          className="absolute inset-0 h-full w-full rounded-none border-0 bg-transparent p-0 hover:bg-transparent cursor-default"
-          onClick={onClose}
-          aria-label="Close infographic"
-          tabIndex={-1}
-        />
-        <img
-          src={src}
-          alt={alt}
-          className="relative z-10 max-w-full max-h-[90vh] object-contain rounded-md select-none"
-          style={{ touchAction: 'pinch-zoom' }}
-        />
-        <RoleButton
-          emphasis="quiet"
-          className="absolute top-4 right-4 z-10"
-          onClick={onClose}
-          aria-label="Close infographic"
-        >
-          <X size={24} aria-hidden="true" />
-        </RoleButton>
-      </div>
-    </FocusLock>,
-    document.body
   )
 }
 
@@ -185,7 +146,15 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
           },
         ]}
       />
-      {open && figureShown && <PictureDialog src={src} alt={alt} onClose={() => setOpen(false)} />}
+      {figureShown && (
+        <ImageLightbox
+          open={open}
+          onClose={() => setOpen(false)}
+          src={src}
+          alt={alt}
+          label="Infographic full view"
+        />
+      )}
     </>
   )
 }

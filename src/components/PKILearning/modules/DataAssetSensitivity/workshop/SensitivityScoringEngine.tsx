@@ -173,7 +173,7 @@ function AssetScoreRow({
 
       {expanded && (
         <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-3">
-          <h5 className="text-xs font-bold text-foreground">Score Breakdown</h5>
+          <h4 className="type-eyebrow">Score Breakdown</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">Sensitivity</p>
@@ -293,7 +293,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
       {/* Weight Sliders */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">Scoring Weights</h3>
+          <h3 className="type-block-title">Scoring Weights</h3>
           <span
             className={`text-xs font-mono ${isBalanced ? 'text-status-success' : 'text-status-error'}`}
           >
@@ -416,9 +416,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
       {/* Scored Assets */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">
-            Assets by PQC Urgency ({scored.length})
-          </h3>
+          <h3 className="type-block-title">Assets by PQC Urgency ({scored.length})</h3>
           <Button
             variant="ghost"
             onClick={() => setSortDescending((s) => !s)}

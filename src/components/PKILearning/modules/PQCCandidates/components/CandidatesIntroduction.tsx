@@ -57,7 +57,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
     <div className="space-y-6 w-full">
       {/* Section 1 — Rolling process */}
       <section id="rolling-process" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Workflow size={20} /> Standardisation is a rolling process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -103,7 +103,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 2 — How candidates are validated */}
       <section id="validation" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ShieldCheck size={20} /> How candidates are validated
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -169,7 +169,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 3 — Four math families */}
       <section id="families" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Boxes size={20} /> Four math families on the table
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -187,7 +187,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               className={`rounded-lg border ${fam.borderClass} ${fam.bgClass} p-4 space-y-2`}
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <h3 className={`text-base font-bold ${fam.colorClass}`}>{fam.label}</h3>
+                <h3 className={`type-block-title ${fam.colorClass}`}>{fam.label}</h3>
                 <span className="text-[11px] text-muted-foreground font-mono">
                   {fam.candidateIds.join(' · ').toUpperCase()}
                 </span>
@@ -220,7 +220,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 4 — Worldwide parallel processes */}
       <section id="worldwide" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Globe size={20} /> Worldwide parallel processes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -237,7 +237,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <h3 className="text-base font-bold text-primary">{body.name}</h3>
+                <h3 className="type-block-title">{body.name}</h3>
                 <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
                   {body.region}
                 </span>
@@ -309,7 +309,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 5 — What's coming next */}
       <section id="whats-next" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Compass size={20} /> What's coming next
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">

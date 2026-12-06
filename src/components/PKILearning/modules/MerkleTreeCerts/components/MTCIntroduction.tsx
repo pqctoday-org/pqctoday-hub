@@ -2,18 +2,8 @@
 import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
-import {
-  TreePine,
-  ArrowRight,
-  AlertTriangle,
-  Shield,
-  Globe,
-  Scale,
-  ChevronDown,
-  Layers,
-  Eye,
-  Users,
-} from 'lucide-react'
+import { TreePine, ArrowRight, AlertTriangle, Shield, Globe, Scale, Eye, Users } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Button } from '@/components/ui/button'
@@ -166,7 +156,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
     <div className="space-y-6 w-full">
       {/* Section 1: The Certificate Bloat Problem */}
       <section data-section-id="cert-bloat" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <AlertTriangle size={20} /> The Certificate Bloat Problem
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -209,7 +199,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 2: How Merkle Tree Certificates Work */}
       <section data-section-id="how-mtc-works" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TreePine size={20} /> How Merkle Tree Certificates Work
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -308,7 +298,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 3: MTC Architecture */}
       <section data-section-id="mtc-architecture" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> MTC Architecture
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -372,7 +362,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 4: Certificate Types & Tradeoffs */}
       <section data-section-id="cert-types" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Scale size={20} /> Certificate Types &amp; Tradeoffs
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -458,7 +448,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 4.2: Adoption tension */}
       <section data-section-id="adoption-tension" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Users size={20} /> Who Pushes MTC, Who Carries the Cost
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -530,23 +520,14 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 4.5: Advanced — Signatureless Certificates */}
-      <section data-section-id="landmark-certs" className="glass-panel scroll-mt-20">
-        <Button
-          variant="ghost"
-          onClick={() => setShowSignatureless((v) => !v)}
-          className="w-full p-6 flex items-center justify-between text-left"
-          aria-expanded={showSignatureless}
+      <section data-section-id="landmark-certs" className="scroll-mt-20">
+        <ClosedSection
+          id="landmark-certs-deep-dive"
+          title="Deep Dive: Landmark-relative Certificates"
+          open={showSignatureless}
+          onOpenChange={setShowSignatureless}
         >
-          <h2 className="text-xl font-bold text-gradient flex items-center gap-2">
-            <Layers size={20} /> Deep Dive: Landmark-relative Certificates
-          </h2>
-          <ChevronDown
-            size={20}
-            className={`text-muted-foreground transition-transform shrink-0 ${showSignatureless ? 'rotate-180' : ''}`}
-          />
-        </Button>
-        {showSignatureless && (
-          <div className="px-6 pb-6 space-y-4">
+          <div className="space-y-4">
             <p className="text-foreground/80 leading-relaxed">
               Landmark-relative certificates need no embedded signatures. Instead of embedding
               cosignatures, relying parties periodically pre-sync &ldquo;landmark&rdquo; subtrees
@@ -587,9 +568,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </div>
 
             <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-              <h4 className="text-sm font-bold text-foreground mb-3">
+              <h3 className="type-block-title mb-3">
                 ML-DSA-44 Authentication Component Comparison
-              </h4>
+              </h3>
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
@@ -685,12 +666,12 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               better than air-gapped or intermittently connected devices.
             </div>
           </div>
-        )}
+        </ClosedSection>
       </section>
 
       {/* Section 5: IETF Standardization */}
       <section data-section-id="ietf-status" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Globe size={20} /> IETF Standardization Status
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -802,7 +783,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       {/* CTA */}
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="text-center">
-          <h3 className="text-lg font-bold text-foreground mb-2">Ready to Build?</h3>
+          <h3 className="type-block-title mb-2">Ready to Build?</h3>
           <p className="text-sm text-muted-foreground mb-4">
             Head to the Workshop to build a Merkle tree, generate inclusion proofs, and verify
             certificates hands-on.

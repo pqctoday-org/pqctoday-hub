@@ -242,7 +242,7 @@ export const AttestationFlowDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attestation Flow Designer</h3>
+        <h3 className="type-block-title mb-2">Attestation Flow Designer</h3>
         <p className="text-sm text-muted-foreground">
           Explore attestation protocols and their PQC migration paths. Select an attestation type to
           see the step-by-step flow, identify quantum-vulnerable operations, and understand the
@@ -285,7 +285,7 @@ export const AttestationFlowDesigner: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <h4 className="text-sm font-bold text-foreground">{selectedAttType.name}</h4>
+                  <h4 className="type-block-title">{selectedAttType.name}</h4>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded border font-bold capitalize ${RISK_COLOR[selectedAttType.forgeryUrgency]} border-current/30`}
                   >
@@ -312,9 +312,7 @@ export const AttestationFlowDesigner: React.FC = () => {
 
           {/* Flow Diagram */}
           <div className="glass-panel p-6">
-            <h4 className="text-sm font-bold text-foreground mb-4">
-              Protocol Flow: {selectedAttType.name}
-            </h4>
+            <h4 className="type-block-title mb-4">Protocol Flow: {selectedAttType.name}</h4>
 
             <div className="space-y-2">
               {selectedFlow.steps.map((step, idx) => (
@@ -384,7 +382,7 @@ export const AttestationFlowDesigner: React.FC = () => {
           <div className="glass-panel p-6">
             <div className="flex items-center gap-2 mb-3">
               <Shield size={16} className="text-primary" aria-hidden="true" />
-              <h4 className="text-sm font-bold text-foreground">PQC Migration Path</h4>
+              <h4 className="type-block-title">PQC Migration Path</h4>
             </div>
             <p className="text-sm text-foreground/80 leading-relaxed mb-4">
               {selectedAttType.pqcMigrationPath}
@@ -425,7 +423,7 @@ export const AttestationFlowDesigner: React.FC = () => {
 
           {/* Comparison of all types */}
           <div className="glass-panel p-6">
-            <h4 className="text-sm font-bold text-foreground mb-4">
+            <h4 className="type-block-title mb-4">
               All Attestation Types — Migration Urgency Summary
             </h4>
             <div className="overflow-x-auto">

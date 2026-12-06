@@ -270,7 +270,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
 
       {/* Per-candidate caveats — expanded for the winner */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground">Why this winner?</h3>
+        <h3 className="type-block-title">Why this winner?</h3>
         <p className="text-sm text-muted-foreground italic">{winner.whyAdvanced}</p>
         <div className="rounded-md border border-status-warning/30 bg-status-warning/5 p-3">
           <div className="text-[10px] uppercase tracking-wider text-status-warning font-bold mb-1">

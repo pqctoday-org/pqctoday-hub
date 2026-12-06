@@ -141,7 +141,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Practice Scenarios</h2>
+        <h2 className="type-section-title mb-2">Practice Scenarios</h2>
         <p className="text-sm text-muted-foreground">
           {COUNT_WORDS[scenarios.length] ?? scenarios.length} real-world PQC testing{' '}
           {scenarios.length === 1 ? 'scenario — designed' : 'scenarios — each designed'} to reveal a

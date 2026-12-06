@@ -70,13 +70,13 @@ export const MobileLearnFilterDrawer: React.FC<MobileLearnFilterDrawerProps> = (
         <div className="fixed inset-0 embed-backdrop z-50 flex flex-col justify-end">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity animate-in fade-in"
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
             onClick={() => setIsOpen(false)}
             role="presentation"
           />
 
           {/* Bottom Sheet */}
-          <div className="relative bg-card border-t border-border rounded-t-2xl shadow-2xl animate-in slide-in-from-bottom-full duration-300 max-h-[85vh] flex flex-col">
+          <div className="relative bg-card border-t border-border rounded-t-2xl shadow-2xl max-h-[85vh] flex flex-col">
             {/* Drawer Handle */}
             <div className="w-full flex justify-center pt-3 pb-1">
               <div className="w-12 h-1.5 bg-muted rounded-full" />
@@ -84,7 +84,7 @@ export const MobileLearnFilterDrawer: React.FC<MobileLearnFilterDrawerProps> = (
 
             {/* Header */}
             <div className="px-6 py-4 border-b border-border/50 flex items-center justify-between">
-              <h2 className="text-xl font-bold flex items-center gap-2">
+              <h2 className="type-section-title flex items-center gap-2">
                 <Filter size={20} className="text-primary" />
                 Refine Options
               </h2>

@@ -37,9 +37,7 @@ const Step1ThreeRoles: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Layers size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          Three Distinct Roles in the PQC Ecosystem
-        </h2>
+        <h2 className="type-section-title">Three Distinct Roles in the PQC Ecosystem</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -144,7 +142,7 @@ const Step1ThreeRoles: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Network size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">How the Three Roles Interact</h2>
+        <h2 className="type-section-title">How the Three Roles Interact</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -224,7 +222,7 @@ const Step2GovVsNonGov: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Building2 size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Governmental vs Non-Governmental</h2>
+        <h2 className="type-section-title">Governmental vs Non-Governmental</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -354,7 +352,7 @@ const Step2GovVsNonGov: React.FC = () => (
         <div className="p-2 rounded-lg bg-status-warning/10">
           <AlertTriangle size={24} className="text-status-warning" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">National Algorithm Divergence</h2>
+        <h2 className="type-section-title">National Algorithm Divergence</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -413,7 +411,7 @@ const Step3GlobalRegional: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Globe size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Global Tier — Universal Authority</h2>
+        <h2 className="type-section-title">Global Tier — Universal Authority</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -472,7 +470,7 @@ const Step3GlobalRegional: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Map size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Regional Landscape</h2>
+        <h2 className="type-section-title">Regional Landscape</h2>
       </div>
       <div className="space-y-3 text-sm text-foreground/80">
         {[
@@ -558,7 +556,7 @@ const Step4AppPagesGuide: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Reading the App: The Compliance Page</h2>
+          <h2 className="type-section-title">Reading the App: The Compliance Page</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -644,7 +642,7 @@ const Step4AppPagesGuide: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <CheckCircle2 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Reading the App: The Migrate Page</h2>
+          <h2 className="type-section-title">Reading the App: The Migrate Page</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -715,7 +713,7 @@ const Step4AppPagesGuide: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Network size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             The Full Standards → Certification → Compliance Pipeline
           </h2>
         </div>
@@ -793,9 +791,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Network size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            IETF Working Groups &amp; the RFC Process
-          </h2>
+          <h2 className="type-section-title">IETF Working Groups &amp; the RFC Process</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -852,7 +848,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-secondary/10">
             <BookOpen size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Reading the Standards Landscape</h2>
+          <h2 className="type-section-title">Reading the Standards Landscape</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>A quick reference for interpreting standard citations:</p>
@@ -904,7 +900,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <Puzzle size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
+          <h2 className="type-section-title">Workshop Overview</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>Apply what you learned in 5 interactive workshop steps:</p>

@@ -170,9 +170,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
               {/* Card header */}
               <div className="px-4 py-3 bg-muted/40 border-b border-border">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-foreground leading-snug">
-                    {scenario.title}
-                  </h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   {isRevealed && (
                     <span className="shrink-0">
                       {isCorrect ? (
@@ -320,9 +318,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="px-4 py-3 bg-muted/40 border-b border-border flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Your Asset Conflicts (from Step 1)
-          </h3>
+          <h3 className="type-block-title">Your Asset Conflicts (from Step 1)</h3>
         </div>
         <div className="px-4 py-3">
           {conflictedAssets.length === 0 ? (

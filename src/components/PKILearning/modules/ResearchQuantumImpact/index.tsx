@@ -62,7 +62,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Research Data Risk Checklist</h3>
+        <h3 className="type-block-title">Research Data Risk Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your research context. Your score reflects how much
           of your work is directly exposed to the quantum threat.
@@ -131,7 +131,7 @@ function ExercisesTab() {
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Researcher Exercises</h2>
+        <h2 className="type-section-title mb-2">Researcher Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned to these research-focused scenarios. Each one gives fictional
           inputs and the Hub pages to work with. Attempt it first, then open the check to compare
@@ -139,8 +139,11 @@ function ExercisesTab() {
         </p>
         <div className="space-y-4">
           {RESEARCH_QUANTUM_EXERCISES.map((exercise) => (
-            <div key={exercise.title} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+            <div
+              key={exercise.title}
+              className="rounded-lg border border-border bg-card p-5 space-y-3"
+            >
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-xs text-muted-foreground italic">{exercise.audience}</p>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="space-y-1">

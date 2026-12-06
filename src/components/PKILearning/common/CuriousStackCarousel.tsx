@@ -51,13 +51,11 @@ export const CuriousStackCarousel: React.FC<CuriousStackCarouselProps> = ({
   }
 
   return (
-    <div className="w-full flex flex-col space-y-6 pt-4 animate-fade-in">
+    <div className="w-full flex flex-col space-y-6 pt-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-2">
         <div className="w-full">
           <div className="flex items-center justify-between mb-2 gap-2">
-            <h3 className="text-xl font-bold text-foreground min-w-0 flex-1 truncate">
-              {currentModule.title}
-            </h3>
+            <h3 className="type-block-title min-w-0 flex-1 truncate">{currentModule.title}</h3>
             <div className="text-xs font-semibold text-muted-foreground px-3 py-1 rounded-full bg-muted border border-border whitespace-nowrap shrink-0">
               Module {currentIndex + 1} of {modules.length}
             </div>
@@ -176,7 +174,7 @@ export const CuriousStackCarousel: React.FC<CuriousStackCarouselProps> = ({
 
       {PERSONAS.curious.recommendedPath.includes(currentModule.id) && (
         <div className="mt-8 p-6 glass-panel border border-primary/20 bg-primary/5 rounded-xl text-center">
-          <h3 className="text-xl font-semibold mb-2">Want to learn more?</h3>
+          <h3 className="type-block-title mb-2">Want to learn more?</h3>
           <p className="text-muted-foreground mb-4">
             Dive deeper into the details with an interactive beginner workshop for this module.
           </p>

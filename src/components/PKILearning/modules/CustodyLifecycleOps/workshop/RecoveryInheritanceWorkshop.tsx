@@ -50,7 +50,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <LifeBuoy size={16} className="text-primary" aria-hidden="true" />
           W10: Configure Holder Profile, Recovery Mechanism &amp; Heir Path
         </h3>
@@ -182,7 +182,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
                   aria-hidden="true"
                 />
               )}
-              <h4 className="text-xs font-bold text-foreground">{o.eventLabel}</h4>
+              <h4 className="type-eyebrow">{o.eventLabel}</h4>
             </div>
             <p className="text-xs text-muted-foreground">{o.detail}</p>
           </div>

@@ -35,7 +35,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <BellRing size={16} className="text-primary" aria-hidden="true" />
             W14: Replayed Custody Event Stream (12 Events)
           </h3>
@@ -72,7 +72,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </span>
             <span className="text-xs text-muted-foreground">{ev.timestamp}</span>
           </div>
-          <h4 className="text-base font-bold text-foreground">{ev.signal}</h4>
+          <h4 className="type-block-title">{ev.signal}</h4>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">

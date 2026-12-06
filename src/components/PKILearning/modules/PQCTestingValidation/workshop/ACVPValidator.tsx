@@ -312,9 +312,7 @@ export const ACVPValidator: React.FC = () => {
       <div className="p-5 rounded-lg border border-border bg-card shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-foreground">
-              Simulated Vector Processing Console
-            </h3>
+            <h3 className="type-block-title">Simulated Vector Processing Console</h3>
             <p className="text-xs text-muted-foreground">
               Illustrative animation only — no{' '}
               <code className="font-mono text-primary">softhsm_wasm32_module.wasm</code> calls are

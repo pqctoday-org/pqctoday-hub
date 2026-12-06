@@ -110,13 +110,13 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
 
       {/* Detail panel */}
       {selectedCell && selection && (
-        <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3 animate-fade-in">
+        <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                 {REGION_LABELS[selection.region]} — {ORG_TYPE_LABELS[selection.orgType]}
               </div>
-              <h3 className="text-lg font-bold text-foreground">Organizations</h3>
+              <h3 className="type-block-title">Organizations</h3>
             </div>
           </div>
 

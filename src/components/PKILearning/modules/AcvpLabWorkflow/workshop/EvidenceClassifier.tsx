@@ -65,7 +65,7 @@ export const EvidenceClassifier: React.FC = () => {
             aria-labelledby={`evidence-scenario-${s.id}`}
             data-testid={`evidence-scenario-${s.id}`}
           >
-            <h3 id={`evidence-scenario-${s.id}`} className="text-sm font-semibold text-foreground">
+            <h3 id={`evidence-scenario-${s.id}`} className="type-block-title">
               Observation {idx + 1}
             </h3>
             <p className="text-sm text-foreground/80">{s.observation}</p>

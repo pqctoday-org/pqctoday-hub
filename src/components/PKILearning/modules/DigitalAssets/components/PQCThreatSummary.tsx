@@ -11,9 +11,7 @@ export const PQCThreatSummary: React.FC = () => {
       <div className="flex items-start gap-3">
         <ShieldAlert className="text-destructive mt-1 shrink-0" size={24} />
         <div>
-          <h3 className="text-lg font-bold text-foreground mb-2">
-            Why This Matters: Quantum Threats to Blockchain
-          </h3>
+          <h3 className="type-block-title mb-2">Why This Matters: Quantum Threats to Blockchain</h3>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Every cryptographic algorithm you used in this module — secp256k1 (ECDSA), Ed25519
             (EdDSA), and the elliptic curves underlying HD wallets — is vulnerable to{' '}

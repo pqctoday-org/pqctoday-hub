@@ -50,7 +50,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <RefreshCw size={16} className="text-primary" aria-hidden="true" />
             W9: Select a Custody Item (12 Scenarios)
           </h3>
@@ -79,7 +79,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
           <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30 mb-1">
             {item.category}
           </span>
-          <h4 className="text-base font-bold text-foreground">{item.label}</h4>
+          <h4 className="type-block-title">{item.label}</h4>
           <p className="text-sm text-muted-foreground mt-1">{item.scenario}</p>
         </div>
 

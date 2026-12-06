@@ -34,9 +34,7 @@ const Step1ProgramAndFramework: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Map size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          PQC Migration: A Program Management Challenge
-        </h2>
+        <h2 className="type-section-title">PQC Migration: A Program Management Challenge</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -109,7 +107,7 @@ const Step1ProgramAndFramework: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Route size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">PQC Migration Framework (7 Phases)</h2>
+        <h2 className="type-section-title">PQC Migration Framework (7 Phases)</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -195,7 +193,7 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
         <div className="p-2 rounded-lg bg-primary/10">
           <Users size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Critical Success Factors</h2>
+        <h2 className="type-section-title">Critical Success Factors</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -260,7 +258,7 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
         <div className="p-2 rounded-lg bg-secondary/10">
           <Target size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop: Build Your Program</h2>
+        <h2 className="type-section-title">Workshop: Build Your Program</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

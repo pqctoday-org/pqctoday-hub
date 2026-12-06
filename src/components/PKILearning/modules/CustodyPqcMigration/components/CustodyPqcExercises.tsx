@@ -78,7 +78,7 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Scenarios</h2>
+        <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional custody migration scenarios tied to Workshop Steps 1,
           2, 3, and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the interactive lab.
@@ -93,7 +93,7 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >

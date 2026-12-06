@@ -645,7 +645,7 @@ export const EntropyEvidenceLab: FC = () => {
   return (
     <div className="space-y-5" data-testid="entropy-evidence-lab">
       <header className="space-y-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <h3 className="type-section-title flex items-center gap-2">
           <Microscope size={20} className="text-primary" aria-hidden="true" />
           Entropy Evidence Lab (SP 800-90B)
         </h3>
@@ -718,7 +718,7 @@ export const EntropyEvidenceLab: FC = () => {
 
       {manifest && (
         <section aria-labelledby="evl-screen-title" className="space-y-4">
-          <h4 id="evl-screen-title" className="text-base font-semibold text-foreground">
+          <h4 id="evl-screen-title" className="type-block-title">
             {screen + 1}. {s.title}
             {labCase && screen > 0 && (
               <span className="block text-xs font-normal text-muted-foreground">

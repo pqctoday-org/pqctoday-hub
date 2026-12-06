@@ -60,7 +60,7 @@ export const LearnPathPicker = ({ manifest, className, compact = false }: LearnP
       className={cn('glass-panel p-4', className)}
       data-testid="learn-path-picker"
     >
-      <h2 id={headingId} className="flex items-center gap-2 text-sm font-semibold text-foreground">
+      <h2 id={headingId} className="type-section-title flex items-center gap-2">
         <Route size={16} className="shrink-0 text-primary" aria-hidden="true" />
         Choose your learning path
       </h2>

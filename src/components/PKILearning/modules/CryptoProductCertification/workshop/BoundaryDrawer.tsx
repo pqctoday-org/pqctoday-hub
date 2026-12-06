@@ -77,7 +77,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
   return (
     <div className="space-y-6">
       <div className="glass-panel space-y-2 p-5">
-        <h3 className="text-lg font-semibold text-foreground">Draw the certification boundary</h3>
+        <h3 className="type-section-title">Draw the certification boundary</h3>
         <p className="text-sm text-muted-foreground">
           Choose a scheme and a delivery model, then place each {ANCHOR_SCENARIO.name}
           <FictionalBadge /> component inside or outside what that scheme evaluates. The findings
