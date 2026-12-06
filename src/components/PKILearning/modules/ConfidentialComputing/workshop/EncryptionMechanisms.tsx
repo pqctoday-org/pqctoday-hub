@@ -122,9 +122,7 @@ export const EncryptionMechanisms: React.FC = () => {
                     <span className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
                       {engine.keyWidth}-bit
                     </span>
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${badge.className}`}
-                    >
+                    <span className={`type-chip px-1.5 py-0.5 rounded border ${badge.className}`}>
                       {badge.label}
                     </span>
                   </div>
@@ -228,7 +226,7 @@ export const EncryptionMechanisms: React.FC = () => {
             step={64}
             value={groverKeyWidth}
             onChange={(e) => setGroverKeyWidth(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <div className="flex justify-between type-small text-muted-foreground mt-1">
             <span>AES-128</span>

@@ -53,11 +53,11 @@ const LangCard: React.FC<LangCardProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="type-block-title">{lang.name}</h3>
             <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${MEM_COLORS[lang.memorySafety]}`}
+              className={`type-chip px-2 py-0.5 rounded-full border ${MEM_COLORS[lang.memorySafety]}`}
             >
               {lang.memorySafety}
             </span>
-            <span className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+            <span className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground">
               {lang.compiledOrInterpreted}
             </span>
           </div>
@@ -72,7 +72,7 @@ const LangCard: React.FC<LangCardProps> = ({
               onClick={onToggleSelect}
               aria-label={`Select ${lang.name} for comparison`}
               aria-pressed={isSelected}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
             >
               {isSelected ? (
                 <CheckSquare size={20} className="text-primary" aria-hidden="true" />
@@ -141,7 +141,7 @@ const LangCard: React.FC<LangCardProps> = ({
                 {lang.pqcBindings.map((b) => (
                   <span
                     key={b}
-                    className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
+                    className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
                   >
                     {b}
                   </span>
@@ -176,7 +176,7 @@ const LangCard: React.FC<LangCardProps> = ({
                 {lang.notableDeployments.map((d) => (
                   <span
                     key={d}
-                    className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground"
+                    className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground"
                   >
                     {d}
                   </span>
@@ -280,7 +280,7 @@ export const LanguageEcosystemComparator: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
             compareMode
               ? 'border-primary text-primary bg-primary/10'
               : 'border-border text-muted-foreground hover:border-primary hover:text-primary'

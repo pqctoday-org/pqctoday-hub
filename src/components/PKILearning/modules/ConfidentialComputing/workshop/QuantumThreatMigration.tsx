@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  ArrowUpDown,
-  Shield,
-  Target,
-} from 'lucide-react'
+import { AlertTriangle, Eye, ArrowUpDown, Shield, Target } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ExpanderIcon } from '@/components/grammar/ClosedSection'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { QUANTUM_THREAT_VECTORS } from '../data/attestationData'
 import { SEVERITY_COLORS } from '../data/ccConstants'
@@ -174,7 +167,7 @@ export const QuantumThreatMigration: React.FC = () => {
               variant={sortKey === opt.key ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setSortKey(opt.key)}
-              className="text-xs h-7 px-2"
+              className="text-xs h-7 px-2 max-md:min-h-touch"
             >
               <ArrowUpDown size={10} className="mr-1" />
               {opt.label}
@@ -204,9 +197,6 @@ export const QuantumThreatMigration: React.FC = () => {
                 <th className="text-left p-2 text-muted-foreground font-medium text-xs hidden lg:table-cell">
                   PQC Solution
                 </th>
-                <th className="p-2 w-8" scope="col">
-                  <span className="sr-only">Details</span>
-                </th>
               </tr>
             </thead>
             <tbody>
@@ -214,11 +204,19 @@ export const QuantumThreatMigration: React.FC = () => {
                 const isExpanded = expandedId === vector.id
                 return (
                   <React.Fragment key={vector.id}>
-                    <tr
-                      className="border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors"
-                      onClick={() => toggleExpand(vector.id)}
-                    >
-                      <td className="p-2 text-xs font-medium text-foreground">{vector.name}</td>
+                    <tr className="border-b border-border/50">
+                      <td className="p-2 text-xs font-medium text-foreground">
+                        <Button
+                          variant="ghost"
+                          aria-expanded={isExpanded}
+                          aria-controls={`threat-vector-details-${vector.id}`}
+                          onClick={() => toggleExpand(vector.id)}
+                          className="h-auto w-full justify-start gap-1.5 whitespace-normal px-0 py-0 text-left font-normal hover:bg-transparent max-md:min-h-touch"
+                        >
+                          <ExpanderIcon open={isExpanded} />
+                          <span>{vector.name}</span>
+                        </Button>
+                      </td>
                       <td className="p-2 text-xs text-muted-foreground hidden sm:table-cell">
                         {vector.component}
                       </td>
@@ -229,7 +227,7 @@ export const QuantumThreatMigration: React.FC = () => {
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
+                          className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
                         >
                           {vector.severity}
                         </span>
@@ -251,19 +249,15 @@ export const QuantumThreatMigration: React.FC = () => {
                           ? vector.pqcSolution.slice(0, 60) + '...'
                           : vector.pqcSolution}
                       </td>
-                      <td className="p-2">
-                        {isExpanded ? (
-                          <ChevronUp size={14} className="text-muted-foreground" />
-                        ) : (
-                          <ChevronDown size={14} className="text-muted-foreground" />
-                        )}
-                      </td>
                     </tr>
 
                     {/* Expanded detail row */}
                     {isExpanded && (
-                      <tr className="border-b border-border/30">
-                        <td colSpan={8} className="p-3 bg-muted/20">
+                      <tr
+                        id={`threat-vector-details-${vector.id}`}
+                        className="border-b border-border/30"
+                      >
+                        <td colSpan={7} className="p-3 bg-muted/20">
                           <div className="space-y-2">
                             <div>
                               <div className="type-eyebrow text-muted-foreground mb-0.5">

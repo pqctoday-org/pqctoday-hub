@@ -204,7 +204,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2040}
             value={launchYear}
             onChange={(e) => setLaunchYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{launchYear}</span>
         </div>
@@ -222,7 +222,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={60}
             value={serviceLife}
             onChange={(e) => setServiceLife(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{serviceLife} years</span>
         </div>
@@ -244,7 +244,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2045}
             value={crqcYear}
             onChange={(e) => setCrqcYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{crqcYear}</span>
         </div>

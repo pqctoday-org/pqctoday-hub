@@ -778,7 +778,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             onChange={(e) =>
               setScenarioAsOfYear(e.target.value === '' ? null : Number(e.target.value))
             }
-            className="ml-2 w-24 rounded border border-input bg-background p-2"
+            className="ml-2 w-24 rounded border border-input bg-background p-2 max-md:min-h-touch"
           />
         </label>
         <p className="text-xs text-muted-foreground mb-3">
@@ -796,7 +796,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             <input
               id="compliance-milestone"
               type="text"
-              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm max-md:min-h-touch"
               placeholder="e.g., Complete crypto inventory"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
@@ -840,7 +840,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             </p>
             <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
               {externalDeadlines.map((d) => (
-                <label key={d.key} className="flex items-start gap-2 text-xs break-words">
+                <label
+                  key={d.key}
+                  className="flex items-start gap-2 text-xs break-words max-md:min-h-touch"
+                >
                   <input
                     type="checkbox"
                     checked={newObligationKeys.includes(d.key)}
@@ -883,7 +886,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     {m.label}
                   </span>
                   {m.category && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                       {m.category}
                     </span>
                   )}
@@ -894,15 +897,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     size="sm"
                     onClick={() => toggleMilestoneDone(m.id)}
                     aria-pressed={m.completed === true}
-                    title={
-                      m.completed === true
-                        ? 'Learner-marked done — obligation satisfaction remains unassessed'
-                        : 'Mark this planning milestone done; obligation satisfaction remains unassessed'
-                    }
                     className={
                       m.completed === true
-                        ? 'text-status-success'
-                        : 'text-muted-foreground hover:text-status-success'
+                        ? 'max-md:min-h-touch text-status-success'
+                        : 'max-md:min-h-touch text-muted-foreground hover:text-status-success'
                     }
                   >
                     <CheckCircle2 size={14} />
@@ -915,12 +913,17 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     size="sm"
                     onClick={() => removeMilestone(m.id)}
                     aria-label={`Remove ${m.label}`}
-                    className="text-muted-foreground hover:text-status-error"
+                    className="text-muted-foreground hover:text-status-error max-md:min-h-touch max-md:min-w-touch"
                   >
                     <X size={14} />
                   </Button>
                 </div>
               </div>
+              <p className="type-small text-muted-foreground">
+                {m.completed === true
+                  ? 'Learner-marked done — obligation satisfaction remains unassessed'
+                  : 'Mark this planning milestone done; obligation satisfaction remains unassessed'}
+              </p>
               {m.completed === true && (
                 <label className="text-sm">
                   Recorded completion year for {m.label}
@@ -940,7 +943,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         )
                       )
                     }
-                    className="ml-2 w-24 rounded border border-input bg-background p-2"
+                    className="ml-2 w-24 rounded border border-input bg-background p-2 max-md:min-h-touch"
                   />
                 </label>
               )}
@@ -958,7 +961,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                   Explicit reference associations for {m.label}
                 </legend>
                 {externalDeadlines.map((d) => (
-                  <label key={d.key} className="flex items-start gap-2 text-xs break-words">
+                  <label
+                    key={d.key}
+                    className="flex items-start gap-2 text-xs break-words max-md:min-h-touch"
+                  >
                     <input
                       type="checkbox"
                       checked={validObligationKeys(m.obligationKeys).includes(d.key)}
@@ -1091,9 +1097,6 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         pinnedDeadlines.has(item.key)
                           ? `Remove ${item.framework} from timeline`
                           : `Add ${item.framework} to timeline`
-                      }
-                      title={
-                        pinnedDeadlines.has(item.key) ? 'Remove from timeline' : 'Add to timeline'
                       }
                     >
                       {pinnedDeadlines.has(item.key) ? (

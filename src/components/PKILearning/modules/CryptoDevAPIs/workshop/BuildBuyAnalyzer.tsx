@@ -234,7 +234,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                       min="0"
                       step="any"
                       aria-label={`${strategy.name} ${field} cost`}
-                      className="mt-1 w-full min-w-0 rounded border border-border bg-background p-2"
+                      className="mt-1 w-full min-w-0 rounded border border-border bg-background p-2 max-md:min-h-touch"
                       value={
                         field === 'setup' ? costs[strategy.id].setup : costs[strategy.id].annual
                       }
@@ -293,7 +293,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                     onClick={() => {
                       setAnswers((prev) => ({ ...prev, [q.id]: idx }))
                     }}
-                    className={`h-auto min-w-0 max-w-full whitespace-normal text-left text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                    className={`max-md:min-h-touch h-auto min-w-0 max-w-full whitespace-normal text-left text-xs px-3 py-1.5 rounded-lg border transition-colors ${
                       answers[q.id] === idx
                         ? 'border-primary text-primary bg-primary/10'
                         : 'border-border text-muted-foreground hover:border-primary/50'
@@ -439,7 +439,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                       <span className="flex items-center gap-2">
                         <span className="font-bold text-foreground">{cs.company}</span>
                         <span
-                          className={`text-xs font-normal px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
+                          className={`type-chip font-normal px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
                         >
                           {cs.strategy}
                         </span>

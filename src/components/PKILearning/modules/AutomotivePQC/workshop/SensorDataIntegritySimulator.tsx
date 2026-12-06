@@ -96,7 +96,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                 variant="ghost"
                 key={sensor.id}
                 onClick={() => toggleSensor(sensor.id)}
-                className={`flex items-center gap-3 rounded-lg p-3 border text-left transition-colors ${
+                className={`max-md:min-h-touch flex items-center gap-3 rounded-lg p-3 border text-left transition-colors ${
                   isEnabled
                     ? 'border-primary/50 bg-primary/10'
                     : 'border-dashed border-border bg-muted/20'
@@ -234,7 +234,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
               variant="ghost"
               key={sensor.id}
               onClick={() => setSelectedSensorId(sensor.id)}
-              className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+              className={`max-md:min-h-touch text-xs px-2.5 py-1 rounded border transition-colors ${
                 selectedSensorId === sensor.id
                   ? 'border-primary bg-primary/10 text-primary font-bold'
                   : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground'

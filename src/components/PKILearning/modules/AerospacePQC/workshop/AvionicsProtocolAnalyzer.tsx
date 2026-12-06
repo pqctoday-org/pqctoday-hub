@@ -109,7 +109,7 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
           <h3 className="type-block-title">PQC Feasibility</h3>
           <div className="flex items-center gap-2">
             <span
-              className={`px-3 py-1 rounded-full text-xs font-bold border ${FEASIBILITY_COLORS[protocol.pqcOverhead.feasibility]}`}
+              className={`px-3 py-1 rounded-full type-chip border ${FEASIBILITY_COLORS[protocol.pqcOverhead.feasibility]}`}
             >
               {FEASIBILITY_LABELS[protocol.pqcOverhead.feasibility]}
             </span>
@@ -167,7 +167,6 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
                       style={{
                         left: `${(protocol.maxPayloadBytes / maxAlgoSize) * 100}%`,
                       }}
-                      title={`Protocol max: ${protocol.maxPayloadBytes} B`}
                     />
                   )}
                 </div>

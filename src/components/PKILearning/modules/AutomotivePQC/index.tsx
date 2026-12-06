@@ -98,7 +98,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         "A fictional vehicle's model year and road life set against an assumed CRQC arrival year, giving a vulnerability window, the over-the-air upgrade years that fall before it, regulatory milestones and automotive HSM tiers.",
       limits:
-        'The CRQC year is an assumption, since estimates are speculative and range from about 2030 to 2045 or later. The window assumes no OTA crypto upgrade has been deployed, and HSM tier details reflect 2026 vendor capabilities and will change.',
+        'The CRQC year is an assumption, since estimates are speculative and range from about 2030 to 2045 or later. The window assumes no OTA crypto upgrade has been deployed; an OEM with a crypto-agile design can push PQC firmware in any OTA window and so lower the real exposure. HSM tier details reflect 2026 vendor capabilities and will change.',
       withYourTools:
         "Plot one real model's start of production, planned support years and OTA update cadence against your own CRQC assumption, and find the last update window before it.",
     },

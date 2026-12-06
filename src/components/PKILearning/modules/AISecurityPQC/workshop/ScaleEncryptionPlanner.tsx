@@ -192,7 +192,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                 min={input.min}
                 max={input.max}
                 step={input.step}
-                className="w-full px-3 py-2 rounded border border-input bg-background text-foreground text-sm"
+                className="max-md:min-h-touch w-full px-3 py-2 rounded border border-input bg-background text-foreground text-sm"
               />
               {input.value === null && (
                 <p className="text-xs text-muted-foreground mt-1">Not specified — enter a value.</p>
@@ -299,7 +299,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                     {phase.durationMonths} months
                   </span>
                   <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${EFFORT_COLORS[phase.effortLevel]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${EFFORT_COLORS[phase.effortLevel]}`}
                   >
                     {phase.effortLevel}
                   </span>
@@ -329,54 +329,50 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Privacy-preserving tech */}
       <div>
-        <Button
-          variant="ghost"
-          onClick={() => setShowPrivacy(!showPrivacy)}
-          className="text-sm font-bold text-foreground flex items-center gap-2"
+        <Expander
+          open={showPrivacy}
+          onOpenChange={setShowPrivacy}
+          title="Privacy-Preserving ML Technologies"
         >
-          Privacy-Preserving ML Technologies
-          <span className="text-muted-foreground text-xs">
-            {showPrivacy ? '(collapse)' : '(expand)'}
-          </span>
-        </Button>
-        {showPrivacy && (
-          <div className="space-y-2 mt-3">
-            {PRIVACY_TECH_PROFILES.map((tech) => (
-              <div key={tech.id} className="glass-panel p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h5 className="type-block-title">{tech.name}</h5>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`type-small px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
-                    >
-                      {tech.maturity}
-                    </span>
-                    <span
-                      className={`type-small px-2 py-0.5 rounded border font-bold ${
-                        tech.quantumSafe
-                          ? 'bg-status-success/20 text-status-success border-status-success/50'
-                          : 'bg-status-warning/20 text-status-warning border-status-warning/50'
-                      }`}
-                    >
-                      {tech.quantumSafe ? 'Quantum-Safe' : 'Needs PQC'}
-                    </span>
+          {showPrivacy && (
+            <div className="space-y-2 mt-3">
+              {PRIVACY_TECH_PROFILES.map((tech) => (
+                <div key={tech.id} className="glass-panel p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h5 className="type-block-title">{tech.name}</h5>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`type-chip px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
+                      >
+                        {tech.maturity}
+                      </span>
+                      <span
+                        className={`type-chip px-2 py-0.5 rounded border ${
+                          tech.quantumSafe
+                            ? 'bg-status-success/20 text-status-success border-status-success/50'
+                            : 'bg-status-warning/20 text-status-warning border-status-warning/50'
+                        }`}
+                      >
+                        {tech.quantumSafe ? 'Quantum-Safe' : 'Needs PQC'}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-foreground/80">{tech.description}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Performance: </span>
+                      <span className="text-foreground">{tech.performanceOverhead}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">PQC Relevance: </span>
+                      <span className="text-foreground">{tech.pqcRelevance}</span>
+                    </div>
                   </div>
                 </div>
-                <p className="text-xs text-foreground/80">{tech.description}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">Performance: </span>
-                    <span className="text-foreground">{tech.performanceOverhead}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PQC Relevance: </span>
-                    <span className="text-foreground">{tech.pqcRelevance}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </Expander>
       </div>
     </div>
   )

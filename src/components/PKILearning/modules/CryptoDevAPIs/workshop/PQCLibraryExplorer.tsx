@@ -100,7 +100,7 @@ const RADAR_KEYS: { key: keyof PQCLibrary['radar']; label: string }[] = [
 
 const AlgoCheck: React.FC<{ supported: boolean; label: string }> = ({ supported, label }) => (
   <div
-    className={`text-xs px-1.5 py-0.5 rounded border ${supported ? 'bg-status-success/10 text-status-success border-status-success/40' : 'bg-muted/30 text-muted-foreground border-border'}`}
+    className={`type-chip px-1.5 py-0.5 rounded border ${supported ? 'bg-status-success/10 text-status-success border-status-success/40' : 'bg-muted/30 text-muted-foreground border-border'}`}
   >
     {label}
   </div>
@@ -132,7 +132,7 @@ const LibCard: React.FC<LibCardProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="type-block-title">{lib.name}</h3>
             <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${FIPS_COLORS[lib.fipsStatus]}`}
+              className={`type-chip px-2 py-0.5 rounded-full border ${FIPS_COLORS[lib.fipsStatus]}`}
             >
               {FIPS_LABELS[lib.fipsStatus]}
             </span>
@@ -150,7 +150,9 @@ const LibCard: React.FC<LibCardProps> = ({
             <Button
               variant="ghost"
               onClick={onToggleSelect}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              aria-label={`Select ${lib.name} for comparison`}
+              aria-pressed={isSelected}
+              className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
             >
               {isSelected ? (
                 <CheckSquare size={20} className="text-primary" />
@@ -243,7 +245,7 @@ const LibCard: React.FC<LibCardProps> = ({
                   {lib.platforms.map((p) => (
                     <span
                       key={p}
-                      className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground"
+                      className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground"
                     >
                       {p}
                     </span>
@@ -256,7 +258,7 @@ const LibCard: React.FC<LibCardProps> = ({
                   {lib.bindings.map((b) => (
                     <span
                       key={b}
-                      className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                      className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
                     >
                       {b}
                     </span>
@@ -294,7 +296,7 @@ const LibCard: React.FC<LibCardProps> = ({
                 <div className="space-y-1">
                   {lib.dependencies.map((dep, i) => (
                     <div key={i} className="text-sm flex items-center gap-2">
-                      <span className="text-xs px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+                      <span className="type-chip px-1.5 py-0.5 rounded border border-border text-muted-foreground">
                         {dep.relationship}
                       </span>
                       <span className="font-mono text-primary">{dep.target}</span>
@@ -420,7 +422,7 @@ export const PQCLibraryExplorer: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${compareMode ? 'border-primary text-primary bg-primary/10' : 'border-border text-muted-foreground hover:border-primary hover:text-primary'}`}
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${compareMode ? 'border-primary text-primary bg-primary/10' : 'border-border text-muted-foreground hover:border-primary hover:text-primary'}`}
         >
           {compareMode ? `Compare (${selectedIds.size}/3)` : 'Compare Mode'}
         </Button>

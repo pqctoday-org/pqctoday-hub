@@ -8,8 +8,6 @@ import {
   X,
   Eye,
   Calendar,
-  ChevronDown,
-  ChevronRight,
   ExternalLink,
   Package,
 } from 'lucide-react'
@@ -18,6 +16,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ExportableArtifact } from '../../../common/executive'
 import { rowsToCsv } from '@/services/export/csvExport'
 import { Button } from '@/components/ui/button'
+import { ExpanderIcon } from '@/components/grammar/ClosedSection'
 import { softwareData } from '@/data/migrateData'
 import type { ComplianceFramework } from '@/data/complianceData'
 import type { CountryData } from '@/data/timelineData'
@@ -203,7 +202,6 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
           <Link
             to={migrateProductHref(product.productId)}
             className="text-sm font-medium text-foreground line-clamp-1 hover:text-primary hover:underline"
-            title={`Open ${product.softwareName} in the Migrate catalog`}
           >
             {product.softwareName}
           </Link>
@@ -214,12 +212,12 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
         )}
         <div className="flex items-center gap-1 shrink-0">
           {isFullPqc && (
-            <span className="inline-flex items-center gap-0.5 type-small px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success font-medium">
+            <span className="inline-flex items-center gap-0.5 type-chip px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success">
               <CheckCircle2 size={10} /> PQC
             </span>
           )}
           {isLimited && (
-            <span className="type-small px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning font-medium">
+            <span className="type-chip px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning">
               Limited
             </span>
           )}
@@ -455,7 +453,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                 return (
                   <label
                     key={jur.id}
-                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors max-md:min-h-touch ${
                       isSelected
                         ? 'border-primary/50 bg-primary/5'
                         : 'border-border bg-muted/30 hover:bg-muted/50'
@@ -487,7 +485,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
       </div>
 
       {selectedJurisdictions.includes('us') && (
-        <label className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/30 cursor-pointer">
+        <label className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/30 cursor-pointer max-md:min-h-touch">
           <input
             type="checkbox"
             checked={nationalSecuritySystem}
@@ -555,7 +553,12 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
           <div className="flex items-center justify-between">
             <h3 className="type-block-title">Applicable Frameworks &amp; Deadlines</h3>
             {dismissedCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={restoreAllFrameworks}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="max-md:min-h-touch"
+                onClick={restoreAllFrameworks}
+              >
                 <Eye size={14} className="mr-1" />
                 Show {dismissedCount} hidden
               </Button>
@@ -605,26 +608,26 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                     return (
                       <React.Fragment key={fw.id}>
                         <tr
-                          className={`border-b border-border/50 hover:bg-muted/30 group cursor-pointer ${isExpanded ? 'bg-muted/20' : ''}`}
-                          onClick={() => setExpandedFramework(isExpanded ? null : fw.id)}
+                          className={`border-b border-border/50 ${isExpanded ? 'bg-muted/20' : ''}`}
                         >
                           <td className="py-2 px-3">
-                            <div className="flex items-center gap-2">
-                              {isExpanded ? (
-                                <ChevronDown size={14} className="text-primary shrink-0" />
-                              ) : (
-                                <ChevronRight
-                                  size={14}
-                                  className="text-muted-foreground shrink-0"
-                                />
-                              )}
-                              <div>
-                                <div className="font-medium text-foreground">{fw.label}</div>
-                                <div className="text-xs text-muted-foreground line-clamp-1">
+                            <Button
+                              variant="ghost"
+                              aria-expanded={isExpanded}
+                              aria-controls={`jurisdiction-details-${fw.id}`}
+                              onClick={() => setExpandedFramework(isExpanded ? null : fw.id)}
+                              className="h-auto w-full justify-start gap-2 whitespace-normal px-0 py-0 text-left font-normal hover:bg-transparent max-md:min-h-touch"
+                            >
+                              <ExpanderIcon open={isExpanded} />
+                              <span>
+                                <span className="block font-medium text-foreground">
+                                  {fw.label}
+                                </span>
+                                <span className="block text-xs text-muted-foreground line-clamp-1">
                                   {fw.description}
-                                </div>
-                              </div>
-                            </div>
+                                </span>
+                              </span>
+                            </Button>
                           </td>
                           <td className="py-2 px-3 text-muted-foreground">
                             {fw.jurisdictionLabels.join(', ')}
@@ -653,30 +656,26 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                             </span>
                           </td>
                           <td className="py-2 px-2">
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-1">
                               {timelineCountry && (
                                 <Button
                                   variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
+                                  onClick={() =>
                                     navigate(
                                       `/timeline?country=${encodeURIComponent(timelineCountry)}`
                                     )
-                                  }}
-                                  className="p-1 rounded text-muted-foreground hover:text-primary transition-colors"
-                                  title={`View ${timelineCountry} timeline`}
+                                  }
+                                  className="p-1 rounded text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                                  aria-label={`View ${timelineCountry} timeline`}
                                 >
                                   <Calendar size={14} />
                                 </Button>
                               )}
                               <Button
                                 variant="ghost"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  dismissFramework(fw.id)
-                                }}
-                                className="p-1 rounded text-muted-foreground hover:text-status-error transition-colors"
-                                title="Remove from list"
+                                onClick={() => dismissFramework(fw.id)}
+                                className="p-1 rounded text-muted-foreground hover:text-status-error transition-colors max-md:min-h-touch max-md:min-w-touch"
+                                aria-label={`Remove ${fw.label} from list`}
                               >
                                 <X size={14} />
                               </Button>
@@ -684,7 +683,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                           </td>
                         </tr>
                         {isExpanded && (
-                          <tr>
+                          <tr id={`jurisdiction-details-${fw.id}`}>
                             <td colSpan={6} className="px-3 py-4 bg-muted/10">
                               {!fw.requiresPQC ? (
                                 <div className="text-sm text-muted-foreground text-center py-2">
@@ -710,10 +709,8 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        navigate(migrateHrefForProducts(products))
-                                      }}
+                                      className="max-md:min-h-touch"
+                                      onClick={() => navigate(migrateHrefForProducts(products))}
                                     >
                                       <ExternalLink size={12} className="mr-1" />
                                       Browse Migrate Catalog

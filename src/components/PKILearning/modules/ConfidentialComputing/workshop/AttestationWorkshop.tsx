@@ -287,7 +287,7 @@ export const AttestationWorkshop: React.FC = () => {
                 <span className="type-code font-mono text-muted-foreground">Step {step.order}</span>
                 {/* Actor Badge */}
                 <span
-                  className={`type-small px-2 py-0.5 rounded border font-bold ${ACTOR_COLORS[step.actor]}`}
+                  className={`type-chip px-2 py-0.5 rounded border ${ACTOR_COLORS[step.actor]}`}
                 >
                   {ACTOR_LABELS[step.actor]}
                 </span>

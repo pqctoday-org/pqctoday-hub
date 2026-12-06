@@ -139,7 +139,10 @@ function SelfAssessmentStep() {
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"
@@ -149,7 +152,7 @@ function SelfAssessmentStep() {
               <div
                 aria-hidden="true"
                 className={`mt-0.5 w-5 h-5 rounded border-2 flex-shrink-0 flex items-center justify-center transition-colors
-                  ${checked[item.id] ? 'border-primary bg-primary' : 'border-border bg-background group-hover:border-primary/60'}`}
+                  ${checked[item.id] ? 'border-primary bg-primary' : 'border-border bg-background'}`}
               >
                 {checked[item.id] && (
                   <svg className="w-3 h-3 text-background" viewBox="0 0 12 12" fill="none">

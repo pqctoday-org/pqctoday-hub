@@ -265,7 +265,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
             >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/30">
                 <span className="font-semibold text-foreground">{api?.name ?? ex.apiId}</span>
-                <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {ex.language}
                 </span>
                 <span className="text-xs text-primary ml-auto font-mono">{ex.algorithm}</span>

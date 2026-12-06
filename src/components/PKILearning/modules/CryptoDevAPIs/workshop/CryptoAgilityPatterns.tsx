@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Shuffle } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { AGILITY_PATTERNS } from '../data/agilityPatternsData'
@@ -33,20 +32,6 @@ export const CryptoAgilityPatterns: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="glass-panel p-4 border-l-4 border-primary">
-        <div className="flex items-center gap-2 mb-2">
-          <Shuffle size={18} className="text-primary" />
-          <h3 className="type-block-title">Crypto Agility Patterns</h3>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Five software design patterns for building algorithm-agile systems that keep algorithm
-          choice out of business logic. They shrink a PQC migration, but do not remove it: algorithm
-          identifiers, key and signature sizes, encodings and storage, negotiation and error paths
-          still change.
-        </p>
-      </div>
-
       {/* Filter */}
       <div className="flex gap-3">
         <FilterDropdown
@@ -127,7 +112,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                         (ex, i) => (
                           <div key={i} className="mb-3">
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+                              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                                 {ex.language}
                               </span>
                             </div>
@@ -172,7 +157,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                   <td className="p-2 text-muted-foreground">{p.whenToUse[0]}</td>
                   <td className="p-2">
                     <span
-                      className={`text-xs px-2 py-0.5 rounded border ${
+                      className={`type-chip px-2 py-0.5 rounded border ${
                         idx < 2
                           ? 'bg-status-success/10 text-status-success border-status-success/40'
                           : idx < 4

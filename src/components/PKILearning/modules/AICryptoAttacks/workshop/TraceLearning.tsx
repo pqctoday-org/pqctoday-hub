@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { Activity } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { generateSyntheticTraceComparison } from '../data/traceLearningData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 
@@ -53,7 +54,7 @@ export const TraceLearning: React.FC = () => {
               step={1}
               value={jitter}
               onChange={(e) => setJitter(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="max-md:min-h-touch w-full accent-primary"
             />
             <p className="type-small text-muted-foreground">
               Simulates desynchronisation across traces.
@@ -95,7 +96,7 @@ export const TraceLearning: React.FC = () => {
               step={50}
               value={traceCount}
               onChange={(e) => setTraceCount(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="max-md:min-h-touch w-full accent-primary"
             />
             <p className="type-small text-muted-foreground">
               Physical or co-located trace capture still required.
@@ -115,15 +116,10 @@ export const TraceLearning: React.FC = () => {
                 const hB = Math.max(8, Math.min(100, Math.round(Math.abs(valB) * 75)))
                 return (
                   <div key={idx} className="flex-1 flex items-end gap-0.5 h-full">
-                    <div
-                      className="flex-1 bg-primary/70 rounded-t"
-                      style={{ height: `${hA}%` }}
-                      title={`Sample ${idx} Class A: ${val}`}
-                    />
+                    <div className="flex-1 bg-primary/70 rounded-t" style={{ height: `${hA}%` }} />
                     <div
                       className="flex-1 bg-secondary/70 rounded-t"
                       style={{ height: `${hB}%` }}
-                      title={`Sample ${idx} Class B: ${valB}`}
                     />
                   </div>
                 )
@@ -132,6 +128,15 @@ export const TraceLearning: React.FC = () => {
             <p className="type-small text-muted-foreground">
               Primary bars: synthetic Class A; Secondary bars: synthetic Class B (jitter-shifted).
             </p>
+            <Expander compact title="Sample values">
+              <ul className="font-mono">
+                {sim.sampleWaveA.map((val, idx) => (
+                  <li key={idx}>
+                    Sample {idx}: Class A {val}, Class B {sim.sampleWaveB.at(idx) ?? 0}
+                  </li>
+                ))}
+              </ul>
+            </Expander>
           </div>
 
           <div className="p-4 rounded-lg bg-card border border-border space-y-3">

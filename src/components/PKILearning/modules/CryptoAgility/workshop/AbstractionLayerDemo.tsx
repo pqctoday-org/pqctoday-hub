@@ -83,7 +83,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
             variant="ghost"
             key={b.id}
             onClick={() => setSelectedBackend(b.id)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selectedBackend === b.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -124,7 +124,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                   </div>
                   {isAlgorithmLayer && (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded border font-bold ${
+                      className={`type-chip px-2 py-0.5 rounded border ${
                         backend.quantumSafe
                           ? 'bg-success/10 text-success border-success/20'
                           : 'bg-destructive/10 text-status-error border-destructive/20'
@@ -230,7 +230,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
             <div key={pattern.id} className="glass-panel p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <span
-                  className={`type-small px-2 py-0.5 rounded border font-bold ${
+                  className={`type-chip px-2 py-0.5 rounded border ${
                     pattern.severity === 'critical'
                       ? 'bg-destructive/10 text-status-error border-destructive/20'
                       : 'bg-warning/10 text-warning border-warning/20'

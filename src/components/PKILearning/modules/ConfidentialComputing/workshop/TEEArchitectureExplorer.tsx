@@ -229,18 +229,18 @@ export const TEEArchitectureExplorer: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {/* Scope Badge */}
-                  <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                  <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                     {SCOPE_LABELS[tee.scope]}
                   </span>
                   {/* Maturity Badge */}
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${MATURITY_COLORS[tee.maturityLevel]}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${MATURITY_COLORS[tee.maturityLevel]}`}
                   >
                     {MATURITY_LABELS[tee.maturityLevel]}
                   </span>
                   {/* PQC Readiness Badge */}
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
                   >
                     PQC: {PQC_READINESS_LABELS[tee.pqcReadiness]}
                   </span>
@@ -264,7 +264,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => toggleCompareSelection(tee.id)}
-                  className="w-full text-left p-4 flex items-center gap-3"
+                  className="w-full text-left p-4 flex items-center gap-3 max-md:min-h-touch"
                 >
                   <span className="shrink-0">
                     {isSelectedForCompare ? (
@@ -334,7 +334,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
                                   {tee.cloudProviders.map((cp) => (
                                     <span
                                       key={cp}
-                                      className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                                      className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
                                     >
                                       {cp}
                                     </span>

@@ -104,7 +104,7 @@ const ConfigPanel: React.FC<{
         max={2032}
         value={modelYear}
         onChange={(e) => setModelYear(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>2024</span>
@@ -124,7 +124,7 @@ const ConfigPanel: React.FC<{
         max={25}
         value={roadLifeYears}
         onChange={(e) => setRoadLifeYears(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>10 yr</span>
@@ -141,7 +141,7 @@ const ConfigPanel: React.FC<{
         <Button
           variant="ghost"
           onClick={() => setSelectedRegion('all')}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+          className={`max-md:min-h-touch px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
             selectedRegion === 'all'
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border bg-card text-muted-foreground hover:border-primary/50'
@@ -154,7 +154,7 @@ const ConfigPanel: React.FC<{
             variant="ghost"
             key={r}
             onClick={() => setSelectedRegion(r)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+            className={`max-md:min-h-touch px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
               selectedRegion === r
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-card text-muted-foreground hover:border-primary/50'
@@ -178,7 +178,7 @@ const ConfigPanel: React.FC<{
         max={2045}
         value={crqcArrivalYear}
         onChange={(e) => setCrqcArrivalYear(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>2030</span>
@@ -242,9 +242,11 @@ const TimelineVisualization: React.FC<{
             key={`ota-${year}`}
             className="absolute top-0 h-full border-l-2 border-dashed border-primary/40"
             style={{ left: `${yearToPercent(year)}%` }}
-            title={`OTA Upgrade Window: ${year}`}
           >
             <div className="absolute -top-0.5 -left-1.5 w-3 h-3 rounded-full bg-primary/40" />
+            <div className="absolute bottom-0 left-1 type-small text-primary whitespace-nowrap">
+              OTA Upgrade Window: {year}
+            </div>
           </div>
         ))}
 
@@ -253,7 +255,6 @@ const TimelineVisualization: React.FC<{
           <div
             className="absolute top-0 h-full border-l-2 border-status-error z-10"
             style={{ left: `${yearToPercent(crqcArrivalYear)}%` }}
-            title={`CRQC Arrival: ${crqcArrivalYear}`}
           >
             <div className="absolute -top-1 -left-2 px-1 py-0.5 type-small font-bold text-status-error bg-background rounded border border-status-error/50 whitespace-nowrap">
               CRQC {crqcArrivalYear}
@@ -405,17 +406,17 @@ const RegulatoryTimeline: React.FC<{
                   <span className="text-xs font-mono font-bold text-primary">
                     {m.year} {m.quarter}
                   </span>
-                  <span className={`type-small font-medium px-1.5 py-0.5 rounded ${style.classes}`}>
+                  <span className={`type-chip px-1.5 py-0.5 rounded ${style.classes}`}>
                     {style.label}
                   </span>
                   <span className="type-small text-muted-foreground">{m.authority}</span>
                   {m.confidence === 'projected' && (
-                    <span className="type-small font-medium px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
                       Projected
                     </span>
                   )}
                   {m.confidence === 'in-development' && (
-                    <span className="type-small font-medium px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
                       In Development
                     </span>
                   )}
@@ -426,7 +427,7 @@ const RegulatoryTimeline: React.FC<{
                   {m.affectedSystems.map((sys, i) => (
                     <span
                       key={i}
-                      className="type-small px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
+                      className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
                     >
                       {sys}
                     </span>
@@ -477,7 +478,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
         {tier.typicalVendors.map((v, i) => (
           <span
             key={i}
-            className="type-small px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
+            className="type-chip px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
           >
             {v}
           </span>
@@ -489,7 +490,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
       <span className="text-xs text-muted-foreground">Key Types</span>
       <div className="flex flex-wrap gap-1 mt-1">
         {tier.keyTypes.map((k, i) => (
-          <span key={i} className="type-small px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
+          <span key={i} className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
             {k}
           </span>
         ))}
@@ -738,18 +739,6 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
             />
           ))}
         </div>
-      </div>
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> CRQC arrival estimates are speculative and based on current quantum
-          computing progress. Industry consensus ranges from 2030 (aggressive) to 2045+
-          (conservative). The vulnerability window calculation assumes no OTA crypto upgrade has
-          been deployed. In practice, OEMs with crypto-agile architectures can push PQC firmware
-          updates during any OTA window, reducing actual exposure. HSM tier details reflect current
-          (2026) vendor capabilities and may evolve as PQC standards mature.
-        </p>
       </div>
     </div>
   )

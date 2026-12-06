@@ -16,7 +16,7 @@ export const TrustHardwareVenn: React.FC = () => {
           variant="ghost"
           type="button"
           onClick={() => setOpen(true)}
-          className="block w-full p-0 h-auto bg-transparent hover:bg-transparent cursor-zoom-in"
+          className="block w-full p-0 h-auto bg-transparent hover:bg-transparent cursor-zoom-in max-md:min-h-touch"
           aria-label="View the overlap diagram full size"
         >
           <img

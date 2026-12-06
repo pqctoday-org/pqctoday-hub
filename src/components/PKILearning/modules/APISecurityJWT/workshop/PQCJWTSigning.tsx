@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import { PenLine, Key, CheckCircle, Copy, Check, ShieldCheck } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { SAMPLE_JWT_PAYLOAD, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import {
   bytesToHex,
@@ -293,7 +293,7 @@ export const PQCJWTSigning: React.FC = () => {
               setSelectedAlg(alg.jose)
               reset()
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selectedAlg === alg.jose
                 ? 'bg-success/20 text-success border border-success/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -302,11 +302,8 @@ export const PQCJWTSigning: React.FC = () => {
             {alg.jose}
             <span className="ml-1 type-small">L{alg.nistLevel}</span>
             {alg.primitiveOnly && (
-              <span
-                className="ml-1 type-small text-warning"
-                title="Not a registered JOSE algorithm"
-              >
-                primitive only
+              <span className="ml-1 type-small text-warning">
+                primitive only (not a registered JOSE algorithm)
               </span>
             )}
           </Button>
@@ -330,7 +327,7 @@ export const PQCJWTSigning: React.FC = () => {
               setBackend('noble')
               reset()
             }}
-            className={`px-3 py-1.5 rounded text-xs font-medium border ${
+            className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border ${
               backend === 'noble'
                 ? 'bg-primary/20 text-primary border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -345,7 +342,7 @@ export const PQCJWTSigning: React.FC = () => {
               reset()
             }}
             disabled={!isSoftHsmSupported(selectedAlg)}
-            className={`px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
+            className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
               backend === 'softhsmv3'
                 ? 'bg-primary/20 text-primary border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -407,37 +404,32 @@ export const PQCJWTSigning: React.FC = () => {
             </div>
             {toAkpJwk(keypair) !== null && (
               <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="type-small font-bold text-accent">
-                    AKP JWK (RFC 9964 §3 — kty=&quot;AKP&quot;)
-                  </div>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setShowJwk((s) => !s)}
-                    className="px-2 py-0.5 type-small rounded border border-border hover:border-primary/30 max-md:min-h-touch"
-                  >
-                    {showJwk ? 'Hide JWK' : 'View as JWK'}
-                  </Button>
-                </div>
-                {showJwk && (
-                  <>
-                    <pre className="type-code font-mono text-foreground/80 bg-background rounded p-2 border border-border overflow-x-auto whitespace-pre-wrap break-all">
-                      {JSON.stringify(
-                        toAkpJwk(keypair, {
-                          includePrivate: !keypair.hsmHandles,
-                          kid: `${keypair.alg}-key`,
-                        }),
-                        null,
-                        2
-                      )}
-                    </pre>
-                    <p className="type-small text-muted-foreground mt-1">
-                      Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
-                      seed (not the expanded secret key).
-                      {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
-                    </p>
-                  </>
-                )}
+                <Expander
+                  compact
+                  open={showJwk}
+                  onOpenChange={setShowJwk}
+                  title={<>AKP JWK (RFC 9964 §3 — kty=&quot;AKP&quot;)</>}
+                >
+                  {showJwk && (
+                    <>
+                      <pre className="type-code font-mono text-foreground/80 bg-background rounded p-2 border border-border overflow-x-auto whitespace-pre-wrap break-all">
+                        {JSON.stringify(
+                          toAkpJwk(keypair, {
+                            includePrivate: !keypair.hsmHandles,
+                            kid: `${keypair.alg}-key`,
+                          }),
+                          null,
+                          2
+                        )}
+                      </pre>
+                      <p className="type-small text-muted-foreground mt-1">
+                        Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
+                        seed (not the expanded secret key).
+                        {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
+                      </p>
+                    </>
+                  )}
+                </Expander>
               </div>
             )}
           </div>
@@ -505,7 +497,7 @@ export const PQCJWTSigning: React.FC = () => {
             <div className="flex items-center gap-2">
               <CheckCircle size={16} className="text-success" />
               <h3 className="type-block-title">Signed JWT</h3>
-              <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+              <span className="type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
                 signed via {backend === 'noble' ? 'noble' : 'SoftHSM3'}
               </span>
             </div>
@@ -513,7 +505,7 @@ export const PQCJWTSigning: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => void handleCopy()}
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="max-md:min-h-touch flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
                 {copied ? 'Copied' : 'Copy'}
@@ -556,7 +548,7 @@ export const PQCJWTSigning: React.FC = () => {
             <Button
               variant="ghost"
               onClick={tamper}
-              className="text-xs text-muted-foreground hover:text-destructive"
+              className="max-md:min-h-touch text-xs text-muted-foreground hover:text-destructive"
             >
               Tamper signature
             </Button>

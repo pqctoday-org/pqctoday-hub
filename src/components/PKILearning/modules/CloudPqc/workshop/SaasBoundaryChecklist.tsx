@@ -120,7 +120,7 @@ export const SaasBoundaryChecklist: React.FC = () => {
                   {item.drivers.map((drv) => (
                     <span
                       key={drv}
-                      className="px-2 py-0.5 rounded bg-muted text-muted-foreground type-small"
+                      className="px-2 py-0.5 rounded bg-muted text-muted-foreground type-chip"
                     >
                       {drv}
                     </span>

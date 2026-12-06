@@ -107,7 +107,7 @@ export const ProviderCapabilityMatrix: React.FC = () => {
                   <h3 className="type-block-title">{row.service}</h3>
                 </div>
                 <span
-                  className={`text-xs font-semibold px-2.5 py-1 rounded border ${STATUS_BADGES[row.status]}`}
+                  className={`type-chip px-2.5 py-1 rounded border ${STATUS_BADGES[row.status]}`}
                 >
                   {row.statusLabel}
                 </span>

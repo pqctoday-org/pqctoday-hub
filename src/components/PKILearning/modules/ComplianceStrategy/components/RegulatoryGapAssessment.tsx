@@ -243,12 +243,12 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {gaps.length > 0 && (
-                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-status-error/10 text-status-error border border-status-error/20">
+                    <span className="type-chip px-2 py-1 rounded-full bg-status-error/10 text-status-error border border-status-error/20">
                       {gaps.length} flagged topic{gaps.length !== 1 ? 's' : ''}
                     </span>
                   )}
                   {met.length > 0 && (
-                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-status-success/10 text-status-success border border-status-success/20">
+                    <span className="type-chip px-2 py-1 rounded-full bg-status-success/10 text-status-success border border-status-success/20">
                       {met.length} other topics
                     </span>
                   )}
@@ -260,7 +260,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                 {jf.secondaryFrameworks.map((sf) => (
                   <span
                     key={sf}
-                    className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground"
+                    className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground"
                   >
                     {sf}
                   </span>
@@ -287,7 +287,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                       <p className="text-xs text-foreground leading-relaxed">{req.requirement}</p>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`text-xs px-1.5 py-0.5 rounded border font-medium ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
+                          className={`type-chip px-1.5 py-0.5 rounded border ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
                         >
                           {req.category}
                         </span>
@@ -300,7 +300,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                       </div>
                     </div>
                     <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
+                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
                     >
                       {req.effort}
                     </span>
@@ -360,7 +360,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                   </p>
                 </div>
                 <span
-                  className={`text-xs font-semibold px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
+                  className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
                 >
                   {gap.effort}
                 </span>

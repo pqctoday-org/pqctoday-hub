@@ -853,8 +853,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={r.id}
-                      className="text-primary underline block truncate"
+                      className="text-primary underline block break-words"
                     >
                       {r.id}
                     </a>
@@ -1145,7 +1144,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
                       <td className="p-2 font-medium text-foreground">{l.rowName}</td>
                       <td className="p-2">
                         <span
-                          className={`type-small px-1.5 py-0.5 rounded border font-bold ${
+                          className={`type-chip px-1.5 py-0.5 rounded border ${
                             l.pqcSupport === 'full'
                               ? 'bg-success/20 text-success border-success/50'
                               : l.pqcSupport === 'partial'

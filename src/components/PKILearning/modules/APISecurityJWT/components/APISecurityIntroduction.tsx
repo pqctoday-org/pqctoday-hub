@@ -153,11 +153,11 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                     <td className="p-2 text-xs text-muted-foreground">{row.attack}</td>
                     <td className="p-2">
                       {row.broken ? (
-                        <span className="type-small px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable to a CRQC
                         </span>
                       ) : (
-                        <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                        <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                           Post-quantum
                         </span>
                       )}
@@ -571,7 +571,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.component}</div>
                   <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${
+                    className={`type-chip px-2 py-0.5 rounded border ${
                       item.priority === 'high'
                         ? 'bg-destructive/20 text-destructive border-destructive/50'
                         : item.priority === 'medium'

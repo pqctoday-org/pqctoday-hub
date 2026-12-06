@@ -152,7 +152,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
                     variant={i === layerIndex ? 'secondary' : 'ghost'}
                     size="sm"
                     aria-current={i === layerIndex ? 'step' : undefined}
-                    className="w-full justify-start"
+                    className="w-full justify-start max-md:min-h-touch"
                     onClick={() => setLayerIndex(i)}
                   >
                     {done ? (

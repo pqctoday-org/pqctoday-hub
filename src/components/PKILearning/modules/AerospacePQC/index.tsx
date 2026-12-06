@@ -38,7 +38,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'For one orbit, data rate and solar-activity setting, how a classical X25519 handshake compares with an ML-KEM-768 one in bytes and latency, with a key-refresh bound driven by radiation upsets and live checks on real ML-DSA-87 and ML-KEM-768 code.',
       limits:
-        'The handshake is a simplified three-round model, not a specific protocol, and orbit and radiation figures are sample values. The refresh interval is an illustrative upper bound from a linear upset model, not a flight key-rotation rule. Real ML-DSA-87 and ML-KEM-768 code runs only in the live check panel, not in the link model.',
+        'The handshake is a simplified three-round model, not a specific protocol, and orbit and radiation figures are sample values. The refresh interval is an illustrative upper bound from a linear upset model, not a flight key-rotation rule. Real ML-DSA-87 and ML-KEM-768 code runs only in the live check panel, not in the link model. There is no frequency-band input: enter the data rate your band and terminal achieve.',
       withYourTools:
         "Put your link's round-trip time and data rate into the handshake sums, then ask your radiation-hardened processor vendor whether its parts have a documented ML-KEM implementation.",
     },

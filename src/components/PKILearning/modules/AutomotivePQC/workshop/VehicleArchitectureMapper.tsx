@@ -148,9 +148,9 @@ export const VehicleArchitectureMapper: React.FC = () => {
               variant="ghost"
               key={vt.id}
               onClick={() => handleVehicleChange(vt.id)}
-              className={`h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
+              className={`max-md:min-h-touch h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
                 selectedVehicle === vt.id
-                  ? 'border-primary bg-primary/10 shadow-[0_0_12px_hsl(var(--primary)/0.2)]'
+                  ? 'border-primary bg-primary/10'
                   : 'border-border bg-card hover:border-primary/50 hover:bg-primary/5'
               }`}
             >
@@ -176,7 +176,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
               variant="ghost"
               key={style}
               onClick={() => setSelectedArchitecture(style)}
-              className={`flex-1 h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
+              className={`max-md:min-h-touch flex-1 h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
                 selectedArchitecture === style
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-card hover:border-primary/50'
@@ -218,7 +218,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
                 variant="ghost"
                 key={zone.id}
                 onClick={() => handleZoneClick(zone.id)}
-                className={`h-auto whitespace-normal flex-col items-start p-4 rounded-lg border text-left transition-all ${
+                className={`max-md:min-h-touch h-auto whitespace-normal flex-col items-start p-4 rounded-lg border text-left transition-all ${
                   isSelected
                     ? 'ring-2 ring-primary border-primary bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
@@ -226,9 +226,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
               >
                 {/* Zone name with color accent */}
                 <div className="flex w-full items-center justify-between mb-2">
-                  <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}>
                     {ZONE_LABELS[zone.id]}
                   </span>
                   <ChevronRight
@@ -251,7 +249,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
                 {/* Quantum risk badge */}
                 <div
-                  className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded ${riskStyle.classes}`}
+                  className={`inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded ${riskStyle.classes}`}
                 >
                   <RiskIcon size={10} />
                   {riskStyle.label} Risk
@@ -270,7 +268,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
             <div>
               <h4 className="type-block-title flex items-center gap-2">
                 <span
-                  className={`text-xs px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
+                  className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
                 >
                   {ZONE_LABELS[selectedZoneConfig.id]}
                 </span>
@@ -281,7 +279,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setSelectedZone(null)}
-              className="shrink-0 p-1 rounded hover:bg-muted transition-colors"
+              className="max-md:min-h-touch max-md:min-w-touch shrink-0 p-1 rounded hover:bg-muted transition-colors"
               aria-label="Close zone detail"
             >
               <X size={18} className="text-muted-foreground" />

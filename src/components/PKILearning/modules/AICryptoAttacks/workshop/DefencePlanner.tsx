@@ -78,7 +78,7 @@ export const DefencePlanner: React.FC = () => {
                 variant="ghost"
                 onClick={() => toggleOption(opt.id)}
                 aria-pressed={active}
-                className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
+                className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
                   active
                     ? 'bg-primary/10 border-primary/50'
                     : 'bg-card border-border hover:bg-muted/60'
@@ -88,7 +88,7 @@ export const DefencePlanner: React.FC = () => {
                   <span className="type-eyebrow text-primary">{opt.layer}</span>
                   <div className="flex items-center gap-1.5">
                     {recommended ? (
-                      <span className="type-small px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
                         Priority for system
                       </span>
                     ) : null}

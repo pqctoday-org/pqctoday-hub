@@ -54,7 +54,7 @@ export function SecurityTargetScopeExercise() {
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium mb-2">{example.claim}</legend>
             {choices.map(([value, label]) => (
-              <label key={value} className="flex gap-2 text-sm items-start">
+              <label key={value} className="flex gap-2 text-sm items-start max-md:min-h-touch">
                 <input
                   type="radio"
                   name={`${id}-verdict`}

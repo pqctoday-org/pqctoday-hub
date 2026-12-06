@@ -26,7 +26,7 @@ export const V2XChannelLoadPanel: React.FC = () => {
         <span className="text-sm font-bold text-foreground">
           V2X Channel Load at an Intersection
         </span>
-        <span className="type-small px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+        <span className="type-chip px-1.5 py-0.5 rounded border border-border text-muted-foreground">
           Model estimate
         </span>
       </div>
@@ -48,7 +48,7 @@ export const V2XChannelLoadPanel: React.FC = () => {
           step="10"
           value={vehicleCount}
           onChange={(e) => setVehicleCount(Number(e.target.value))}
-          className="w-full"
+          className="w-full max-md:min-h-touch"
         />
       </div>
 

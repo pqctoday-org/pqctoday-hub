@@ -70,7 +70,7 @@ export const KeyPolicyReview: React.FC = () => {
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-foreground">{template.name}</span>
-            <span className="text-xs px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
+            <span className="type-chip px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
               {template.plane}
             </span>
           </div>
@@ -87,7 +87,7 @@ export const KeyPolicyReview: React.FC = () => {
                   variant="ghost"
                   onClick={() => toggleFlag(meta.key)}
                   aria-pressed={isFlagged}
-                  className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3 rounded-lg border transition-colors ${
+                  className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3 rounded-lg border transition-colors ${
                     isFlagged
                       ? 'bg-status-warning/15 border-status-warning/50'
                       : 'bg-card border-border hover:bg-muted/60'

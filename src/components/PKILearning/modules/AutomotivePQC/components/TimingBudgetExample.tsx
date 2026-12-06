@@ -29,7 +29,7 @@ export function TimingBudgetExample() {
           step="0.1"
           value={otherMs}
           onChange={(event) => setOtherMs(event.target.value)}
-          className="block rounded border border-border bg-background p-2"
+          className="block max-md:min-h-touch rounded border border-border bg-background p-2"
         />
       </label>
       <p role="status" aria-label="Pipeline budget comparison">

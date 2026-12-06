@@ -165,7 +165,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
           step={0.1}
           value={fleetToSlider(fleetSize)}
           onChange={handleSliderChange}
-          className="w-full accent-[hsl(var(--primary))] h-2 rounded-lg appearance-none bg-muted cursor-pointer"
+          className="w-full max-md:min-h-touch accent-[hsl(var(--primary))] h-2 rounded-lg appearance-none bg-muted cursor-pointer"
           aria-label="Fleet size"
         />
         <div className="flex justify-between type-small text-muted-foreground mt-1">
@@ -193,7 +193,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 variant="ghost"
                 key={overhead.algorithm}
                 onClick={() => setSelectedAlgorithm(overhead.algorithm)}
-                className={`h-auto min-w-0 flex-col items-stretch whitespace-normal rounded-lg p-3 border text-left transition-colors ${
+                className={`max-md:min-h-touch h-auto min-w-0 flex-col items-stretch whitespace-normal rounded-lg p-3 border text-left transition-colors ${
                   isSelected
                     ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
                     : 'border-border bg-muted/20 hover:border-primary/30'
@@ -252,7 +252,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-foreground">{ecu.ecuName}</span>
                   <span
-                    className={`type-small font-bold rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}
+                    className={`type-chip rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}
                   >
                     {ASIL_LABELS[ecu.asilLevel]}
                   </span>
@@ -269,7 +269,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span>Strategy</span>
-                    <span className="inline-flex items-center rounded px-1.5 py-0.5 type-small font-medium bg-muted text-foreground border border-border">
+                    <span className="inline-flex items-center rounded px-1.5 py-0.5 type-chip bg-muted text-foreground border border-border">
                       {UPDATE_STRATEGY_LABELS[ecu.updateStrategy]}
                     </span>
                   </div>
@@ -351,7 +351,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                         key={ecu.ecuId}
                         className={`w-full rounded-lg p-2 border text-center transition-colors ${
                           isOnCritical
-                            ? 'border-status-error/50 bg-status-error/10 shadow-[0_0_8px_hsl(var(--status-error)/0.15)]'
+                            ? 'border-status-error/50 bg-status-error/10'
                             : 'border-border bg-muted/20'
                         }`}
                       >
@@ -406,7 +406,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
               const ecu = targets.find((t) => t.ecuId === ecuId)
               return (
                 <React.Fragment key={ecuId}>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium rounded px-2 py-1 border border-status-error/30 bg-status-error/10 text-foreground">
+                  <span className="inline-flex items-center gap-1 type-chip rounded px-2 py-1 border border-status-error/30 bg-status-error/10 text-foreground">
                     {ecu?.ecuName ?? ecuId}
                     <span className="type-code font-mono text-muted-foreground">
                       ({ecu?.updateTimeMinutes}m)

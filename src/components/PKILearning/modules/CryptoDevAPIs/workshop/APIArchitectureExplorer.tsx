@@ -70,11 +70,11 @@ const APICard: React.FC<APICardProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="type-block-title">{api.name}</h3>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
+                className={`type-chip px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
               >
                 {api.abstractionLevel}-level
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground">
                 {api.platform}
               </span>
             </div>
@@ -85,8 +85,9 @@ const APICard: React.FC<APICardProps> = ({
               <Button
                 variant="ghost"
                 onClick={onToggleSelect}
-                className="text-muted-foreground hover:text-primary transition-colors"
-                title={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                aria-label={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                aria-pressed={isSelected}
               >
                 {isSelected ? (
                   <CheckSquare size={20} className="text-primary" />
@@ -284,7 +285,7 @@ export const APIArchitectureExplorer: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
             compareMode
               ? 'border-primary text-primary bg-primary/10'
               : 'border-border text-muted-foreground hover:border-primary hover:text-primary'

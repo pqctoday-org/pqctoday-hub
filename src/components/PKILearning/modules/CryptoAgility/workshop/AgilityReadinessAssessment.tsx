@@ -298,7 +298,11 @@ export const AgilityReadinessAssessment: React.FC = () => {
           </div>
         </div>
         {answeredCount > 0 && (
-          <Button variant="ghost" onClick={handleReset} className="text-xs text-muted-foreground">
+          <Button
+            variant="ghost"
+            onClick={handleReset}
+            className="text-xs text-muted-foreground max-md:min-h-touch"
+          >
             Reset
           </Button>
         )}
