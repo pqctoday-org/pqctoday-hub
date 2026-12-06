@@ -732,7 +732,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return (
       <div className="glass-panel p-8 text-center">
         <Globe size={36} className="mx-auto text-muted-foreground mb-3" />
-        <h3 className="text-lg font-semibold text-foreground mb-2">No Jurisdictions Selected</h3>
+        <h3 className="type-block-title mb-2">No Jurisdictions Selected</h3>
         <p className="text-sm text-muted-foreground">
           Select your operating jurisdictions above (or in Step 1 of the workshop) to see the
           regulatory timeline and build your sample migration plan.

@@ -441,9 +441,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
     <div className="space-y-6">
       {/* Jurisdiction Picker */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">
-          Select Your Operating Jurisdictions
-        </h3>
+        <h3 className="type-block-title">Select Your Operating Jurisdictions</h3>
         <p className="text-sm text-muted-foreground">
           Check each jurisdiction where your organization operates or must comply with regulations.
         </p>
@@ -516,7 +514,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
         <div className="glass-panel p-5 border-status-warning/30">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={18} className="text-status-warning" />
-            <h3 className="text-lg font-semibold text-foreground">Conflicts &amp; Overlaps</h3>
+            <h3 className="type-block-title">Conflicts &amp; Overlaps</h3>
           </div>
           <div className="space-y-3">
             {conflicts.map((conflict, idx) => (
@@ -557,9 +555,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
       {selectedJurisdictions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">
-              Applicable Frameworks &amp; Deadlines
-            </h3>
+            <h3 className="type-block-title">Applicable Frameworks &amp; Deadlines</h3>
             {dismissedCount > 0 && (
               <Button variant="ghost" size="sm" onClick={restoreAllFrameworks}>
                 <Eye size={14} className="mr-1" />

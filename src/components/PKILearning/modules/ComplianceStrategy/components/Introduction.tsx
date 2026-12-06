@@ -37,7 +37,7 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Scale size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The PQC Compliance Landscape</h2>
+        <h2 className="type-section-title">The PQC Compliance Landscape</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -96,7 +96,7 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <ShieldCheck size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Key Frameworks</h2>
+        <h2 className="type-section-title">Key Frameworks</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -203,7 +203,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <AlertTriangle size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Compliance-First vs Risk-First</h2>
+        <h2 className="type-section-title">Compliance-First vs Risk-First</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -244,7 +244,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <CalendarRange size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Major Compliance Deadlines</h2>
+        <h2 className="type-section-title">Major Compliance Deadlines</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -337,7 +337,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-primary/10">
             <MapPin size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Country-Specific Deadlines</h2>
+          <h2 className="type-section-title">Country-Specific Deadlines</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -518,7 +518,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-secondary/10">
             <Lock size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Compliance Dependencies</h2>
+          <h2 className="type-section-title">Compliance Dependencies</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -644,7 +644,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-primary/10">
             <CheckSquare size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
+          <h2 className="type-section-title">Workshop Overview</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

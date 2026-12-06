@@ -798,7 +798,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Exceptions</h3>
+            <h3 className="type-block-title">Exceptions</h3>
             <p className="text-xs text-muted-foreground mt-1">
               Document approved deviations from policy with their compensating controls and sunset
               date. These rows export with the checklist.
@@ -868,7 +868,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="type-block-title">
               Fictional reference examples — CMVP / ACVP / ESV / CVE-scan
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
