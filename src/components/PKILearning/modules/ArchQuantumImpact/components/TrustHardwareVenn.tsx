@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import FocusLock from 'react-focus-lock'
-import { X } from 'lucide-react'
+import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { Expander, ImageLightbox } from '@/components/grammar'
 import { VENN } from '../data/trustHardwareVenn'
 import { SourceList } from './SourceList'
 
 /** The overlap picture with its caption, a text version of its regions, and a full-size view. */
 export const TrustHardwareVenn: React.FC = () => {
   const [open, setOpen] = useState(false)
-  const lightboxRef = useRef<HTMLDivElement>(null)
-  useOverlayEscape(open, () => setOpen(false), { rootRef: lightboxRef })
 
   return (
     <figure className="max-w-3xl mx-auto space-y-2" data-testid="trust-venn">
@@ -120,50 +114,15 @@ export const TrustHardwareVenn: React.FC = () => {
         </Expander>
       </div>
 
-      {open &&
-        createPortal(
-          <FocusLock returnFocus className="contents">
-            <div
-              ref={lightboxRef}
-              className="fixed inset-0 embed-backdrop z-dialog bg-card/95 backdrop-blur-sm flex items-center justify-center p-4"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Overlap diagram full view"
-            >
-              <Button
-                variant="ghost"
-                type="button"
-                className="absolute inset-0 w-full h-full p-0 rounded-none bg-transparent hover:bg-transparent cursor-default"
-                onClick={() => setOpen(false)}
-                aria-label="Close diagram"
-                tabIndex={-1}
-              />
-              {/* On a phone the picture opens wider than the screen and scrolls sideways, so its small text can be read. */}
-              <div className="relative z-10 max-w-full max-h-[90vh] overflow-auto rounded-md">
-                <img
-                  src={VENN.src}
-                  alt={VENN.alt}
-                  width={VENN.width}
-                  height={VENN.height}
-                  className="block w-[1100px] max-w-none h-auto select-none md:w-auto md:max-w-full md:max-h-[90vh] md:object-contain"
-                  style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
-                />
-              </div>
-              <Button
-                variant="ghost"
-                className="absolute top-4 right-4 z-10 text-foreground hover:text-foreground/70 hover:bg-muted/30"
-                onClick={() => setOpen(false)}
-                aria-label="Close diagram"
-              >
-                <X size={24} />
-              </Button>
-              <p className="absolute bottom-4 left-0 right-0 z-10 text-center text-xs text-muted-foreground pointer-events-none">
-                Pinch to zoom · Tap outside to close
-              </p>
-            </div>
-          </FocusLock>,
-          document.body
-        )}
+      <ImageLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        src={VENN.src}
+        alt={VENN.alt}
+        width={VENN.width}
+        height={VENN.height}
+        label="Overlap diagram full view"
+      />
     </figure>
   )
 }

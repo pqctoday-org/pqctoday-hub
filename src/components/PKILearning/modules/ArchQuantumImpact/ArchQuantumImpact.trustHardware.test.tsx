@@ -314,8 +314,10 @@ describe('TrustHardwareSelector render', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View the overlap diagram full size' }))
     const dialog = screen.getByRole('dialog', { name: 'Overlap diagram full view' })
     expect(within(dialog).getByRole('img')).toHaveAttribute('src', VENN.src)
-    expect(within(dialog).getByRole('img').style.touchAction).toBe('pan-x pan-y pinch-zoom')
-    fireEvent.click(screen.getAllByRole('button', { name: 'Close diagram' })[1])
+    expect(dialog.querySelector('[data-slot="image-frame"]')).toHaveStyle({
+      touchAction: 'pan-x pan-y pinch-zoom',
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
