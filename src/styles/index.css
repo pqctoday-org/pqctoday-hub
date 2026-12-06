@@ -661,6 +661,9 @@
     [data-print-open][hidden] {
       display: block !important;
     }
+    [data-print-open='flex'][hidden] {
+      display: flex !important;
+    }
 
     /* Repeating header — position:fixed at top:0 renders on every page */
     .print-header {
