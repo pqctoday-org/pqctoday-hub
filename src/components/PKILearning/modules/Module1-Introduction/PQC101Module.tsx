@@ -24,7 +24,7 @@ const Step1WhyPQC: React.FC = () => {
         <div className="flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-1" size={24} />
           <div>
-            <h3 className="text-lg font-bold text-foreground mb-2">The Quantum Threat</h3>
+            <h3 className="type-block-title mb-2">The Quantum Threat</h3>
             <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.threat.intro}</p>
           </div>
         </div>
@@ -528,7 +528,7 @@ export const PQC101Module: React.FC = () => {
   return (
     <div className="w-full">
       <section id="introduction" data-reader-kind="prerequisites">
-        <h2 className="text-3xl font-bold text-gradient mb-2">
+        <h2 className="type-section-title mb-2">
           PQC 101 — The Quantum Threat & What To Do About It
         </h2>
         <p className="text-muted-foreground mb-8">
@@ -588,7 +588,7 @@ export const PQC101Module: React.FC = () => {
         data-section-id={steps[currentStep].section}
       >
         {/* eslint-disable-next-line security/detect-object-injection */}
-        <h2 className="text-2xl font-bold text-foreground mb-6">{steps[currentStep].title}</h2>
+        <h2 className="type-section-title mb-6">{steps[currentStep].title}</h2>
         {/* eslint-disable-next-line security/detect-object-injection */}
         {steps[currentStep].component}
         <SectionReadControl moduleId={MODULE_ID} sectionId={steps[currentStep].section} />

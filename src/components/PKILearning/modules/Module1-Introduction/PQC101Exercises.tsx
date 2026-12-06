@@ -57,9 +57,7 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
 
       <div className="pt-4 space-y-4">
         <div>
-          <h3 className="text-lg font-bold text-foreground">
-            Apply It: Real-World Decision Scenarios
-          </h3>
+          <h3 className="type-section-title">Apply It: Real-World Decision Scenarios</h3>
           <p className="text-sm text-muted-foreground mt-1">
             Practice making migration, algorithm-selection, and risk-prioritization decisions across
             different industries.
