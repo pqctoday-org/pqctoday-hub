@@ -304,7 +304,7 @@ export const PQCJWTSigning: React.FC = () => {
             {alg.primitiveOnly && (
               <span
                 className="ml-1 text-[10px] text-warning"
-                title="Not a JOSE algorithm: draft-ietf-cose-sphincs-plus-10 registers only SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s"
+                title="Not a registered JOSE algorithm"
               >
                 primitive only
               </span>
@@ -312,6 +312,10 @@ export const PQCJWTSigning: React.FC = () => {
           </Button>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">
+        Primitive only: not a JOSE algorithm. draft-ietf-cose-sphincs-plus-10 registers only
+        SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s.
+      </p>
 
       {/* Backend selector */}
       <div className="glass-panel p-4">
