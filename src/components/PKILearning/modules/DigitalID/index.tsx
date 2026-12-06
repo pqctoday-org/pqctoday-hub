@@ -182,7 +182,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   const workshopContent = (
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex justify-between items-center bg-muted/10 p-4 border-b border-border rounded-t-xl mb-6">
-        <h2 className="text-xl font-bold">EUDI Wallet Architecture</h2>
+        <h2 className="type-section-title">EUDI Wallet Architecture</h2>
         {onBack && (
           <Button
             variant="ghost"

@@ -366,7 +366,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
             {step === 'COMPLETE' && (
               <div className="bg-success/5 p-6 rounded-lg text-center border border-success/30">
                 <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-success">Sample Signature Checked</h2>
+                <h2 className="type-block-title text-success">Sample Signature Checked</h2>
                 <p className="text-success mt-2">
                   The selected algorithm signed the sample document hash and its signature check
                   passed. This demonstration does not establish legal QES status.

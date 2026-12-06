@@ -337,7 +337,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
             {step === 'COMPLETE' && (
               <div className="text-center p-4 bg-success/5 rounded-lg border border-success/30">
                 <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                <h3 className="text-lg font-bold text-success">Success!</h3>
+                <h3 className="type-block-title text-success">Success!</h3>
                 <p className="text-sm text-success">PID has been securely stored in your Wallet.</p>
                 <Button onClick={onBack} variant="outline" className="mt-4">
                   Return to Wallet
