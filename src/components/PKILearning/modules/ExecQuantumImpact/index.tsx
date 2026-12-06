@@ -217,7 +217,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
                   </Button>
                 </div>
                 <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
+                <div className="border-t border-border pt-3 space-y-2">
                   <p className="text-xs text-muted-foreground italic">
                     Use all four workshop steps. Classify claims by authority, record Unknown where
                     evidence is missing, and carry only verified organizational measurements into

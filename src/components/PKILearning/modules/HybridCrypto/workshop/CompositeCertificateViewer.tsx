@@ -322,10 +322,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                             both would be packaged under a single OID ({config?.oid}).
                           </p>
                           {result.components.map((comp) => (
-                            <div
-                              key={comp.label}
-                              className="border border-border rounded-lg p-3 space-y-2"
-                            >
+                            <div key={comp.label} className="border-t border-border pt-3 space-y-2">
                               <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-foreground">
                                   {comp.label}

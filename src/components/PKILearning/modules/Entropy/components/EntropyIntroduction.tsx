@@ -181,7 +181,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-3">
+        <div className="border-t border-border pt-3 mb-3">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-foreground">SP 800-90A Rev. 2</span>
             <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
@@ -339,7 +339,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </div>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>
               Separate from a FIPS 140-3 module certificate. Since 7 November 2020 CMVP has required
@@ -479,7 +479,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         <p className="text-foreground/80 leading-relaxed mb-4">
           Combining sources can add assurance, but only under stated conditions:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-4">
+        <div className="border-t border-border pt-3 mb-4">
           <ul className="text-xs text-muted-foreground space-y-2">
             <li>
               <span className="font-medium text-foreground/70">Defense-in-depth:</span> A second

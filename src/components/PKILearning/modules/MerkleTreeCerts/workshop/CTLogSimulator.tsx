@@ -272,7 +272,11 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                 className="w-full"
               />
             </div>
-            <Button onClick={onGenerateCAKey} variant="outline" className="text-xs h-auto py-1.5">
+            <Button
+              onClick={onGenerateCAKey}
+              variant="outline"
+              className="text-xs h-auto py-1.5 max-md:min-h-touch"
+            >
               <Key size={12} className="mr-1" /> Generate {caAlgo} CA + Cosigner Keys
             </Button>
           </div>
@@ -317,7 +321,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               onChange={(e) => setNewSubject(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               placeholder="e.g. secure.bank.example"
-              className="text-xs h-auto py-1.5"
+              className="text-xs h-auto py-1.5 max-md:min-h-touch"
             />
           </div>
           <div className="min-w-[140px]">
@@ -1100,11 +1104,12 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                           if (e.key === 'Enter') handleCommitEdit(idx)
                           if (e.key === 'Escape') setEditingIdx(null)
                         }}
-                        className="text-xs h-auto py-1 flex-1"
+                        className="text-xs h-auto py-1 flex-1 max-md:min-h-touch"
                       />
                       <Button
                         variant="ghost"
                         onClick={() => handleCommitEdit(idx)}
+                        aria-label="Save the edited entry"
                         className="text-success max-md:min-h-touch max-md:min-w-touch"
                       >
                         <Check size={14} />
@@ -1112,6 +1117,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                       <Button
                         variant="ghost"
                         onClick={() => setEditingIdx(null)}
+                        aria-label="Cancel the edit"
                         className="text-muted-foreground max-md:min-h-touch max-md:min-w-touch"
                       >
                         <X size={14} />

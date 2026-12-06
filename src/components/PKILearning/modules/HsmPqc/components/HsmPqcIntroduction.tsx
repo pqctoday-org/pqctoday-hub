@@ -1234,7 +1234,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               footnote and reference-number markers left out.
             </p>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
@@ -1284,7 +1284,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 2. The module certificate (CMVP) and its Security Policy
               </h4>
@@ -1321,7 +1321,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </p>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
               </h4>
@@ -1404,7 +1404,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
+            <div className="border-t border-border pt-3 space-y-2">
               <h4 className="type-block-title">
                 4. Adding PQC to a validated HSM: which submission?
               </h4>

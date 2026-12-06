@@ -1432,7 +1432,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           </div>
 
           {/* Context note */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-xs text-muted-foreground">

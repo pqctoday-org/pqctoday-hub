@@ -222,7 +222,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
             <Clock size={14} className="text-primary" aria-hidden="true" />
             Vendor Timeline
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border mb-3">
+          <div className="mb-3">
             <p className="text-xs text-muted-foreground">{service.vendorTimeline}</p>
           </div>
           <div className="text-xs font-bold text-foreground mb-2">Migration Path</div>
@@ -240,7 +240,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           {service.vulnerabilities.map((vuln, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
             >
               <div className="w-5 h-5 rounded-full bg-status-error/10 border border-status-error/30 flex items-center justify-center shrink-0 mt-0.5">
                 <span className="type-small font-bold text-status-error">{idx + 1}</span>

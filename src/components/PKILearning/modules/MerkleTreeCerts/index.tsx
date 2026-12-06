@@ -47,7 +47,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A proof checked by recomputing hashes from the leaf up to the expected root, and what happens to the computed root when you flip hex characters in the sibling hashes.',
       limits:
-        'This step checks the hash path only. The root it compares against is one built locally and unsigned, so a pass shows the entry is in that tree, not that any CA published it.',
+        'This step checks the hash path only. The root it compares against is one built locally and unsigned, so a pass shows the entry is in that tree, not that any CA published it. On a phone the hex characters are too small to tap; use Auto-Tamper instead.',
       withYourTools:
         'Recompute a root from a leaf hash and its proof hashes with a small script using SHA-256 and the 0x01 node prefix, then change one input byte and watch the result change.',
     },

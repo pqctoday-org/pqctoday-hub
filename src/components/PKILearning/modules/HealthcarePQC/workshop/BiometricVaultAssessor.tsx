@@ -117,7 +117,7 @@ export const BiometricVaultAssessor: React.FC = () => {
           </div>
 
           {/* Profile Description */}
-          <div className="bg-muted/30 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="text-xs text-foreground">{profile.description}</p>
             <div className="flex flex-wrap gap-4 mt-2">
               <div className="flex items-center gap-1.5">
@@ -197,7 +197,7 @@ export const BiometricVaultAssessor: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-muted/30 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <div className="flex items-start gap-2">
             <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />
             <p className="text-xs text-foreground">
@@ -437,7 +437,7 @@ export const BiometricVaultAssessor: React.FC = () => {
             </div>
 
             {/* Rationale */}
-            <div className="bg-muted/20 rounded-lg p-3 border border-border">
+            <div className="border-t border-border pt-3">
               <div className="type-eyebrow text-muted-foreground mb-1">Rationale</div>
               <p className="text-xs text-foreground">{profile.pqcRecommendation.rationale}</p>
             </div>

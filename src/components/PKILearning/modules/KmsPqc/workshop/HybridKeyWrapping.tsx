@@ -257,7 +257,7 @@ export const HybridKeyWrapping: React.FC = () => {
               <div className="type-small text-muted-foreground">to quantum attack</div>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+          <div className="border-t border-border pt-3 mt-4">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" />
               <p className="text-xs text-foreground/80">
@@ -292,7 +292,7 @@ export const HybridKeyWrapping: React.FC = () => {
               <div className="type-small text-muted-foreground">NIST Level 3</div>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+          <div className="border-t border-border pt-3 mt-4">
             <div className="flex items-start gap-2">
               <Info size={14} className="text-primary shrink-0 mt-0.5" />
               <p className="text-xs text-foreground/80">
@@ -507,7 +507,7 @@ export const HybridKeyWrapping: React.FC = () => {
         {/* Provider detail + API example */}
         {activeProvider && providerStatus && (
           <div className="space-y-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-sm font-bold text-foreground">{activeProvider.product}</span>
                 <span

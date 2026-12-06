@@ -702,7 +702,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div>
             <h3 className="type-block-title mb-2">Definition</h3>
             <p>
               HPKE is a public-key encryption scheme built from three swappable components — a{' '}
@@ -716,7 +716,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <h3 className="type-block-title mb-2">Use cases</h3>
             <p className="mb-2">
               A KEM&rsquo;s Encaps takes the recipient&rsquo;s public key (plus a parameter set) and
@@ -772,7 +772,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </ul>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
+          <div className="border-t border-border pt-3 space-y-3">
             <h3 className="type-block-title mb-1">Variants</h3>
             <p className="text-xs text-muted-foreground">
               RFC 9180 itself registers only classical KEMs. The PQC angle comes from{' '}
@@ -878,7 +878,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">PKCS#11 v3.2 has no CKM_HPKE mechanism</strong> —
               checked against the canonical v3.2 header, no HPKE entry exists at all, and the v3.3
@@ -1412,7 +1412,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           {/* Historical designs */}
           <div>
             <h3 className="type-eyebrow text-muted-foreground mb-2">Historical design</h3>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center justify-between mb-2">
                 <h4 className="type-block-title">Chameleon</h4>
                 <span className="type-small px-1.5 py-0.5 rounded bg-muted/10 text-muted-foreground border border-border font-bold">

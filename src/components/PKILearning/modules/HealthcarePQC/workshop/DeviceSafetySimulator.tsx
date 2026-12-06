@@ -120,7 +120,7 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
           <p className="text-sm text-muted-foreground mt-1">{device.category}</p>
         </div>
         <span
-          className={`px-3 py-1 rounded-full text-xs font-bold border ${FDA_CLASS_STYLES[device.fdaClass]}`}
+          className={`type-chip px-3 py-1 rounded-full border ${FDA_CLASS_STYLES[device.fdaClass]}`}
         >
           FDA Class {device.fdaClass}
         </span>
@@ -285,7 +285,10 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
 
       <div className="space-y-3">
         {device.pqcFeasibility.map((entry) => (
-          <div key={entry.algorithm} className="border border-border rounded-lg p-4">
+          <div
+            key={entry.algorithm}
+            className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+          >
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-foreground">{entry.algorithm}</span>
               {entry.feasible ? (

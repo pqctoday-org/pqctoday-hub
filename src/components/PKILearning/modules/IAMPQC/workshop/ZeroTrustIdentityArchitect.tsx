@@ -273,7 +273,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
           })}
 
           {/* Key Principles */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-2">Design Principles</div>
             <ul className="type-small text-muted-foreground space-y-1">
               <li>

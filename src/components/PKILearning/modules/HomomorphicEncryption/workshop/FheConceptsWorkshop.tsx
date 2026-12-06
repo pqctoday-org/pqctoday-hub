@@ -79,7 +79,7 @@ const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 )
 
 const IllustrationLabel: React.FC = () => (
-  <p className="inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+  <p className="type-chip inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
     Illustration (simplified, not real encryption)
   </p>
 )
@@ -1019,7 +1019,7 @@ export const FheConceptsWorkshop: React.FC<{
           {cards.map((c) => (
             <span
               key={c.id}
-              className={`px-2 py-0.5 rounded-full border text-xs ${
+              className={`type-chip px-2 py-0.5 rounded-full border ${
                 done.has(c.id)
                   ? 'border-success text-success bg-success/10'
                   : 'border-border text-muted-foreground'

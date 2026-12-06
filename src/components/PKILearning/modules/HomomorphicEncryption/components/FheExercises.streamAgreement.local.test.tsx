@@ -98,7 +98,7 @@ describe('Supported streamed export versus sample evaluation placement', () => {
     )
     const p = within(panel())
     expect(p.queryByRole('status')).not.toBeInTheDocument()
-    await user.click(p.getByRole('button', { name: 'Reveal explanation' }))
+    await user.click(p.getByRole('button', { name: 'Explanation' }))
     const answer = p.getByRole('status')
     for (const text of [
       '3.94 GB',
@@ -115,7 +115,7 @@ describe('Supported streamed export versus sample evaluation placement', () => {
     )
     await user.click(p.getByRole('button', { name: 'Open Workshop' }))
     expect(navigate).toHaveBeenCalledExactlyOnceWith(1)
-    await user.click(p.getByRole('button', { name: 'Hide explanation' }))
+    await user.click(p.getByRole('button', { name: 'Explanation' }))
     expect(p.queryByRole('status')).not.toBeInTheDocument()
   })
   it('hands the real module exercise to the existing HSM flow view without executing an engine', async () => {

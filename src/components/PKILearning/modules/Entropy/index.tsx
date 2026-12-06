@@ -45,7 +45,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Visual checks and the SP 800-90B repetition-count and adaptive-proportion health tests, each reported as its own group on a 64 or 1,024 byte built-in buffer (random, or one of three deliberately bad patterns) or on hex you paste, with a SHA-256 and HMAC known-answer group beside them.',
       limits:
-        'The buffers are far below the 1,000,000 sequential samples SP 800-90B needs for an entropy estimate, so no estimate is computed and the tests only catch gross failure. The known-answer checks show that a hash or HMAC matches its known-answer vectors and say nothing about entropy.',
+        'The buffers are far below the 1,000,000 sequential samples SP 800-90B needs for an entropy estimate, so no estimate is computed and the tests only catch gross failure. The known-answer checks show that a hash or HMAC matches its known-answer vectors and say nothing about entropy. On a phone the bit-matrix cells are too small to tap; use the Flip 5%, 10% and 25% buttons instead.',
       withYourTools:
         'Capture a raw, unconditioned dump from your noise source and run the NIST SP 800-90B EntropyAssessment tool (ea_non_iid, or ea_iid if you can justify the IID track) on it, then compare its min-entropy figure with the value your design assumes.',
     },
