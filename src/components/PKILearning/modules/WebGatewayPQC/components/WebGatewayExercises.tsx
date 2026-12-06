@@ -109,7 +109,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
               <h3 className="type-block-title">{scenario.title}</h3>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="text-xs font-bold text-foreground mb-1">Scenario</div>
               <p className="text-sm text-muted-foreground">{scenario.context}</p>
             </div>
@@ -128,7 +128,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
               </ol>
             </div>
 
-            <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+            <div className="p-3">
               <p className="text-xs text-muted-foreground">
                 <strong className="text-foreground">
                   {scenario.productionCheck.split(':')[0]}:

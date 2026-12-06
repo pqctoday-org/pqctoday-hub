@@ -65,7 +65,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               max="20"
               value={spiSpeedMBps}
               onChange={(e) => setSpiSpeedMBps(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </div>
 
@@ -79,7 +79,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               step="12"
               value={mcuClockMHz}
               onChange={(e) => setMcuClockMHz(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </div>
 
@@ -107,7 +107,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               {totalBootDelayMs.toFixed(2)} ms
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-4 text-sm text-left bg-muted/20 p-3 rounded-lg">
+            <div className="grid grid-cols-2 gap-3 mt-4 text-sm text-left p-3">
               <div>
                 <span className="text-muted-foreground block text-xs">Load (SPI → SRAM)</span>
                 <span className="font-mono">{loadTimeMs.toFixed(2)} ms</span>

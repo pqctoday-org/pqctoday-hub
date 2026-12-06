@@ -38,7 +38,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           , which exploit two quantum phenomena to process information fundamentally differently.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-sm font-bold text-foreground mb-2">Classical Bit</div>
             <div className="type-stat text-center mb-2 text-muted-foreground">0 or 1</div>
             <p className="text-xs text-muted-foreground">
@@ -46,9 +46,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               time.
             </p>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <div className="text-sm font-bold text-primary mb-2">Quantum Bit (Qubit)</div>
-            <div className="font-mono text-center text-2xl mb-2 text-primary">
+            <div className="font-mono text-center type-stat mb-2 text-primary">
               &alpha;|0&rang; + &beta;|1&rang;
             </div>
             <p className="text-xs text-muted-foreground">
@@ -186,7 +186,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-warning font-bold">64-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <span className="type-chip px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
                   </span>
                 </td>
@@ -196,7 +196,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">192-bit</td>
                 <td className="p-2 text-center text-warning font-bold">96-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <span className="type-chip px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
                   </span>
                 </td>
@@ -206,7 +206,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">256-bit</td>
                 <td className="p-2 text-center text-success font-bold">128-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <span className="type-chip px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Largest margin
                   </span>
                 </td>
@@ -216,7 +216,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-success font-bold">~85-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <span className="type-chip px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Secure
                   </span>
                 </td>
@@ -224,7 +224,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             </tbody>
           </table>
         </div>
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border space-y-2">
+        <div className="mt-4 p-3 space-y-2">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Three separate questions.</strong> The table gives
             the idealised query count: about 2<sup>64</sup> sequential evaluations of the AES
@@ -368,7 +368,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             </p>
           </div>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="p-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Mosca&apos;s Theorem (Migration Deadline):</strong>{' '}
             If your data must remain secure for <em>X</em> years, your migration will take{' '}
@@ -426,7 +426,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <div className="text-xs font-bold text-foreground mb-1">High-risk targets</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -438,7 +438,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               <li>• Government ePassports &amp; digital ID credentials</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <div className="text-xs font-bold text-foreground mb-1">Why it&apos;s urgent now</div>
             <p className="text-xs text-muted-foreground">
               A Root CA issued today with a 20-year validity period is modeled as trusted through

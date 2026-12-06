@@ -137,9 +137,9 @@ export function SbomGenerationPicker() {
           <ArrowRight size={14} className="text-muted-foreground" />
           <span className="text-primary font-semibold">{scenario.format}</span>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 divide-y divide-border">
           {scenario.tools.map((t) => (
-            <div key={t.name} className="rounded border border-border p-2">
+            <div key={t.name} className="p-2">
               <span className="text-xs font-medium text-foreground">{t.name}</span>
               <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                 {t.outputNote}{' '}

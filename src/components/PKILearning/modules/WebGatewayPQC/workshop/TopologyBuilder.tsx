@@ -171,7 +171,7 @@ export const TopologyBuilder: React.FC = () => {
 
             {/* Connection mode selectors */}
             {connections.length > 0 && (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 <div className="text-xs font-bold text-foreground">Connection Modes</div>
                 {connections.map((conn, idx) => {
                   const fromComp = GATEWAY_COMPONENTS.find((c) => c.id === conn.from)
@@ -180,7 +180,7 @@ export const TopologyBuilder: React.FC = () => {
                   return (
                     <div
                       key={`${conn.from}-${conn.to}`}
-                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-muted/50 rounded-lg p-3"
+                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 py-3"
                     >
                       <span className="text-xs text-foreground shrink-0">
                         {fromComp?.name} &rarr; {toComp?.name}
@@ -262,11 +262,11 @@ export const TopologyBuilder: React.FC = () => {
           <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div className="type-stat">{analysis.totalSegments}</div>
               <div className="text-xs text-muted-foreground">Total Segments</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div
                 className={`type-stat ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
               >
@@ -274,11 +274,11 @@ export const TopologyBuilder: React.FC = () => {
               </div>
               <div className="text-xs text-muted-foreground">Vulnerable</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div className="type-stat">{analysis.certsNeeded}</div>
               <div className="text-xs text-muted-foreground">Certs Needed</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 text-center">
+            <div className="p-3 text-center">
               <div
                 className={`type-small font-semibold ${
                   analysis.hndlExposure === 'high'

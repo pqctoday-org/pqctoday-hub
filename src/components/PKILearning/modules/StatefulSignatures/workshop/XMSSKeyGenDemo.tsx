@@ -660,7 +660,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · n = 32: generic collision bound 2^128 (SP 800-208 §9.2)`,
                 },
               ].map((tile) => (
-                <div key={tile.label} className="bg-background rounded p-3 border border-border">
+                <div key={tile.label} className="p-3">
                   <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
                   <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
                   <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
@@ -740,7 +740,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               </div>
 
               {xmssHeight > 5 && (
-                <div className="mt-3 flex items-start gap-2 bg-secondary/5 rounded p-2 border border-secondary/10">
+                <div className="mt-3 flex items-start gap-2 p-2">
                   <Info size={12} className="text-secondary shrink-0 mt-0.5" />
                   <p className="type-small text-muted-foreground">
                     Full tree has {xmssHeight} levels with {formatSignatureCount(maxSigs)} leaf

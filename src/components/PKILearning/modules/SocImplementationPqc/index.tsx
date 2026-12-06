@@ -143,30 +143,26 @@ function DetectionPlannerStep() {
           {useCases.map((uc) => {
             const state = states[uc.id] ?? 'none'
             return (
-              <div
+              // eslint-disable-next-line no-restricted-syntax -- the whole row is the control; Button's pill shape cannot hold the row
+              <button
+                type="button"
                 key={uc.id}
-                role="button"
-                tabIndex={0}
                 onClick={() => cycle(uc.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    cycle(uc.id)
-                  }
-                }}
                 aria-label={`${uc.title}: currently ${COVERAGE_LABEL[state]}. Activate to advance state.`}
-                className="glass-panel-row p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+                className="glass-panel-row p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors max-md:min-h-touch text-left"
               >
-                <div className="flex-1 space-y-1">
-                  <div className="flex items-center gap-2">
+                <span className="block flex-1 space-y-1">
+                  <span className="flex items-center gap-2">
                     <span className="text-xs font-mono text-muted-foreground">{uc.code}</span>
                     <span className="text-sm font-semibold text-foreground">{uc.title}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-snug">{uc.summary}</p>
-                  <p className="text-xs text-foreground/70 leading-snug">
+                  </span>
+                  <span className="block text-xs text-muted-foreground leading-snug">
+                    {uc.summary}
+                  </span>
+                  <span className="block text-xs text-foreground/70 leading-snug">
                     <span className="font-medium text-foreground/90">Severity:</span> {uc.severity}
-                  </p>
-                </div>
+                  </span>
+                </span>
                 <span
                   aria-hidden="true"
                   className={`self-start sm:self-center flex-shrink-0 type-chip px-2.5 py-1 rounded-full border
@@ -180,7 +176,7 @@ function DetectionPlannerStep() {
                 >
                   {COVERAGE_LABEL[state]}
                 </span>
-              </div>
+              </button>
             )
           })}
         </div>
@@ -316,7 +312,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
             <div key={idx} className="glass-panel-row p-5 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <p className="text-xs text-muted-foreground italic">
                   Model your response in the Workshop tab, then validate detection rules and
                   playbooks in your own SIEM and incident-response tooling.

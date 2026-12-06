@@ -119,7 +119,7 @@ function ExercisesTab({
             <div key={idx} className="glass-panel-row p-5 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
+              <div className="p-3 space-y-1.5">
                 <p className="text-xs text-muted-foreground">
                   <strong className="text-foreground">GRC decision &amp; evidence check:</strong>{' '}
                   {exercise.evidenceCheck}

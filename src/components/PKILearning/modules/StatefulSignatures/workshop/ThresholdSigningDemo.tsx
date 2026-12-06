@@ -187,7 +187,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                         setN(next)
                         if (t > next) setT(next)
                       }}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
@@ -195,7 +195,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setN(Math.min(5, n + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -213,7 +213,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.max(1, t - 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
@@ -221,7 +221,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.min(n, t + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -278,7 +278,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Dealer */}
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-primary text-sm">
                     <ShieldCheck size={16} />
                     Trusted Dealer
@@ -293,7 +293,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* CRV */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Network size={16} className="text-primary" />
                     CRV (Published)
@@ -319,7 +319,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* Trustees */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Users size={16} className="text-primary" />
                     Trustees ({n})

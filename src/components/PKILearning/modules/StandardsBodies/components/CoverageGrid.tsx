@@ -138,7 +138,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
 
           {/* Note */}
           {selectedCell.note && (
-            <div className="bg-background rounded-lg border border-border p-3">
+            <div className="p-3">
               <p className="text-xs text-muted-foreground italic">{selectedCell.note}</p>
             </div>
           )}

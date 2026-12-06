@@ -115,7 +115,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-chip px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>

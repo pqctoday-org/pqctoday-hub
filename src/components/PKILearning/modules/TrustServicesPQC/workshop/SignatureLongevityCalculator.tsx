@@ -222,7 +222,7 @@ export const SignatureLongevityCalculator = () => {
           <div key={s.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h5 className="type-block-title">{s.label}</h5>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {s.horizon}
               </span>
             </div>

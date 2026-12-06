@@ -172,12 +172,9 @@ function ExercisesTab() {
           inputs and the Hub pages to work with. Attempt it first, then open the check to compare
           your answer with the criteria and the worked reasoning.
         </p>
-        <div className="space-y-4">
+        <div className="space-y-4 divide-y divide-border">
           {RESEARCH_QUANTUM_EXERCISES.map((exercise) => (
-            <div
-              key={exercise.title}
-              className="rounded-lg border border-border bg-card p-5 space-y-3"
-            >
+            <div key={exercise.title} className="p-5 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-xs text-muted-foreground italic">{exercise.audience}</p>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
@@ -189,7 +186,7 @@ function ExercisesTab() {
                   ))}
                 </ul>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1">
+              <div className="p-3 space-y-1">
                 <p className="text-xs font-semibold text-foreground">Work with</p>
                 <ul className="list-disc pl-5 text-xs space-y-0.5">
                   {exercise.resources.map((resource) => (

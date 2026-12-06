@@ -164,7 +164,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           . This excludes record protection and transport framing.
         </p>
         <a
-          className="text-primary underline text-sm"
+          className="inline-flex items-center text-primary underline text-sm max-md:min-h-touch"
           download="handshake-comparison.json"
           href={`data:application/json;charset=utf-8,${encodeURIComponent(exportHandshakeComparison(result))}`}
         >

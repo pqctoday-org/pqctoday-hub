@@ -333,7 +333,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
               }}
               aria-label={`Search ${label ?? ariaLabel ?? defaultLabel}`}
               placeholder="Search…"
-              className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full max-md:min-h-touch bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
         )}
@@ -363,7 +363,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
               }}
               onKeyDown={(e) => handleOptionKeyDown(e, 'All')}
               className={clsx(
-                'w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors focus:outline-none focus-visible:bg-muted/50 border-b border-border flex items-center gap-2',
+                'w-full max-md:min-h-touch text-left px-4 py-3 hover:bg-muted/50 transition-colors focus:outline-none focus-visible:bg-muted/50 border-b border-border flex items-center gap-2',
                 (isMulti ? multiCount === 0 : isDefaultSelected)
                   ? 'text-primary bg-muted/30'
                   : 'text-muted-foreground'
@@ -408,7 +408,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                   }}
                   onKeyDown={(e) => handleOptionKeyDown(e, item.id)}
                   className={clsx(
-                    'w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors focus:outline-none focus-visible:bg-muted/50 border-b border-border last:border-0 flex items-center gap-2',
+                    'w-full max-md:min-h-touch text-left px-4 py-3 hover:bg-muted/50 transition-colors focus:outline-none focus-visible:bg-muted/50 border-b border-border last:border-0 flex items-center gap-2',
                     isSelected ? 'text-primary bg-muted/30' : 'text-muted-foreground'
                   )}
                 >
@@ -502,7 +502,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       className={clsx(
         'flex items-center gap-1 rounded-md transition-colors justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground overflow-hidden',
         size === 'sm'
-          ? 'h-7 px-2 py-0 text-sm font-medium min-w-0 w-auto bg-muted/40 hover:bg-muted/70'
+          ? 'h-7 max-md:min-h-touch px-2 py-0 text-sm font-medium min-w-0 w-auto bg-muted/40 hover:bg-muted/70'
           : 'px-4 py-2 w-full min-w-[80px] md:min-w-[120px] min-h-touch gap-2 rounded-lg',
         size !== 'sm' &&
           (variant === 'default' ? 'bg-muted/30 hover:bg-muted/50' : 'hover:bg-muted/50')

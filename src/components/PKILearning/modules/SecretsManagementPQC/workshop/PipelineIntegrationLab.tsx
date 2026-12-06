@@ -53,13 +53,13 @@ export const PipelineIntegrationLab: React.FC = () => {
         </div>
 
         {/* Secret injection */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="type-block-title mb-2">Secret Injection Method</div>
           <p className="text-xs text-muted-foreground">{pattern.secretInjection}</p>
         </div>
 
         {/* Recommendation */}
-        <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+        <div className="p-4">
           <div className="flex items-start gap-2">
             <GitBranch size={15} className="text-primary shrink-0 mt-0.5" />
             <div>
@@ -94,7 +94,7 @@ export const PipelineIntegrationLab: React.FC = () => {
         </div>
 
         {/* PQC status details */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="type-block-title mb-3">PQC Migration Status</div>
           <div className="space-y-2">
             {[

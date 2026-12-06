@@ -178,13 +178,13 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           <div key={p.family} className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
             <h4 className="type-block-title">{p.family}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="p-3 rounded-lg bg-background border border-border">
+              <div className="p-3">
                 <p className="type-eyebrow text-muted-foreground">
                   {p.older.label} · {p.older.date}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">{p.older.algorithms}</p>
               </div>
-              <div className="p-3 rounded-lg bg-primary/10 border border-primary/30">
+              <div className="p-3">
                 <p className="type-eyebrow text-muted-foreground">
                   {p.newer.label} · {p.newer.date}
                 </p>

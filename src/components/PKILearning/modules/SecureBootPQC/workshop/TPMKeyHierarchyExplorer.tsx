@@ -219,30 +219,27 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                 {hierarchy} hierarchy
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {keys.map((tpmKey) => {
                   const isExpanded = expandedKey === tpmKey.id
                   const statusConf = STATUS_CONFIG[tpmKey.pqcStatus]
                   const StatusIcon = statusConf.icon
 
                   return (
-                    <div
-                      key={tpmKey.id}
-                      className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-                    >
+                    <div key={tpmKey.id} className="overflow-hidden">
                       <Expander
                         className="px-4 border-b-0"
                         open={isExpanded}
                         onOpenChange={(open) => setExpandedKey(open ? tpmKey.id : null)}
                         title={
                           <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
-                            <div
+                            <span
                               className={`p-1.5 rounded shrink-0 ${HIERARCHY_COLORS[tpmKey.hierarchy]}`}
                             >
                               <Key size={14} aria-hidden="true" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
+                            </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex items-center gap-2 flex-wrap">
                                 <span className="text-sm font-medium text-foreground">
                                   {tpmKey.name}
                                 </span>
@@ -255,11 +252,11 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                                   <StatusIcon size={12} className={statusConf.color} />
                                   {statusConf.label}
                                 </span>
-                              </div>
-                              <div className="type-small text-muted-foreground mt-0.5">
+                              </span>
+                              <span className="block type-small text-muted-foreground mt-0.5">
                                 {tpmKey.currentAlgorithm} — {tpmKey.keySize}
-                              </div>
-                            </div>
+                              </span>
+                            </span>
                           </span>
                         }
                       >
@@ -268,7 +265,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                             <p className="text-xs text-foreground/80">{tpmKey.description}</p>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              <div className="bg-background rounded p-2 border border-border">
+                              <div className="p-2">
                                 <div className="type-small font-bold text-muted-foreground mb-1">
                                   Used For
                                 </div>
@@ -333,13 +330,10 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
           <div className="mt-4 space-y-4">
             <p className="text-sm text-foreground/80">{HYBRID_APPROACH.description}</p>
 
-            <div className="space-y-2">
+            <div className="space-y-2 divide-y divide-border">
               <div className="text-xs font-bold text-foreground">Implementation Steps:</div>
               {HYBRID_APPROACH.steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-                >
+                <div key={idx} className="flex items-start gap-3 p-3">
                   <span className="text-xs font-bold text-primary shrink-0 w-4">{idx + 1}</span>
                   <p className="text-xs text-foreground/80">{step}</p>
                 </div>
@@ -364,9 +358,9 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
               </ul>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="text-xs font-bold text-foreground mb-2">TCG TPM PQC Timeline</div>
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {[
                   {
                     year: 'Mar 2026',
@@ -379,10 +373,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                       'PC Client Platform TPM Profile (PTP) 1.07, listed by TCG as 23 March 2026, adds larger data transport to the CRB interface and defines which ML-KEM Endorsement Key certificates are required.',
                   },
                 ].map((item) => (
-                  <div
-                    key={item.event}
-                    className="flex items-start gap-3 bg-background rounded p-2 border border-border"
-                  >
+                  <div key={item.event} className="flex items-start gap-3 p-2">
                     <span className="text-xs font-bold text-primary shrink-0 w-16">
                       {item.year}
                     </span>

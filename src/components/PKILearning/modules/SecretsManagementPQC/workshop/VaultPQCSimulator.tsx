@@ -155,7 +155,7 @@ export const VaultPQCSimulator: React.FC = () => {
         </div>
 
         {/* PQC */}
-        <div className="bg-primary/5 rounded-lg p-5 border border-primary/20">
+        <div className="p-5">
           <div className="type-eyebrow text-primary mb-3">Post-Quantum</div>
           <div className="type-block-title font-mono mb-2">
             {scenario.pqcMechanism.split('(')[0].trim()}
@@ -178,7 +178,7 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Size visualization */}
-      <div className="bg-muted/50 rounded-lg p-5 border border-border">
+      <div className="p-5">
         <div className="text-sm font-bold text-foreground mb-4">Size Comparison</div>
         <div className="space-y-4">
           <div>
@@ -231,7 +231,7 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Description */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="p-4">
         <div className="flex items-start gap-2">
           <Info size={15} className="text-primary shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">{scenario.description}</p>
@@ -251,7 +251,7 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Upgrade Impact */}
-      <div className="bg-muted/50 rounded-lg p-5 border border-border">
+      <div className="p-5">
         <div className="text-sm font-bold text-foreground mb-3">Vault Config Upgrade Impact</div>
         <div className="space-y-3">
           {upgradedAlgo ? (

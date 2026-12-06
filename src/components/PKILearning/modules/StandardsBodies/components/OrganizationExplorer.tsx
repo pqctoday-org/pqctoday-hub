@@ -69,7 +69,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
             href={org.websiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
+            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors shrink-0 max-md:min-h-touch"
           >
             <ExternalLink size={12} />
             Official Site
