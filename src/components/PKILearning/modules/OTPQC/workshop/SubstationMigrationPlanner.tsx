@@ -115,7 +115,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <Factory size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Substation profile</h3>
+          <h3 className="type-block-title">Substation profile</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
@@ -203,7 +203,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <MapPin size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Zone migration priority</h3>
+          <h3 className="type-block-title">Zone migration priority</h3>
         </div>
         <div className="space-y-3">
           {results.map(({ zone, priority, effort, noCryptoToday }, idx) => (
@@ -282,7 +282,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Zap size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Migration summary</h3>
+          <h3 className="type-block-title">Migration summary</h3>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">

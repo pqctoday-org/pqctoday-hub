@@ -86,7 +86,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </p>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Building2 size={16} className="text-primary" /> Organisation
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -170,7 +170,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Map size={16} className="text-primary" /> Roadmap ({ROADMAP_START_YEAR} start)
         </h3>
         <div className="space-y-2">
@@ -237,7 +237,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Calendar size={16} className="text-primary" /> Summary
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
@@ -263,7 +263,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Scale size={16} className="text-primary" /> Regulatory milestones for this sector and
           jurisdiction
         </h3>
@@ -287,7 +287,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
 
       {(topZone || worst) && (
         <div className="glass-panel p-4 text-sm space-y-2">
-          <h3 className="text-sm font-bold text-foreground">From earlier steps</h3>
+          <h3 className="type-block-title">From earlier steps</h3>
           {topZone && (
             <p className="flex items-start gap-2 text-foreground/80">
               <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />

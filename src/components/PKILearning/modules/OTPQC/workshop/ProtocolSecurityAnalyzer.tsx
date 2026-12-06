@@ -298,7 +298,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <KeyRound size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             The real-time primitives, checked against published vectors
           </h3>
         </div>

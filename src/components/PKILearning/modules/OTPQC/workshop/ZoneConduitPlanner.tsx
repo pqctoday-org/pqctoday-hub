@@ -193,7 +193,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Layers size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Zone migration order</h3>
+          <h3 className="type-block-title">Zone migration order</h3>
         </div>
         <div
           className="overflow-x-auto"
@@ -242,7 +242,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <ArrowLeftRight size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Conduits</h3>
+          <h3 className="type-block-title">Conduits</h3>
         </div>
         <div
           className="flex flex-wrap gap-2 mb-3"
