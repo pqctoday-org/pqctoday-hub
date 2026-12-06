@@ -886,7 +886,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     value={row.sunset}
                     onChange={(e) => updateMitigation(idx, { sunset: e.target.value })}
                     aria-label="Suggested sunset date"
-                    title="A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one."
+                    aria-describedby={`sunset-note-${idx}`}
                   />
                   <Button
                     type="button"
@@ -899,6 +899,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     ×
                   </Button>
                 </div>
+                <p id={`sunset-note-${idx}`} className="type-small text-muted-foreground">
+                  A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one.
+                </p>
               </div>
             ))}
           </div>
