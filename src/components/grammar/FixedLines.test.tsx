@@ -74,7 +74,7 @@ describe('fixed lines', () => {
     expect(
       screen.getByText(/About this content: educational — not legal advice\./)
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByText(/About this content: educational — not legal advice\./)).toBeNull()
     unmount()
 
@@ -90,7 +90,7 @@ describe('fixed lines', () => {
   })
   it('notice line supports explicit dismissKey and dismissible={false}', () => {
     const { unmount } = render(<NoticeLine text="Custom note." dismissKey="custom-key-1" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByText('Custom note.')).toBeNull()
     unmount()
 
@@ -99,13 +99,13 @@ describe('fixed lines', () => {
 
     render(<NoticeLine text="Pinned note." dismissible={false} />)
     expect(screen.getByText('Pinned note.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hide notice' })).toBeNull()
   })
   it('notice line calls onDismiss once after the reader dismisses it, and not before', () => {
     const onDismiss = vi.fn()
     render(<NoticeLine text="Release note." dismissKey="release-key-1" onDismiss={onDismiss} />)
     expect(onDismiss).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(onDismiss).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('Release note.')).toBeNull()
   })
@@ -115,7 +115,7 @@ describe('fixed lines', () => {
     main.id = 'main-content'
     document.body.appendChild(main)
     const { unmount } = render(<NoticeLine notA="a compliance verdict" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByText(/not a compliance verdict\./)).toBeNull()
     expect(document.activeElement).toBe(main)
     unmount()
@@ -129,7 +129,7 @@ describe('fixed lines', () => {
     // A JSX notice with no key cannot be remembered, so it offers no dismiss button.
     render(<NoticeLine text={<span>Rich note.</span>} />)
     expect(screen.getByText('Rich note.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hide notice' })).toBeNull()
     main.remove()
     window.history.pushState({}, '', '/')
   })

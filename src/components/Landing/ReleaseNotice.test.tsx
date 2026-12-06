@@ -55,7 +55,7 @@ describe('Home release notice (the retired What’s New pop-up)', () => {
     expect(screen.getByTestId('release-notice')).toHaveTextContent(
       `Updated to ${releaseLabel(version)}`
     )
-    await user.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    await user.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(useVersionStore.getState().lastSeenVersion).toBe(version)
     expect(useVersionStore.getState().isFirstVisit).toBe(false)
   })
@@ -77,7 +77,7 @@ describe('Home release notice (the retired What’s New pop-up)', () => {
   it('dismissing the line hides it and marks the release seen', async () => {
     const user = userEvent.setup()
     renderHome()
-    await user.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    await user.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByTestId('release-notice')).not.toBeInTheDocument()
     expect(useVersionStore.getState().lastSeenVersion).toBe(version)
   })
