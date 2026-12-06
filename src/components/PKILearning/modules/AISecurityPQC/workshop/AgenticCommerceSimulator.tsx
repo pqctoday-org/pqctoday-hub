@@ -232,11 +232,11 @@ export const AgenticCommerceSimulator: React.FC = () => {
         {/* Summary */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div>
-            <p className="text-2xl font-bold text-foreground">{latencyStats.classical}ms</p>
+            <p className="type-stat text-foreground">{latencyStats.classical}ms</p>
             <p className="text-xs text-muted-foreground">Classical Total</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-primary">{latencyStats.pqc}ms</p>
+            <p className="type-stat text-primary">{latencyStats.pqc}ms</p>
             <p className="text-xs text-muted-foreground">PQC Total</p>
           </div>
           <div>

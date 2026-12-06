@@ -105,7 +105,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               Model estimate
             </div>
             <h3 className="type-block-title">Signature load + verify</h3>
-            <div className="text-4xl font-mono text-primary font-bold">
+            <div className="type-stat font-mono text-primary ">
               {totalBootDelayMs.toFixed(2)} ms
             </div>
 

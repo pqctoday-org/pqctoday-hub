@@ -307,7 +307,7 @@ export const SizeComparison: React.FC = () => {
       {/* Reduction badges */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="text-center bg-success/10 rounded-lg p-4 border border-success/30">
-          <span className="text-3xl font-bold text-success">
+          <span className="type-stat text-success">
             {describeSizeChange(breakdown.reductionPercent).text}
           </span>
           <div className="text-sm text-muted-foreground mt-1">
@@ -315,7 +315,7 @@ export const SizeComparison: React.FC = () => {
           </div>
         </div>
         <div className="text-center bg-primary/10 rounded-lg p-4 border border-primary/30">
-          <span className="text-3xl font-bold text-primary">
+          <span className="type-stat text-primary">
             {describeSizeChange(breakdown.landmarkReductionPercent).text}
           </span>
           <div className="text-sm text-muted-foreground mt-1">Landmark MTC ({algo.shortName})</div>

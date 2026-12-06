@@ -142,19 +142,19 @@ export const FipsValidationTracker: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-success">{stats.active}</div>
+          <div className="type-stat text-success">{stats.active}</div>
           <div className="text-xs text-muted-foreground">Active Certs</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-warning">{stats.pending}</div>
+          <div className="type-stat text-warning">{stats.pending}</div>
           <div className="text-xs text-muted-foreground">Pending</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-muted-foreground">{stats.planned}</div>
+          <div className="type-stat text-muted-foreground">{stats.planned}</div>
           <div className="text-xs text-muted-foreground">Planned</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-primary">
+          <div className="type-block-title text-primary">
             {stats.topAlgorithm ? stats.topAlgorithm[0] : 'N/A'}
           </div>
           <div className="text-xs text-muted-foreground">

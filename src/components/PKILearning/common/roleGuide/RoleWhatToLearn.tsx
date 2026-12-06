@@ -85,7 +85,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
             <BarChart3 size={18} className="text-primary" />
             Learning Self-Check
           </h3>
-          <span className="text-2xl font-bold text-primary">{gapSummary.percentage}%</span>
+          <span className="type-stat text-primary">{gapSummary.percentage}%</span>
         </div>
         <div className="w-full h-3 bg-muted rounded-full overflow-hidden mb-2">
           <div

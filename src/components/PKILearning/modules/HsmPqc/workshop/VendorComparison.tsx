@@ -74,11 +74,11 @@ export const VendorComparison: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.total}</div>
+          <div className="type-stat text-foreground">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Vendors</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-success">{stats.listedAvailable}</div>
+          <div className="type-stat text-success">{stats.listedAvailable}</div>
           <div className="text-xs text-muted-foreground">Listed as available</div>
         </div>
       </div>
@@ -202,7 +202,7 @@ export const VendorComparison: React.FC = () => {
               <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <h5 className="font-bold text-foreground mb-2">Specifications</h5>
+                    <h4 className="type-block-title mb-2">Specifications</h4>
                     <div className="space-y-1">
                       <div>
                         <span className="text-muted-foreground">Firmware:</span>{' '}
@@ -230,7 +230,7 @@ export const VendorComparison: React.FC = () => {
                   </div>
                   <HsmCapabilityEvidence softwareName={vendor.catalogName} />
                   <div>
-                    <h5 className="font-bold text-foreground mb-2">Available algorithm families</h5>
+                    <h4 className="type-block-title mb-2">Available algorithm families</h4>
                     <div className="flex flex-wrap gap-1">
                       {vendor.supportedPQCAlgorithms.map((alg) => (
                         <span
@@ -243,10 +243,10 @@ export const VendorComparison: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <h5 className="font-bold text-foreground mb-2">
+                    <h4 className="type-block-title mb-2">
                       <Shield size={12} className="inline mr-1" />
                       Side-channel topics to investigate
-                    </h5>
+                    </h4>
                     <p className="text-muted-foreground">
                       These are review topics, not verified countermeasures for this product.
                     </p>
@@ -259,7 +259,7 @@ export const VendorComparison: React.FC = () => {
                     </ul>
                   </div>
                   <div>
-                    <h5 className="font-bold text-foreground mb-2">Notes</h5>
+                    <h4 className="type-block-title mb-2">Notes</h4>
                     <p className="text-muted-foreground">{vendor.notes}</p>
                   </div>
                 </div>

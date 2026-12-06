@@ -1005,7 +1005,7 @@ export const CutoffsScreen: FC<{
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Repetition Count Test (§4.4.1)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-rct">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-rct">
             C = {cutoffs.rct}
           </p>
           <p className="text-sm text-muted-foreground mb-2">
@@ -1019,7 +1019,7 @@ export const CutoffsScreen: FC<{
         </div>
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Adaptive Proportion Test (§4.4.2)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-apt">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-apt">
             C = {cutoffs.apt}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               in W = {cutoffs.aptWindow}

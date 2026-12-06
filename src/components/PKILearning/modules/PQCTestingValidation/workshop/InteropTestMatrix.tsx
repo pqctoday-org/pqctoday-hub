@@ -110,7 +110,7 @@ export const InteropTestMatrix: React.FC = () => {
           const cfg = STATUS_CONFIG[s]
           return (
             <div key={s} className={`p-2.5 rounded-lg border text-center ${cfg.cls}`}>
-              <div className="text-xl font-bold tabular-nums">{countStatus(s)}</div>
+              <div className="type-stat tabular-nums">{countStatus(s)}</div>
               <div className="text-[10px] font-medium">{cfg.label}</div>
             </div>
           )

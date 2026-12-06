@@ -183,19 +183,19 @@ export const ESVWalkthroughDemo: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-                <span className="text-2xl font-bold text-primary block">1,000,000</span>
+                <span className="type-stat text-primary block">1,000,000</span>
                 <span className="text-xs text-muted-foreground">
                   sequential raw samples, at least (SP 800-90B &sect;3.1.1 item 1)
                 </span>
               </div>
               <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-                <span className="text-2xl font-bold text-primary block">1,000 &times; 1,000</span>
+                <span className="type-stat text-primary block">1,000 &times; 1,000</span>
                 <span className="text-xs text-muted-foreground">
                   restart matrix: 1,000 restarts, 1,000 samples each (&sect;3.1.1 item 3)
                 </span>
               </div>
               <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-                <span className="text-2xl font-bold text-primary block">&le; 256</span>
+                <span className="type-stat text-primary block">&le; 256</span>
                 <span className="text-xs text-muted-foreground">
                   symbols: larger alphabets are reduced before estimation (&sect;3.1.3, &sect;6.4)
                 </span>
