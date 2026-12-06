@@ -70,7 +70,10 @@ export const ComplianceStrategyExercises: React.FC<ComplianceStrategyExercisesPr
         </p>
         <div className="space-y-4">
           {EXERCISES.map((exercise, idx) => (
-            <div key={exercise.id} className="glass-panel p-5 space-y-3">
+            <div
+              key={exercise.id}
+              className="rounded-lg border border-border bg-card p-5 space-y-3"
+            >
               <h3 className="type-block-title">
                 <span className="text-primary mr-2">{idx + 1}.</span>
                 {exercise.title}
