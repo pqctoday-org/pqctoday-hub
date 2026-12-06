@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSyncedToolParam } from '../toolFrame/toolAddress'
-import { RoleButton, verbLabel } from '@/components/grammar'
+import { Expander, RoleButton, verbLabel } from '@/components/grammar'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -4214,18 +4214,25 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             </div>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') && (
-            <label
-              className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer select-none"
-              title="HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation, KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer (Cross-Origin Isolation). Disable to run charon with its built-in software crypto instead."
-            >
-              <input
-                type="checkbox"
-                checked={rpcMode}
-                onChange={(e) => setRpcMode(e.target.checked)}
-                className="accent-primary"
-              />
-              Route crypto through main-thread HSM
-            </label>
+            <div className="flex flex-col gap-0.5">
+              <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rpcMode}
+                  onChange={(e) => setRpcMode(e.target.checked)}
+                  className="accent-primary"
+                />
+                Route crypto through main-thread HSM
+              </label>
+              <Expander compact title="What this means">
+                HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the
+                main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation,
+                KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread
+                HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer
+                (Cross-Origin Isolation). Disable to run charon with its built-in software crypto
+                instead.
+              </Expander>
+            </div>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
             <div className="flex items-center gap-2 flex-wrap">
