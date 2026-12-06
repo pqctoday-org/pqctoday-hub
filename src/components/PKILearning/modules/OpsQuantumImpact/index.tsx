@@ -61,9 +61,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">
-          Operational Infrastructure Exposure Checklist
-        </h3>
+        <h3 className="type-block-title">Operational Infrastructure Exposure Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your operational environment. Your score reflects
           how much of your infrastructure is directly in the path of PQC migration work.
@@ -132,7 +130,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Ops Exercises</h2>
+        <h2 className="type-section-title mb-2">Ops Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these operations-focused scenarios. Each
           exercise includes a concise decision checklist for what to verify in your own production
@@ -142,7 +140,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
           {OPS_QUANTUM_EXERCISES.map((exercise, idx) => (
             <div key={idx} className="glass-panel p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+                <h3 className="type-block-title">{exercise.title}</h3>
                 <Button
                   variant="outline"
                   size="sm"
