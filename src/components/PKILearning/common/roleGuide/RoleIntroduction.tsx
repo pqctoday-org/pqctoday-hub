@@ -127,7 +127,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
         <div className="grid md:grid-cols-2 gap-4">
           {data.knowledgeDomains.map((domain) => (
             <div key={domain.name} className="p-4 rounded-lg border border-border bg-muted/20">
-              <h4 className="font-semibold text-foreground mb-1">{domain.name}</h4>
+              <h4 className="type-block-title mb-1">{domain.name}</h4>
               <p className="text-sm text-muted-foreground mb-3">{domain.description}</p>
               <div className="flex flex-wrap gap-1.5">
                 {domain.modules.map((mod) => (

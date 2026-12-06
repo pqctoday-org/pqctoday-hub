@@ -154,7 +154,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
         {scenarios.map((scenario, index) => (
           <div key={scenario.id} className="glass-panel p-6 space-y-3">
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-bold text-foreground">
+              <h3 className="type-block-title">
                 {index + 1}. {scenario.title}
               </h3>
               <span

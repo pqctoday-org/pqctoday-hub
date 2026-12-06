@@ -678,7 +678,7 @@ export const EntropyEvidenceLab: FC = () => {
             </p>
             {noteDrafts.map((draft, index) => (
               <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
-                <h4>
+                <h4 className="type-block-title">
                   {draft.title} — {draft.track ?? 'Track not selected'}
                 </h4>
                 <p className="break-all text-xs">

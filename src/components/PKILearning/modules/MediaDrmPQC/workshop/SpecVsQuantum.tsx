@@ -46,7 +46,7 @@ export const SpecVsQuantum = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4" aria-live="polite">
-        <h4 className="font-semibold">
+        <h4 className="type-block-title">
           {e.name}: {e.edition}
         </h4>
         <div className="grid gap-4 sm:grid-cols-2">

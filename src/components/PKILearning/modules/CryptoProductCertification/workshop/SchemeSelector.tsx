@@ -101,7 +101,7 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* Part A */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-a">
-        <h4 id="selector-part-a" className="font-semibold text-foreground">
+        <h4 id="selector-part-a" className="type-block-title">
           Part A — Customer applicability
         </h4>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -171,7 +171,7 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
       {/* Part B */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-b">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h4 id="selector-part-b" className="font-semibold text-foreground">
+          <h4 id="selector-part-b" className="type-block-title">
             Part B — Match each claim to the record that can answer it
           </h4>
           <div className="flex flex-wrap gap-2">

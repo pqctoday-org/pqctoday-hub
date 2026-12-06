@@ -293,7 +293,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-foreground">{layer.name}</h3>
+                        <h3 className="type-block-title">{layer.name}</h3>
                         <span className="text-xs text-muted-foreground font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
                           {layer.depthLabel}
                         </span>

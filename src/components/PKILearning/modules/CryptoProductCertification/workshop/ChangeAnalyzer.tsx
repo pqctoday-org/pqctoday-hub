@@ -58,7 +58,7 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
       </section>
 
       <section className="glass-panel space-y-4 p-5" aria-labelledby="change-title">
-        <h4 id="change-title" className="font-semibold text-foreground">
+        <h4 id="change-title" className="type-block-title">
           {change.label}
         </h4>
         <p className="text-sm text-foreground/85">{change.detail}</p>

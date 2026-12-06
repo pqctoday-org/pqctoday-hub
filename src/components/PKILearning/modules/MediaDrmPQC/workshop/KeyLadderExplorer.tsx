@@ -123,7 +123,7 @@ export const KeyLadderExplorer = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3" aria-live="polite">
-        <h4 className="font-semibold">{selected.name}</h4>
+        <h4 className="type-block-title">{selected.name}</h4>
         <p className="text-sm text-muted-foreground">{selected.what}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="p-3 rounded-lg bg-muted/50 border border-border">

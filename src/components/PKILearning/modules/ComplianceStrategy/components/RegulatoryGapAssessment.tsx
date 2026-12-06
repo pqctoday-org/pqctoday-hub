@@ -103,7 +103,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
         aria-label="Fictional records-service assessment"
         className="glass-panel p-4 space-y-4"
       >
-        <h4 className="font-semibold">Fictional records-service assessment</h4>
+        <h4 className="type-block-title">Fictional records-service assessment</h4>
         <p className="text-sm text-muted-foreground">
           Editable case answers establish only this teaching scenario’s results, not legal
           compliance or deployed controls. Jurisdiction selection does not supply answers. Use your
@@ -153,7 +153,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
               aria-label={topic.title}
               className="rounded-lg border border-border p-3 space-y-2 min-w-0"
             >
-              <h5 className="font-semibold">{topic.title}</h5>
+              <h5 className="type-block-title">{topic.title}</h5>
               <p className="text-sm">{topic.question}</p>
               <p className="text-xs text-muted-foreground">Fictional fact: {topic.fact}</p>
               <div className="flex flex-wrap gap-3">
@@ -238,7 +238,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
             <div key={jf.jurisdictionId} className="glass-panel p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h5 className="font-semibold text-foreground">{jf.jurisdictionLabel}</h5>
+                  <h5 className="type-block-title">{jf.jurisdictionLabel}</h5>
                   <p className="text-xs text-muted-foreground">Primary: {jf.primaryFramework}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

@@ -125,7 +125,7 @@ export function FormatChooser() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileText size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">CycloneDX vs SPDX for a CBOM</h3>
+          <h3 className="type-block-title">CycloneDX vs SPDX for a CBOM</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Render a real asset in both formats. SPDX 3.0.1 has no cryptography model — the crypto

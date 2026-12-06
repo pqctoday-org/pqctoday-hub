@@ -39,7 +39,7 @@ export function AlgorithmNormalizer() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <Search size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Resolve a messy identifier</h3>
+          <h3 className="type-block-title">Resolve a messy identifier</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Paste an identifier the way a real tool would report it, or pick one below.

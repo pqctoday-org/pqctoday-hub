@@ -125,7 +125,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to test the concepts?</h3>
+            <h3 className="type-block-title">Ready to test the concepts?</h3>
             <p className="text-sm text-muted-foreground">
               Start with noise, encoding and circuit design. The advanced path then follows HSM
               custody, controlled decryption, rotation and shared decryption.

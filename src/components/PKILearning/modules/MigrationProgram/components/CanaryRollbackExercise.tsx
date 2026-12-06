@@ -18,7 +18,7 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
       aria-labelledby={id}
       className={hideHeading ? 'space-y-3' : 'space-y-3 rounded-lg border border-border p-4'}
     >
-      <h3 id={id} className={hideHeading ? 'sr-only' : 'font-semibold'}>
+      <h3 id={id} className={hideHeading ? 'sr-only' : 'type-block-title'}>
         Decide whether to roll back the canary
       </h3>
       <p className="text-sm text-muted-foreground">

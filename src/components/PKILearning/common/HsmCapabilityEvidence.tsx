@@ -6,7 +6,7 @@ export function HsmCapabilityEvidence({ softwareName }: { softwareName?: string 
   const facts = getHsmFactsForSoftware(softwareName)
   return (
     <section aria-label="HSM algorithm evidence" className="space-y-3 text-sm">
-      <h5 className="font-bold text-foreground">Algorithm availability and validation evidence</h5>
+      <h4 className="type-block-title">Algorithm availability and validation evidence</h4>
       <p className="text-muted-foreground">
         Availability does not establish certification. These family-level records do not establish
         support for every parameter set, firmware or operating environment. Check the source for the

@@ -90,7 +90,7 @@ export function CbomVerify() {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4">
-        <h3 className="mb-1 font-semibold text-foreground">Run a sample algorithm-name rule</h3>
+        <h3 className="type-block-title mb-1">Run a sample algorithm-name rule</h3>
         <p className="text-sm text-muted-foreground">
           Match name patterns in the {SAMPLE_INVENTORY.length}-asset sample. Results are rule
           accepted / rejected / out of scope / unknown, not safety or compliance verdicts. This
@@ -121,7 +121,7 @@ export function CbomVerify() {
         <>
           <div className="glass-panel p-4">
             <div className="mb-3 space-y-2 text-xs text-muted-foreground">
-              <h4 className="font-semibold text-foreground">Declared-component policy examples</h4>
+              <h4 className="type-block-title">Declared-component policy examples</h4>
               <p>
                 These separate fictional declarations exercise the existing pure-PQC policy: the
                 normal policy accepts pure PQC and classical/PQC hybrids; strict rejects hybrids. A

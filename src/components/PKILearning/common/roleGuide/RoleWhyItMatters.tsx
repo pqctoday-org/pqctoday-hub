@@ -94,7 +94,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {practiceResources.map((resource) => (
               <article key={resource.href} className="glass-panel space-y-2 p-4">
-                <h4 className="font-semibold">
+                <h4 className="type-block-title">
                   <Link to={resource.href} className="text-primary underline underline-offset-2">
                     {resource.label}
                   </Link>

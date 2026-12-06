@@ -16,7 +16,7 @@ export function SignedMxExercise() {
   }
   return (
     <section className="glass-panel p-4 space-y-3">
-      <h4 className="font-semibold">Validate a signed MX answer</h4>
+      <h4 className="type-block-title">Validate a signed MX answer</h4>
       <p>
         Predict whether the resolver can authenticate the answer, needs TCP, or should reject it.
         The browser verifies the published ML-DSA-44 signature for{' '}
