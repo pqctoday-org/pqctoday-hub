@@ -44,7 +44,7 @@ const Step1ThreeRoles: React.FC = () => (
           The PQC transition involves three fundamentally different types of organizations, each
           playing a distinct role. Confusing them is a common source of compliance mistakes.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="p-4">
           <p className="text-sm italic text-foreground/90">
             Think of it like building construction: <strong>standardization bodies</strong> write
             the building codes (what materials are safe), <strong>certification bodies</strong> are
@@ -55,7 +55,7 @@ const Step1ThreeRoles: React.FC = () => (
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <BookOpen size={18} className="text-primary" />
               <span className="font-bold text-foreground">Standardization Bodies</span>
@@ -78,7 +78,7 @@ const Step1ThreeRoles: React.FC = () => (
               <div>&bull; ISO/IEC → International Standards</div>
             </div>
           </div>
-          <div className="bg-secondary/5 rounded-lg p-4 border border-secondary/20">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <FileCheck size={18} className="text-secondary" />
               <span className="font-bold text-foreground">Certification Bodies</span>
@@ -106,7 +106,7 @@ const Step1ThreeRoles: React.FC = () => (
               </div>
             </div>
           </div>
-          <div className="bg-status-warning/5 rounded-lg p-4 border border-status-warning/20">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <Scale size={18} className="text-status-warning" />
               <span className="font-bold text-foreground">Compliance Frameworks</span>
@@ -201,7 +201,7 @@ const Step1ThreeRoles: React.FC = () => (
             )
           )}
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mt-2">
+        <div className="p-3 mt-2">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Key insight:</strong> You can <em>comply with</em> a
             framework, be <em>certified against</em> a standard, and the standard body{' '}
@@ -234,7 +234,7 @@ const Step2GovVsNonGov: React.FC = () => (
           binds, once an instrument makes it so.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-1">
               A government guideline that is voluntary
             </div>
@@ -246,7 +246,7 @@ const Step2GovVsNonGov: React.FC = () => (
               requirement beyond national security systems.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-1">
               A private standard that an instrument incorporates
             </div>
@@ -260,7 +260,7 @@ const Step2GovVsNonGov: React.FC = () => (
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <Shield size={16} className="text-primary" />
               <span className="font-semibold text-foreground">Governmental Bodies</span>
@@ -271,7 +271,7 @@ const Step2GovVsNonGov: React.FC = () => (
               guidance (for example BSI TR-02102-1 recommendations). The force comes from the
               instrument and its stated perimeter, not from the issuer being a government.
             </p>
-            <div className="space-y-2 text-xs">
+            <div className="divide-y divide-border text-xs">
               {[
                 { body: 'NIST', role: 'US: PQC algorithm standardization (FIPS)', region: '🇺🇸' },
                 { body: 'NSA', role: 'US: CNSA 2.0 mandate for NSS', region: '🇺🇸' },
@@ -295,7 +295,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 },
                 { body: 'OSCCA/NGCC', role: 'China: SM algorithm mandate', region: '🇨🇳' },
               ].map((item) => (
-                <div key={item.body} className="flex items-start gap-2 bg-muted/50 rounded p-2">
+                <div key={item.body} className="flex items-start gap-2 py-3">
                   <span className="shrink-0">{item.region}</span>
                   <div>
                     <span className="font-medium text-foreground">{item.body}</span>
@@ -305,7 +305,7 @@ const Step2GovVsNonGov: React.FC = () => (
               ))}
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <Network size={16} className="text-secondary" />
               <span className="font-semibold text-foreground">
@@ -318,7 +318,7 @@ const Step2GovVsNonGov: React.FC = () => (
               that incorporates them (for example FIPS 140-3 incorporating ISO/IEC 19790). Anyone
               can contribute; consensus drives output.
             </p>
-            <div className="space-y-2 text-xs">
+            <div className="divide-y divide-border text-xs">
               {[
                 {
                   body: 'ISO/IEC JTC 1/SC 27',
@@ -336,7 +336,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 { body: 'OASIS', role: 'PKCS#11 v3.2 (HSM PQC support)' },
                 { body: 'W3C', role: 'Web standards (relevant for EUDI Wallet formats)' },
               ].map((item) => (
-                <div key={item.body} className="bg-muted/50 rounded p-2">
+                <div key={item.body} className="py-3">
                   <span className="font-medium text-foreground">{item.body}</span>
                   <span className="text-muted-foreground"> — {item.role}</span>
                 </div>
@@ -359,8 +359,8 @@ const Step2GovVsNonGov: React.FC = () => (
           Governments can mandate nationally-specific algorithms that differ from NIST standards.
           This creates interoperability challenges for multinational organizations.
         </p>
-        <div className="space-y-3">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="divide-y divide-border">
+          <div className="py-3">
             <div className="text-sm font-bold text-foreground mb-1">
               🇨🇳 China — OSCCA/NGCC: SM Algorithms
             </div>
@@ -369,7 +369,7 @@ const Step2GovVsNonGov: React.FC = () => (
               SM2 (asymmetric), SM3 (hash), and SM4 (symmetric) algorithms for regulated sectors.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="py-3">
             <div className="text-sm font-bold text-foreground mb-1">
               🇰🇷 Korea — NIS / NSR: KpqC Algorithms
             </div>
@@ -385,7 +385,7 @@ const Step2GovVsNonGov: React.FC = () => (
               alongside FIPS 203/204/205.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="py-3">
             <div className="text-sm font-bold text-foreground mb-1">
               🌍 Practical Impact for Multinationals
             </div>
@@ -446,7 +446,7 @@ const Step3GlobalRegional: React.FC = () => (
               members: `${THREEGPP_MEMBERSHIP.summary} (${THREEGPP_MEMBERSHIP.source}, read ${THREEGPP_MEMBERSHIP.readOn})`,
             },
           ].map((item) => (
-            <div key={item.name} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={item.name} className="p-3">
               <div className="font-semibold text-sm text-foreground mb-1">{item.name}</div>
               <div className="text-xs text-muted-foreground space-y-1">
                 <div>
@@ -472,7 +472,7 @@ const Step3GlobalRegional: React.FC = () => (
         </div>
         <h2 className="type-section-title">Regional Landscape</h2>
       </div>
-      <div className="space-y-3 text-sm text-foreground/80">
+      <div className="divide-y divide-border text-sm text-foreground/80">
         {[
           {
             flag: '🇺🇸',
@@ -520,7 +520,7 @@ const Step3GlobalRegional: React.FC = () => (
             ],
           },
         ].map((item) => (
-          <div key={item.region} className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div key={item.region} className="py-3">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-lg">{item.flag}</span>
               <span className="font-bold text-foreground">{item.region}</span>
@@ -532,7 +532,7 @@ const Step3GlobalRegional: React.FC = () => (
             </ul>
           </div>
         ))}
-        <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+        <div className="py-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Practical guidance:</strong> For most products,
             start with <strong>NIST FIPS 203/204/205</strong> (US procurement), add{' '}
@@ -689,7 +689,7 @@ const Step4AppPagesGuide: React.FC = () => (
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">Also shown:</strong> CC certification badges
               (Common Criteria CCRA / EUCC) and CAVP algorithm validation (algorithm-level, below
@@ -717,7 +717,7 @@ const Step4AppPagesGuide: React.FC = () => (
             The Full Standards → Certification → Compliance Pipeline
           </h2>
         </div>
-        <div className="space-y-3 text-sm text-foreground/80">
+        <div className="divide-y divide-border text-sm text-foreground/80">
           <p>
             Here is how NIST IR 8547, CMVP, and CNSA 2.0 work together in a single procurement
             scenario:
@@ -754,7 +754,7 @@ const Step4AppPagesGuide: React.FC = () => (
               desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
             },
           ].map((step) => (
-            <div key={step.n} className="flex gap-3 bg-muted/50 rounded-lg p-3">
+            <div key={step.n} className="flex gap-3 py-3">
               <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                 {step.n}
               </div>
@@ -800,7 +800,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             algorithm is used in specific protocols. Both are standards bodies, but with different
             domains of authority.
           </p>
-          <div className="space-y-3">
+          <div className="divide-y divide-border">
             {[
               {
                 wg: 'PQUIP (Post-Quantum Use in Protocols)',
@@ -831,7 +831,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 output: 'Hybrid ML-KEM/X25519 key exchange for SSH protocol.',
               },
             ].map((item) => (
-              <div key={item.wg} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={item.wg} className="py-3">
                 <div className="font-semibold text-sm text-foreground">{item.wg}</div>
                 <div className="text-xs text-primary mb-1">{item.role}</div>
                 <p className="text-xs text-muted-foreground">{item.output}</p>
@@ -850,7 +850,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <h2 className="type-section-title">Reading the Standards Landscape</h2>
         </div>
-        <div className="space-y-3 text-sm text-foreground/80">
+        <div className="divide-y divide-border text-sm text-foreground/80">
           <p>A quick reference for interpreting standard citations:</p>
           {[
             {
@@ -884,7 +884,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 'The EU Common Criteria-based certification scheme, set up by Commission Implementing Regulation (EU) 2024/482; certificates are issued by accredited certification bodies, supervised by national cybersecurity certification authorities; ENISA supports the scheme and publishes the certificates and supporting documents; the Regulation applies in all EU Member States.',
             },
           ].map((item) => (
-            <div key={item.when} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={item.when} className="py-3">
               <div className="font-semibold text-xs text-primary mb-1">{item.when}</div>
               <p className="text-xs text-muted-foreground">{item.meaning}</p>
             </div>
@@ -904,7 +904,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>Apply what you learned in 5 interactive workshop steps:</p>
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {[
               {
                 n: 1,
@@ -937,7 +937,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 d: '5 scored workplace scenarios with detailed explanations after each submission.',
               },
             ].map((step) => (
-              <div key={step.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+              <div key={step.n} className="flex items-start gap-3 py-3">
                 <span className="text-xl shrink-0">{step.icon}</span>
                 <div>
                   <div className="text-sm font-medium text-foreground">

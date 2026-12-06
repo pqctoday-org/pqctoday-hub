@@ -279,12 +279,9 @@ export const SecretsArchitectureMapper: React.FC = () => {
                 <div className="text-sm font-bold text-foreground mb-2">
                   Prioritized Migration Actions
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 divide-y divide-border">
                   {priorityActions.map((cat, idx) => (
-                    <div
-                      key={cat.id}
-                      className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-                    >
+                    <div key={cat.id} className="flex items-start gap-3 p-3">
                       <span
                         className={`type-chip px-1.5 py-0.5 rounded border shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
                       >

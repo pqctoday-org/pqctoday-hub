@@ -143,7 +143,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                     onOpenChange={(open) => setExpandedKey(open ? keyType.id : null)}
                     title={
                       <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
-                        <div
+                        <span
                           className={`p-2 rounded-lg shrink-0 mt-0.5 ${
                             keyType.quantumVulnerable
                               ? 'bg-status-error/10'
@@ -163,10 +163,10 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                               aria-label="Quantum safe"
                             />
                           )}
-                        </div>
+                        </span>
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <span className="flex-1 min-w-0">
+                          <span className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-bold text-foreground">
                               {keyType.fullName}
                             </span>
@@ -180,16 +180,16 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                                 {analysis.risk} risk
                               </span>
                             )}
-                          </div>
-                          <div className="flex items-center gap-4 mt-1 flex-wrap">
+                          </span>
+                          <span className="flex items-center gap-4 mt-1 flex-wrap">
                             <span className="type-small text-muted-foreground">
                               Owner: {keyType.owner}
                             </span>
                             <span className="type-small text-muted-foreground">
                               Current: {keyType.currentAlgorithm}
                             </span>
-                          </div>
-                        </div>
+                          </span>
+                        </span>
                       </span>
                     }
                   >
@@ -209,7 +209,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                               Size: {keyType.typicalSize}
                             </div>
                           </div>
-                          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+                          <div className="p-3">
                             <div className="type-small font-bold text-primary mb-1">
                               {keyType.id === 'dbx' ? 'Review action' : 'Target (PQC)'}
                             </div>
@@ -235,7 +235,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                               {analysis.risk.toUpperCase()} RISK — {analysis.effort}
                             </div>
                             <p className="text-xs text-foreground/80 mb-2">{analysis.finding}</p>
-                            <div className="bg-background/60 rounded p-2">
+                            <div className="p-2">
                               <div className="type-small font-bold text-primary mb-1">
                                 PQC Action Required:
                               </div>
@@ -277,13 +277,13 @@ export const SecureBootChainAnalyzer: React.FC = () => {
             <h4 className="type-block-title">db Storage Size Impact</h4>
           </div>
           <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+            <div className="p-3 text-center">
               <div className="type-stat text-status-error">0.8 KB</div>
               <div className="type-small text-muted-foreground">
                 Minimal RSA-2048 cert in db (809 B)
               </div>
             </div>
-            <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
+            <div className="p-3 text-center">
               <div className="type-stat text-primary">5.5 KB</div>
               <div className="type-small text-muted-foreground">
                 Minimal ML-DSA-65 cert in db (5,538 B)
@@ -301,14 +301,11 @@ export const SecureBootChainAnalyzer: React.FC = () => {
       {/* Boot Chain Stages */}
       <div className="glass-panel p-6">
         <h4 className="type-block-title mb-4">Boot Chain: Signing Surfaces</h4>
-        <div className="space-y-3">
+        <div className="space-y-3 divide-y divide-border">
           {BOOT_CHAIN_STAGES.map((stage) => {
             const isExpanded = expandedStage === stage.id
             return (
-              <div
-                key={stage.id}
-                className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-              >
+              <div key={stage.id} className="overflow-hidden">
                 <Expander
                   className="px-4 border-b-0"
                   open={isExpanded}
@@ -318,19 +315,19 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                       <span className="text-xs font-bold text-muted-foreground w-6 text-center shrink-0">
                         {stage.order + 1}
                       </span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-medium text-foreground">{stage.name}</span>
                           <span
                             className={`type-chip px-1.5 py-0.5 rounded border capitalize ${PRIORITY_COLOR[stage.forgeryUrgency]} border-current/30`}
                           >
                             {stage.forgeryUrgency} migration urgency
                           </span>
-                        </div>
-                        <div className="type-small text-muted-foreground mt-0.5">
+                        </span>
+                        <span className="block type-small text-muted-foreground mt-0.5">
                           {stage.currentAlgorithm}
-                        </div>
-                      </div>
+                        </span>
+                      </span>
                     </span>
                   }
                 >
@@ -338,13 +335,13 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                     <div className="pb-4 border-t border-border/50 pt-3 space-y-2">
                       <p className="text-xs text-foreground/80">{stage.description}</p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div className="bg-background rounded p-2 border border-border">
+                        <div className="p-2">
                           <div className="type-small font-bold text-muted-foreground mb-1">
                             Signing Key
                           </div>
                           <div className="text-xs text-foreground">{stage.signingKey}</div>
                         </div>
-                        <div className="bg-primary/5 rounded p-2 border border-primary/20">
+                        <div className="p-2">
                           <div className="type-small font-bold text-primary mb-1">PQC Status</div>
                           <div className="text-xs text-foreground/80">{stage.pqcStatus}</div>
                         </div>

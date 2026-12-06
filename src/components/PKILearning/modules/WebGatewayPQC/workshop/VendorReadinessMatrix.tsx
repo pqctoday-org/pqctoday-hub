@@ -315,12 +315,12 @@ export const VendorReadinessMatrix: React.FC = () => {
             <p className="text-xs text-muted-foreground">
               Priority: internet-facing first, then by traffic volume, then FIPS requirements.
             </p>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {migrationSequence.map((v, idx) => {
                 const statusInfo = STATUS_STYLES[v.pqcStatus]
                 const StatusIcon = statusInfo.icon
                 return (
-                  <div key={v.id} className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
+                  <div key={v.id} className="flex items-center gap-3 py-3">
                     <span className="text-sm font-bold text-primary w-6 text-center">
                       {idx + 1}
                     </span>

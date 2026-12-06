@@ -62,7 +62,7 @@ export const VerificationClosureExercises: FC<Props> = ({ onNavigateToWorkshop }
           </span>
         </div>
         <p className="text-sm text-foreground/90">{ex.prompt}</p>
-        <div className="bg-muted/40 rounded-lg p-3 border border-border">
+        <div className="p-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">GRC decision &amp; evidence check:</strong>{' '}
             {ex.evidenceCheck}

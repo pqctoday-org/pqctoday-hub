@@ -147,7 +147,7 @@ function renderPqcBadge(support: string) {
   }
   return (
     <span
-      className={`inline-flex items-center type-small px-1.5 py-0.5 rounded-full border ${badgeClass}`}
+      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>
@@ -159,7 +159,7 @@ function hybridBadge(item: SoftwareItem): React.ReactNode {
   const level = hybridSupportLevel(item)
   if (level !== 'yes' && level !== 'partial') return undefined
   return (
-    <span className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+    <span className="inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
       <GitMerge size={9} /> {level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
     </span>
   )
@@ -940,13 +940,13 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
     setExpanded((cur) => (cur?.productId === item.productId ? null : item))
 
   return (
-    <div className="rounded-md border border-border bg-muted/30 p-2">
+    <div className="py-2 border-b border-border/50 last:border-b-0">
       <div className="flex items-center gap-2 flex-wrap">
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-auto p-0 text-sm font-medium text-foreground hover:text-primary hover:underline"
+          className="h-auto max-md:min-h-touch p-0 text-sm font-medium text-foreground hover:text-primary hover:underline"
           aria-expanded={expanded?.productId === rel.provider.productId}
           onClick={() => toggle(rel.provider)}
         >
@@ -966,7 +966,7 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
             key={d.productId}
             size="sm"
             aria-expanded={expanded?.productId === d.productId}
-            className={`whitespace-normal text-left h-auto rounded-full px-2 py-0.5 max-md:py-1.5 text-xs font-normal ${
+            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-chip ${
               expanded?.productId === d.productId
                 ? 'border-primary text-primary bg-background'
                 : 'border-border text-muted-foreground bg-background'
@@ -1319,7 +1319,7 @@ function SupplyChainWorksheet({
             {selectedItems.map((item) => (
               <span
                 key={item.productId}
-                className="text-xs px-2 py-0.5 rounded-full bg-background border border-border text-muted-foreground"
+                className="type-chip px-2 py-0.5 rounded-full bg-background border border-border text-muted-foreground"
               >
                 {item.softwareName}
               </span>
@@ -1379,7 +1379,7 @@ function SupplyChainWorksheet({
                       </td>
                       <td className="py-1.5 px-2 text-center">
                         <span
-                          className={`type-small px-1.5 py-0.5 rounded-full border ${
+                          className={`type-chip px-1.5 py-0.5 rounded-full border ${
                             score === null
                               ? 'bg-muted text-muted-foreground border-border'
                               : isLow
@@ -1514,7 +1514,7 @@ function SupplyChainWorksheet({
                     {noRiskDomains.map((s) => (
                       <span
                         key={s.domainId}
-                        className="rounded-full border border-border bg-background px-2 py-0.5 font-medium text-muted-foreground"
+                        className="type-chip rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground"
                       >
                         {DOMAINS[s.domainId]?.label ?? s.domainId}
                       </span>
@@ -1563,23 +1563,16 @@ function SupplyChainWorksheet({
 
           const riskBadge =
             stat.impact === null ? (
-              <span
-                className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-muted/50 text-muted-foreground border-border"
-                title={`Select an industry/country in ${industryContextHint} to compute Impact`}
-              >
+              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted/50 text-muted-foreground border-border">
                 Gap-only (no Impact yet)
               </span>
             ) : stat.likelihood === 0 || stat.impact === 0 ? (
-              <span
-                className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-muted text-muted-foreground border-border"
-                title={`Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5 — not plotted on the grid above`}
-              >
+              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted text-muted-foreground border-border">
                 No scored gap / matched threat
               </span>
             ) : (
               <span
-                className={`text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 ${matrixBadgeClasses(stat.riskScore ?? 0)}`}
-                title={`Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5`}
+                className={`type-chip px-2 py-0.5 rounded-full border shrink-0 ${matrixBadgeClasses(stat.riskScore ?? 0)}`}
               >
                 {matrixRiskLevel(stat.riskScore ?? 0)} risk ({stat.riskScore})
               </span>
@@ -1606,9 +1599,18 @@ function SupplyChainWorksheet({
                   <span className="text-xs text-muted-foreground">
                     {stat.total} product{stat.total !== 1 ? 's' : ''}
                   </span>
+                  <p className="type-small text-muted-foreground">
+                    {stat.impact === null
+                      ? `Select an industry/country in ${industryContextHint} to compute Impact.`
+                      : `Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5${
+                          stat.likelihood === 0 || stat.impact === 0
+                            ? ' — not plotted on the grid above.'
+                            : '.'
+                        }`}
+                  </p>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
+                  <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
                     {stat.criticalHigh} priority
                   </span>
                 )}

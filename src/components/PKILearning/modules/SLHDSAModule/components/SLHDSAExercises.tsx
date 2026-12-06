@@ -107,7 +107,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
 
             <p className="text-sm text-muted-foreground">{scenario.description}</p>
 
-            <div className="bg-muted/40 rounded-lg px-3 py-2 text-xs text-muted-foreground leading-relaxed">
+            <div className="px-3 py-2 text-xs text-muted-foreground leading-relaxed">
               <strong className="text-foreground">What to observe:</strong> {scenario.observe}
             </div>
 

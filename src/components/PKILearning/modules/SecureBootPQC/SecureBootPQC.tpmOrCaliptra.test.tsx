@@ -28,7 +28,7 @@ const renderIntro = () => {
     </EmbedProvider>
   )
   fireEvent.click(
-    screen.getByRole('heading', { name: 'TPM 2.0 and the Path to Post-Quantum Attestation' })
+    screen.getByRole('button', { name: 'TPM 2.0 and the Path to Post-Quantum Attestation' })
   )
 }
 

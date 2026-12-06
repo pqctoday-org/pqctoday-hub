@@ -48,7 +48,7 @@ function renderPqcBadge(support: string) {
   }
   return (
     <span
-      className={`inline-flex items-center type-small px-1.5 py-0.5 rounded-full border ${badgeClass}`}
+      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>

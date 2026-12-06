@@ -875,7 +875,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · Security: ${security}`,
                 },
               ].map((tile) => (
-                <div key={tile.label} className="bg-background rounded p-3 border border-border">
+                <div key={tile.label} className="p-3">
                   <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
                   <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
                   <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>

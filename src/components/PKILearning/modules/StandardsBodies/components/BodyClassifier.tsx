@@ -137,7 +137,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
               </div>
 
               {/* Hint */}
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div className="p-2">
                 <div className="flex items-start gap-1.5">
                   <HelpCircle size={12} className="text-muted-foreground shrink-0 mt-0.5" />
                   <p className="text-xs text-muted-foreground italic">{card.hint}</p>

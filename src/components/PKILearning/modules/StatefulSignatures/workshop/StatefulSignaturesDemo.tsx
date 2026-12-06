@@ -607,7 +607,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -720,7 +720,7 @@ export function StatefulSignaturesDemo() {
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -732,7 +732,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -904,7 +904,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -1017,7 +1017,7 @@ export function StatefulSignaturesDemo() {
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -1029,7 +1029,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -1395,7 +1395,10 @@ export function StatefulSignaturesDemo() {
                   <legend className="sr-only">KAT scheme selection</legend>
                   <div className="flex items-center gap-6">
                     {(['hss', 'xmss'] as const).map((s) => (
-                      <label key={s} className="flex items-center gap-2 cursor-pointer">
+                      <label
+                        key={s}
+                        className="max-md:min-h-touch flex items-center gap-2 cursor-pointer"
+                      >
                         <input
                           type="radio"
                           name="kat-scheme"

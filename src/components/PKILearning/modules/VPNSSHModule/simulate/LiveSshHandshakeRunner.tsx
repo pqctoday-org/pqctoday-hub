@@ -249,16 +249,16 @@ function RunnerInner({ algorithm }: Props) {
       <SshOperationChecks checks={result?.operation_checks} />
       {result && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 type-small text-muted-foreground">
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="p-2">
             <p>keygen: {result.keygen_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="p-2">
             <p>kex: {result.kex_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="p-2">
             <p>host sig: {result.host_sig_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="p-2">
             <p>client sig: {result.client_sig_ms.toFixed(1)} ms</p>
           </div>
         </div>

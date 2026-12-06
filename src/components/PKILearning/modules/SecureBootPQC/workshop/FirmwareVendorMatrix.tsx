@@ -171,7 +171,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                         {vendor.products.map((product) => (
                           <span
                             key={product}
-                            className="type-small px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
+                            className="type-chip px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
                           >
                             {product}
                           </span>
@@ -180,7 +180,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                     </div>
 
                     {/* PQC algorithm named in the sources */}
-                    <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+                    <div className="p-3">
                       <div className="type-small font-bold text-primary mb-1">
                         PQC algorithm named in the sources
                       </div>
@@ -188,7 +188,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                     </div>
 
                     {/* What the sources state */}
-                    <div className="bg-muted/50 rounded-lg p-4 border border-border">
+                    <div className="p-4">
                       <div className="text-xs font-bold text-foreground mb-2">
                         What the sources state
                       </div>
@@ -205,7 +205,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                               href={source.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline max-md:min-h-touch"
                             >
                               <ExternalLink size={12} aria-hidden="true" />
                               {source.label}

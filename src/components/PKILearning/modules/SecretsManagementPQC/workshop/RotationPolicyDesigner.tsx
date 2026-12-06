@@ -234,7 +234,7 @@ export const RotationPolicyDesigner: React.FC = () => {
       )}
 
       {unknownRows.length > 0 && (
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-xs text-muted-foreground">
+        <div className="p-4 text-xs text-muted-foreground">
           {unknownRows.map((row) => (
             <p key={row.id}>
               <strong>{row.secretType}: comparison not assessed.</strong>{' '}
@@ -246,7 +246,7 @@ export const RotationPolicyDesigner: React.FC = () => {
         </div>
       )}
       {/* PQC Considerations Table */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="p-4">
         <div className="type-block-title mb-3">PQC Rotation Considerations</div>
         <div className="space-y-2">
           {policyRows.map((row) => (

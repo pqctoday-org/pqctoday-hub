@@ -131,7 +131,7 @@ export const HNFLTimeline: React.FC = () => {
               </Button>
             ))}
           </div>
-          <div className="mt-3 bg-muted/50 rounded p-2 border border-border text-xs text-muted-foreground">
+          <div className="mt-3 p-2 text-xs text-muted-foreground">
             <strong className="text-foreground">Credential expiry:</strong>{' '}
             <span
               className={credentialAtRisk ? 'text-destructive font-bold' : 'text-success font-bold'}

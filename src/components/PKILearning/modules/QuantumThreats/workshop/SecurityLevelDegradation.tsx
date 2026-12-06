@@ -110,9 +110,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
               <span className="block text-xs font-medium text-muted-foreground mb-1">
                 Quantum Attack Type
               </span>
-              <div className="bg-muted/50 border border-border rounded px-3 py-2 text-sm">
-                {getAttackLabel(algorithmData.quantumAttack)}
-              </div>
+              <div className="px-3 py-2 text-sm">{getAttackLabel(algorithmData.quantumAttack)}</div>
             </div>
             <div>
               <span className="block text-xs font-medium text-muted-foreground mb-1">
@@ -211,7 +209,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
           </div>
 
           {/* Details */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
                 <span className="text-muted-foreground">Algorithm Type:</span>

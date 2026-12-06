@@ -1178,7 +1178,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Explanation */}
-          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-xs space-y-1">
+          <div className="p-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">Why firmware signing matters</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>
@@ -1197,7 +1197,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Pure mode callout */}
-          <div className="bg-muted/60 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <div className="flex items-center gap-2">
               <Info size={13} className="text-primary shrink-0" aria-hidden="true" />
               <span className="font-semibold text-foreground">
@@ -1263,10 +1263,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {/* File upload zone */}
           <div
-            role="button"
-            tabIndex={0}
-            aria-label="Drop firmware binary or click to browse"
-            className={`rounded-lg border-2 border-dashed p-5 flex flex-col items-center gap-3 cursor-pointer transition-colors
+            className={`rounded-lg border-2 border-dashed p-5 flex flex-col items-center gap-3 transition-colors
               ${isDragOver ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/30'}`}
             onDragOver={(e) => {
               e.preventDefault()
@@ -1274,13 +1271,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             }}
             onDragLeave={() => setIsDragOver(false)}
             onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                fileInputRef.current?.click()
-              }
-            }}
           >
             <input
               ref={fileInputRef}
@@ -1307,17 +1297,33 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     onCopy={(v) => void navigator.clipboard?.writeText(v)}
                   />
                 )}
+                {/* eslint-disable-next-line no-restricted-syntax -- an inline text control, like the Expander compact link */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="type-small underline underline-offset-2 text-primary-legible max-md:min-h-touch"
+                >
+                  Choose another file
+                </button>
               </div>
             ) : (
-              <>
+              // eslint-disable-next-line no-restricted-syntax -- the whole drop zone is the control; Button's pill shape cannot hold it
+              <button
+                type="button"
+                aria-label="Drop firmware binary or click to browse"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full cursor-pointer flex-col items-center gap-3 max-md:min-h-touch"
+              >
                 <Upload size={24} className="text-muted-foreground" aria-hidden="true" />
-                <div className="text-center">
-                  <p className="text-sm text-foreground font-medium">Drop firmware binary here</p>
-                  <p className="text-xs text-muted-foreground">
+                <span className="block text-center">
+                  <span className="block text-sm text-foreground font-medium">
+                    Drop firmware binary here
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
                     or click to browse — any file format
-                  </p>
-                </div>
-              </>
+                  </span>
+                </span>
+              </button>
             )}
           </div>
 
@@ -1330,7 +1336,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             }
             compact
           >
-            <div className="mt-2 bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="mt-2 p-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs mb-3">
                 <div>
                   <span className="text-muted-foreground">Firmware: </span>
@@ -1439,7 +1445,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Algorithm selection guidance */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs space-y-1">
+          <div className="p-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">Choosing an algorithm</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>
@@ -1552,7 +1558,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             </div>
 
             {/* PQC */}
-            <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+            <div className="p-4">
               <div className="text-xs font-bold text-primary mb-3">PQC — {pqcAlgo}</div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
@@ -1590,7 +1596,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Key size callout */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">
               Key size impact on UEFI Secure Boot db
             </p>
@@ -1659,7 +1665,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           )}
 
           {/* Data-to-sign: content + PKCS#11 mechanism formatting per standard */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <div className="font-semibold text-foreground flex items-center gap-1.5">
               <Info size={12} className="text-primary shrink-0" aria-hidden="true" />
               Data to sign — PKCS#11 input formatting per standard
@@ -1737,7 +1743,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             </div>
 
             {/* PQC */}
-            <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-2">
+            <div className="p-4 space-y-2">
               <div className="text-xs font-bold text-primary">
                 {pqcAlgo} — Pure mode
                 <span className="ml-1 type-small font-normal text-muted-foreground">
@@ -1785,7 +1791,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 </p>
               </div>
               {classicalCmsDer && (
-                <div className="bg-muted/40 rounded p-3 border border-border space-y-2">
+                <div className="p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="type-small font-semibold text-status-error">
                       {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} B DER
@@ -1807,7 +1813,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 </div>
               )}
               {pqcCmsDer && (
-                <div className="bg-primary/5 rounded p-3 border border-primary/20 space-y-2">
+                <div className="p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="type-small font-semibold text-primary">
                       {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} B DER
@@ -1848,7 +1854,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </p>
 
           {/* Explanation */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">Signature size impacts</p>
             <p className="text-muted-foreground">
               Secure Boot variable storage is platform-specific; firmware reports it through
@@ -2027,7 +2033,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           )}
 
           {/* Full comparison table */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Info size={14} className="text-primary" aria-hidden="true" />
               <span className="text-xs font-bold text-foreground">
@@ -2129,7 +2135,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* NSA CNSA 2.0 callout */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs flex gap-2">
+          <div className="p-3 text-xs flex gap-2">
             <Info size={13} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-muted-foreground">
               <strong className="text-foreground">NSA CNSA 2.0</strong> prefers single-tree LMS/XMSS
@@ -2154,7 +2160,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Migration impact */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">Migration pipeline impact</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>UEFI db entries must store larger X.509 certificates with PQC public keys</li>
@@ -2168,7 +2174,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* UEFI Secure Boot db enrollment */}
-          <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <p className="font-semibold text-foreground">UEFI Secure Boot db enrollment</p>
 
             <div className="bg-status-warning/10 rounded-lg p-2 border border-status-warning/30 text-muted-foreground">

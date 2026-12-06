@@ -190,7 +190,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 </td>
                 <td className="p-2">
                   <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
+                    className={`type-chip px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
                   >
                     {entry.modeLabel}
                   </span>

@@ -128,7 +128,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     )}
                     <span className="text-xs font-bold text-foreground">{step.label}</span>
                     <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-medium ${
+                      className={`type-chip px-1.5 py-0.5 rounded border font-medium ${
                         step.direction === 'client'
                           ? 'bg-primary/10 text-primary border-primary/30'
                           : 'bg-secondary/10 text-secondary border-secondary/30'
