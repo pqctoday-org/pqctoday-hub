@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { HeartPulse, Clock, Shield, AlertTriangle, ChevronDown, ChevronUp, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -365,20 +366,23 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── Selection Summary ───────────────────────────────────────────────── */}
       {aggregateStats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-primary">{aggregateStats.avgRetention}y</p>
-            <p className="text-[10px] text-muted-foreground">Avg Sample Lifetime</p>
-          </div>
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-status-error">{aggregateStats.criticalCount}</p>
-            <p className="text-[10px] text-muted-foreground">Critical HNDL Exposure</p>
-          </div>
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-status-warning">{aggregateStats.exposedCount}</p>
-            <p className="text-[10px] text-muted-foreground">Exposed at CRQC {crqcYear}</p>
-          </div>
-        </div>
+        <StatTiles
+          title="Selection summary"
+          columns={3}
+          tiles={[
+            { id: 'life', label: 'Avg Sample Lifetime', value: `${aggregateStats.avgRetention}y` },
+            {
+              id: 'crit',
+              label: 'Critical HNDL Exposure',
+              value: String(aggregateStats.criticalCount),
+            },
+            {
+              id: 'exp',
+              label: `Exposed at CRQC ${crqcYear}`,
+              value: String(aggregateStats.exposedCount),
+            },
+          ]}
+        />
       )}
 
       {/* ── Stigma Amplifiers ───────────────────────────────────────────────── */}
