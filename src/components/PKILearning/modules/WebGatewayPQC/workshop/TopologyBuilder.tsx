@@ -257,7 +257,7 @@ export const TopologyBuilder: React.FC = () => {
 
       {/* Analysis Results */}
       {showAnalysis && (
-        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary animate-fade-in">
+        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary">
           <h3 className="text-lg font-bold text-foreground">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
