@@ -192,7 +192,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
       {/* SPOFs and G1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Single Points of Failure Flagged</h4>
+          <h4 className="type-block-title">Single Points of Failure Flagged</h4>
           {evaluation.singlePointsOfFailure.length === 0 ? (
             <p className="text-status-success">
               No major single points of failure flagged in this sample plan.
@@ -206,7 +206,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
           )}
         </div>
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Rule G1 Authority Assumptions</h4>
+          <h4 className="type-block-title">Rule G1 Authority Assumptions</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((g) => (
               <li key={g}>{g}</li>

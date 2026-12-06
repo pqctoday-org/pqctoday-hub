@@ -56,7 +56,7 @@ export function TokenSigningCapability({ hsm }: { hsm: UseHSMResult }) {
 
   return (
     <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h4 id={id} className="font-semibold">
+      <h4 id={id} className="type-block-title">
         Check which mechanism can sign
       </h4>
       <p className="text-sm text-muted-foreground">

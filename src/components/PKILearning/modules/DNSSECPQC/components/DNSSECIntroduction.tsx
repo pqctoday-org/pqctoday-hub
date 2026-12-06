@@ -37,7 +37,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <strong>DNSKEY</strong>/<strong>RRSIG</strong> pair that signs the actual answer.
           </p>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <h4 className="font-bold text-primary mb-1">
+            <h4 className="type-block-title text-primary mb-1">
               Why this is a forgery problem, not a privacy problem
             </h4>
             <p className="text-xs text-muted-foreground">

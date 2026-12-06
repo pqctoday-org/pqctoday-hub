@@ -154,7 +154,7 @@ const VulnerabilityLandscape: React.FC = () => (
 
     {/* HNFL callout */}
     <div className="glass-panel p-4 border-l-4 border-l-destructive">
-      <h4 className="font-semibold text-foreground mb-2">Why Blockchain HNFL is Uniquely Severe</h4>
+      <h4 className="type-block-title mb-2">Why Blockchain HNFL is Uniquely Severe</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         Traditional systems can rotate keys and revoke certificates. Blockchain transaction records
         are <strong className="text-foreground">immutable and public</strong> — any public key ever
@@ -166,9 +166,7 @@ const VulnerabilityLandscape: React.FC = () => (
 
     {/* Signature size preview */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">
-        Why Migration Is Non-Trivial: Size Overhead
-      </h4>
+      <h4 className="type-block-title mb-3">Why Migration Is Non-Trivial: Size Overhead</h4>
       <p className="text-xs text-muted-foreground mb-3">
         Post-quantum signatures are significantly larger than elliptic curve signatures. This
         directly increases transaction fees and block space requirements. On Bitcoin these sizes
@@ -231,7 +229,7 @@ const BitcoinP2QRH: React.FC = () => (
 
     {/* How it works */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">How P2MR Works</h4>
+      <h4 className="type-block-title mb-3">How P2MR Works</h4>
       <div className="space-y-3">
         <div className="flex items-start gap-3">
           <span className="w-6 h-6 rounded-full bg-warning/20 text-warning text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
@@ -339,7 +337,7 @@ const BitcoinP2QRH: React.FC = () => (
 
     {/* Status */}
     <div className="glass-panel p-4 border-l-4 border-l-warning">
-      <h4 className="font-semibold text-foreground mb-2">Current Status</h4>
+      <h4 className="type-block-title mb-2">Current Status</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         BIP-360 is in <strong className="text-foreground">Draft</strong> status. Bitcoin&apos;s
         conservative upgrade process (demonstrated by the multi-year SegWit and Taproot activations)
@@ -390,9 +388,7 @@ const EthereumPQC: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-accent/20 text-accent text-xs font-bold flex items-center justify-center shrink-0">
           A
         </span>
-        <h4 className="font-semibold text-foreground">
-          Account Abstraction (ERC-4337) — Available Now
-        </h4>
+        <h4 className="type-block-title">Account Abstraction (ERC-4337) — Available Now</h4>
         <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
           Live on Mainnet
         </span>
@@ -451,9 +447,7 @@ const EthereumPQC: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-accent/20 text-accent text-xs font-bold flex items-center justify-center shrink-0">
           B
         </span>
-        <h4 className="font-semibold text-foreground">
-          EIP-7702 Code Delegation — Pectra Hard Fork
-        </h4>
+        <h4 className="type-block-title">EIP-7702 Code Delegation — Pectra Hard Fork</h4>
         <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
           Live (Pectra)
         </span>
@@ -478,9 +472,7 @@ const EthereumPQC: React.FC = () => (
 
     {/* Long-term protocol — Vitalik's Feb 2026 Roadmap */}
     <div className="glass-panel p-4 border-l-4 border-l-accent">
-      <h4 className="font-semibold text-foreground mb-2">
-        Vitalik&apos;s PQ Defense Roadmap (Feb 2026)
-      </h4>
+      <h4 className="type-block-title mb-2">Vitalik&apos;s PQ Defense Roadmap (Feb 2026)</h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
         In February 2026, Vitalik Buterin published a detailed roadmap identifying four
         quantum-vulnerable components and proposing specific solutions for each:
@@ -600,7 +592,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* Core challenge */}
     <div className="glass-panel p-4 border-l-4 border-l-destructive">
-      <h4 className="font-semibold text-foreground mb-2">The Core Problem: Address = Public Key</h4>
+      <h4 className="type-block-title mb-2">The Core Problem: Address = Public Key</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         In Bitcoin and Ethereum, addresses are derived from public keys via hash functions. The hash
         hides the public key until a transaction is signed. In Solana, the 32 B Ed25519 public key
@@ -612,7 +604,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* Migration steps */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">What a User Migration Would Require</h4>
+      <h4 className="type-block-title mb-3">What a User Migration Would Require</h4>
       <div className="space-y-3">
         {[
           {
@@ -661,7 +653,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* SIMD process */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">The SIMD Process</h4>
+      <h4 className="type-block-title mb-3">The SIMD Process</h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
         Solana protocol changes go through Solana Improvement Documents (SIMDs) — a process similar
         to Bitcoin&apos;s BIPs and Ethereum&apos;s EIPs. A concrete proposal, SIMD-0461, would have

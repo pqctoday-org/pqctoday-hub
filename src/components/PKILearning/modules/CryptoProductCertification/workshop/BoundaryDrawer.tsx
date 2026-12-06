@@ -163,7 +163,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
         aria-labelledby="boundary-findings"
         aria-live="polite"
       >
-        <h4 id="boundary-findings" className="font-semibold text-foreground">
+        <h4 id="boundary-findings" className="type-block-title">
           Findings — {lensMeta?.label}
         </h4>
         {findings.length === 0 ? (
@@ -195,7 +195,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
       </section>
 
       <section className="glass-panel space-y-3 p-5" aria-labelledby="boundary-preview">
-        <h4 id="boundary-preview" className="font-semibold text-foreground">
+        <h4 id="boundary-preview" className="type-block-title">
           What the record would say
         </h4>
         {errors > 0 ? (

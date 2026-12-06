@@ -145,7 +145,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary shrink-0" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to check your understanding of data classification, compliance
                   frameworks, and risk management methodologies.

@@ -47,7 +47,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
               className="flex flex-col gap-2 rounded-lg border border-border p-4 sm:flex-row sm:items-start sm:justify-between"
             >
               <div>
-                <h3 className="font-semibold text-foreground">{g.title}</h3>
+                <h3 className="type-block-title">{g.title}</h3>
                 <p className="text-sm text-muted-foreground">{g.task}</p>
               </div>
               <Button

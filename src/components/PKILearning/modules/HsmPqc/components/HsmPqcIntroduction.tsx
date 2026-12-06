@@ -347,11 +347,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {['Thales Luna HSM', 'Entrust nShield', 'Utimaco uTrust HSM'].map((name) => (
             <div key={name} className="rounded border border-border p-3">
-              <h3 className="font-bold">{name}</h3>
+              <h3 className="type-block-title">{name}</h3>
               <HsmCapabilityEvidence softwareName={name} />
             </div>
           ))}
-          <h3 className="font-bold">Version-specific documentation examples</h3>
+          <h3 className="type-block-title">Version-specific documentation examples</h3>
           <p>These examples do not establish the current certification scope of another version.</p>
           <div className="grid grid-cols-1 gap-4">
             {/* Thales Luna */}
@@ -627,12 +627,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           {['AWS CloudHSM', 'Google Cloud HSM', 'Azure Dedicated HSM (Thales Luna 7)'].map(
             (name) => (
               <div key={name} className="rounded border border-border p-3">
-                <h3 className="font-bold">{name}</h3>
+                <h3 className="type-block-title">{name}</h3>
                 <HsmCapabilityEvidence softwareName={name} />
               </div>
             )
           )}
-          <h3 className="font-bold">Version-specific documentation examples</h3>
+          <h3 className="type-block-title">Version-specific documentation examples</h3>
           <p>
             Read the source dates and product identities separately. A provider's service statement
             and a module certificate can describe different scopes.
@@ -1597,7 +1597,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to explore HSM operations?</h3>
+            <h3 className="type-block-title">Ready to explore HSM operations?</h3>
             <p className="text-sm text-muted-foreground">
               Step through PKCS#11 PQC operations, compare vendors, and plan firmware migrations in
               the interactive workshop.

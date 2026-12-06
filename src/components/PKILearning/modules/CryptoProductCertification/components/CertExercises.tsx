@@ -78,7 +78,7 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to check what you have learned.
               </p>

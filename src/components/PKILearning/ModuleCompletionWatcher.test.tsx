@@ -33,7 +33,7 @@ describe('ModuleCompletionWatcher', () => {
   it('does not fire while the module is not yet completed', () => {
     seedStatus('in-progress')
     renderWatcher()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /module complete/i })).not.toBeInTheDocument()
   })
 
   it('fires the completion card when the module transitions to completed', async () => {
@@ -41,12 +41,12 @@ describe('ModuleCompletionWatcher', () => {
     renderWatcher()
     act(() => seedStatus('completed'))
     // setOpen is deferred (setTimeout 0), so await the card to appear.
-    expect(await screen.findByRole('dialog', { name: /module complete/i })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: /module complete/i })).toBeInTheDocument()
   })
 
   it('does NOT auto-fire when mounted on an already-completed module', () => {
     seedStatus('completed')
     renderWatcher()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /module complete/i })).not.toBeInTheDocument()
   })
 })

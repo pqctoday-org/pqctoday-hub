@@ -213,7 +213,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
           role="status"
           className="space-y-2 rounded-md border border-status-warning/40 p-3 text-xs"
         >
-          <h3 className="font-semibold">Milestone dates to review</h3>
+          <h3 className="type-block-title">Milestone dates to review</h3>
           <ul className="list-disc pl-5">
             {dateConflicts.map((conflict) => (
               <li key={conflict}>{conflict}</li>
