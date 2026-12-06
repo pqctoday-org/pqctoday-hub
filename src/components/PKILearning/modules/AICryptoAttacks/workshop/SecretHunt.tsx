@@ -31,7 +31,7 @@ export const SecretHunt: React.FC = () => {
               <Search size={20} className="text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gradient">
+              <h3 className="type-block-title">
                 Step 1: Secret Hunt (Defensive CI &amp; Repo Hygiene)
               </h3>
               <p className="text-sm text-muted-foreground">
