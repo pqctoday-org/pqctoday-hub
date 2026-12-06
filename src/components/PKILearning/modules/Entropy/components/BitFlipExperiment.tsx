@@ -121,7 +121,7 @@ export const BitFlipExperiment: React.FC = () => {
       <div className="flex items-center gap-3">
         <ToggleLeft size={20} className="text-primary" />
         <div>
-          <h3 className="text-base font-semibold text-foreground">Bit Flipping Experiment</h3>
+          <h3 className="type-section-title">Bit Flipping Experiment</h3>
           <p className="text-xs text-muted-foreground">
             Click individual bits to toggle them and watch each group of checks react. Which kind of
             corruption do they notice, and which do they miss?
@@ -214,9 +214,7 @@ export const BitFlipExperiment: React.FC = () => {
         <div className="glass-panel p-4 space-y-4">
           {groups.map((g) => (
             <div key={g.group} className="space-y-2">
-              <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                {g.label}
-              </h4>
+              <h4 className="type-eyebrow text-muted-foreground">{g.label}</h4>
               <div className="space-y-2">
                 {g.results.map((result) => (
                   <TestResultRow key={result.name} result={result} />

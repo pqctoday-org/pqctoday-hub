@@ -285,7 +285,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       >
         {/* Header */}
         <div>
-          <h2 className="text-lg font-bold text-foreground mb-2">Entropy Testing Dashboard</h2>
+          <h2 className="type-section-title mb-2">Entropy Testing Dashboard</h2>
           <p className="text-sm text-muted-foreground">
             Load a data sample and run the checks. Results appear in four separate groups: visual
             checks, SP 800-90B health tests, SP 800-90B entropy estimators (not run here) and
@@ -519,7 +519,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 badLabel="Failure signalled"
               />
               <div className="glass-panel p-4 space-y-2">
-                <h3 className="text-sm font-bold text-foreground">
+                <h3 className="type-block-title">
                   3. {TEST_GROUP_LABELS.estimator} — not run here
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -533,7 +533,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 </p>
               </div>
               <div className="glass-panel p-4 space-y-1">
-                <h3 className="text-sm font-bold text-foreground">4. {TEST_GROUP_LABELS.kat}</h3>
+                <h3 className="type-block-title">4. {TEST_GROUP_LABELS.kat}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   The primitive self-checks for SHA-256 and HMAC are below; the HMAC_DRBG
                   known-answer check is in the DRBG State Machine step. They show an algorithm is
@@ -640,7 +640,7 @@ const ResultGroup: React.FC<{
 }> = ({ title, note, results, okLabel, badLabel }) => (
   <div className="glass-panel p-4 space-y-3">
     <div>
-      <h3 className="text-sm font-bold text-foreground">{title}</h3>
+      <h3 className="type-block-title">{title}</h3>
       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{note}</p>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

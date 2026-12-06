@@ -250,7 +250,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2 mb-2">
           <Workflow className="text-primary" size={20} />
-          <h2 className="text-lg font-bold text-foreground">SP 800-90A HMAC_DRBG</h2>
+          <h2 className="type-section-title">SP 800-90A HMAC_DRBG</h2>
         </div>
         <p className="text-sm text-foreground leading-relaxed">
           Explore the internal lifecycle of a Deterministic Random Bit Generator. This is HMAC_DRBG
@@ -311,7 +311,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
           <div
             className={`glass-panel p-4 space-y-4 border ${!instantiated ? 'border-primary' : 'border-border/50 opacity-60'}`}
           >
-            <h3 className="text-sm font-semibold flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center bg-primary text-primary-foreground rounded-full w-5 h-5 text-xs">
                 1
               </span>
@@ -401,7 +401,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
           <div
             className={`glass-panel p-4 space-y-4 border ${instantiated ? 'border-success' : 'border-dashed border-border'}`}
           >
-            <h3 className="text-sm font-semibold flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center bg-success text-success-foreground rounded-full w-5 h-5 text-xs">
                 2
               </span>
@@ -497,7 +497,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
         <div className="space-y-4">
           <div className="glass-panel p-4 space-y-4 bg-muted/10 h-full flex flex-col relative">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
+              <h3 className="type-block-title flex items-center gap-2">
                 <Database size={16} className="text-primary" />
                 Internal State Tracker
               </h3>
@@ -595,9 +595,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Known-answer check (NIST HMAC_DRBG vectors)
-          </h3>
+          <h3 className="type-block-title">Known-answer check (NIST HMAC_DRBG vectors)</h3>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Runs the same HMAC_DRBG code used above on 16 pinned SHA-256 vectors — 4 from NIST&rsquo;s

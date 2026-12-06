@@ -645,7 +645,7 @@ export const EntropyEvidenceLab: FC = () => {
   return (
     <div className="space-y-5" data-testid="entropy-evidence-lab">
       <header className="space-y-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <h3 className="type-section-title flex items-center gap-2">
           <Microscope size={20} className="text-primary" aria-hidden="true" />
           Entropy Evidence Lab (SP 800-90B)
         </h3>

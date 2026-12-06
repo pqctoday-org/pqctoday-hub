@@ -359,7 +359,7 @@ export const QRNGDemo: React.FC = () => {
           </div>
           <div className="flex items-center gap-2 pr-20">
             <Atom size={18} className="text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">Simulated QRNG</h2>
+            <h2 className="type-block-title">Simulated QRNG</h2>
           </div>
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
@@ -376,7 +376,7 @@ export const QRNGDemo: React.FC = () => {
         <div className="min-w-0 glass-panel p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">CSPRNG (OS Entropy)</h2>
+            <h2 className="type-block-title">CSPRNG (OS Entropy)</h2>
           </div>
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Browser Web Crypto API
@@ -406,7 +406,7 @@ export const QRNGDemo: React.FC = () => {
           </div>
           <div className="flex items-center gap-2 pr-20">
             <Cpu size={18} className="text-status-error" />
-            <h2 className="text-sm font-semibold text-foreground">Weak PRNG</h2>
+            <h2 className="type-block-title">Weak PRNG</h2>
           </div>
           <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
@@ -496,7 +496,7 @@ export const QRNGDemo: React.FC = () => {
         grid={
           hasComparison && (
             <div className="glass-panel p-4 space-y-3">
-              <h2 className="text-sm font-semibold text-foreground">Comparison Results</h2>
+              <h2 className="type-block-title">Comparison Results</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Read each group on its own. Visual checks describe these bytes and give no security
                 verdict. The health tests are defined on raw noise-source samples before

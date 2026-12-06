@@ -127,10 +127,7 @@ export const DatasetScreen: FC<{
       </Notice>
       {(['device', 'contrast', 'synthetic'] as const).map((g) => (
         <section key={g} aria-labelledby={`evl-group-${g}`} className="space-y-2">
-          <h4
-            id={`evl-group-${g}`}
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+          <h4 id={`evl-group-${g}`} className="type-block-title flex items-center gap-2">
             {groupIcon(g)}
             {GROUP_TITLES[g].title}
           </h4>
@@ -784,7 +781,7 @@ export const RunScreen: FC<{
   return (
     <div className="space-y-5">
       <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-seq-h">
-        <h4 id="evl-seq-h" className="text-sm font-semibold text-foreground">
+        <h4 id="evl-seq-h" className="type-block-title">
           Sequential dataset — {trackLabel} track
         </h4>
         <SequentialTestExplanation track={p.track} />
@@ -870,10 +867,7 @@ export const RunScreen: FC<{
 
       {p.labCase.restart ? (
         <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-restart-h">
-          <h4
-            id="evl-restart-h"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+          <h4 id="evl-restart-h" className="type-block-title flex items-center gap-2">
             <Shuffle size={16} className="text-primary" aria-hidden="true" /> Restart test (SP
             800-90B §3.1.4) — 1000 restarts × 1000 samples
           </h4>
@@ -960,7 +954,7 @@ export const RunScreen: FC<{
       ) : (
         p.labCase.provenance === 'device-raw-noise' && (
           <section className="glass-panel p-4 space-y-2" data-testid="evl-no-restart">
-            <h4 className="text-sm font-semibold text-foreground">No restart matrix in the lab</h4>
+            <h4 className="type-block-title">No restart matrix in the lab</h4>
             <p className="text-xs text-muted-foreground">
               The restart matrix for this device was recorded but not published here (size budget).
               Without a restart test, the sequential result is an initial estimate only.
@@ -1046,7 +1040,7 @@ export const CutoffsScreen: FC<{
         className="glass-panel p-4 space-y-2"
         aria-label="How to interpret health-test results"
       >
-        <h4 className="text-sm font-semibold text-foreground">How to read the results</h4>
+        <h4 className="type-block-title">How to read the results</h4>
         <p className="text-sm text-muted-foreground">
           <strong>Failure signalled:</strong> the count reached the threshold. Investigate the
           source and the assumptions used to set that threshold; this result alone does not identify
@@ -1191,7 +1185,7 @@ export const ConclusionScreen: FC<{
 
 export const EsvReference: FC = () => (
   <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-esv-h" data-testid="evl-esv">
-    <h4 id="evl-esv-h" className="text-sm font-semibold text-foreground">
+    <h4 id="evl-esv-h" className="type-block-title">
       Reference: public CMVP Entropy Validation Certificates for CPU-jitter noise sources
     </h4>
     <p className="text-xs text-muted-foreground">

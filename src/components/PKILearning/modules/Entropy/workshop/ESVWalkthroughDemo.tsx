@@ -377,7 +377,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
     <div className="space-y-6">
       {/* Process Overview */}
       <div className="glass-panel p-6">
-        <h3 className="text-lg font-bold text-gradient mb-2">NIST Entropy Source Validation</h3>
+        <h3 className="type-section-title mb-2">NIST Entropy Source Validation</h3>
         <p className="text-sm text-muted-foreground mb-2">
           Through the Entropy Validation Server (ESV), an accredited lab submits an entropy source
           to the CMVP. The server runs the SP 800-90B Entropy Assessment Tool on the source&rsquo;s
@@ -474,7 +474,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                 Step {currentStep + 1} of {ESV_STEPS.length}
               </span>
             </div>
-            <h4 className="text-xl font-bold text-foreground">{ESV_STEPS[currentStep].title}</h4>
+            <h4 className="type-block-title">{ESV_STEPS[currentStep].title}</h4>
             <p className="text-sm text-muted-foreground mt-1">
               {ESV_STEPS[currentStep].description}
             </p>
