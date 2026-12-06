@@ -188,6 +188,26 @@ describe('channel statement and binding checks', () => {
     expect(hsm_decapsulate).not.toHaveBeenCalled()
     expect(hsm_unwrapKeyMech).not.toHaveBeenCalled()
   })
+
+  it('shows a requested fault stopped by the check as the expected rejection, not an error', async () => {
+    chooseFault(/challenge was already used once/)
+    await screen.findAllByText(/Sample challenge was not fresh; provisioning stopped\./)
+    expect(await screen.findByText('Rejected as expected')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Done: Provisioning output')).toBeInTheDocument()
+  })
+
+  it('shows an unrelated HSM failure during a fault run as an error, not the expected rejection', async () => {
+    vi.mocked(hsm_sign).mockImplementationOnce(() => {
+      throw new Error('Injected HSM signing failure')
+    })
+    chooseFault(/challenge was already used once/)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Injected HSM signing failure')
+    expect(screen.queryByText('Rejected as expected')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Done: Provisioning output/)).not.toBeInTheDocument()
+    expect(hsm_decapsulate).not.toHaveBeenCalled()
+    expect(hsm_unwrapKeyMech).not.toHaveBeenCalled()
+  })
 })
 
 describe('classical TEE verification gate', () => {
