@@ -74,7 +74,7 @@ const ExtLink = ({ href, children }: { href: string; children: ReactNode }) => (
 )
 
 const AsOf = ({ cert }: { cert: RecordModuleId }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 type-small font-medium text-muted-foreground">
+  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> records as of{' '}
     {ALGORITHM_RECORDS_AS_OF_LABEL[cert]}
   </span>

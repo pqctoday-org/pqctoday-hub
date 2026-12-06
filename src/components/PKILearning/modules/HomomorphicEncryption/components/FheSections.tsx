@@ -500,7 +500,7 @@ export const FheSchemesSection: React.FC = () => (
           <span className="font-mono">Decode</span>, and that “the Lattigo API does not provide
           automatic IND-CPA-D security”.
         </p>
-        <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
+        <div className="border-t border-border pt-3 mt-2">
           <div className="type-small text-status-warning mb-1">
             Illustration with made-up numbers, not a measurement
           </div>
@@ -525,7 +525,7 @@ export const FheSchemesSection: React.FC = () => (
           Rounding removes the low-order noise bits; it cannot recover bits the noise has already
           destroyed.
         </p>
-        <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
+        <div className="border-t border-border pt-3 mt-2">
           <div className="type-small text-status-success mb-1">
             Measured on our test setup (CKKS, Lattigo v6.2.0 default bootstrappable set, scale 2^40)
           </div>

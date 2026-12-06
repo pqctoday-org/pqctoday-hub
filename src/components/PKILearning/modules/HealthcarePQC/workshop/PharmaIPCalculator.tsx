@@ -183,7 +183,7 @@ export const PharmaIPCalculator: React.FC = () => {
           onChange={(e) =>
             setBaseYear(Math.round(Number(e.target.value)) || PHARMA_SAMPLE_BASE_YEAR)
           }
-          className="h-9 text-sm font-mono w-32"
+          className="h-9 text-sm font-mono w-32 max-md:min-h-touch"
         />
         <p className="type-small text-muted-foreground mt-1">
           Confidentiality years are counted from this year. It is an input you can edit, not
@@ -202,7 +202,10 @@ export const PharmaIPCalculator: React.FC = () => {
           {pipeline.map((compound) => {
             const option = getKeyProtectionOption(compound.keyProtection)
             return (
-              <div key={compound.id} className="rounded-lg border border-border bg-muted/20 p-3">
+              <div
+                key={compound.id}
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                   <div>
                     <label
@@ -218,7 +221,7 @@ export const PharmaIPCalculator: React.FC = () => {
                       onChange={(e) =>
                         updateCompound(compound.id, { compoundName: e.target.value })
                       }
-                      className="h-9 text-sm"
+                      className="h-9 text-sm max-md:min-h-touch"
                       maxLength={20}
                     />
                   </div>
@@ -241,7 +244,7 @@ export const PharmaIPCalculator: React.FC = () => {
                           commercialValueM: Math.max(0, Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
 
@@ -296,7 +299,7 @@ export const PharmaIPCalculator: React.FC = () => {
                           confidentialityYearsRemaining: Math.max(0, Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div>
@@ -318,7 +321,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             Math.round(Number(e.target.value)) || compound.patentExpiryYear,
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div>
@@ -341,7 +344,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             e.target.value === '' ? null : Math.round(Number(e.target.value)),
                         })
                       }
-                      className="h-9 text-sm font-mono"
+                      className="h-9 text-sm font-mono max-md:min-h-touch"
                     />
                   </div>
                 </div>
@@ -376,7 +379,7 @@ export const PharmaIPCalculator: React.FC = () => {
                             onChange={(e) =>
                               updateStep(compound.id, step.id, { name: e.target.value })
                             }
-                            className="h-8 text-xs"
+                            className="h-8 text-xs max-md:min-h-touch"
                             maxLength={40}
                           />
                         </div>
@@ -399,7 +402,7 @@ export const PharmaIPCalculator: React.FC = () => {
                                 years: Math.max(0, Number(e.target.value)),
                               })
                             }
-                            className="h-8 text-xs font-mono"
+                            className="h-8 text-xs font-mono max-md:min-h-touch"
                           />
                         </div>
                         <label className="sm:col-span-4 flex items-center gap-1.5 type-small text-foreground/80 h-8 max-md:min-h-touch">

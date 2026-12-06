@@ -86,7 +86,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
     >
       {/* Selection checkmark */}
       {selected && (
-        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+        <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
           <svg
             className="w-3 h-3 text-primary-foreground"
             fill="none"
@@ -96,18 +96,18 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-        </div>
+        </span>
       )}
 
-      <div className="space-y-2">
-        <div className="flex items-start gap-2">
+      <span className="block space-y-2">
+        <span className="flex items-start gap-2">
           <HeartPulse size={16} className="text-primary mt-0.5 shrink-0" />
-          <h4 className="type-block-title">{profile.name}</h4>
-        </div>
+          <span className="type-block-title block">{profile.name}</span>
+        </span>
 
-        <p className="text-xs text-muted-foreground">{profile.description}</p>
+        <span className="block text-xs text-muted-foreground">{profile.description}</span>
 
-        <div className="flex flex-wrap gap-2">
+        <span className="flex flex-wrap gap-2">
           {/* True retention badge */}
           <span className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary font-bold">
             <Clock size={10} />
@@ -120,8 +120,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
           >
             {profile.hndlExposure}
           </span>
-        </div>
-      </div>
+        </span>
+      </span>
     </Button>
   )
 }
@@ -402,7 +402,7 @@ export const PatientPrivacyMapper: React.FC = () => {
           </p>
 
           {/* CRQC slider */}
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <label
               htmlFor="crqc-year-slider"
               className="flex items-center justify-between text-sm font-medium text-foreground mb-2"

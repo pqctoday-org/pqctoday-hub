@@ -290,7 +290,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
 
 function ValidationRow({ label, isSuccess }: { label: string; isSuccess: boolean }) {
   return (
-    <div className="flex items-center justify-between p-3 rounded-md bg-muted/30 border border-border/50">
+    <div className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center justify-between">
       <span className="text-sm font-medium">{label}</span>
       <div
         className={`w-5 h-5 rounded-full flex items-center justify-center ${isSuccess ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'}`}

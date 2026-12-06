@@ -732,7 +732,7 @@ export const TokenMigrationLab: React.FC = () => {
           })}
         </div>
 
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3 mt-4">
           <div className="text-xs font-bold text-foreground mb-1">
             Infrastructure Considerations
           </div>

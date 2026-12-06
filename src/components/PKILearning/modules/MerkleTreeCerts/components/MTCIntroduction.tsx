@@ -208,7 +208,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="Merkle Tree">Merkle trees</InlineTooltip>:
         </p>
         <div className="space-y-3 mb-4">
-          <div className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold shrink-0">
               1
             </div>
@@ -226,7 +226,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3 flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold shrink-0">
               2
             </div>
@@ -244,7 +244,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3 flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold shrink-0">
               3
             </div>
@@ -258,7 +258,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3 flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold shrink-0">
               4
             </div>
@@ -483,7 +483,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </div>
           ))}
         </div>
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3 mt-4">
           <div className="text-sm font-bold text-foreground mb-1">Public versus private CAs</div>
           <p className="text-xs text-muted-foreground">
             A <strong>public CA</strong> is trusted by default because browsers and operating
@@ -690,7 +690,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           addresses IANA feedback and moves the landmark publishing format to a separate C2SP
           specification for tiled transparency logs. The draft has five authors across Google,
           Apple, Cloudflare, and Geomys.{' '}
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-warning/20 text-warning border border-warning/40">
+          <span className="type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning/20 text-warning border border-warning/40">
             Draft — not yet an RFC
           </span>
         </p>

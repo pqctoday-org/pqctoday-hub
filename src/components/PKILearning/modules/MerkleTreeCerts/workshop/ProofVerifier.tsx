@@ -474,7 +474,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                 {PROOF_VERIFIER_CERTS[selectedLeaf ?? 0]?.subject})
               </h4>
               {tamperCount > 0 && (
-                <span className="type-small px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30 font-bold">
+                <span className="type-chip px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30">
                   {tamperCount} char{tamperCount !== 1 ? 's' : ''} modified
                 </span>
               )}

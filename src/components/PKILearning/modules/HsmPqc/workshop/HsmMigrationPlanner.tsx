@@ -267,7 +267,7 @@ export const HsmMigrationPlanner: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-border p-4">
+          <div className="border-t border-border pt-3 space-y-3">
             <FilterDropdown
               noContainer
               label="Fictional migration case"
@@ -300,7 +300,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Current Capabilities */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <h5 className="type-block-title mb-2">Current Configuration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
@@ -333,7 +333,7 @@ export const HsmMigrationPlanner: React.FC = () => {
         <div className="glass-panel p-6 space-y-4">
           <h4 className="type-block-title">Phase 2: Firmware Planning</h4>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div>
             <h5 className="type-block-title mb-3">Upgrade Path: {selectedPath.vendorName}</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
@@ -405,7 +405,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           <h4 className="type-block-title">Phase 3: Key Migration</h4>
 
           {/* Backup Size Calculation */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div>
             <h5 className="type-block-title mb-2">Backup Size Estimate</h5>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
@@ -426,7 +426,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Dual-Partition Strategy */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <h5 className="type-block-title mb-2">Illustrative parallel-service scenario</h5>
             <p className="text-xs text-muted-foreground mb-3">
               The diagram illustrates parallel workloads; two logical partitions alone do not
@@ -469,7 +469,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Migration Duration Estimate */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <h5 className="type-block-title mb-2">Illustrative Migration Duration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
@@ -608,7 +608,7 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* CAVP Algorithm Testing */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <h5 className="type-block-title mb-2">Algorithm Test-Planning Topics</h5>
             <p className="text-xs text-muted-foreground mb-2">
               The catalogue algorithm entries below are reference notes, not the selected case

@@ -668,7 +668,7 @@ const StepCaption: React.FC<{
 
 /** The implementation and paper every library step in this scenario traces to. */
 const BaselineBox: React.FC<{ flow: FheFlow }> = ({ flow }) => (
-  <div className="rounded-lg border border-border bg-card/40 p-3 type-small leading-relaxed space-y-0.5">
+  <div className="type-small leading-relaxed space-y-0.5">
     <div>
       <span className="font-bold text-foreground">Public baseline: </span>
       <a
@@ -927,11 +927,12 @@ export const HoldingsList: React.FC<{
             ...new Map(
               holdingColumns(flow)
                 .flatMap((c) => holdings[c.id] ?? [])
-                .map((h) => [`${h.item}|${h.mode}`, h] as const)
+                .map((h) => [`${h.item}|${h.mode}|${h.status}`, h] as const)
             ).values(),
           ].map((h) => (
-            <li key={`${h.item}|${h.mode}`}>
-              <span className="font-medium text-foreground">{h.short}</span>: {h.label} · {h.mode}
+            <li key={`${h.item}|${h.mode}|${h.status}`}>
+              <span className="font-medium text-foreground">{h.short}</span>: {h.label} · {h.mode} ·{' '}
+              {HOLD_STATUS[h.status].tag}
             </li>
           ))}
         </ul>
@@ -1099,7 +1100,7 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
   const biggest = rows[rows.length - 1]
   const refPct = barPct(RSA2048_PAIR_BYTES)
   return (
-    <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
+    <div className="border-t border-border pt-3 space-y-2">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h4 className="type-block-title">Key sizes, in RSA-2048 key pairs</h4>
         <span className="type-small text-muted-foreground">
@@ -1465,7 +1466,7 @@ const SequenceDiagram: React.FC<{
                 className="stroke-border"
                 strokeDasharray="2 3"
               />
-              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} text-[9px] font-bold uppercase`}>
+              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} type-eyebrow text-[9px]`}>
                 {`${phaseNo}. ${PHASE_LABELS[p]}`}
               </text>
             </g>

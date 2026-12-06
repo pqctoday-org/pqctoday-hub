@@ -748,7 +748,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             {ENTERPRISE_SCENARIO.complianceDeadlines.map((d) => (
               <div
                 key={d.framework}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
               >
                 <span className="text-sm font-bold text-primary shrink-0 w-16">{d.deadline}</span>
                 <div className="flex-1 min-w-0">
@@ -883,7 +883,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             {ENTERPRISE_SCENARIO.kmsProviders.map((p) => (
               <div
                 key={p.id}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
               >
                 <Shield size={14} className="text-primary shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">

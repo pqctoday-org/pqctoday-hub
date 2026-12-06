@@ -319,7 +319,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               value={newSubject}
               onChange={(e) => setNewSubject(e.target.value)}
               placeholder="e.g. app.example.com"
-              className="w-full px-2 py-1.5 text-xs h-auto"
+              className="w-full px-2 py-1.5 text-xs h-auto max-md:min-h-touch"
               onKeyDown={(e) => e.key === 'Enter' && handleAddCert()}
             />
           </div>
@@ -420,13 +420,13 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                     {level.map((node) => {
                       const isHovered = pinnedNode === node.hash
                       return (
-                        <div
+                        <Button
                           key={`${levelIdx}-${node.index}`}
-                          role="button"
-                          tabIndex={0}
-                          aria-expanded={isHovered}
+                          type="button"
+                          variant="ghost"
+                          aria-pressed={isHovered}
                           aria-label={`${node.label}${node.carried ? ' (carried up)' : ''} — ${isHovered ? node.hash : 'show full hash'}`}
-                          className={`relative px-2 py-1.5 rounded type-code font-mono border transition-all cursor-pointer max-md:min-h-touch ${
+                          className={`relative h-auto flex-col items-stretch px-2 py-1.5 rounded type-code font-mono font-normal border transition-colors max-md:min-h-touch ${
                             isRoot
                               ? 'bg-accent/20 text-accent border-accent/50 font-bold'
                               : isLeaf
@@ -434,18 +434,12 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                                 : 'bg-muted text-foreground border-border'
                           } ${isHovered ? 'ring-2 ring-primary shadow-lg' : ''}`}
                           onClick={() => setPinnedNode((p) => (p === node.hash ? null : node.hash))}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              setPinnedNode((p) => (p === node.hash ? null : node.hash))
-                            }
-                          }}
                         >
-                          <div className="type-code text-muted-foreground mb-0.5">
+                          <span className="block type-code text-muted-foreground mb-0.5">
                             {node.carried ? `${node.label} ↑` : node.label}
-                          </div>
-                          <div>{truncateHash(node.hash, 6)}</div>
-                        </div>
+                          </span>
+                          <span className="block">{truncateHash(node.hash, 6)}</span>
+                        </Button>
                       )
                     })}
                   </div>
