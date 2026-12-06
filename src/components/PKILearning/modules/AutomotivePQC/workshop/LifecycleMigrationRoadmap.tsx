@@ -244,9 +244,6 @@ const TimelineVisualization: React.FC<{
             style={{ left: `${yearToPercent(year)}%` }}
           >
             <div className="absolute -top-0.5 -left-1.5 w-3 h-3 rounded-full bg-primary/40" />
-            <div className="absolute bottom-0 left-1 type-small text-primary whitespace-nowrap">
-              OTA Upgrade Window: {year}
-            </div>
           </div>
         ))}
 
@@ -303,6 +300,11 @@ const TimelineVisualization: React.FC<{
           CRQC Arrival
         </span>
       </div>
+      {otaYears.length > 0 && (
+        <p className="type-small text-primary">
+          OTA Upgrade Window{otaYears.length > 1 ? 's' : ''}: {otaYears.join(', ')}
+        </p>
+      )}
     </div>
   )
 }
@@ -513,8 +515,8 @@ const LifecyclePhaseDetail: React.FC<{
   <div className="glass-panel overflow-hidden">
     <Expander
       title={
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+        <span className="flex items-center gap-3">
+          <span className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
             {phase.id === 'production' ? (
               <Cpu size={14} className="text-primary" />
             ) : phase.id === 'road-life' ? (
@@ -522,14 +524,14 @@ const LifecyclePhaseDetail: React.FC<{
             ) : (
               <Clock size={14} className="text-primary" />
             )}
-          </div>
-          <div>
+          </span>
+          <span className="block">
             <span className="type-block-title">{LIFECYCLE_PHASE_LABELS[phase.id]}</span>
-            <p className="text-xs text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
-            </p>
-          </div>
-        </div>
+            </span>
+          </span>
+        </span>
       }
       open={isExpanded}
       onOpenChange={() => onToggle()}

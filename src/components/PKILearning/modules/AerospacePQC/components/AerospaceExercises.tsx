@@ -46,7 +46,7 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
       title:
         '2. GEO Satellite PQC Link Budget — Calculate handshake overhead for geostationary orbit',
       description:
-        'Configure the illustrative GEO model with Ka-band and a 10 Mbps data rate. Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modelled refresh upper bound and handshake count.',
+        'Configure the illustrative GEO model with a 10 Mbps data rate, the rate a typical Ka-band terminal might reach (the model takes the data rate, not the band). Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modelled refresh upper bound and handshake count.',
       badge: 'Satellite',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:

@@ -234,7 +234,7 @@ function RiskMatrixHeatmap() {
                 <td className="p-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`type-small font-bold px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
+                      className={`type-chip px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
                     >
                       {fn.asilLevel}
                     </span>

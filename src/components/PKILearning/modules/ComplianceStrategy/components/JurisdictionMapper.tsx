@@ -614,7 +614,9 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                             <Button
                               variant="ghost"
                               aria-expanded={isExpanded}
-                              aria-controls={`jurisdiction-details-${fw.id}`}
+                              aria-controls={
+                                isExpanded ? `jurisdiction-details-${fw.id}` : undefined
+                              }
                               onClick={() => setExpandedFramework(isExpanded ? null : fw.id)}
                               className="h-auto w-full justify-start gap-2 whitespace-normal px-0 py-0 text-left font-normal hover:bg-transparent max-md:min-h-touch"
                             >

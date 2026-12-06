@@ -1039,11 +1039,13 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
               <AccordionGroup
                 hideTitle
                 title="Obligation review"
+                className="[&_[data-obligation-status=at-risk]]:bg-destructive/5 [&_[data-obligation-status=completed]]:bg-success/5"
                 mountClosed={false}
                 openId={expandedGapKey}
                 onOpenChange={setExpandedGapKey}
                 items={gapAnalysis.map((item) => ({
                   id: item.key,
+                  dataAttrs: { 'data-obligation-status': item.status },
                   title: (
                     <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
                       <span className="flex min-w-0 items-center gap-3">

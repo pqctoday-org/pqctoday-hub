@@ -451,7 +451,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(keyPair.publicKey, 'pubkey')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 >
                   {copiedField === 'pubkey' ? (
                     <CheckCircle size={12} className="text-success" />
@@ -478,7 +478,7 @@ export const BinarySigning: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => handleCopy(keyPair.privateKey, 'privkey')}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                   >
                     {copiedField === 'privkey' ? (
                       <CheckCircle size={12} className="text-success" />
@@ -590,7 +590,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(signatureResult.signature, 'sig')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 >
                   {copiedField === 'sig' ? (
                     <CheckCircle size={12} className="text-success" />

@@ -1683,7 +1683,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <div>
                     <span className="text-muted-foreground">Migration complexity: </span>
                     <span
-                      className={`font-bold rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
+                      className={`type-chip rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
                     >
                       {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                         integration.migrationComplexity}

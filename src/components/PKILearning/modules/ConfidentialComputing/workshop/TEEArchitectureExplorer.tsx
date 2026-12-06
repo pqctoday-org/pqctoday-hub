@@ -222,12 +222,12 @@ export const TEEArchitectureExplorer: React.FC = () => {
 
           const rowInfo = (
             <>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+              <span className="block flex-1 min-w-0">
+                <span className="flex items-center gap-2 mb-1">
                   <span className="text-sm font-bold text-foreground">{tee.name}</span>
                   <span className="text-xs text-muted-foreground">{tee.vendor}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
                   {/* Scope Badge */}
                   <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                     {SCOPE_LABELS[tee.scope]}
@@ -248,8 +248,8 @@ export const TEEArchitectureExplorer: React.FC = () => {
                   <span className="type-small text-muted-foreground hidden sm:inline">
                     {tee.memoryEncryption.split(',')[0]}
                   </span>
-                </div>
-              </div>
+                </span>
+              </span>
             </>
           )
 
