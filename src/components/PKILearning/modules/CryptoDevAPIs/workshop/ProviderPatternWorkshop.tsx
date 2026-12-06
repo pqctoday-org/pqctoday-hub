@@ -196,7 +196,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Live HSM Demo — shown when PKCS#11 API is selected */}
       {(apiFilter === 'All' || apiFilter === 'pkcs11') && hsm.isReady && (
-        <div className="glass-panel p-4 space-y-3 animate-fade-in">
+        <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">Run PKCS#11 Session Lifecycle Demo</p>
             <Button
