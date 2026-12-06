@@ -86,7 +86,7 @@ function ExercisesTab({
         </p>
         <div className="space-y-4">
           {exercises.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="glass-panel-row p-5 space-y-3">
               <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
