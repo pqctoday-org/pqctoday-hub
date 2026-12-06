@@ -189,7 +189,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
           className="rounded-lg border border-border p-3 min-w-0"
           aria-label="Home-network sample inputs"
         >
-          <h3 className="font-semibold text-sm">Home network — fixed sample credential copy</h3>
+          <h3 className="type-block-title">Home network — fixed sample credential copy</h3>
           <p className="text-xs break-all">K: {snapshot.networkKHex || 'Not loaded'}</p>
           <p className="text-xs break-all">OPc: {snapshot.networkOPcHex || 'Not computed'}</p>
           <label className="block text-xs mt-2" htmlFor="auth-network-sqn">
@@ -209,9 +209,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
           className="rounded-lg border border-border p-3 min-w-0"
           aria-label="Subscriber sample inputs"
         >
-          <h3 className="font-semibold text-sm">
-            Subscriber / UE — independent fixed credential copy
-          </h3>
+          <h3 className="type-block-title">Subscriber / UE — independent fixed credential copy</h3>
           <p className="text-xs break-all">K: {snapshot.subscriberKHex || 'Not loaded'}</p>
           <p className="text-xs break-all">OPc: {snapshot.subscriberOPcHex || 'Not computed'}</p>
           <p className="text-xs mt-2">
@@ -224,9 +222,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
         </section>
       </div>
       <div className="rounded-lg border border-border p-3 space-y-3 min-w-0">
-        <h3 className="font-semibold text-sm">
-          Actual sender outputs and separately received values
-        </h3>
+        <h3 className="type-block-title">Actual sender outputs and separately received values</h3>
         <p className="text-xs break-all">Network RAND: {snapshot.randHex || 'Not generated'}</p>
         <p className="text-xs break-all">
           Authentic network AUTN: {snapshot.autnHex || 'Not constructed'}

@@ -17,7 +17,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
     <div className="space-y-6 w-full">
       {/* What is 5G Security? */}
       <section data-section-id="what-is-5g-security" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is 5G Security?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -72,7 +72,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* The Three Pillars */}
       <section data-section-id="three-pillars" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Radio size={20} /> The Three Pillars of 5G Security
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -112,7 +112,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SUCI Protection Schemes */}
       <section data-section-id="suci" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> SUCI Protection Schemes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -194,7 +194,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* 5G-AKA Authentication */}
       <section data-section-id="aka" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> 5G-AKA Authentication
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -253,7 +253,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SIM Provisioning & Supply Chain */}
       <section data-section-id="provisioning" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Server size={20} /> SIM Provisioning &amp; Supply Chain
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -316,7 +316,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* Post-Quantum Threat to 5G */}
       <section data-section-id="quantum-threat" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Post-Quantum Threat to 5G
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
