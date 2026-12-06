@@ -27,7 +27,7 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
   return (
     <div className="space-y-6">
       <div className="glass-panel space-y-2 p-5">
-        <h3 className="text-lg font-semibold text-foreground">PQC change analyzer</h3>
+        <h3 className="type-section-title">PQC change analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Eleven changes to the {ANCHOR_SCENARIO.name}
           <FictionalBadge />. For each, predict what kind of review it needs, then compare with the

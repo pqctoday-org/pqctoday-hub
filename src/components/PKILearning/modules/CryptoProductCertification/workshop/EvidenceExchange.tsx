@@ -38,7 +38,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
   return (
     <div className="space-y-6">
       <div className="glass-panel space-y-2 p-5">
-        <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h3 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" aria-hidden="true" /> Evidence exchange
           demo
         </h3>

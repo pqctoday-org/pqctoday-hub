@@ -260,7 +260,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
     <div className="space-y-6">
       <div className="glass-panel space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold text-foreground">One product, four markets</h3>
+          <h3 className="type-section-title">One product, four markets</h3>
           <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             <Timer size={12} aria-hidden="true" /> Timed: 20 min
           </span>

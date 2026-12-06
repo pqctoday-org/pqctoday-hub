@@ -29,7 +29,7 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="mb-2 text-xl font-bold text-gradient">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-sm text-muted-foreground">
           Each exercise opens a workshop step.
           {hasPaths
@@ -50,7 +50,7 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-foreground">
+                    <h3 className="type-block-title">
                       {i + 1}. {exercise.title}
                     </h3>
                     {exercise.optional ? <OptionalReferenceBadge /> : null}
