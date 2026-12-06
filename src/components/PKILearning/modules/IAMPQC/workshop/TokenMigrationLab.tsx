@@ -631,6 +631,8 @@ export const TokenMigrationLab: React.FC = () => {
                 : 'ready'
         }
         label="Token signing output"
+        // "Done" only for a signature the HSM made; the illustration signs nothing.
+        completion={liveSignatureHex ? undefined : false}
         firstVerb={isLive ? verbLabel('sign') : 'Show signature illustration'}
         error={
           signError

@@ -1008,6 +1008,8 @@ export const HybridSignatures: React.FC = () => {
                 : 'ready'
         }
         label="Hybrid signature output"
+        // "Done" only once a hybrid signature exists, not after key generation alone.
+        completion={current.sigResult ? undefined : false}
         firstVerb={verbLabel('generateKeyPair')}
         error={current.error ?? undefined}
         onRetry={() => void handleKeygen(activeConstruction)}
