@@ -117,9 +117,7 @@ export function SbomFormatExplorer() {
       </div>
 
       <div className="glass-panel p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">
-          Example mappings for nine minimum elements
-        </h4>
+        <h4 className="type-block-title mb-2">Example mappings for nine minimum elements</h4>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (
             <div
