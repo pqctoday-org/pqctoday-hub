@@ -266,7 +266,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Zone Detail Panel */}
       {selectedZoneConfig && (
-        <div className="glass-panel p-5 space-y-5 animate-fade-in">
+        <div className="glass-panel p-5 space-y-5">
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>

@@ -548,7 +548,7 @@ const LifecyclePhaseDetail: React.FC<{
     </Button>
 
     {isExpanded && (
-      <div className="px-4 pb-4 space-y-4 border-t border-border pt-4 animate-fade-in">
+      <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
         <p className="text-xs text-muted-foreground">{phase.description}</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
