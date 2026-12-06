@@ -19,7 +19,12 @@ import {
   SaveAnswerBlock,
   SourceLineBlock,
 } from './AssistantAnswerView'
-import { prepareAnswer, type PreparedAnswer, type RenderableAnswer } from './answerRules'
+import {
+  isRevisionTag,
+  prepareAnswer,
+  type PreparedAnswer,
+  type RenderableAnswer,
+} from './answerRules'
 import { COPY } from './copy'
 import { EntityProfileCard } from './EntityProfileCard'
 import { ResourceStepper } from './ResourceStepper'
@@ -65,9 +70,14 @@ function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer
 /** The short link of the record the answer was drawn from, when the answer has one. */
 function sourceLinkOf(answer: RenderableAnswer): { link: string; title: string } | null {
   if (answer.state === 'name' && answer.nameCard) {
+    if (isRevisionTag(answer.nameCard.tag)) return null
     return { link: answer.nameCard.goLink, title: answer.nameCard.title }
   }
-  if ((answer.state === 'direct' || answer.state === 'resources') && answer.source) {
+  if (
+    (answer.state === 'direct' || answer.state === 'resources') &&
+    answer.source &&
+    !isRevisionTag(answer.source.tag)
+  ) {
     return { link: answer.source.goLink, title: answer.source.title }
   }
   return null
