@@ -9,7 +9,7 @@ export const StranglerFigArchitect: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">Strangler Fig Architect</h2>
+        <h2 className="type-section-title">Strangler Fig Architect</h2>
         <p className="text-muted-foreground mt-2">
           The "Strangler Fig" pattern allows you to gradually migrate a legacy monolithic database
           or crypto service to PQC without a massive, risky "big bang" cutover.
