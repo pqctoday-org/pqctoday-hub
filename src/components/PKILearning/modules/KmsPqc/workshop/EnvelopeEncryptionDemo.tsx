@@ -1579,7 +1579,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
 
       {/* Total comparison — shown when all steps complete */}
       {completedSteps.size === ENVELOPE_ENCRYPTION_STEPS.length && (
-        <div className="glass-panel p-6 border-status-success/20 animate-fade-in">
+        <div className="glass-panel p-6 border-status-success/20">
           <h3 className="text-sm font-bold text-foreground mb-3">Size Comparison Summary</h3>
           {(() => {
             // One boundary on both sides: complete HKE1 envelopes where the format covers the

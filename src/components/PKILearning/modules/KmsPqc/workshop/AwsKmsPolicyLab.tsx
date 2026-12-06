@@ -76,7 +76,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto mb-8">
         <h2 className="text-2xl font-bold text-foreground">AWS KMS Policy Lab</h2>
         <p className="text-muted-foreground mt-2">
