@@ -737,7 +737,7 @@ export const BinarySigning: React.FC = () => {
                     <td className="p-2 font-mono text-xs text-foreground">
                       {alg.name}
                       {alg.name === selectedAlgorithm && (
-                        <span className="ml-2 type-small text-primary font-bold">(selected)</span>
+                        <span className="ml-2 type-code text-primary font-bold">(selected)</span>
                       )}
                     </td>
                     <td className="p-2 text-right font-mono text-xs text-foreground">

@@ -250,7 +250,7 @@ export const ModuleCard = ({
           {module.difficulty && (
             <span
               className={
-                'type-chip px-1.5 py-0.5 rounded shrink-0 ' +
+                'type-chip capitalize px-1.5 py-0.5 rounded shrink-0 ' +
                 (module.difficulty === 'beginner'
                   ? 'bg-status-success/15 text-status-success'
                   : module.difficulty === 'intermediate'

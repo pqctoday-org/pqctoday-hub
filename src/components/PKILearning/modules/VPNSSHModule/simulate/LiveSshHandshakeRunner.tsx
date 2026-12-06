@@ -59,21 +59,21 @@ function CompareCell({
       {spec !== undefined && (
         <p className="text-sm font-mono text-foreground">
           {spec.toLocaleString()} {unit}
-          <span className="type-small text-muted-foreground"> spec</span>
+          <span className="type-code text-muted-foreground"> spec</span>
         </p>
       )}
       {live !== null &&
         (spec === undefined ? (
           <p className="text-sm font-mono text-foreground">
             {live.toLocaleString()} {unit}
-            <span className="type-small text-muted-foreground"> sample</span>
+            <span className="type-code text-muted-foreground"> sample</span>
           </p>
         ) : (
           <p
             className={`text-xs font-mono ${matches ? 'text-status-success' : 'text-status-warning'}`}
           >
             {matches ? '✓' : '≠'} {live.toLocaleString()} {unit}
-            <span className="type-small"> sample</span>
+            <span className="type-code"> sample</span>
           </p>
         ))}
     </div>

@@ -140,9 +140,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               {/* Certificate */}
               <div className="bg-muted/50 rounded border border-border p-2">
                 <div className="flex items-center justify-between mb-1">
-                  <div className="type-small text-muted-foreground uppercase font-bold">
-                    Certificate (Public Key)
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground">Certificate (Public Key)</div>
                   {config.certificates.certPem && (
                     <Button
                       variant="ghost"
@@ -152,7 +150,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Identity Certificate`,
                         })
                       }
-                      className="type-small flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
                       title="View Certificate Details"
                     >
                       <Eye size={12} />
@@ -171,9 +169,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
               {/* Private Key */}
               <div className="bg-muted/50 rounded border border-border p-2">
-                <div className="type-small text-muted-foreground uppercase font-bold mb-1">
-                  Private Key
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">Private Key</div>
                 <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.keyPem ? (
                     'Present (Hidden)'
@@ -187,9 +183,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               {config.certificates.caPem && (
                 <div className="bg-muted/50 rounded border border-border p-2 mt-2">
                   <div className="flex items-center justify-between mb-1">
-                    <div className="type-small text-muted-foreground uppercase font-bold">
-                      Root CA (Trust Anchor)
-                    </div>
+                    <div className="type-eyebrow text-muted-foreground">Root CA (Trust Anchor)</div>
                     <Button
                       variant="ghost"
                       onClick={() =>
@@ -198,7 +192,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Root CA`,
                         })
                       }
-                      className="type-small flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
                       title="View Root CA Details"
                     >
                       <Eye size={12} />

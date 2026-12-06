@@ -24,7 +24,7 @@ function VendorCard({ vendor }: { vendor: IAMVendorStatus }) {
           <div className="text-sm font-bold text-foreground">{vendor.vendor}</div>
           <div className="text-xs text-muted-foreground">{vendor.product}</div>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+            <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
               {vendor.category}
             </span>
             <span className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}>

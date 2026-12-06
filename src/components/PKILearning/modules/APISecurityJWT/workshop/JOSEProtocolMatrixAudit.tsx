@@ -844,9 +844,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             const d = joseRow.dimensions[dim]
             return (
               <div key={dim} className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="type-small font-bold text-muted-foreground uppercase mb-1">
-                  {dim}
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">{dim}</div>
                 <div className="text-sm font-bold text-foreground capitalize">{d.value}</div>
                 <div className="type-small text-muted-foreground mt-1">
                   {(d.refs ?? []).map((r) => (

@@ -590,7 +590,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <div className="bg-muted/50 rounded-lg p-4 border border-border">
                   <div className="flex items-center gap-2 mb-3 flex-wrap">
                     <span className="text-sm font-bold text-foreground">{provider.product}</span>
-                    <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                       {provider.type}
                     </span>
                     <span

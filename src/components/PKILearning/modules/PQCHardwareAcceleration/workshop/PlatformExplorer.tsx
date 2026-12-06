@@ -291,7 +291,7 @@ export const PlatformExplorer: React.FC = () => {
                           >
                             {x.toFixed(1)}×
                             {fpga && (
-                              <span className="ml-1 type-small px-1 rounded bg-success/15 text-status-success">
+                              <span className="ml-1 type-code px-1 rounded bg-success/15 text-status-success">
                                 FPGA
                               </span>
                             )}

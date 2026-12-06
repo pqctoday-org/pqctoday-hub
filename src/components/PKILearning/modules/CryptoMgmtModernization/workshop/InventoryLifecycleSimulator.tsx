@@ -278,7 +278,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
             <div key={s.id} className="bg-muted/40 rounded-lg p-3 border border-border">
               <div className="flex justify-between items-start gap-2 mb-1">
                 <div className="font-bold text-xs text-foreground">{s.title}</div>
-                <div className="type-small text-muted-foreground uppercase whitespace-nowrap">
+                <div className="type-eyebrow text-muted-foreground whitespace-nowrap">
                   {LOOP_STAGE_LABELS[s.triggerStage]}
                 </div>
               </div>

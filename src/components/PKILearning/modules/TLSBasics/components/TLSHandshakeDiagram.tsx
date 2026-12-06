@@ -213,7 +213,7 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
                   {showBoundary && (
                     <div className="relative flex items-center gap-2 py-2 my-1">
                       <div className="flex-1 border-t border-dashed border-success/30" />
-                      <span className="type-small text-success font-bold uppercase flex items-center gap-1 shrink-0">
+                      <span className="type-eyebrow text-success flex items-center gap-1 shrink-0">
                         <Lock size={10} /> Handshake keys derived
                       </span>
                       <div className="flex-1 border-t border-dashed border-success/30" />

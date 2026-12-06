@@ -151,7 +151,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
               <span className="flex items-center gap-2 mt-1">
                 <span className="type-stat">{r.compound}</span>
                 <span
-                  className={`type-small font-bold uppercase px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
+                  className={`type-chip px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
                 >
                   {r.riskLevel}
                 </span>
@@ -275,11 +275,9 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         </div>
         <div className="mt-4 flex justify-center">
           <div className={`rounded-xl p-5 text-center border ${levelColor(result.riskLevel)}`}>
-            <p className="type-small font-bold uppercase text-muted-foreground">
-              Illustrative compound score
-            </p>
+            <p className="type-eyebrow text-muted-foreground">Illustrative compound score</p>
             <p className="type-hero-stat text-inherit">{result.compound}</p>
-            <p className="type-small font-bold uppercase mt-1">{result.riskLevel}</p>
+            <p className="type-eyebrow mt-1">{result.riskLevel}</p>
           </div>
         </div>
         <div className="mt-4 space-y-3 text-sm" aria-label="Configured exposure components">

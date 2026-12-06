@@ -267,7 +267,7 @@ export const ModuleTable = ({
                   {module.difficulty ? (
                     <span
                       className={clsx(
-                        'type-chip px-1.5 py-0.5 rounded',
+                        'type-chip capitalize px-1.5 py-0.5 rounded',
                         module.difficulty === 'beginner'
                           ? 'bg-status-success/15 text-status-success'
                           : module.difficulty === 'intermediate'

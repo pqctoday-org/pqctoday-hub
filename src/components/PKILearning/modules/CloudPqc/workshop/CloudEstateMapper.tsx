@@ -173,7 +173,7 @@ export const CloudEstateMapper: React.FC = () => {
                     {OWNER_LABELS[surface.owner]}
                   </span>
                   <span
-                    className={`type-small font-medium px-2 py-0.5 rounded border uppercase ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
                   >
                     HNDL: {surface.hndlUrgency}
                   </span>

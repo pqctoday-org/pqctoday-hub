@@ -305,9 +305,7 @@ const Step2SizingAndSourcing: React.FC = () => (
                 <div className="flex-1">
                   <div className="text-sm font-medium text-foreground">
                     {row.capability}
-                    <span className={`ml-2 type-small font-bold uppercase ${tone}`}>
-                      {row.recommendation}
-                    </span>
+                    <span className={`type-eyebrow ml-2 ${tone}`}>{row.recommendation}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{row.rationale}</p>
                 </div>

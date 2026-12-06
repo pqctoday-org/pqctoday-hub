@@ -142,7 +142,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                      <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                         {vendor.vendor}
                       </span>
                       <span
@@ -172,7 +172,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
                   <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
                     {/* Products */}
                     <div>
-                      <div className="type-small font-bold text-muted-foreground uppercase mb-1">
+                      <div className="type-eyebrow text-muted-foreground mb-1">
                         Affected Products
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -205,9 +205,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
 
                     {/* Sources */}
                     <div>
-                      <div className="type-small font-bold text-muted-foreground uppercase mb-1">
-                        Sources
-                      </div>
+                      <div className="type-eyebrow text-muted-foreground mb-1">Sources</div>
                       <ul className="space-y-1">
                         {vendor.sources.map((source) => (
                           <li key={source.url}>

@@ -101,9 +101,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
         <div key={s.id} className="glass-panel p-5 space-y-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <h3 className="type-block-title">{s.title}</h3>
-            <span
-              className={`type-small uppercase font-bold px-2 py-0.5 rounded border ${s.badgeColor}`}
-            >
+            <span className={`type-chip px-2 py-0.5 rounded border ${s.badgeColor}`}>
               {s.badge}
             </span>
           </div>

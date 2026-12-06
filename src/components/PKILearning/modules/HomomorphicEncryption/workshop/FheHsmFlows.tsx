@@ -1437,7 +1437,7 @@ const SequenceDiagram: React.FC<{
                 className="stroke-border"
                 strokeDasharray="2 3"
               />
-              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} type-small font-bold uppercase`}>
+              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} text-[9px] font-bold uppercase`}>
                 {`${phaseNo}. ${PHASE_LABELS[p]}`}
               </text>
             </g>
@@ -1535,7 +1535,7 @@ const SequenceDiagram: React.FC<{
                 {s.label}
               </text>
               {linkText && (
-                <text x={mid} y={y + 11} textAnchor="middle" className={`${FILL[tone]} type-small`}>
+                <text x={mid} y={y + 11} textAnchor="middle" className={`${FILL[tone]} text-[8px]`}>
                   {linkText}
                 </text>
               )}
@@ -1688,7 +1688,7 @@ const StepNumber: React.FC<{ x: number; y: number; n: number; tone: Tone }> = ({
 }) => (
   <g>
     <circle cx={x} cy={y} r={7} className={`fill-card ${STROKE[tone]}`} strokeWidth={1} />
-    <text x={x} y={y + 3} textAnchor="middle" className={`${FILL[tone]} type-small font-bold`}>
+    <text x={x} y={y + 3} textAnchor="middle" className={`${FILL[tone]} text-[8px] font-bold`}>
       {n}
     </text>
   </g>

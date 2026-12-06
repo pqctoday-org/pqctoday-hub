@@ -346,7 +346,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   />
                   <label
                     htmlFor="drbg-nonce"
-                    className="type-small uppercase font-bold text-muted-foreground mt-2 block"
+                    className="type-eyebrow text-muted-foreground mt-2 block"
                   >
                     Custom nonce (hex, optional)
                   </label>
@@ -369,10 +369,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   </Expander>
                 </div>
                 <div>
-                  <label
-                    htmlFor="drbg-perso"
-                    className="type-small uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-perso" className="type-eyebrow text-muted-foreground">
                     Personalization (String)
                   </label>
                   <Input
@@ -411,10 +408,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="col-span-1">
-                  <label
-                    htmlFor="drbg-bytes"
-                    className="type-small uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-bytes" className="type-eyebrow text-muted-foreground">
                     Bytes
                   </label>
                   <Input
@@ -429,10 +423,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   />
                 </div>
                 <div className="col-span-2">
-                  <label
-                    htmlFor="drbg-addl"
-                    className="type-small uppercase font-bold text-muted-foreground"
-                  >
+                  <label htmlFor="drbg-addl" className="type-eyebrow text-muted-foreground">
                     Additional Input (Opt.)
                   </label>
                   <Input
@@ -562,9 +553,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             {historyLog.length > 0 && (
               <div className="mt-4 border-t border-border/50 pt-3">
-                <span className="type-small uppercase font-bold text-muted-foreground mb-2 block">
-                  Action Log
-                </span>
+                <span className="type-eyebrow text-muted-foreground mb-2 block">Action Log</span>
                 <div className="space-y-1">
                   {historyLog.map((log, i) => (
                     <div

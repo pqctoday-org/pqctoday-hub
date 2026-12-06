@@ -70,7 +70,7 @@ export const ProtocolComparisonTable: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-wrap gap-4">
         <div className="space-y-1">
-          <span className="type-small text-muted-foreground font-bold uppercase">Protocol</span>
+          <span className="type-eyebrow text-muted-foreground">Protocol</span>
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"
@@ -100,7 +100,7 @@ export const ProtocolComparisonTable: React.FC = () => {
           </div>
         </div>
         <div className="space-y-1">
-          <span className="type-small text-muted-foreground font-bold uppercase">Mode</span>
+          <span className="type-eyebrow text-muted-foreground">Mode</span>
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"

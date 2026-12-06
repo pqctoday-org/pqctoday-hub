@@ -1076,7 +1076,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-sm font-mono text-primary">{item.deadlineYear}</span>
                         <span
-                          className={`type-small font-bold uppercase px-2 py-0.5 rounded ${
+                          className={`type-chip px-2 py-0.5 rounded ${
                             item.status === 'unknown'
                               ? 'bg-muted text-muted-foreground'
                               : item.status === 'at-risk'

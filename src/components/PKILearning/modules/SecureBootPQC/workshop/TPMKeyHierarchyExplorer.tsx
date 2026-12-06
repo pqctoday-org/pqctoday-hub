@@ -222,7 +222,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
           {groupedByHierarchy.map(({ hierarchy, keys }) => (
             <div key={hierarchy}>
               <div
-                className={`type-small font-bold uppercase px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
+                className={`type-chip px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
               >
                 {hierarchy} hierarchy
               </div>

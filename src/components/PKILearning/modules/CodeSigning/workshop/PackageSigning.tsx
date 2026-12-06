@@ -281,7 +281,7 @@ export const PackageSigning: React.FC = () => {
                 <div>
                   <span className="text-primary">Signature:</span>
                 </div>
-                <div className="ml-4 type-small text-muted-foreground break-all">
+                <div className="ml-4 type-code text-muted-foreground break-all">
                   {signingResult.headerHex.slice(0, 128)}...
                 </div>
                 {selectedMode === 'hybrid' && (

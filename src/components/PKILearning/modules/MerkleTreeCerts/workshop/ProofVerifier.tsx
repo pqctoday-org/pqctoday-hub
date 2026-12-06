@@ -445,12 +445,12 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                 : 'bg-muted text-foreground border-border cursor-default'
                           }`}
                         >
-                          <div className="type-small text-muted-foreground mb-0.5">
+                          <div className="type-code text-muted-foreground mb-0.5">
                             {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
                           {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
-                            <div className="type-small mt-0.5 text-muted-foreground">
+                            <div className="type-code mt-0.5 text-muted-foreground">
                               {PROOF_VERIFIER_CERTS[node.index].subject}
                             </div>
                           )}
@@ -663,12 +663,12 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                       : annotation.order}
                                   </span>
                                 )}
-                                <div className="type-small text-muted-foreground mb-0.5">
+                                <div className="type-code text-muted-foreground mb-0.5">
                                   {node.carried ? `${node.label} ↑` : node.label}
                                 </div>
                                 <div>{truncateHash(node.hash, 6)}</div>
                                 {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
-                                  <div className="type-small mt-0.5 text-muted-foreground">
+                                  <div className="type-code mt-0.5 text-muted-foreground">
                                     {PROOF_VERIFIER_CERTS[node.index].subject}
                                   </div>
                                 )}

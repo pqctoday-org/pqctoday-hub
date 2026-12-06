@@ -90,9 +90,7 @@ const HexDumpViewer: React.FC<{
 
   return (
     <div className={clsx('font-mono type-code whitespace-pre p-2 rounded border', s.container)}>
-      {label && (
-        <div className="type-small text-warning font-bold mb-1 uppercase opacity-70">{label}</div>
-      )}
+      {label && <div className="type-eyebrow text-warning font-bold mb-1 opacity-70">{label}</div>}
       {rows}
     </div>
   )
@@ -444,7 +442,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
               <div className="flex-grow min-w-0">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs uppercase text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       {evt.event === 'wire_data'
                         ? 'RAW PACKET'
                         : evt.event.replace('crypto_trace_', '').replace(/_/g, ' ')}
@@ -457,7 +455,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                             <>
                               <span
                                 className={clsx(
-                                  'type-small px-1.5 py-0.5 rounded font-bold uppercase',
+                                  'type-chip px-1.5 py-0.5 rounded',
                                   info.isEncrypted
                                     ? 'bg-secondary/20 text-secondary'
                                     : 'bg-primary/20 text-primary'

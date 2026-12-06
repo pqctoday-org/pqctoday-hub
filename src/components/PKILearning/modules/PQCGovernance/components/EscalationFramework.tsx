@@ -288,7 +288,7 @@ export const EscalationFramework: React.FC = () => {
                           {criterion.label}
                         </span>
                         <span
-                          className={`type-small px-1.5 py-0.5 rounded border font-bold uppercase ${
+                          className={`type-chip px-1.5 py-0.5 rounded border ${
                             criterion.weight === 'high'
                               ? 'bg-status-error/10 text-status-error border-status-error/30'
                               : criterion.weight === 'medium'

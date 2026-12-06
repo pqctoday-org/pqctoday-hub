@@ -198,7 +198,7 @@ export const ActivePQCScanner: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[t.protocol]}`}
+                  className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[t.protocol]}`}
                 >
                   {t.protocol}
                 </span>
@@ -255,7 +255,7 @@ export const ActivePQCScanner: React.FC = () => {
                             {target.hostname}:{target.port}
                           </span>
                           <span
-                            className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[target.protocol]}`}
+                            className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[target.protocol]}`}
                           >
                             {target.protocol}
                           </span>
@@ -274,9 +274,7 @@ export const ActivePQCScanner: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span
-                          className={`type-stat ${RISK_COLOR(r.riskScore)}`}
-                        >
+                        <span className={`type-stat ${RISK_COLOR(r.riskScore)}`}>
                           {r.riskScore}
                         </span>
                         <span className="text-xs text-muted-foreground">risk score</span>

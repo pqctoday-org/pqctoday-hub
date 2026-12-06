@@ -444,13 +444,13 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                             }
                           }}
                         >
-                          <div className="type-small text-muted-foreground mb-0.5">
+                          <div className="type-code text-muted-foreground mb-0.5">
                             {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
                           {/* Tooltip showing full hash */}
                           {isHovered && (
-                            <div className="absolute bottom-full left-1/2 z-10 mb-2 max-w-[70vw] -translate-x-1/2 whitespace-normal break-all rounded border border-border bg-background px-2 py-1 type-small text-foreground shadow-lg sm:max-w-none sm:whitespace-nowrap">
+                            <div className="absolute bottom-full left-1/2 z-10 mb-2 max-w-[70vw] -translate-x-1/2 whitespace-normal break-all rounded border border-border bg-background px-2 py-1 type-code text-foreground shadow-lg sm:max-w-none sm:whitespace-nowrap">
                               {node.hash}
                             </div>
                           )}

@@ -198,7 +198,7 @@ export const KriCascadeBuilder: React.FC = () => {
                             onClick={() => setLevel(k.id, target)}
                             aria-pressed={levelOf[k.id] === target}
                             aria-label={`Move ${k.name} to ${KRI_LEVELS[target].label}`}
-                            className={`type-small font-bold rounded border px-2 py-1 min-h-[32px] uppercase focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                            className={`type-chip rounded border px-2 py-1 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                               levelOf[k.id] === target
                                 ? 'bg-primary/20 text-primary border-primary/40'
                                 : 'bg-background text-muted-foreground border-border'

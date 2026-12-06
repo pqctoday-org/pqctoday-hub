@@ -58,9 +58,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
           <div className="w-full text-left rounded-md border border-primary/40 bg-primary/10 p-3">
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-sm font-bold text-primary">NIST PQC</span>
-              <span className="type-code font-mono uppercase text-muted-foreground">
-                United States
-              </span>
+              <span className="type-eyebrow font-mono text-muted-foreground">United States</span>
             </div>
             <p className="text-xs text-muted-foreground leading-snug">
               The reference track. FIPS 203/204/205 published; on-ramp Round 3 underway. The
@@ -85,12 +83,12 @@ export const WorldwideStandardizationMap: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{body.name}</span>
                   <span
-                    className={`inline-flex items-center gap-1 type-small uppercase font-bold px-2 py-0.5 rounded border ${relation.tone}`}
+                    className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${relation.tone}`}
                   >
                     {relation.icon} {relation.label}
                   </span>
                 </div>
-                <div className="type-code font-mono uppercase text-muted-foreground mb-1">
+                <div className="type-eyebrow font-mono text-muted-foreground mb-1">
                   {body.region} · {STAGE_LABEL[body.stage]}
                 </div>
                 <p className="text-xs text-muted-foreground leading-snug">{body.role}</p>
@@ -105,18 +103,18 @@ export const WorldwideStandardizationMap: React.FC = () => {
             <>
               <div className="flex items-baseline justify-between gap-2 flex-wrap">
                 <h3 className="type-block-title">{selected.name}</h3>
-                <span className="text-xs font-mono uppercase text-muted-foreground">
+                <span className="type-eyebrow font-mono text-muted-foreground">
                   {selected.region}
                 </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className={`inline-flex items-center gap-1 type-small uppercase font-bold px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
+                  className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
                 >
                   {RELATION_LABEL[selected.nistRelation].icon}{' '}
                   {RELATION_LABEL[selected.nistRelation].label} to NIST
                 </span>
-                <span className="type-small uppercase font-bold px-2 py-0.5 rounded border border-border text-muted-foreground">
+                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {STAGE_LABEL[selected.stage]}
                 </span>
               </div>

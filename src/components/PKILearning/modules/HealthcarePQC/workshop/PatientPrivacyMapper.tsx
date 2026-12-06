@@ -116,7 +116,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
 
           {/* Severity badge */}
           <span
-            className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold uppercase ${severityClasses}`}
+            className={`type-chip inline-flex items-center gap-1 px-1.5 py-0.5 rounded border ${severityClasses}`}
           >
             {profile.hndlExposure}
           </span>

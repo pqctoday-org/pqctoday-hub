@@ -1205,9 +1205,7 @@ export const HpkeWorkshop: React.FC = () => {
       </p>
 
       <div className="px-6 mb-4">
-        <div className="block type-small font-bold text-muted-foreground uppercase mb-1">
-          PKCS#11 sequence
-        </div>
+        <div className="type-eyebrow block text-muted-foreground mb-1">PKCS#11 sequence</div>
         <div
           className="flex flex-wrap items-start gap-3"
           role="group"
@@ -1274,9 +1272,7 @@ export const HpkeWorkshop: React.FC = () => {
       <div className="px-6 mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-wrap gap-3 basis-full min-w-0">
           <div className="min-w-[15rem] max-w-full flex-[1.6_1_15rem]">
-            <div className="block type-small font-bold text-muted-foreground uppercase mb-1">
-              KEM
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">KEM</div>
             <FilterDropdown
               items={KEM_OPTIONS}
               selectedId={String(kemId)}
@@ -1287,9 +1283,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block type-small font-bold text-muted-foreground uppercase mb-1">
-              KDF
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">KDF</div>
             <FilterDropdown
               items={
                 engineMode === 'candidate' ? [...KDF_OPTIONS, SHAKE256_KDF_OPTION] : KDF_OPTIONS
@@ -1302,9 +1296,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block type-small font-bold text-muted-foreground uppercase mb-1">
-              AEAD
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">AEAD</div>
             <FilterDropdown
               items={AEAD_OPTIONS}
               selectedId={String(aeadId)}
@@ -1315,9 +1307,7 @@ export const HpkeWorkshop: React.FC = () => {
             />
           </div>
           <div className="min-w-[7.5rem] max-w-full flex-[1_1_8rem]">
-            <div className="block type-small font-bold text-muted-foreground uppercase mb-1">
-              Mode
-            </div>
+            <div className="type-eyebrow block text-muted-foreground mb-1">Mode</div>
             <FilterDropdown
               items={modeOptions}
               selectedId={String(mode)}

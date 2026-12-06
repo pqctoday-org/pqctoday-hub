@@ -290,7 +290,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
                 <span className="text-xs text-muted-foreground font-mono">{asset.version}</span>
                 <span
-                  className={`type-small px-1.5 py-0.5 rounded border font-bold uppercase ${RISK_STYLES[asset.riskLevel].badge}`}
+                  className={`type-chip px-1.5 py-0.5 rounded border ${RISK_STYLES[asset.riskLevel].badge}`}
                 >
                   {RISK_STYLES[asset.riskLevel].label} · score {asset.riskScore}
                 </span>

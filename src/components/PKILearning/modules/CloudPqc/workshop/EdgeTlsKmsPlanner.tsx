@@ -65,7 +65,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">{activeFailure.layer}</p>
           </div>
           <span
-            className={`text-xs font-semibold uppercase px-2.5 py-1 rounded border ${
+            className={`type-chip px-2.5 py-1 rounded border ${
               activeFailure.severity === 'high'
                 ? 'bg-status-error/15 text-status-error border-status-error/40'
                 : 'bg-status-warning/15 text-status-warning border-status-warning/40'

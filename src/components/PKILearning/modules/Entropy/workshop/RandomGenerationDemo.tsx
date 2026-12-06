@@ -810,19 +810,15 @@ export const RandomGenerationDemo: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
                     <div className="space-y-0.5">
-                      <div className="type-small text-muted-foreground uppercase">
-                        a (multiplier)
-                      </div>
+                      <div className="type-eyebrow text-muted-foreground">a (multiplier)</div>
                       <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
                     </div>
                     <div className="space-y-0.5">
-                      <div className="type-small text-muted-foreground uppercase">
-                        c (increment)
-                      </div>
+                      <div className="type-eyebrow text-muted-foreground">c (increment)</div>
                       <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
                     </div>
                     <div className="space-y-0.5">
-                      <div className="type-small text-muted-foreground uppercase">m (modulus)</div>
+                      <div className="type-eyebrow text-muted-foreground">m (modulus)</div>
                       <div className="text-foreground">2³²</div>
                     </div>
                   </div>
@@ -836,13 +832,11 @@ export const RandomGenerationDemo: React.FC = () => {
                   </p>
                   <div className="border-t border-border/50 pt-2 space-y-1.5">
                     <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
-                      <span className="type-small text-muted-foreground uppercase w-16 shrink-0">
-                        Seed
-                      </span>
+                      <span className="type-eyebrow text-muted-foreground w-16 shrink-0">Seed</span>
                       <span className="text-warning">
                         0x{lcgState.seed.toString(16).padStart(8, '0')}
                       </span>
-                      <span className="type-small text-muted-foreground">
+                      <span className="type-code text-muted-foreground">
                         = Date.now() &amp; 0xFFFFFFFF
                       </span>
                     </div>
@@ -852,7 +846,7 @@ export const RandomGenerationDemo: React.FC = () => {
                       brute-force trivial on any modern CPU.
                     </p>
                     <div className="flex items-baseline gap-2 text-xs font-mono">
-                      <span className="type-small text-muted-foreground uppercase w-16 shrink-0">
+                      <span className="type-eyebrow text-muted-foreground w-16 shrink-0">
                         State
                       </span>
                       <span className="text-foreground">

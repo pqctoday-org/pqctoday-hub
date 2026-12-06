@@ -528,7 +528,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span
-                    className={`type-small font-bold uppercase px-1.5 py-0.5 rounded ${
+                    className={`type-chip px-1.5 py-0.5 rounded ${
                       conflict.severity === 'high'
                         ? 'bg-status-error/20 text-status-error'
                         : conflict.severity === 'medium'

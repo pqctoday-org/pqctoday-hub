@@ -364,13 +364,18 @@ export function handEyebrowFindings(file: string): Finding[] {
     .filter(
       (f) =>
         /(?:^|\s)(?:[a-z0-9-]+:)*uppercase(?=\s|$)/.test(f.text) &&
-        /(?:^|\s)(?:[a-z0-9-]+:)*tracking-/.test(f.text) &&
-        !/\btype-(eyebrow|chip)\b/.test(f.text)
+        // tracked, or set small: either way it is a hand-made label
+        /(?:^|\s)(?:[a-z0-9-]+:)*(?:tracking-|text-xs(?=\s|$)|text-\[|type-small\b|type-code\b)/.test(
+          f.text
+        ) &&
+        !/\btype-(eyebrow|chip)\b/.test(f.text) &&
+        f.tag !== 'text' &&
+        f.tag !== 'tspan'
     )
     .map((f) => ({
       file: rel(file),
       line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
-      text: 'uppercase + tracking without type-eyebrow',
+      text: 'small or tracked uppercase label without type-eyebrow',
     }))
 }
 

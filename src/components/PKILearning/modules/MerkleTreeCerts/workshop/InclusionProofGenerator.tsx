@@ -337,12 +337,12 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                                   : annotation.order}
                               </span>
                             )}
-                            <div className="type-small text-muted-foreground mb-0.5">
+                            <div className="type-code text-muted-foreground mb-0.5">
                               {node.carried ? `${node.label} ↑` : node.label}
                             </div>
                             <div>{truncateHash(node.hash, 6)}</div>
                             {isLeaf && node.index < certs.length && (
-                              <div className="type-small mt-0.5 text-muted-foreground">
+                              <div className="type-code mt-0.5 text-muted-foreground">
                                 {certs[node.index].subject}
                               </div>
                             )}

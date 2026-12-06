@@ -1322,7 +1322,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                       className={`px-1.5 py-0.5 rounded border text-center ${s.color}`}
                                     >
                                       <div className="font-bold">{s.label}</div>
-                                      <div className="type-small opacity-70">{s.bytes} B</div>
+                                      <div className="type-code opacity-70">{s.bytes} B</div>
                                     </div>
                                   ))}
                                 </div>

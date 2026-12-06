@@ -441,7 +441,7 @@ export const SecureBootChain: React.FC = () => {
           </div>
           <div className="flex items-center gap-4">
             <div className="bg-background rounded-lg p-3 border border-border font-mono text-center">
-              <div className="type-small text-muted-foreground mb-1">Current Leaf Index</div>
+              <div className="type-code text-muted-foreground mb-1">Current Leaf Index</div>
               <div className="type-stat text-warning">{stateCounter}</div>
             </div>
             <div className="text-xs text-muted-foreground flex-1">
@@ -568,7 +568,7 @@ export const SecureBootChain: React.FC = () => {
                   <span className="text-primary">Signature:</span>{' '}
                   {activeAlgorithm.signatureSize.toLocaleString()} B
                 </div>
-                <div className="ml-4 type-small text-muted-foreground break-all">
+                <div className="ml-4 type-code text-muted-foreground break-all">
                   {signingResult.signature.slice(0, 128)}...
                 </div>
                 <div>

@@ -1082,10 +1082,10 @@ export const HybridSignatures: React.FC = () => {
                 <span className="text-primary break-all">
                   {current.sigResult.components.sharedChallenge}
                 </span>
-                <div className="text-muted-foreground mt-1 type-small">
+                <div className="text-muted-foreground mt-1 type-code">
                   Local model: H(R ‖ pk_ec ‖ pk_ml ‖ msg), expanded to a 64 B input
                 </div>
-                <div className="text-muted-foreground mt-0.5 type-small italic">
+                <div className="text-muted-foreground mt-0.5 type-code italic">
                   This model uses the provider’s internal externalMu extension. Its input and
                   operations are not the published Silithium transcript or a standardized external
                   signature profile.

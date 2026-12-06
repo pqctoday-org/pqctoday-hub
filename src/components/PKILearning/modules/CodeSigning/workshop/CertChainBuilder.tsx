@@ -294,7 +294,7 @@ export const CertChainBuilder: React.FC = () => {
                           <span className="text-muted-foreground">Public Key:</span>{' '}
                           {cert.keySize.toLocaleString()} B
                         </div>
-                        <div className="ml-4 type-small text-muted-foreground break-all">
+                        <div className="ml-4 type-code text-muted-foreground break-all">
                           {truncateHex(cert.publicKeyHex, 80)}
                         </div>
                         <div className="mt-2 font-bold text-foreground">Extensions:</div>
@@ -323,13 +323,13 @@ export const CertChainBuilder: React.FC = () => {
                           <span className="text-muted-foreground">Signature:</span>{' '}
                           {cert.signatureSize.toLocaleString()} B ({cert.signatureAlgorithm})
                         </div>
-                        <div className="ml-4 type-small text-muted-foreground break-all">
+                        <div className="ml-4 type-code text-muted-foreground break-all">
                           {truncateHex(cert.signatureHex, 80)}
                         </div>
                         <div className="mt-1">
                           <span className="text-muted-foreground">SHA-256 Fingerprint:</span>
                         </div>
-                        <div className="ml-4 type-small text-muted-foreground">
+                        <div className="ml-4 type-code text-muted-foreground">
                           {cert.fingerprint.match(/.{2}/g)?.join(':')}
                         </div>
                       </div>

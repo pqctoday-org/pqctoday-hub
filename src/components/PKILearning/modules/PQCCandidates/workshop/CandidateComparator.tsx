@@ -239,7 +239,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                     </td>
                     <td className="px-3 py-2">
                       <span
-                        className={`type-small uppercase font-bold px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
+                        className={`type-chip px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
                       >
                         {status?.label ?? c.status}
                       </span>

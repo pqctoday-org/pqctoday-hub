@@ -82,9 +82,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span
-                      className={`type-small uppercase font-bold px-2 py-0.5 rounded border ${badge.tone}`}
-                    >
+                    <span className={`type-chip px-2 py-0.5 rounded border ${badge.tone}`}>
                       {badge.label}
                     </span>
                     <span className="text-sm font-semibold text-foreground">{evt.title}</span>

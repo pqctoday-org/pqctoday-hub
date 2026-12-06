@@ -757,10 +757,10 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                             key={`${lvl}-${n.index}`}
                             className={`px-2 py-1.5 rounded type-code font-mono border ${cls}`}
                           >
-                            <div className="type-small text-muted-foreground mb-0.5">{n.label}</div>
+                            <div className="type-code text-muted-foreground mb-0.5">{n.label}</div>
                             <div>{truncateHash(n.hash, 6)}</div>
                             {n.isOld && (
-                              <div className="type-small mt-0.5 font-bold text-success">shared</div>
+                              <div className="type-code mt-0.5 font-bold text-success">shared</div>
                             )}
                           </div>
                         )

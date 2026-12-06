@@ -289,7 +289,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <div className="text-center text-success">
             Cert 1&nbsp;&nbsp;Cert 2&nbsp;&nbsp;&nbsp;&nbsp;Cert 3&nbsp;&nbsp;Cert 4
           </div>
-          <div className="text-center text-muted-foreground mt-2 type-small">
+          <div className="text-center text-muted-foreground mt-2 type-code">
             To prove Cert 3 belongs to the batch, provide: H(Cert 4) + H(0,1) &rarr; recompute up to
             root
           </div>
