@@ -837,7 +837,7 @@ export const HybridSignatures: React.FC = () => {
               <CIcon size={15} />
               {c.label}
               {hasKeys && (
-                <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-status-success shadow-[0_0_4px_rgba(var(--status-success),0.8)]" />
+                <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-status-success" />
               )}
             </Button>
           )
@@ -910,7 +910,7 @@ export const HybridSignatures: React.FC = () => {
           </label>
           <textarea
             id="hybrid-sig-message"
-            className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 max-md:min-h-touch"
             value={message}
             onChange={(e) => changeMessage(e.target.value)}
           />
@@ -924,7 +924,7 @@ export const HybridSignatures: React.FC = () => {
               both public keys stay the same.
             </p>
             {VERIFICATION_INPUTS.map(({ id, label }) => (
-              <label key={id} className="flex min-h-10 items-center gap-2">
+              <label key={id} className="flex min-h-10 items-center gap-2 max-md:min-h-touch">
                 <input
                   type="radio"
                   name={`verify-input-${activeConstruction}`}
@@ -1253,27 +1253,20 @@ export const HybridSignatures: React.FC = () => {
         )}
       </PlaygroundToolOutput>
 
-      {/* Educational disclaimer */}
-      <div className="flex gap-2 p-3 bg-muted/50 rounded-lg border border-border text-xs text-muted-foreground">
-        <Info size={14} className="shrink-0 mt-0.5" />
-        <span>
-          Educational sandbox demonstration. Keys are ephemeral in browser memory (SoftHSM3 WASM and{' '}
-          <code>@noble</code>) — this is not a FIPS 140-3 / CMVP-validated production HSM or an
-          interoperable RFC 10073 / RFC 10082 implementation. The local shared-binding model uses
-          fresh random EC signing nonces and is inspired by{' '}
-          <a
-            href="https://eprint.iacr.org/2025/2059"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary hover:underline"
-          >
-            ePrint 2025/2059
-          </a>{' '}
-          (Devevey, Guerreau, Roméas). Its approximation uses ML-DSA external-μ operations; it is
-          not the published scheme or its security proof. Validate target profiles, HSM support, and
-          relying-party verification in your production environment.
-        </span>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        Keys live only in browser memory (SoftHSM3 WASM and <code>@noble</code>), and the output is
+        not interoperable with RFC 10073 or RFC 10082. The shared-binding model uses fresh random EC
+        signing nonces and follows{' '}
+        <a
+          href="https://eprint.iacr.org/2025/2059"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          ePrint 2025/2059
+        </a>{' '}
+        (Devevey, Guerreau, Roméas), approximated with ML-DSA external-μ operations.
+      </p>
     </div>
   )
 }

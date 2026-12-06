@@ -583,7 +583,7 @@ export const HybridCertFormats: React.FC = () => {
                   value={compositeOid}
                   onChange={(e) => setCompositeOid(e.target.value)}
                   disabled={generating !== null}
-                  className="w-full max-w-md rounded-md border border-border bg-background px-2 py-1.5 text-xs disabled:opacity-50"
+                  className="w-full max-w-md rounded-md border border-border bg-background px-2 py-1.5 text-xs disabled:opacity-50 max-md:min-h-touch"
                 >
                   <optgroup label="Recommended by §10.4">
                     {COMPOSITE_PROFILE_CHOICES.filter((c) => c.recommended).map((c) => (
@@ -829,7 +829,7 @@ export const HybridCertFormats: React.FC = () => {
                           currentView === 'parsed'
                             ? 'bg-primary/20 text-primary border border-primary/50'
                             : 'text-muted-foreground border border-border hover:border-primary/30'
-                        }`}
+                        } max-md:min-h-touch`}
                       >
                         Parsed
                       </Button>
@@ -841,7 +841,7 @@ export const HybridCertFormats: React.FC = () => {
                           currentView === 'pem'
                             ? 'bg-primary/20 text-primary border border-primary/50'
                             : 'text-muted-foreground border border-border hover:border-primary/30'
-                        }`}
+                        } max-md:min-h-touch`}
                       >
                         PEM
                       </Button>
@@ -859,7 +859,7 @@ export const HybridCertFormats: React.FC = () => {
                                 copyKey
                               )
                             }
-                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto"
+                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto max-md:min-h-touch max-md:min-w-touch"
                           >
                             {isCopied ? (
                               <Check size={11} className="text-success" />
@@ -879,7 +879,7 @@ export const HybridCertFormats: React.FC = () => {
                                   : `${fmt.id}-${certIdx}-${cert.role}-parsed.txt`
                               )
                             }
-                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30"
+                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 max-md:min-h-touch max-md:min-w-touch"
                           >
                             <Download size={11} />
                           </Button>

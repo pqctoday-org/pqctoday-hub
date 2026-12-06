@@ -265,7 +265,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 migrationPhase === phase.id
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <PhaseIcon size={14} />
               {phase.label}

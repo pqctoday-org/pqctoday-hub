@@ -676,7 +676,7 @@ const LibraryLink: React.FC<{ id: string }> = ({ id }) => {
   return (
     <>
       {' · '}
-      <Link to={std.deepLink} title={std.title} className="text-primary hover:underline">
+      <Link to={std.deepLink} className="text-primary hover:underline">
         Library: {id}
       </Link>
     </>

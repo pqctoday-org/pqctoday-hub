@@ -79,7 +79,7 @@ export function CertificateTlsExercise() {
         <legend className="px-1 text-sm font-medium">
           Can the server keep its RSA certificate when it switches only the key exchange group?
         </legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
           <input
             type="radio"
             name={`${id}-prediction`}
@@ -88,7 +88,7 @@ export function CertificateTlsExercise() {
           />
           Yes, the same RSA certificate can be used
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
           <input
             type="radio"
             name={`${id}-prediction`}
@@ -203,7 +203,7 @@ export function CertificateTlsExercise() {
               Required authentication with {requiredGroup}
               {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
               <select
-                className="mt-1 block max-w-full rounded border border-border bg-background p-2"
+                className="mt-1 block max-w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
                 value={authenticationPolicy}
                 onChange={(event) => setAuthenticationPolicy(event.target.value)}
               >

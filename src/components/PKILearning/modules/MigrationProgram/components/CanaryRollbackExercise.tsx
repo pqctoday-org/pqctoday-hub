@@ -39,7 +39,7 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
             setFailures(Number(event.target.value))
             setStage('ready')
           }}
-          className="w-full rounded-md border border-input bg-background p-2 text-sm sm:w-auto"
+          className="w-full rounded-md border border-input bg-background p-2 text-sm sm:w-auto max-md:min-h-touch"
         >
           <option value={3}>3 of 20 failed</option>
           <option value={1}>1 of 20 failed</option>

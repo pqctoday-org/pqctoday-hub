@@ -55,7 +55,7 @@ export const RbgConstructionPanel = () => {
       <Button
         variant="ghost"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center justify-between w-full text-left"
+        className="flex items-center justify-between w-full text-left max-md:min-h-touch"
       >
         <div className="flex items-center gap-2">
           <Layers size={16} className="text-primary" />

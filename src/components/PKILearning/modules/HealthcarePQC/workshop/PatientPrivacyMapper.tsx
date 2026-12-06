@@ -82,7 +82,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
         selected
           ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/30'
           : 'border-border bg-card hover:border-primary/30'
-      }`}
+      } max-md:min-h-touch`}
     >
       {/* Selection checkmark */}
       {selected && (
@@ -148,7 +148,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
       <Button
         variant="ghost"
         onClick={() => setExpanded(!expanded)}
-        className="w-full whitespace-normal flex items-center justify-between p-0 h-auto hover:bg-transparent"
+        className="w-full whitespace-normal flex items-center justify-between p-0 h-auto hover:bg-transparent max-md:min-h-touch"
       >
         <div className="flex items-center gap-2">
           <Eye size={16} className="text-status-error" />
@@ -343,10 +343,18 @@ export const PatientPrivacyMapper: React.FC = () => {
             </span>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={selectAll} className="text-xs h-7 px-2">
+            <Button
+              variant="ghost"
+              onClick={selectAll}
+              className="text-xs h-7 px-2 max-md:min-h-touch"
+            >
               Select All
             </Button>
-            <Button variant="ghost" onClick={clearAll} className="text-xs h-7 px-2">
+            <Button
+              variant="ghost"
+              onClick={clearAll}
+              className="text-xs h-7 px-2 max-md:min-h-touch"
+            >
               Clear
             </Button>
           </div>
@@ -419,7 +427,7 @@ export const PatientPrivacyMapper: React.FC = () => {
               max={CRQC_ESTIMATES.upperBound}
               value={crqcYear}
               onChange={(e) => setCrqcYear(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
             <div className="flex justify-between type-small text-muted-foreground mt-1">
               <span>{CRQC_ESTIMATES.lowerBound} (aggressive)</span>

@@ -157,7 +157,7 @@ export const SizeComparison: React.FC = () => {
               step={1}
               value={cfg.exponent}
               onChange={(e) => cfg.setExponent(Number(e.target.value))}
-              className={`w-full ${cfg.accent === 'success' ? 'accent-success' : 'accent-primary'}`}
+              className={`w-full ${cfg.accent === 'success' ? 'accent-success' : 'accent-primary'} max-md:min-h-touch`}
               aria-label={`${cfg.title} (logarithmic)`}
             />
 
@@ -171,7 +171,7 @@ export const SizeComparison: React.FC = () => {
                     cfg.exponent === mark.exp
                       ? 'text-primary font-bold'
                       : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {mark.label}
                 </Button>
@@ -194,7 +194,7 @@ export const SizeComparison: React.FC = () => {
                 selectedAlgo === a.shortName
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               {a.shortName}
               <span className="ml-1 type-small">({formatBytes(a.signatureBytes)} sig)</span>

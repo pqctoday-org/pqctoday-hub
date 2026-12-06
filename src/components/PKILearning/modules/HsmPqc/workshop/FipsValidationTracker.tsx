@@ -182,7 +182,7 @@ export const FipsValidationTracker: React.FC = () => {
                 certTypeFilter === 'all'
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               All
             </Button>
@@ -195,7 +195,7 @@ export const FipsValidationTracker: React.FC = () => {
                   certTypeFilter === type
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {type}
               </Button>
@@ -215,7 +215,7 @@ export const FipsValidationTracker: React.FC = () => {
                     statusFilter === status
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {status}
                 </Button>
@@ -233,7 +233,7 @@ export const FipsValidationTracker: React.FC = () => {
                 algorithmFilter === 'all'
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               All
             </Button>
@@ -246,7 +246,7 @@ export const FipsValidationTracker: React.FC = () => {
                   algorithmFilter === alg
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {alg}
               </Button>

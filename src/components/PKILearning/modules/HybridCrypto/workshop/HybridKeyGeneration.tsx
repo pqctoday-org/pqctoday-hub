@@ -274,7 +274,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
             category === 'kem'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-          }`}
+          } max-md:min-h-touch`}
         >
           KEM (Key Encapsulation)
         </Button>
@@ -288,7 +288,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
             category === 'signature'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-          }`}
+          } max-md:min-h-touch`}
         >
           Signatures
         </Button>

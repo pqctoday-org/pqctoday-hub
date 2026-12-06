@@ -50,7 +50,6 @@ const BitCell: React.FC<{
         interactive ? 'cursor-pointer hover:ring-1 hover:ring-primary/50' : ''
       }`}
       onClick={interactive ? onClick : undefined}
-      title={`Byte ${byteIdx}, Bit ${bitIdx} = ${value ? '1' : '0'}`}
       aria-label={interactive ? `Byte ${byteIdx} bit ${bitIdx} is ${value ? '1' : '0'}` : undefined}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
@@ -83,7 +82,6 @@ const ByteCell: React.FC<{
         backgroundColor: `hsl(var(--primary) / ${Math.max(opacity, 0.05)})`,
         transition: 'background-color 200ms',
       }}
-      title={`Byte ${byteIdx}: 0x${value.toString(16).padStart(2, '0')} (${value})`}
     />
   )
 })
@@ -142,7 +140,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'bit' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 type-small"
+              className="h-6 px-2 type-small max-md:min-h-touch"
               onClick={() => setViewMode('bit')}
             >
               <Grid3x3 size={10} className="mr-1" />
@@ -151,7 +149,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'byte' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 type-small"
+              className="h-6 px-2 type-small max-md:min-h-touch"
               onClick={() => setViewMode('byte')}
             >
               <Layers size={10} className="mr-1" />

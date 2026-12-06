@@ -3,7 +3,13 @@ import React from 'react'
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Cpu, Inbox, Send, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LINK_LABELS, type FheFlow } from '../data/fheHsmFlows'
-import { EngineStatusLine, EvidenceLine, HoldingsList, StepRef } from './FheHsmFlows'
+import {
+  EngineStatusLine,
+  EvidenceLine,
+  HoldingsList,
+  KeySizeSources,
+  StepRef,
+} from './FheHsmFlows'
 import {
   KEY_SIZES,
   LINK_SIZES,
@@ -212,7 +218,6 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
             {keyRows.map((k) => (
               <span
                 key={k.id}
-                title={k.note}
                 className={`type-small rounded border px-2 py-0.5 ${
                   k.secret ? 'border-success/40 bg-success/10' : 'border-primary/30 bg-primary/5'
                 }`}
@@ -227,6 +232,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
               </span>
             ))}
           </div>
+          <KeySizeSources rows={keyRows} />
         </div>
       )}
 
@@ -239,7 +245,7 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
           size="sm"
           onClick={() => onNavigate(index - 1)}
           disabled={index === 0}
-          className="gap-1"
+          className="gap-1 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous step
         </Button>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { GateReason } from '@/components/shared/GateReason'
 import React, { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react'
 import {
   ShieldCheck,
@@ -343,7 +344,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
         </label>
         <textarea
           id="mtc-proof-envelope"
-          className="w-full min-h-24 font-mono text-xs"
+          className="w-full min-h-24 font-mono text-xs max-md:min-h-touch"
           value={copiedEnvelope}
           onChange={(e) => {
             revision.current += 1
@@ -443,7 +444,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                               : isLeaf
                                 ? 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/25 cursor-pointer'
                                 : 'bg-muted text-foreground border-border cursor-default'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           <div className="type-code text-muted-foreground mb-0.5">
                             {node.carried ? `${node.label} ↑` : node.label}
@@ -534,11 +535,11 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                               isTampered
                                 ? 'bg-destructive/30 text-destructive font-bold'
                                 : 'text-foreground'
-                            }`}
-                            title={
+                            } max-md:min-h-touch`}
+                            aria-label={
                               isTampered
-                                ? `Click to restore (was: ${tamperedPositions.get(key)})`
-                                : `Click to flip: ${char} → ${hexComplement(char)}`
+                                ? `Restore ${tamperedPositions.get(key)}`
+                                : `Flip ${char} to ${hexComplement(char)}`
                             }
                           >
                             {char}
@@ -656,7 +657,6 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                               ? 'bg-accent text-accent-foreground'
                                               : 'bg-success text-success-foreground'
                                     }`}
-                                    title={annotation.label}
                                   >
                                     {annotation.order < circledNumbers.length
                                       ? circledNumbers[annotation.order]
@@ -723,7 +723,6 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
               disabled={isVerifying || tamperCount === 0}
               variant="outline"
               className="flex items-center gap-2 bg-destructive/20 text-destructive border-destructive/30 hover:bg-destructive/30 text-sm font-medium"
-              title={tamperCount === 0 ? 'Click hex characters above to tamper first' : undefined}
             >
               {isVerifying && verificationResult?.usedOriginal === false ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -744,12 +743,15 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
               <Button
                 onClick={handleResetTampering}
                 variant="link"
-                className="flex items-center gap-1 text-xs h-auto p-0 text-muted-foreground hover:text-foreground"
+                className="flex items-center gap-1 text-xs h-auto p-0 text-muted-foreground hover:text-foreground max-md:min-h-touch"
               >
                 <RotateCcw size={12} /> Reset All
               </Button>
             )}
           </div>
+          <GateReason when={tamperCount === 0} className="mt-0">
+            Click hex characters above to tamper first; Verify Tampered unlocks then.
+          </GateReason>
 
           {/* Step-by-step visualization */}
           {(currentStep >= 0 || verificationResult) && displayProof && (

@@ -436,8 +436,6 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
               <div className="flex items-end gap-1 h-32">
                 {bins.map((count, i) => {
                   const height = maxBinCount > 0 ? (count / maxBinCount) * 100 : 0
-                  const rangeStart = i * 16
-                  const rangeEnd = rangeStart + 15
                   return (
                     <div
                       key={i}
@@ -447,10 +445,9 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                       <div
                         className="w-full rounded-t bg-primary/70 group-hover:bg-primary transition-colors relative"
                         style={{ height: `${Math.max(height, 2)}%` }}
-                        title={`Bin ${i} (0x${rangeStart.toString(16).padStart(2, '0')}-0x${rangeEnd.toString(16).padStart(2, '0')}): ${count}`}
                       >
-                        {/* Count label on hover */}
-                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                        {/* Count label */}
+                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
                           {count}
                         </div>
                       </div>

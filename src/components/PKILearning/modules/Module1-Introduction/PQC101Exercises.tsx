@@ -46,7 +46,7 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
                   onSetWorkshopConfig({ step })
                   onNavigateToWorkshop()
                 }}
-                className="mt-3 text-xs text-primary hover:underline"
+                className="mt-3 text-xs text-primary hover:underline max-md:min-h-touch"
               >
                 Explore in Workshop → Step {step + 1}
               </Button>
@@ -79,7 +79,7 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
                   <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                     {item.industry}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full font-semibold uppercase bg-primary/10 text-primary border border-primary/20">
+                  <span className="px-2 py-0.5 rounded-full type-chip uppercase bg-primary/10 text-primary border border-primary/20">
                     {item.urgency} urgency
                   </span>
                 </div>

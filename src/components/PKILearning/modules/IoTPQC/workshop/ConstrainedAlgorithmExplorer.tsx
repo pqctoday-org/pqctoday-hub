@@ -90,7 +90,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                 idx === classIdx
                   ? 'border-primary bg-primary/10 text-foreground'
                   : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <div className="text-sm font-bold">{c.name}</div>
               <div className="text-xs mt-1">
@@ -156,7 +156,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                   r === role
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'border-border bg-muted/30 text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {ROLE_LABELS[r]}
               </Button>
@@ -181,7 +181,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
                   b === build
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'border-border bg-muted/30 text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {label}
               </Button>

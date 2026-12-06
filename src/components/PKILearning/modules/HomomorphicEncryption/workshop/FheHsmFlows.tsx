@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useRef, useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { GateReason } from '@/components/shared/GateReason'
 import {
   DATA_STATE_LABELS,
   ENGINE_STATUS_LABELS,
@@ -223,6 +223,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-0.5 sm:gap-1">
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => {
@@ -234,6 +235,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               <RotateCcw size={14} />
             </Button>
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => setStep((s) => Math.max(0, s - 1))}
@@ -260,6 +262,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               <span className="hidden sm:inline">{isPlaying ? 'Pause' : 'Play'}</span>
             </Button>
             <Button
+              className="max-md:min-h-touch max-md:min-w-touch"
               variant="ghost"
               size="sm"
               onClick={() => setStep((s) => Math.min(last, s + 1))}
@@ -278,7 +281,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               size="sm"
               onClick={() => setOverlay((o) => !o)}
               aria-pressed={overlay}
-              className="gap-1 text-xs"
+              className="gap-1 text-xs max-md:min-h-touch"
             >
               <ShieldAlert size={14} className={overlay ? 'text-status-error' : ''} />
               <span className="hidden sm:inline">Quantum overlay</span>
@@ -290,7 +293,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
               onClick={() => setPqcFixed((f) => !f)}
               aria-pressed={pqcFixed}
               disabled={!overlay}
-              className="gap-1 text-xs"
+              className="gap-1 text-xs max-md:min-h-touch"
             >
               <ShieldCheck size={14} className={pqcFixed ? 'text-status-success' : ''} />
               <span className="hidden sm:inline">Apply PQC fixes</span>
@@ -305,7 +308,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             size="sm"
             onClick={() => setShared(false)}
             aria-pressed={!shared}
-            className="gap-1 text-xs h-7"
+            className="gap-1 text-xs h-7 max-md:min-h-touch"
           >
             Data owner only
           </Button>
@@ -315,12 +318,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             onClick={() => setShared(true)}
             aria-pressed={shared}
             disabled={!canShare}
-            title={
-              canShare
-                ? undefined
-                : 'In this flow the data owner decrypts or fuses the result itself and decides what to share.'
-            }
-            className="gap-1 text-xs h-7"
+            className="gap-1 text-xs h-7 max-md:min-h-touch"
           >
             <Share2 size={13} /> Owner + third party
           </Button>
@@ -329,12 +327,15 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
             size="sm"
             onClick={() => setPersisted((v) => !v)}
             aria-pressed={persisted}
-            className="gap-1 text-xs h-7 sm:ml-auto"
+            className="gap-1 text-xs h-7 sm:ml-auto max-md:min-h-touch"
           >
             {persisted ? <Database size={13} /> : <HardDrive size={13} />}
             {persisted ? 'Third party stores at rest' : 'Third party keeps RAM only'}
           </Button>
         </div>
+        <GateReason when={!canShare} className="-mt-2">
+          In this flow the data owner decrypts or fuses the result itself and decides what to share.
+        </GateReason>
         {shared && canShare && (
           <p className="type-small text-status-warning -mt-2">
             The data owner’s HSM policy also releases the clear result to the third party. It still
@@ -497,7 +498,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           variant="ghost"
           onClick={() => selectFlow(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous scenario
         </Button>
@@ -745,7 +746,6 @@ const ENGINE_BADGE: Record<EngineStatus, string> = {
 /** Small badge: what the engine can do for this step today. */
 export const EngineBadge: React.FC<{ status: EngineStatus }> = ({ status }) => (
   <span
-    title={ENGINE_STATUS_LABELS[status].long}
     className={`rounded border px-1.5 py-0.5 type-small font-medium whitespace-nowrap ${ENGINE_BADGE[status]}`}
   >
     {ENGINE_STATUS_LABELS[status].short}
@@ -782,8 +782,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
               opener.current = e.currentTarget
               setOpenId(openId === v.record.id ? null : v.record.id)
             }}
-            title={`Show the results · ${v.record.producer ?? v.record.library.name} · ${v.record.library.name} ${v.record.library.version} · ${v.record.status} ${v.record.measuredAt}`}
-            className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 type-small font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal"
+            className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 type-small font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal max-md:min-h-touch"
           >
             {v.label}
           </Button>
@@ -910,7 +909,6 @@ export const HoldingsList: React.FC<{
             {list.map((h) => (
               <span
                 key={h.item}
-                title={`${h.label} · ${h.mode}`}
                 className={`rounded border px-1 py-px whitespace-nowrap ${HOLD_STATUS[h.status].chip}`}
               >
                 {h.isNew ? '● ' : ''}
@@ -923,6 +921,21 @@ export const HoldingsList: React.FC<{
           </div>
         )
       })}
+      <Expander compact title="What each item is">
+        <ul className="mt-1 space-y-0.5 type-small text-muted-foreground">
+          {[
+            ...new Map(
+              holdingColumns(flow)
+                .flatMap((c) => holdings[c.id] ?? [])
+                .map((h) => [h.item, h] as const)
+            ).values(),
+          ].map((h) => (
+            <li key={h.item}>
+              <span className="font-medium text-foreground">{h.short}</span>: {h.label} · {h.mode}
+            </li>
+          ))}
+        </ul>
+      </Expander>
     </div>
   )
 }
@@ -1100,7 +1113,6 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
           return (
             <li
               key={k.id}
-              title={k.note}
               className={`grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] items-center gap-x-2 rounded px-1.5 py-0.5 type-small ${
                 on ? 'bg-primary/10 ring-1 ring-primary/40' : ''
               }`}
@@ -1142,7 +1154,28 @@ const KeySizePanel: React.FC<{ highlighted: KeyId[] }> = ({ highlighted }) => {
         {biggest.label.toLowerCase()} would be about {asDistance(biggest.bytes)} long. The secret
         the HSM must protect is the 32 B seed, smaller than the RSA key it replaces.
       </p>
+      <KeySizeSources rows={rows} />
     </div>
+  )
+}
+
+/** Where each key size comes from, grouped by source (shown on click, not on hover). */
+export const KeySizeSources: React.FC<{
+  rows: readonly { id: string; label: string; note: string }[]
+}> = ({ rows }) => {
+  const bySource = new Map<string, string[]>()
+  for (const k of rows) if (k.note) bySource.set(k.note, [...(bySource.get(k.note) ?? []), k.label])
+  if (bySource.size === 0) return null
+  return (
+    <Expander compact title="Where these sizes come from">
+      <ul className="mt-1 space-y-1 type-small text-muted-foreground">
+        {[...bySource].map(([note, labels]) => (
+          <li key={note}>
+            <span className="font-medium text-foreground">{labels.join(', ')}</span>: {note}
+          </li>
+        ))}
+      </ul>
+    </Expander>
   )
 }
 
@@ -1270,7 +1303,7 @@ const SequenceDiagram: React.FC<{
   let phaseNo = 0
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <svg
         viewBox={`0 0 ${VB_W} ${height}`}
         className="w-full h-auto"
@@ -1392,12 +1425,7 @@ const SequenceDiagram: React.FC<{
             const x = xs[i] - chipW / 2 // eslint-disable-line security/detect-object-injection
             const y = HOLD_Y + HOLD_TITLE + k * (CHIP_H + CHIP_GAP)
             return (
-              <motion.g
-                key={`hold-${c.id}-${h.item}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-              >
+              <g key={`hold-${c.id}-${h.item}`}>
                 <title>{`${h.label} · ${h.mode} · ${HOLD_STATUS[h.status].tag}`}</title>
                 <rect
                   x={x}
@@ -1417,7 +1445,7 @@ const SequenceDiagram: React.FC<{
                       ? ' · released'
                       : ''}
                 </text>
-              </motion.g>
+              </g>
             )
           })
         )}
@@ -1465,13 +1493,7 @@ const SequenceDiagram: React.FC<{
             const w = Math.max(70, label.length * 5.6 + 18)
             const x = Math.min(Math.max(xOf(s.from), w / 2 + 22), LANES_W - w / 2 - 4)
             return (
-              <motion.g
-                key={`${flow.id}-${i}`}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity, scale: 1 }}
-                transition={{ duration: 0.35 }}
-                style={{ transformOrigin: `${x}px ${y}px` }}
-              >
+              <g key={`${flow.id}-${i}`} opacity={opacity}>
                 <rect
                   x={x - w / 2}
                   y={y - 11}
@@ -1496,7 +1518,7 @@ const SequenceDiagram: React.FC<{
                   </text>
                 )}
                 <StepNumber x={x - w / 2 - 10} y={y} n={i + 1} tone={tone} />
-              </motion.g>
+              </g>
             )
           }
 
@@ -1506,13 +1528,8 @@ const SequenceDiagram: React.FC<{
           const mid = (x1 + x2) / 2
           const third = shared && s.shareWith ? xOf(s.shareWith) : null
           return (
-            <motion.g
-              key={`${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.25 }}
-            >
-              <motion.line
+            <g key={`${flow.id}-${i}`} opacity={opacity}>
+              <line
                 x1={x1 + dir * 4}
                 y1={y}
                 x2={x2 - dir * 4}
@@ -1521,9 +1538,6 @@ const SequenceDiagram: React.FC<{
                 strokeWidth={isCurrent ? 2.2 : 1.4}
                 strokeDasharray={s.verdict === 'no' ? '5 4' : undefined}
                 markerEnd={`url(#fhehsm-arrow-${tone})`}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.5 }}
               />
               <text
                 x={mid}
@@ -1562,7 +1576,7 @@ const SequenceDiagram: React.FC<{
                 </g>
               )}
               <StepNumber x={Math.min(x1, x2) - 12} y={y} n={i + 1} tone={tone} />
-            </motion.g>
+            </g>
           )
         })}
 
@@ -1603,12 +1617,7 @@ const SequenceDiagram: React.FC<{
           const st = data[i] // eslint-disable-line security/detect-object-injection
           const opacity = i === step ? 1 : i < step ? 0.45 : 0.15
           return (
-            <motion.g
-              key={`state-${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.3 }}
-            >
+            <g key={`state-${flow.id}-${i}`} opacity={opacity}>
               <rect
                 x={STATE_X}
                 y={y - 8}
@@ -1626,19 +1635,14 @@ const SequenceDiagram: React.FC<{
                 {st === 'encrypted' ? '🔒 ' : ''}
                 {DATA_STATE_LABELS[st]}
               </text>
-            </motion.g>
+            </g>
           )
         })}
         {costs.map((cst, i) => {
           const y = ys[i] // eslint-disable-line security/detect-object-injection
           const opacity = i === step ? 1 : i < step ? 0.45 : 0.15
           return (
-            <motion.g
-              key={`cost-${flow.id}-${i}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity }}
-              transition={{ duration: 0.3 }}
-            >
+            <g key={`cost-${flow.id}-${i}`} opacity={opacity}>
               {[
                 { x: DATA_X, level: cst.dataLevel, text: cst.dataShort, fill: 'fill-primary' },
                 {
@@ -1657,26 +1661,24 @@ const SequenceDiagram: React.FC<{
                     rx={2}
                     className="fill-muted"
                   />
-                  <motion.rect
+                  <rect
                     x={col.x}
                     y={y - 10}
                     height={6}
                     rx={2}
                     className={col.fill}
-                    initial={{ width: 0 }}
-                    animate={{ width: (COL_W * col.level) / 4 }}
-                    transition={{ duration: 0.5 }}
+                    width={(COL_W * col.level) / 4}
                   />
                   <text x={col.x} y={y + 7} className="fill-foreground text-[9px] font-medium">
                     {col.text}
                   </text>
                 </g>
               ))}
-            </motion.g>
+            </g>
           )
         })}
       </svg>
-    </MotionConfig>
+    </>
   )
 }
 

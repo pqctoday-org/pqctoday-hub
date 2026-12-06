@@ -99,7 +99,7 @@ export const ConstrainedHandshakeVisualizer: React.FC<{ initial?: HandshakeConfi
               result={edhoc}
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={credByValue}

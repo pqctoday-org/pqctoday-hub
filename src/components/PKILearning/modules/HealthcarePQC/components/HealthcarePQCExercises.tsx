@@ -145,7 +145,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -170,7 +170,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

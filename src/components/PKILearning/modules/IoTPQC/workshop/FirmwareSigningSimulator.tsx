@@ -282,7 +282,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
               }}
               className={`h-auto flex-col items-start whitespace-normal p-3 rounded-lg border text-left ${
                 d.id === deviceId ? 'border-primary bg-primary/10' : 'border-border bg-muted/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <div className="text-sm font-bold text-foreground">{d.name}</div>
               <div className="type-small text-muted-foreground mt-1">
@@ -308,7 +308,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
                 }}
                 className={`h-auto flex-col items-start whitespace-normal p-3 rounded-lg border text-left ${
                   a.id === algId ? 'border-primary bg-primary/10' : 'border-border bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div className="text-sm font-bold text-foreground">{info.name}</div>
                 <div className="type-small text-muted-foreground mt-1">

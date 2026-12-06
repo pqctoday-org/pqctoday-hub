@@ -60,7 +60,7 @@ const LagPlotInner: React.FC<LagPlotProps> = ({ data, size = 200, hideLagSelecto
                 key={k}
                 variant={lag === k ? 'secondary' : 'ghost'}
                 size="sm"
-                className="h-7 min-w-0 px-1 type-small"
+                className="h-7 min-w-0 px-1 type-small max-md:min-h-touch"
                 onClick={() => setLag(k)}
               >
                 k={k}

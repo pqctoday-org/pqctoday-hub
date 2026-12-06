@@ -181,7 +181,7 @@ const OperationSimulator: React.FC = () => {
               selectedOp.id === op.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
             {op.name}
           </Button>
@@ -199,7 +199,7 @@ const OperationSimulator: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setShowResponse(!showResponse)}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors max-md:min-h-touch"
             >
               {showResponse ? 'Show Request' : 'Show Response'}
               {showResponse ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -224,7 +224,7 @@ const OperationSimulator: React.FC = () => {
                     selectedProvider === id
                       ? 'bg-accent/10 text-accent border-accent/30'
                       : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {PROVIDER_LABELS[id].short}
                 </Button>
@@ -353,7 +353,7 @@ const PqcKeyTypeMapping: React.FC = () => {
               familyFilter === f
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
             {f === 'all' ? 'All' : f}
           </Button>
@@ -473,7 +473,7 @@ const CrossProviderSync: React.FC = () => {
               activeStep.id === step.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
             <span className="w-5 h-5 rounded-full bg-background border border-current flex items-center justify-center type-small font-bold">
               {step.id}
@@ -534,7 +534,7 @@ const CrossProviderSync: React.FC = () => {
                 const next = KMIP_SYNC_SCENARIO.find((s) => s.id === activeStep.id + 1)
                 if (next) setActiveStep(next)
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors text-sm font-medium mt-2"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors text-sm font-medium mt-2 max-md:min-h-touch"
             >
               Next Step <ArrowRight size={14} />
             </Button>
@@ -621,7 +621,7 @@ const ReadinessChecklist: React.FC = () => {
                   checked.has(item.id)
                     ? 'bg-success/5 border-success/20'
                     : 'bg-muted/20 border-border hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
@@ -692,7 +692,7 @@ export const KmipProtocolExplorer: React.FC = () => {
                 activeSection === idx
                   ? 'bg-primary/10 text-primary border-primary/30'
                   : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-              }`}
+              } max-md:min-h-touch`}
             >
               <Icon size={14} />
               {s.label}

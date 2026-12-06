@@ -264,7 +264,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
             onClick={handleLoadSample}
             disabled={isBuilding}
             variant="link"
-            className="text-xs h-auto p-0"
+            className="text-xs h-auto p-0 max-md:min-h-touch"
           >
             Load 8 sample certs
           </Button>
@@ -289,7 +289,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                 )}
                 <Button
                   variant="link"
-                  className="h-auto p-0 text-xs whitespace-normal"
+                  className="h-auto p-0 text-xs whitespace-normal max-md:min-h-touch"
                   disabled={isBuilding}
                   onClick={() => handleReplaceKey(cert)}
                 >
@@ -299,7 +299,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               <Button
                 onClick={() => handleRemoveCert(cert.id)}
                 variant="ghost"
-                className="h-auto p-0 text-muted-foreground hover:text-destructive shrink-0 ml-1 opacity-0 group-hover:opacity-100"
+                className="h-auto p-0 text-muted-foreground hover:text-destructive shrink-0 ml-1 max-md:min-h-touch max-md:min-w-touch"
                 aria-label={`Remove ${cert.subject}`}
               >
                 <Trash2 size={12} />
@@ -380,7 +380,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                   speedIdx === idx
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {opt.label}
               </Button>

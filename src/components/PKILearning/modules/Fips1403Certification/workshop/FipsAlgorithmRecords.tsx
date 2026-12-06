@@ -117,7 +117,10 @@ const MarkField = ({
     </legend>
     <div className="flex flex-wrap gap-x-4 gap-y-1">
       {(['listed', 'not-listed'] as const).map((answer) => (
-        <label key={answer} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label
+          key={answer}
+          className="flex cursor-pointer items-center gap-2 text-sm max-md:min-h-touch"
+        >
           <input
             type="radio"
             name={`${MARK_NAME_PREFIX}-${itemId}-${markId}`}
@@ -565,7 +568,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
                     {item.choices.map((c) => (
                       <label
                         key={c.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm max-md:min-h-touch"
                       >
                         <input
                           type="radio"

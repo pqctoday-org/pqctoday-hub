@@ -139,7 +139,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
               onChange={setHops}
             />
           )}
-          <label className="flex items-center gap-2 text-xs text-foreground">
+          <label className="flex items-center gap-2 text-xs text-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={multicast}
@@ -235,7 +235,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full accent-primary max-md:min-h-touch"
       />
     </label>
   )

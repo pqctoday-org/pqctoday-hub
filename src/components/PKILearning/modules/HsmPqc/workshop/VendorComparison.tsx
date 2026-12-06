@@ -103,7 +103,7 @@ export const VendorComparison: React.FC = () => {
                   filterType === type
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {type === 'all' ? 'All' : type === 'on-prem' ? 'On-Prem' : 'Cloud'}
               </Button>
@@ -123,7 +123,7 @@ export const VendorComparison: React.FC = () => {
                     filterStatus === status
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {chipLabel(status)}
                 </Button>
@@ -144,7 +144,7 @@ export const VendorComparison: React.FC = () => {
                   sortKey === key
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {key.charAt(0).toUpperCase() + key.slice(1)}
               </Button>

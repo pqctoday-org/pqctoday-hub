@@ -209,7 +209,12 @@ export const HospitalMigrationPlanner: React.FC = () => {
       >
         <div className="p-4 space-y-3">
           <div className="flex justify-end">
-            <Button variant="ghost" size="sm" onClick={resetAll} className="text-xs">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetAll}
+              className="text-xs max-md:min-h-touch"
+            >
               Reset All
             </Button>
           </div>
@@ -295,7 +300,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                       onChange={(e) =>
                         handleEndpointsChange(layer.id, parseInt(e.target.value) || 1)
                       }
-                      className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground font-mono"
+                      className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground font-mono max-md:min-h-touch"
                     />
                   </div>
                   <div className="text-right">
@@ -367,7 +372,6 @@ export const HospitalMigrationPlanner: React.FC = () => {
                           : 'bg-muted-foreground'
                     }`}
                     style={{ left: `${Math.min(Math.max(position, 1), 99)}%` }}
-                    title={`${ms.name} (${ms.year} ${ms.quarter})`}
                   />
                 )
               })}

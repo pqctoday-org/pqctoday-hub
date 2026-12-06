@@ -142,7 +142,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               max={FLEET_PRESETS.length - 1}
               value={nearest(FLEET_PRESETS, config.fleetSize)}
               onChange={(e) => update({ fleetSize: FLEET_PRESETS[Number(e.target.value)] })}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block">
@@ -156,7 +156,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               max={CELL_PRESETS.length - 1}
               value={nearest(CELL_PRESETS, config.devicesPerCell)}
               onChange={(e) => update({ devicesPerCell: CELL_PRESETS[Number(e.target.value)] })}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <div>

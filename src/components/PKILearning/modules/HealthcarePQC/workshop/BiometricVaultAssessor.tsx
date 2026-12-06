@@ -181,7 +181,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                 step={1000}
                 value={recordCount}
                 onChange={(e) => setRecordCount(Math.max(100, parseInt(e.target.value) || 100))}
-                className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground"
+                className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground max-md:min-h-touch"
               />
             </div>
           </div>
@@ -221,7 +221,7 @@ export const BiometricVaultAssessor: React.FC = () => {
             step={1}
             value={crqcYear}
             onChange={(e) => setCrqcYear(parseInt(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>2030</span>

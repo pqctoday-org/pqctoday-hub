@@ -326,7 +326,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             <Button
               variant="link"
               onClick={onNavigateToWorkshop}
-              className="h-auto p-0 text-primary underline font-medium text-xs align-baseline"
+              className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
             >
               Try it in the Step 2 workshop
             </Button>{' '}
@@ -891,7 +891,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <Button
                 variant="link"
                 onClick={onNavigateToWorkshop}
-                className="h-auto p-0 text-primary underline font-medium text-xs align-baseline"
+                className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
               >
                 Try it in the Step 3 workshop
               </Button>{' '}

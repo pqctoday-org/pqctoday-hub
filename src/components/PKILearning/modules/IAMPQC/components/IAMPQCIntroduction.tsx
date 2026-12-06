@@ -94,9 +94,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               <div key={risk.tokenType} className={`rounded-lg p-3 border ${riskColor}`}>
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{risk.tokenType}</span>
-                  <span className={`type-small font-bold ${riskLabelColor} uppercase`}>
-                    {risk.quantumRisk} risk
-                  </span>
+                  <span className={`${riskLabelColor} type-eyebrow`}>{risk.quantumRisk} risk</span>
                   <span className="type-small text-muted-foreground">
                     Lifetime: {risk.typicalLifetime}
                   </span>
