@@ -163,7 +163,7 @@ export const CMSEncryptionDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">CMS Encryption Workflow</h3>
+        <h3 className="type-section-title mb-2">CMS Encryption Workflow</h3>
         <p className="text-sm text-muted-foreground">
           Compare classical RSA key transport with KEM-based encryption (RFC 9629). Toggle between
           modes to see how the CMS AuthEnvelopedData structure changes.
@@ -229,7 +229,7 @@ export const CMSEncryptionDemo: React.FC = () => {
 
       {/* Visual Pipeline */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           {encryptionMode === 'classical' ? 'RSA Key Transport' : 'KEM + Key Wrap'} Pipeline
         </h4>
         {encryptionMode === 'classical' ? (
@@ -378,9 +378,7 @@ export const CMSEncryptionDemo: React.FC = () => {
 
       {/* ASN.1 Tree View */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          CMS AuthEnvelopedData ASN.1 Structure
-        </h4>
+        <h4 className="type-block-title mb-3">CMS AuthEnvelopedData ASN.1 Structure</h4>
         <div className="bg-background rounded-lg p-3 border border-border max-h-80 overflow-y-auto">
           <ASN1TreeNode node={CMS_AUTH_ENVELOPED_DATA_STRUCTURE} activeStep={activeStep} />
         </div>
@@ -393,7 +391,7 @@ export const CMSEncryptionDemo: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Shuffle size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">RecipientInfo: Key Transport vs KEM</h4>
+          <h4 className="type-block-title">RecipientInfo: Key Transport vs KEM</h4>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

@@ -152,7 +152,7 @@ export const CMSSigningDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">CMS Signing Workflow</h3>
+        <h3 className="type-section-title mb-2">CMS Signing Workflow</h3>
         <p className="text-sm text-muted-foreground">
           Walk through the four stages of creating a CMS SignedData structure. The ASN.1 tree below
           highlights the relevant fields at each step.
@@ -190,7 +190,7 @@ export const CMSSigningDemo: React.FC = () => {
 
       {/* Visual Pipeline */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Signing Pipeline</h4>
+        <h4 className="type-block-title mb-3">Signing Pipeline</h4>
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
           {SIGNING_STEPS.map((step, idx) => (
             <React.Fragment key={step.id}>
@@ -224,7 +224,7 @@ export const CMSSigningDemo: React.FC = () => {
 
       {/* ASN.1 Tree View */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">CMS SignedData ASN.1 Structure</h4>
+        <h4 className="type-block-title mb-3">CMS SignedData ASN.1 Structure</h4>
         <div className="bg-background rounded-lg p-3 border border-border max-h-96 overflow-y-auto">
           <ASN1TreeNode node={CMS_SIGNED_DATA_STRUCTURE} activeStep={activeStep} />
         </div>
@@ -236,7 +236,7 @@ export const CMSSigningDemo: React.FC = () => {
       {/* Algorithm Comparison */}
       <div className="glass-panel p-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-foreground">Signer Info Comparison</h4>
+          <h4 className="type-block-title">Signer Info Comparison</h4>
           <div className="flex gap-2">
             <Button
               variant="ghost"

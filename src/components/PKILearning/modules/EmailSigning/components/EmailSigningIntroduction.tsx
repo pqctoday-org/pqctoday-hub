@@ -21,7 +21,7 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Mail size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">S/MIME &amp; CMS Overview</h2>
+          <h2 className="type-section-title">S/MIME &amp; CMS Overview</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -87,7 +87,7 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC in CMS</h2>
+          <h2 className="type-section-title">PQC in CMS</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -124,7 +124,7 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">KEM vs Key Transport</h2>
+          <h2 className="type-section-title">KEM vs Key Transport</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -228,7 +228,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileKey size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Certificate Requirements</h2>
+          <h2 className="type-section-title">Certificate Requirements</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -302,7 +302,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileKey size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">OpenPGP: the other email standard</h2>
+          <h2 className="type-section-title">OpenPGP: the other email standard</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -395,7 +395,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <AlertTriangle size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Migration Challenges</h2>
+          <h2 className="type-section-title">Migration Challenges</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

@@ -13,7 +13,7 @@ export const SMIMECertViewer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">S/MIME Certificate Structure</h3>
+        <h3 className="type-section-title mb-2">S/MIME Certificate Structure</h3>
         <p className="text-sm text-muted-foreground">
           Compare captured RSA-3072 / CMS RSA-PSS and ML-DSA-65 software outputs, then inspect the
           separate email-purpose extension examples.
@@ -51,7 +51,7 @@ export const SMIMECertViewer: React.FC = () => {
       {/* S/MIME Extensions */}
       {viewMode === 'extensions' && (
         <div className="space-y-4">
-          <h4 className="text-sm font-bold text-foreground">Certificate Extension Examples</h4>
+          <h4 className="type-block-title">Certificate Extension Examples</h4>
           <p className="text-sm text-muted-foreground">
             These examples are not a universal list of required extensions. The applicable
             certificate profile and intended use determine which extensions and values are needed.
@@ -90,7 +90,7 @@ export const SMIMECertViewer: React.FC = () => {
             ))}
           </div>
           <div className="glass-panel p-4 space-y-2">
-            <h4 className="text-sm font-bold text-foreground">Two capability contexts</h4>
+            <h4 className="type-block-title">Two capability contexts</h4>
             <p className="text-sm text-muted-foreground">
               <code>smimeCapabilities</code> can be an optional, noncritical certificate extension
               under{' '}
