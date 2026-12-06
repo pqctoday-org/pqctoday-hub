@@ -462,9 +462,7 @@ const StepIndicator = ({ current, busy, step, label, icon: Icon }: StepIndicator
         >
           {label}
         </p>
-        {status === 'active' && busy && (
-          <p className="text-xs text-primary animate-pulse">Processing...</p>
-        )}
+        {status === 'active' && busy && <p className="text-xs text-primary">Processing...</p>}
       </div>
       {status === 'completed' && <CheckCircle className="w-5 h-5 text-success ml-auto" />}
     </div>
