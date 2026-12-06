@@ -75,6 +75,8 @@ export function SectionInfoTip({ sectionId }: { sectionId: string }) {
   const [open, setOpen] = useState(false)
   const host = useContext(InfoPanelContext)
   const show = host?.show
+  const sectionOpen = host?.sectionOpen ?? true
+  const reveal = host?.reveal
   useEffect(() => {
     if (!show) return
     show(
@@ -82,20 +84,32 @@ export function SectionInfoTip({ sectionId }: { sectionId: string }) {
     )
   }, [open, show, sectionId])
   useEffect(() => () => show?.(null), [show])
+  // Shown but hidden in a closed section: the click opens the section again rather than closing it.
+  const onToggle = () => (open && !sectionOpen && reveal ? reveal() : setOpen((o) => !o))
   return (
-    <span className="relative inline-flex print:hidden">
-      <SectionInfoButton onToggle={() => setOpen((o) => !o)} />
-    </span>
+    <>
+      <span className="relative inline-flex print:hidden">
+        <SectionInfoButton onToggle={onToggle} />
+      </span>
+      {!host && (
+        <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />
+      )}
+    </>
   )
 }
 
 /** For a header that is not a CollapsibleSection: the icon, and the panel to place under the header. */
-export function useSectionInfo(sectionId: string) {
+export function useSectionInfo(sectionId: string, onOpen?: () => void) {
   const [open, setOpen] = useState(false)
   return {
     tip: (
       <span className="relative inline-flex print:hidden">
-        <SectionInfoButton onToggle={() => setOpen((o) => !o)} />
+        <SectionInfoButton
+          onToggle={() => {
+            if (!open) onOpen?.()
+            setOpen((o) => !o)
+          }}
+        />
       </span>
     ),
     panel: <SectionInfoModal isOpen={open} onClose={() => setOpen(false)} sectionId={sectionId} />,

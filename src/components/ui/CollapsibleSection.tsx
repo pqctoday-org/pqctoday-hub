@@ -39,7 +39,11 @@ export function CollapsibleSection({
     setInfoPanel(panel)
     if (panel) setOpen(true)
   }, [])
-  const infoCtx = useMemo(() => ({ show: showInfoPanel }), [showInfoPanel])
+  const revealInfoPanel = useCallback(() => setOpen(true), [])
+  const infoCtx = useMemo(
+    () => ({ show: showInfoPanel, sectionOpen: open, reveal: revealInfoPanel }),
+    [showInfoPanel, open, revealInfoPanel]
+  )
   const { expandToken, collapseToken } = useContext(SectionExpandContext)
 
   useEffect(() => {

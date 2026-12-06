@@ -45,6 +45,12 @@ const PANELS = [
 
 export function CareerJourneySection({ open, onOpenChange }: CareerJourneySectionProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [wasOpen, setWasOpen] = useState(open)
+  // Each opening starts at the first panel (render-time reset, as the pop-up did).
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setCurrentIndex(0)
+  }
   useScrollToWhenOpen(open, 'career-journey')
 
   const next = () => setCurrentIndex((prev) => (prev + 1) % PANELS.length)
