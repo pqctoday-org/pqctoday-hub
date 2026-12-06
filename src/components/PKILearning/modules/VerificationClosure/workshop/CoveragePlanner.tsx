@@ -136,7 +136,7 @@ export function CoveragePlanner() {
         </p>
       ) : (
         <div className="glass-panel border border-primary/30 p-4">
-          <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Calculator size={15} className="text-primary" /> Verification plan
           </h4>
           <div className="overflow-x-auto">
