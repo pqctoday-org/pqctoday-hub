@@ -74,7 +74,7 @@ describe('fixed lines', () => {
     expect(
       screen.getByText(/About this content: educational — not legal advice\./)
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByText(/About this content: educational — not legal advice\./)).toBeNull()
     unmount()
 
@@ -92,7 +92,7 @@ describe('fixed lines', () => {
     const { unmount } = render(
       <NoticeLine text="Custom note." dismissKey="custom-key-1" />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide notice' }))
     expect(screen.queryByText('Custom note.')).toBeNull()
     unmount()
 
@@ -101,7 +101,7 @@ describe('fixed lines', () => {
 
     render(<NoticeLine text="Pinned note." dismissible={false} />)
     expect(screen.getByText('Pinned note.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Hide notice' })).toBeNull()
   })
   it('empty state: No x yet, why, one action', () => {
     const onClick = vi.fn()
