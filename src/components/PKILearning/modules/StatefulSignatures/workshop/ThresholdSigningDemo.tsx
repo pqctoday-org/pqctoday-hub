@@ -164,7 +164,7 @@ export const ThresholdSigningDemo: React.FC = () => {
             <div className="glass-panel p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Network size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">Configure Threshold</h3>
+                <h3 className="type-section-title">Configure Threshold</h3>
               </div>
 
               <p className="text-sm text-muted-foreground">
@@ -273,7 +273,7 @@ export const ThresholdSigningDemo: React.FC = () => {
             <div className="glass-panel p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <ShieldCheck size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">
+                <h3 className="type-section-title">
                   Dealer Setup — {t}-of-{n} Threshold
                 </h3>
               </div>
@@ -361,7 +361,7 @@ export const ThresholdSigningDemo: React.FC = () => {
             <div className="glass-panel p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Users size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">
+                <h3 className="type-section-title">
                   Threshold Signing — select {t} of {n} trustees
                 </h3>
               </div>
@@ -441,7 +441,7 @@ export const ThresholdSigningDemo: React.FC = () => {
             <div className="glass-panel p-6 space-y-6">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <h3 className="font-semibold text-foreground text-lg">Signature Produced</h3>
+                <h3 className="type-section-title">Signature Produced</h3>
               </div>
 
               <div className="space-y-1">
@@ -460,7 +460,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
               {/* Key reuse prevention comparison */}
               <div className="space-y-2">
-                <h4 className="text-sm font-semibold text-foreground">Key Reuse Prevention</h4>
+                <h4 className="type-block-title">Key Reuse Prevention</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-status-error/30 bg-status-error/5 p-3 space-y-1">
                     <div className="flex items-center gap-2 text-sm font-medium text-status-error">
@@ -512,7 +512,7 @@ export const ThresholdSigningDemo: React.FC = () => {
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Network size={16} className="text-primary" />
-              <h4 className="font-semibold text-foreground text-sm">CRV Size vs. HSS Levels</h4>
+              <h4 className="type-block-title">CRV Size vs. HSS Levels</h4>
             </div>
             <p className="text-xs text-muted-foreground">
               Common Reference Value grows explosively with tree levels — making HSS hypertrees
@@ -555,7 +555,7 @@ export const ThresholdSigningDemo: React.FC = () => {
           <div className="glass-panel p-4 space-y-2 border border-status-warning/30">
             <div className="flex items-center gap-2">
               <AlertTriangle size={16} className="text-status-warning" />
-              <h4 className="font-semibold text-foreground text-sm">Why Not HSS Multi-Level?</h4>
+              <h4 className="type-block-title">Why Not HSS Multi-Level?</h4>
             </div>
             <p className="text-xs text-muted-foreground">
               HSS hypertrees require correction values for <em>every node at every level</em>. Each
@@ -573,7 +573,7 @@ export const ThresholdSigningDemo: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Info size={16} className="text-primary" />
-              <h4 className="font-semibold text-foreground text-sm">Research Basis</h4>
+              <h4 className="type-block-title">Research Basis</h4>
             </div>
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">Haystack (Kelsey, Lucks &amp; Lang)</strong>

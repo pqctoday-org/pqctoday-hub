@@ -529,7 +529,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
     <div className="space-y-6">
       {!hsmProp && <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">State Management Simulator</h3>
+        <h3 className="type-section-title mb-2">State Management Simulator</h3>
         <p className="text-sm text-muted-foreground">
           Select an SP 800-208 parameter set, then sign messages to watch the one-time key counter
           advance. See what happens at exhaustion, and how the HSM answers an attempt to roll the
@@ -941,7 +941,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
           {supportsExactCounter ? (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-bold text-foreground">Signature Counter</h4>
+                <h4 className="type-eyebrow">Signature Counter</h4>
                 <span className="text-2xl font-bold font-mono text-primary">
                   {counter} / {formatSignatureCount(maxSigs)}
                 </span>
@@ -988,7 +988,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               className="space-y-2 rounded-lg border border-border bg-muted/50 p-4"
               role="status"
             >
-              <h4 className="text-sm font-bold text-foreground">Capacity preview</h4>
+              <h4 className="type-eyebrow">Capacity preview</h4>
               <p className="text-xs text-muted-foreground">
                 This configuration has room for 2<sup>{totalHeightSum}</sup> signatures. The HSS
                 counter can report at most 4,294,967,295 remaining. Choose a smaller configuration
@@ -1171,7 +1171,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
         <div className="space-y-4">
           {/* Signature log */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h4 className="text-sm font-bold text-foreground mb-3">Signature Log</h4>
+            <h4 className="type-block-title mb-3">Signature Log</h4>
             <div className="space-y-1 max-h-64 overflow-y-auto">
               {signatureLog.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic">
@@ -1367,7 +1367,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
 
           {/* Key parameters summary */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h4 className="text-sm font-bold text-foreground mb-3">Active Key Info</h4>
+            <h4 className="type-eyebrow mb-3">Active Key Info</h4>
             <div className="space-y-2">
               {[
                 { label: 'Scheme', value: pkcs11Name },
