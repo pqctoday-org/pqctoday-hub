@@ -46,7 +46,7 @@ export const KeySizeAnalyzer: React.FC<KeySizeAnalyzerProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Size Analyzer</h3>
+        <h3 className="type-block-title mb-2">Key Size Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Compare two algorithms side-by-side to see how their security profiles differ under
           quantum attack.

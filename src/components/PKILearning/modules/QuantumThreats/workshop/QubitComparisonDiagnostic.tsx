@@ -59,7 +59,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
       aria-label="Qubit quantities worked comparison"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-4"
     >
-      <h4 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+      <h4 className="type-block-title flex items-center gap-2">
         <Cpu className="h-4 w-4 text-primary" />
         Compare quantities and source conditions
       </h4>
@@ -85,7 +85,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
           role="group"
           aria-label="Recorded physical qubits"
         >
-          <h5 className="text-xs font-semibold">Hardware physical count</h5>
+          <h5 className="type-block-title">Hardware physical count</h5>
           <p className="font-bold text-primary">
             {machine.physicalQubits.toLocaleString('en-US')} physical qubits
           </p>
@@ -98,7 +98,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
           role="group"
           aria-label="Recorded experimental logical qubits"
         >
-          <h5 className="text-xs font-semibold">Experimental logical count</h5>
+          <h5 className="type-block-title">Experimental logical count</h5>
           <p className="font-bold text-foreground">
             {hasLogical
               ? `~${machine.estimatedLogicalQubits.toLocaleString('en-US')} experimental logical ${machine.estimatedLogicalQubits === 1 ? 'qubit' : 'qubits'}`
@@ -115,7 +115,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
           role="group"
           aria-label="Algorithm model logical qubits"
         >
-          <h5 className="text-xs font-semibold">Algorithm logical-count model</h5>
+          <h5 className="type-block-title">Algorithm logical-count model</h5>
           <p className="font-bold text-foreground">
             {hasRequirement
               ? `~${algorithm.estimatedQubits!.toLocaleString('en-US')} model logical qubits`
