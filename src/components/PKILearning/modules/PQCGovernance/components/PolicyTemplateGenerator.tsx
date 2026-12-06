@@ -1033,7 +1033,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
           >
             <Icon size={20} className="text-primary mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-base font-semibold text-foreground">Editing: {active.label}</h2>
+              <h2 className="type-section-title">Editing: {active.label}</h2>
               <p className="text-xs text-muted-foreground mt-0.5">{active.sectionSummary}</p>
             </div>
           </div>
@@ -1074,7 +1074,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Hub sample KPI drift rules</h3>
+            <h3 className="type-block-title">Hub sample KPI drift rules</h3>
             <p className="text-xs text-muted-foreground mt-1">
               Choose illustrative KPI thresholds and policy-review actions. These Hub sample rows
               export with the policy but do not execute or enforce it. Related NIST CSWP.39 §5.2

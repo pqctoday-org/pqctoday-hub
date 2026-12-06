@@ -37,7 +37,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why PQC Governance Matters</h2>
+          <h2 className="type-section-title">Why PQC Governance Matters</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -97,7 +97,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Users size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">RACI: Roles &amp; Responsibilities</h2>
+          <h2 className="type-section-title">RACI: Roles &amp; Responsibilities</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -144,7 +144,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <FileText size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Policy Hierarchy</h2>
+          <h2 className="type-section-title">Policy Hierarchy</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -197,7 +197,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <ScrollText size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The PQC Migration Charter</h2>
+          <h2 className="type-section-title">The PQC Migration Charter</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -282,7 +282,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Network size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Governance Models</h2>
+          <h2 className="type-section-title">Governance Models</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
@@ -352,9 +352,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Layers size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Roles, Workstreams &amp; Lines of Defense
-          </h2>
+          <h2 className="type-section-title">Roles, Workstreams &amp; Lines of Defense</h2>
         </div>
         <div className="space-y-5 text-sm text-foreground/80">
           <div>
@@ -461,7 +459,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <ArrowUpRight size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Escalation &amp; Conflict Resolution</h2>
+          <h2 className="type-section-title">Escalation &amp; Conflict Resolution</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -510,7 +508,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <BarChart3 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Measuring Progress: KPIs</h2>
+          <h2 className="type-section-title">Measuring Progress: KPIs</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -557,7 +555,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Landmark size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Board Oversight &amp; Risk Appetite</h2>
+          <h2 className="type-section-title">Board Oversight &amp; Risk Appetite</h2>
         </div>
         <div className="space-y-5 text-sm text-foreground/80">
           <div>
