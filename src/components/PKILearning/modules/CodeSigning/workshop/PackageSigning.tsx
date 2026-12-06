@@ -79,7 +79,7 @@ export const PackageSigning: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">RPM Package Signing Simulation</h3>
+        <h3 className="type-section-title mb-2">RPM Package Signing Simulation</h3>
         <p className="text-sm text-muted-foreground">
           Simulate signing an RPM package with classical, PQC, or hybrid algorithms. Compare
           signature sizes and compatibility across signing modes.
@@ -90,7 +90,7 @@ export const PackageSigning: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Package size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Package Details</h4>
+          <h4 className="type-block-title">Package Details</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
@@ -129,7 +129,7 @@ export const PackageSigning: React.FC = () => {
 
       {/* Signing Mode Selection */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Select Signing Mode</h4>
+        <h4 className="type-block-title mb-3">Select Signing Mode</h4>
         <div className="flex flex-wrap gap-2">
           {SIGNING_MODES.map((mode) => (
             <Button
@@ -184,7 +184,7 @@ export const PackageSigning: React.FC = () => {
       {/* Signing Steps Animation */}
       {isSigning && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Signing Progress</h4>
+          <h4 className="type-block-title mb-3">Signing Progress</h4>
           <div className="space-y-2">
             {(selectedMode === 'hybrid'
               ? [
@@ -240,7 +240,7 @@ export const PackageSigning: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Package Signed Successfully</h4>
+              <h4 className="type-block-title">Package Signed Successfully</h4>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
               <div className="text-xs">
@@ -323,7 +323,7 @@ export const PackageSigning: React.FC = () => {
 
       {/* Comparison Table */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Signing Mode Comparison</h4>
+        <h4 className="type-block-title mb-3">Signing Mode Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

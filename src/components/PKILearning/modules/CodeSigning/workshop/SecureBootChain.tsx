@@ -224,9 +224,7 @@ export const SecureBootChain: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Secure Boot &amp; Firmware Signing
-        </h3>
+        <h3 className="type-section-title mb-2">Secure Boot &amp; Firmware Signing</h3>
         <p className="text-sm text-muted-foreground">
           Explore the boot trust chain and compare firmware signing algorithms. Step through each
           stage to understand how <InlineTooltip term="Secure Boot">Secure Boot</InlineTooltip>{' '}
@@ -238,7 +236,7 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Algorithm Selector */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Firmware Signing Algorithm</h4>
+        <h4 className="type-block-title mb-3">Firmware Signing Algorithm</h4>
         <div className="flex flex-wrap gap-2">
           {FIRMWARE_SIGNING_ALGORITHMS.map((alg) => (
             <Button
@@ -279,7 +277,7 @@ export const SecureBootChain: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Cpu size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Firmware Image</h4>
+          <h4 className="type-block-title">Firmware Image</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
@@ -316,7 +314,7 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Boot Trust Chain — Vertical Stepper */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-4">Boot Trust Chain</h4>
+        <h4 className="type-block-title mb-4">Boot Trust Chain</h4>
         <div className="space-y-1">
           {BOOT_CHAIN_STAGES.map((stage, idx) => {
             const StageIcon = ICON_MAP[stage.icon] ?? Cpu
@@ -481,7 +479,7 @@ export const SecureBootChain: React.FC = () => {
       {/* Signing Steps Animation */}
       {isSimulating && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Firmware Signing Progress</h4>
+          <h4 className="type-block-title mb-3">Firmware Signing Progress</h4>
           <div className="space-y-2">
             {simulationSteps.map((step, idx) => (
               <div
@@ -514,7 +512,7 @@ export const SecureBootChain: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Firmware Signed Successfully</h4>
+              <h4 className="type-block-title">Firmware Signed Successfully</h4>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
               <div className="text-xs">
@@ -608,9 +606,7 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Algorithm Comparison Table */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Firmware Signing Algorithm Comparison
-        </h4>
+        <h4 className="type-block-title mb-3">Firmware Signing Algorithm Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

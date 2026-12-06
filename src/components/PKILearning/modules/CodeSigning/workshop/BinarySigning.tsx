@@ -339,7 +339,7 @@ export const BinarySigning: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Binary Signing with ML-DSA</h3>
+        <h3 className="type-section-title mb-2">Binary Signing with ML-DSA</h3>
         <p className="text-sm text-muted-foreground">
           Explore the signing sequence and example output sizes in the illustrative walkthrough, or
           generate sample keys, hash the sample message, then sign and check its signature using the
@@ -365,7 +365,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Algorithm Selection */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">1. Select Algorithm</h4>
+        <h4 className="type-block-title mb-3">1. Select Algorithm</h4>
         <div className="flex flex-wrap gap-2">
           {ALGORITHM_OPTIONS.map((alg) => (
             <Button
@@ -402,7 +402,7 @@ export const BinarySigning: React.FC = () => {
       {/* Key Generation */}
       <div className="glass-panel p-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-foreground">2. Generate Keypair</h4>
+          <h4 className="type-block-title">2. Generate Keypair</h4>
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -504,7 +504,7 @@ export const BinarySigning: React.FC = () => {
       {/* Sign Input */}
       {keyPair && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">3. Sign Data</h4>
+          <h4 className="type-block-title mb-3">3. Sign Data</h4>
           <div className="space-y-3">
             <div>
               <label
@@ -554,7 +554,7 @@ export const BinarySigning: React.FC = () => {
       {/* Signature Result */}
       {signatureResult && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">4. Result</h4>
+          <h4 className="type-block-title mb-3">4. Result</h4>
           {signatureResult.isLive && (
             <p className="text-[11px] text-status-success font-semibold mb-3">
               Real output from SoftHSM3 WASM — PKCS#11 v3.2 · FIPS 204 ML-DSA
@@ -648,7 +648,7 @@ export const BinarySigning: React.FC = () => {
 
       {signatureResult?.isLive && (
         <div className="glass-panel p-4 space-y-3">
-          <h4 className="text-sm font-bold text-foreground">5. Verify the received data</h4>
+          <h4 className="type-block-title">5. Verify the received data</h4>
           <p className="text-xs text-muted-foreground">
             Change one character in the received data and run verification again. Each check uses
             the original signature and the same public key.
@@ -706,9 +706,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Side-by-side Size Comparison */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Signature Size Comparison Across Algorithms
-        </h4>
+        <h4 className="type-block-title mb-3">Signature Size Comparison Across Algorithms</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -764,9 +762,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Supply chain context */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Why Code Signing Matters for PQC Migration
-        </h4>
+        <h4 className="type-block-title mb-3">Why Code Signing Matters for PQC Migration</h4>
         <div className="space-y-2 text-xs text-muted-foreground">
           <p>
             Code signing is a critical supply chain security control. A quantum adversary who breaks
