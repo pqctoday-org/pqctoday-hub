@@ -125,4 +125,24 @@ describe('evolution grammar parts (4 Dec 2026 decisions)', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Step done')
     expect(screen.getByText('Specific page note.')).toBeInTheDocument()
   })
+
+  it('NextAction own-tools text keeps a real width so it wraps below the button on phones', () => {
+    render(
+      <MemoryRouter>
+        <NextAction
+          hubStep={{ label: 'Open lesson', href: '/learn/pqc-101' }}
+          ownToolsStep="Check your TLS config."
+        />
+      </MemoryRouter>
+    )
+    // jsdom has no layout, so this guards the class: a zero basis (flex-1) squeezed the text
+    // into a ~60 px column beside the button at 390 px instead of wrapping it to its own line.
+    const text = screen.getByText('With your own tools:').closest('p')
+    expect(text?.className).not.toMatch(/(^|\s)flex-1(\s|$)/)
+    expect(text?.className).toMatch(/flex-\[1_1_\d+rem\]/)
+    // The link step's label must be able to wrap: no whitespace-nowrap left beside whitespace-normal.
+    const link = screen.getByRole('link', { name: 'Open lesson' })
+    expect(link.className).toMatch(/(^|\s)whitespace-normal(\s|$)/)
+    expect(link.className).not.toMatch(/(^|\s)whitespace-nowrap(\s|$)/)
+  })
 })
