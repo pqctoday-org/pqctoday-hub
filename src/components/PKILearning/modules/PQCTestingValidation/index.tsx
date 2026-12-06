@@ -34,6 +34,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Simulate a network tap/SPAN appliance. Classify TLS, SSH, and IKEv2 handshakes by quantum safety status across four network segments.',
     icon: Radio,
+    frame: {
+      shows:
+        'How passively observing sample TLS, SSH and IKEv2 handshakes on four network segments lets you sort each flow as quantum-safe, hybrid, vulnerable or unknown from its key exchange.',
+      limits:
+        'The flows are a fixed sample written for the lab, not a capture, so the right answers are known in advance. A real probe is limited to the handshake fields it can parse and to where its tap sits.',
+      withYourTools:
+        'Capture one handshake on a test link with tcpdump or Wireshark, then read the group in the TLS key_share extension to see whether it is a hybrid such as X25519MLKEM768.',
+    },
   },
   {
     id: 'active-pqc-scanner',

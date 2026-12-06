@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FO_TRACE_STEPS } from '../data/implSecurityData'
 
@@ -77,16 +77,6 @@ export const FoRejectionLab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational FIPS 203 Walkthrough:</strong> Compare how compliant{' '}
-          <code>ML-KEM.Decaps</code> handles a valid ciphertext vs. a 1-bit tampered ciphertext
-          using implicit rejection (<code>K̄ = J(z || c)</code>), and contrast both against a broken
-          early-exit implementation.
-        </span>
-      </div>
-
       {/* Scenario Selector */}
       <div className="space-y-2">
         <span className="type-eyebrow text-muted-foreground">

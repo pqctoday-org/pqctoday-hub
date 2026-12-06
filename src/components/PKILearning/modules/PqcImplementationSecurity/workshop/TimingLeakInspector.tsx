@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Code2, Info, ShieldAlert, Wrench } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Code2, ShieldAlert, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TIMING_LEAK_PATTERNS } from '../data/implSecurityData'
 
@@ -24,16 +24,6 @@ export const TimingLeakInspector: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Code-Pattern Triage:</strong> Inspect four high-impact timing and
-          cache side-channel patterns in ML-KEM and ML-DSA. Compare the vulnerable snippet against
-          its constant-time fix and note which production verification tools catch regressions in
-          compiled binaries.
-        </span>
-      </div>
-
       {/* Pattern Selector */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

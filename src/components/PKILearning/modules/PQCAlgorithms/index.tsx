@@ -15,6 +15,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Generate an ML-KEM key pair, encapsulate, decapsulate, then change one byte of the ciphertext and decapsulate again, with the sentences from the documents beside each result.',
     icon: Lock,
+    frame: {
+      shows:
+        'A real ML-KEM key pair, encapsulation and decapsulation run by an OpenSSL build inside your browser, and what the receiver gets back when one ciphertext byte is flipped.',
+      limits:
+        'The keys are throwaway and exist only in this page, so never reuse them for anything real. Flipping one byte at the middle of the ciphertext is a single test, not a survey of every tampering case.',
+      withYourTools:
+        'Repeat the round trip with your own OpenSSL 3.5 or later using openssl genpkey -algorithm ML-KEM-768, then openssl pkeyutl -encap and -decap, and compare the shared secrets.',
+    },
   },
   {
     id: 'ml-dsa-sign-verify',
@@ -22,6 +30,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Generate an ML-DSA key pair, sign a message in the hedged or deterministic mode with or without a context string, and verify it against the same or a changed message or context.',
     icon: PenLine,
+    frame: {
+      shows:
+        'A real ML-DSA key pair signing a message in OpenSSL running in your browser, and whether verification passes when the message or the context string differs from the one signed.',
+      limits:
+        'Only the OpenSSL signing options are exercised, with a short typed message and a context string of printable characters. Do not reuse any signing key made here, because it never leaves this page.',
+      withYourTools:
+        'Sign a file with your own OpenSSL 3.5 or later using openssl pkeyutl -sign -rawin with an ML-DSA key, then verify it with -verify -rawin and a changed byte to see the failure.',
+    },
   },
   {
     id: 'size-comparator',
@@ -29,6 +45,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare key, signature and ciphertext sizes across the ML-KEM and ML-DSA parameter sets and two classical entries, next to the sentences that state them.',
     icon: Ruler,
+    frame: {
+      shows:
+        'Key, signature and ciphertext sizes in bytes for the ML-KEM and ML-DSA parameter sets next to RSA-2048 and ECDSA P-256, with the document sentence that states each ML-KEM and ML-DSA size.',
+      limits:
+        "The figures come from the Hub's algorithm registry, not from a run in this step, and no timing is shown. Sizes are one input to a protocol choice, so a bigger signature does not alone rule an algorithm out.",
+      withYourTools:
+        'Look up the largest signature or ciphertext your protocol, certificate chain or device message can carry today, and compare it with the bars for the parameter set you would pick.',
+    },
   },
 ]
 

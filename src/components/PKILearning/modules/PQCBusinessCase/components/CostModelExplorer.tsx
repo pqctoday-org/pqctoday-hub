@@ -238,7 +238,7 @@ export const CostModelExplorer: React.FC<{
 
       {/* Shared scenario inputs */}
       <div className="glass-panel p-4">
-        <div className="flex items-center gap-2 mb-4 text-sm font-semibold text-foreground">
+        <div className="flex items-center gap-2 mb-4 type-block-title">
           <Sliders size={16} className="text-primary" />
           Your scenario
         </div>
@@ -514,11 +514,6 @@ export const CostModelExplorer: React.FC<{
           Artifacts.
         </p>
       </ExportableArtifact>
-
-      <p className="type-small italic text-muted-foreground">
-        Illustrative simulation for building intuition. Figures derive from the sliders above and
-        the labelled constants in each method — not from your organization&apos;s data.
-      </p>
     </div>
   )
 }

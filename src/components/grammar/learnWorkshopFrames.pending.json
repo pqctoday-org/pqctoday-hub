@@ -24,11 +24,7 @@
     "matrix-audit",
     "attack-lab"
   ],
-  "AcvpLabWorkflow": [
-    "evidence-classifier",
-    "vector-set-anatomy",
-    "response-artifact-lab"
-  ],
+  "AcvpLabWorkflow": ["evidence-classifier", "vector-set-anatomy", "response-artifact-lab"],
   "AerospacePQC": [
     "avionics-protocol-analyzer",
     "satellite-link-budget",
@@ -53,15 +49,8 @@
     "car-key-protocol-explorer",
     "lifecycle-migration-roadmap"
   ],
-  "CcEuccCertification": [
-    "cc-claim-decoder"
-  ],
-  "CertQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
+  "CcEuccCertification": ["cc-claim-decoder"],
+  "CertQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
   "CloudPqc": [
     "estate-mapper",
     "provider-capabilities",
@@ -104,24 +93,10 @@
     "crypto-agility-patterns",
     "migration-decision-lab"
   ],
-  "Entropy": [
-    "random-generation"
-  ],
-  "ExecQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "Fips1403Certification": [
-    "fips-level-planner",
-    "fips-algorithm-records"
-  ],
-  "GovernmentDefensePQC": [
-    "suite-comparator",
-    "mandate-explorer",
-    "fpki-profile-pair"
-  ],
+  "Entropy": ["random-generation"],
+  "ExecQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
+  "Fips1403Certification": ["fips-level-planner", "fips-algorithm-records"],
+  "GovernmentDefensePQC": ["suite-comparator", "mandate-explorer", "fpki-profile-pair"],
   "HealthcarePQC": [
     "biometric-vault",
     "pharma-ip-calculator",
@@ -129,10 +104,7 @@
     "device-safety-simulator",
     "hospital-migration-planner"
   ],
-  "HomomorphicEncryption": [
-    "fhe-concepts",
-    "fhe-hsm-flows"
-  ],
+  "HomomorphicEncryption": ["fhe-concepts", "fhe-hsm-flows"],
   "HsmPqc": [
     "pkcs11-simulator",
     "vendor-comparison",
@@ -178,11 +150,7 @@
     "aws-policy-lab",
     "cloud-kms-exchange"
   ],
-  "MediaDrmPQC": [
-    "key-ladder-explorer",
-    "spec-vs-quantum",
-    "provenance-algorithm-check"
-  ],
+  "MediaDrmPQC": ["key-ladder-explorer", "spec-vs-quantum", "provenance-algorithm-check"],
   "MerkleTreeCerts": [
     "cert-bloat",
     "how-mtc-works",
@@ -205,105 +173,6 @@
     "which-deadline",
     "first-six-actions"
   ],
-  "NetworkSecurityPQC": [
-    "ngfw-cipher-analyzer",
-    "tls-inspection-lab",
-    "ids-signature-updater",
-    "vendor-migration-matrix",
-    "ztna-pqc-designer",
-    "network-telemetry-analyzer"
-  ],
-  "OSPQC": [
-    "crypto-inventory",
-    "system-tls",
-    "ssh-keys",
-    "package-signing",
-    "fips-compat"
-  ],
-  "OTPQC": [
-    "protocol-security-analyzer",
-    "zone-conduit-planner",
-    "substation-migration-planner",
-    "safety-consequence-scorer",
-    "sector-migration-roadmap",
-    "firmware-project-signing-lab"
-  ],
-  "OpsQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "PQCAlgorithms": [
-    "ml-kem-round-trip",
-    "ml-dsa-sign-verify",
-    "size-comparator"
-  ],
-  "PQCBusinessCase": [
-    "cost-model-explorer",
-    "roi-calculator",
-    "breach-simulator",
-    "cost-of-inaction",
-    "board-pitch"
-  ],
-  "PQCCandidates": [
-    "lifecycle",
-    "family-math",
-    "comparator",
-    "cryptanalysis",
-    "future-rounds",
-    "worldwide-map"
-  ],
-  "PQCGovernance": [
-    "raci-builder",
-    "policy-generator",
-    "kpi-dashboard",
-    "escalation-framework"
-  ],
-  "PQCHardwareAcceleration": [
-    "acceleration-models",
-    "building-blocks",
-    "our-measurements",
-    "fpga-limits",
-    "offload-lab"
-  ],
-  "PQCRiskManagement": [
-    "crqc-scenario-planner",
-    "risk-register-builder",
-    "risk-heatmap",
-    "compliance-gap-analysis"
-  ],
-  "PQCTestingValidation": [
-    "passive-discovery-lab"
-  ],
-  "PciCertification": [
-    "pci-evidence-review"
-  ],
-  "PlatformEngPQC": [
-    "pipeline-crypto-inventory",
-    "quantum-threat-timeline",
-    "container-signing-migration",
-    "policy-as-code-enforcer",
-    "crypto-posture-monitor",
-    "platform-migration-planner"
-  ],
-  "PqcGrc": [
-    "kri-cascade",
-    "exception-triage"
-  ],
-  "PqcImplementationSecurity": [
-    "timing-leak-lab",
-    "fo-rejection-audit",
-    "masking-budget",
-    "tvla-evidence-scope"
-  ],
-  "QKD": [
-    "bb84-simulator",
-    "post-processing",
-    "deployment-explorer",
-    "protocol-integration",
-    "hsm-derivation"
-  ],
   "QuantumThreats": [
     "security-levels",
     "vulnerability-matrix",
@@ -312,22 +181,9 @@
     "hnfl-timeline",
     "crqc-trajectory"
   ],
-  "ResearchQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "SLHDSAModule": [
-    "keygen",
-    "sign-verify",
-    "context-deterministic",
-    "comparison"
-  ],
-  "Sbom": [
-    "sbom-format-explorer",
-    "sbom-generation-picker"
-  ],
+  "ResearchQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
+  "SLHDSAModule": ["keygen", "sign-verify", "context-deterministic", "comparison"],
+  "Sbom": ["sbom-format-explorer", "sbom-generation-picker"],
   "SecretsManagementPQC": [
     "secrets-architecture-mapper",
     "vault-pqc-simulator",
@@ -343,10 +199,7 @@
     "attestation-designer",
     "boot-verify-latency"
   ],
-  "SkillsTeamStructurePqc": [
-    "team-sizing",
-    "crypto-champions"
-  ],
+  "SkillsTeamStructurePqc": ["team-sizing", "crypto-champions"],
   "SocImplementationPqc": [
     "why-it-matters",
     "what-to-learn",
@@ -373,20 +226,9 @@
     "slh-dsa-live",
     "threshold-signing"
   ],
-  "TalkingAboutPQC": [
-    "claim-checker",
-    "question-practice"
-  ],
-  "TrustServicesPQC": [
-    "longevity-calculator",
-    "supersession-explorer",
-    "hybrid-suite-picker"
-  ],
-  "VPNSSHModule": [
-    "ikev2-handshake",
-    "ssh-key-exchange",
-    "protocol-comparison"
-  ],
+  "TalkingAboutPQC": ["claim-checker", "question-practice"],
+  "TrustServicesPQC": ["longevity-calculator", "supersession-explorer", "hybrid-suite-picker"],
+  "VPNSSHModule": ["ikev2-handshake", "ssh-key-exchange", "protocol-comparison"],
   "VendorRisk": [
     "infrastructure-selector",
     "vendor-scorecard",

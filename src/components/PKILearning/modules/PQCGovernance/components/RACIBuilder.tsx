@@ -311,9 +311,7 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         <strong>Consulted</strong> gives two-way input before the work happens, and{' '}
         <strong>Informed</strong> gets a one-way status update after. Exactly one role must be
         Accountable per activity — accountability split across two people is accountability held by
-        no one. Click a cell to cycle through R, A, C, I, or empty. This is an educational planning
-        template; formalize real-world role authority and sign-off in your organization&apos;s
-        governance charter and ITSM/GRC system.
+        no one. Click a cell to cycle through R, A, C, I, or empty.
       </p>
 
       <StatTiles

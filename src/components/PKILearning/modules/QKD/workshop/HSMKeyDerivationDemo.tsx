@@ -422,13 +422,6 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground" role="note">
-        Local sample workflow: key retrieval is simulated and browser WASM (SoftHSM3) is an
-        educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM. Successful optional
-        PKCS#11 calls are separate from the walkthrough; no QKD network or second peer runs. The
-        sample secret and any returned key bytes are visible in browser memory. This is not a
-        non-exportability test.
-      </p>
       <ScopeTransparencyBanner
         realOps={[
           'Optional C_DeriveKey call; a failed call has no derived result and returned bytes are displayed in JavaScript',

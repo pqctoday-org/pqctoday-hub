@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Info, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ClipboardCheck, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useModuleStore } from '@/store/useModuleStore'
 import { TVLA_EVIDENCE_ITEMS } from '../data/implSecurityData'
@@ -54,15 +54,6 @@ export const TvlaEvidenceScope: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Evidence-Scoping Checklist:</strong> Practice reviewing a fictional
-          PQC hardware/software module’s side-channel and certification dossier. Every item starts
-          as <strong>Unknown</strong> — unanswered controls never indicate low exposure.
-        </span>
-      </div>
-
       {/* Verdict Banner */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">

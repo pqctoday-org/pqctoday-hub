@@ -991,8 +991,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
         Select a policy type, fill in the template fields, and export a customized educational PQC
         policy draft. Framework options, jurisdiction, and industry are auto-populated from your
         assessment data when available; key rotation intervals are chosen per key type rather than
-        inferred. Formal policy approval and enforcement take place in your organization&apos;s
-        production governance tools.
+        inferred.
         {simplified && (
           <>
             {' '}

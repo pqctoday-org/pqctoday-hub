@@ -23,6 +23,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Break OT protocols (IEC 61850, DNP3, IEC 104, OPC UA, CIP Security, PROFINET, Modbus, BACnet/SC, DLMS/COSEM, PTP) into crypto layers and tag each as forgery, HNDL or symmetric.',
     icon: Network,
+    frame: {
+      shows:
+        'For the OT protocols listed, which cryptographic layers are exposed to quantum forgery, which to harvest-now-decrypt-later, and which are symmetric and unaffected, plus the byte-size jump where a public-key signature or key share is replaced.',
+      limits:
+        "Layer tags come from the standards named in the lesson and describe protocol mechanisms, not any vendor's implementation. The known-answer checks cover only the symmetric primitives, HMAC-SHA-256 and AES key wrap, and do not test any protocol stack.",
+      withYourTools:
+        'Take a passive capture or an asset list from one site, name the protocols it carries, and mark for each whether authentication uses a public key certificate or a shared symmetric key.',
+    },
   },
   {
     id: 'zone-conduit-planner',
@@ -30,6 +38,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Map Purdue levels onto IEC 62443 zones and conduits and rank them by forgery and HNDL exposure.',
     icon: Layers,
+    frame: {
+      shows:
+        'How the way each Purdue-level zone signs firmware, authenticates commands and protects traffic produces a forgery score and a recorded-traffic score, and how the zones rank by the larger of the two.',
+      limits:
+        'The zones, target security levels and scoring weights are a fixed generic model, labelled a model estimate. It does not read your network and does not replace an IEC 62443 risk assessment.',
+      withYourTools:
+        'Open the zone and conduit diagram from your own risk assessment and add one column per zone for how firmware is signed and how commands are authenticated, then rank the zones the same way.',
+    },
   },
   {
     id: 'substation-migration-planner',
@@ -37,6 +53,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Energy worked example: prioritise an IEC 61850 substation’s zones by real quantum exposure and estimate the effort.',
     icon: Factory,
+    frame: {
+      shows:
+        "How a substation's zones rank for migration when each is weighted by its NERC CIP impact rating and by exposure to forged commands, firmware or identities, with an effort estimate that depends on connectivity and complexity.",
+      limits:
+        'It is one worked energy example with a default substation profile and authored weights, a model estimate rather than a compliance finding. Complexity changes the effort shown but never the priority order.',
+      withYourTools:
+        'Build the same ranking for one real substation from its asset list and CIP impact rating, and flag every device that has no IEC 62351 protection at all as the first deployment target.',
+    },
   },
   {
     id: 'safety-consequence-scorer',
@@ -44,6 +68,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score forged-command and forged-firmware scenarios across energy, water, rail, manufacturing and buildings, with IEC 61511 safety-layer framing.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'How forged-command and forged-firmware scenarios in five sectors score once you account for how severe the outcome is and whether an independent safety layer would still stop it.',
+      limits:
+        'The scores are authored teaching values for example scenarios and are not a safety integrity level determination. They do not forecast how much physical risk a quantum computer adds beyond what unauthenticated paths allow today.',
+      withYourTools:
+        'For one process you run, list the safety layers that act without trusting the network, such as a safety instrumented system or a mechanical relief, and check each one holds when a command is forged.',
+    },
   },
   {
     id: 'sector-migration-roadmap',
@@ -51,6 +83,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a multi-year plan for one sector and jurisdiction and see which phases end after your CRQC planning year.',
     icon: Map,
+    frame: {
+      shows:
+        'How a multi-year plan for one sector and jurisdiction lays out phases driven by forgery or by recorded traffic, and which phases end after the quantum-computer year you choose.',
+      limits:
+        'Phase lengths come from a simple model using your size, budget and site count, and no costs are shown because none could be sourced. The planning year is your own assumption, not a prediction of when such a computer arrives.',
+      withYourTools:
+        "Compare the plan's phase end dates with your regulator's published deadlines and your own capital plan, and move any phase that finishes after your planning year earlier.",
+    },
   },
   {
     id: 'firmware-project-signing-lab',
@@ -58,6 +98,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare LMS/HSS and ML-DSA for PLC firmware and project signing: bytes, key lifetime and stateful-key management.',
     icon: FileSignature,
+    frame: {
+      shows:
+        'What LMS/HSS and ML-DSA cost for firmware and project signing in signature bytes, key lifetime and the number of devices or HSMs that must share one stateful key, with fixed reference signatures verified in the in-browser SoftHSM.',
+      limits:
+        'Size and capacity figures are computed from published parameters, and the checks verify fixed reference signatures only. They do not sign firmware, test state management or check your plan, and no XMSS signature is computed.',
+      withYourTools:
+        'Ask your PLC vendor which signature algorithm the bootloader verifies today and how a stateful signing key would be backed up and counted across your signing HSMs.',
+    },
   },
 ]
 

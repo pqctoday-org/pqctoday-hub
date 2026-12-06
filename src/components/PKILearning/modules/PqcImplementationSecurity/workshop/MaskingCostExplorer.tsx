@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, Cpu, Info, Layers, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, Cpu, Layers, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   FAULT_DEFENSE_PROFILES,
@@ -73,16 +73,6 @@ export const MaskingCostExplorer: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-status-warning/40 bg-status-warning/10 p-3.5 text-xs text-foreground/85 flex items-start gap-2.5">
-        <Info size={15} className="text-status-warning shrink-0 mt-0.5" />
-        <span>
-          <strong>Illustrative Educational Profiles — Not Vendor Benchmarks:</strong> Cycle, RAM,
-          and randomness multipliers below reflect typical order-of-magnitude engineering trade-offs
-          from published masked PQC literature to guide architecture budgeting. Actual figures vary
-          widely by CPU/FPGA/ASIC hardware acceleration (e.g., masked Keccak or NTT coprocessors).
-        </span>
-      </div>
-
       {/* Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-2.5">
@@ -182,18 +172,14 @@ export const MaskingCostExplorer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
             <span className="type-eyebrow text-muted-foreground">Illustrative Cycle Cost</span>
-            <p className="text-base font-bold text-foreground">
-              {pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}
-            </p>
+            <p className="type-stat">{pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}</p>
             <p className="type-small text-muted-foreground">
               Fault defense add-on: {faultMeta.cycleOverhead}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
             <span className="type-eyebrow text-muted-foreground">Illustrative RAM / Stack</span>
-            <p className="text-base font-bold text-foreground">
-              {pickByOrder(targetProfile.ramMultiplier, maskingOrder)}
-            </p>
+            <p className="type-stat">{pickByOrder(targetProfile.ramMultiplier, maskingOrder)}</p>
             <p className="type-small text-muted-foreground">
               Scales with share storage &amp; masked state buffers
             </p>
