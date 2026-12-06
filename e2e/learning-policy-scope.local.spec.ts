@@ -60,11 +60,13 @@ for (const width of [1280, 390]) {
         localStorage.setItem('pqc-tour-completed', 'true')
       })
       await page.goto(`/learn/${scenario.id}?tab=workshop&step=0`)
-      const practice = page.getByText('Practice: policy scope, algorithm use and retention risk', {
+      const practice = page.getByRole('button', {
+        name: 'Practice: policy scope, algorithm use and retention risk',
         exact: true,
       })
       await practice.click()
-      const worksheet = practice.locator('..')
+      // The shared fold-out is one div holding its row button and its body.
+      const worksheet = page.locator('[data-fixed-line="expander"]').filter({ has: practice })
       const scope = worksheet.getByRole('combobox', { name: 'System or artifact to evaluate' })
       const year = worksheet.getByLabel('Migration completion year')
       const evaluate = worksheet.getByRole('button', { name: 'Evaluate the fictional scenario' })

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { LearningActivityBoundary } from './LearningActivityBoundary'
 import React, { useEffect, useRef, useState, type ComponentType } from 'react'
+import { flushSync } from 'react-dom'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router'
 import { LearnRedesignView } from './redesign/LearnRedesignView'
 import { ArrowLeft } from 'lucide-react'
@@ -116,9 +117,13 @@ export const PKILearningView: React.FC = () => {
     const checklist = worksheet?.parentElement?.closest('details')
     if (!worksheet || !checklist) return
 
-    checklist.open = true
-    worksheet.open = true
-    setReturnTarget({ moduleId, trigger })
+    // The fold-outs keep their text hidden until React draws them open, and a hidden button
+    // cannot take focus: draw the open state first, then move focus to the worksheet's row.
+    flushSync(() => {
+      checklist.open = true
+      worksheet.open = true
+      setReturnTarget({ moduleId, trigger })
+    })
     worksheet.querySelector('summary')?.focus()
   }
 

@@ -69,7 +69,10 @@ for (const [persona, moduleId, query, stepLabel, step] of workshops) {
       }
       const evidenceButton = page.getByRole('button', { name: 'Record production evidence' })
       const evidence = page.locator('#production-evidence-worksheet')
-      const evidenceHeading = evidence.locator('summary')
+      const evidenceHeading = evidence.getByRole('button', {
+        name: 'Record evidence for your environment',
+        exact: true,
+      })
       const scopeInput = evidence.getByRole('textbox', { name: 'Environment and build' })
       const sampleScope = `Training check for ${persona} / ${moduleId} sample build`
       await evidenceButton.press('Enter')
