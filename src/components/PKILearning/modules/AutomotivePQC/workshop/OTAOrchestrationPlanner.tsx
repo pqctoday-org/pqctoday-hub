@@ -156,9 +156,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
         <div className="flex items-center gap-2 mb-3">
           <Users size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Fleet Size</span>
-          <span className="ml-auto text-lg font-mono font-bold text-primary">
-            {formatNumber(fleetSize)} vehicles
-          </span>
+          <span className="type-stat ml-auto text-primary">{formatNumber(fleetSize)} vehicles</span>
         </div>
         <input
           type="range"
@@ -459,9 +457,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Total Firmware
             </div>
-            <div className="text-lg font-mono font-bold text-foreground mt-1">
-              {metrics.totalFirmwareSizeMB}
-            </div>
+            <div className="type-stat mt-1">{metrics.totalFirmwareSizeMB}</div>
             <div className="text-[10px] text-muted-foreground">MB</div>
           </div>
 
@@ -470,7 +466,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Sig Overhead
             </div>
-            <div className="text-lg font-mono font-bold text-foreground mt-1">
+            <div className="type-stat mt-1">
               {metrics.signatureOverheadMB < 1
                 ? `${(metrics.signatureOverheadMB * 1024).toFixed(1)} KiB`
                 : `${metrics.signatureOverheadMB.toFixed(2)} MiB`}
@@ -486,7 +482,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Per Vehicle
             </div>
-            <div className="text-lg font-mono font-bold text-foreground mt-1">
+            <div className="type-stat mt-1">
               {(metrics.totalFirmwareSizeMB + metrics.signatureOverheadMB).toFixed(1)}
             </div>
             <div className="text-[10px] text-muted-foreground">MB</div>
@@ -497,7 +493,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Fleet Bandwidth
             </div>
-            <div className="text-lg font-mono font-bold text-foreground mt-1">
+            <div className="type-stat mt-1">
               {metrics.totalBandwidthGB >= 1024
                 ? `${(metrics.totalBandwidthGB / 1024).toFixed(1)}`
                 : metrics.totalBandwidthGB.toFixed(1)}
@@ -512,7 +508,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               CDN Duration
             </div>
-            <div className="text-lg font-mono font-bold text-foreground mt-1">
+            <div className="type-stat mt-1">
               {metrics.maxDurationHours < 1
                 ? `${(metrics.maxDurationHours * 60).toFixed(1)} min`
                 : metrics.maxDurationHours < 24
@@ -531,9 +527,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
               Critical Path
             </div>
-            <div className="text-lg font-mono font-bold text-status-error mt-1">
-              {metrics.criticalPathMinutes}
-            </div>
+            <div className="type-stat text-status-error mt-1">{metrics.criticalPathMinutes}</div>
             <div className="text-[10px] text-muted-foreground">minutes (sequential)</div>
           </div>
         </div>

@@ -267,7 +267,7 @@ export const EncryptionMechanisms: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="text-[10px] text-muted-foreground mb-1">Classical key search</div>
-            <div className="text-lg font-bold font-mono text-foreground">
+            <div className="type-stat">
               2<sup>{groverCalc.classicalBits}</sup>
             </div>
           </div>
@@ -275,7 +275,7 @@ export const EncryptionMechanisms: React.FC = () => {
             <div className="text-[10px] text-muted-foreground mb-1">
               Idealized Grover iterations
             </div>
-            <div className="text-lg font-bold font-mono text-foreground">
+            <div className="type-stat">
               2<sup>{groverCalc.idealGroverBits}</sup>
             </div>
           </div>

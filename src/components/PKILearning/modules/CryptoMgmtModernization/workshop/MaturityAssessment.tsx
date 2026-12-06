@@ -222,7 +222,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <div className="flex justify-between items-center mb-2">
               <div className="font-bold text-foreground">Average self-rating</div>
-              <div className="text-xl font-bold text-primary">{average.toFixed(1)} / 4.0</div>
+              <div className="type-stat text-primary">{average.toFixed(1)} / 4.0</div>
             </div>
             <div className="text-xs text-muted-foreground mb-3">
               Lowest self-rated combination:{' '}

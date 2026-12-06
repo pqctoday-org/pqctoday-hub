@@ -131,7 +131,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
                 summaryStats[year] > 0 ? YEAR_COLORS[year] : 'bg-muted/30 border-border opacity-50'
               }`}
             >
-              <div className="text-lg font-bold">{summaryStats[year]}</div>
+              <div className="type-stat text-current">{summaryStats[year]}</div>
               <div className="text-[10px]">{year}</div>
               <div className="text-[9px] opacity-75">
                 pillar{summaryStats[year] !== 1 ? 's' : ''}

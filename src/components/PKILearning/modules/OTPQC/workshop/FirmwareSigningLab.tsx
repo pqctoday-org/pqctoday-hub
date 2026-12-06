@@ -164,22 +164,18 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Signature</p>
-            <p className="text-lg font-mono font-bold">
-              {result.scheme.signatureBytes.toLocaleString()} B
-            </p>
+            <p className="type-stat">{result.scheme.signatureBytes.toLocaleString()} B</p>
             <p className="text-[10px] text-muted-foreground">
               +{result.extraBytesVsEcdsa.toLocaleString()} B vs ECDSA P-256
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Public key in bootloader</p>
-            <p className="text-lg font-mono font-bold">
-              {result.scheme.publicKeyBytes.toLocaleString()} B
-            </p>
+            <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Signatures per HSM</p>
-            <p className="text-lg font-mono font-bold">
+            <p className="type-stat">
               {Number.isFinite(result.perPartitionCapacity)
                 ? result.perPartitionCapacity.toLocaleString()
                 : 'unlimited'}
@@ -188,7 +184,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Key lasts</p>
             <p
-              className={`text-lg font-mono font-bold ${
+              className={`type-stat ${
                 result.coversServiceLife ? 'text-status-success' : 'text-status-error'
               }`}
             >

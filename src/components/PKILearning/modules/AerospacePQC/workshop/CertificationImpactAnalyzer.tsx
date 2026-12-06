@@ -163,27 +163,19 @@ export const CertificationImpactAnalyzer: React.FC = () => {
         <h3 className="type-block-title">Code Impact Assessment</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {(system.linesOfCodeEstimate / 1000).toFixed(0)}K
-            </div>
+            <div className="type-stat">{(system.linesOfCodeEstimate / 1000).toFixed(0)}K</div>
             <div className="text-muted-foreground">Existing LoC</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-primary">
-              +{(pqcLibraryLoC / 1000).toFixed(0)}K
-            </div>
+            <div className="type-stat text-primary">+{(pqcLibraryLoC / 1000).toFixed(0)}K</div>
             <div className="text-muted-foreground">PQC Library LoC</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-warning">
-              +{addedTestCases.toLocaleString()}
-            </div>
+            <div className="type-stat text-status-warning">+{addedTestCases.toLocaleString()}</div>
             <div className="text-muted-foreground">New Test Cases</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {system.do254Required ? 'Yes' : 'No'}
-            </div>
+            <div className="type-stat">{system.do254Required ? 'Yes' : 'No'}</div>
             <div className="text-muted-foreground">DO-254 (Hardware)</div>
           </div>
         </div>

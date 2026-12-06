@@ -880,7 +880,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               </span>
               <span
                 className={clsx(
-                  'font-bold text-lg',
+                  'type-stat',
                   roiA != null && roiA < 0 ? 'text-status-error' : 'text-foreground'
                 )}
               >
@@ -929,7 +929,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               <span className="font-bold text-status-info">{horizonYears}-year ROI</span>
               <span
                 className={clsx(
-                  'font-bold text-lg',
+                  'type-stat',
                   roiB != null && roiB < 0 ? 'text-status-error' : 'text-foreground'
                 )}
               >

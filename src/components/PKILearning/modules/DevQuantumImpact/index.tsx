@@ -104,7 +104,7 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your exposure score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-stat ${band.color}`}>
             {score}/{maxScore} — {band.label}
           </span>
         </div>

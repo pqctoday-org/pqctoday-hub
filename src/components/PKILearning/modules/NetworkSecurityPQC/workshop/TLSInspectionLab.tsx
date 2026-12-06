@@ -249,21 +249,19 @@ export const TLSInspectionLab: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div
-              className={`text-lg font-bold ${stats.certOverheadKB > 4 ? 'text-status-error' : stats.certOverheadKB > 2 ? 'text-status-warning' : 'text-status-success'}`}
+              className={`type-stat ${stats.certOverheadKB > 4 ? 'text-status-error' : stats.certOverheadKB > 2 ? 'text-status-warning' : 'text-status-success'}`}
             >
               {stats.certOverheadKB > 0 ? `+${stats.certOverheadKB}` : stats.certOverheadKB} KB
             </div>
             <div className="text-[10px] text-muted-foreground">Chain Size Overhead</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-primary">{selectedAlgo.chainSizeKB} KB</div>
+            <div className="type-stat text-primary">{selectedAlgo.chainSizeKB} KB</div>
             <div className="text-[10px] text-muted-foreground">Full Cert Chain</div>
           </div>
           {inspectionMode === 'inspect' && (
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-primary">
-                {stats.inspectionChainVolumeMB} MB
-              </div>
+              <div className="type-stat text-primary">{stats.inspectionChainVolumeMB} MB</div>
               <div className="text-[10px] text-muted-foreground">
                 Illustrative aggregate chain volume
               </div>

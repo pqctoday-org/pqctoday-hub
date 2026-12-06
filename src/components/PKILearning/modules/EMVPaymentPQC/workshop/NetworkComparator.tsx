@@ -302,7 +302,7 @@ export const NetworkComparator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass-panel p-4 text-center">
           <CreditCard size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {cardComparison.total === null
               ? 'no compatible total'
               : formatCardTotal(cardComparison.total)}
@@ -328,12 +328,12 @@ export const NetworkComparator: React.FC = () => {
         </div>
         <div className="glass-panel p-4 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
-          <div className="text-2xl font-bold text-foreground">{reviewedProfileCount}</div>
+          <div className="type-stat">{reviewedProfileCount}</div>
           <div className="text-xs text-muted-foreground">Evidence-Reviewed Profiles</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {volumeComparison.totalUsdBn === null
               ? 'no compatible total'
               : formatUsdBillions(volumeComparison.totalUsdBn)}

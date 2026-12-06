@@ -267,17 +267,17 @@ export const TransactionSimulator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass-panel p-3 text-center">
           <Zap size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{flow.steps.length}</div>
+          <div className="type-stat">{flow.steps.length}</div>
           <div className="text-xs text-muted-foreground">Total Steps</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldAlert size={18} className="mx-auto text-status-error mb-1" />
-          <div className="text-xl font-bold text-status-error">{vulnerableCount}</div>
+          <div className="type-stat text-status-error">{vulnerableCount}</div>
           <div className="text-xs text-muted-foreground">Steps flagged for PQC review</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <Clock size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{totalLatency} ms</div>
+          <div className="type-stat">{totalLatency} ms</div>
           <div className="text-xs text-muted-foreground">Illustrative total latency</div>
         </div>
       </div>

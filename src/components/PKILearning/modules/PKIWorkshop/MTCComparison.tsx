@@ -132,7 +132,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
           </div>
         </div>
         <div className="mt-3 text-center">
-          <span className="text-lg font-bold text-success">
+          <span className="type-stat text-success">
             {describeSizeChange(breakdown.reductionPercent).text}
           </span>
           <span className="text-sm text-muted-foreground ml-2">with a standalone MTC</span>

@@ -128,23 +128,23 @@ export const CBOMScanner: React.FC = () => {
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.total}</div>
+          <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Assets</div>
         </div>
         <div className="glass-panel p-3 text-center border-destructive/20">
-          <div className="text-2xl font-bold text-destructive">{stats.vulnerable}</div>
+          <div className="type-stat text-destructive">{stats.vulnerable}</div>
           <div className="text-xs text-muted-foreground">Vulnerable</div>
         </div>
         <div className="glass-panel p-3 text-center border-warning/20">
-          <div className="text-2xl font-bold text-warning">{stats.weakened}</div>
+          <div className="type-stat text-warning">{stats.weakened}</div>
           <div className="text-xs text-muted-foreground">Weakened</div>
         </div>
         <div className="glass-panel p-3 text-center border-success/20">
-          <div className="text-2xl font-bold text-success">{stats.safe}</div>
+          <div className="type-stat text-success">{stats.safe}</div>
           <div className="text-xs text-muted-foreground">Safe</div>
         </div>
         <div className="glass-panel p-3 text-center border-warning/20">
-          <div className="text-2xl font-bold text-warning">
+          <div className="type-stat text-warning">
             {Math.round(((stats.vulnerable + stats.weakened) / stats.total) * 100)}%
           </div>
           <div className="text-xs text-muted-foreground">At Risk</div>

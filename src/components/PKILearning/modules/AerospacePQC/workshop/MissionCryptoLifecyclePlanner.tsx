@@ -360,21 +360,21 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
               <Key size={14} className="text-primary" />
             </div>
             <div
-              className={`text-lg font-bold ${crqcIntersects ? 'text-status-error' : 'text-status-success'}`}
+              className={`type-stat ${crqcIntersects ? 'text-status-error' : 'text-status-success'}`}
             >
               {crqcIntersects ? `${yearsExposed} yr modeled overlap` : 'No operational overlap'}
             </div>
             <div className="text-muted-foreground">Operational Scenario Overlap</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
+            <div className="type-stat">
               {designPhaseStart}&ndash;{designPhaseStart + 1}
             </div>
             <div className="text-muted-foreground">Sample Algorithm Decision Window</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
             <div
-              className={`text-lg font-bold ${designPhaseStart <= CURRENT_YEAR ? 'text-status-error' : 'text-status-warning'}`}
+              className={`type-stat ${designPhaseStart <= CURRENT_YEAR ? 'text-status-error' : 'text-status-warning'}`}
             >
               {designPhaseStart <= CURRENT_YEAR ? 'NOW' : `${designPhaseStart - CURRENT_YEAR} yr`}
             </div>

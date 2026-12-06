@@ -165,7 +165,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
               {checkedCount} of {totalItems} items reviewed
             </div>
           </div>
-          <div className={`text-3xl font-bold ${scoreColor}`}>{score}%</div>
+          <div className={`type-stat ${scoreColor}`}>{score}%</div>
         </div>
         <div className="h-3 bg-muted rounded-full overflow-hidden">
           <div

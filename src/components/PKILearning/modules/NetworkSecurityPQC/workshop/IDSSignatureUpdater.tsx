@@ -74,13 +74,13 @@ export const IDSSignatureUpdater: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-primary">{stats.enabledCount}</div>
+          <div className="type-stat text-primary">{stats.enabledCount}</div>
           <div className="text-[10px] text-muted-foreground">Active Rule Sets</div>
           <div className="text-[10px] text-muted-foreground">of {stats.totalCount} total</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <div
-            className={`text-2xl font-bold ${stats.uniqueCoverage > 80 ? 'text-status-success' : stats.uniqueCoverage > 50 ? 'text-status-warning' : 'text-status-error'}`}
+            className={`type-stat ${stats.uniqueCoverage > 80 ? 'text-status-success' : stats.uniqueCoverage > 50 ? 'text-status-warning' : 'text-status-error'}`}
           >
             {stats.uniqueCoverage}%
           </div>
@@ -89,7 +89,7 @@ export const IDSSignatureUpdater: React.FC = () => {
         </div>
         <div className="glass-panel p-4 text-center">
           <div
-            className={`text-2xl font-bold ${stats.adjustedFpRate > 15 ? 'text-status-error' : stats.adjustedFpRate > 8 ? 'text-status-warning' : 'text-status-success'}`}
+            className={`type-stat ${stats.adjustedFpRate > 15 ? 'text-status-error' : stats.adjustedFpRate > 8 ? 'text-status-warning' : 'text-status-success'}`}
           >
             {stats.adjustedFpRate}%
           </div>
@@ -98,7 +98,7 @@ export const IDSSignatureUpdater: React.FC = () => {
         </div>
         <div className="glass-panel p-4 text-center">
           <div
-            className={`text-2xl font-bold ${stats.highFpEnabled > 0 ? 'text-status-warning' : 'text-status-success'}`}
+            className={`type-stat ${stats.highFpEnabled > 0 ? 'text-status-warning' : 'text-status-success'}`}
           >
             {stats.highFpEnabled}
           </div>

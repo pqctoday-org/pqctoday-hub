@@ -137,7 +137,7 @@ export const PostureKPIDesigner: React.FC = () => {
                   {PILLARS.find((p) => p.id === k.pillar)?.label}
                 </div>
                 <div className="text-xs font-bold text-foreground mt-1">{k.name}</div>
-                <div className="text-lg font-bold text-primary mt-1">{k.example}</div>
+                <div className="type-stat text-primary mt-1">{k.example}</div>
               </div>
             ))}
           </div>

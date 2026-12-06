@@ -149,7 +149,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
               <span className="text-[10px] text-muted-foreground">{SECTOR_LABEL[s.sector]}</span>
               <span className="text-sm font-bold text-foreground leading-tight">{s.name}</span>
               <span className="flex items-center gap-2 mt-1">
-                <span className="text-lg font-bold font-mono">{r.compound}</span>
+                <span className="type-stat">{r.compound}</span>
                 <span
                   className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
                 >
@@ -258,19 +258,19 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-muted-foreground">Consequence</div>
-            <div className="text-lg font-mono font-bold">{result.consequence}</div>
+            <div className="type-stat">{result.consequence}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-muted-foreground">Scenario exposure factor</div>
-            <div className="text-lg font-mono font-bold">×{result.exposure}</div>
+            <div className="type-stat">×{result.exposure}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-muted-foreground">Safety layer</div>
-            <div className="text-lg font-mono font-bold">×{result.safetyLayerFactor}</div>
+            <div className="type-stat">×{result.safetyLayerFactor}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-muted-foreground">Asset life</div>
-            <div className="text-lg font-mono font-bold">×{result.lifeFactor}</div>
+            <div className="type-stat">×{result.lifeFactor}</div>
           </div>
         </div>
         <div className="mt-4 flex justify-center">

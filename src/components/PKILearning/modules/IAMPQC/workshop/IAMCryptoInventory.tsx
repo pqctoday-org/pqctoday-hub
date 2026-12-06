@@ -123,9 +123,7 @@ export const IAMCryptoInventory: React.FC = () => {
                 key={risk}
                 className={`rounded-lg p-3 border text-center ${style.badge.replace('text-', 'border-')} bg-muted/50`}
               >
-                <div className={`text-2xl font-bold ${style.badge.split(' ')[1]}`}>
-                  {summary[risk]}
-                </div>
+                <div className={`type-stat ${style.badge.split(' ')[1]}`}>{summary[risk]}</div>
                 <div className="text-[10px] text-muted-foreground capitalize">{risk} risk</div>
               </div>
             )

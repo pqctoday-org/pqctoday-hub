@@ -545,7 +545,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">2028</span>
-            <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
+            <span className={`type-stat ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
           <SetupSheet count={1} current={String(crqcYear)}>
