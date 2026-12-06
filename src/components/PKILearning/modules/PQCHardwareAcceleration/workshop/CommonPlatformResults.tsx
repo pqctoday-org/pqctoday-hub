@@ -154,18 +154,16 @@ export const CommonPlatformResults: React.FC = () => {
                   <td className="py-2 pr-2 text-muted-foreground">{platform.cpu}</td>
                   <td className="py-2 pr-2 text-right font-mono font-bold">{fmt(tps)}</td>
                   <td className="py-2 pr-2 text-right font-mono">{completionInterval(tps)}</td>
-                  <td
-                    className="py-2 text-right font-mono"
-                    title="Measured whole-platform throughput divided by one-worker throughput"
-                  >
-                    {scale.toFixed(2)}×
-                  </td>
+                  <td className="py-2 text-right font-mono">{scale.toFixed(2)}×</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
+      <p className="text-xs text-muted-foreground">
+        Whole ÷ one worker: measured whole-platform throughput divided by one-worker throughput.
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
         <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1">
