@@ -76,6 +76,7 @@ import { useHsmContext } from './HsmContext'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Button } from '@/components/ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { derCat, derTLV, derBitString, encodeRsaPublicKeyDER } from '../derCodec'
 import { canonicalPositiveInteger } from '@/utils/derInteger'
@@ -780,6 +781,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     pubBytes: number
   }> | null>(null)
   const [showCertInspector, setShowCertInspector] = useState(false)
+  const certInspectorRef = useFocusTrap(showCertInspector, () => setShowCertInspector(false))
+  const sessionHistoryRef = useFocusTrap(sessionHistoryOpen, () => setSessionHistoryOpen(false))
   const [certInspectorText, setCertInspectorText] = useState<string | null>(null)
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -5270,9 +5273,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           role="presentation"
           className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
           onClick={(e) => e.target === e.currentTarget && setShowCertInspector(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowCertInspector(false)}
         >
           <div
+            ref={certInspectorRef}
             role="dialog"
             aria-modal="true"
             aria-label="Certificate Inspector"
@@ -5318,9 +5321,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           role="presentation"
           className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
           onClick={(e) => e.target === e.currentTarget && setSessionHistoryOpen(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setSessionHistoryOpen(false)}
         >
           <div
+            ref={sessionHistoryRef}
             role="dialog"
             aria-modal="true"
             aria-label="VPN Session History"

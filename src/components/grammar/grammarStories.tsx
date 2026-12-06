@@ -91,6 +91,7 @@ import {
   ViewToggle,
   TagChip,
   ClosedSection,
+  ImageLightbox,
   ListPage,
   StepPage,
   ReadingPage,
@@ -229,7 +230,27 @@ const rows = [
   { tag: 'THR:B', title: 'Signature forgery', issuer: 'NIST', severity: 'Low' },
 ]
 
+function LightboxStory() {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <>
+      <RoleButton onClick={() => setOpen(true)}>View picture</RoleButton>
+      <ImageLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        src="/apple-touch-icon.png"
+        alt="The site mark, shown full screen"
+      />
+    </>
+  )
+}
+
 export const GRAMMAR_STORIES: GrammarStory[] = [
+  {
+    id: 'image-lightbox',
+    covers: ['ImageLightbox'],
+    render: () => <LightboxStory />,
+  },
   {
     id: 'closed-section',
     covers: ['ClosedSection', 'ShapeSections'],
