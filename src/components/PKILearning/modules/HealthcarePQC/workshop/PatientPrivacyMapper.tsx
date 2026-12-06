@@ -410,7 +410,7 @@ export const PatientPrivacyMapper: React.FC = () => {
               className="flex items-center justify-between text-sm font-medium text-foreground mb-2"
             >
               <span>Expected CRQC Arrival</span>
-              <span className="text-lg font-bold text-status-error">{crqcYear}</span>
+              <span className="type-stat text-status-error">{crqcYear}</span>
             </label>
             <input
               id="crqc-year-slider"

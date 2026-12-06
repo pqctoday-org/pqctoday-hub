@@ -749,9 +749,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
                 <DollarSign size={16} className="text-primary" />
                 <span className="text-sm font-bold text-foreground">Total Migration Budget</span>
               </div>
-              <span className="text-lg font-mono font-bold text-primary">
-                ${totalBudget.toLocaleString()}
-              </span>
+              <span className="type-stat">${totalBudget.toLocaleString()}</span>
             </div>
           </div>
         )}
