@@ -48,10 +48,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
             >
               {/* Header — pinned above scroll */}
               <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 border-b border-border/50">
-                <h2
-                  id="section-info-modal-title"
-                  className="text-lg font-bold font-display text-heading"
-                >
+                <h2 id="section-info-modal-title" className="type-section-title">
                   {info.title}
                 </h2>
                 <Button

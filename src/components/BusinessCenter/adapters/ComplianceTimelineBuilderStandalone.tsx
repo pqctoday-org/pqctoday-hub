@@ -239,7 +239,7 @@ export function ComplianceTimelineBuilderStandalone() {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
-          <h2 className="text-sm font-semibold font-display text-heading">Select jurisdictions</h2>
+          <h2 className="type-section-title">Select jurisdictions</h2>
           <span className="text-xs text-muted-foreground">
             ({selectedJurisdictions.length} selected)
           </span>

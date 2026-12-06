@@ -568,9 +568,7 @@ export const InitialScopingAssessment: React.FC = () => {
       <header className="flex items-start gap-3">
         <ClipboardList size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Initial Scoping Assessment
-          </h2>
+          <h2 className="type-section-title">Initial Scoping Assessment</h2>
           <p className="text-sm text-muted-foreground">
             Phase 0 rapid first-cut: your top {MAX_SYSTEMS} systems triaged by priority and owner, a
             rough estate-size estimate, and your top {MAX_VENDORS} vendor dependencies.
@@ -582,7 +580,7 @@ export const InitialScopingAssessment: React.FC = () => {
 
       <section aria-labelledby="scoping-systems" className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 id="scoping-systems" className="text-sm font-semibold font-display text-heading">
+          <h3 id="scoping-systems" className="type-block-title">
             Systems under review
           </h3>
           <span className="text-[10px] text-muted-foreground">

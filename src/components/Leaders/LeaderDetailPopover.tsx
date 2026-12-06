@@ -121,10 +121,7 @@ export const LeaderDetailPopover = ({ isOpen, onClose, leader }: LeaderDetailPop
                 </span>
                 <StatusBadge status={leader.status} size="sm" />
               </div>
-              <h3
-                id="leader-popover-title"
-                className="text-lg font-bold leading-tight font-display text-heading"
-              >
+              <h3 id="leader-popover-title" className="type-block-title">
                 {leader.name}
               </h3>
             </div>

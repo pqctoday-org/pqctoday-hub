@@ -56,7 +56,7 @@ export const TimelinePlanningNotes: React.FC = () => {
           <div>
             <h2
               id="planning-notes-heading"
-              className="text-base font-bold text-foreground flex items-center gap-2 flex-wrap"
+              className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Planning Context
               <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">
@@ -90,9 +90,7 @@ export const TimelinePlanningNotes: React.FC = () => {
         <div id="planning-notes-body" className="mt-4 space-y-5">
           {/* #5 — phase → regulation "what satisfies it" */}
           <div data-testid="satisfies-it-section">
-            <h3 className="text-xs font-bold text-foreground mb-2">
-              What output satisfies each mandate?
-            </h3>
+            <h3 className="type-block-title mb-2">What output satisfies each mandate?</h3>
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
                 <thead>
@@ -116,7 +114,7 @@ export const TimelinePlanningNotes: React.FC = () => {
 
           {/* #7 — CNSA 2.0 per-class reconcile */}
           <div data-testid="cnsa-by-class-section">
-            <h3 className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+            <h3 className="type-block-title mb-2 flex items-center gap-1.5">
               <ShieldCheck size={13} className="text-destructive" aria-hidden="true" />
               CNSA 2.0 deadlines by equipment class
             </h3>
@@ -147,7 +145,7 @@ export const TimelinePlanningNotes: React.FC = () => {
             className="rounded-lg border border-primary/30 bg-primary/5 p-3"
             data-testid="infra-refresh-note"
           >
-            <h3 className="text-xs font-bold text-foreground mb-1.5 flex items-center gap-1.5">
+            <h3 className="type-block-title mb-1.5 flex items-center gap-1.5">
               <RefreshCw size={13} className="text-primary" aria-hidden="true" />
               These dates are movable planning assumptions
             </h3>

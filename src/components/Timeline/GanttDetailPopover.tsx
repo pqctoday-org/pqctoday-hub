@@ -185,10 +185,7 @@ export const GanttDetailPopover = ({
                   >
                     {phase.phase}
                   </div>
-                  <h3
-                    id="gantt-phase-popover-title"
-                    className="text-xs font-bold leading-tight font-display text-heading"
-                  >
+                  <h3 id="gantt-phase-popover-title" className="type-block-title">
                     {shown.title}
                   </h3>
                   <StatusBadge status={shownStatus} size="sm" />

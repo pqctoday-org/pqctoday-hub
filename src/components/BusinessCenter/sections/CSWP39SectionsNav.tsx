@@ -68,9 +68,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
               >
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm font-bold text-primary">{section.ref}</span>
-                  <h4 className="text-sm font-semibold font-display text-heading">
-                    {section.title}
-                  </h4>
+                  <h4 className="type-block-title">{section.title}</h4>
                 </div>
                 <p className="text-xs text-muted-foreground mt-1.5">{section.summary}</p>
 

@@ -113,7 +113,7 @@ export const HsmHashingPanel = ({
         {/* Header */}
         <div className="flex items-center gap-2">
           <Hash size={18} className="text-primary" />
-          <h3 className="font-semibold text-base">
+          <h3 className="type-block-title">
             HSM Hashing — C_DigestInit / C_Digest{multiPart ? 'Update' : ''}
           </h3>
         </div>

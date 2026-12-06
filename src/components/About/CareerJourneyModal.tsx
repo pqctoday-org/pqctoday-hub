@@ -91,10 +91,7 @@ export function CareerJourneyModal({ isOpen, onClose }: CareerJourneyModalProps)
           >
             {/* Header */}
             <div className="flex items-center justify-between p-3 md:p-4 border-b border-border">
-              <h2
-                id="career-journey-title"
-                className="text-lg md:text-xl font-bold bg-clip-text text-transparent bg-primary/5 font-display text-heading"
-              >
+              <h2 id="career-journey-title" className="type-section-title bg-primary/5">
                 My Career Journey
               </h2>
               <Button

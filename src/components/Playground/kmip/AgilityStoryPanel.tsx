@@ -39,7 +39,7 @@ export function AgilityStoryPanel({ className = '' }: { className?: string }) {
       <div className="flex flex-wrap items-start gap-3">
         <RouteIcon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 id="agility-story-title" className="text-base font-bold text-foreground">
+          <h2 id="agility-story-title" className="type-section-title">
             {AGILITY_STORY_TITLE}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">

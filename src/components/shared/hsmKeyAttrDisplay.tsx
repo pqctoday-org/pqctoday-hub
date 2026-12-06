@@ -605,7 +605,7 @@ export const KeyAttrModal = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-sm font-display text-heading">{hsmKey.label}</h3>
+            <h3 className="type-block-title">{hsmKey.label}</h3>
             <p className="text-xs text-muted-foreground font-mono mt-0.5">
               handle = {hsmKey.handle}
             </p>

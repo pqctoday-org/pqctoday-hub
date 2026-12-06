@@ -60,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
           padding="roomy"
           className="mx-4 my-8 max-w-xl sm:mx-auto"
         >
-          <h2 className="text-lg font-extrabold text-heading">
+          <h2 className="type-section-title">
             {offline ? 'You are offline' : 'A new version is ready'}
           </h2>
           <p className="mt-2 text-foreground">{offline ? OFFLINE_MESSAGE : UPDATED_MESSAGE}</p>
@@ -78,7 +78,7 @@ export class ErrorBoundary extends Component<Props, State> {
         padding="roomy"
         className="mx-4 my-8 max-w-xl border-destructive sm:mx-auto"
       >
-        <h2 className="text-lg font-extrabold text-heading">Something went wrong</h2>
+        <h2 className="type-section-title">Something went wrong</h2>
         <p className="mt-2 text-foreground">{error?.message || 'Unknown error'}</p>
         <StoryButton variant="secondary" className="mt-5" onClick={this.retry}>
           Try again

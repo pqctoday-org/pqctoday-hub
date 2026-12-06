@@ -156,10 +156,7 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2">
                     <Users size={18} className="text-primary" />
-                    <h2
-                      id="persona-info-modal-title"
-                      className="text-lg font-bold font-display text-heading"
-                    >
+                    <h2 id="persona-info-modal-title" className="type-section-title">
                       How This Step Is Personalized
                     </h2>
                   </div>
@@ -242,9 +239,7 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
                   <div className="mt-5 pt-4 border-t border-border">
                     <div className="flex items-center gap-2 mb-3">
                       <Sparkles size={16} className="text-primary" />
-                      <h3 className="text-sm font-semibold font-display text-heading">
-                        How Your Preferences Affect This Step
-                      </h3>
+                      <h3 className="type-block-title">How Your Preferences Affect This Step</h3>
                     </div>
                     <div className="space-y-2.5">
                       {contextInfo.industryEffect && (

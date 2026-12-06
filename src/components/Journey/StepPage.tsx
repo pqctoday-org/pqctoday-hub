@@ -43,7 +43,7 @@ export function StepPage({ objective, stepId }: { objective: Objective; stepId: 
       <StickerCard as="section" className="space-y-4">
         <div>
           <Eyebrow>{view.groupLabel}</Eyebrow>
-          <h2 className="text-xl font-extrabold text-heading">{view.title}</h2>
+          <h2 className="type-section-title">{view.title}</h2>
           <div className="mt-2">
             <Chip>{view.kindLabel}</Chip>
           </div>

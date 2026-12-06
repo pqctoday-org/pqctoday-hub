@@ -290,9 +290,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
               <tbody key={layer}>
                 <tr>
                   <td colSpan={5} className="pt-4 pb-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      {layer}
-                    </h4>
+                    <h4 className="type-eyebrow">{layer}</h4>
                   </td>
                 </tr>
                 {items.slice(0, 5).map((item) => {

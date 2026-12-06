@@ -224,7 +224,7 @@ export function LessonsHub<TPlane extends string>({
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
               <Sparkles size={13} /> Guided lessons
             </p>
-            <h3 className="mt-0.5 text-base font-bold text-foreground">Learn by doing</h3>
+            <h3 className="type-block-title mt-0.5">Learn by doing</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               Each lesson drives the real controls. Take them in order, or jump in anywhere.
             </p>
@@ -363,7 +363,7 @@ export function TourOverlay({
             <X size={14} />
           </Button>
         </div>
-        <h4 className="mt-2 text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title mt-2">{step.title}</h4>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
         <div className="mt-3 flex items-center justify-between">
           {stepIndex > 0 ? (

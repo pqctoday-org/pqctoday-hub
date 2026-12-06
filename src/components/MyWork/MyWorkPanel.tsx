@@ -398,7 +398,7 @@ export function MyWorkPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id={`${uid}-h`} className="text-xl font-extrabold text-heading">
+          <h2 id={`${uid}-h`} className="type-section-title">
             My work
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -468,9 +468,7 @@ export function MyWorkPanel({
             <div className="mt-4 space-y-5">
               {groups.map((g) => (
                 <section key={g.day} aria-label={dayHeading(g.day)}>
-                  <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-heading">
-                    {dayHeading(g.day)}
-                  </h3>
+                  <h3 className="type-eyebrow">{dayHeading(g.day)}</h3>
                   <ul className="mt-2 space-y-3">
                     {g.items.map((item) => (
                       <StoryRow

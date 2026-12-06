@@ -186,10 +186,7 @@ export const CuriousGuide: React.FC = () => {
           </Button>
         </div>
 
-        <h2
-          id="curious-guide-title"
-          className="text-base font-semibold leading-snug mb-2 font-display text-heading"
-        >
+        <h2 id="curious-guide-title" className="type-section-title mb-2">
           {step.title}
         </h2>
         <p id="curious-guide-body" className="text-sm text-muted-foreground leading-relaxed mb-4">

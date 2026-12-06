@@ -214,9 +214,7 @@ export function ArtifactDrawer({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-semibold truncate font-display text-heading">
-              {headerTitle}
-            </h2>
+            <h2 className="type-section-title truncate">{headerTitle}</h2>
             <p className="text-xs text-muted-foreground">{headerSubtitle}</p>
           </div>
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">

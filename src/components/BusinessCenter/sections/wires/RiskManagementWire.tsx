@@ -62,7 +62,7 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
       <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-3 flex items-start gap-3">
         <Activity size={18} className="text-muted-foreground shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold font-display text-heading">No assessment run yet</h4>
+          <h4 className="type-block-title">No assessment run yet</h4>
           <p className="text-xs text-muted-foreground mt-0.5">
             A sample risk assessment helps organise risk inputs and framework review prompts.
           </p>
@@ -80,9 +80,7 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
       <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 p-3 flex items-start gap-3">
         <Activity size={18} className="text-status-warning shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold font-display text-heading">
-            Assessment in progress
-          </h4>
+          <h4 className="type-block-title">Assessment in progress</h4>
           <p className="text-xs text-muted-foreground mt-0.5">
             Resume the wizard to complete the sample risk inputs and framework review prompts.
           </p>

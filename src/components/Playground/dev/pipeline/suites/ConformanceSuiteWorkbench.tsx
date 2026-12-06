@@ -302,7 +302,7 @@ export const ConformanceSuiteWorkbench = () => {
   const canvas = (
     <div className="space-y-3" data-testid="pkcs11-conformance-runner">
       <div>
-        <h3 className="text-base font-bold">PKCS#11 v3.2 Conformance Runner</h3>
+        <h3 className="type-block-title">PKCS#11 v3.2 Conformance Runner</h3>
         <p className="text-xs text-muted-foreground mt-0.5" data-testid="pkcs11-conformance-scope">
           Four kinds of rows, reported separately: {TIER_A_CASES.length} mandatory test cases OASIS
           published for PKCS#11 Profiles v3.2 (Tier A); up to {tierBCount} probes PQC Today
@@ -402,7 +402,7 @@ export const ConformanceSuiteWorkbench = () => {
           aria-label={V33_DRAFT_GROUP_TITLE}
         >
           <div>
-            <h4 className="text-sm font-bold">
+            <h4 className="type-block-title">
               {V33_DRAFT_GROUP_TITLE}{' '}
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                 working draft

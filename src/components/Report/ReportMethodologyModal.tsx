@@ -75,10 +75,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
             >
               {/* Header — pinned above scroll */}
               <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0 border-b border-border/50">
-                <h2
-                  id="methodology-modal-title"
-                  className="text-lg font-bold font-display text-heading"
-                >
+                <h2 id="methodology-modal-title" className="type-section-title">
                   How This Report Works
                 </h2>
                 <Button

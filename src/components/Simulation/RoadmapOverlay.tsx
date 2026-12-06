@@ -38,7 +38,7 @@ export const RoadmapOverlay: React.FC = () => {
           <div>
             <h2
               id="roadmap-overlay-heading"
-              className="text-base font-bold text-foreground flex items-center gap-2 flex-wrap"
+              className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Build Your Roadmap
               <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">

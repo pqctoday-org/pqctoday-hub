@@ -117,7 +117,7 @@ export function ResearcherFieldWatchCard() {
       </span>
 
       <div>
-        <h2 className="text-lg font-bold font-display text-heading">{SIDE_CARD.title}</h2>
+        <h2 className="type-section-title">{SIDE_CARD.title}</h2>
         {releaseLabel && (
           <p className="text-xs text-muted-foreground" data-testid="field-watch-window">
             In the {FIELD_WATCH_WINDOW_DAYS} days to {releaseLabel}

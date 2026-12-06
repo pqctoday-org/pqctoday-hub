@@ -79,9 +79,7 @@ export const TimelineDocumentCard = ({
       </span>
 
       {/* Title */}
-      <h3 className="text-sm font-semibold mb-2 leading-snug pr-16 line-clamp-2 font-display text-heading">
-        {row.title}
-      </h3>
+      <h3 className="type-block-title mb-2 pr-16 line-clamp-2">{row.title}</h3>
 
       {/* Phase + Type + Trust + Enriched badges */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">

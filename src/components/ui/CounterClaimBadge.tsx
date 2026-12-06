@@ -65,7 +65,7 @@ export function CounterClaimBadge({
             <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
               <div>
                 <p className="text-xs text-muted-foreground capitalize">{recordType}</p>
-                <h2 className="text-sm font-semibold font-display text-heading">
+                <h2 className="type-section-title">
                   Authoritative-source disagreement: {recordId}
                 </h2>
               </div>

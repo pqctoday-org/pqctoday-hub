@@ -281,7 +281,7 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
           <div className="text-[10px] font-semibold text-primary uppercase tracking-widest mb-1">
             Phase view
           </div>
-          <h2 className="text-lg font-semibold font-display text-heading">{phaseLabel}</h2>
+          <h2 className="type-section-title">{phaseLabel}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">{phase.tagline}</p>
         </div>
         <Button

@@ -142,10 +142,7 @@ export const TimelineDocumentDetailPopover = ({
                   <span className="text-xs text-muted-foreground">{row.org}</span>
                   <MandatePill value={row.mandateType} />
                 </div>
-                <h3
-                  id="timeline-doc-popover-title"
-                  className="text-lg font-bold leading-tight font-display text-heading"
-                >
+                <h3 id="timeline-doc-popover-title" className="type-block-title">
                   {row.title}
                 </h3>
               </div>
@@ -214,9 +211,7 @@ export const TimelineDocumentDetailPopover = ({
             <div className="p-4 overflow-y-auto space-y-4">
               {/* Description */}
               <div>
-                <h4 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                  Description
-                </h4>
+                <h4 className="type-eyebrow mb-1">Description</h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {row.description?.trim() || 'No description available.'}
                 </p>
@@ -225,25 +220,19 @@ export const TimelineDocumentDetailPopover = ({
               {/* Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 w-full">
                 <div className="flex flex-row items-baseline gap-2">
-                  <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Organization:
-                  </h4>
+                  <h4 className="type-eyebrow shrink-0">Organization:</h4>
                   <p className="text-sm text-foreground truncate" title={row.org}>
                     {row.org}
                   </p>
                 </div>
 
                 <div className="flex flex-row items-baseline gap-2">
-                  <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Country:
-                  </h4>
+                  <h4 className="type-eyebrow shrink-0">Country:</h4>
                   <p className="text-sm text-foreground">{row.countryName}</p>
                 </div>
 
                 <div className="flex flex-row items-center gap-2">
-                  <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Phase:
-                  </h4>
+                  <h4 className="type-eyebrow shrink-0">Phase:</h4>
                   <span
                     className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground"
                     style={{ backgroundColor: colors.start }}
@@ -253,9 +242,7 @@ export const TimelineDocumentDetailPopover = ({
                 </div>
 
                 <div className="flex flex-row items-center gap-2">
-                  <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Type:
-                  </h4>
+                  <h4 className="type-eyebrow shrink-0">Type:</h4>
                   <span className="inline-flex items-center gap-1 text-sm text-foreground">
                     {row.type === 'Milestone' && (
                       <Flag size={12} className="text-muted-foreground" aria-hidden="true" />
@@ -265,9 +252,7 @@ export const TimelineDocumentDetailPopover = ({
                 </div>
 
                 <div className="flex flex-row items-center gap-2">
-                  <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                    Period:
-                  </h4>
+                  <h4 className="type-eyebrow shrink-0">Period:</h4>
                   <div className="flex items-center gap-1.5 text-foreground text-sm">
                     <Calendar
                       className="w-3 h-3 text-muted-foreground shrink-0"
@@ -279,9 +264,7 @@ export const TimelineDocumentDetailPopover = ({
 
                 {row.sourceDate && (
                   <div className="flex flex-row items-center gap-2">
-                    <h4 className="uppercase shrink-0 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      Source Date:
-                    </h4>
+                    <h4 className="type-eyebrow shrink-0">Source Date:</h4>
                     <div className="flex items-center gap-1.5 text-foreground text-sm">
                       <Calendar
                         className="w-3 h-3 text-muted-foreground shrink-0"

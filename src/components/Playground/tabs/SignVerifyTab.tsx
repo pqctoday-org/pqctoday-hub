@@ -359,7 +359,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
     <div className="space-y-4">
       <div className="glass-panel p-4 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-semibold text-sm">ML-DSA Sign &amp; Verify (FIPS 204)</h3>
+          <h3 className="type-block-title">ML-DSA Sign &amp; Verify (FIPS 204)</h3>
           <div data-tour="pkcs-op-sign-mldsa-set" className="flex gap-1">
             {([44, 65, 87] as const).map((v) => (
               <Button
@@ -1366,7 +1366,7 @@ const SignVerifyTabSoftware: React.FC = () => {
   return (
     <div className="w-full animate-fade-in space-y-8">
       <div>
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2 border-b border-border pb-2 mb-6">
+        <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
           <FileSignature size={18} className="text-accent" /> Digital Signatures
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">

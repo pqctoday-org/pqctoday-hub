@@ -35,7 +35,7 @@ export function RouteRelated({ mobile }: { mobile: boolean }) {
     >
       <div className="mb-2.5 flex items-center gap-2">
         <Network size={15} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 className="font-display text-sm font-semibold text-heading">Related content</h2>
+        <h2 className="type-section-title">Related content</h2>
       </div>
       <ul className="flex flex-col gap-2">
         {entries.map((e) => (

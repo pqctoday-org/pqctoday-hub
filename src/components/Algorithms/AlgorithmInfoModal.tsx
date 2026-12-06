@@ -41,10 +41,7 @@ export function AlgorithmInfoModal({ isOpen, onClose }: AlgorithmInfoModalProps)
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
-                  <h2
-                    id="algorithm-info-modal-title"
-                    className="text-lg font-bold font-display text-heading"
-                  >
+                  <h2 id="algorithm-info-modal-title" className="type-section-title">
                     About This Data
                   </h2>
                   <Button

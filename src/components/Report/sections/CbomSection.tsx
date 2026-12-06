@@ -179,9 +179,7 @@ function AlgorithmList({ summary }: { summary: CbomReportSummary }) {
   if (summary.algorithms.length === 0) return null
   return (
     <div>
-      <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-        Algorithms in this CBOM
-      </h4>
+      <h4 className="type-block-title mb-2">Algorithms in this CBOM</h4>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -310,10 +308,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </p>
 
           <section aria-labelledby="cbom-compliance">
-            <h4
-              id="cbom-compliance"
-              className="text-sm font-semibold mb-2 flex items-center gap-1.5 font-display text-heading"
-            >
+            <h4 id="cbom-compliance" className="type-block-title mb-2 flex items-center gap-1.5">
               {summary.quantumVulnerableCount > 0 ? (
                 <ShieldAlert size={14} className="text-status-error" />
               ) : (
@@ -325,10 +320,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </section>
 
           <section aria-labelledby="cbom-coverage">
-            <h4
-              id="cbom-coverage"
-              className="text-sm font-semibold mb-2 flex items-center gap-1.5 font-display text-heading"
-            >
+            <h4 id="cbom-coverage" className="type-block-title mb-2 flex items-center gap-1.5">
               <Layers size={14} className="text-primary" />
               Component coverage
             </h4>

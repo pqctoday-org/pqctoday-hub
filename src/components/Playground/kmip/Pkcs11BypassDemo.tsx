@@ -56,7 +56,7 @@ export function Pkcs11BypassDemo({ engine }: { engine: KmipEngine }) {
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+      <h4 className="type-block-title flex items-center gap-2">
         <ShieldAlert size={14} className="text-status-warning" /> Beyond policy: the engine enforces
         this on its own
       </h4>

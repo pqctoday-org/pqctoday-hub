@@ -76,9 +76,7 @@ export const PanelHeader: React.FC<PanelHeaderProps> = ({ title, activeTab, onCl
     <div className="shrink-0 border-b border-border px-3 py-3 md:px-4">
       <div className="flex items-center gap-2">
         {!docked && close}
-        <h2 className="min-w-0 flex-1 truncate font-display text-base font-bold text-heading">
-          {title}
-        </h2>
+        <h2 className="type-section-title min-w-0 flex-1 truncate">{title}</h2>
         {docked && activeTab === 'chat' && <WidthButtons />}
         {docked && close}
       </div>

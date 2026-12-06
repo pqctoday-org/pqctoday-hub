@@ -60,10 +60,7 @@ export function AlgorithmImplementationsModal({
                 {/* Header */}
                 <div className="flex items-start justify-between mb-5 gap-3">
                   <div>
-                    <h2
-                      id="algo-impl-modal-title"
-                      className="text-lg font-bold leading-tight font-display text-heading"
-                    >
+                    <h2 id="algo-impl-modal-title" className="type-section-title">
                       Crypto Libraries
                     </h2>
                     <p className="text-sm text-primary font-mono mt-0.5">{displayName}</p>

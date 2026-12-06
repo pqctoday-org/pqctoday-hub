@@ -328,7 +328,7 @@ function EngineKeyAttrModal({
       <div className="glass-panel w-full max-w-md max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl z-[101] bg-background border border-border">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-semibold text-sm">Real engine attributes</h3>
+            <h3 className="type-block-title">Real engine attributes</h3>
             <p className="text-[10px] text-muted-foreground font-mono mt-0.5 truncate">{uid}</p>
           </div>
           <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" onClick={onClose}>

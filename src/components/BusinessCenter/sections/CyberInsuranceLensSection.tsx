@@ -141,10 +141,7 @@ export function CyberInsuranceLensSection() {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <ShieldAlert size={16} className="text-primary" aria-hidden="true" />
-          <h2
-            id="insurance-lens-heading"
-            className="text-base font-semibold font-display text-heading"
-          >
+          <h2 id="insurance-lens-heading" className="type-section-title">
             Cyber Insurance Lens
           </h2>
         </div>

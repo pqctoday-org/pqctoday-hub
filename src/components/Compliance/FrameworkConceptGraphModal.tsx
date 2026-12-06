@@ -76,10 +76,7 @@ export function FrameworkConceptGraphModal({
                     Concept Graph (IR 8477 xwalk)
                   </span>
                 </div>
-                <h3
-                  id="framework-graph-title"
-                  className="text-lg font-bold leading-tight font-display text-heading"
-                >
+                <h3 id="framework-graph-title" className="type-block-title">
                   {title}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">

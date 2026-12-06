@@ -178,9 +178,7 @@ export function ResourceStepper({
               <span className="text-xs text-muted-foreground">{COPY.rankLine(rank)}</span>
             )}
           </div>
-          <h3 className="line-clamp-3 font-display text-[15px] font-bold leading-snug text-heading">
-            {row.title}
-          </h3>
+          <h3 className="type-block-title line-clamp-3">{row.title}</h3>
           {meta && (
             <p className="truncate text-xs text-muted-foreground" title={meta}>
               {meta}

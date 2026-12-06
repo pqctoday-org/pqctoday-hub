@@ -66,7 +66,7 @@ export const KeyStoreView = ({
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-lg font-bold flex items-center gap-2 font-display text-heading">
+          <h2 className="type-section-title flex items-center gap-2">
             <KeyIcon size={18} className="text-primary" /> Key Store
           </h2>
           {keyStore.length > 0 && (

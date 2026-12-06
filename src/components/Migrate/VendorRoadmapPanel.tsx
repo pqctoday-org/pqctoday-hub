@@ -224,10 +224,7 @@ export const VendorRoadmapPanel = ({
       {analysisSource && (
         // A group, not a landmark: the Roadmaps tab repeats this line for dozens of vendors.
         <div role="group" aria-labelledby={sourceHeadingId} className="space-y-1">
-          <h3
-            id={sourceHeadingId}
-            className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display"
-          >
+          <h3 id={sourceHeadingId} className="type-eyebrow">
             Analysis source
           </h3>
           <AnalysisSourceLink source={analysisSource} />
@@ -244,7 +241,7 @@ export const VendorRoadmapPanel = ({
           data-testid="analysis-other-source"
           className="glass-panel space-y-2 p-3"
         >
-          <h3 id={otherHeadingId} className="text-xs font-semibold font-display text-heading">
+          <h3 id={otherHeadingId} className="type-block-title">
             Analysis from another source
           </h3>
           <p className="text-[11px] text-muted-foreground">

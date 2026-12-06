@@ -131,7 +131,7 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
       <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
       <div className="flex items-start gap-2 mb-3">
         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${accent.text}`} />
-        <h4 className={`text-sm font-bold ${accent.text}`}>{config.label}</h4>
+        <h4 className={`type-block-title ${accent.text}`}>{config.label}</h4>
         {selected && (
           <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
             selected
@@ -213,9 +213,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Network className="w-4 h-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold text-foreground">
-          IKEv2 handshake — classical vs hybrid vs pure-PQC
-        </h3>
+        <h3 className="type-block-title">IKEv2 handshake — classical vs hybrid vs pure-PQC</h3>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -226,7 +224,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
 
       {/* IKE_AUTH growth per auth method */}
       <div className="glass-panel p-4 space-y-2">
-        <h4 className="text-xs font-semibold text-foreground">
+        <h4 className="type-block-title">
           IKE_AUTH growth by authentication method (SK payload, one message)
         </h4>
         <p className="text-[10px] text-muted-foreground leading-relaxed">

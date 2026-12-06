@@ -67,7 +67,7 @@ function ObjectiveCard({ objective, focused }: { objective: Objective; focused: 
         {objective.state === 'paused' ? <StatusChip status="active" label="Paused" /> : null}
         {objective.state === 'completed' ? <StatusChip status="completed" /> : null}
       </div>
-      <h3 className="text-lg font-extrabold text-heading">{objectiveTitle(objective)}</h3>
+      <h3 className="type-block-title">{objectiveTitle(objective)}</h3>
       <p className="text-sm text-muted-foreground">
         {done} of {total} required{last ? ` · Last step: ${last}` : ''}
       </p>
@@ -152,7 +152,7 @@ function Workspace({ objective }: { objective: Objective }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Eyebrow>Objective in focus</Eyebrow>
-          <h2 className="text-xl font-extrabold text-heading">{objectiveTitle(objective)}</h2>
+          <h2 className="type-section-title">{objectiveTitle(objective)}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <StatusChip
               status={objective.state === 'completed' ? 'completed' : 'active'}

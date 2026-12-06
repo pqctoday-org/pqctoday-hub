@@ -81,7 +81,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             >
               {/* Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
-                <h2 className="text-lg font-bold flex items-center gap-2 font-display text-heading">
+                <h2 className="type-section-title flex items-center gap-2">
                   <Filter size={18} className="text-primary" />
                   Refine Results
                 </h2>

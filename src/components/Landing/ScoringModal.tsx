@@ -74,10 +74,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
             >
               {/* Header */}
               <div className="flex items-center justify-between mb-5">
-                <h2
-                  id="scoring-modal-title"
-                  className="text-lg font-bold font-display text-heading"
-                >
+                <h2 id="scoring-modal-title" className="type-section-title">
                   How Your Score Works
                 </h2>
                 <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">

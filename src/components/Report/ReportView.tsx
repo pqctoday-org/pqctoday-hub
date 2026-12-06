@@ -403,9 +403,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
                 heading (PageHeader owns that) — matters when simEmbed
                 (WP5.7) since this branch renders regardless of simEmbed and
                 an embedded pane must stay headless. */}
-            <h2 className="text-xl font-bold mb-2 font-display text-heading">
-              Generating your report…
-            </h2>
+            <h2 className="type-section-title mb-2">Generating your report…</h2>
             <p className="text-sm text-muted-foreground">
               Running the 10-stage scoring pipeline. This takes 0.5–2 seconds on most machines.
             </p>

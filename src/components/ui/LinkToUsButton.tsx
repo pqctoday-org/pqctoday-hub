@@ -45,7 +45,7 @@ export function LinkToUsButton({ variant = 'inline' }: LinkToUsButtonProps) {
             <Code2 size={18} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-sm font-semibold font-display text-heading">Link to Us</h4>
+            <h4 className="type-block-title">Link to Us</h4>
             <p className="text-xs text-muted-foreground leading-snug">
               Get an embed code to link to PQC Today from your website, blog, or README.
             </p>
@@ -114,7 +114,7 @@ function LinkToUsModal({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center gap-3 mb-4">
           <Code2 className="text-accent" size={24} />
-          <h2 className="text-xl font-semibold font-display text-heading">Link to Us</h2>
+          <h2 className="type-section-title">Link to Us</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Copy any snippet below to link to PQC Today from your website, blog, or README.

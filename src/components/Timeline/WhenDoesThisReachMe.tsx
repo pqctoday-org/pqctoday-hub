@@ -66,9 +66,7 @@ export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) 
       {!bare && (
         <div className="mb-2 flex items-center gap-2">
           <CalendarClock size={17} className="shrink-0 text-primary" aria-hidden="true" />
-          <h2 className="text-base font-bold font-display text-heading">
-            What is recorded for {countryName}?
-          </h2>
+          <h2 className="type-section-title">What is recorded for {countryName}?</h2>
         </div>
       )}
 

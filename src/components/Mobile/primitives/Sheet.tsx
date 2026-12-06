@@ -165,7 +165,7 @@ export function MobileSheet({
           <div className="h-1 w-9 rounded-full bg-border" aria-hidden="true" />
           <div className="flex w-full items-center justify-between">
             {title ? (
-              <h2 id={resolvedTitleId} className="text-[15px] font-extrabold text-foreground">
+              <h2 id={resolvedTitleId} className="type-section-title">
                 {title}
               </h2>
             ) : (

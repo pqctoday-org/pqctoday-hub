@@ -398,7 +398,7 @@ export function HsmCapacityCalculator() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
-        <h2 className="text-lg font-semibold">HSM workload and capacity explorer</h2>
+        <h2 className="type-section-title">HSM workload and capacity explorer</h2>
         <p className="text-sm text-muted-foreground">{HSM_MODEL_ASSUMPTIONS}</p>
         <p className="text-sm">
           PQC TLS example: entirely PQC certificate chain, hybrid classical + ML-KEM exchange. This

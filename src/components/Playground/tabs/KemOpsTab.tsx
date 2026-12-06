@@ -287,7 +287,7 @@ export const HsmKemPanel: React.FC = () => {
 
       <div className="glass-panel p-4 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-semibold text-sm">ML-KEM Key Encapsulation (FIPS 203)</h3>
+          <h3 className="type-block-title">ML-KEM Key Encapsulation (FIPS 203)</h3>
           <div className="flex gap-1">
             {([512, 768, 1024] as const).map((v) => (
               <Button
@@ -475,7 +475,7 @@ const KemOpsTabSoftware: React.FC = () => {
       {/* Section 1: Key Encapsulation */}
       <div>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-border pb-4 mb-6 gap-4">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Activity size={18} className="text-accent" /> Key Encapsulation Mechanism (KEM)
           </h3>
 
@@ -986,7 +986,7 @@ const KemOpsTabSoftware: React.FC = () => {
       {/* Section 2: Data Encryption/Decryption */}
       <div>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-border pb-4 mb-6 gap-2">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Lock size={18} className="text-accent" /> Data Encryption (AES-GCM)
           </h3>
           <p className="text-xs text-muted-foreground italic">
@@ -1178,7 +1178,7 @@ const X25519ECDHPanel: React.FC = () => {
   return (
     <div>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-border pb-4 mb-6 gap-2">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Activity size={18} className="text-muted-foreground" /> Classical Baseline: X25519 ECDH
         </h3>
         <p className="text-xs text-muted-foreground italic">

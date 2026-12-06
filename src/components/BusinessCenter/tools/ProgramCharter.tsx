@@ -348,7 +348,7 @@ export const ProgramCharter: React.FC = () => {
       <header className="flex items-start gap-3">
         <ScrollText size={24} className="text-primary shrink-0 mt-0.5" />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">Program Charter</h2>
+          <h2 className="type-section-title">Program Charter</h2>
           <p className="text-sm text-muted-foreground">
             Phase 0 — Executive Mandate. Record sponsor sign-off, the SteerCo, the QRPM appointment,
             governance cadence, and the multi-year budget commitment.
@@ -388,7 +388,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Program</h3>
+        <h3 className="type-block-title">Program</h3>
         <div className="block">
           <label
             htmlFor="charter-program-name"
@@ -407,7 +407,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Purpose &amp; scope</h3>
+        <h3 className="type-block-title">Purpose &amp; scope</h3>
         <div className="block">
           <label htmlFor="charter-purpose" className="text-xs font-medium text-muted-foreground">
             Purpose &amp; objectives
@@ -452,7 +452,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Executive sponsorship</h3>
+        <h3 className="type-block-title">Executive sponsorship</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="block">
             <label
@@ -530,7 +530,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Steering Committee · {seatCount} seat{seatCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -601,7 +601,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Budget commitment</h3>
+        <h3 className="type-block-title">Budget commitment</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="block">
             <label
@@ -668,7 +668,7 @@ export const ProgramCharter: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Workstreams (optional) · {WORKSTREAMS.filter((w) => state.workstreams[w.id]).length}{' '}
           selected
         </h3>

@@ -240,7 +240,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
         >
           Step {index + 1} of {total} · {chapterLabel(step.chapter)} · ~{step.estMinutes} min
         </div>
-        <h3 className="text-base font-semibold text-foreground mt-0.5">{step.title}</h3>
+        <h3 className="type-block-title mt-0.5">{step.title}</h3>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 space-y-4">

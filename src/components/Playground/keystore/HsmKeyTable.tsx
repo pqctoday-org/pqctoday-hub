@@ -199,7 +199,7 @@ export const HsmKeyTable = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <KeyIcon size={14} className="text-primary" /> HSM Key Registry
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5 ml-5">

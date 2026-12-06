@@ -79,7 +79,7 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
 
               {/* Header */}
               <div className="px-6 py-4 border-b border-border/50 flex items-center justify-between">
-                <h2 className="text-xl font-bold flex items-center gap-2 font-display text-heading">
+                <h2 className="type-section-title flex items-center gap-2">
                   <Filter size={20} className="text-primary" />
                   Refine Results
                 </h2>

@@ -515,9 +515,7 @@ export function TransitionMap({
     ) : null
   return (
     <section className="glass-panel mb-6 p-3" data-testid="transition-map">
-      <h3 className="mb-2 text-sm font-medium font-display text-heading">
-        The transition at a glance
-      </h3>
+      <h3 className="type-block-title mb-2">The transition at a glance</h3>
       <div className="space-y-3">
         {arrowRows('replaced')}
         {arrowRows('extended')}
@@ -598,9 +596,7 @@ export function ConstructionsOverview({
   if (used.length === 0) return null
   return (
     <section className="mb-6" data-testid="constructions-overview">
-      <h3 className="mb-2 text-sm font-medium font-display text-heading">
-        Which industries use which constructions
-      </h3>
+      <h3 className="type-block-title mb-2">Which industries use which constructions</h3>
       <p className="mb-2 text-[11px] text-muted-foreground">
         ● used today · ○ migration target · ◐ both. Constructions used only inside another one (for
         example key derivation inside HPKE) are not listed here.

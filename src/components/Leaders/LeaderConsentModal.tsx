@@ -111,10 +111,7 @@ export function LeaderConsentModal({ isOpen, onClose }: LeaderConsentModalProps)
                 <div className="p-2 rounded-lg bg-primary/20">
                   <Award size={20} className="text-primary" />
                 </div>
-                <h2
-                  id="leader-consent-title"
-                  className="text-lg font-bold font-display text-heading"
-                >
+                <h2 id="leader-consent-title" className="type-section-title">
                   I Consent to Be Listed in the PQC Community
                 </h2>
               </div>

@@ -1351,7 +1351,7 @@ export const HsmSymmetricPanel = ({
         {/* Header */}
         <div className="flex items-center gap-2">
           <Lock size={18} className="text-primary" />
-          <h3 className="font-semibold text-base">HSM Symmetric Crypto — AES &amp; HMAC</h3>
+          <h3 className="type-block-title">HSM Symmetric Crypto — AES &amp; HMAC</h3>
         </div>
 
         {/* Mode selector */}

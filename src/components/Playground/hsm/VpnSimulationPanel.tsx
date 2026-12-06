@@ -4588,7 +4588,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       </div>
 
       <div className="pt-4 border-t border-border space-y-3">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ArrowRight size={16} /> Message sequence
         </h2>
         <p className="text-[10px] text-muted-foreground -mt-2">
@@ -4630,7 +4630,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="pt-4 border-t border-border">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Cpu size={16} /> Tunnel Statistics
           </h2>
           <SaveToOperationsPack
@@ -4732,7 +4732,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <ShieldAlert size={16} /> ML-KEM Shared Secret Verification
           </h3>
           {(() => {
@@ -4806,7 +4806,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && selectedMode !== 'classical' && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <KeyRound size={16} /> SKEYSEED Key Derivation
           </h3>
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
@@ -4858,7 +4858,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <div className="pt-6 mt-6 border-t border-border">
         <div className="bg-card border rounded-lg overflow-hidden shadow-sm">
           <div className="bg-muted/30 px-4 py-2 border-b flex items-center justify-between">
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Cpu size={16} /> PKCS#11 Cryptographic Diagnostic Boundary
             </h3>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
@@ -5201,7 +5201,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <VpnComparisonPanel selectedMode={selectedMode} />
 
       <div className="pt-4 border-t border-border">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <BookOpen size={16} /> Related Standards
         </h2>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -5279,7 +5279,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm flex items-center gap-2">
+              <h3 className="type-block-title flex items-center gap-2">
                 <ShieldAlert size={16} className="text-status-warning" />
                 Certificate Inspector — generated sample certificate
               </h3>
@@ -5327,7 +5327,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm">VPN Session History</h3>
+              <h3 className="type-block-title">VPN Session History</h3>
               <Button
                 variant="ghost"
                 onClick={() => setSessionHistoryOpen(false)}

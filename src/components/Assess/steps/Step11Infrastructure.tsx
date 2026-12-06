@@ -209,7 +209,7 @@ const Step11Infrastructure = ({
       {/* Header with sync toggle */}
       <div className="flex items-center justify-between gap-3">
         {!hideHeading && (
-          <h3 className="text-xl font-bold font-display text-heading">
+          <h3 className="type-block-title">
             {stepContent.title ?? 'What infrastructure handles your cryptography?'}
           </h3>
         )}
@@ -429,7 +429,7 @@ const Step11Infrastructure = ({
       {/* ── Crypto Toolchain (libraries + automation) ─────────────────── */}
       <div className="border-t border-border pt-5 mt-2 space-y-4">
         <div>
-          <h4 className="text-base font-bold font-display text-heading">
+          <h4 className="type-block-title">
             Which crypto libraries and automation are in your stack?
           </h4>
           <p className="text-xs text-muted-foreground mt-1">
@@ -498,9 +498,7 @@ const Step11Infrastructure = ({
       {/* ── Vendor Dependency ─────────────────────────────────────────── */}
       <div className="border-t border-border pt-5 mt-2 space-y-3">
         <div>
-          <h4 className="text-base font-bold font-display text-heading">
-            How do you manage cryptographic dependencies?
-          </h4>
+          <h4 className="type-block-title">How do you manage cryptographic dependencies?</h4>
           {inferredVendorDependency && importProductSelection && (
             <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
               <Import size={11} />

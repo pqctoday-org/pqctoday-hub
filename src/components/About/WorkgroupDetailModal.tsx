@@ -46,10 +46,7 @@ export function WorkgroupDetailModal({ workgroup, onClose }: WorkgroupDetailModa
                     <span className="text-2xl shrink-0" aria-hidden="true">
                       {workgroup.regionFlag}
                     </span>
-                    <h2
-                      id="workgroup-modal-title"
-                      className="text-lg font-semibold truncate font-display text-heading"
-                    >
+                    <h2 id="workgroup-modal-title" className="type-section-title truncate">
                       {workgroup.shortName}
                     </h2>
                   </div>
@@ -88,9 +85,7 @@ export function WorkgroupDetailModal({ workgroup, onClose }: WorkgroupDetailModa
 
                   {/* Focus Areas */}
                   <div>
-                    <h4 className="text-xs font-semibold mb-2 font-display text-heading">
-                      Focus Areas
-                    </h4>
+                    <h4 className="type-block-title mb-2">Focus Areas</h4>
                     <div className="flex flex-wrap gap-2">
                       {workgroup.focusAreas.map((area) => (
                         <span
@@ -105,7 +100,7 @@ export function WorkgroupDetailModal({ workgroup, onClose }: WorkgroupDetailModa
 
                   {/* Key Members */}
                   <div>
-                    <h4 className="text-xs font-semibold mb-1.5 flex items-center gap-1.5 font-display text-heading">
+                    <h4 className="type-block-title mb-1.5 flex items-center gap-1.5">
                       <Users size={12} className="text-primary" />
                       Key Members
                     </h4>

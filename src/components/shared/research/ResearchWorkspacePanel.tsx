@@ -26,7 +26,7 @@ const Block: FC<{ title: string; intro: string; children: ReactNode; testId: str
   testId,
 }) => (
   <section className="space-y-2 border-t border-border pt-3" data-testid={testId}>
-    <h3 className="text-sm font-semibold font-display text-heading">{title}</h3>
+    <h3 className="type-block-title">{title}</h3>
     <p className="max-w-3xl text-xs text-muted-foreground">{intro}</p>
     {children}
   </section>

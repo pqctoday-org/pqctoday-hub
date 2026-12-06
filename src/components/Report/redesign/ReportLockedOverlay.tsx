@@ -43,7 +43,7 @@ export function ReportLockedOverlay({
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-warning/15 text-warning">
           <Lock size={16} aria-hidden="true" />
         </span>
-        <h3 className="text-[14px] font-bold text-foreground">{reason}</h3>
+        <h3 className="type-block-title">{reason}</h3>
         <p className="max-w-sm text-[12.5px] text-muted-foreground">{detail}</p>
         {!shared && (
           <Link

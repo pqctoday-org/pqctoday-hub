@@ -798,7 +798,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
     <div className="space-y-6">
       {!isEsvTab && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold font-display text-heading">PQC Support</h3>
+          <h3 className="type-block-title">PQC Support</h3>
           <div className="flex flex-wrap gap-2">
             {PQC_ALGOS.map((algo) => (
               <Button
@@ -819,7 +819,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
       )}
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold font-display text-heading">Source</h3>
+        <h3 className="type-block-title">Source</h3>
         <div className="flex flex-wrap gap-2">
           {uniqueSources.map((src) => (
             <Button
@@ -839,7 +839,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold font-display text-heading">Categories</h3>
+        <h3 className="type-block-title">Categories</h3>
         <div className="flex flex-wrap gap-2">
           {uniqueCategories.map((cat) => (
             <Button
@@ -860,9 +860,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
 
       {!isEsvTab && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold font-display text-heading">
-            Migrate Category (CSC)
-          </h3>
+          <h3 className="type-block-title">Migrate Category (CSC)</h3>
           <div className="flex flex-wrap gap-2">
             {uniqueMigrateCategories.map((mc) => (
               <Button

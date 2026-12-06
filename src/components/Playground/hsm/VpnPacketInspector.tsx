@@ -81,7 +81,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
   return (
     <div className="glass-panel p-4 flex flex-col gap-3" data-testid="vpn-packet-inspector">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gradient">Packet Inspector</h3>
+        <h3 className="type-block-title">Packet Inspector</h3>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
