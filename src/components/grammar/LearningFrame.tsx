@@ -136,9 +136,8 @@ function StepControl({
 }) {
   const inRouter = useInRouterContext()
   if (step.href) {
-    // cn() as <Button> does, so the size's whitespace-normal replaces the base whitespace-nowrap
-    // and a long label wraps on a phone instead of running past the row.
-    const cls = cn(roleButtonClass(emphasis, true))
+    // roleButtonClass merges as <Button> does, so a long label wraps on a phone.
+    const cls = roleButtonClass(emphasis, true)
     if (inRouter && step.href.startsWith('/') && !step.href.startsWith('//')) {
       return (
         <Link to={step.href} onClick={step.onClick} className={cls}>

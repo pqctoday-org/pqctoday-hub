@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/utils'
 
 /**
  * The three button roles of the UX grammar (handoff 2.2). A role is a look and a rule:
@@ -40,7 +41,19 @@ export const RoleButton = React.forwardRef<HTMLButtonElement, RoleButtonProps>(
 )
 RoleButton.displayName = 'RoleButton'
 
-/** The class of a role button, for a link that must look like one (a real <a> or router Link). */
-export function roleButtonClass(emphasis: ButtonRole = 'secondary', dense = false): string {
-  return buttonVariants({ variant: ROLE_VARIANT[emphasis], size: dense ? 'dense' : 'role' })
+/**
+ * The class of a role button, for a link that must look like one (a real <a> or router Link).
+ * Merged as <Button> merges it (cn), so the size's whitespace-normal replaces the base
+ * whitespace-nowrap (the label wraps) and the quiet role's 6 px padding replaces the size's.
+ * Extra classes go in `className`, merged the same way.
+ */
+export function roleButtonClass(
+  emphasis: ButtonRole = 'secondary',
+  dense = false,
+  className?: string
+): string {
+  return cn(
+    buttonVariants({ variant: ROLE_VARIANT[emphasis], size: dense ? 'dense' : 'role' }),
+    className
+  )
 }
