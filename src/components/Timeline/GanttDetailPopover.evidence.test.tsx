@@ -49,8 +49,8 @@ function buildPhase(opts: BuildPhaseOptions): TimelinePhase {
   }
 }
 
-// The record viewer's evidence, as on the Timeline page: the source link on the provenance line, and
-// the source's confidence and publication month under "Source & trust".
+// The record viewer's "Source & trust" keeps what the pop-up showed: the tier, the confidence, the
+// publication date and the source link (a new tab).
 describe('GanttDetailPopover — evidence', () => {
   const onClose = vi.fn()
   const show = (phase: TimelinePhase) =>
@@ -59,8 +59,9 @@ describe('GanttDetailPopover — evidence', () => {
         <GanttDetailPopover isOpen={true} onClose={onClose} phase={phase} />
       </MemoryRouter>
     )
+  const evidence = () => screen.getByTestId('timeline-source-evidence')
 
-  it('links the source and shows its confidence and publication month', () => {
+  it('shows the evidence with a source link that opens in a new tab', () => {
     show(
       buildPhase({
         confidenceScore: 80,
@@ -68,26 +69,20 @@ describe('GanttDetailPopover — evidence', () => {
         sourceDate: '2025-06-01',
       })
     )
-    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
-    expect(within(viewer).getByRole('link', { name: /^Source/ })).toHaveAttribute(
-      'href',
-      'https://example.com/source'
-    )
-    const trust = within(viewer).getByRole('heading', { name: /Source & trust/ }).parentElement!
-    expect(trust).toHaveTextContent(/Confidence/)
-    expect(trust).toHaveTextContent(/80/)
-    expect(trust).toHaveTextContent(/Published Jun 2025/)
+    const link = within(evidence()).getByRole('link', { name: /view source/i })
+    expect(link).toHaveAttribute('href', 'https://example.com/source')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(evidence()).toHaveTextContent(/80/)
   })
 
-  it('shows a low confidence score as it is', () => {
+  it('shows the tier even with a low-confidence, proposed source', () => {
     show(buildPhase({ confidenceScore: 55, trustedSourceIdStatus: 'proposed' }))
-    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
-    const trust = within(viewer).getByRole('heading', { name: /Source & trust/ }).parentElement!
-    expect(trust).toHaveTextContent(/55/)
+    expect(within(evidence()).getByText('Tier 2')).toBeInTheDocument()
   })
 
-  it('has no Source & trust block when the event carries no evidence metadata', () => {
+  it('has no evidence block when the event carries no evidence metadata', () => {
     show(buildPhase({}))
-    expect(screen.queryByRole('heading', { name: /Source & trust/ })).toBeNull()
+    expect(screen.queryByTestId('timeline-source-evidence')).toBeNull()
   })
 })

@@ -96,4 +96,19 @@ describe('timeline record: binding force, status and revision history', () => {
     // Without an event id no revision matches, so no Reviewed badge opens a history.
     expect(screen.queryByTitle(/^Reviewed by/)).not.toBeInTheDocument()
   })
+
+  it('a phase summary row shows its summary without one record’s facts', () => {
+    render(
+      <MemoryRouter>
+        <TimelineDocumentDetailPopover
+          isOpen
+          onClose={vi.fn()}
+          row={{ ...row, type: 'Phase summary', description: 'Three records in this phase.' }}
+        />
+      </MemoryRouter>
+    )
+    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
+    expect(viewer).toHaveTextContent('Three records in this phase.')
+    expect(within(viewer).queryByTestId('timeline-record-facts')).toBeNull()
+  })
 })

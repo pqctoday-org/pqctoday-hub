@@ -63,4 +63,21 @@ describe('LeaderDetailPopover: the person in the record viewer', () => {
     )
     expect(screen.queryByRole('complementary')).toBeNull()
   })
+
+  it('draws a person the knowledge file does not hold from the row, with its own address', async () => {
+    const leader = { ...leadersData[0]!, leaderId: '', name: 'Ada Q. Lovelace' }
+    render(
+      <MemoryRouter>
+        <LeaderDetailPopover isOpen onClose={() => {}} leader={leader} />
+      </MemoryRouter>
+    )
+    const viewer = screen.getByRole('complementary', { name: 'Record: Ada Q. Lovelace' })
+    expect(viewer).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    await vi.waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        `${window.location.origin}/leaders?leader=Ada%20Q.%20Lovelace`
+      )
+    )
+  })
 })

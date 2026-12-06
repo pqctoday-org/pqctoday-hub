@@ -20,18 +20,74 @@ import type { TimelineEvent } from '@/types/timeline'
 import { timelineEventExtra } from './timelineViewerExtra'
 import { TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME } from '@/data/timelineFacts.generated'
 import { MandatePill, TimelineRecordFacts } from './TimelineRecordFacts'
+import { TimelineEvidenceBadge } from './TimelineEvidenceBadge'
+import { DocumentAnalysis } from '../common/DocumentAnalysis'
+import { getTimelineEnrichment, hasSubstantiveEnrichment } from '@/data/timelineEnrichmentData'
 
 export interface TimelineEventViewerProps {
   event: TimelineEvent
   onClose: () => void
   /** Shown first in the detail panel (a chart row's list of its records). */
   leading?: React.ReactNode
+  /** A summary row of a phase (not one source record): no record facts and no study notes. */
+  summaryRow?: boolean
+}
+
+/** The source's evidence as the record's own pop-ups showed it: tier, confidence, review and the
+ *  data-quality note, with the source link. */
+function sourceEvidence(event: TimelineEvent): React.ReactNode {
+  const badge = (
+    <TimelineEvidenceBadge
+      confidenceScore={event.confidenceScore}
+      trustedSourceIdStatus={event.trustedSourceIdStatus}
+      sourceClass={event.sourceClass}
+      sourceUrl={event.sourceUrl}
+      publishedDate={event.sourceDate}
+      compact={false}
+    />
+  )
+  const hasReview = Boolean(event.peerReviewed)
+  if (
+    event.confidenceScore === undefined &&
+    !event.trustedSourceIdStatus &&
+    !event.sourceDate &&
+    !event.dataQualityNotes &&
+    !hasReview
+  )
+    return null
+  return (
+    <div className="flex flex-col gap-2" data-testid="timeline-source-evidence">
+      {badge}
+      {hasReview && (
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 type-small">
+          <dt className="text-muted-foreground">Peer reviewed</dt>
+          <dd className="capitalize">{event.peerReviewed}</dd>
+          {event.vettingBody && event.vettingBody.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">Vetting body</dt>
+              <dd>{event.vettingBody.join(' / ')}</dd>
+            </>
+          )}
+          {event.sourceUrlQuality && (
+            <>
+              <dt className="text-muted-foreground">Source quality</dt>
+              <dd>{event.sourceUrlQuality.replace(/_/g, ' ')}</dd>
+            </>
+          )}
+        </dl>
+      )}
+      {event.dataQualityNotes && (
+        <p className="type-small italic text-muted-foreground">{event.dataQualityNotes}</p>
+      )}
+    </div>
+  )
 }
 
 function withRecordFacts(
   extra: ViewerExtra,
   event: TimelineEvent,
-  leading?: React.ReactNode
+  leading?: React.ReactNode,
+  summaryRow?: boolean
 ): ViewerExtra {
   const org =
     event.orgFullName && event.orgFullName !== event.orgName
@@ -43,9 +99,17 @@ function withRecordFacts(
     event.phase === 'Deadline'
       ? TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME[event.countryName]
       : undefined
-  const mandate = event.mandateType ?? (countryMandate === 'NONE' ? undefined : countryMandate)
+  // A country whose deadline label is not confirmed reads "label pending", as before.
+  const mandate = event.mandateType ?? (countryMandate === 'NONE' ? 'DRAFT' : countryMandate)
+  const enrichment = summaryRow
+    ? undefined
+    : getTimelineEnrichment(event.eventId, event.countryName, event.orgName, event.title)
+  const change = event.status === 'New' || event.status === 'Updated' ? event.status : undefined
   return {
     ...extra,
+    chips: change ? [...(extra.chips ?? []), { family: 'freshness', word: change }] : extra.chips,
+    summary: summaryRow ? event.description : extra.summary,
+    sourceAndTrust: sourceEvidence(event) ?? extra.sourceAndTrust,
     // Who issued it and where, under the identity line.
     identityNote: [org, event.countryName].filter(Boolean).join(' · ') || undefined,
     detail: (
@@ -56,27 +120,35 @@ function withRecordFacts(
             <MandatePill value={mandate} />
           </div>
         )}
-        {extra.detail}
-        <TimelineRecordFacts event={event} />
+        {summaryRow ? null : extra.detail}
+        {enrichment && hasSubstantiveEnrichment(enrichment) && (
+          <DocumentAnalysis enrichment={enrichment} />
+        )}
+        {!summaryRow && <TimelineRecordFacts event={event} />}
       </div>
     ),
   }
 }
 
-export function TimelineEventViewer({ event, onClose, leading }: TimelineEventViewerProps) {
+export function TimelineEventViewer({
+  event,
+  onClose,
+  leading,
+  summaryRow,
+}: TimelineEventViewerProps) {
   const key = eventLinkKey(event)
   const tag = `TL:${key}`
   const [notFound, setNotFound] = useState<string | null>(null)
   const ask = useAskAssistant()
   const extra = useCallback(
-    () => withRecordFacts(timelineEventExtra(event), event, leading),
-    [event, leading]
+    () => withRecordFacts(timelineEventExtra(event), event, leading, summaryRow),
+    [event, leading, summaryRow]
   )
 
   let viewer: React.ReactNode
   // Only a record of the Timeline's own data is in the knowledge file; any other (a chart's own
   // rows) is drawn from the event at once.
-  const known = findTimelineEvent(timelineData ?? [], key) !== null
+  const known = !summaryRow && findTimelineEvent(timelineData ?? [], key) !== null
   if (known && notFound !== tag) {
     viewer = (
       <KnowledgeRecordViewer

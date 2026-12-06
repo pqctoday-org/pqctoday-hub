@@ -88,7 +88,7 @@ describe('GanttDetailPopover: the bar’s record in the record viewer', () => {
       'href',
       'https://example.com/source'
     )
-    expect(viewer).toHaveTextContent(/Published Jan 2024/)
+    expect(screen.getByTestId('timeline-source-evidence')).toHaveTextContent(/Published.*2024/)
   })
 
   it('gives the start and end years and the phase as key facts', () => {
@@ -160,5 +160,24 @@ describe('GanttDetailPopover: the bar’s record in the record viewer', () => {
     const viewer = viewerNamed('Aggregate phase')
     expect(viewer).toHaveTextContent('Initial assessment of quantum threats')
     expect(viewer).toHaveTextContent('PhaseDiscovery')
+  })
+
+  it('marks a record that is new in this release', () => {
+    const fresh: TimelinePhase = {
+      ...mockPhase,
+      events: [{ ...mockPhase.events[0], status: 'New' }],
+    }
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={fresh} />)
+    expect(within(viewerNamed('Quantum-Safe Discovery')).getByText('New')).toBeInTheDocument()
+  })
+
+  it('a Deadline row whose country label is unconfirmed reads "label pending"', () => {
+    const deadline: TimelinePhase = {
+      ...mockPhase,
+      phase: 'Deadline',
+      events: [{ ...mockPhase.events[0], phase: 'Deadline', mandateType: 'DRAFT' }],
+    }
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={deadline} />)
+    expect(screen.getByTestId('mandate-type')).toHaveTextContent('label pending')
   })
 })

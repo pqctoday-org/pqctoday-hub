@@ -48,7 +48,10 @@ interface TimelineDocumentDetailPopoverProps {
 
 /** The timeline event a row was built from; a row the data no longer holds keeps its own fields. */
 function eventOf(row: TimelineDocumentRow): TimelineEvent {
-  const found = findTimelineEvent(timelineData ?? [], row.eventId || row.title)
+  const found =
+    row.type === 'Phase summary'
+      ? null
+      : findTimelineEvent(timelineData ?? [], row.eventId || row.title)
   if (found) return found
   return {
     ...row,
@@ -65,5 +68,11 @@ export const TimelineDocumentDetailPopover = ({
   row,
 }: TimelineDocumentDetailPopoverProps) => {
   if (!isOpen || !row) return null
-  return <TimelineEventViewer event={eventOf(row)} onClose={onClose} />
+  return (
+    <TimelineEventViewer
+      event={eventOf(row)}
+      onClose={onClose}
+      summaryRow={row.type === 'Phase summary'}
+    />
+  )
 }
