@@ -730,17 +730,6 @@ export const Pkcs11Simulator: React.FC = () => {
         </div>
       )}
 
-      {/* Educational Disclaimer */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> This simulator demonstrates the PKCS#11 API call sequence and
-          expected outputs for PQC HSM operations. In live mode, operations execute in SoftHSM3 WASM
-          (a reference PKCS#11 v3.2 implementation) — all key generation and cryptographic
-          operations are real. In production, these would execute within a FIPS 140-3 validated
-          hardware security module. For educational purposes only.
-        </p>
-      </div>
-
       <KatValidationPanel
         specs={HSMPQC_KAT_SPECS}
         label="HSM PQC Known Answer Tests"

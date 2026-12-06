@@ -15,6 +15,14 @@ import manifest from './manifest'
 const PARTS: WorkshopPart[] = [
   {
     id: 'why-it-matters',
+    frame: {
+      shows:
+        'Six threat impacts for an executive, from harvest-now-decrypt-later and the CNSA 2.0 and EO 14412 milestones to board oversight, vendor dependence, buyer expectations and insurer questions, each with a severity, a timeframe and a worked scenario.',
+      limits:
+        'Severity labels, timeframes and scenarios are fixed authored text for a generic executive, not scored against your organisation. Three of the scenarios are marked illustrative, and the board-liability one is not legal advice.',
+      withYourTools:
+        'Pick the threat that fits your sector, find where it is already named in your risk register or board papers, and write the question you would put to the owner of that risk.',
+    },
     title: 'Step 1: Why It Matters',
     description:
       'Assess how the quantum threat impacts executive decision-making, governance, and organizational risk.',
@@ -22,6 +30,14 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'what-to-learn',
+    frame: {
+      shows:
+        'Eight executive skills across four categories that you rate from None to Advanced against fixed target levels, with a percentage gap summary and links to the Learn modules for each skill.',
+      limits:
+        'The ratings are your own opinion and the percentage is simple arithmetic against author-set targets, not a test of what you know. Targets and module links are one fixed list for every executive.',
+      withYourTools:
+        'Rate yourself, then ask two colleagues who sit on the same governance forum to rate you on the same skills and compare where you differ.',
+    },
     title: 'Step 2: What to Learn',
     description:
       'Identify knowledge gaps and build a personalized executive learning path for PQC readiness.',
@@ -29,6 +45,14 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'how-to-act',
+    frame: {
+      shows:
+        'A four-phase executive action plan, from this week to six months, with checklists, three quick wins and six success metrics, that you tick off and export as a Markdown file.',
+      limits:
+        'The actions and metric descriptions are fixed text for a generic executive, and the metric targets are marked as examples or left for your organisation to set. Ticking a box records that you read the item, not that anything was done.',
+      withYourTools:
+        'Download the plan, put each unticked item into your task tracker with a named owner and a date, and replace the example metric targets with figures your organisation has agreed.',
+    },
     title: 'Step 3: How to Act',
     description:
       'Build a phased action plan with concrete milestones from this week through six months.',
@@ -36,6 +60,14 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'self-assessment',
+    frame: {
+      shows:
+        'Nine Yes, No or Unknown questions about your organisation, sorted into the decision drivers that apply and the questions that still need evidence.',
+      limits:
+        'It lists your own answers back and produces no score; the weights stored in the data file are not used here. An unanswered or Unknown item is shown as an open evidence question and never as low exposure.',
+      withYourTools:
+        'Take the open questions to the accountable teams and ask each to attach a document, such as an inventory export or a contract clause, before you use any answer in a board paper.',
+    },
     title: 'Step 4: Organisational Evidence Scope',
     description:
       'Identify applicable decision drivers and unanswered evidence questions without turning an incomplete checklist into a risk score.',

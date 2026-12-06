@@ -131,7 +131,8 @@ describe('Learn workshop frames: every manifest step is framed', () => {
     const manifest = path.join(MODULES, dir, 'manifest.ts')
     if (!fs.existsSync(manifest)) continue
     const text = fs.readFileSync(manifest, 'utf8')
-    const at = text.indexOf('workshopSteps')
+    // The field itself, not a comment that names it (IoTPQC and MerkleTreeCerts mention it above).
+    const at = text.search(/\bworkshopSteps\s*:/)
     if (at < 0) continue
     const block = text.slice(at, text.indexOf(']', text.indexOf('[', at)) + 1)
     const ids = [...block.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
