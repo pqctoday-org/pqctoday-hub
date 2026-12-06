@@ -428,7 +428,7 @@ export const Pkcs11Simulator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">PKCS#11 PQC Operation Simulator</h3>
+        <h3 className="type-section-title mb-2">PKCS#11 PQC Operation Simulator</h3>
         <p className="text-sm text-muted-foreground">
           Step through 8 PKCS#11 operations demonstrating PQC key generation, encapsulation,
           signing, wrapping and mechanism discovery. Each step shows the API call, expected output,
@@ -460,7 +460,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
       {/* Operation Flow Diagram — 4x2 grid */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Operation Flow</h4>
+        <h4 className="type-eyebrow mb-3">Operation Flow</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {operations.map((op, idx) => {
             // A step can only be reached once every prior step has been run —
@@ -508,7 +508,7 @@ export const Pkcs11Simulator: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h4 className="text-base font-bold text-foreground">
+            <h4 className="type-block-title">
               Step {currentOp.step}: {currentOp.name}
             </h4>
             <p className="text-sm text-muted-foreground mt-1">{currentOp.description}</p>
@@ -528,7 +528,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
         {/* PKCS#11 API Call */}
         <div className="mb-4">
-          <h5 className="text-xs font-bold text-muted-foreground mb-2">PKCS#11 API Call</h5>
+          <h5 className="type-eyebrow text-muted-foreground mb-2">PKCS#11 API Call</h5>
           <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
             <pre className="text-xs font-mono text-foreground whitespace-pre">
               {currentOp.command}
@@ -538,7 +538,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
         {/* Detail */}
         <div className="mb-4">
-          <h5 className="text-xs font-bold text-muted-foreground mb-2">Detail</h5>
+          <h5 className="type-eyebrow text-muted-foreground mb-2">Detail</h5>
           <p className="text-sm text-foreground/80">{currentOp.detail}</p>
         </div>
 
@@ -578,7 +578,7 @@ export const Pkcs11Simulator: React.FC = () => {
         ) : (
           <div className="mb-4">
             {/* Output */}
-            <h5 className="text-xs font-bold text-muted-foreground mb-2">
+            <h5 className="type-eyebrow text-muted-foreground mb-2">
               {stepOutput
                 ? 'Live Output (SoftHSM3 WASM)'
                 : 'Illustrative trace — no engine operation or sample test executed'}
@@ -707,9 +707,7 @@ export const Pkcs11Simulator: React.FC = () => {
       {/* Vendor Summary (expandable at bottom) */}
       {showVendorSummary && (
         <div className="glass-panel p-6">
-          <h4 className="text-base font-bold text-foreground mb-4">
-            HSM Vendor PQC Support Summary
-          </h4>
+          <h4 className="type-block-title mb-4">HSM Vendor PQC Support Summary</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

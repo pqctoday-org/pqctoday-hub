@@ -135,7 +135,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {/* Architecture Diagram */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-3">HSM Integration Architecture</h3>
+            <h3 className="type-block-title mb-3">HSM Integration Architecture</h3>
             <div className="flex flex-col items-center gap-2 text-xs font-mono text-foreground">
               <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                 Application (TLS Server, CA, Key Manager)
@@ -160,7 +160,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* On-prem vs Cloud side by side */}
-          <h3 className="text-sm font-bold text-foreground">On-Prem vs Cloud HSM</h3>
+          <h3 className="type-block-title">On-Prem vs Cloud HSM</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-2">
@@ -223,7 +223,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </p>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
-            <h3 className="text-sm font-bold text-foreground mb-2">New PQC Key Types</h3>
+            <h3 className="type-block-title mb-2">New PQC Key Types</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="font-mono text-primary">CKK_ML_KEM</span>
@@ -247,7 +247,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* Classical Mechanisms Table */}
-          <h3 className="text-sm font-bold text-foreground">Classical Mechanisms (v2.40+)</h3>
+          <h3 className="type-block-title">Classical Mechanisms (v2.40+)</h3>
           <ResponsiveTable
             caption="Classical PKCS#11 mechanisms from v2.40"
             testId="hsm-classical-mechanisms"
@@ -269,7 +269,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           />
 
           {/* PQC Mechanisms Table */}
-          <h3 className="text-sm font-bold text-foreground">PQC Mechanisms (v3.2)</h3>
+          <h3 className="type-block-title">PQC Mechanisms (v3.2)</h3>
           <ResponsiveTable
             caption="Post-quantum PKCS#11 mechanisms in v3.2"
             testId="hsm-pqc-mechanisms"
@@ -299,7 +299,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             signature. Measure the actual API output before sizing a buffer for a certificate or
             exported key.
           </p>
-          <h3 className="text-sm font-bold text-foreground">Buffer Size Impact</h3>
+          <h3 className="type-block-title">Buffer Size Impact</h3>
           <ResponsiveTable
             caption="Key, signature and ciphertext sizes by algorithm"
             testId="hsm-buffer-sizes"
@@ -357,7 +357,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Thales Luna */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Thales Luna Network HSM 7</h3>
+                <h3 className="type-block-title">Thales Luna Network HSM 7</h3>
                 <VendorStatusBadge vendorId="thales-luna" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -396,7 +396,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Entrust nShield */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Entrust nShield 5</h3>
+                <h3 className="type-block-title">Entrust nShield 5</h3>
                 <VendorStatusBadge vendorId="entrust-nshield" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -454,7 +454,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Utimaco */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">
+                <h3 className="type-block-title">
                   Utimaco u.trust GP HSM Se-Series (Quantum Protect)
                 </h3>
                 <VendorStatusBadge vendorId="utimaco" />
@@ -506,9 +506,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Securosys (on-prem appliance) */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Securosys Primus HSM CyberVault
-                </h3>
+                <h3 className="type-block-title">Securosys Primus HSM CyberVault</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   PQC LISTED
                 </span>
@@ -676,7 +674,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* AWS CloudHSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">AWS CloudHSM</h3>
+                <h3 className="type-block-title">AWS CloudHSM</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   LIMITED
                 </span>
@@ -707,7 +705,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   Checked 23 Oct 2026.
                 </p>
                 <div className="bg-warning/10 rounded-lg p-3 border border-warning/20 space-y-2">
-                  <h4 className="text-xs font-bold text-foreground">
+                  <h4 className="type-block-title">
                     ML-DSA and FIPS: two statements we could not reconcile
                   </h4>
                   <p>
@@ -765,7 +763,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Cloud HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Cloud HSM</h3>
+                <h3 className="type-block-title">Azure Cloud HSM</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
@@ -823,7 +821,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Managed HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Managed HSM</h3>
+                <h3 className="type-block-title">Azure Managed HSM</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
@@ -892,7 +890,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Dedicated HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Dedicated HSM</h3>
+                <h3 className="type-block-title">Azure Dedicated HSM</h3>
                 <VendorStatusBadge vendorId="azure-dhsm" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -930,7 +928,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Google Cloud HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Google Cloud HSM</h3>
+                <h3 className="type-block-title">Google Cloud HSM</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NOT IN HSM
                 </span>
@@ -967,9 +965,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Tessera: specification stage */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Tessera (specification and open designs)
-                </h3>
+                <h3 className="type-block-title">Tessera (specification and open designs)</h3>
                 <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NO PRODUCT OR CERTIFICATE YET
                 </span>
@@ -1093,7 +1089,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                               : 'text-muted-foreground'
                         }
                       />
-                      <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
+                      <h3 className="type-block-title">{vector.name}</h3>
                     </div>
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
@@ -1136,7 +1132,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="flex items-start gap-2">
               <Shield size={16} className="text-primary shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   ML-DSA Hedged Signing (FIPS 204 &sect;3.4)
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -1222,7 +1218,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {/* What the lab tests: validation of a PQC-capable HSM. Every quotation is verbatim from the named document. */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+            <h3 className="type-block-title">What the lab tests</h3>
             <p className="text-xs text-muted-foreground">
               A PQC-capable HSM is checked in four separate places, and the entry in the FIPS
               certificate column above speaks only to the module certificate. <strong>CAVP</strong>{' '}
@@ -1239,7 +1235,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </p>
 
             <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+              <h4 className="type-block-title">
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -1289,7 +1285,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
 
             <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+              <h4 className="type-block-title">
                 2. The module certificate (CMVP) and its Security Policy
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -1326,7 +1322,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
 
             <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+              <h4 className="type-block-title">
                 3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -1409,7 +1405,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
 
             <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+              <h4 className="type-block-title">
                 4. Adding PQC to a validated HSM: which submission?
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -1506,9 +1502,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-destructive shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Critical: State Persistence Requirement
-                </h3>
+                <h3 className="type-block-title mb-1">Critical: State Persistence Requirement</h3>
                 <p className="text-xs text-muted-foreground">
                   For every signing request, the HSM must write the updated state counter to NVRAM
                   before the signature leaves the module. A power failure around this write can
@@ -1528,7 +1522,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2">
+              <h3 className="type-block-title mb-2">
                 <Layers size={14} className="inline-block mr-1" />
                 NVRAM State Management
               </h3>
@@ -1541,7 +1535,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </ul>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2">
+              <h3 className="type-block-title mb-2">
                 <Shield size={14} className="inline-block mr-1" />
                 CNSA 2.0 Requirements
               </h3>

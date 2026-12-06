@@ -105,7 +105,7 @@ export const FipsValidationTracker: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
+        <h3 className="type-section-title mb-2">
           Certification &amp; Algorithm Validation Tracker
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -397,7 +397,7 @@ export const FipsValidationTracker: React.FC = () => {
 
       {/* Timeline Visualization */}
       <div className="glass-panel p-6">
-        <h4 className="text-base font-bold text-foreground mb-4">
+        <h4 className="type-block-title mb-4">
           <Calendar size={16} className="inline mr-2" />
           Validation Timeline
         </h4>
@@ -447,7 +447,7 @@ export const FipsValidationTracker: React.FC = () => {
 
       {/* References */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h5 className="text-xs font-bold text-foreground mb-2">Reference Databases</h5>
+        <h5 className="type-eyebrow mb-2">Reference Databases</h5>
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             <strong>NIST CMVP</strong> &mdash; Cryptographic Module Validation Program —{' '}
