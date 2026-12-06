@@ -51,7 +51,7 @@ export const StranglerFigArchitect: React.FC = () => {
           {/* Middleware / Gateway */}
           <div className="flex flex-col items-center justify-center relative">
             {migrationStep > 0 && (
-              <div className="animate-fade-in flex flex-col items-center p-4 bg-primary/10 border border-primary/30 rounded-lg w-full">
+              <div className="flex flex-col items-center p-4 bg-primary/10 border border-primary/30 rounded-lg w-full">
                 <Shield size={32} className="text-primary mb-2" />
                 <h3 className="font-bold text-primary">PQC API Gateway</h3>
                 <p className="text-xs text-center mt-2">
@@ -60,9 +60,7 @@ export const StranglerFigArchitect: React.FC = () => {
                 </p>
               </div>
             )}
-            {migrationStep === 0 && (
-              <ArrowRight size={32} className="text-muted-foreground/30 animate-pulse" />
-            )}
+            {migrationStep === 0 && <ArrowRight size={32} className="text-muted-foreground/30" />}
           </div>
 
           {/* Backend Services */}
@@ -85,7 +83,7 @@ export const StranglerFigArchitect: React.FC = () => {
             </div>
 
             {migrationStep === 2 && (
-              <div className="p-4 bg-success/10 border border-success/30 rounded-lg flex items-center gap-4 animate-fade-in">
+              <div className="p-4 bg-success/10 border border-success/30 rounded-lg flex items-center gap-4">
                 <Server size={32} className="text-success" />
                 <div>
                   <h3 className="font-bold text-success">PQC Microservice</h3>
@@ -109,7 +107,7 @@ export const StranglerFigArchitect: React.FC = () => {
           </Button>
         )}
         {migrationStep === 2 && (
-          <div className="text-center animate-fade-in">
+          <div className="text-center">
             <div className="flex items-center justify-center gap-2 text-success font-bold text-lg mb-2">
               <CheckCircle2 /> Migration Complete
             </div>
