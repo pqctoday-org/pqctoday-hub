@@ -113,15 +113,15 @@ const APICard: React.FC<APICardProps> = ({
       {isExpanded && (
         <div className="border-t border-border p-4 space-y-4">
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Architecture</h4>
+            <h4 className="type-eyebrow mb-1">Architecture</h4>
             <p className="text-sm text-muted-foreground">{api.architectureSummary}</p>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Provider Pattern</h4>
+            <h4 className="type-eyebrow mb-1">Provider Pattern</h4>
             <p className="text-sm text-muted-foreground">{api.providerPattern}</p>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Key Objects</h4>
+            <h4 className="type-eyebrow mb-1">Key Objects</h4>
             <ul className="space-y-1">
               {api.keyObjects.map((obj) => (
                 <li key={obj.name} className="text-sm">
@@ -133,17 +133,17 @@ const APICard: React.FC<APICardProps> = ({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <h4 className="font-semibold text-sm text-foreground mb-1">Session Model</h4>
+              <h4 className="type-eyebrow mb-1">Session Model</h4>
               <p className="text-sm text-muted-foreground">{api.sessionModel}</p>
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-foreground mb-1">PQC Status</h4>
+              <h4 className="type-eyebrow mb-1">PQC Status</h4>
               <p className="text-sm text-muted-foreground">{api.pqcStatus}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <h4 className="font-semibold text-sm text-status-success mb-1">Strengths</h4>
+              <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
               <ul className="space-y-0.5">
                 {api.strengths.map((s, i) => (
                   <li key={i} className="text-sm text-muted-foreground">
@@ -153,7 +153,7 @@ const APICard: React.FC<APICardProps> = ({
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-status-error mb-1">Limitations</h4>
+              <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
               <ul className="space-y-0.5">
                 {api.limitations.map((s, i) => (
                   <li key={i} className="text-sm text-muted-foreground">
@@ -164,7 +164,7 @@ const APICard: React.FC<APICardProps> = ({
             </div>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Origin &amp; Year</h4>
+            <h4 className="type-eyebrow mb-1">Origin &amp; Year</h4>
             <p className="text-sm text-muted-foreground">
               {api.origin} ({api.yearIntroduced})
             </p>

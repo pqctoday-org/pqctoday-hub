@@ -113,15 +113,15 @@ const LangCard: React.FC<LangCardProps> = ({
           </div>
         )}
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Memory Safety</h4>
+          <h4 className="type-eyebrow mb-1">Memory Safety</h4>
           <p className="text-sm text-muted-foreground">{lang.memorySafetyDescription}</p>
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">FFI Capability</h4>
+          <h4 className="type-eyebrow mb-1">FFI Capability</h4>
           <p className="text-sm text-muted-foreground">{lang.ffiDescription}</p>
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-2">Crypto Libraries</h4>
+          <h4 className="type-eyebrow mb-2">Crypto Libraries</h4>
           <div className="space-y-2">
             {lang.cryptoLibraries.map((lib) => (
               <div key={lib.name} className="flex items-start gap-2">
@@ -138,7 +138,7 @@ const LangCard: React.FC<LangCardProps> = ({
           </div>
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">PQC Bindings Available</h4>
+          <h4 className="type-eyebrow mb-1">PQC Bindings Available</h4>
           <div className="flex flex-wrap gap-1">
             {lang.pqcBindings.map((b) => (
               <span
@@ -152,7 +152,7 @@ const LangCard: React.FC<LangCardProps> = ({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <h4 className="font-semibold text-sm text-status-success mb-1">Pros for Crypto Dev</h4>
+            <h4 className="type-eyebrow text-status-success mb-1">Pros for Crypto Dev</h4>
             <ul className="space-y-0.5">
               {lang.pros.map((p, i) => (
                 <li key={i} className="text-sm text-muted-foreground">
@@ -162,7 +162,7 @@ const LangCard: React.FC<LangCardProps> = ({
             </ul>
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-status-error mb-1">Cons for Crypto Dev</h4>
+            <h4 className="type-eyebrow text-status-error mb-1">Cons for Crypto Dev</h4>
             <ul className="space-y-0.5">
               {lang.cons.map((c, i) => (
                 <li key={i} className="text-sm text-muted-foreground">
@@ -173,7 +173,7 @@ const LangCard: React.FC<LangCardProps> = ({
           </div>
         </div>
         <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Notable Deployments</h4>
+          <h4 className="type-eyebrow mb-1">Notable Deployments</h4>
           <div className="flex flex-wrap gap-1">
             {lang.notableDeployments.map((d) => (
               <span

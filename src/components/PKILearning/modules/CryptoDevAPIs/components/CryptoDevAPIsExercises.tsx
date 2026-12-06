@@ -113,7 +113,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
               <p className="text-sm text-muted-foreground mb-4">{scenario.description}</p>
 
               <div className="bg-muted/30 rounded-lg p-4 mb-4">
-                <h4 className="font-semibold text-sm text-foreground mb-2">What to Observe</h4>
+                <h4 className="type-eyebrow mb-2">What to Observe</h4>
                 <p className="text-sm text-muted-foreground">{scenario.observe}</p>
               </div>
 

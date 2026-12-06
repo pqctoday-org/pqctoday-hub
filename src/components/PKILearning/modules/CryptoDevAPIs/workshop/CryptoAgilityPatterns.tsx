@@ -100,7 +100,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                   <p className="text-sm text-muted-foreground">{pattern.description}</p>
 
                   <div>
-                    <h4 className="font-semibold text-sm text-foreground mb-2">When to Use</h4>
+                    <h4 className="type-block-title mb-2">When to Use</h4>
                     <ul className="space-y-1">
                       {pattern.whenToUse.map((w, i) => (
                         <li key={i} className="text-sm text-muted-foreground flex gap-2">
@@ -111,7 +111,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-sm text-foreground mb-2">Trade-offs</h4>
+                    <h4 className="type-block-title mb-2">Trade-offs</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {pattern.tradeoffs.map((t, i) => (
                         <div key={i} className="space-y-1">
@@ -129,7 +129,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                   </div>
 
                   <div>
-                    <h4 className="font-semibold text-sm text-foreground mb-2">Code Examples</h4>
+                    <h4 className="type-block-title mb-2">Code Examples</h4>
                     {(langFilter === 'All' ? pattern.codeExamples : filteredExamples).map(
                       (ex, i) => (
                         <div key={i} className="mb-3">
