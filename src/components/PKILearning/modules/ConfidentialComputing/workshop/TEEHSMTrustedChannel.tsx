@@ -1405,12 +1405,12 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   >
                     <div className="flex items-start gap-2 flex-wrap">
                       <span
-                        className={`type-chip px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`type-chip px-1.5 py-0.5 rounded border-[1.5px] shrink-0 ${
                           threat.severity === 'critical'
-                            ? 'bg-status-error/20 text-status-error'
+                            ? 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border'
                             : threat.severity === 'high'
-                              ? 'bg-status-warning/20 text-status-warning'
-                              : 'bg-status-info/20 text-status-info'
+                              ? 'bg-chip-high-bg text-chip-high-fg border-chip-high-border'
+                              : 'bg-chip-medium-bg text-chip-medium-fg border-chip-medium-border'
                         }`}
                       >
                         {threat.severity.toUpperCase()}
