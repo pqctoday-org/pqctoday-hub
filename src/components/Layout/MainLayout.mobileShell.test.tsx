@@ -155,12 +155,18 @@ describe('MainLayout — mobile UX layer isolation (Rule 1)', () => {
     expect(screen.queryByText("Who's asking?")).not.toBeInTheDocument()
   })
 
-  it('flag on, no persona chosen: plain /threats shows the page too, with a prompt instead of the picker', async () => {
+  it('flag on, no persona chosen: plain /threats suppresses the role prompt while the Welcome disclaimer is open, then shows it once acknowledged', async () => {
+    useDisclaimerStore.getState().resetForTesting()
     mockUseIsMobileShell.mockReturnValue(true)
     await renderLayout('/threats')
     expect(await screen.findByText('Threats Page')).toBeInTheDocument()
-    expect(await screen.findByTestId('mobile-role-prompt')).toBeInTheDocument()
+    expect(screen.getByRole('alert', { name: 'Welcome to PQC Today' })).toBeInTheDocument()
+    expect(screen.queryByTestId('mobile-role-prompt')).not.toBeInTheDocument()
     expect(screen.queryByText("Who's asking?")).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'I Understand' }))
+    expect(screen.queryByRole('alert', { name: 'Welcome to PQC Today' })).not.toBeInTheDocument()
+    expect(await screen.findByTestId('mobile-role-prompt')).toBeInTheDocument()
   })
 
   it('flag on, personalization explicitly skipped: shows the normal mobile chrome, not the picker again', async () => {
@@ -204,12 +210,14 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
     mockUseIsMobileShell.mockReturnValue(false)
     usePersonaStore.getState().setPersona(null)
     usePersonaStore.setState({ hasSkippedPersonalization: false, hasSeenPersonaPicker: false })
+    useDisclaimerStore.getState().resetForTesting()
     window.localStorage.clear()
   })
 
   it.each(['/timeline', '/threats'])(
-    'first run on %s: the page and its text, the header, a one-line prompt, no picker',
+    'first run on %s after disclaimer acknowledgement: the page and its text, the header, a one-line prompt, no picker',
     async (path) => {
+      useDisclaimerStore.getState().acknowledgeDisclaimer()
       mockUseIsMobileShell.mockReturnValue(true)
       await renderLayout(path)
       expect(
@@ -230,6 +238,7 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
   })
 
   it('"Pick your role" opens the role sheet, and choosing a role keeps the page and is remembered', async () => {
+    useDisclaimerStore.getState().acknowledgeDisclaimer()
     mockUseIsMobileShell.mockReturnValue(true)
     await renderLayout('/timeline')
     await userEvent.click(await screen.findByRole('button', { name: 'Pick your role' }))
@@ -247,6 +256,7 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
   })
 
   it('dismissing the prompt is remembered: the page stays and the prompt does not come back', async () => {
+    useDisclaimerStore.getState().acknowledgeDisclaimer()
     mockUseIsMobileShell.mockReturnValue(true)
     const { unmount } = await renderLayout('/timeline')
     await userEvent.click(await screen.findByRole('button', { name: 'Dismiss' }))

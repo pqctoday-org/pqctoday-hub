@@ -68,6 +68,7 @@ import {
 } from '@/hooks/useDeviceCapabilities'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
@@ -313,6 +314,7 @@ const SandboxRuntimeToggle: React.FC = () => {
 export const PlaygroundWorkshop = () => {
   const navigate = useNavigate()
   const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   const {
     params: searchParams,
     setParams: setSearchParams,
@@ -1461,7 +1463,7 @@ export const PlaygroundWorkshop = () => {
   return (
     <>
       <ListPage
-        className="animate-fade-in pb-24"
+        className={cn('animate-fade-in pb-24', phoneGutter)}
         header={header}
         notice={notice}
         learningFrame={
