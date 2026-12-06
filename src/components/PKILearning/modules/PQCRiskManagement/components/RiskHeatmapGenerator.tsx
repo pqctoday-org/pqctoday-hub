@@ -953,7 +953,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
       {/* 4. Cell Detail Panel with Treatment Selectors */}
       {selectedCell && (
-        <div className="glass-panel p-6 animate-fade-in">
+        <div className="glass-panel p-6">
           <h3 className="text-base font-semibold text-foreground mb-1">
             Cell Details &mdash; Likelihood: {5 - selectedCell.row}, Impact: {selectedCell.col + 1}
             {selectedScore !== null && (
@@ -1149,7 +1149,7 @@ export function EducationalGuide({
       </Button>
 
       {open && (
-        <div className="px-4 pb-4 space-y-4 animate-fade-in border-t border-border pt-4">
+        <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg border border-destructive/20 bg-destructive/10">
               <div className="flex items-center gap-2 mb-1">
