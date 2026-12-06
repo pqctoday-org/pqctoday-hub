@@ -53,6 +53,33 @@ describe('revision records in a stored answer', () => {
     for (const t of ['PAGE:library', 'LM-001', 'PAGE:revisions-x', undefined])
       expect(isRevisionTag(t)).toBe(false)
   })
+  it('does not show a direct answer read from a release note, only resources', () => {
+    const d = direct(
+      'Evidence: Release note: 4.228.0 (CHG:4.228.0). Source document checked. Checked against the record.'
+    )
+    const stored = {
+      state: 'direct',
+      question: 'q',
+      intent: 'fact',
+      persona: null,
+      answerText: '',
+      note: '',
+      groups: [],
+      direct: { ...d, tag: 'CHG:4.228.0', evidence: { ...d.evidence, tag: 'CHG:4.228.0' } },
+      source: {
+        label: 'Answer drawn from',
+        kind: 'Release note',
+        title: '4.228.0',
+        tag: 'CHG:4.228.0',
+        goLink: '/go/CHG:4.228.0',
+      },
+    } as unknown as RenderableAnswer
+    const p = prepareAnswer(stored)
+    expect(p.direct).toBeNull()
+    expect(p.downgraded).toBe(true)
+    expect(p.source).toBeNull()
+  })
+
   it('drops them as the source, name card or choices, and never saves them', () => {
     const src = {
       label: 'Closest source',
