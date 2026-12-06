@@ -347,7 +347,6 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   <label
                     htmlFor="drbg-nonce"
                     className="text-[10px] uppercase font-bold text-muted-foreground mt-2 block"
-                    title="SP 800-90A Rev. 1 §8.6.7: the nonce shall be generated within a cryptographic module boundary, and shall have at least security_strength/2 bits of entropy or repeat no more often than a random value of that length"
                   >
                     Custom nonce (hex, optional)
                   </label>
@@ -363,6 +362,11 @@ export const DrbgArchitectureDemo: React.FC = () => {
                     className="h-[32px] text-xs mt-1 font-mono"
                   />
                   {nonceError && <p className="mt-1 text-xs text-status-error">{nonceError}</p>}
+                  <Expander compact title="Nonce rule">
+                    SP 800-90A Rev. 1 §8.6.7: the nonce shall be generated within a cryptographic
+                    module boundary, and shall have at least security_strength/2 bits of entropy or
+                    repeat no more often than a random value of that length
+                  </Expander>
                 </div>
                 <div>
                   <label
@@ -428,7 +432,6 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   <label
                     htmlFor="drbg-addl"
                     className="text-[10px] uppercase font-bold text-muted-foreground"
-                    title="Optional input to Generate or Reseed, mixed into Update() (SP 800-90A Rev. 1 §8.7.2). It may be secret or public; the DRBG does not rely on it for entropy, but it may carry more entropy and, if kept secret, can help recovery from a compromised state."
                   >
                     Additional Input (Opt.)
                   </label>
@@ -440,6 +443,12 @@ export const DrbgArchitectureDemo: React.FC = () => {
                     disabled={!instantiated || isProcessing}
                     className="h-[32px] text-xs mt-1"
                   />
+                  <Expander compact title="Additional input rule">
+                    Optional input to Generate or Reseed, mixed into Update() (SP 800-90A Rev. 1
+                    §8.7.2). It may be secret or public; the DRBG does not rely on it for entropy,
+                    but it may carry more entropy and, if kept secret, can help recovery from a
+                    compromised state.
+                  </Expander>
                 </div>
               </div>
 
@@ -492,10 +501,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 <Database size={16} className="text-primary" />
                 Internal State Tracker
               </h3>
-              <div
-                className="text-xs bg-muted/50 px-2 py-1 rounded font-medium text-muted-foreground cursor-help"
-                title="reseed_counter: 1 after instantiate (§10.1.2.3) or reseed (§10.1.2.4); +1 per generate. Generate refuses once it exceeds reseed_interval (§10.1.2.5 step 1). SP 800-90A Rev. 1 Table 2 maximum: 2^48."
-              >
+              <div className="text-xs bg-muted/50 px-2 py-1 rounded font-medium text-muted-foreground">
                 reseed_counter:{' '}
                 <span
                   className={isReseedRequired ? 'text-status-warning font-bold' : 'text-foreground'}
@@ -511,6 +517,11 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 )}
               </div>
             </div>
+            <Expander compact title="How reseed_counter works">
+              reseed_counter: 1 after instantiate (§10.1.2.3) or reseed (§10.1.2.4); +1 per
+              generate. Generate refuses once it exceeds reseed_interval (§10.1.2.5 step 1). SP
+              800-90A Rev. 1 Table 2 maximum: 2^48.
+            </Expander>
 
             {!instantiated && (
               <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-[1px] z-10 rounded-xl">
