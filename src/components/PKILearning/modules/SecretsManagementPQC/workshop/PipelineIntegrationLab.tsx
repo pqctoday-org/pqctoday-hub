@@ -36,7 +36,7 @@ export const PipelineIntegrationLab: React.FC = () => {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h3 className="text-lg font-bold text-foreground">{pattern.tool}</h3>
+            <h3 className="type-block-title">{pattern.tool}</h3>
             <p className="text-sm text-muted-foreground">{pattern.pattern}</p>
           </div>
           {pattern.pqcReady ? (
