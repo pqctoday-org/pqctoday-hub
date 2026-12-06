@@ -302,7 +302,7 @@ export const FipsValidationTracker: React.FC = () => {
               </Button>
 
               {isExpanded && (
-                <div className="px-4 pb-4 space-y-3 animate-fade-in">
+                <div className="px-4 pb-4 space-y-3">
                   {validations.map((v, idx) => (
                     <div key={idx} className="bg-muted/50 rounded-lg p-4 border border-border">
                       <div className="flex items-start justify-between gap-3 mb-2">

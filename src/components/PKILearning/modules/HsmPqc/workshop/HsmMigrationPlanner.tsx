@@ -225,7 +225,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 1: Assessment */}
       {currentPhase === 0 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
+        <div className="glass-panel p-6 space-y-4">
           <h4 className="text-base font-bold text-foreground">Phase 1: Assessment</h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -330,7 +330,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 2: Firmware Planning */}
       {currentPhase === 1 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
+        <div className="glass-panel p-6 space-y-4">
           <h4 className="text-base font-bold text-foreground">Phase 2: Firmware Planning</h4>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -405,7 +405,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 3: Key Migration */}
       {currentPhase === 2 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
+        <div className="glass-panel p-6 space-y-4">
           <h4 className="text-base font-bold text-foreground">Phase 3: Key Migration</h4>
 
           {/* Backup Size Calculation */}
@@ -528,7 +528,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 4: Validation */}
       {currentPhase === 3 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
+        <div className="glass-panel p-6 space-y-4">
           <h4 className="text-base font-bold text-foreground">Phase 4: Validation Planning</h4>
           <p className="text-sm text-muted-foreground">
             Select the topics you have reviewed in this sample plan. These acknowledgments do not

@@ -584,7 +584,7 @@ export const Pkcs11Simulator: React.FC = () => {
                 : 'Illustrative trace — no engine operation or sample test executed'}
             </h5>
             <div
-              className={`rounded-lg p-4 border animate-fade-in ${
+              className={`rounded-lg p-4 border ${
                 stepOutput
                   ? 'bg-status-success/5 border-status-success/20'
                   : 'bg-success/5 border-success/20'
@@ -620,7 +620,7 @@ export const Pkcs11Simulator: React.FC = () => {
               )}
             </Button>
             {expandedClassical === currentStep && (
-              <div className="px-4 py-3 text-sm text-foreground/80 animate-fade-in">
+              <div className="px-4 py-3 text-sm text-foreground/80">
                 <p className="font-mono text-xs">{currentOp.classicalEquivalent}</p>
               </div>
             )}
@@ -643,7 +643,7 @@ export const Pkcs11Simulator: React.FC = () => {
               )}
             </Button>
             {expandedVendor === currentStep && (
-              <div className="px-4 py-3 grid grid-cols-1 md:grid-cols-2 gap-3 animate-fade-in">
+              <div className="px-4 py-3 grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="bg-muted/50 rounded-lg p-3 border border-border">
                   <div className="flex items-center gap-1 mb-1">
                     <Server size={12} className="text-primary" />
@@ -706,7 +706,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
       {/* Vendor Summary (expandable at bottom) */}
       {showVendorSummary && (
-        <div className="glass-panel p-6 animate-fade-in">
+        <div className="glass-panel p-6">
           <h4 className="text-base font-bold text-foreground mb-4">
             HSM Vendor PQC Support Summary
           </h4>
