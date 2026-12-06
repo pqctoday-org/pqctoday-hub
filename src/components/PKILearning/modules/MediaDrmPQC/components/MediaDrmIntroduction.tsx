@@ -69,7 +69,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
 
         {ECP_GROUPS.map((g) => (
           <div key={g} className="space-y-2">
-            <h3 className="font-semibold text-foreground text-sm">{g}</h3>
+            <h3 className="type-eyebrow">{g}</h3>
             {ECP_PRACTICES.filter((p) => p.group === g).map((p) => (
               <div key={p.id} className="p-3 rounded-lg bg-muted/50 border border-border">
                 <p className="text-sm font-medium text-foreground">{p.title}</p>
@@ -250,9 +250,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         </p>
 
         <div className="space-y-2">
-          <h3 className="font-semibold text-foreground text-sm">
-            What a 2023 paper says about three DRM systems
-          </h3>
+          <h3 className="type-block-title">What a 2023 paper says about three DRM systems</h3>
           <p className="text-sm text-muted-foreground">{SURVEY.mitigation}</p>
           {SURVEY_FINDINGS.map((f) => (
             <div key={f.system} className="p-3 rounded-lg bg-muted/50 border border-border">

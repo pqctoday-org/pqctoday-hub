@@ -23,7 +23,7 @@ export const SpecVsQuantum = () => {
             <FileSearch size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Spec vs Quantum</h3>
+            <h3 className="type-block-title">Spec vs Quantum</h3>
             <p className="text-sm text-muted-foreground">
               What does each edition specify, and what does its text say about quantum computing?
             </p>

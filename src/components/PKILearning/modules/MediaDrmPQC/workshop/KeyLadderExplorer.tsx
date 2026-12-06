@@ -52,7 +52,7 @@ export const KeyLadderExplorer = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Key Ladder Explorer</h3>
+            <h3 className="type-block-title">Key Ladder Explorer</h3>
             <p className="text-sm text-muted-foreground">
               Which primitive does each rung of the ladder use, and where does a public-key
               primitive sit?
