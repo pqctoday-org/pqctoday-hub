@@ -94,7 +94,7 @@ export const TwoTrackSequencing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Layers size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Sequence the Program as Two Tracks</h2>
+        <h2 className="type-section-title">Sequence the Program as Two Tracks</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -141,7 +141,7 @@ export const TwoTrackSequencing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <ShieldAlert size={24} className="text-primary" />
         </div>
-        <h3 className="text-lg font-bold text-gradient">Track-A vs Track-B at a glance</h3>
+        <h3 className="type-block-title">Track-A vs Track-B at a glance</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-collapse">
@@ -177,7 +177,7 @@ export const TwoTrackSequencing: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 border-secondary/20">
-      <h3 className="text-lg font-bold text-gradient mb-3">Where this connects</h3>
+      <h3 className="type-block-title mb-3">Where this connects</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Link
           to="/learn/quantum-threats"
