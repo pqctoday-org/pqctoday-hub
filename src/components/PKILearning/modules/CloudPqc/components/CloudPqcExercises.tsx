@@ -154,7 +154,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-2">
-        <h2 className="text-lg font-bold text-gradient">
+        <h2 className="type-section-title">
           Role-Based Decision Exercises &amp; Production Evidence Rubrics
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -178,7 +178,7 @@ export const CloudPqcExercises: React.FC<CloudPqcExercisesProps> = ({
                     >
                       {ex.role}
                     </span>
-                    <h3 className="text-base font-bold text-foreground">{ex.title}</h3>
+                    <h3 className="type-block-title">{ex.title}</h3>
                   </div>
                 </div>
                 <Button

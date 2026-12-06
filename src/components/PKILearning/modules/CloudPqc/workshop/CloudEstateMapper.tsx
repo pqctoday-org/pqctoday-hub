@@ -186,7 +186,7 @@ export const CloudEstateMapper: React.FC = () => {
         <div className="lg:col-span-3 glass-panel p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div>
-              <h3 className="text-base font-bold text-foreground">{activeSurface.layer}</h3>
+              <h3 className="type-block-title">{activeSurface.layer}</h3>
               <p className="text-xs text-muted-foreground">{activeSurface.serviceExample}</p>
             </div>
             <span
