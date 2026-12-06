@@ -110,7 +110,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
 
       {/* Detail panel */}
       {selectedCell && selection && (
-        <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3 animate-fade-in">
+        <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
