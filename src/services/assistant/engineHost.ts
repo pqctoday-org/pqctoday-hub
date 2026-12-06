@@ -18,7 +18,7 @@ import {
 } from './contract'
 import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput } from './buildEngine'
+import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
@@ -104,7 +104,9 @@ async function load(): Promise<Loaded> {
     return rec.kind.charAt(0).toUpperCase() + rec.kind.slice(1)
   }
   const address = (tag: string, engineLink: string): string =>
-    engineLink.startsWith('/go/') ? (reader.get(tag)?.link ?? engineLink) : engineLink
+    engineLink.startsWith('/go/')
+      ? (reader.get(tag)?.link ?? engineLink)
+      : stripRecordKey(engineLink)
   return {
     answerer,
     roles: new Set(Object.keys(spec.roles.roles)),
@@ -178,8 +180,48 @@ function toRow(raw: Raw, loaded: Loaded): AssistantRow {
   }
 }
 
-function toGroups(raw: Raw[], loaded: Loaded): AssistantGroup[] {
-  return raw
+const INTERNAL_STEP_NAME = /\bstep_\d+_\w+/
+
+/**
+ * Deduplicates rows that resolve to the same canonical route, keeping the highest-ranked row per
+ * route and omitting known-answer tests that carry internal step names. Backfills each group's
+ * visible `rows` from `more` up to the group's original `rows` count so cards keep their size.
+ */
+export function deduplicateGroupsByLink(
+  groups: AssistantGroup[],
+  excludeLinks: ReadonlySet<string> = new Set()
+): AssistantGroup[] {
+  const seenLinks = new Set<string>(excludeLinks)
+  const out: AssistantGroup[] = []
+  for (const g of groups) {
+    const keepCount = g.rows.length
+    const deduped: AssistantRow[] = []
+    for (const row of [...g.rows, ...g.more]) {
+      if (row.tag.startsWith('KAT:') && INTERNAL_STEP_NAME.test(row.title)) continue
+      const canonical = stripRecordKey(row.link)
+      if (canonical && seenLinks.has(canonical)) continue
+      if (canonical) seenLinks.add(canonical)
+      deduped.push(canonical === row.link ? row : { ...row, link: canonical })
+    }
+    const rows = deduped.slice(0, keepCount)
+    const more = deduped.slice(keepCount)
+    if (!rows.length && !more.length) continue
+    out.push({
+      name: g.name,
+      rows,
+      more,
+      ...(g.late === true ? { late: true as const } : {}),
+    })
+  }
+  return out
+}
+
+function toGroups(
+  raw: Raw[],
+  loaded: Loaded,
+  excludeLinks: ReadonlySet<string> = new Set()
+): AssistantGroup[] {
+  const groups: AssistantGroup[] = raw
     .filter((g) => GROUP_SET.has(g.name) && (g.rows.length || g.more.length))
     .map((g) => ({
       name: g.name as AssistantGroupName,
@@ -187,6 +229,7 @@ function toGroups(raw: Raw[], loaded: Loaded): AssistantGroup[] {
       more: (g.more as Raw[]).map((r) => toRow(r, loaded)),
       ...(g.late === true ? { late: true as const } : {}),
     }))
+  return deduplicateGroupsByLink(groups, excludeLinks)
 }
 
 function related(list: Raw[] | undefined) {
@@ -207,6 +250,10 @@ export async function answerOnThisThread(
     ctx.persona && loaded.roles.has(ctx.persona) ? ctx.persona : null
   const raw = loaded.answerer.ask(question, persona, null, loaded.pageTag(ctx.page)) as Raw
   const intent = raw.intent as AssistantIntent
+  const excludeLinks =
+    intent === 'name' && raw.nameCard?.link
+      ? new Set<string>([stripRecordKey(String(raw.nameCard.link))])
+      : undefined
   const base = {
     question,
     intent,
@@ -214,7 +261,7 @@ export async function answerOnThisThread(
     persona,
     answerText: String(raw.answerText),
     note: String(raw.note),
-    groups: toGroups(raw.groups ?? [], loaded),
+    groups: toGroups(raw.groups ?? [], loaded, excludeLinks),
   }
 
   if (intent === 'name') {
