@@ -194,7 +194,7 @@ function toHexDisplay(bytes: Uint8Array): string {
 
 function SizeBadge({ bytes, label }: { bytes: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded animate-in fade-in zoom-in duration-300">
+    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-primary font-semibold">{bytes} B</span>
     </span>
@@ -667,10 +667,10 @@ export const HybridSignatures: React.FC = () => {
 
     return (
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Fingerprint size={15} className="text-primary" />
           Key Pairs
-        </h4>
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
           {/* EC-Schnorr — always noble */}
           <div className="space-y-1">
@@ -721,7 +721,7 @@ export const HybridSignatures: React.FC = () => {
       <div className="flex items-start gap-3">
         <Fingerprint className="text-primary mt-1 shrink-0" size={22} />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Hybrid Signature Spectrums</h2>
+          <h2 className="type-section-title">Hybrid Signature Spectrums</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             Compare concatenation, nesting, and a local shared-binding model. Observe component
             checks and a public-only replacement experiment; these do not establish a security
@@ -1031,10 +1031,10 @@ export const HybridSignatures: React.FC = () => {
         {/* Signature result */}
         {current.sigResult && (
           <div className="glass-panel p-4 space-y-4">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Lock size={15} className="text-primary" />
               Signature ({meta.label})
-            </h4>
+            </h3>
 
             {/* Size comparison */}
             <div className="flex flex-wrap gap-3 items-center">
@@ -1100,10 +1100,10 @@ export const HybridSignatures: React.FC = () => {
             aria-label="Verification results"
             className="glass-panel p-4 space-y-4"
           >
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <ShieldCheck size={15} className="text-primary" />
               Verification Results
-            </h4>
+            </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <ResultBadge
@@ -1200,10 +1200,10 @@ export const HybridSignatures: React.FC = () => {
         {/* Recombination attack result — Silithium only */}
         {activeConstruction === 'silithium' && current.recombinationResult && (
           <div className="glass-panel p-4 space-y-3">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Target size={15} className="text-status-warning" />
               Recombination Attack Result
-            </h4>
+            </h3>
             <p className="text-xs text-muted-foreground">
               Keep the legitimate EC public key and original EC signature bytes. A replacement ML
               signer uses only its own ML secret and the public commitment to sign the new bound

@@ -37,7 +37,7 @@ const Step1WhyAndMerkle: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Stateful Hash-Based Signatures?</h2>
+          <h2 className="type-section-title">Why Stateful Hash-Based Signatures?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -112,7 +112,7 @@ const Step1WhyAndMerkle: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <GitBranch size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Merkle Tree Signatures</h2>
+          <h2 className="type-section-title">Merkle Tree Signatures</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -262,7 +262,7 @@ const Step2LmsXmss: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Layers size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">LMS / HSS</h2>
+          <h2 className="type-section-title">LMS / HSS</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -362,7 +362,7 @@ const Step2LmsXmss: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <ArrowLeftRight size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">XMSS / XMSS^MT</h2>
+          <h2 className="type-section-title">XMSS / XMSS^MT</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -470,7 +470,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The State Problem</h2>
+          <h2 className="type-section-title">The State Problem</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -601,7 +601,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardCheck size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What the lab tests</h2>
+          <h2 className="type-section-title">What the lab tests</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

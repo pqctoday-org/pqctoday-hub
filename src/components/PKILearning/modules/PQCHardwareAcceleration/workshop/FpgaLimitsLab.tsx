@@ -104,7 +104,7 @@ export const FpgaLimitsLab: React.FC = () => {
     <div className="space-y-6">
       {/* A — area */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Grid3x3 size={18} className="text-status-success" /> A · The floor space: what an FPGA is
           made of
         </h3>
@@ -180,14 +180,14 @@ export const FpgaLimitsLab: React.FC = () => {
 
       {/* B — clock */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Timer size={18} className="text-status-success" /> B · The belt speed: why MHz depends on
           the design
         </h3>
         <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
           <div className="flex items-center gap-2">
             <Lightbulb size={16} className="text-warning shrink-0" />
-            <h4 className="text-sm font-bold text-warning">In plain English</h4>
+            <h4 className="type-eyebrow text-warning">In plain English</h4>
           </div>
           <p className="text-sm text-foreground/85 leading-relaxed">
             An assembly line moves one step every time the bell rings. Between two bells, every
@@ -334,7 +334,7 @@ export const FpgaLimitsLab: React.FC = () => {
 
       {/* C — Amdahl */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <PieChart size={18} className="text-status-success" /> C · Why ML-DSA gained only +
           {FPGA_MLDSA.gainPct}%
         </h3>
@@ -422,7 +422,7 @@ export const FpgaLimitsLab: React.FC = () => {
 
       {/* E — circuit sizes */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Ruler size={18} className="text-status-success" /> E · How big is each accelerator? Our
           KV260 builds
         </h3>
@@ -478,7 +478,7 @@ export const FpgaLimitsLab: React.FC = () => {
 
       {/* F — multi-core */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Cpu size={18} className="text-status-success" /> F · Serving several CPU cores: duplicate
           or share?
         </h3>
@@ -501,7 +501,7 @@ export const FpgaLimitsLab: React.FC = () => {
 
       {/* D — reprogramming */}
       <section className="glass-panel p-5 space-y-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <RefreshCcw size={18} className="text-status-success" /> D · Three ways to reprogram the
           fabric
         </h3>

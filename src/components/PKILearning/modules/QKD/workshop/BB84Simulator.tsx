@@ -332,13 +332,11 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs text-muted-foreground">Transmitted</div>
-            <div className="text-lg font-bold text-foreground">{state.numQubits} qubits</div>
+            <div className="type-stat">{state.numQubits} qubits</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs text-muted-foreground">Sifted Key</div>
-            <div className="text-lg font-bold text-foreground">
-              {state.siftedKeyAlice.length} bits
-            </div>
+            <div className="type-stat">{state.siftedKeyAlice.length} bits</div>
             <div className="text-xs text-muted-foreground font-mono mt-1">
               {bitsToHex(state.siftedKeyAlice)}
             </div>
@@ -348,9 +346,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
               className={`rounded-lg p-3 border ${state.isSecure ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'}`}
             >
               <div className="text-xs text-muted-foreground">QBER</div>
-              <div
-                className={`text-lg font-bold ${state.isSecure ? 'text-success' : 'text-destructive'}`}
-              >
+              <div className={`type-stat ${state.isSecure ? 'text-success' : 'text-destructive'}`}>
                 {(state.qber * 100).toFixed(1)}%
               </div>
               <div className="flex items-center gap-1 mt-1">

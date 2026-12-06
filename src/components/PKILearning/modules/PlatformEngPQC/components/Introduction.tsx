@@ -50,7 +50,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
       >
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="text-xl font-bold text-gradient">{title}</h2>
+          <h2 className="type-section-title">{title}</h2>
         </div>
         {isOpen ? (
           <ChevronUp size={20} className="text-muted-foreground shrink-0" />

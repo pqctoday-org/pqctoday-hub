@@ -2,7 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import { ChevronDown, CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
+import { CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DeltaTable, Expander, StepStrip, Verdict, WizardFooter } from '@/components/grammar'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
@@ -1114,7 +1114,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gradient mb-2">Envelope Encryption Demo</h2>
+        <h2 className="type-section-title mb-2">Envelope Encryption Demo</h2>
         <p className="text-sm text-muted-foreground">
           Step through the complete envelope encryption flow. Compare how RSA-OAEP directly wraps a
           DEK in one step versus the 3-step ML-KEM process: encapsulate &rarr; KDF &rarr; AES wrap
@@ -1259,7 +1259,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           {envelopeBlob && (
             <div className="space-y-3 pt-3 border-t border-border/40">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-foreground">Stored Envelope Blobs</h3>
+                <h3 className="type-block-title">Stored Envelope Blobs</h3>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
                   {envelopeBlob.hke1
                     ? `HKE1\u202f·\u202f${envelopeBlob.hke1.length}\u00a0B`
@@ -1381,7 +1381,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   Step {displayStep.step} of {ENVELOPE_ENCRYPTION_STEPS.length}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-gradient">{displayStep.title}</h3>
+              <h3 className="type-block-title">{displayStep.title}</h3>
               {displayStep.step === 1 && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
                   <Info size={12} className="shrink-0" />
@@ -1474,19 +1474,11 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       )}
 
       {/* Flow diagram */}
-      <div className="glass-panel border border-border">
-        <Button
-          variant="ghost"
-          className="w-full flex items-center justify-between p-4 text-sm font-semibold text-foreground hover:bg-muted/30 transition-colors h-auto rounded-none"
-          onClick={() => setFlowDiagramOpen((v) => !v)}
-          aria-expanded={flowDiagramOpen}
-        >
-          <span>Envelope Encryption Flow</span>
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${flowDiagramOpen ? 'rotate-180' : ''}`}
-          />
-        </Button>
+      <Expander
+        title="Envelope Encryption Flow"
+        open={flowDiagramOpen}
+        onOpenChange={setFlowDiagramOpen}
+      >
         {flowDiagramOpen && (
           <div className="px-4 pb-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1575,12 +1567,12 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             </div>
           </div>
         )}
-      </div>
+      </Expander>
 
       {/* Total comparison — shown when all steps complete */}
       {completedSteps.size === ENVELOPE_ENCRYPTION_STEPS.length && (
-        <div className="glass-panel p-6 border-status-success/20 animate-fade-in">
-          <h3 className="text-sm font-bold text-foreground mb-3">Size Comparison Summary</h3>
+        <div className="glass-panel p-6 border-status-success/20">
+          <h3 className="type-block-title mb-3">Size Comparison Summary</h3>
           {(() => {
             // One boundary on both sides: complete HKE1 envelopes where the format covers the
             // selection, otherwise data fields only.
@@ -1600,18 +1592,18 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-                    <div className="text-lg font-bold text-destructive">{classRef} B</div>
+                    <div className="type-stat text-destructive">{classRef} B</div>
                     <div className="text-[10px] text-muted-foreground">
                       RSA-{isRSA ? kekAlgo.split('-')[1] : '2048'},{' '}
                       {hke1Covers ? 'complete HKE1 envelope' : 'ciphertext only'}
                     </div>
                   </div>
                   <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-                    <div className="text-lg font-bold text-primary">{pqcTotalLabel}</div>
+                    <div className="type-stat">{pqcTotalLabel}</div>
                     <div className="text-[10px] text-muted-foreground">{pqcDesc}</div>
                   </div>
                   <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
-                    <div className="text-lg font-bold text-status-warning">{ratio}</div>
+                    <div className="type-stat text-status-warning">{ratio}</div>
                     <div className="text-[10px] text-muted-foreground">Size increase</div>
                   </div>
                 </div>

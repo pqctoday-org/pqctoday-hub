@@ -67,7 +67,7 @@ export const MlKemAcvpEncapDecapPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className="text-primary shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="type-block-title">
               {PARAMETER_SET} encapsulation and decapsulation: NIST ACVP reference sample
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">

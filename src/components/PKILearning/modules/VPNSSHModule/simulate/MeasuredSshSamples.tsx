@@ -7,7 +7,7 @@ export function MeasuredSshSamples({ entries }: { entries: ProtocolSizeEntry[] }
   if (!entries.length) return null
   return (
     <section aria-label="Measured SSH transport examples" className="glass-panel p-4 space-y-3">
-      <h4 className="text-sm font-bold text-foreground">What the SSH totals include</h4>
+      <h4 className="type-block-title">What the SSH totals include</h4>
       <p className="text-xs text-muted-foreground">
         Captured 9 November 2026 using experimental OQS-OpenSSH 10.3 with OpenSSL 3.6.3, fictional
         keys, aes128-ctr encryption, hmac-sha2-256 and no negotiated compression. Key exchange and

@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect, type FC } from 'react'
+import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import {
-  AlertTriangle,
-  BookOpen,
-  Rocket,
-  ClipboardCheck,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react'
+import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { EXEC_GUIDE_DATA } from './data'
 import { EXEC_QUANTUM_EXERCISES } from './exercises'
@@ -69,14 +63,14 @@ export function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Organisational Evidence Scope</h3>
+        <h3 className="type-block-title">Organisational Evidence Scope</h3>
         <p className="text-sm text-muted-foreground">
           Answer every question with Yes, No, or Unknown. This educational checklist identifies
           decision drivers and evidence requests; it is not a risk score or audit.
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <fieldset key={item.id} className="glass-panel p-3 space-y-2">
+            <fieldset key={item.id} className="glass-panel-row p-3 space-y-2">
               <legend className="text-sm text-foreground leading-snug">{item.label}</legend>
               <div className="flex flex-wrap gap-2">
                 {(['yes', 'no', 'unknown'] as const).map((answer) => (
@@ -101,7 +95,7 @@ export function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Evidence scope completed</span>
-          <span className="text-lg font-bold text-primary">
+          <span className="type-stat">
             {answered}/{items.length}
           </span>
         </div>
@@ -166,12 +160,10 @@ export function SelfAssessmentStep() {
 }
 
 function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => void }) {
-  const [openRubrics, setOpenRubrics] = useState<Record<number, boolean>>({})
-
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Executive Exercises</h2>
+        <h2 className="type-section-title mb-2">Executive Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these executive-level scenarios. Open the
           executive decision checklist on each scenario to verify your framing against authority,
@@ -179,11 +171,10 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
         </p>
         <div className="space-y-4">
           {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
-            const isOpen = Boolean(openRubrics[idx])
             return (
-              <div key={idx} className="glass-panel p-5 space-y-3">
+              <div key={idx} className="glass-panel-row p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <Button
                     type="button"
                     variant="outline"
@@ -195,37 +186,18 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
                 </div>
                 <p className="text-sm text-foreground/80">{exercise.prompt}</p>
                 <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-muted-foreground italic">
-                      Use all four workshop steps. Classify claims by authority, record Unknown
-                      where evidence is missing, and carry only verified organizational measurements
-                      into the KPI Dashboard.
-                    </p>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setOpenRubrics((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                      className="shrink-0 text-xs"
-                    >
-                      {isOpen ? (
-                        <>
-                          Hide decision checklist <ChevronUp size={14} className="ml-1" />
-                        </>
-                      ) : (
-                        <>
-                          Show decision checklist <ChevronDown size={14} className="ml-1" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  {isOpen && (
+                  <p className="text-xs text-muted-foreground italic">
+                    Use all four workshop steps. Classify claims by authority, record Unknown where
+                    evidence is missing, and carry only verified organizational measurements into
+                    the KPI Dashboard.
+                  </p>
+                  <Expander compact title="Decision checklist">
                     <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
                       {exercise.decisionChecklist.map((point, pointIdx) => (
                         <li key={pointIdx}>{point}</li>
                       ))}
                     </ul>
-                  )}
+                  </Expander>
                 </div>
               </div>
             )

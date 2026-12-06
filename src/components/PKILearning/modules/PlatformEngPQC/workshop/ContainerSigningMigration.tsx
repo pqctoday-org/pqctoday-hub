@@ -141,7 +141,7 @@ export const ContainerSigningMigration: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Container & OCI Artifact Signing</h3>
+        <h3 className="type-section-title mb-2">Container & OCI Artifact Signing</h3>
         <p className="text-sm text-muted-foreground">
           Compare OCI artifact signing tools by PQC readiness, signature format, and migration path.
           Current tools use ECDSA P-256 — quantum-vulnerable signatures that must be migrated to
@@ -223,7 +223,7 @@ export const ContainerSigningMigration: React.FC = () => {
               </Button>
 
               {isExpanded && !compareMode && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div className="space-y-2">
                       <div>
@@ -300,7 +300,7 @@ export const ContainerSigningMigration: React.FC = () => {
       {compareMode && comparedTools.length >= 2 && (
         <div className="glass-panel overflow-hidden">
           <div className="p-4 border-b border-border">
-            <h4 className="text-sm font-bold text-foreground">Side-by-Side Comparison</h4>
+            <h4 className="type-block-title">Side-by-Side Comparison</h4>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

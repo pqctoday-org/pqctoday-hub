@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { ChevronDown, ChevronUp, AlertTriangle, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
@@ -68,7 +69,7 @@ export const PipelineCryptoInventory: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Pipeline Crypto Asset Inventory</h3>
+        <h3 className="type-section-title mb-2">Pipeline Crypto Asset Inventory</h3>
         <p className="text-sm text-muted-foreground">
           Map every cryptographic primitive embedded in your CI/CD pipeline — from source control to
           runtime. Identify which assets are quantum-vulnerable and their harvest-now-decrypt-later
@@ -77,24 +78,16 @@ export const PipelineCryptoInventory: React.FC = () => {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.totalStages}</div>
-          <div className="text-xs text-muted-foreground">Pipeline Stages</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{stats.quantumVulnerable}</div>
-          <div className="text-xs text-muted-foreground">Vulnerable Assets</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{stats.criticalAssets}</div>
-          <div className="text-xs text-muted-foreground">High HNDL Risk</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.totalAssets}</div>
-          <div className="text-xs text-muted-foreground">Total Assets</div>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary"
+        columns={4}
+        tiles={[
+          { id: 'stages', label: 'Pipeline Stages', value: String(stats.totalStages) },
+          { id: 'vuln', label: 'Vulnerable Assets', value: String(stats.quantumVulnerable) },
+          { id: 'hndl', label: 'High HNDL Risk', value: String(stats.criticalAssets) },
+          { id: 'assets', label: 'Total Assets', value: String(stats.totalAssets) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="glass-panel p-4">
@@ -165,7 +158,7 @@ export const PipelineCryptoInventory: React.FC = () => {
 
               {/* Stage Expanded */}
               {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3">
                   {/* Tools used in this stage */}
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     <span className="text-xs text-muted-foreground font-medium">Tools:</span>
@@ -229,7 +222,7 @@ export const PipelineCryptoInventory: React.FC = () => {
                         </Button>
 
                         {isAssetExpanded && (
-                          <div className="px-3 pb-3 border-t border-border pt-3 space-y-2 animate-fade-in">
+                          <div className="px-3 pb-3 border-t border-border pt-3 space-y-2">
                             {asset.notes && (
                               <p className="text-xs text-muted-foreground">{asset.notes}</p>
                             )}

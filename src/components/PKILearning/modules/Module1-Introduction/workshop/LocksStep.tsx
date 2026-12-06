@@ -25,7 +25,7 @@ export const LocksStep = ({ onComplete }: { onComplete: () => void }) => {
   return (
     <div className="space-y-6">
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">{TEXT.title}</h3>
+        <h3 className="type-block-title">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
 
         <ul className="space-y-3">

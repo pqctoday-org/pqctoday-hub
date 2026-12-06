@@ -440,7 +440,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
       {!isEmbedded && <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />}
 
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">XMSS Key Generation</h3>
+        <h3 className="type-section-title mb-2">XMSS Key Generation</h3>
         <p className="text-sm text-muted-foreground">
           XMSS is the signature scheme; the hash function below is one of its parameters. Pick a
           parameter set to explore tree structure and compare with LMS at equivalent security
@@ -675,9 +675,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
             </p>
           ) : (
             <>
-              <h4 className="text-sm font-bold text-foreground mb-3">
-                Single-tree schematic (selected context)
-              </h4>
+              <h4 className="type-block-title mb-3">Single-tree schematic (selected context)</h4>
 
               <div className="space-y-2 overflow-x-auto">
                 {/* Root */}
@@ -817,7 +815,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
             aria-label="Selected parameter context"
             className="bg-muted/50 rounded-lg p-4 border border-border"
           >
-            <h4 className="text-sm font-bold text-foreground mb-3">Selected parameter context</h4>
+            <h4 className="type-eyebrow mb-3">Selected parameter context</h4>
             <p className="text-xs text-muted-foreground mb-2">
               Selection metadata, not a parsed key or signature.
             </p>
@@ -846,7 +844,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           </div>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h4 className="text-sm font-bold text-foreground mb-3">Sizes &amp; Capacity</h4>
+            <h4 className="type-eyebrow mb-3">Sizes &amp; Capacity</h4>
             <div className="space-y-2">
               {[
                 { label: 'Public Key', value: formatBytes(selected.publicKeySize) },
@@ -874,7 +872,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           {!isMulti && comparableLMS && (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-bold text-foreground">
+                <h4 className="type-eyebrow">
                   vs LMS (H{comparableLMS.treeHeight}/W{comparableLMS.winternitzParam})
                 </h4>
                 <Button
@@ -958,8 +956,8 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           {/* Counter + progress */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-bold text-foreground">Signature Counter</h4>
-              <span className="text-2xl font-bold font-mono text-secondary">
+              <h4 className="type-eyebrow">Signature Counter</h4>
+              <span className="type-stat">
                 {sigCounter} / {formatSignatureCount(maxSigs)}
               </span>
             </div>
@@ -984,7 +982,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           </div>
 
           {isExhausted && (
-            <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30 animate-pulse">
+            <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/30">
               <div className="flex items-center gap-2 mb-1">
                 <ShieldAlert size={18} className="text-destructive" />
                 <span className="text-sm font-bold text-destructive">Key exhausted</span>
@@ -999,7 +997,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Left: sign controls */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <h4 className="type-block-title flex items-center gap-2">
                 <PenLine size={14} /> Sign Message
               </h4>
               <div className="space-y-1">
@@ -1041,7 +1039,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
 
             {/* Right: signature log */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h4 className="text-sm font-bold text-foreground mb-3">Signature Log</h4>
+              <h4 className="type-block-title mb-3">Signature Log</h4>
               <div className="space-y-1 max-h-64 overflow-y-auto">
                 {signatureLog.length === 0 ? (
                   <p className="text-xs text-muted-foreground italic">

@@ -30,9 +30,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
 
       {/* Failure Mode Selector */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          1. Select a Cloud Cutover Failure Mode to Diagnose
-        </h3>
+        <h3 className="type-block-title">1. Select a Cloud Cutover Failure Mode to Diagnose</h3>
         <div
           role="group"
           aria-label="Select cloud PQC cutover failure mode"
@@ -63,7 +61,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
-            <h4 className="text-base font-bold text-foreground">{activeFailure.title}</h4>
+            <h4 className="type-block-title">{activeFailure.title}</h4>
             <p className="text-xs text-muted-foreground">{activeFailure.layer}</p>
           </div>
           <span
@@ -128,7 +126,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ListChecks size={17} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">
+            <h3 className="type-block-title">
               2. Staged Cutover Sequencer ({completedGates.length} / {CUTOVER_PHASES.length} sample
               gates reviewed)
             </h3>

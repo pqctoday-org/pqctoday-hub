@@ -141,7 +141,7 @@ export const SignatureLongevityCalculator = () => {
             <Clock size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Signature Longevity Calculator</h3>
+            <h3 className="type-section-title">Signature Longevity Calculator</h3>
             <p className="text-sm text-muted-foreground">
               How long must this signature stay evaluable, and what does that oblige you to do?
             </p>

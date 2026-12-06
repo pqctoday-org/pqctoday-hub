@@ -94,9 +94,7 @@ export const GridEvidenceScope: React.FC = () => {
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
                     {item.domainLabel}
                   </span>
-                  <h3 className="text-sm font-bold text-foreground leading-snug">
-                    {item.question}
-                  </h3>
+                  <h3 className="type-block-title">{item.question}</h3>
                 </div>
 
                 <div

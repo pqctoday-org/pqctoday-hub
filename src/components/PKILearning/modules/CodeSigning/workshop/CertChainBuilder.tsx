@@ -109,9 +109,7 @@ export const CertChainBuilder: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          PQC Code Signing Certificate Chain
-        </h3>
+        <h3 className="type-section-title mb-2">PQC Code Signing Certificate Chain</h3>
         <p className="text-sm text-muted-foreground">
           Build a 3-level certificate chain using ML-DSA at each level. In this sample the Root CA
           key is ML-DSA-87, the Intermediate key is ML-DSA-65 and the end-entity Code Signing key is
@@ -144,7 +142,7 @@ export const CertChainBuilder: React.FC = () => {
       {/* Chain Template (before building) */}
       {!certificates && !isBuilding && (
         <div className="space-y-3">
-          <h4 className="text-sm font-bold text-foreground">Chain Structure (click Build above)</h4>
+          <h4 className="type-block-title">Chain Structure (click Build above)</h4>
           {CERT_CHAIN_TEMPLATE.map((template, idx) => {
             const colors = LEVEL_COLORS[template.level] ?? {
               border: 'border-border',
@@ -208,8 +206,8 @@ export const CertChainBuilder: React.FC = () => {
 
       {/* Generated Chain */}
       {certificates && (
-        <div className="space-y-3 animate-fade-in">
-          <h4 className="text-sm font-bold text-foreground">Generated Certificate Chain</h4>
+        <div className="space-y-3">
+          <h4 className="type-block-title">Generated Certificate Chain</h4>
 
           {certificates.map((cert, idx) => {
             const colors = LEVEL_COLORS[cert.level] ?? {
@@ -258,7 +256,7 @@ export const CertChainBuilder: React.FC = () => {
                   </Button>
 
                   {isExpanded && (
-                    <div className="px-4 pb-4 space-y-3 animate-fade-in border-t border-border/50 pt-3">
+                    <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
                       {/* ASN.1-style Info */}
                       <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
                         <div>
@@ -347,7 +345,7 @@ export const CertChainBuilder: React.FC = () => {
       {/* Chain Summary */}
       {certificates && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Chain Summary</h4>
+          <h4 className="type-block-title mb-3">Chain Summary</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

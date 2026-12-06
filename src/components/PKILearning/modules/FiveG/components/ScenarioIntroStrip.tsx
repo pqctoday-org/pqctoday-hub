@@ -71,7 +71,7 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
   onPlainEnglishChange,
 }) => {
   return (
-    <div className="glass-panel border border-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+    <div className="glass-panel-row border border-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
       <div className="flex-1 flex items-start gap-3">
         <Shield size={20} className="text-primary shrink-0 mt-0.5" />
         <p className="text-sm text-foreground/90 leading-snug">

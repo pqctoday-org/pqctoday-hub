@@ -1136,7 +1136,7 @@ export const HpkeWorkshop: React.FC = () => {
       </div>
 
       <div className="px-6 mb-4">
-        <h2 className="text-lg font-semibold text-gradient">HPKE (RFC 9180) over PKCS#11</h2>
+        <h2 className="type-section-title">HPKE (RFC 9180) over PKCS#11</h2>
         <p className="text-sm text-muted-foreground mt-1">
           {engineMode === 'composed' ? (
             <>

@@ -41,7 +41,7 @@ export const KeyPolicyReview: React.FC = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">
+            <h3 className="type-block-title">
               Step 2: KMS &amp; HSM Key-Policy Review (Configuration Simulator)
             </h3>
             <p className="text-sm text-muted-foreground">

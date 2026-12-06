@@ -23,9 +23,7 @@ export const TraceLearning: React.FC = () => {
             <Activity size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">
-              Step 3: Synthetic Trace Learning Lab
-            </h3>
+            <h3 className="type-block-title">Step 3: Synthetic Trace Learning Lab</h3>
             <p className="text-sm text-muted-foreground">
               Explore purely synthetic in-page waveforms to compare how fixed-window template
               separation and a shift-tolerant toy classifier respond to clock jitter, masking order,

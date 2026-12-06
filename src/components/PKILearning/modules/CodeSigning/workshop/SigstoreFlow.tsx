@@ -135,7 +135,7 @@ export const SigstoreFlow: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Sigstore Keyless Signing Flow</h3>
+        <h3 className="type-section-title mb-2">Sigstore Keyless Signing Flow</h3>
         <p className="text-sm text-muted-foreground">
           Step through the 7 stages of Sigstore keyless signing. Compare how classical ECDSA and PQC
           ML-DSA-65 differ at each stage.
@@ -222,7 +222,7 @@ export const SigstoreFlow: React.FC = () => {
 
                   {/* Expanded detail for active step */}
                   {isActive && stepDetail && (
-                    <div className="mt-2 space-y-2 animate-fade-in">
+                    <div className="mt-2 space-y-2">
                       <div
                         className={`rounded-lg p-3 border ${
                           compareMode === 'pqc'
@@ -274,11 +274,11 @@ export const SigstoreFlow: React.FC = () => {
 
       {/* Transparency Log Entry */}
       {logEntry && (
-        <div className="glass-panel p-4 animate-fade-in">
+        <div className="glass-panel p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Database size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Rekor Transparency Log Entry</h4>
+              <h4 className="type-block-title">Rekor Transparency Log Entry</h4>
             </div>
             <Button
               variant="ghost"
@@ -307,7 +307,7 @@ export const SigstoreFlow: React.FC = () => {
           </div>
 
           {showLogEntry && (
-            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground animate-fade-in">
+            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground">
               <div className="text-muted-foreground mb-2">
                 # rekor-cli get --uuid {logEntry.uuid.slice(0, 16)}...
               </div>
@@ -359,9 +359,7 @@ export const SigstoreFlow: React.FC = () => {
 
       {/* Size Comparison */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Classical vs PQC Sigstore: Size Impact
-        </h4>
+        <h4 className="type-block-title mb-3">Classical vs PQC Sigstore: Size Impact</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

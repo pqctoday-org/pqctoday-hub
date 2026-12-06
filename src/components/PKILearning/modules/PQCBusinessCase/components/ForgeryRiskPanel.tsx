@@ -34,9 +34,7 @@ export const ForgeryRiskPanel: React.FC = () => {
     <div className="glass-panel p-6 space-y-4">
       <div className="flex items-center gap-2">
         <FileSignature size={20} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">
-          The Other Quantum Risk: Forged Signatures
-        </h3>
+        <h3 className="type-block-title">The Other Quantum Risk: Forged Signatures</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Everything above models <strong className="text-foreground">confidentiality</strong> risk —

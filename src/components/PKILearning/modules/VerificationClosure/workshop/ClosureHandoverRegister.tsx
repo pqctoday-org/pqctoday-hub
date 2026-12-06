@@ -98,7 +98,7 @@ export function ClosureHandoverRegister() {
         </div>
 
         <div className="glass-panel p-4">
-          <h4 className="mb-2 text-sm font-semibold text-foreground">
+          <h4 className="type-block-title mb-2">
             Handover register ({ownedCount}/{CAPABILITIES.length} assigned)
           </h4>
           <div className="space-y-2">
@@ -130,9 +130,7 @@ export function ClosureHandoverRegister() {
         </div>
 
         <div className="glass-panel p-4">
-          <h4 className="mb-2 text-sm font-semibold text-foreground">
-            Entered sample acknowledgments
-          </h4>
+          <h4 className="type-block-title mb-2">Entered sample acknowledgments</h4>
           <div className="space-y-1.5">
             {CRITERIA.map((c) => (
               <Button

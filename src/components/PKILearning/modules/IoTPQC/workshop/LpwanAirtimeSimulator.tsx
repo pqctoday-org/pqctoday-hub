@@ -151,7 +151,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
         </div>
 
         <div className="glass-panel p-4 space-y-4" data-testid="airtime-results">
-          <h3 className="font-bold text-sm flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Radio size={16} className={result.fitsWindow ? 'text-success' : 'text-destructive'} />
             Airtime — model estimate
           </h3>

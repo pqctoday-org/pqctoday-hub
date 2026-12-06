@@ -257,29 +257,29 @@ export const TopologyBuilder: React.FC = () => {
 
       {/* Analysis Results */}
       {showAnalysis && (
-        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary animate-fade-in">
-          <h3 className="text-lg font-bold text-foreground">Topology Analysis</h3>
+        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary">
+          <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-foreground">{analysis.totalSegments}</div>
+              <div className="type-stat">{analysis.totalSegments}</div>
               <div className="text-xs text-muted-foreground">Total Segments</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
-                className={`text-2xl font-bold ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
+                className={`type-stat ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
               >
                 {analysis.vulnerableSegments}
               </div>
               <div className="text-xs text-muted-foreground">Vulnerable</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-foreground">{analysis.certsNeeded}</div>
+              <div className="type-stat">{analysis.certsNeeded}</div>
               <div className="text-xs text-muted-foreground">Certs Needed</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
-                className={`text-2xl font-bold ${
+                className={`type-small font-semibold ${
                   analysis.hndlExposure === 'high'
                     ? 'text-status-error'
                     : analysis.hndlExposure === 'medium'

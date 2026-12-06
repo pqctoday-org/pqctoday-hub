@@ -200,7 +200,7 @@ const Step = ({
     className={`rounded-lg border p-4 ${highlight ? 'border-primary bg-primary/5' : 'border-border'}`}
     aria-labelledby={`fips-planner-step-${n}`}
   >
-    <h3 id={`fips-planner-step-${n}`} className="mb-3 text-sm font-bold text-foreground">
+    <h3 id={`fips-planner-step-${n}`} className="type-block-title mb-3">
       {n}. {title}
     </h3>
     {children}
@@ -306,7 +306,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       <div className="glass-panel p-5">
         <div className="mb-2 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="type-section-title">
             {ANCHOR_SCENARIO.name}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               ({ANCHOR_SCENARIO.fictionalLabel} network HSM)
@@ -547,9 +547,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">
-            Your plan (copy it into the capstone)
-          </h3>
+          <h3 className="type-block-title">Your plan (copy it into the capstone)</h3>
           <CopyButton text={planText} label="Copy plan" />
         </div>
         <CodeBlock

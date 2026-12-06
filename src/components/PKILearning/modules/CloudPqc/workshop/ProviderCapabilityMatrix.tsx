@@ -114,7 +114,7 @@ export const ProviderCapabilityMatrix: React.FC = () => {
                     </span>
                     <span className="text-xs text-muted-foreground">{row.layerLabel}</span>
                   </div>
-                  <h3 className="text-base font-bold text-foreground">{row.service}</h3>
+                  <h3 className="type-block-title">{row.service}</h3>
                 </div>
                 <span
                   className={`text-xs font-semibold px-2.5 py-1 rounded border ${STATUS_BADGES[row.status]}`}

@@ -660,7 +660,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <div>
-        <h2 className="text-lg font-bold text-foreground mb-2">SLH-DSA Live Demo (FIPS 205)</h2>
+        <h2 className="type-section-title mb-2">SLH-DSA Live Demo (FIPS 205)</h2>
         <p className="text-sm text-muted-foreground">
           Generate SLH-DSA key pairs, sign messages, and verify signatures using a real PKCS#11 v3.2
           HSM emulator in-browser. SLH-DSA (standardized as FIPS 205, August 2024) is the NIST name
@@ -1018,9 +1018,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       <div className="glass-panel p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <Info size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">
-            Stateful vs Stateless Signature Comparison
-          </h3>
+          <h3 className="type-block-title">Stateful vs Stateless Signature Comparison</h3>
         </div>
         <ResponsiveTable
           caption="Stateful vs Stateless Signature Comparison"
@@ -1094,7 +1092,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
             id="algorithm-checks-heading"
             ref={checksHeadingRef}
             tabIndex={-1}
-            className="scroll-mt-20 text-sm font-bold text-foreground focus:outline-none"
+            className="scroll-mt-20 type-block-title focus:outline-none"
           >
             {context === 'stateful'
               ? 'Algorithm checks: LMS and SLH-DSA'

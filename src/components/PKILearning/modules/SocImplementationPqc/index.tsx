@@ -92,7 +92,7 @@ function DetectionPlannerStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">SOC Detection Coverage Planner</h3>
+        <h3 className="type-block-title">SOC Detection Coverage Planner</h3>
         <p className="text-sm text-muted-foreground">
           The SOC&rsquo;s contribution to quantum security centers on five detection capabilities,
           each built on existing SIEM, network-monitoring, and certificate-management
@@ -115,7 +115,7 @@ function DetectionPlannerStep() {
                   }
                 }}
                 aria-label={`${uc.title}: currently ${COVERAGE_LABEL[state]}. Activate to advance state.`}
-                className="glass-panel p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
+                className="glass-panel-row p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
               >
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ function DetectionPlannerStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Detection coverage score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-small font-semibold ${band.color}`}>
             {score}/{maxScore} &mdash; {band.label}
           </span>
         </div>
@@ -192,7 +192,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">SOC Quantum-Readiness Checklist</h3>
+        <h3 className="type-block-title">SOC Quantum-Readiness Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that is already true of your SOC. Your score reflects how much of
           the quantum detection, threat-intelligence, and incident-response capability you have
@@ -236,7 +236,7 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your readiness score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-small font-semibold ${band.color}`}>
             {score}/{maxScore} &mdash; {band.label}
           </span>
         </div>
@@ -262,7 +262,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">SOC Tabletop Exercises</h2>
+        <h2 className="type-section-title mb-2">SOC Tabletop Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Run these named tabletop scenarios at least annually with the migration program office,
           the CISO, GRC, and relevant application owners. Produce a structured after-action report
@@ -270,8 +270,8 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
         </p>
         <div className="space-y-4">
           {SOC_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+            <div key={idx} className="glass-panel-row p-5 space-y-3">
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/50 rounded-lg p-3 border border-border">
                 <p className="text-xs text-muted-foreground italic">

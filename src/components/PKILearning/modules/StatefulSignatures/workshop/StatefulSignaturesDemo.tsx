@@ -500,7 +500,7 @@ export function StatefulSignaturesDemo() {
 
       <Card className="border border-input overflow-hidden">
         <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
-          <CardTitle as="h2" className="text-xl">
+          <CardTitle as="h2" className="type-block-title">
             Stateful Hash Signatures
           </CardTitle>
           <CardDescription>
@@ -553,10 +553,10 @@ export function StatefulSignaturesDemo() {
 
                 {/* ── Cross-Engine Verification (HSS) ── */}
                 <div className="pt-4 border-t border-border space-y-5">
-                  <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Cross-Engine Verification — Rust Signs · C++ Verifies
-                  </h2>
+                  </h3>
                   {hsmCpp.phase === 'loading' && (
                     <p className="text-xs text-muted-foreground">
                       C++ verification engine initializing…
@@ -850,10 +850,10 @@ export function StatefulSignaturesDemo() {
 
                 {/* ── Cross-Engine Verification (XMSS) ── */}
                 <div className="pt-4 border-t border-border space-y-5">
-                  <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Cross-Engine Verification — Rust Signs · C++ Verifies
-                  </h2>
+                  </h3>
                   {hsmCpp.phase === 'loading' && (
                     <p className="text-xs text-muted-foreground">
                       C++ verification engine initializing…
@@ -1132,9 +1132,7 @@ export function StatefulSignaturesDemo() {
             {activeTab === 'comparison' && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-lg font-bold text-foreground mb-2">
-                    Stateful Signature Architectures
-                  </h2>
+                  <h2 className="type-section-title mb-2">Stateful Signature Architectures</h2>
                   <p className="text-sm text-muted-foreground">
                     LMS (RFC 8554) and XMSS (RFC 8391) are stateful hash-based signature schemes; SP
                     800-208 &quot;approves the use of some but not all of the parameter sets&quot;
@@ -1151,7 +1149,7 @@ export function StatefulSignaturesDemo() {
                       <div className="p-1.5 bg-primary/20 rounded text-primary">
                         <ShieldCheck size={18} />
                       </div>
-                      <h3 className="font-bold text-lg">LMS / HSS</h3>
+                      <h3 className="type-block-title">LMS / HSS</h3>
                     </div>
                     <ul className="space-y-3 text-sm">
                       <li>
@@ -1185,7 +1183,7 @@ export function StatefulSignaturesDemo() {
                       <div className="p-1.5 bg-secondary/20 rounded text-secondary">
                         <ShieldCheck size={18} />
                       </div>
-                      <h3 className="font-bold text-lg">XMSS / XMSS^MT</h3>
+                      <h3 className="type-block-title">XMSS / XMSS^MT</h3>
                     </div>
                     <ul className="space-y-3 text-sm">
                       <li>
@@ -1220,9 +1218,7 @@ export function StatefulSignaturesDemo() {
 
                 {/* Multi-tree variants comparison */}
                 <div className="p-4 border border-border rounded-lg bg-muted/20">
-                  <h3 className="text-sm font-bold text-foreground mb-3">
-                    Multi-Tree Variants: HSS vs XMSS^MT
-                  </h3>
+                  <h3 className="type-block-title mb-3">Multi-Tree Variants: HSS vs XMSS^MT</h3>
                   <p className="text-xs text-muted-foreground mb-3">
                     Multi-tree variants (HSS, XMSS^MT) raise the number of signatures per key
                     without long key generation. NSA CNSA 2.0 approves only the single-tree LMS and
@@ -1301,7 +1297,7 @@ export function StatefulSignaturesDemo() {
 
                 {/* Stateful vs Stateless trade-off */}
                 <div className="p-4 border border-border rounded-lg bg-muted/20">
-                  <h3 className="text-sm font-bold text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     Stateful vs Stateless: The Core Trade-off
                   </h3>
                   <p className="text-xs text-muted-foreground mb-3">
@@ -1387,7 +1383,7 @@ export function StatefulSignaturesDemo() {
             {activeTab === 'kat' && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-lg font-medium mb-1">Known Answer Tests</h2>
+                  <h2 className="type-section-title mb-1">Known Answer Tests</h2>
                   <p className="text-sm text-muted-foreground">
                     Verify the WASM PKCS#11 engine against RFC reference test vectors. Select a
                     scheme, then run the KAT. The PKCS#11 call trace appears below.

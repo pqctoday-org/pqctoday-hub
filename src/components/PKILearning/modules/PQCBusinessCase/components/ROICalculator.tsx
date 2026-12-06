@@ -944,9 +944,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                   <div className="text-xs text-muted-foreground mb-1">
                     Per-product model (your count)
                   </div>
-                  <div className="text-lg font-bold text-foreground">
-                    {formatCurrency(crossCheck.scenarioCost)}
-                  </div>
+                  <div className="type-stat">{formatCurrency(crossCheck.scenarioCost)}</div>
                   <div className="text-[11px] text-muted-foreground mt-1 font-mono">
                     {formatCurrency(assumptions.costPerProduct)} ×{' '}
                     {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products
@@ -956,9 +954,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                   <div className="text-xs text-muted-foreground mb-1">
                     Assessment-derived estimate
                   </div>
-                  <div className="text-lg font-bold text-foreground">
-                    {formatCurrency(crossCheck.assessmentCost)}
-                  </div>
+                  <div className="type-stat">{formatCurrency(crossCheck.assessmentCost)}</div>
                   <div className="text-[11px] text-muted-foreground mt-1">
                     Count selects scale band {crossCheck.estate.bandLabel} (
                     {crossCheck.estate.details.sysScale}×).

@@ -25,7 +25,7 @@ export const SupersessionExplorer = () => {
             <GitCompareArrows size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Standards Supersession Explorer</h3>
+            <h3 className="type-section-title">Standards Supersession Explorer</h3>
             <p className="text-sm text-muted-foreground">
               The same standard before and after post-quantum algorithms existed.
             </p>

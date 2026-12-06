@@ -60,7 +60,7 @@ export const PlatformExplorer: React.FC = () => {
       <CommonPlatformResults />
 
       <div className="border-t border-border pt-6">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" /> Step 3B — Historical Arm and KV260
           acceleration experiments
         </h3>
@@ -134,7 +134,7 @@ export const PlatformExplorer: React.FC = () => {
       {/* Chart / table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="text-lg font-bold text-foreground">{algo} — signatures per second</h3>
+          <h4 className="type-block-title">{algo} — signatures per second</h4>
           <div className="flex gap-1">
             <Button
               variant="ghost"
@@ -248,10 +248,10 @@ export const PlatformExplorer: React.FC = () => {
 
       {/* Engine update: 09-24 -> 09-26 */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <RefreshCw size={16} className="text-primary" /> Same boards, two days later: the software
           update
-        </h3>
+        </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Between the two runs our engine moved ML-DSA onto hand-written NEON (SIMD) assembly,
           reworked SLH-DSA’s hashing, and the KV260 loaded its SLH-DSA hash-engine bitstream.
@@ -331,10 +331,10 @@ export const PlatformExplorer: React.FC = () => {
 
       {/* One feature on/off, M4 Pro */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ToggleRight size={16} className="text-primary" /> Switch one thing on, measure again (M4
           Pro)
-        </h3>
+        </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The cleanest way to credit an acceleration: same machine, same engine, one feature on or
           off, runs alternated. Left: letting SLH-DSA’s SHAKE use the M4’s SHA-3 instructions.
@@ -408,7 +408,7 @@ export const PlatformExplorer: React.FC = () => {
       {/* Three lessons from the numbers */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground">1 · Same scheme, opposite winner</h4>
+          <h4 className="type-block-title">1 · Same scheme, opposite winner</h4>
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">
@@ -450,7 +450,7 @@ export const PlatformExplorer: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground">2 · Lattice vs hash: a 5,000× gap</h4>
+          <h4 className="type-block-title">2 · Lattice vs hash: a 5,000× gap</h4>
           <p className="text-xs text-muted-foreground leading-relaxed">
             On the CPUs, ML-DSA-65 signs <strong>more than 5,000× faster</strong> than
             SLH-DSA-SHAKE-128s (i.MX 95: {fmt(mldsa65.ops.mx95)} vs {fmt(shake.ops.mx95)} per
@@ -461,7 +461,7 @@ export const PlatformExplorer: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+          <h4 className="type-block-title flex items-center gap-1.5">
             <Cpu size={14} /> 3 · Core generation, same instructions
           </h4>
           <p className="text-xs text-muted-foreground leading-relaxed">

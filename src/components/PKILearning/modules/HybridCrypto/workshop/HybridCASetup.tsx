@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
-import { Loader2, Play, CheckCircle2, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { Loader2, Play, CheckCircle2, AlertCircle } from 'lucide-react'
 import { hybridCryptoService, type CertResult } from '../services/HybridCryptoService'
 import { Button } from '@/components/ui/button'
 
@@ -19,7 +20,6 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
   const [classicalCA, setClassicalCA] = useState<CAResult | null>(null)
   const [pqcCA, setPqcCA] = useState<CAResult | null>(null)
   const [isGenerating, setIsGenerating] = useState<'classical' | 'pqc' | 'both' | null>(null)
-  const [expandedPem, setExpandedPem] = useState<Record<string, boolean>>({})
 
   const generateCA = useCallback(
     async (type: 'classical' | 'pqc') => {
@@ -66,10 +66,6 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
     setIsGenerating(null)
   }, [onCAGenerated])
 
-  const togglePem = (key: string) => {
-    setExpandedPem((prev) => ({ ...prev, [key]: !prev[key] }))
-  }
-
   const renderCACard = (ca: CAResult | null, type: 'classical' | 'pqc', generating: boolean) => {
     const typeLabel = type === 'classical' ? 'Classical' : 'PQC'
     const badgeClass =
@@ -81,7 +77,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">
                 {type === 'classical' ? '01' : '02'}
               </span>
@@ -140,29 +136,20 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="text-center bg-muted/50 rounded-lg p-3">
-                    <div className="text-lg font-bold text-foreground">{ca.pem.length}</div>
+                    <div className="type-stat">{ca.pem.length}</div>
                     <div className="text-[10px] text-muted-foreground">Cert PEM chars</div>
                   </div>
                   <div className="text-center bg-muted/50 rounded-lg p-3">
-                    <div className="text-lg font-bold text-primary">{ca.timingMs.toFixed(0)}</div>
+                    <div className="type-stat">{ca.timingMs.toFixed(0)}</div>
                     <div className="text-[10px] text-muted-foreground">Total (ms)</div>
                   </div>
                 </div>
 
-                <Button
-                  variant="ghost"
-                  onClick={() => togglePem(type)}
-                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {expandedPem[type] ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  {expandedPem[type] ? 'Hide' : 'Show'} parsed certificate
-                </Button>
-
-                {expandedPem[type] && (
+                <Expander compact title="Parsed certificate">
                   <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-60 overflow-y-auto font-mono whitespace-pre-wrap">
                     {ca.parsed.trim()}
                   </pre>
-                )}
+                </Expander>
               </>
             )}
           </div>
@@ -174,9 +161,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Root CA Key &amp; Certificate Setup
-        </h3>
+        <h2 className="type-section-title mb-2">Root CA Key &amp; Certificate Setup</h2>
         <p className="text-sm text-muted-foreground">
           Generate a classical (ECDSA P-256) and a PQC (ML-DSA-65) root CA. These CAs will be used
           in the next steps to demonstrate the hybrid certificate formats.

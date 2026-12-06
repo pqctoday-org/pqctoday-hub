@@ -36,7 +36,7 @@ export const DefencePlanner: React.FC = () => {
             <Shield size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Step 5: Layered Defence Planner</h3>
+            <h3 className="type-block-title">Step 5: Layered Defence Planner</h3>
             <p className="text-sm text-muted-foreground">
               Choose one of the three sample systems and select controls across layers to inspect
               which evidenced AI-era risk deltas are mitigated and what residual risk remains.
@@ -106,7 +106,7 @@ export const DefencePlanner: React.FC = () => {
 
         <div className="p-4 rounded-lg bg-card border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-foreground">
+            <h4 className="type-eyebrow">
               Residual Risk &amp; Coverage Summary ({coveredRecommended.length}/
               {profile.recommendedOptionIds.length} priority layers selected)
             </h4>

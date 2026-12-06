@@ -26,7 +26,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Bot size={16} className="text-primary" aria-hidden="true" />
             Configure Scoped AI Agent Spend Authority
           </h3>
@@ -221,7 +221,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
               ) : (
                 <ShieldAlert size={16} className="text-status-error shrink-0" aria-hidden="true" />
               )}
-              <h4 className="text-xs font-bold text-foreground">{o.title}</h4>
+              <h4 className="type-block-title">{o.title}</h4>
             </div>
             <p className="text-xs text-foreground/80">
               <strong>Simulated Mistake:</strong> {o.attemptedAction}

@@ -122,7 +122,7 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
     <div className="glass-panel p-5">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Activity size={18} className="text-primary" />
             {device.name}
           </h3>
@@ -307,9 +307,7 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
     <div className="glass-panel p-5">
       <div className="flex items-center gap-2 mb-1">
         <Shield size={18} className="text-primary" />
-        <h3 className="text-base font-bold text-foreground">
-          Sample Algorithm Feasibility Assumptions
-        </h3>
+        <h3 className="type-block-title">Sample Algorithm Feasibility Assumptions</h3>
       </div>
       <p className="text-sm text-muted-foreground mb-4">
         {feasibleCount} of {totalCount} algorithms are labelled feasible under the sample&apos;s
@@ -393,7 +391,7 @@ const FDAChecklistSection: React.FC<{
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <AlertTriangle size={18} className="text-status-warning" />
-          <h3 className="text-base font-bold text-foreground">Sample Premarket Checklist Review</h3>
+          <h3 className="type-block-title">Sample Premarket Checklist Review</h3>
         </div>
         <span className="text-xs text-muted-foreground">
           {completedCount}/{totalCount} reviewed
@@ -573,7 +571,7 @@ export const DeviceSafetySimulator: React.FC = () => {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Zap size={18} className="text-status-warning" />
-          <h3 className="text-base font-bold text-foreground">Quantum Attack Scenarios</h3>
+          <h3 className="type-block-title">Quantum Attack Scenarios</h3>
         </div>
         <p className="text-sm text-muted-foreground mb-3">
           Each scenario describes how a quantum computer could compromise this device. Expand a

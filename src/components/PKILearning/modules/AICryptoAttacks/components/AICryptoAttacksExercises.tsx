@@ -90,7 +90,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through four evidence-grounded scenarios across keys in software, KMS/HSM policy
           review, synthetic trace sensitivity, and capability-rubric classification. Every lab uses
@@ -105,7 +105,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >

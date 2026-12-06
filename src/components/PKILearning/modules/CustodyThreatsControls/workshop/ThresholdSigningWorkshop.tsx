@@ -147,7 +147,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       {/* §5b Toggle */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Cpu size={16} className="text-primary" aria-hidden="true" />
             §5b Architecture Toggle: Where Does the MPC Share Execute?
           </h3>
@@ -289,7 +289,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       {/* DKG + Per-Party Policy Controls */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <KeyRound size={16} className="text-primary" aria-hidden="true" />
             Live 2-of-3 RFC 9591 FROST DKG &amp; Independent Party Policy Check
           </h3>
@@ -394,7 +394,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
             ) : (
               <ShieldAlert size={18} className="text-status-error" aria-hidden="true" />
             )}
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               {runResult.success
                 ? `Aggregated 2-of-3 Schnorr Signature Valid (${runResult.approvingCount}/3 parties signed)`
                 : runResult.error}

@@ -32,7 +32,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <AlertTriangle size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Vendor PQC Risk Matters</h2>
+          <h2 className="type-section-title">Why Vendor PQC Risk Matters</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -98,7 +98,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <ClipboardCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Vendor PQC Scorecards</h2>
+          <h2 className="type-section-title">Vendor PQC Scorecards</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -141,7 +141,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CBOM: Crypto Bill of Materials</h2>
+          <h2 className="type-section-title">CBOM: Crypto Bill of Materials</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -192,7 +192,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">FIPS Validation Tiers</h2>
+          <h2 className="type-section-title">FIPS Validation Tiers</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -242,7 +242,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardCheck size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC Contract Requirements</h2>
+          <h2 className="type-section-title">PQC Contract Requirements</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -294,7 +294,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Vendor Assessment Framework</h2>
+          <h2 className="type-section-title">Vendor Assessment Framework</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

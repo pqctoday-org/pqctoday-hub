@@ -1475,7 +1475,6 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
               variant="ghost"
               onClick={() => setGsmaModalOpen(true)}
               className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors"
-              title="View official 3GPP TS 33.501 Annex C.4 reference test vectors"
             >
               Reference Vectors
             </Button>
@@ -1557,7 +1556,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
 
         {/* Profile C Mode Selector */}
         {profile === 'C' && (
-          <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20 animate-in fade-in slide-in-from-top-2">
+          <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20">
             <div className="flex items-center gap-2 mb-1 text-sm text-tertiary uppercase tracking-wider font-bold">
               <Shield size={14} />
               PQC Mode Configuration

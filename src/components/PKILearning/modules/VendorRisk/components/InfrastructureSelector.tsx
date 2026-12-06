@@ -87,9 +87,7 @@ export const InfrastructureSelector: React.FC = () => {
         <div className="p-4 rounded-full bg-muted/50 border border-border">
           <Package size={32} className="text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">
-          No infrastructure products selected
-        </h3>
+        <h3 className="type-block-title">No infrastructure products selected</h3>
         <p className="text-sm text-muted-foreground max-w-md">
           Visit the Migrate catalog to select the products that make up your infrastructure. Your
           selections will persist and be used to personalize the Vendor Scorecard and Supply Chain

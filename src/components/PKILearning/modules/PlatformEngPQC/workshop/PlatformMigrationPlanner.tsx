@@ -279,7 +279,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Platform Migration Planner</h3>
+        <h3 className="type-section-title mb-2">Platform Migration Planner</h3>
         <p className="text-sm text-muted-foreground">
           Six-phase migration runway covering the entire software delivery pipeline — from crypto
           asset inventory through root CA replacement, TLS key exchange, artifact signing, and
@@ -393,7 +393,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
               </div>
 
               {isExpanded && !isLocked && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   {/* Affected pipeline stages */}
                   <div>
                     <span className="text-xs font-bold text-muted-foreground">
@@ -483,13 +483,13 @@ export const PlatformMigrationPlanner: React.FC = () => {
         </Button>
 
         {showRollback && (
-          <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+          <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
             <p className="text-xs text-muted-foreground">
               Use this decision tree when a post-migration incident occurs. Follow the questions to
               identify the root cause and the correct rollback action.
             </p>
 
-            <div className="glass-panel p-4 space-y-4">
+            <div className="glass-panel-row p-4 space-y-4">
               {currentNode && (
                 <>
                   {currentNode.question ? (
