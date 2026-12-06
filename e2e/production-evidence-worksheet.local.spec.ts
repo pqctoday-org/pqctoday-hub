@@ -89,9 +89,9 @@ for (const [moduleId, firstRequirement, testedScope, evidenceIds] of cohorts) {
       }
 
       const checklist = page.getByTestId('production-capability-checklist')
-      const worksheet = checklist.locator('details')
+      const worksheet = checklist.locator('#production-evidence-worksheet')
       const openWorksheet = async () => {
-        await checklist.locator('summary').first().click()
+        await checklist.getByRole('button', { name: /Production Tool Capabilities/ }).click()
         await worksheet.getByText('Record evidence for your environment', { exact: true }).click()
       }
       await openWorksheet()
