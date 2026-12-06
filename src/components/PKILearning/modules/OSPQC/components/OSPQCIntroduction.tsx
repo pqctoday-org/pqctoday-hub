@@ -50,7 +50,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               {
                 label: 'System TLS Library (OpenSSL / GnuTLS / NSS)',
                 level: 'tls',
-                color: 'bg-secondary/10 text-secondary',
+                color: 'bg-secondary/10 text-tertiary-legible',
               },
               {
                 label: 'OS Crypto Framework (CNG / Security.framework / OpenSSL)',
