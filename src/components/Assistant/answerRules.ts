@@ -97,6 +97,8 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
 
   if (answer.state === 'direct') {
     direct = validDirect(answer.direct)
+    // a direct answer kept from before 6 Dec 2026 that was read from a revision record is not shown: resources only
+    if (direct && (isRevisionTag(direct.tag) || isRevisionTag(direct.evidence.tag))) direct = null
     downgraded = !direct
     if (downgraded && !note.includes(COPY.noDirect)) note = `${note} ${COPY.noDirect}`.trim()
     source = answer.source ?? null
