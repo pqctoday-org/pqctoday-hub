@@ -76,6 +76,11 @@ export const GanttDetailPopover = ({
           tag: `TL:${phase.title}`,
           typeLabel: 'Timeline phase',
           title: phase.title,
+          // The row's own change status, as the earlier pop-up's status badge showed it.
+          chips:
+            phase.status === 'New' || phase.status === 'Updated'
+              ? [{ family: 'freshness', word: phase.status }]
+              : undefined,
           summary: phase.description,
           facts: [
             { key: 'phase', label: 'Phase', value: phase.phase },

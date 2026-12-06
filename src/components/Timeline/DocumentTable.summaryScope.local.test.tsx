@@ -7,9 +7,16 @@ import type { GanttCountryData, TimelineEvent } from '@/types/timeline'
 vi.mock('@/data/timelineEnrichmentData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/data/timelineEnrichmentData')>()),
   timelineEnrichments: {
-    'Australia:Sample body — Shared title': { fixture: 'matching legacy enrichment' },
+    'Australia:Sample body — Shared title': {
+      fixture: 'matching legacy enrichment',
+      phaseClassification: 'Matched phase rationale',
+    },
   },
-  getTimelineEnrichment: () => ({ fixture: 'matching legacy enrichment' }),
+  // A field the Reading notes show, so the record's own notes can be seen in its details.
+  getTimelineEnrichment: () => ({
+    fixture: 'matching legacy enrichment',
+    phaseClassification: 'Matched phase rationale',
+  }),
   hasSubstantiveEnrichment: () => true,
 }))
 vi.mock('@/hooks/useRevisions', async (importOriginal) => ({
@@ -24,9 +31,6 @@ vi.mock('@/components/ui/ReviewedBadge', () => ({
 }))
 vi.mock('@/components/common/DocumentAnalysis', () => ({
   DocumentAnalysis: () => <div>Matched source analysis</div>,
-}))
-vi.mock('./TimelineAnalysisPanel', () => ({
-  TimelineAnalysisPanel: () => <div>Matched timeline analysis</div>,
 }))
 const event: TimelineEvent = {
   title: 'Shared title',
@@ -80,7 +84,9 @@ describe('Phase summaries cannot inherit source-event enrichment', () => {
       if (mode === 'table') expect(detail).toHaveAttribute('title', 'View details')
       fireEvent.click(detail)
       expect(screen.queryByText('Matched source analysis')).not.toBeInTheDocument()
-      expect(screen.queryByText('Matched timeline analysis')).not.toBeInTheDocument()
+      // The study notes (Reading notes) belong to a source record, not to a summary.
+      expect(screen.queryByText('Reading notes')).not.toBeInTheDocument()
+      expect(screen.queryByText('Matched phase rationale')).not.toBeInTheDocument()
     }
   )
   it.each(['cards', 'table'] as const)(
@@ -101,7 +107,11 @@ describe('Phase summaries cannot inherit source-event enrichment', () => {
         .at(-1)!
       fireEvent.click(detail)
       expect(screen.getByText('Matched source analysis')).toBeInTheDocument()
-      expect(screen.getByText('Matched timeline analysis')).toBeInTheDocument()
+      // The record's study notes, closed under Reading notes.
+      expect(screen.getByText('Reading notes')).toBeInTheDocument()
+      expect(screen.getByText('Phase rationale')).toBeInTheDocument()
+      // Closed, but the note's own text is in the record's details.
+      expect(screen.getByText('Matched phase rationale')).toBeInTheDocument()
     }
   )
 })
