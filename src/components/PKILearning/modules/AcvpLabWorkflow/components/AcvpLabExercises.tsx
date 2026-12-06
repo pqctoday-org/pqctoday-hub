@@ -39,7 +39,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
       <ReviewStatusNotice />
 
       <div className="glass-panel p-6">
-        <h2 className="mb-2 text-xl font-bold text-gradient">Guided Workshop Tasks</h2>
+        <h2 className="type-section-title mb-2">Guided Workshop Tasks</h2>
         <div className="space-y-3">
           {GUIDED.map((g) => (
             <div
@@ -65,7 +65,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
 
       <div className="glass-panel space-y-4 p-6">
         <div>
-          <h2 className="text-xl font-bold text-gradient">Check Your Understanding</h2>
+          <h2 className="type-section-title">Check Your Understanding</h2>
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {Object.keys(picked).length} of {CONCEPT_CHECKS.length} answered · {correct} correct
           </p>
