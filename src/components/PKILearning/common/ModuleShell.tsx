@@ -33,6 +33,7 @@ import {
   Chip,
   NextAction,
   CompletionLine,
+  LearningFrame,
   PageTabBar,
   ReadingPage,
   RecordList,
@@ -113,6 +114,20 @@ export interface WorkshopPart {
   /** optional CSWP.39 process badge rendered in the step header (default: none,
    *  so existing modules are unaffected) */
   cswp39Step?: string
+  /** R-Frame: the shared learning frame drawn under this step's result. Real text from this
+   *  step's own sample and checks, never boilerplate. Every Learn workshop step carries one
+   *  (grammar guard `workshopStepsWithoutFrame`). */
+  frame?: WorkshopFrame
+}
+
+/** The three R-Frame rows for one workshop step. */
+export interface WorkshopFrame {
+  /** What this step's sample or run actually establishes. */
+  shows: string
+  /** What it does not establish: a real boundary of this step. */
+  limits: string
+  /** A concrete check or setup step in the learner's own tools. */
+  withYourTools: string
 }
 
 /** Handlers the shell exposes to function slots so Learn/Exercises content can
@@ -332,6 +347,15 @@ function WorkshopStepperBody({
         />
         {/* eslint-disable-next-line react-hooks/refs */}
         {renderStep(currentPart, configKey, moveToStep)}
+        {parts[currentPart].frame ? (
+          <LearningFrame
+            key={`frame-${parts[currentPart].id}`}
+            className="mt-6"
+            shows={parts[currentPart].frame.shows}
+            limits={parts[currentPart].frame.limits}
+            withYourTools={parts[currentPart].frame.withYourTools}
+          />
+        ) : null}
         {/* Round 9, wave 2 — one question per step with feedback that names the
             concept (src/data/stepExercises.ts); nothing for steps without one. */}
         <StepExercise

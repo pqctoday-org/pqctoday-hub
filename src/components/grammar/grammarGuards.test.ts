@@ -24,6 +24,7 @@ import {
   recordViewerExports,
   sourceFiles,
   textGradientHeadingFindings,
+  workshopStepWithoutFrameFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -39,6 +40,7 @@ type Baseline = {
   handMadeDisclosures?: Record<string, number>
   boldHeadingText?: Record<string, number>
   headingsWithoutTypeStyle?: Record<string, number>
+  workshopStepsWithoutFrame?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -68,6 +70,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     const handMadeDisclosures: Record<string, number> = {}
     const boldHeadingText: Record<string, number> = {}
     const headingsWithoutTypeStyle: Record<string, number> = {}
+    const workshopStepsWithoutFrame: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
@@ -80,6 +83,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       const m = handMadeDisclosureFindings(f)
       const b = boldHeadingTextFindings(f)
       const w = headingWithoutTypeStyleFindings(f)
+      const fr = workshopStepWithoutFrameFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
       if (d.length) rawDetails[d[0].file] = d.length
@@ -91,6 +95,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       if (m.length) handMadeDisclosures[m[0].file] = m.length
       if (b.length) boldHeadingText[b[0].file] = b.length
       if (w.length) headingsWithoutTypeStyle[w[0].file] = w.length
+      if (fr.length) workshopStepsWithoutFrame[fr[0].file] = fr.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
       fs.writeFileSync(
@@ -108,6 +113,7 @@ describe('(a) no hard-coded colours or heading sizes', () => {
             handMadeDisclosures,
             boldHeadingText,
             headingsWithoutTypeStyle,
+            workshopStepsWithoutFrame,
           },
           null,
           2
@@ -186,6 +192,12 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         'h2 to h6 without a type-* class: give the heading a grammar type style (h1 is excluded)'
       ).toEqual([])
     }
+    if (base.workshopStepsWithoutFrame) {
+      expect(
+        over(workshopStepsWithoutFrame, base.workshopStepsWithoutFrame),
+        'a Learn workshop step without its learning frame added: give the WorkshopPart a frame (R-Frame)'
+      ).toEqual([])
+    }
   })
 
   it('catches what it should', () => {
@@ -201,6 +213,21 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       expect(animateClassFindings(tmp)).toHaveLength(1)
       expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
       expect(contentDialogFindings(tmp)).toHaveLength(1)
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
+  it('finds a Learn workshop step without its learning frame (R-Frame)', () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe_frame__.tsx')
+    fs.writeFileSync(
+      tmp,
+      `const PARTS: WorkshopPart[] = [\n  { id: 'no-frame', title: 'Step 1', description: 'd', icon: X },\n  { id: 'framed', title: 'Step 2', description: 'd', icon: X, frame: { shows: 's', limits: 'l', withYourTools: 'w' } },\n]\nconst other = [{ id: 'not-a-step' }]\n`
+    )
+    try {
+      const found = workshopStepWithoutFrameFindings(tmp)
+      expect(found).toHaveLength(1)
+      expect(found[0].text).toContain("'no-frame'")
     } finally {
       fs.unlinkSync(tmp)
     }

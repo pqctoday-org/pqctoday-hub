@@ -17,12 +17,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Source Coverage Mapper',
     description: 'Reuse the tools you already run; find the discovery blind spots.',
     icon: Layers,
+    frame: {
+      shows:
+        'Which assets in a fictional sample estate each discovery-tool combination would find, which stay hidden, the coverage per layer, and the one scanner that would add the most.',
+      limits:
+        "The estate and each tool's reach are a fixed teaching sample, not a measurement of real products. A real scanner's coverage depends on its version, its configuration and your access.",
+      withYourTools:
+        "List the discovery tools you already run, export each one's findings for one system, and count the assets that only one tool, or no tool, reports.",
+    },
   },
   {
     id: 'format-chooser',
     title: 'Step 2: Format Chooser',
     description: 'CycloneDX vs SPDX — pick the right BOM format for a CBOM.',
     icon: FileText,
+    frame: {
+      shows:
+        'The same sample asset written as a CycloneDX 1.7 crypto asset and as SPDX 3.0.1, side by side, and which fields have nowhere to go in SPDX.',
+      limits:
+        'It projects only the facts the fictional records name. It does not validate a real BOM against either schema, and it does not cover the format-neutral CBOM profiles still being written.',
+      withYourTools:
+        "Generate a CBOM for one of your own builds with your SBOM tool, then check it against the CycloneDX schema with the CycloneDX CLI's validate command.",
+    },
   },
   {
     id: 'cbom-verify',
@@ -30,12 +46,28 @@ const PARTS: WorkshopPart[] = [
     description:
       'Explore algorithm-name heuristics and identify the checks needed to assess an applicable policy.',
     icon: ShieldCheck,
+    frame: {
+      shows:
+        "How simple algorithm-name rules sort the sample estate's assets into pass, fail, unknown and out-of-scope results.",
+      limits:
+        'These are name-pattern rules over a fictional estate, not an OPA or Rego engine and not a compliance check. An "unknown" is a discovery gap, not a pass.',
+      withYourTools:
+        'Write one policy rule for your own CBOM in your policy engine, and test it against a component you know should fail before you trust a pass.',
+    },
   },
   {
     id: 'key-correlator',
     title: 'Step 4: Key Correlator',
     description: 'Collapse four artifacts into one logical key by SPKI fingerprint.',
     icon: Fingerprint,
+    frame: {
+      shows:
+        'How findings from several tools, each with its own identifier for the same key, collapse into logical keys through a content-derived SPKI fingerprint.',
+      limits:
+        "It covers only the sample's asymmetric keys. A fingerprint match is strong evidence, not proof; symmetric keys have no public half to fingerprint.",
+      withYourTools:
+        'For one key in your estate, compute the SPKI SHA-256 fingerprint (for example with openssl pkey -pubin -outform DER | openssl dgst -sha256) from each place it appears, and check that they match.',
+    },
   },
 ]
 

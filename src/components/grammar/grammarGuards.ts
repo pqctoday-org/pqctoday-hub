@@ -317,6 +317,39 @@ export function handMadeDisclosureFindings(file: string): Finding[] {
   return out
 }
 
+/** A Learn workshop step without its learning frame (R-Frame): an object in a `WorkshopPart[]` list with no `frame`. */
+export function workshopStepWithoutFrameFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.type &&
+      /\bWorkshopPart\b/.test(node.type.getText(sf)) &&
+      node.initializer &&
+      ts.isArrayLiteralExpression(node.initializer)
+    ) {
+      for (const el of node.initializer.elements) {
+        if (!ts.isObjectLiteralExpression(el)) continue
+        const has = el.properties.some((p) => p.name && p.name.getText(sf) === 'frame')
+        if (!has) {
+          const idProp = el.properties.find((p) => p.name && p.name.getText(sf) === 'id')
+          const { line } = sf.getLineAndCharacterOfPosition(el.getStart(sf))
+          out.push({
+            file: rel(file),
+            line: line + 1,
+            text: `workshop step ${idProp && ts.isPropertyAssignment(idProp) ? idProp.initializer.getText(sf) : '?'} has no frame`,
+          })
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
 /** Bold, heading-sized text on a span, div or p: a heading in disguise (use a heading element with a type style). */
 export function boldHeadingTextFindings(file: string): Finding[] {
   const sf = parseTsx(file)
