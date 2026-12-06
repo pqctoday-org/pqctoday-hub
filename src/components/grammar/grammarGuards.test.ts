@@ -11,14 +11,18 @@ import {
   GRAMMAR_DIR,
   SRC_ROOT,
   animateClassFindings,
+  boldHeadingTextFindings,
   colourFindings,
   contentDialogFindings,
   duplicateWindows,
+  handMadeDisclosureFindings,
   headingSizeFindings,
+  nestedGlassPanelFindings,
   nonGlossaryTooltipFindings,
   rawDetailsFindings,
   recordViewerExports,
   sourceFiles,
+  textGradientHeadingFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -29,6 +33,10 @@ type Baseline = {
   animateClasses?: Record<string, number>
   nonGlossaryTooltips?: Record<string, number>
   contentDialogs?: Record<string, number>
+  textGradientHeadings?: Record<string, number>
+  nestedGlassPanels?: Record<string, number>
+  handMadeDisclosures?: Record<string, number>
+  boldHeadingText?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -53,6 +61,10 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     const animateClasses: Record<string, number> = {}
     const nonGlossaryTooltips: Record<string, number> = {}
     const contentDialogs: Record<string, number> = {}
+    const textGradientHeadings: Record<string, number> = {}
+    const nestedGlassPanels: Record<string, number> = {}
+    const handMadeDisclosures: Record<string, number> = {}
+    const boldHeadingText: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
@@ -60,12 +72,20 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       const a = animateClassFindings(f)
       const t = nonGlossaryTooltipFindings(f)
       const dlg = contentDialogFindings(f)
+      const g = textGradientHeadingFindings(f)
+      const n = nestedGlassPanelFindings(f)
+      const m = handMadeDisclosureFindings(f)
+      const b = boldHeadingTextFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
       if (d.length) rawDetails[d[0].file] = d.length
       if (a.length) animateClasses[a[0].file] = a.length
       if (t.length) nonGlossaryTooltips[t[0].file] = t.length
       if (dlg.length) contentDialogs[dlg[0].file] = dlg.length
+      if (g.length) textGradientHeadings[g[0].file] = g.length
+      if (n.length) nestedGlassPanels[n[0].file] = n.length
+      if (m.length) handMadeDisclosures[m[0].file] = m.length
+      if (b.length) boldHeadingText[b[0].file] = b.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
       fs.writeFileSync(
@@ -78,6 +98,10 @@ describe('(a) no hard-coded colours or heading sizes', () => {
             animateClasses,
             nonGlossaryTooltips,
             contentDialogs,
+            textGradientHeadings,
+            nestedGlassPanels,
+            handMadeDisclosures,
+            boldHeadingText,
           },
           null,
           2
@@ -121,6 +145,30 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         'role="dialog" added outside the grammar (G3: dialogs confirm actions only)'
       ).toEqual([])
     }
+    if (base.textGradientHeadings) {
+      expect(
+        over(textGradientHeadings, base.textGradientHeadings),
+        'text-gradient on a heading added outside the grammar: the gradient is for the page title part'
+      ).toEqual([])
+    }
+    if (base.nestedGlassPanels) {
+      expect(
+        over(nestedGlassPanels, base.nestedGlassPanels),
+        'glass-panel inside glass-panel added: one card level only (R-Density)'
+      ).toEqual([])
+    }
+    if (base.handMadeDisclosures) {
+      expect(
+        over(handMadeDisclosures, base.handMadeDisclosures),
+        'hand-made disclosure (aria-expanded + chevron) added: use Expander or ClosedSection (R-Depth)'
+      ).toEqual([])
+    }
+    if (base.boldHeadingText) {
+      expect(
+        over(boldHeadingText, base.boldHeadingText),
+        'bold heading-size text on a span, div or p added: use a heading element with a type style'
+      ).toEqual([])
+    }
   })
 
   it('catches what it should', () => {
@@ -136,6 +184,32 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       expect(animateClassFindings(tmp)).toHaveLength(1)
       expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
       expect(contentDialogFindings(tmp)).toHaveLength(1)
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
+  it('catches the 4.232 guards: gradient headings, nested panels, hand-made disclosures, bold heading text', () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe2__.tsx')
+    fs.writeFileSync(
+      tmp,
+      `export const A = () => (
+  <div className="glass-panel">
+    <h2 className="text-gradient">x</h2>
+    <div className="glass-panel p-2"><span className="text-lg font-bold">fake heading</span></div>
+    <button aria-expanded={open}><ChevronDown /></button>
+    <button aria-expanded={open}>no chevron here</button>
+    <p className="glass-panel-flat">ok</p>
+    <span className="text-sm font-bold">small bold is fine</span>
+  </div>
+)
+`
+    )
+    try {
+      expect(textGradientHeadingFindings(tmp)).toHaveLength(1)
+      expect(nestedGlassPanelFindings(tmp)).toHaveLength(1)
+      expect(handMadeDisclosureFindings(tmp)).toHaveLength(1)
+      expect(boldHeadingTextFindings(tmp)).toHaveLength(1)
     } finally {
       fs.unlinkSync(tmp)
     }
