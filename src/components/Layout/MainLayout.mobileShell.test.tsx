@@ -59,6 +59,7 @@ describe('MainLayout — mobile UX layer isolation (Rule 1)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     usePersonaStore.getState().setPersona(null)
     usePersonaStore.setState({ hasSkippedPersonalization: false, hasSeenPersonaPicker: false })
+    useDisclaimerStore.getState().resetForTesting()
   })
 
   it('flag off: renders the legacy mobile nav row, not the new mobile header/bottom bar', async () => {
