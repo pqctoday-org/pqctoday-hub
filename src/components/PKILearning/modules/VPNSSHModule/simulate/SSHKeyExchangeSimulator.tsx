@@ -138,9 +138,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     </span>
                   </div>
                   {isCurrent && (
-                    <p className="text-[10px] text-muted-foreground mt-1 animate-fade-in">
-                      {step.description}
-                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{step.description}</p>
                   )}
                 </div>
               </div>

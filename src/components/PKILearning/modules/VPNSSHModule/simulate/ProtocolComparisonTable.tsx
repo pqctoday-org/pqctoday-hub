@@ -349,7 +349,7 @@ export const ProtocolComparisonTable: React.FC = () => {
           {showFeatures ? 'Hide' : 'Show'} Feature Comparison
         </Button>
         {showFeatures && (
-          <div className="overflow-x-auto animate-fade-in">
+          <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border">
