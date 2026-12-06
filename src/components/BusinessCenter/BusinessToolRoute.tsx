@@ -479,6 +479,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                     {Comp && (
                       <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
                         <Comp
+                          hideHeader
                           initialModelInput={initialModelInput}
                           initialAssumptions={initialAssumptions}
                           initialTier={initialTier}

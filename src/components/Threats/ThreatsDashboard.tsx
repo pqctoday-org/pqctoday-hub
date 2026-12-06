@@ -1921,6 +1921,7 @@ export const ThreatsDashboard: React.FC<{
       title="At a glance"
       hideTitle={false}
       aside={`${threatsData.length.toLocaleString('en-GB')} threats in the knowledge file`}
+      phoneLayout="two-column-actions"
       tiles={glanceTiles}
     />
   )

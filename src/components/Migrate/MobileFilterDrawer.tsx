@@ -94,7 +94,9 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
               </div>
 
               {/* Scrollable Content */}
-              <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-6">{filterContent}</div>
+              <div className="p-6 overflow-y-auto flex-1">
+                <div className="flex flex-col gap-6 pb-2">{filterContent}</div>
+              </div>
 
               {/* Footer Actions */}
               <div className="p-6 border-t border-border/50 bg-muted/20 flex gap-4">
