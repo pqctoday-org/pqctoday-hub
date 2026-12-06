@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { Layers, Shield, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CLOUD_WORKLOAD_SURFACES, type ControlOwner } from '../data/cloudPqcData'
@@ -68,33 +69,33 @@ export const CloudEstateMapper: React.FC = () => {
       </div>
 
       {/* Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">In-Scope Surfaces</p>
-          <p className="text-2xl font-bold text-foreground mt-1">{inEstateSurfaces.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {customerOrSharedCount} customer/shared · {providerCount} provider-controlled
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">High HNDL Urgency</p>
-          <p className="text-2xl font-bold text-status-error mt-1">{highHndlCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Surfaces carrying long-lived confidentiality assets
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">Actionable Split</p>
-          <p className="text-sm font-semibold text-foreground mt-1">
-            {customerOrSharedCount > 0
-              ? 'Direct TLS/KMS config required'
-              : 'Vendor evidence scope only'}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Provider-controlled layers still require verification evidence
-          </p>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary"
+        columns={3}
+        tiles={[
+          {
+            id: 'inscope',
+            label: 'In-Scope Surfaces',
+            value: String(inEstateSurfaces.length),
+            hint: `${customerOrSharedCount} customer/shared · ${providerCount} provider-controlled`,
+          },
+          {
+            id: 'hndl',
+            label: 'High HNDL Urgency',
+            value: String(highHndlCount),
+            hint: 'Surfaces carrying long-lived confidentiality assets',
+          },
+          {
+            id: 'split',
+            label: 'Actionable Split',
+            value:
+              customerOrSharedCount > 0
+                ? 'Direct TLS/KMS config required'
+                : 'Vendor evidence scope only',
+            hint: 'Provider-controlled layers still require verification evidence',
+          },
+        ]}
+      />
 
       {/* Owner Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
