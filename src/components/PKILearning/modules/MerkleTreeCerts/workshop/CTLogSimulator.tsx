@@ -461,9 +461,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       {/* Issued cert list */}
       {issuedCerts.length > 0 && (
         <div>
-          <h4 className="text-xs font-bold text-foreground mb-2">
-            Batch Contents ({issuedCerts.length} certs)
-          </h4>
+          <h4 className="type-eyebrow mb-2">Batch Contents ({issuedCerts.length} certs)</h4>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {issuedCerts.map((cert, idx) => {
               const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
@@ -628,9 +626,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-1">
-          Consistency Proof — Log Grew Append-Only
-        </h4>
+        <h4 className="type-block-title mb-1">Consistency Proof — Log Grew Append-Only</h4>
         <p className="text-xs text-muted-foreground">
           The trees here are the unpadded RFC 9162 trees an issuance log uses, so any two sizes can
           be compared, for example 5 and 9 entries.
@@ -1009,9 +1005,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-1">
-          Misissuance Audit — Detect Tampered Certificates
-        </h4>
+        <h4 className="type-block-title mb-1">Misissuance Audit — Detect Tampered Certificates</h4>
         <p className="text-xs text-muted-foreground">
           Recompute the sample root to check whether these contents match the published batch.
           Editing a certificate changes that comparison. The original signature can still be valid
@@ -1759,7 +1753,7 @@ export const CTLogSimulator: React.FC = () => {
       />
 
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Issuance Log Simulator</h3>
+        <h3 className="type-block-title mb-2">Issuance Log Simulator</h3>
         <p className="text-sm text-muted-foreground">
           In MTC the CA runs its own issuance log: it certifies a certificate by appending it to the
           log. Here the CA signs checkpoints and subtrees with real {caAlgo} signatures via

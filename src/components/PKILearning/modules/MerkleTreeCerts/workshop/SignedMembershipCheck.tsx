@@ -87,7 +87,7 @@ export function SignedMembershipCheck({
       aria-labelledby={`${selectId}-heading`}
       className="space-y-3 rounded-lg border border-border p-4"
     >
-      <h4 id={`${selectId}-heading`} className="text-sm font-bold text-foreground">
+      <h4 id={`${selectId}-heading`} className="type-block-title">
         Verify a certificate against its signed subtree
       </h4>
       <p className="text-xs text-muted-foreground">

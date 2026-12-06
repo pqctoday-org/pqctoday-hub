@@ -323,7 +323,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Step-by-Step Proof Verification</h3>
+        <h3 className="type-block-title mb-2">Step-by-Step Proof Verification</h3>
         <p className="text-sm text-muted-foreground">
           Watch how an inclusion proof is verified by recomputing hashes from the leaf to the root.
           Click any hex character in the sibling hashes to tamper with it, then verify to see how
@@ -468,7 +468,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
           {/* Proof info */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-sm font-bold text-foreground">
+              <h4 className="type-block-title">
                 Proof for Cert {(selectedLeaf ?? 0) + 1} (
                 {PROOF_VERIFIER_CERTS[selectedLeaf ?? 0]?.subject})
               </h4>
@@ -559,7 +559,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-2">
                 <TreePine size={14} className="text-primary" />
-                <h4 className="text-sm font-bold text-foreground">Authentication Path in Tree</h4>
+                <h4 className="type-block-title">Authentication Path in Tree</h4>
               </div>
               <p className="text-[10px] text-muted-foreground mb-3">
                 Cert {(selectedLeaf ?? 0) + 1} is the selected leaf. The highlighted siblings are
@@ -756,7 +756,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
           {/* Step-by-step visualization */}
           {(currentStep >= 0 || verificationResult) && displayProof && (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h4 className="text-sm font-bold text-foreground mb-3">Verification Steps</h4>
+              <h4 className="type-block-title mb-3">Verification Steps</h4>
 
               {/* Steps */}
               <div className="space-y-2">

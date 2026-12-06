@@ -80,9 +80,7 @@ export const SizeComparison: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          TLS Authentication Components: Traditional vs MTC
-        </h3>
+        <h3 className="type-block-title mb-2">TLS Authentication Components: Traditional vs MTC</h3>
         <p className="text-sm text-muted-foreground">
           Compare the authentication data a TLS server sends: a traditional leaf-plus-intermediate
           X.509 chain (the root is already in the client&apos;s trust store) versus a Merkle Tree
@@ -135,7 +133,7 @@ export const SizeComparison: React.FC = () => {
         ).map((cfg) => (
           <div key={cfg.key} className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-              <h4 className="text-sm font-bold text-foreground">{cfg.title}</h4>
+              <h4 className="type-block-title">{cfg.title}</h4>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-mono text-foreground">
                   {formatBatchSize(cfg.batch)} certs
@@ -209,7 +207,7 @@ export const SizeComparison: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Traditional */}
         <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
-          <h4 className="text-sm font-bold text-destructive mb-3">Traditional X.509 Chain</h4>
+          <h4 className="type-block-title text-destructive mb-3">Traditional X.509 Chain</h4>
           <div className="space-y-2">
             {breakdown.traditional.map((item, i) => (
               <div key={i}>
@@ -238,7 +236,7 @@ export const SizeComparison: React.FC = () => {
 
         {/* Standalone MTC */}
         <div className="bg-success/5 rounded-lg p-4 border border-success/20">
-          <h4 className="text-sm font-bold text-success mb-3">Standalone MTC</h4>
+          <h4 className="type-block-title text-success mb-3">Standalone MTC</h4>
           <p className="text-[10px] text-muted-foreground mb-2">
             Carries {STANDALONE_COSIGNATURE_COUNT} CA cosignature (the minimum; the draft leaves the
             number to relying-party policy) — works without predistributed state.
@@ -326,7 +324,7 @@ export const SizeComparison: React.FC = () => {
 
       {/* All algorithms comparison chart */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           <BarChart3 size={14} className="inline mr-1" />
           All Algorithms — Handshake Size Comparison
         </h4>
@@ -423,7 +421,7 @@ export const SizeComparison: React.FC = () => {
 
       {/* Summary table */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-        <h4 className="text-sm font-bold text-foreground mb-3">Detailed Summary</h4>
+        <h4 className="type-block-title mb-3">Detailed Summary</h4>
         <table className="w-full text-xs">
           <thead>
             <tr className="text-muted-foreground border-b border-border">
