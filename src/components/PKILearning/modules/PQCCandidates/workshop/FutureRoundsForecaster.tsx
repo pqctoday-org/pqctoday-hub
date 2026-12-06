@@ -52,9 +52,9 @@ export const FutureRoundsForecaster: React.FC = () => {
         <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Standardisation cadence
         </h3>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {PHASES.map((p) => (
-            <div key={p.id}>
+            <div key={p.id} className="py-2 first:pt-0 last:pb-0">
               <div className="text-sm font-semibold text-foreground mb-1">{p.label}</div>
               <p className="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
             </div>
@@ -106,9 +106,12 @@ export const FutureRoundsForecaster: React.FC = () => {
           (Classic McEliece, FrodoKEM), and casualties of cryptanalysis (SIKE). Our expectation:
           signatures will show the same shape.
         </p>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {KEM_HISTORY.map((entry) => (
-            <div key={entry.name} className="flex items-start gap-3 flex-wrap">
+            <div
+              key={entry.name}
+              className="flex items-start gap-3 flex-wrap py-2 first:pt-0 last:pb-0"
+            >
               <div className="flex-1 min-w-[200px]">
                 <div className="text-sm font-semibold text-foreground">
                   {entry.name}{' '}

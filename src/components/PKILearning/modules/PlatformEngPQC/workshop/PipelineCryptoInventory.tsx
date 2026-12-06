@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
-import { StatTiles } from '@/components/grammar'
-import { ChevronDown, ChevronUp, AlertTriangle, ShieldCheck } from 'lucide-react'
+import { StatTiles, AccordionGroup } from '@/components/grammar'
+import { AlertTriangle, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import {
@@ -12,7 +12,6 @@ import {
   type HNDLExposure,
   type MigrationPriority,
 } from '../data/platformEngConstants'
-import { Button } from '@/components/ui/button'
 
 type HNDLFilter = 'All' | HNDLExposure
 type PriorityFilter = 'All' | MigrationPriority
@@ -57,13 +56,9 @@ export const PipelineCryptoInventory: React.FC = () => {
     }
   }, [filteredStages])
 
-  const toggleStage = useCallback((id: string) => {
-    setExpandedStage((prev) => (prev === id ? null : id))
+  const onStageChange = useCallback((id: string | null) => {
+    setExpandedStage(id)
     setExpandedAsset(null)
-  }, [])
-
-  const toggleAsset = useCallback((id: string) => {
-    setExpandedAsset((prev) => (prev === id ? null : id))
   }, [])
 
   return (
@@ -115,50 +110,44 @@ export const PipelineCryptoInventory: React.FC = () => {
 
       {/* Pipeline Stages */}
       <div className="space-y-2">
-        {filteredStages.map((stage, idx) => {
-          const isExpanded = expandedStage === stage.id
-          return (
-            <div key={stage.id} className="glass-panel overflow-hidden">
-              {/* Stage Header */}
-              <Button
-                variant="ghost"
-                onClick={() => toggleStage(stage.id)}
-                className="w-full text-left p-4 flex items-center gap-3 max-md:min-h-touch"
-              >
-                <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary shrink-0">
-                  {idx + 1}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-foreground">{stage.label}</span>
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[stage.hndlExposure]}`}
-                    >
-                      HNDL: {HNDL_LABELS[stage.hndlExposure]}
+        {filteredStages.length > 0 && (
+          <AccordionGroup
+            title="Pipeline stages"
+            hideTitle
+            openId={expandedStage}
+            onOpenChange={onStageChange}
+            items={filteredStages.map((stage, idx) => ({
+              id: stage.id,
+              title: (
+                <span className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-xs font-bold text-primary">
+                    {idx + 1}
+                  </span>
+                  <span className="block min-w-0 flex-1">
+                    <span className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-foreground">{stage.label}</span>
+                      <span
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[stage.hndlExposure]}`}
+                      >
+                        HNDL: {HNDL_LABELS[stage.hndlExposure]}
+                      </span>
+                      <span
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[stage.migrationPriority]}`}
+                      >
+                        {stage.migrationPriority.toUpperCase()}
+                      </span>
                     </span>
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[stage.migrationPriority]}`}
-                    >
-                      {stage.migrationPriority.toUpperCase()}
+                    <span className="block truncate text-xs font-normal text-muted-foreground">
+                      {stage.description}
                     </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">{stage.description}</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs text-muted-foreground hidden sm:block">
+                  </span>
+                  <span className="hidden shrink-0 text-xs font-normal text-muted-foreground sm:block">
                     {stage.cryptoAssets.length} asset{stage.cryptoAssets.length !== 1 ? 's' : ''}
                   </span>
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {/* Stage Expanded */}
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3">
+                </span>
+              ),
+              content: (
+                <div className="px-4 pb-4 pt-4 space-y-3">
                   {/* Tools used in this stage */}
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     <span className="text-xs text-muted-foreground font-medium">Tools:</span>
@@ -173,82 +162,69 @@ export const PipelineCryptoInventory: React.FC = () => {
                   </div>
 
                   {/* Crypto Assets */}
-                  {stage.cryptoAssets.map((asset) => {
-                    const isAssetExpanded = expandedAsset === asset.id
-                    return (
-                      <div
-                        key={asset.id}
-                        className="bg-muted/30 rounded-lg border border-border overflow-hidden"
-                      >
-                        <Button
-                          variant="ghost"
-                          onClick={() => toggleAsset(asset.id)}
-                          className="w-full text-left p-3 flex items-center gap-3 max-md:min-h-touch"
-                        >
-                          <div className="flex-1 min-w-0">
-                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                              <span className="text-xs font-bold text-foreground">
-                                {asset.name}
+                  <AccordionGroup
+                    title="Crypto assets"
+                    hideTitle
+                    openId={expandedAsset}
+                    onOpenChange={setExpandedAsset}
+                    items={stage.cryptoAssets.map((asset) => ({
+                      id: asset.id,
+                      title: (
+                        <span className="block min-w-0">
+                          <span className="mb-1 flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold text-foreground">{asset.name}</span>
+                            {asset.quantumVulnerable && (
+                              <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold">
+                                QUANTUM-VULNERABLE
                               </span>
-                              {asset.quantumVulnerable && (
-                                <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold">
-                                  QUANTUM-VULNERABLE
-                                </span>
-                              )}
-                              <span
-                                className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[asset.hndlRisk]}`}
-                              >
-                                HNDL: {HNDL_LABELS[asset.hndlRisk]}
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap gap-3 type-small text-muted-foreground">
-                              <span>
-                                Algorithm:{' '}
-                                <span className="font-mono text-foreground">
-                                  {ALGORITHM_LABELS[asset.algorithm]} {asset.keySize}
-                                </span>
-                              </span>
-                              <span>
-                                Exposure:{' '}
-                                <span className="text-foreground">{asset.exposureWindow}</span>
-                              </span>
-                            </div>
-                          </div>
-                          {isAssetExpanded ? (
-                            <ChevronUp size={14} className="text-muted-foreground shrink-0" />
-                          ) : (
-                            <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-                          )}
-                        </Button>
-
-                        {isAssetExpanded && (
-                          <div className="px-3 pb-3 border-t border-border pt-3 space-y-2">
-                            {asset.notes && (
-                              <p className="text-xs text-muted-foreground">{asset.notes}</p>
                             )}
-                            <div className="bg-status-success/10 rounded p-3 border border-status-success/20">
-                              <div className="flex items-center gap-1 mb-1">
-                                <ShieldCheck size={12} className="text-status-success" />
-                                <span className="text-xs font-bold text-foreground">
-                                  PQC Replacement
-                                </span>
-                              </div>
-                              <p className="text-xs text-muted-foreground">
-                                <span className="font-mono text-status-success">
-                                  {asset.pqcReplacement}
-                                </span>
-                              </p>
+                            <span
+                              className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[asset.hndlRisk]}`}
+                            >
+                              HNDL: {HNDL_LABELS[asset.hndlRisk]}
+                            </span>
+                          </span>
+                          <span className="flex flex-wrap gap-3 type-small font-normal text-muted-foreground">
+                            <span>
+                              Algorithm:{' '}
+                              <span className="font-mono text-foreground">
+                                {ALGORITHM_LABELS[asset.algorithm]} {asset.keySize}
+                              </span>
+                            </span>
+                            <span>
+                              Exposure:{' '}
+                              <span className="text-foreground">{asset.exposureWindow}</span>
+                            </span>
+                          </span>
+                        </span>
+                      ),
+                      content: (
+                        <div className="px-3 pb-3 pt-3 space-y-2">
+                          {asset.notes && (
+                            <p className="text-xs text-muted-foreground">{asset.notes}</p>
+                          )}
+                          <div className="bg-status-success/10 rounded p-3 border border-status-success/20">
+                            <div className="flex items-center gap-1 mb-1">
+                              <ShieldCheck size={12} className="text-status-success" />
+                              <span className="text-xs font-bold text-foreground">
+                                PQC Replacement
+                              </span>
                             </div>
+                            <p className="text-xs text-muted-foreground">
+                              <span className="font-mono text-status-success">
+                                {asset.pqcReplacement}
+                              </span>
+                            </p>
                           </div>
-                        )}
-                      </div>
-                    )
-                  })}
+                        </div>
+                      ),
+                    }))}
+                  />
                 </div>
-              )}
-            </div>
-          )
-        })}
+              ),
+            }))}
+          />
+        )}
 
         {filteredStages.length === 0 && (
           <div className="glass-panel p-8 text-center">

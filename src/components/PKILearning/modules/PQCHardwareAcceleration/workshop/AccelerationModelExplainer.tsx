@@ -87,7 +87,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
           </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-card/40 p-4 overflow-hidden">
+        <div className="overflow-hidden">
           <ModelVisual id={model.id} />
         </div>
 
@@ -112,7 +112,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         {model.id === 'gpu' && <GpuFitExample />}
         {(model.id === 'npu' || model.id === 'fpga') && <KernelFitExamples />}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-md border border-border bg-card/40 p-3">
+          <div className="border-l-2 border-border pl-3">
             <div className="type-eyebrow text-muted-foreground mb-1">Examples</div>
             <p className="text-xs text-foreground/85 leading-snug">{model.examples}</p>
           </div>

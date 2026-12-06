@@ -3,21 +3,10 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
-import {
-  ShieldX,
-  Container,
-  FileCode,
-  Shield,
-  Activity,
-  Map,
-  AlertTriangle,
-  ArrowRight,
-  Brain,
-  GitBranch,
-} from 'lucide-react'
+import { ArrowRight, Brain } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { ClosedSection } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
@@ -26,34 +15,22 @@ import { INTEGRATION_DELIVERY_SECTION } from '../data/integrationDeliverySection
 // ── Local CollapsibleSection ──────────────────────────────────────────────────
 
 interface CollapsibleSectionProps {
+  id: string
   title: string
-  icon: React.ReactNode
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
   title,
-  icon,
   defaultOpen = false,
   children,
-}) => {
-  return (
-    <section className="glass-panel px-6 py-2">
-      <Expander
-        defaultOpen={defaultOpen}
-        title={
-          <span className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-primary/10">{icon}</span>
-            <span className="type-section-title">{title}</span>
-          </span>
-        }
-      >
-        <div className="space-y-4 pt-2">{children}</div>
-      </Expander>
-    </section>
-  )
-}
+}) => (
+  <ClosedSection id={id} title={title} defaultOpen={defaultOpen}>
+    <div className="space-y-4">{children}</div>
+  </ClosedSection>
+)
 
 // ── Introduction Component ────────────────────────────────────────────────────
 
@@ -69,8 +46,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 1: Quantum Threats to Platform Cryptography */}
       <div data-section-id="quantum-threats-platform" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-quantum-threats-platform"
           title="1. Quantum Threats to Platform Cryptography"
-          icon={<ShieldX size={20} className="text-primary" />}
           defaultOpen
         >
           <p className="text-muted-foreground">
@@ -140,8 +117,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 2: Crypto Asset Discovery in CI/CD Pipelines */}
       <div data-section-id="crypto-asset-discovery" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-crypto-asset-discovery"
           title="2. Crypto Asset Discovery in CI/CD Pipelines"
-          icon={<Map size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Before migration, you must know <em>what</em> to migrate. CI/CD pipelines embed
@@ -213,8 +190,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 3: Container & Artifact Signing */}
       <div data-section-id="container-signing" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-container-signing"
           title="3. Container &amp; Artifact Signing: ECDSA → ML-DSA"
-          icon={<Container size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Container image signatures anchor the entire supply chain trust model. If the signing
@@ -309,8 +286,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 4: IaC Crypto Configuration */}
       <div data-section-id="iac-crypto-config" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-iac-crypto-config"
           title="4. IaC Crypto Configuration &amp; Quantum-Vulnerable Defaults"
-          icon={<FileCode size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Infrastructure-as-Code tools bake classical cryptography into defaults that persist for
@@ -367,8 +344,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 5: Policy Enforcement */}
       <div data-section-id="policy-enforcement" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-policy-enforcement"
           title="5. Policy Enforcement for Algorithm Agility"
-          icon={<Shield size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Policy-as-Code ensures that quantum-vulnerable algorithm choices are caught at admission
@@ -421,8 +398,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 6: Monitoring Cryptographic Posture */}
       <div data-section-id="monitoring-posture" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-monitoring-posture"
           title="6. Monitoring Cryptographic Posture"
-          icon={<Activity size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             Continuous monitoring can help detect algorithm drift when the required observations are
@@ -495,8 +472,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 7: Migration Runway */}
       <div data-section-id="migration-runway" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-migration-runway"
           title="7. Migration Runway, Rollback &amp; Cut-Over Planning"
-          icon={<AlertTriangle size={20} className="text-primary" />}
         >
           <p className="text-muted-foreground">
             A phased migration protects against rollback failures and ensures compatibility with
@@ -577,8 +554,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* Section 8: Secure software delivery during the PQC transition */}
       <div data-section-id="secure-software-delivery" className="scroll-mt-20">
         <CollapsibleSection
+          id="pe-intro-secure-software-delivery"
           title={`8. ${SECURE_DELIVERY_SECTION.title}`}
-          icon={<FileCode size={20} className="text-primary" />}
         >
           <SourcedSectionBody section={SECURE_DELIVERY_SECTION} />
         </CollapsibleSection>
@@ -586,7 +563,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       <div data-section-id="continuous-integration-delivery" className="scroll-mt-20">
         <CollapsibleSection
-          icon={<GitBranch size={24} className="text-primary" />}
+          id="pe-intro-continuous-integration-delivery"
           title={`9. ${INTEGRATION_DELIVERY_SECTION.title}`}
         >
           <SourcedSectionBody section={INTEGRATION_DELIVERY_SECTION} />

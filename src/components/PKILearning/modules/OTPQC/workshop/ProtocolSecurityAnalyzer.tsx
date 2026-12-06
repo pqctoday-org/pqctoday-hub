@@ -162,7 +162,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
             <label
               key={protocol.id}
               aria-label={`Select ${protocol.name}`}
-              className={`glass-panel p-4 cursor-pointer transition-all ${
+              className={`glass-panel p-4 cursor-pointer transition-all max-md:min-h-touch ${
                 isSelected ? 'ring-2 ring-primary' : 'hover:border-primary/50'
               }`}
             >

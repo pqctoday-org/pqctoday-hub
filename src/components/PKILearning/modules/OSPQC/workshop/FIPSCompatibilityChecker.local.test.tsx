@@ -16,7 +16,7 @@ function rowFor(osName: string): HTMLElement {
 }
 
 function expandCard(osName: string) {
-  const title = screen.getAllByText(osName).find((el) => el.tagName === 'DIV')
+  const title = screen.getAllByText(osName).find((el) => el.closest('button') !== null)
   expect(title).toBeDefined()
   fireEvent.click(title!.closest('button') as HTMLButtonElement)
 }

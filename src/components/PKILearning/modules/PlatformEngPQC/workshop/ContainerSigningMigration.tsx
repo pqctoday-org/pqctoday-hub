@@ -135,8 +135,8 @@ export const ContainerSigningMigration: React.FC = () => {
   }
 
   const renderToolSummary = (tool: (typeof SIGNING_TOOLS)[0]): React.ReactNode => (
-    <div className="flex-1 min-w-0">
-      <div className="flex flex-wrap items-center gap-2 mb-1">
+    <span className="block min-w-0 flex-1">
+      <span className="mb-1 flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold text-foreground">{tool.name}</span>
         <span className="text-xs text-muted-foreground">{tool.vendor}</span>
         <span
@@ -149,9 +149,11 @@ export const ContainerSigningMigration: React.FC = () => {
             Transparency Log
           </span>
         )}
-      </div>
-      <p className="text-xs text-muted-foreground truncate">{tool.description}</p>
-    </div>
+      </span>
+      <span className="block truncate text-xs font-normal text-muted-foreground">
+        {tool.description}
+      </span>
+    </span>
   )
 
   return (
@@ -217,6 +219,7 @@ export const ContainerSigningMigration: React.FC = () => {
       ) : (
         <AccordionGroup
           title="Signing tools"
+          hideTitle
           openId={expandedId}
           onOpenChange={setExpandedId}
           mountClosed={false}

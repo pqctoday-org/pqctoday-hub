@@ -444,7 +444,6 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
                   variant="ghost"
                   onClick={() => removeEntry(entry.id)}
                   className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-status-error transition-colors max-md:min-h-touch max-md:min-w-touch"
-                  title="Remove entry"
                   aria-label={`Remove entry ${idx + 1}`}
                 >
                   <Trash2 size={14} />

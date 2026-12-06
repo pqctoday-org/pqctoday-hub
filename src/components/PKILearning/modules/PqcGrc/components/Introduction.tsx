@@ -145,9 +145,9 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           Operational tolerances (program language)
         </div>
         <IllustrativeTemplate />
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {RISK_TOLERANCES.map((t) => (
-            <div key={t.id} className="space-y-1.5">
+            <div key={t.id} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
               <div className="text-sm font-medium text-foreground">{t.dimension}</div>
               <p className="text-xs text-muted-foreground mt-0.5">{t.statement}</p>
               {t.target && <p className="type-small text-primary/80 mt-1">{t.target}</p>}

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { AccordionGroup } from '@/components/grammar'
-import { StatTiles } from '@/components/grammar'
+import { AccordionGroup, Expander, StatTiles } from '@/components/grammar'
 import { ShieldCheck, ShieldX, AlertTriangle, CheckCircle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { POLICY_RULES, SLSA_LEVEL_LABELS, SLSA_LEVEL_REQUIREMENTS } from '../data/policyRulesData'
@@ -50,7 +49,6 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
   const [engineFilter, setEngineFilter] = useState<EngineFilter>('All')
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('All')
   const [expandedId, setExpandedId] = useState<string | null>('opa-cert-algo')
-  const [showSlsa, setShowSlsa] = useState(false)
   const [selectedSlsaLevel, setSelectedSlsaLevel] = useState<1 | 2 | 3>(3)
 
   const filtered = useMemo(() => {
@@ -116,18 +114,11 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
           defaultIcon={<AlertTriangle size={16} className="text-status-warning" />}
           noContainer
         />
-        <Button
-          variant="ghost"
-          onClick={() => setShowSlsa((prev) => !prev)}
-          className="ml-auto text-xs text-primary underline underline-offset-2 hover:opacity-80 max-md:min-h-touch"
-        >
-          {showSlsa ? 'Hide' : 'Show'} SLSA Level Reference
-        </Button>
       </div>
 
       {/* SLSA Level Reference */}
-      {showSlsa && (
-        <div className="glass-panel p-4 space-y-4">
+      <Expander title="SLSA Level Reference">
+        <div className="space-y-4 pt-2">
           <h4 className="type-block-title">SLSA Build Levels and Post-Quantum Cryptography</h4>
           <div className="flex gap-2 flex-wrap">
             {SLSA_LEVELS.map((level) => (
@@ -162,7 +153,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
             post-quantum-ready provenance, not a SLSA requirement.
           </p>
         </div>
-      )}
+      </Expander>
 
       {/* Policy Cards */}
       <div className="space-y-2">
@@ -174,17 +165,17 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
             return {
               id: rule.id,
               title: (
-                <div className="flex flex-1 items-start gap-3 text-left">
+                <span className="flex flex-1 items-start gap-3 text-left">
                   {' '}
-                  <div className="shrink-0">
+                  <span className="block shrink-0">
                     {rule.severity === 'error' ? (
                       <ShieldX size={18} className="text-status-error" />
                     ) : (
                       <AlertTriangle size={18} className="text-status-warning" />
                     )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                  </span>
+                  <span className="block min-w-0 flex-1">
+                    <span className="mb-1 flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-foreground">{rule.name}</span>
                       <span
                         className={`type-small px-1.5 py-0.5 rounded border font-bold ${ENGINE_COLORS[rule.engine]}`}
@@ -205,15 +196,15 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                           SLSA L{rule.slsaLevel}
                         </span>
                       )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1 type-small text-muted-foreground">
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1 type-small font-normal text-muted-foreground">
                       <span>
                         Target:{' '}
                         <span className="font-mono text-foreground">{rule.targetResource}</span>
                       </span>
-                    </div>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </span>
               ),
               content: (
                 <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">

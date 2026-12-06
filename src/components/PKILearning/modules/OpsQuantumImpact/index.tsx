@@ -100,7 +100,10 @@ function SelfAssessmentStep() {
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer group max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"

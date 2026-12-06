@@ -247,7 +247,7 @@ export const TLSInspectionLab: React.FC = () => {
       <div className="glass-panel p-5">
         <h4 className="type-block-title mb-4">Size Metrics</h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center">
             <div
               className={`type-stat ${stats.certOverheadKB > 4 ? 'text-status-error' : stats.certOverheadKB > 2 ? 'text-status-warning' : 'text-status-success'}`}
             >
@@ -255,12 +255,12 @@ export const TLSInspectionLab: React.FC = () => {
             </div>
             <div className="type-small text-muted-foreground">Chain Size Overhead</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center">
             <div className="type-stat text-primary">{selectedAlgo.chainSizeKB} KB</div>
             <div className="type-small text-muted-foreground">Full Cert Chain</div>
           </div>
           {inspectionMode === 'inspect' && (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+            <div className="text-center">
               <div className="type-stat text-primary">{stats.inspectionChainVolumeMB} MB</div>
               <div className="type-small text-muted-foreground">
                 Illustrative aggregate chain volume

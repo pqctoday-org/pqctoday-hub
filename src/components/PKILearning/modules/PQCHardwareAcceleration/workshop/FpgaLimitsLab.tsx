@@ -7,7 +7,7 @@
  *   C. Amdahl: the ML-DSA "+29%" — the CPU keeps most of each signature
  */
 import React, { useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import { CITED_FACTS, SOURCES, MULTI_ACCEL, MULTI_ACCEL_FACTS } from '../data/cited'
 import { CIRCUIT_SIZES, CIRCUIT_LESSONS, MULTICORE } from '../data/circuits'
 import { Grid3x3, Timer, PieChart, Lightbulb, RefreshCcw, Ruler, Cpu } from 'lucide-react'
@@ -547,7 +547,7 @@ export const FpgaLimitsLab: React.FC = () => {
                   },
                 ],
               },
-            ].map((row, ri) => {
+            ].map((row) => {
               let x = 140
               return (
                 <g key={row.label}>
@@ -556,16 +556,7 @@ export const FpgaLimitsLab: React.FC = () => {
                   </text>
                   {row.blocks.map((b, bi) => {
                     const el = (
-                      <motion.g
-                        key={bi}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: b.t.includes('⇄') ? [0.4, 1, 0.4] : 1 }}
-                        transition={{
-                          duration: 2,
-                          repeat: b.t.includes('⇄') ? Infinity : 0,
-                          delay: ri * 0.3,
-                        }}
-                      >
+                      <g key={bi}>
                         <rect
                           x={x}
                           y={row.y}
@@ -582,7 +573,7 @@ export const FpgaLimitsLab: React.FC = () => {
                         >
                           {b.t}
                         </text>
-                      </motion.g>
+                      </g>
                     )
                     x += b.w
                     return el

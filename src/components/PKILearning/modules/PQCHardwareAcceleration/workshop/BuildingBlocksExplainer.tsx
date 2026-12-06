@@ -17,7 +17,7 @@
  * capacity 512; SHAKE128: rate 1344, capacity 256.
  */
 import React, { useState } from 'react'
-import { motion, MotionConfig } from 'framer-motion'
+import { MotionConfig } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -135,12 +135,7 @@ const MontgomeryVisual: React.FC = () => {
         aria-label="Montgomery reduction example"
       >
         {steps.map((s, i) => (
-          <motion.g
-            key={s.x}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 + i * 0.6 }}
-          >
+          <g key={s.x}>
             <text
               x={s.x + 60}
               y={28}
@@ -179,7 +174,7 @@ const MontgomeryVisual: React.FC = () => {
                 →
               </text>
             )}
-          </motion.g>
+          </g>
         ))}
         <text x={300} y={145} textAnchor="middle" className="fill-foreground text-[10px]">
           Result: 50 = 4321 × 100⁻¹ mod 97. The extra “÷100” is kept consistent by working in
@@ -251,7 +246,7 @@ const NttVisual: React.FC = () => {
           NTT butterflies (8 points, 3 layers — ML-DSA uses 256 points, 8 layers)
         </text>
         {lines.map((ln) => (
-          <motion.line
+          <line
             key={ln.key}
             x1={ln.x1}
             y1={ln.y1}
@@ -259,9 +254,6 @@ const NttVisual: React.FC = () => {
             y2={ln.y2}
             className="stroke-primary/60"
             strokeWidth={1}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ delay: 0.3 + ln.l * 0.7, duration: 0.6 }}
           />
         ))}
         {Array.from({ length: layers + 1 }, (_, l) =>
@@ -312,7 +304,7 @@ const KeccakVisual: React.FC = () => {
           const c = i % 5
           const r = Math.floor(i / 5)
           return (
-            <motion.rect
+            <rect
               key={i}
               x={20 + c * 34}
               y={30 + r * 34}
@@ -320,8 +312,6 @@ const KeccakVisual: React.FC = () => {
               height={30}
               rx={3}
               className="fill-primary/20 stroke-primary/60"
-              animate={{ opacity: [0.5, 1, 0.5], rotate: [0, 0, 0] }}
-              transition={{ duration: 2, repeat: Infinity, delay: (c + r) * 0.1 }}
             />
           )
         })}
@@ -329,12 +319,7 @@ const KeccakVisual: React.FC = () => {
           each tile = one 64-bit lane
         </text>
         {steps.map((s, i) => (
-          <motion.g
-            key={s.sym}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 + i * 0.35 }}
-          >
+          <g key={s.sym}>
             <circle cx={215} cy={40 + i * 36} r={13} className="fill-primary/20 stroke-primary" />
             <text
               x={215}
@@ -358,7 +343,7 @@ const KeccakVisual: React.FC = () => {
             >
               {s.instr}
             </text>
-          </motion.g>
+          </g>
         ))}
         <text x={590} y={22} textAnchor="end" className="fill-muted-foreground text-[9px]">
           Armv8.2 SHA-3 instruction
@@ -382,16 +367,13 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
     <svg viewBox="0 0 600 190" className="w-full h-48" role="img" aria-label="Sponge construction">
       {blocks.map((b) => (
         <g key={b}>
-          <motion.rect
+          <rect
             x={20 + b * 90}
             y={10}
             width={60}
             height={20}
             rx={3}
             className="fill-secondary/30 stroke-secondary"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: b * 0.5 }}
           />
           <text x={50 + b * 90} y={24} textAnchor="middle" className="fill-foreground text-[9px]">
             msg {b + 1}
@@ -450,7 +432,7 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
         squeeze
       </text>
       {Array.from({ length: outBlocks }, (_, o) => (
-        <motion.rect
+        <rect
           key={o}
           x={400 + o * 38}
           y={60}
@@ -458,13 +440,6 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
           height={rateH * 0.6}
           rx={3}
           className="fill-success/30 stroke-success"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            delay: 1.6 + o * 0.35,
-            repeat: outBlocks > 1 ? Infinity : 0,
-            repeatDelay: 2,
-          }}
         />
       ))}
       <text x={400} y={140} className="fill-success text-[10px] font-bold">
@@ -554,7 +529,7 @@ export const BuildingBlocksExplainer: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-lg border border-border bg-card/40 p-4 overflow-hidden">
+          <div className="overflow-hidden">
             {block.id === 'montgomery' && <MontgomeryVisual />}
             {block.id === 'ntt' && <NttVisual />}
             {block.id === 'keccak' && <KeccakVisual />}

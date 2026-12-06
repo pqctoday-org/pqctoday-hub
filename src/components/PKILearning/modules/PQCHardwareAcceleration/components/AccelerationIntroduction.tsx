@@ -73,7 +73,7 @@ const Cited: React.FC<{ children: React.ReactNode; sources: (keyof typeof SOURCE
   children,
   sources,
 }) => (
-  <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+  <div className="border-l-2 border-border pl-3 space-y-1">
     <div className="type-eyebrow flex items-center gap-1.5 text-muted-foreground">
       <BookOpen size={12} /> Published, not measured by us
     </div>
@@ -511,8 +511,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             title="Current deployments — Ventuno Q and AI X1 Pro"
           >
             <Ours label="Current deployments — Ventuno Q and AI X1 Pro">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 divide-y divide-border lg:divide-y-0 lg:divide-x">
+                <div className="space-y-1.5 pb-3 lg:pb-0 lg:pr-3">
                   <div className="font-bold text-foreground">Ventuno Q ARM64 CPU container</div>
                   <p className="text-muted-foreground">
                     Our CPU PKCS#11 container runs across 4 Cortex-A78C and 4 Cortex-A55 cores.
@@ -527,7 +527,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     GPU or NPU acceleration is claimed or measured.
                   </p>
                 </div>
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+                <div className="space-y-1.5 pt-3 lg:pt-0 lg:pl-3">
                   <div className="font-bold text-foreground">AI X1 Pro AMD64 release build</div>
                   <p className="text-muted-foreground">
                     Our native release profile disables AWS-LC size mode and runs across 12 exposed
