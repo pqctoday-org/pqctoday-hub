@@ -186,27 +186,21 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           <h3 className="type-block-title">Key Exchange Sizes</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">
-                {kexSizes.publicKeyBytes.toLocaleString()}
-              </div>
+              <div className="type-stat">{kexSizes.publicKeyBytes.toLocaleString()}</div>
               <div className="text-[10px] text-muted-foreground">Public Key (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">
-                {kexSizes.ciphertextOrShareBytes.toLocaleString()}
-              </div>
+              <div className="type-stat">{kexSizes.ciphertextOrShareBytes.toLocaleString()}</div>
               <div className="text-[10px] text-muted-foreground">
                 {kexConfig?.pqcComponent ? 'Ciphertext' : 'Share'} (B)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{kexSizes.sharedSecretBytes}</div>
+              <div className="type-stat">{kexSizes.sharedSecretBytes}</div>
               <div className="text-[10px] text-muted-foreground">Shared Secret (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">
-                {kexSizes.totalHandshakeBytes.toLocaleString()}
-              </div>
+              <div className="type-stat">{kexSizes.totalHandshakeBytes.toLocaleString()}</div>
               <div className="text-[10px] text-muted-foreground">Total Handshake (B)</div>
             </div>
           </div>
