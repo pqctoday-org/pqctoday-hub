@@ -117,9 +117,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
       {/* Provisioning Phase Stepper */}
       {/* ----------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold text-secondary uppercase tracking-wide">
-          Card Provisioning Phases
-        </h3>
+        <h3 className="type-eyebrow text-secondary">Card Provisioning Phases</h3>
 
         {/* Horizontal stepper */}
         <div className="flex items-center justify-between gap-1 overflow-x-auto pb-2">
@@ -180,7 +178,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
             {/* Data elements */}
             <div>
-              <h5 className="text-xs font-medium text-secondary mb-1">Data Elements</h5>
+              <h5 className="type-eyebrow text-secondary mb-1">Data Elements</h5>
               <div className="flex flex-wrap gap-1.5">
                 {phaseStep.dataElements.map((el, i) => (
                   <span
@@ -195,7 +193,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
             {/* Crypto used */}
             <div>
-              <h5 className="text-xs font-medium text-secondary mb-1">Cryptography</h5>
+              <h5 className="type-eyebrow text-secondary mb-1">Cryptography</h5>
               <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                 {phaseStep.cryptoUsed.map((c, i) => (
                   <li key={i}>{c}</li>
@@ -217,9 +215,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
       {/* Auth Method Selector + Key Inventory */}
       {/* ----------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold text-secondary uppercase tracking-wide">
-          Authentication Method
-        </h3>
+        <h3 className="type-eyebrow text-secondary">Authentication Method</h3>
 
         <div className="flex gap-2">
           {AUTH_METHODS.map((method) => (
@@ -258,7 +254,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
             {/* How it works */}
             <div>
-              <h5 className="text-xs font-medium text-secondary mb-1">How It Works</h5>
+              <h5 className="type-eyebrow text-secondary mb-1">How It Works</h5>
               <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
                 {authSpec.howItWorks.map((step, i) => (
                   <li key={i}>{step}</li>
@@ -268,7 +264,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <h5 className="text-xs font-medium text-status-success mb-1">Strengths</h5>
+                <h5 className="type-eyebrow text-status-success mb-1">Strengths</h5>
                 <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                   {authSpec.strengths.map((s, i) => (
                     <li key={i}>{s}</li>
@@ -276,7 +272,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
                 </ul>
               </div>
               <div>
-                <h5 className="text-xs font-medium text-status-error mb-1">Weaknesses</h5>
+                <h5 className="type-eyebrow text-status-error mb-1">Weaknesses</h5>
                 <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                   {authSpec.weaknesses.map((w, i) => (
                     <li key={i}>{w}</li>
@@ -292,7 +288,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
             {/* Key inventory table */}
             <div>
-              <h5 className="text-xs font-medium text-secondary mb-2">Key Inventory</h5>
+              <h5 className="type-eyebrow text-secondary mb-2">Key Inventory</h5>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
@@ -342,9 +338,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
       {/* CA Certificate Chain Tree Visualizer */}
       {/* ----------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h3 className="text-sm font-semibold text-secondary uppercase tracking-wide">
-          CA Certificate Chain Comparison
-        </h3>
+        <h3 className="type-eyebrow text-secondary">CA Certificate Chain Comparison</h3>
 
         {/* Algorithm toggle */}
         <div className="flex gap-2">
@@ -404,7 +398,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
                       <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
                         L{i}
                       </span>
-                      <h5 className="font-semibold text-foreground text-sm">{level.label}</h5>
+                      <h5 className="type-block-title">{level.label}</h5>
                     </div>
                     <span className="text-xs text-muted-foreground">{level.algorithm}</span>
                   </div>

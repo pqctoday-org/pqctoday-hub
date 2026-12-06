@@ -60,7 +60,7 @@ export const SettlementExposureModeller = () => {
             <Landmark size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Settlement Exposure Modeller</h3>
+            <h3 className="type-section-title">Settlement Exposure Modeller</h3>
             <p className="text-sm text-muted-foreground">
               Harvest-now-decrypt-later exposure for a settlement rail, driven by how long its data
               stays sensitive.

@@ -93,7 +93,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Major Payment Networks</h3>
+          <h3 className="type-block-title mb-3">Major Payment Networks</h3>
           <p className="text-xs text-muted-foreground mb-3">
             Five of EMVCo&rsquo;s six owners are profiled below. JCB, the sixth, is not — its
             published PQC position and card-fleet figures are not sourced to the standard the other
@@ -134,7 +134,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </div>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Four-Party Payment Model</h3>
+          <h3 className="type-block-title mb-3">Four-Party Payment Model</h3>
           <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
             <span className="px-3 py-1.5 rounded border border-primary/30 bg-primary/10 text-primary font-medium">
               Cardholder
@@ -251,7 +251,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Crypto at Each Hop</h3>
+          <h3 className="type-block-title">Crypto at Each Hop</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Card → Terminal</span>
@@ -310,7 +310,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Mobile Wallets</h3>
+          <h3 className="type-block-title mb-3">Mobile Wallets</h3>
           <div className="grid gap-3">
             {MOBILE_WALLETS.map((w) => (
               <div
@@ -359,7 +359,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">Quantum Attack Surface</h3>
+          <h3 className="type-block-title">Quantum Attack Surface</h3>
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
             <li>
               <strong className="text-foreground">TLS key exchange:</strong> (EC)DHE, and RSA key
@@ -410,7 +410,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Terminal Types</h3>
+          <h3 className="type-block-title mb-3">Terminal Types</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {POS_TERMINAL_PROFILES.map((t) => (
               <div
@@ -767,9 +767,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">
-            Payment Component Risk Summary
-          </h3>
+          <h3 className="type-block-title mb-3">Payment Component Risk Summary</h3>
           <div className="space-y-2">
             {MIGRATION_VECTORS.filter((v) => v.severity === 'critical' || v.severity === 'high')
               .slice(0, 6)
@@ -841,7 +839,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Key Migration Factors</h3>
+          <h3 className="type-block-title">Key Migration Factors</h3>
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1.5">
             <li>
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
