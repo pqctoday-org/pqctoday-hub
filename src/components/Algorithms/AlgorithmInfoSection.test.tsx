@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { AlgorithmInfoSection } from './AlgorithmInfoSection'
 
 function Host({ start = false }: { start?: boolean }) {
   const [open, setOpen] = useState(start)
   return (
     <MemoryRouter>
-      <button type="button" onClick={() => setOpen(true)}>
+      <Button type="button" onClick={() => setOpen(true)}>
         About the data
-      </button>
+      </Button>
       <AlgorithmInfoSection open={open} onOpenChange={setOpen} />
     </MemoryRouter>
   )
