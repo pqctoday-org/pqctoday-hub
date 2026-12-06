@@ -69,7 +69,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Abstraction Layer Demo</h3>
+        <h3 className="type-section-title mb-2">Abstraction Layer Demo</h3>
         <p className="text-sm text-muted-foreground">
           Toggle between algorithm backends to see how a crypto-agile architecture lets you swap
           algorithms without touching the call sites — and what still changes around them.
@@ -103,7 +103,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Abstraction layers */}
         <div className="space-y-2">
-          <h4 className="text-sm font-bold text-foreground mb-3">Architecture Layers</h4>
+          <h4 className="type-block-title mb-3">Architecture Layers</h4>
           {ABSTRACTION_LAYERS.map((layer, idx) => {
             const isAlgorithmLayer = layer.id === 'algorithm'
             return (
@@ -152,7 +152,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
         {/* Right: Code + Config */}
         <div className="space-y-4">
           <div>
-            <h4 className="text-sm font-bold text-foreground mb-2">
+            <h4 className="type-block-title mb-2">
               Application Code
               <span className="text-xs text-success ml-2 font-normal">(call sites unchanged)</span>
             </h4>
@@ -162,7 +162,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-foreground mb-2">
+            <h4 className="type-block-title mb-2">
               Backend Configuration
               <span
                 className={`text-xs ml-2 font-normal ${
@@ -224,7 +224,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
 
       {/* Anti-patterns */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Common Anti-Patterns</h4>
+        <h4 className="type-block-title mb-3">Common Anti-Patterns</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {ANTI_PATTERNS.map((pattern) => (
             <div key={pattern.id} className="glass-panel p-3 space-y-2">
