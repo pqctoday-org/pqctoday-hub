@@ -400,11 +400,10 @@ describe('the comparison wording', () => {
     })
     expect(screen.getByText('Outside sample comparison band.')).toBeInTheDocument()
     expect(screen.getByLabelText('ROI export')).not.toHaveTextContent('independent second estimate')
-    expect(
-      within(screen.getByText('Cross-check vs your assessment').closest('details')!).getByText(
-        /Agreement is not calibration/
-      )
-    ).toBeInTheDocument()
+    const crossCheck = screen
+      .getByText('Cross-check vs your assessment')
+      .closest('[data-fixed-line="expander"]')! as HTMLElement
+    expect(within(crossCheck).getByText(/Agreement is not calibration/)).toBeInTheDocument()
   })
 
   it('describes an actual returned floor without diagnosing profile completeness or universal model reliability', () => {

@@ -131,6 +131,7 @@ describe('Supported streamed export versus sample evaluation placement', () => {
     )
     await user.click(screen.getByRole('tab', { name: /Exercises/ }))
     await user.click(within(panel()).getByRole('button', { name: 'Open Workshop' }))
+    await user.click(await screen.findByRole('button', { name: /Specialist comparisons/ }))
     expect(
       await screen.findByRole('button', { name: /What can run in the HSM\?/ })
     ).toBeInTheDocument()

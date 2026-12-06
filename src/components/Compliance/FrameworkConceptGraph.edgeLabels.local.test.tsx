@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { XwalkGraph } from '@/utils/conceptXwalkGraph'
 import { FrameworkConceptGraph } from './FrameworkConceptGraph'
 
@@ -177,6 +177,7 @@ describe('legend: what the links mean', () => {
       ],
     }
     render(<FrameworkConceptGraph centerConceptId="doc" />)
+    fireEvent.click(screen.getByRole('button', { name: 'What the links mean' }))
     const legend = screen.getByRole('region', { name: 'What the links mean' })
     const terms = within(legend)
       .getAllByRole('term')
@@ -202,6 +203,7 @@ describe('legend: what the links mean', () => {
       edges: [{ ...edge('replaces', 'supersedes'), source: 'a', target: 'b' }],
     }
     render(<FrameworkConceptGraph centerConceptId="a" />)
+    fireEvent.click(screen.getByRole('button', { name: 'What the links mean' }))
     const list = screen.getByTestId('legend-list')
     expect(list.className).toMatch(/grid-cols-1/)
     expect(list.className).toMatch(/sm:grid-cols-\[/)
@@ -233,12 +235,14 @@ describe('legend placement and naming', () => {
     expect(legend.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('is a native disclosure named by its own visible heading', () => {
+  it('is a closed disclosure named by its own visible heading', () => {
     captured.graph = graphWithBoth()
     render(<FrameworkConceptGraph centerConceptId="a" />)
-    const heading = screen.getByText('What the links mean')
-    expect(heading.tagName).toBe('SUMMARY')
+    const toggle = screen.getByRole('button', { name: 'What the links mean' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('region', { name: 'What the links mean' })).toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('names every link in plain words once the legend is shown, so one screen uses one name per link', () => {

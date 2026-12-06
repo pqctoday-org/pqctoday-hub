@@ -16,7 +16,7 @@ describe('measured SSH comparison', () => {
     expect(within(region).getByText(/Client login, application data and TCP\/IP/)).toBeVisible()
     const summary = within(region).getByText('ML-KEM · ML-DSA-65 auth: 8,134 B')
     fireEvent.click(summary)
-    const detail = summary.closest('details')!
+    const detail = summary.closest('[data-fixed-line="expander"]')! as HTMLElement
     const packets = within(detail).getByRole('table', { name: 'Captured SSH transport bytes' })
     expect(within(packets).getAllByRole('row')).toHaveLength(10)
     expect(within(packets).getByRole('cell', { name: '6,416' })).toBeVisible()

@@ -27,7 +27,7 @@ describe('measured TLS comparison', () => {
     fireEvent.click(within(region).getByText('MLKEM768 · ML-DSA-65 auth: 16,944 B'))
     const messages = within(region)
       .getByText('MLKEM768 · ML-DSA-65 auth: 16,944 B')
-      .closest('details')!
+      .closest('[data-fixed-line="expander"]')!
       .querySelector('table')!
     expect(within(messages).getAllByRole('row')).toHaveLength(9) // header + 7 messages + total
     expect(within(messages).getByRole('cell', { name: '3,317' })).toBeVisible()
