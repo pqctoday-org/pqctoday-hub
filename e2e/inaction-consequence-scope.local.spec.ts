@@ -26,10 +26,15 @@ for (const route of [
       })
       await page.goto(route)
       const panel = page.locator('[data-fixed-line="expander"]').filter({
-        has: page.getByRole('button', { name: 'Optional organization-verified consequence' }),
+        has: page.getByRole('button', {
+          name: 'Optional organization-verified consequence',
+          exact: true,
+        }),
       })
       const open = () =>
-        panel.getByRole('button', { name: 'Optional organization-verified consequence' }).click()
+        panel
+          .getByRole('button', { name: 'Optional organization-verified consequence', exact: true })
+          .click()
       const download = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),

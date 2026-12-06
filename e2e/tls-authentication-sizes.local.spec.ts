@@ -23,8 +23,10 @@ for (const width of [1280, 390]) {
     // The size references sit in the client and server settings (second step); the buffer
     // measurement is on the fourth step.
     await page.goto('/learn/tls-basics?tab=workshop&step=1')
-    // The compact fold-out is one button whose name ends in an arrow glyph.
-    const references = page.getByRole('button', { name: /^Signature and public key sizes/ })
+    const references = page.getByRole('button', {
+      name: 'Signature and public key sizes',
+      exact: true,
+    })
     await expect(references).toHaveCount(2)
     for (const reference of await references.all()) {
       await reference.click()
