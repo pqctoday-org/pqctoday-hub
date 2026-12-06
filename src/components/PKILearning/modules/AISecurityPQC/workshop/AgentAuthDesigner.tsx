@@ -154,29 +154,25 @@ export const AgentAuthDesigner: React.FC = () => {
         <h4 className="type-block-title mb-3">Chain Analysis</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
           <div>
-            <p className="text-2xl font-bold text-foreground">{chainStats.depth}</p>
+            <p className="type-stat text-foreground">{chainStats.depth}</p>
             <p className="text-xs text-muted-foreground">Chain Depth</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground">
+            <p className="type-stat text-foreground">
               {(chainStats.totalClassical / 1024).toFixed(1)} KiB
             </p>
             <p className="text-xs text-muted-foreground">Classical Size</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-primary">
-              {(chainStats.totalPQC / 1024).toFixed(1)} KiB
-            </p>
+            <p className="type-stat text-primary">{(chainStats.totalPQC / 1024).toFixed(1)} KiB</p>
             <p className="text-xs text-muted-foreground">PQC Size</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-status-warning">
-              +{chainStats.sizeIncrease.toFixed(0)}%
-            </p>
+            <p className="type-stat text-status-warning">+{chainStats.sizeIncrease.toFixed(0)}%</p>
             <p className="text-xs text-muted-foreground">Size Increase</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-status-error">{chainStats.vulnerableCount}</p>
+            <p className="type-stat text-status-error">{chainStats.vulnerableCount}</p>
             <p className="text-xs text-muted-foreground">Vulnerable Links</p>
           </div>
         </div>

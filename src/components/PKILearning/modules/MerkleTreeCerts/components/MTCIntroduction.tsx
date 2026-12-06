@@ -171,15 +171,15 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">64 B</div>
+            <div className="type-stat text-primary">64 B</div>
             <div className="text-xs text-muted-foreground">ECDSA P-256 raw signature input</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-warning">2,420 B</div>
+            <div className="type-stat text-warning">2,420 B</div>
             <div className="text-xs text-muted-foreground">ML-DSA-44 signature</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-destructive">9,884 B</div>
+            <div className="type-stat text-destructive">9,884 B</div>
             <div className="text-xs text-muted-foreground">
               ML-DSA-44 keys + signatures per handshake
               <span className="block text-[10px] mt-0.5">

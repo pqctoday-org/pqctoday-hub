@@ -175,19 +175,19 @@ export const DataProtectionAnalyzer: React.FC = () => {
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+            <p className="type-stat text-foreground">{stats.total}</p>
             <p className="text-xs text-muted-foreground">Total Stages</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-status-error">{stats.vulnerable}</p>
+            <p className="type-stat text-status-error">{stats.vulnerable}</p>
             <p className="text-xs text-muted-foreground">Quantum Vulnerable</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-status-warning">{stats.hndl}</p>
+            <p className="type-stat text-status-warning">{stats.hndl}</p>
             <p className="text-xs text-muted-foreground">HNDL Exposed</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-primary">{stats.avgPriority.toFixed(1)}/5</p>
+            <p className="type-stat text-primary">{stats.avgPriority.toFixed(1)}/5</p>
             <p className="text-xs text-muted-foreground">Avg Priority</p>
           </div>
         </div>

@@ -204,21 +204,21 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
       {/* Summary banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4 text-center border bg-primary/5 border-primary/20">
-          <div className="text-3xl font-bold text-primary">{selectedJurisdictions.length}</div>
+          <div className="type-stat text-primary">{selectedJurisdictions.length}</div>
           <div className="text-xs text-muted-foreground mt-1">Jurisdictions</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-status-error/5 border-status-error/20">
-          <div className="text-3xl font-bold text-status-error">{consolidatedGaps.length}</div>
+          <div className="type-stat text-status-error">{consolidatedGaps.length}</div>
           <div className="text-xs text-muted-foreground mt-1">Flagged Review Topics</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-status-error/5 border-status-error/20">
-          <div className="text-3xl font-bold text-status-error">
+          <div className="type-stat text-status-error">
             {consolidatedGaps.filter((g) => g.effort === 'High').length}
           </div>
           <div className="text-xs text-muted-foreground mt-1">High Effort</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-muted/30 border-border">
-          <div className="text-3xl font-bold text-foreground">
+          <div className="type-stat text-foreground">
             {coveredJurisdictions.reduce(
               (sum, jf) => sum + jf.requirements.filter((r) => !r.commonGap).length,
               0

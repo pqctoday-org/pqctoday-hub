@@ -225,15 +225,15 @@ export const ActivePQCScanner: React.FC = () => {
           {/* Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/5 text-center">
-              <div className="text-2xl font-bold text-destructive">{criticalCount}</div>
+              <div className="type-stat text-destructive">{criticalCount}</div>
               <div className="text-xs text-muted-foreground">Critical / High Risk</div>
             </div>
             <div className="p-3 rounded-lg border border-status-info/30 bg-status-info/5 text-center">
-              <div className="text-2xl font-bold text-status-info">{hybridCount}</div>
+              <div className="type-stat text-status-info">{hybridCount}</div>
               <div className="text-xs text-muted-foreground">Hybrid PQC</div>
             </div>
             <div className="p-3 rounded-lg border border-status-success/30 bg-status-success/5 text-center">
-              <div className="text-2xl font-bold text-status-success">{safeCount}</div>
+              <div className="type-stat text-status-success">{safeCount}</div>
               <div className="text-xs text-muted-foreground">Quantum-Safe</div>
             </div>
           </div>

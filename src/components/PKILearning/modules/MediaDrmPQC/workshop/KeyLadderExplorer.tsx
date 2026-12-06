@@ -78,11 +78,11 @@ export const KeyLadderExplorer = () => {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-2xl font-bold text-foreground">{rungs.length}</p>
+            <p className="type-stat text-foreground">{rungs.length}</p>
             <p className="text-sm text-muted-foreground">rungs in this ladder</p>
           </div>
           <div className="p-4 rounded-lg bg-status-warning/10 border border-status-warning/30">
-            <p className="text-2xl font-bold text-status-warning">{publicKeyCount}</p>
+            <p className="type-stat text-status-warning">{publicKeyCount}</p>
             <p className="text-sm text-muted-foreground">
               rungs that use a public-key primitive of a kind NIST IR 8547 lists
             </p>

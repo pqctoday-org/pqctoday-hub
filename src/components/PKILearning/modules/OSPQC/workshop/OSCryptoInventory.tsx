@@ -223,19 +223,19 @@ export const OSCryptoInventory: React.FC = () => {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{CRYPTO_COMPONENTS.length}</div>
+          <div className="type-stat text-foreground">{CRYPTO_COMPONENTS.length}</div>
           <div className="text-xs text-muted-foreground">Components</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{criticalCount}</div>
+          <div className="type-stat text-status-error">{criticalCount}</div>
           <div className="text-xs text-muted-foreground">Critical Risk</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{highCount}</div>
+          <div className="type-stat text-status-warning">{highCount}</div>
           <div className="text-xs text-muted-foreground">High Risk</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-success">
+          <div className="type-stat text-status-success">
             {CRYPTO_COMPONENTS.filter((c) => c.migrationEffort === 'low').length}
           </div>
           <div className="text-xs text-muted-foreground">Easy Wins</div>

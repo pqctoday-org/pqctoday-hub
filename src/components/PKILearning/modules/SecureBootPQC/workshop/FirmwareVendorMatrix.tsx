@@ -61,19 +61,19 @@ export const FirmwareVendorMatrix: React.FC = () => {
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-          <div className="text-xl font-bold text-foreground">{stats.total}</div>
+          <div className="type-stat text-foreground">{stats.total}</div>
           <div className="text-[10px] text-muted-foreground">Vendors Tracked</div>
         </div>
         <div className="bg-status-success/5 rounded-lg p-3 border border-status-success/20 text-center">
-          <div className="text-xl font-bold text-status-success">{stats.available}</div>
+          <div className="type-stat text-status-success">{stats.available}</div>
           <div className="text-[10px] text-muted-foreground">Available</div>
         </div>
         <div className="bg-status-info/5 rounded-lg p-3 border border-status-info/20 text-center">
-          <div className="text-xl font-bold text-status-info">{stats.announced}</div>
+          <div className="type-stat text-status-info">{stats.announced}</div>
           <div className="text-[10px] text-muted-foreground">Announced</div>
         </div>
         <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
-          <div className="text-xl font-bold text-status-warning">{stats.inProgress}</div>
+          <div className="type-stat text-status-warning">{stats.inProgress}</div>
           <div className="text-[10px] text-muted-foreground">In Progress</div>
         </div>
       </div>
