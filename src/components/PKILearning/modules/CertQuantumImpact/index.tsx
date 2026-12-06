@@ -77,7 +77,10 @@ export function SelfAssessmentStep() {
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <fieldset key={item.id} className="glass-panel p-3 space-y-2">
+            <fieldset
+              key={item.id}
+              className="rounded-lg border border-border bg-card p-3 space-y-2"
+            >
               <legend className="text-sm text-foreground leading-snug">{item.label}</legend>
               <div className="flex flex-wrap gap-2">
                 {(['yes', 'no', 'unknown'] as const).map((answer) => (
@@ -194,7 +197,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
           {CERT_QUANTUM_EXERCISES.map((exercise, idx) => {
             const isOpen = openRubrics.has(idx)
             return (
-              <div key={idx} className="glass-panel p-5 space-y-3">
+              <div key={idx} className="rounded-lg border border-border bg-card p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-block-title">{exercise.title}</h3>
                   <Button
