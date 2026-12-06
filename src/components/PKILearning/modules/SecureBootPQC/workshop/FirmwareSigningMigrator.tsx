@@ -1558,7 +1558,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             </div>
 
             {/* PQC */}
-            <div className="p-4">
+            <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
               <div className="text-xs font-bold text-primary mb-3">PQC — {pqcAlgo}</div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
@@ -1743,7 +1743,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             </div>
 
             {/* PQC */}
-            <div className="p-4 space-y-2">
+            <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-2">
               <div className="text-xs font-bold text-primary">
                 {pqcAlgo} — Pure mode
                 <span className="ml-1 type-small font-normal text-muted-foreground">

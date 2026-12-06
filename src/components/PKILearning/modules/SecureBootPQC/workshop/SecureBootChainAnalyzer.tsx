@@ -209,7 +209,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                               Size: {keyType.typicalSize}
                             </div>
                           </div>
-                          <div className="p-3">
+                          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
                             <div className="type-small font-bold text-primary mb-1">
                               {keyType.id === 'dbx' ? 'Review action' : 'Target (PQC)'}
                             </div>

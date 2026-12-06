@@ -155,7 +155,7 @@ export const VaultPQCSimulator: React.FC = () => {
         </div>
 
         {/* PQC */}
-        <div className="p-5">
+        <div className="bg-primary/5 rounded-lg p-5 border border-primary/20">
           <div className="type-eyebrow text-primary mb-3">Post-Quantum</div>
           <div className="type-block-title font-mono mb-2">
             {scenario.pqcMechanism.split('(')[0].trim()}
