@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo } from 'react'
+import { AccordionGroup } from '@/components/grammar'
 import { StatTiles } from '@/components/grammar'
-import {
-  ChevronDown,
-  ChevronUp,
-  ShieldCheck,
-  ShieldX,
-  AlertTriangle,
-  CheckCircle,
-} from 'lucide-react'
+import { ShieldCheck, ShieldX, AlertTriangle, CheckCircle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { POLICY_RULES, SLSA_LEVEL_LABELS, SLSA_LEVEL_REQUIREMENTS } from '../data/policyRulesData'
 import type { PolicyEngine } from '../data/platformEngConstants'
@@ -66,11 +60,6 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
       return true
     })
   }, [engineFilter, severityFilter])
-
-  const toggleExpand = useCallback(
-    (id: string) => setExpandedId((prev) => (prev === id ? null : id)),
-    []
-  )
 
   const enforceCount = useMemo(
     () => filtered.filter((r) => r.severity === 'error').length,
@@ -177,62 +166,56 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
 
       {/* Policy Cards */}
       <div className="space-y-2">
-        {filtered.map((rule) => {
-          const isExpanded = expandedId === rule.id
-          return (
-            <div key={rule.id} className="glass-panel overflow-hidden">
-              <Button
-                variant="ghost"
-                onClick={() => toggleExpand(rule.id)}
-                className="h-auto whitespace-normal w-full text-left p-4 flex items-center gap-3"
-              >
-                <div className="shrink-0">
-                  {rule.severity === 'error' ? (
-                    <ShieldX size={18} className="text-status-error" />
-                  ) : (
-                    <AlertTriangle size={18} className="text-status-warning" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-foreground">{rule.name}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${ENGINE_COLORS[rule.engine]}`}
-                    >
-                      {ENGINE_LABELS[rule.engine]}
-                    </span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
-                        rule.severity === 'error'
-                          ? 'bg-status-error/15 text-status-error border-status-error/30'
-                          : 'bg-status-warning/15 text-status-warning border-status-warning/30'
-                      }`}
-                    >
-                      {rule.severity === 'error' ? 'Enforce' : 'Audit'}
-                    </span>
-                    {rule.slsaLevel && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
-                        SLSA L{rule.slsaLevel}
-                      </span>
+        <AccordionGroup
+          title="Policies"
+          openId={expandedId}
+          onOpenChange={setExpandedId}
+          items={filtered.map((rule) => {
+            return {
+              id: rule.id,
+              title: (
+                <div className="flex flex-1 items-start gap-3 text-left">
+                  {' '}
+                  <div className="shrink-0">
+                    {rule.severity === 'error' ? (
+                      <ShieldX size={18} className="text-status-error" />
+                    ) : (
+                      <AlertTriangle size={18} className="text-status-warning" />
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
-                    <span>
-                      Target:{' '}
-                      <span className="font-mono text-foreground">{rule.targetResource}</span>
-                    </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="text-sm font-bold text-foreground">{rule.name}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${ENGINE_COLORS[rule.engine]}`}
+                      >
+                        {ENGINE_LABELS[rule.engine]}
+                      </span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                          rule.severity === 'error'
+                            ? 'bg-status-error/15 text-status-error border-status-error/30'
+                            : 'bg-status-warning/15 text-status-warning border-status-warning/30'
+                        }`}
+                      >
+                        {rule.severity === 'error' ? 'Enforce' : 'Audit'}
+                      </span>
+                      {rule.slsaLevel && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                          SLSA L{rule.slsaLevel}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+                      <span>
+                        Target:{' '}
+                        <span className="font-mono text-foreground">{rule.targetResource}</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <span className="shrink-0">
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </span>
-              </Button>
-
-              {isExpanded && (
+              ),
+              content: (
                 <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                   <p className="text-xs text-muted-foreground">{rule.description}</p>
 
@@ -287,10 +270,10 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                     </pre>
                   </div>
                 </div>
-              )}
-            </div>
-          )
-        })}
+              ),
+            }
+          })}
+        />
 
         {filtered.length === 0 && (
           <div className="glass-panel p-8 text-center">
