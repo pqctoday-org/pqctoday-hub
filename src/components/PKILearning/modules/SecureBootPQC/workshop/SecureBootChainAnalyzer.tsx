@@ -276,13 +276,13 @@ export const SecureBootChainAnalyzer: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-status-error">0.8 KB</div>
+              <div className="type-stat text-status-error">0.8 KB</div>
               <div className="type-small text-muted-foreground">
                 Minimal RSA-2048 cert in db (809 B)
               </div>
             </div>
             <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-              <div className="text-lg font-bold text-primary">5.5 KB</div>
+              <div className="type-stat text-primary">5.5 KB</div>
               <div className="type-small text-muted-foreground">
                 Minimal ML-DSA-65 cert in db (5,538 B)
               </div>

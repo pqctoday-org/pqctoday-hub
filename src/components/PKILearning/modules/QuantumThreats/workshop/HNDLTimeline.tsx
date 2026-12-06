@@ -103,9 +103,7 @@ export const HNDLTimeline: React.FC = () => {
               onChange={(e) => setDataLifetime(Number(e.target.value))}
               className="flex-1 accent-primary"
             />
-            <span className="text-lg font-bold text-primary w-20 text-right">
-              {dataLifetime} yrs
-            </span>
+            <span className="type-stat text-primary w-28 text-right">{dataLifetime} yrs</span>
           </div>
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>1 year</span>
@@ -167,7 +165,7 @@ export const HNDLTimeline: React.FC = () => {
                 onChange={(e) => setCrqcYear(Number(e.target.value))}
                 className="flex-1 accent-secondary"
               />
-              <span className="text-lg font-bold text-secondary w-20 text-right">{crqcYear}</span>
+              <span className="type-stat text-secondary w-28 text-right">{crqcYear}</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>2028</span>
@@ -218,9 +216,7 @@ export const HNDLTimeline: React.FC = () => {
                 onChange={(e) => setMigrationTime(Number(e.target.value))}
                 className="flex-1 accent-warning"
               />
-              <span className="text-lg font-bold text-warning w-20 text-right">
-                {migrationTime} yrs
-              </span>
+              <span className="type-stat text-warning w-28 text-right">{migrationTime} yrs</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>1 year</span>
@@ -242,7 +238,7 @@ export const HNDLTimeline: React.FC = () => {
               </span>
               <span className="text-sm text-muted-foreground">Migration Deadline</span>
             </div>
-            <div className={`text-3xl font-bold ${urgency.color}`}>{migrationDeadline}</div>
+            <div className={`type-stat ${urgency.color}`}>{migrationDeadline}</div>
             <p className="text-sm text-muted-foreground mt-1">{urgency.message}</p>
           </div>
           <div className="text-right">

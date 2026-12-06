@@ -1719,7 +1719,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-xs font-bold text-status-error">
                 {classicalAlgo} — {hashAlgo}
               </div>
-              <div className="text-lg font-bold text-status-error text-center py-1">
+              <div className="type-stat text-status-error text-center py-1">
                 {displayClassicalSig.toLocaleString()} B
               </div>
               {classicalSigHex ? (
@@ -1744,7 +1744,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   ({pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'})
                 </span>
               </div>
-              <div className="text-lg font-bold text-primary text-center py-1">
+              <div className="type-stat text-primary text-center py-1">
                 {displayPqcSig.toLocaleString()} B
               </div>
               {pqcSigHex ? (

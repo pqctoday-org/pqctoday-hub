@@ -104,9 +104,7 @@ export const HNFLTimeline: React.FC = () => {
               onChange={(e) => setCredentialValidity(Number(e.target.value))}
               className="flex-1 accent-primary"
             />
-            <span className="text-lg font-bold text-primary w-20 text-right">
-              {credentialValidity} yrs
-            </span>
+            <span className="type-stat text-primary w-28 text-right">{credentialValidity} yrs</span>
           </div>
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>1 year</span>
@@ -167,7 +165,7 @@ export const HNFLTimeline: React.FC = () => {
                 onChange={(e) => setCrqcYear(Number(e.target.value))}
                 className="flex-1 accent-secondary"
               />
-              <span className="text-lg font-bold text-secondary w-20 text-right">{crqcYear}</span>
+              <span className="type-stat text-secondary w-28 text-right">{crqcYear}</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>2028</span>
@@ -218,9 +216,7 @@ export const HNFLTimeline: React.FC = () => {
                 onChange={(e) => setReissuanceTime(Number(e.target.value))}
                 className="flex-1 accent-warning"
               />
-              <span className="text-lg font-bold text-warning w-20 text-right">
-                {reissuanceTime} yrs
-              </span>
+              <span className="type-stat text-warning w-28 text-right">{reissuanceTime} yrs</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
               <span>1 year</span>
@@ -242,7 +238,7 @@ export const HNFLTimeline: React.FC = () => {
               </span>
               <span className="text-sm text-muted-foreground">Re-issuance Deadline</span>
             </div>
-            <div className={`text-3xl font-bold ${urgency.color}`}>{reissuanceDeadline}</div>
+            <div className={`type-stat ${urgency.color}`}>{reissuanceDeadline}</div>
             <p className="text-sm text-muted-foreground mt-1">{urgency.message}</p>
           </div>
           <div className="text-right">

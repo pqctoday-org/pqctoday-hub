@@ -253,7 +253,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="space-y-3 mt-2">
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">1</span>
+            <span className="type-block-title text-primary">1</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Establish Classical Baseline</p>
               <p className="text-xs text-muted-foreground">
@@ -264,7 +264,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">2</span>
+            <span className="type-block-title text-primary">2</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Test Hybrid Configuration First
@@ -277,7 +277,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">3</span>
+            <span className="type-block-title text-primary">3</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Identify Certificate Size Impact
@@ -292,7 +292,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">4</span>
+            <span className="type-block-title text-primary">4</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Stress Test at Scale</p>
               <p className="text-xs text-muted-foreground">

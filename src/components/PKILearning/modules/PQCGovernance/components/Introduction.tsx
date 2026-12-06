@@ -108,22 +108,22 @@ const Step1WhyRaciPolicy: React.FC = () => (
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-primary mb-1">R</div>
+              <div className="type-block-title text-primary mb-1">R</div>
               <div className="text-xs font-bold text-foreground">Responsible</div>
               <p className="type-small text-muted-foreground mt-1">Does the work</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-accent mb-1">A</div>
+              <div className="type-block-title text-accent mb-1">A</div>
               <div className="text-xs font-bold text-foreground">Accountable</div>
               <p className="type-small text-muted-foreground mt-1">Owns the decision</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-status-warning mb-1">C</div>
+              <div className="type-block-title text-status-warning mb-1">C</div>
               <div className="text-xs font-bold text-foreground">Consulted</div>
               <p className="type-small text-muted-foreground mt-1">Provides input</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-muted-foreground mb-1">I</div>
+              <div className="type-block-title text-muted-foreground mb-1">I</div>
               <div className="text-xs font-bold text-foreground">Informed</div>
               <p className="type-small text-muted-foreground mt-1">Kept in the loop</p>
             </div>

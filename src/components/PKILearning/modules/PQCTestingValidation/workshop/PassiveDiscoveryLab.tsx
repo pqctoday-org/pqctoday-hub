@@ -141,7 +141,7 @@ export const PassiveDiscoveryLab: React.FC = () => {
             key={key}
             className={`p-3 rounded-lg border border-border text-center ${cls.split(' ')[1]}`}
           >
-            <div className={`text-2xl font-bold ${cls.split(' ')[0]}`}>{summary[key]}</div>
+            <div className={`type-stat ${cls.split(' ')[0]}`}>{summary[key]}</div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}

@@ -120,9 +120,7 @@ export const VaultPQCSimulator: React.FC = () => {
         {/* Classical */}
         <div className="bg-status-error/5 rounded-lg p-5 border border-status-error/20">
           <div className="type-eyebrow text-status-error mb-3">Classical</div>
-          <div className="text-xl font-mono font-bold text-foreground mb-2">
-            {scenario.classicalMechanism}
-          </div>
+          <div className="type-block-title font-mono mb-2">{scenario.classicalMechanism}</div>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Key / Public Key</span>
@@ -159,7 +157,7 @@ export const VaultPQCSimulator: React.FC = () => {
         {/* PQC */}
         <div className="bg-primary/5 rounded-lg p-5 border border-primary/20">
           <div className="type-eyebrow text-primary mb-3">Post-Quantum</div>
-          <div className="text-xl font-mono font-bold text-foreground mb-2">
+          <div className="type-block-title font-mono mb-2">
             {scenario.pqcMechanism.split('(')[0].trim()}
           </div>
           <div className="space-y-2 text-xs text-muted-foreground">
