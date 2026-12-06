@@ -81,6 +81,8 @@ Lessons and pages read more calmly: headings follow one style in every Learn les
 - **Business Tools keep their caveats in view** [view:/business/tools] [persona:executive] [persona:grc] [persona:ops]: Inside a tool page, accuracy notes, citations and disclaimers stay visible; only the one-line summary that repeated the page header is dropped.
 - **FIPS 140-3 tables fit a phone** [view:/learn] [persona:cert-engineer] [persona:grc]: Tables in the FIPS 140-3 Certification lesson no longer make the page wider than a phone screen.
 - **Lesson next steps fit a phone** [view:/learn] [persona:curious] [persona:developer]: On a phone, the "With your own tools" note at the end of a lesson section now sits on its own line under the next-step button instead of being squeezed beside it, and a long button label wraps inside the row.
+- **Demos only say "Done" when the work is done** [view:/learn] [persona:developer] [persona:architect] [persona:curious]: The hybrid-signature and token-signing demos show their "Done" line only once a signature is made, not after key generation or an illustration. The QKD key-derivation demo no longer shows a "Done" line after only a first step; its own status line says whether a key was really derived.
+- **The confidential-computing demo tells a real error from an expected rejection** [view:/learn] [persona:architect] [persona:developer]: When you run the trusted-channel demo with a fault switched on, an unrelated HSM error now shows as an error instead of "Rejected as expected".
 - **The Assistant answers who makes a hypervisor product** [view:/] [persona:architect] [persona:ops]: Asking who makes a hypervisor product now names the vendor. This fix went live in 4.231.0 and was not listed there.
 
 ### Data
