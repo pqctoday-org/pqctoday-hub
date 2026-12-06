@@ -15,6 +15,8 @@ import {
  * "Ask standalone" is clicked, and reset automatically on standalone questions.
  */
 const ROOT_QUESTION = 'What are the EU PQC deadlines?'
+/** The pill names the subject carried forward: the root question without its closing punctuation, on every chained turn. */
+const PILL = 'Following up on: What are the EU PQC deadlines'
 const FOLLOW_UP_BANKS = 'and for banks?'
 const FOLLOW_UP_HEALTHCARE = 'what about healthcare?'
 const STANDALONE_QUESTION = 'What is ML-KEM?'
@@ -38,7 +40,7 @@ test.describe('Assistant drawer, multi-turn follow-ups', () => {
     await expect(turn1.getByText(/Following up on:/)).toHaveCount(0)
 
     const turn2 = await ask(page, drawer, FOLLOW_UP_BANKS)
-    await expect(turn2.getByText(`Following up on: ${ROOT_QUESTION}`)).toBeVisible()
+    await expect(turn2.getByText(PILL, { exact: true })).toBeVisible()
     await expect(
       turn2.getByRole('button', {
         name: `Ask standalone without prior context: ${FOLLOW_UP_BANKS}`,
@@ -46,7 +48,7 @@ test.describe('Assistant drawer, multi-turn follow-ups', () => {
     ).toBeVisible()
 
     const turn3 = await ask(page, drawer, FOLLOW_UP_HEALTHCARE)
-    await expect(turn3.getByText('Following up on: What are the EU PQC deadlines')).toBeVisible()
+    await expect(turn3.getByText(PILL, { exact: true })).toBeVisible()
     await expect(turn3.getByText(/and for banks/i)).toHaveCount(0)
     expect(foreign, 'multi-turn follow-ups run deterministically with no foreign requests').toEqual(
       []
@@ -58,7 +60,7 @@ test.describe('Assistant drawer, multi-turn follow-ups', () => {
 
     await ask(page, drawer, ROOT_QUESTION)
     const carried = await ask(page, drawer, FOLLOW_UP_BANKS)
-    await expect(carried.getByText(`Following up on: ${ROOT_QUESTION}`)).toBeVisible()
+    await expect(carried.getByText(PILL, { exact: true })).toBeVisible()
 
     const resetBtn = carried.getByRole('button', {
       name: `Ask standalone without prior context: ${FOLLOW_UP_BANKS}`,
@@ -81,7 +83,7 @@ test.describe('Assistant drawer, multi-turn follow-ups', () => {
 
     await ask(page, drawer, ROOT_QUESTION)
     const carried = await ask(page, drawer, FOLLOW_UP_BANKS)
-    await expect(carried.getByText(`Following up on: ${ROOT_QUESTION}`)).toBeVisible()
+    await expect(carried.getByText(PILL, { exact: true })).toBeVisible()
 
     const standalone = await ask(page, drawer, STANDALONE_QUESTION)
     await expect(standalone.getByText(/Following up on:/)).toHaveCount(0)

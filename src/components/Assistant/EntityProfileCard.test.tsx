@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { EntityProfileCard } from './EntityProfileCard'
 import { ResponseCard } from './ResponseCard'
@@ -30,6 +30,11 @@ const SAMPLE_PROFILE: EntityProfile = {
   ],
 }
 
+/** The card is folded to one line; open it as a reader does. */
+function openCard(label: string) {
+  fireEvent.click(screen.getByRole('button', { name: `At a glance: ${label}` }))
+}
+
 afterEach(() => {
   forgetKnowledgeProfiles()
   vi.restoreAllMocks()
@@ -40,7 +45,13 @@ describe('EntityProfileCard', () => {
     render(<EntityProfileCard profile={SAMPLE_PROFILE} />)
 
     const region = screen.getByRole('region', { name: 'At a glance: CNSA 2.0' })
-    expect(within(region).getByText('At a glance')).toBeInTheDocument()
+    // Folded by default, so the open answer card keeps its height budget.
+    const toggle = within(region).getByRole('button', { name: 'At a glance: CNSA 2.0' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(within(region).getByText(SAMPLE_PROFILE.summary)).not.toBeVisible()
+    openCard('CNSA 2.0')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(within(region).getByText(SAMPLE_PROFILE.summary)).toBeVisible()
     expect(within(region).getByRole('heading', { name: 'CNSA 2.0' })).toBeInTheDocument()
     expect(within(region).getByText('2025–2035')).toBeInTheDocument()
     expect(within(region).getByText(SAMPLE_PROFILE.summary)).toBeInTheDocument()
@@ -61,6 +72,7 @@ describe('EntityProfileCard', () => {
     }
 
     render(<EntityProfileCard profile={minimal} />)
+    openCard('ML-KEM')
 
     const region = screen.getByRole('region', { name: 'At a glance: ML-KEM' })
     expect(within(region).queryByText(/2025/)).toBeNull()
@@ -77,6 +89,7 @@ describe('EntityProfileCard', () => {
     }
 
     render(<EntityProfileCard profile={manyFacts} />)
+    openCard('CNSA 2.0')
 
     const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(5)
