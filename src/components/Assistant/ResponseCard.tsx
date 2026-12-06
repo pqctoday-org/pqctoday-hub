@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useId, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
 import type { AssistantTurn } from '@/store/useAssistantSessionStore'
 import { CopyLinkButton } from './AnswerRowItem'
 import {
@@ -18,8 +19,9 @@ import {
   SaveAnswerBlock,
   SourceLineBlock,
 } from './AssistantAnswerView'
-import { prepareAnswer, type RenderableAnswer } from './answerRules'
+import { prepareAnswer, type PreparedAnswer, type RenderableAnswer } from './answerRules'
 import { COPY } from './copy'
+import { EntityProfileCard } from './EntityProfileCard'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
@@ -43,6 +45,21 @@ export interface ResponseCardProps {
   onArchive?: () => boolean
   /** Re-ask this turn's question as a standalone query without prior-turn carryover. */
   onAskStandalone?: () => void
+}
+
+/** Ordered unique candidate tags for matching a loaded entity profile. */
+function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
+  const tags: string[] = []
+  const push = (tag: string | undefined | null) => {
+    if (tag && !tags.includes(tag)) tags.push(tag)
+  }
+  if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
+  if (answer.state === 'direct') push(answer.direct.tag)
+  if (prepared.source) push(prepared.source.tag)
+  for (const group of prepared.groups) {
+    if (group.rows[0]) push(group.rows[0].tag)
+  }
+  return tags
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -87,6 +104,38 @@ export function ResponseCard({
     () => (answer ? buildResourceTabs(answer) : { tabs: [], total: 0, rankOf: {} }),
     [answer]
   )
+  const profileCandidates = useMemo(() => {
+    if (!open || !answer || !prepared || prepared.state === 'not-held' || prepared.held) {
+      return []
+    }
+    return profileCandidateTags(answer, prepared)
+  }, [open, answer, prepared])
+  const profileKey = profileCandidates.join('|')
+  const [resolvedProfile, setResolvedProfile] = useState<{
+    key: string
+    profile: EntityProfile
+  } | null>(null)
+
+  useEffect(() => {
+    if (profileCandidates.length === 0) return
+    let cancelled = false
+    void (async () => {
+      for (const tag of profileCandidates) {
+        const found = await getEntityProfile(tag)
+        if (cancelled) return
+        if (found) {
+          setResolvedProfile({ key: profileKey, profile: found })
+          return
+        }
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [profileKey, profileCandidates])
+
+  const entityProfile =
+    resolvedProfile && resolvedProfile.key === profileKey ? resolvedProfile.profile : null
 
   const handleArchive = () => {
     if (!onArchive) return
@@ -277,6 +326,7 @@ export function ResponseCard({
             )}
           </div>
         )}
+        {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
         {shown && resources.tabs.length > 0 && (
           <>
             <ResourceTabBar
