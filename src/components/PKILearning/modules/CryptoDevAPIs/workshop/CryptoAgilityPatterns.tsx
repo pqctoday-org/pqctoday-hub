@@ -138,7 +138,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
                               {ex.language}
                             </span>
                           </div>
-                          <pre className="glass-panel p-3 overflow-x-auto text-sm font-mono text-foreground leading-relaxed">
+                          <pre className="glass-panel-row p-3 overflow-x-auto text-sm font-mono text-foreground leading-relaxed">
                             <code>{ex.code}</code>
                           </pre>
                           {ex.notes && (
