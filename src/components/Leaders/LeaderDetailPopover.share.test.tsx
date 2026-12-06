@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Share inside the Community pop-up (deep-link PR 4).
+// A person opened from another record shows in the one record viewer: Copy link copies the
+// person's own address, and the Community page's facts and limits come with it.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
-import { leadersData, type Leader } from '@/data/leadersData'
+import { leadersData } from '@/data/leadersData'
+import { goPath } from '@/components/grammar/url/recordUrl'
 import { LeaderDetailPopover } from './LeaderDetailPopover'
+import { leaderTag } from './leadersPageParts'
 
+vi.mock('@/services/knowledge/knowledgeReader', async () =>
+  (await import('@/test/fixtures/fakeKnowledgeReader')).fakeKnowledgeReaderModule()
+)
 vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
-vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
-vi.mock('../ui/AskAssistantButton', () => ({ AskAssistantButton: () => null }))
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 
-describe('LeaderDetailPopover — Share', () => {
+describe('LeaderDetailPopover: the person in the record viewer', () => {
   beforeEach(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
@@ -19,36 +24,43 @@ describe('LeaderDetailPopover — Share', () => {
     })
   })
 
-  async function copy(leader: Leader, expectedPath: string) {
+  it('copies the person’s own address, without closing', async () => {
+    const leader = leadersData[0]!
     const onClose = vi.fn()
     render(
-      <MemoryRouter initialEntries={['/leaders?sector=Public&q=nist']}>
+      <MemoryRouter initialEntries={['/library']}>
         <LeaderDetailPopover isOpen onClose={onClose} leader={leader} />
       </MemoryRouter>
     )
-    const dialog = screen.getByRole('dialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Share / }))
-    const item = within(screen.getByRole('menu')).getByRole('button', { name: /Copy link/ })
-    // The popover closes on a document mousedown outside it — the portaled
-    // menu must not trigger that.
-    fireEvent.mouseDown(item)
-    fireEvent.click(item)
+    await screen.findByRole('complementary', { name: /^Record:/ })
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     await vi.waitFor(() =>
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-        `${window.location.origin}${expectedPath}`
+        `${window.location.origin}${goPath(leaderTag(leader))}`
       )
     )
     expect(onClose).not.toHaveBeenCalled()
-    expect(dialog).toBeInTheDocument()
-  }
-
-  it('shares /leaders?leader=<leaderId>', async () => {
-    const leader = leadersData[0]!
-    await copy(leader, `/leaders?leader=${encodeURIComponent(leader.leaderId)}`)
   })
 
-  it('falls back to the name when a row has no leaderId', async () => {
-    const leader = { ...leadersData[0]!, leaderId: '', name: 'Ada Q. Lovelace' }
-    await copy(leader, '/leaders?leader=Ada%20Q.%20Lovelace')
+  it('shows the source limits the Community page shows', async () => {
+    const leader = leadersData.find((l) => (l.vettingBody?.length ?? 0) > 0)!
+    render(
+      <MemoryRouter>
+        <LeaderDetailPopover isOpen onClose={() => {}} leader={leader} />
+      </MemoryRouter>
+    )
+    await screen.findByRole('complementary', { name: /^Record:/ })
+    expect(screen.getByTestId('leader-source-limits')).toHaveTextContent(
+      'These recorded names do not establish institutional review or endorsement of this profile.'
+    )
+  })
+
+  it('renders nothing while closed', () => {
+    render(
+      <MemoryRouter>
+        <LeaderDetailPopover isOpen={false} onClose={() => {}} leader={leadersData[0]!} />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('complementary')).toBeNull()
   })
 })

@@ -8,6 +8,7 @@ import {
 } from './revisionProvenance'
 import { Expander, RecordViewer, type ViewerRecord } from '@/components/grammar'
 import toast from 'react-hot-toast'
+import { createPortal } from 'react-dom'
 import { GitMerge, Bot } from 'lucide-react'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { byRecord, type RevisionEntry, type FieldChange } from '@/hooks/useRevisions'
@@ -251,13 +252,15 @@ export function RevisionDrilldownPanel({
       .catch(() => toast.error('Could not copy the link'))
   }
 
-  return (
+  // On the page body, as the drawer was: the record viewer it is opened from does not hold it.
+  return createPortal(
     <RecordViewer
       record={record}
       onClose={onClose}
       onAskAssistant={() => ask(`What changed in the revision history of ${entityLabel}?`)}
       onCopyLink={copyLink}
       onOpenRelated={() => {}}
-    />
+    />,
+    document.body
   )
 }
