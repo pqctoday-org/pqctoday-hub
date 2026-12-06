@@ -160,11 +160,11 @@ export function ReferenceCell({ r }: { r: RevisionEntry }) {
           {r.merge_sha.slice(0, 7)}
         </a>
         {/* The row opens the record on click: this toggle must not. */}
-        <span role="presentation" onClick={(e) => e.stopPropagation()}>
+        <div role="presentation" onClick={(e) => e.stopPropagation()}>
           <Expander compact title="What this means">
             Recorded Git reference; commit availability is not checked here.
           </Expander>
-        </span>
+        </div>
       </>
     )
   return <span className="[overflow-wrap:anywhere]">{nonCommitReferenceLabel(r.merge_sha)}</span>

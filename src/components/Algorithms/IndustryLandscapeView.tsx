@@ -778,7 +778,7 @@ function UseCaseCard({
         {/* WS8a: hub-only routing. The cited document when the Library holds
             it, otherwise the sector's threats evidence — these citations ARE
             threats-corpus rows. Never an outbound link. */}
-        <span className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
+        <div className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
           {sourceHref ? (
             <Link
               to={sourceHref}
@@ -820,7 +820,7 @@ function UseCaseCard({
               </Expander>
             </>
           )}
-        </span>
+        </div>
         {uc.migrateProductRefs.length > 0 && (
           <Link
             to={

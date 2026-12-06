@@ -243,7 +243,7 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
         {referenceSampleUrl && (
           <div className="flex justify-between">
             <span className="text-muted-foreground">Reference sample</span>
-            <>
+            <div className="flex flex-col items-end">
               <a
                 href={referenceSampleUrl}
                 target="_blank"
@@ -256,7 +256,7 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
               <Expander compact title="What this means">
                 Pinned upstream NIST ACVP-Server file this tile's reference-sample test reads
               </Expander>
-            </>
+            </div>
           </div>
         )}
       </div>

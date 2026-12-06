@@ -18,7 +18,7 @@ export function DefaultsUsedChip() {
         <Sparkles size={11} aria-hidden="true" />
         Uses fast-track defaults
       </span>
-      <Expander compact title="What this means">
+      <Expander compact title="What this means" className="print:hidden">
         The fast assessment doesn't collect vendor dependency or infrastructure — this section uses
         neutral defaults for those, not your actual answers.
       </Expander>

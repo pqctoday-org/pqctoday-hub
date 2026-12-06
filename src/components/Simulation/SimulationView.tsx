@@ -4095,7 +4095,7 @@ export function SimulationView() {
                   const coverage = gateCoverageFor(learnEmbed.moduleId)
                   const hasGate = coverage.state === 'checked'
                   return (
-                    <span className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       {!hasGate && (
                         <>
                           <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
@@ -4142,7 +4142,7 @@ export function SimulationView() {
                           {runDone ? 'Remove run completion' : 'Mark complete'}
                         </Button>
                       )}
-                    </span>
+                    </div>
                   )
                 })()}
               {/* Explicit "Mark complete" for REVIEW embeds (D-b) — opening no longer
