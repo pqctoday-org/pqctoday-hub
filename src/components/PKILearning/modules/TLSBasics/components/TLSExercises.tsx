@@ -360,7 +360,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           runs.
         </p>
         {/* E4: Algorithm trade-off reference table */}
-        <Expander title="Algorithm trade-off reference (security level × size × speed)" compact>
+        <Expander title="Algorithm trade-off reference (level × size × speed)" compact>
           <div className="mt-3 space-y-3">
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="bg-muted px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">

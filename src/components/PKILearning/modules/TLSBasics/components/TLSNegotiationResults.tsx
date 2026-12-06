@@ -277,10 +277,7 @@ export const TLSNegotiationResults: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
-              className={clsx(
-                'w-3 h-3 rounded-full animate-pulse',
-                isSuccess ? 'bg-success' : 'bg-destructive'
-              )}
+              className={clsx('w-3 h-3 rounded-full', isSuccess ? 'bg-success' : 'bg-destructive')}
             />
             <span className="font-bold text-lg">
               {isSuccess ? 'Negotiation Successful' : 'Negotiation Failed'}

@@ -117,10 +117,7 @@ export const TLSClientPanel: React.FC = () => {
       <div className="bg-muted/30 p-4 flex items-center justify-between">
         <h2 className="text-xl font-bold flex items-center gap-2">
           <span
-            className={clsx(
-              'w-3 h-3 rounded-full',
-              isConnected ? 'bg-success animate-pulse' : 'bg-primary'
-            )}
+            className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-primary')}
           />
           TLS Client{' '}
           {isConnected && (
@@ -314,7 +311,7 @@ export const TLSClientPanel: React.FC = () => {
                   className="checkbox checkbox-sm checkbox-primary"
                   checked={true}
                   disabled
-                  title="Server certificate verification is always required for secure TLS"
+                  title="Server certificate verification is always required"
                 />
                 <label htmlFor="verifyServer" className="text-sm font-medium text-muted-foreground">
                   Verify Server Certificate <span className="text-success">(Always On)</span>

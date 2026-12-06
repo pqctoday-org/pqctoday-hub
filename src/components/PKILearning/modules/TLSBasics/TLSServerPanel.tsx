@@ -106,10 +106,7 @@ export const TLSServerPanel: React.FC = () => {
       <div className="bg-muted/30 p-4 flex items-center justify-between">
         <h2 className="text-xl font-bold flex items-center gap-2">
           <span
-            className={clsx(
-              'w-3 h-3 rounded-full',
-              isConnected ? 'bg-success animate-pulse' : 'bg-tertiary'
-            )}
+            className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-tertiary')}
           />
           TLS Server{' '}
           {isConnected && (
