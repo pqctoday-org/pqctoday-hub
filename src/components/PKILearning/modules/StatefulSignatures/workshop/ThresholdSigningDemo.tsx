@@ -253,15 +253,6 @@ export const ThresholdSigningDemo: React.FC = () => {
                 )}
               </div>
 
-              <div className="rounded-lg bg-muted/40 border border-border p-3 text-sm text-muted-foreground flex gap-2">
-                <Info size={16} className="shrink-0 mt-0.5 text-primary" />
-                <span>
-                  This is an <strong className="text-foreground">educational simulation</strong>.
-                  Shares and signatures are illustrative — no real LMS cryptography is performed.
-                  Real CRV sizes are shown in the side panel.
-                </span>
-              </div>
-
               <Button variant="gradient" onClick={handleBeginSetup} className="w-full py-3">
                 Begin Dealer Setup →
               </Button>

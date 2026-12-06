@@ -18,30 +18,70 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Security Level Degradation',
     description: 'See how quantum attacks reduce algorithm security.',
     icon: BarChart3,
+    frame: {
+      shows:
+        'How far each algorithm’s classical security level falls under the quantum attack that targets it (Shor, Grover or collision search), and the logical-qubit estimate attached to that attack.',
+      limits:
+        'The bit levels and qubit counts are fixed constants in the module’s data file, not the output of an attack calculation, and every bar is drawn against the same 256-bit scale.',
+      withYourTools:
+        'Take the public key type from one of your own certificates with openssl x509 -in cert.pem -noout -text, find that algorithm here, and record its quantum-attack row next to its key size in your inventory.',
+    },
   },
   {
     id: 'vulnerability-matrix',
     title: 'Step 2: Vulnerability Matrix',
     description: 'Full algorithm vs. quantum attack comparison.',
     icon: Grid3X3,
+    frame: {
+      shows:
+        'Which algorithm families the matrix marks as broken by Shor’s algorithm or weakened by other quantum attacks, plus a known-answer check of three signature verification cases on the in-browser HSM engine.',
+      limits:
+        'The matrix is a fixed table, and the known-answer panel covers only three cases (ECDSA P-256, ML-DSA-65 and RSA-2048-PSS verification), so the other rows are not tested by it.',
+      withYourTools:
+        'Pick one signing operation in your environment, such as code signing or TLS server authentication, find the row it falls under, and check the recommendation against the protocol profile your systems actually use.',
+    },
   },
   {
     id: 'key-size-analyzer',
     title: 'Step 3: Key Size Analyzer',
     description: 'Compare two algorithms side-by-side.',
     icon: GitCompare,
+    frame: {
+      shows:
+        'The qubit estimate, security status and notes for two algorithms you choose, read from the same entries the level and matrix steps use.',
+      limits:
+        'It compares stored table entries only. No key generation, signing or handshake is timed here, so the table gives no speed comparison.',
+      withYourTools:
+        'Run openssl speed rsa2048 ecdsap256 on a machine you control and read the sign rates it reports, because the table you compared here carries no timing data.',
+    },
   },
   {
     id: 'hndl-timeline',
     title: 'Step 4: HNDL Timeline',
     description: 'Calculate your migration deadline.',
     icon: Clock,
+    frame: {
+      shows:
+        'The migration deadline that follows from a chosen confidentiality period and migration time, counted back from the planning year of the one arrival forecast in the data, which is the midpoint of its 2030 to 2041 range.',
+      limits:
+        'The deadline is plain subtraction, and the sector lifetime presets are informed planning ranges, not cited figures. The calculator does not check which of your records were actually captured.',
+      withYourTools:
+        'Take your longest-lived data class, add the years your migration will take, subtract both from the year your risk review adopts, and write the result into the migration plan.',
+    },
   },
   {
     id: 'hnfl-timeline',
     title: 'Step 5: HNFL Risk Calculator',
     description: 'Calculate when signing credentials must be rotated to PQC.',
     icon: PenLine,
+    frame: {
+      shows:
+        'Whether a signing credential issued today is still valid in the chosen CRQC year, and the re-issuance deadline that must fall before that year.',
+      limits:
+        'The CRQC year starts at a hard-coded 2035, and the credential test only compares the expiry year with that year. It does not look at timestamps, revocation status or archived signatures.',
+      withYourTools:
+        'List your signing certificates, run openssl x509 -in cert.pem -noout -enddate on each, and mark every certificate whose notAfter date falls after the CRQC year you chose.',
+    },
   },
   {
     id: 'crqc-trajectory',
@@ -49,6 +89,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare logical-qubit trajectories with published, model-specific RSA and elliptic-curve resource estimates.',
     icon: TrendingUp,
+    frame: {
+      shows:
+        'The recorded logical-qubit demonstrations in the curated list, each with its vendor and year, beside the disclosed roadmap ranges for the same progress drivers.',
+      limits:
+        'The view gives no arrival date and no percentage. Logical-qubit counts from different experiments are not comparable unless code distance, error rate, operations and runtime also match.',
+      withYourTools:
+        'Open the paper behind one demonstration row, note its code distance and error rate, and check whether a second row matches them before you compare the two counts.',
+    },
   },
 ]
 

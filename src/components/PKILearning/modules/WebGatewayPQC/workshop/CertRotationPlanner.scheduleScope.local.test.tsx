@@ -57,9 +57,8 @@ describe('one illustrative certificate rollout schedule', () => {
         expect(
           screen.getAllByText('No nodes assigned to this batch; adapt its template duration.')
         ).toHaveLength(2)
-        expect(
-          screen.getByText(/Empty batches retain template time and must be adapted/)
-        ).toBeInTheDocument()
+        // The template-time caveat moved into the step's learning frame (limits), not this component.
+        expect(screen.queryByText(/Empty batches retain template time/)).not.toBeInTheDocument()
         expect(screen.getByText(/104 total planned days/)).toBeInTheDocument()
       }
     }

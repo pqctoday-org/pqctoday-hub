@@ -140,11 +140,6 @@ export const CertRotationPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground">
-        This sequential sample schedule is a teaching template, not a measurement of security
-        exposure or proof of completed deployment. Preparation is additional to the selected rollout
-        duration. Empty batches retain template time and must be adapted for an actual plan.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>

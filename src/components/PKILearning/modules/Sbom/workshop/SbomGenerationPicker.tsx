@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { Hammer, ArrowRight, AlertTriangle } from 'lucide-react'
+import { Hammer, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface ToolInfo {
@@ -157,34 +157,18 @@ export function SbomGenerationPicker() {
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">{scenario.note}</p>
       </div>
-
-      <div className="glass-panel p-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <AlertTriangle size={14} className="text-status-warning shrink-0" />
-          <h4 className="type-block-title">
-            Inspect each generator’s output against your requirements
-          </h4>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          This is a tool-finding starting point, not a compliance score or a claim that a named
-          generator emits every required field.{' '}
-          <a
-            href="https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf"
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary underline underline-offset-2"
-          >
-            CISA&apos;s 2026 Minimum Elements
-          </a>{' '}
-          describe the information to include; the exact output depends on the tool version,
-          ecosystem, lock file, and configuration. Inspect generated SBOMs and add or attest to
-          missing metadata in the appropriate part of your build process.
-        </p>
-        <p className="type-small text-muted-foreground/80">
-          Tool references were rechecked on 18 November 2026. Their documentation changes; review
-          the linked source and your installed version before using this workflow in production.
-        </p>
-      </div>
+      <p className="type-small text-muted-foreground">
+        Required fields:{' '}
+        <a
+          href="https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary underline underline-offset-2"
+        >
+          CISA&apos;s 2026 Minimum Elements
+        </a>
+        . Tool references rechecked on 18 November 2026.
+      </p>
     </div>
   )
 }

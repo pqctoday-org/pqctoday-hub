@@ -18,6 +18,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand the five PQC detection use cases — hybrid downgrade, crypto drift, certificate-lifecycle anomalies, TNFL/signature integrity, and HNDL indicators — and the posture registry they all depend on.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'Which of the five quantum detection use cases matter most to a SOC, with the severity and timeframe the module gives each one and a worked scenario for it.',
+      limits:
+        'Severities and timeframes are the module’s own ratings for a generic enterprise SOC, not counts from any real alert queue, and the scenarios are illustrative.',
+      withYourTools:
+        'Search your SIEM for TLS handshakes from the last 30 days that negotiated a classical-only key exchange with a server your posture registry lists as hybrid, and count them.',
+    },
   },
   {
     id: 'what-to-learn',
@@ -25,6 +33,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Identify the detection-engineering, threat-intelligence, and incident-response skills the SOC must build, and where to build, borrow, or buy them.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'The detection-engineering, threat-intelligence and incident-response skills the role list names, each with the level the SOC should reach and what the module says the work involves.',
+      limits:
+        'The skill list and target levels are a checklist written by the module, not a competency test, and nothing here records what your team already has.',
+      withYourTools:
+        'Ask each analyst to rate themselves on the same skill list, then compare the ratings with your on-call rota to see where a single person is the only one who can handle a detection.',
+    },
   },
   {
     id: 'how-to-act',
@@ -32,6 +48,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a phased SOC implementation plan from operationalizing the posture registry to exercising the four quantum playbooks.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased SOC action plan, with checklist items for the immediate, 30-day, 90-day and six-month phases, that you can tick off and export as Markdown.',
+      limits:
+        'The phases and items are generic and do not account for your tooling, staffing or existing detections. Ticks are saved in this browser only and are not reported to anyone.',
+      withYourTools:
+        'Export the plan and turn the immediate phase’s checklist into tickets in your tracker, each with a named owner and a due date.',
+    },
   },
   {
     id: 'detection-planner',
@@ -39,6 +63,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Plan coverage across the five detection use cases — set each capability to not-started, building, or operational and watch your SOC detection coverage score.',
     icon: Radar,
+    frame: {
+      shows:
+        'How far the five detection capabilities you mark as not started, building or operational add up on the coverage score, where each operational capability is worth two points.',
+      limits:
+        'The score reflects the states you select, not a test of any detection rule. The weights and the coverage bands are fixed by this module.',
+      withYourTools:
+        'For each capability you would mark operational, write the SIEM rule it depends on and run that rule against a week of your logs to confirm it fires on a known test case.',
+    },
   },
   {
     id: 'self-assessment',
@@ -46,6 +78,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your SOC readiness across nine criteria to identify which detection, CTI, and IR gaps need the most urgent attention.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'A readiness score built from the checklist statements you tick, each weighted in the SOC data, and the band your total falls into.',
+      limits:
+        'The score measures what you report, not what the SOC does: no statement is checked against evidence, and the band cut-offs are the module’s own.',
+      withYourTools:
+        'For each statement you tick, attach the evidence an auditor would ask for, such as the posture registry export or the last tabletop report, and untick any statement you cannot evidence.',
+    },
   },
 ]
 

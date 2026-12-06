@@ -198,8 +198,7 @@ export const TeamSizingCalculator: React.FC = () => {
         />
       )}
       <p className="text-sm text-muted-foreground">
-        Use a consistent fictional CBOM instance count. Inspect and edit the work allocation; the
-        framework ratios are planning references, not measured staffing requirements.
+        Use a consistent fictional CBOM instance count, then inspect and edit the work allocation.
       </p>
       <div className="glass-panel p-4 space-y-3">
         <label htmlFor="sts-instances" className="block text-sm font-semibold">
