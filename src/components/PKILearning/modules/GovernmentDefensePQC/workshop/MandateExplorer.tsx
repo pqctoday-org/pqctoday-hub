@@ -60,7 +60,7 @@ export const MandateExplorer = () => {
             <Landmark size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Federal Mandate Explorer</h3>
+            <h3 className="type-section-title">Federal Mandate Explorer</h3>
             <p className="text-sm text-muted-foreground">
               Which instruments bind a system, and whether it has a dated deadline at all.
             </p>

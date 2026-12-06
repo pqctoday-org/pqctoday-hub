@@ -45,7 +45,7 @@ export const SuiteComparator = () => {
             <ShieldCheck size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">CNSA 1.0 → 2.0 Comparator</h3>
+            <h3 className="type-section-title">CNSA 1.0 → 2.0 Comparator</h3>
             <p className="text-sm text-muted-foreground">
               Compare the listed options in this teaching table. Confirm the applicable profile,
               version and configuration in the official guidance before making a deployment

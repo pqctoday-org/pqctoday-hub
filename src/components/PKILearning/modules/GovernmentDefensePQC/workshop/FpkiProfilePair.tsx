@@ -24,7 +24,7 @@ export const FpkiProfilePair = () => (
           <FileBadge size={20} className="text-primary" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-gradient">Federal PKI Profile Pair</h3>
+          <h3 className="type-section-title">Federal PKI Profile Pair</h3>
           <p className="text-sm text-muted-foreground">
             The same authority maintaining a classical profile and a post-quantum one at the same
             time.
