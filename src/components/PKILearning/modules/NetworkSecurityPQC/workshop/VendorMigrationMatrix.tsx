@@ -89,15 +89,15 @@ export const VendorMigrationMatrix: React.FC = () => {
       {/* Readiness Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-status-success">{readinessBreakdown.ga}</div>
+          <div className="type-stat text-status-success">{readinessBreakdown.ga}</div>
           <div className="text-[10px] text-muted-foreground">GA Support</div>
         </div>
         <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-primary">{readinessBreakdown.beta}</div>
+          <div className="type-stat text-primary">{readinessBreakdown.beta}</div>
           <div className="text-[10px] text-muted-foreground">Beta / Preview</div>
         </div>
         <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-status-warning">{readinessBreakdown.roadmap}</div>
+          <div className="type-stat text-status-warning">{readinessBreakdown.roadmap}</div>
           <div className="text-[10px] text-muted-foreground">On Roadmap</div>
         </div>
       </div>

@@ -196,13 +196,13 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div className="bg-muted/20 p-3 rounded border">
                 <span className="text-xs text-muted-foreground block mb-1">Total TCP Segments</span>
-                <span className="font-bold font-mono text-lg">{requiredSegments}</span>
+                <span className="type-stat">{requiredSegments}</span>
               </div>
               <div
                 className={`p-3 rounded border ${requiresExtraRTT ? 'bg-warning/10 border-warning/30 text-foreground' : 'bg-success/10 border-success/30 text-success-legible'}`}
               >
                 <span className="text-xs block mb-1">Added Latency Penalty</span>
-                <span className="font-bold font-mono text-lg">
+                <span className="type-stat text-current">
                   {requiresExtraRTT ? '+1 RTT' : '0 RTT'}
                 </span>
               </div>

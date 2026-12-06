@@ -75,9 +75,7 @@ export function SbomFormatExplorer() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileJson size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
-            SPDX vs CycloneDX for a generic component
-          </h3>
+          <h3 className="type-block-title">SPDX vs CycloneDX for a generic component</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Same package, both formats. Neither expresses cryptographic properties — that&apos;s the
@@ -117,7 +115,7 @@ export function SbomFormatExplorer() {
       </div>
 
       <div className="glass-panel p-4">
-        <h4 className="type-block-title mb-2">Example mappings for nine minimum elements</h4>
+        <h3 className="type-block-title mb-2">Example mappings for nine minimum elements</h3>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (
             <div

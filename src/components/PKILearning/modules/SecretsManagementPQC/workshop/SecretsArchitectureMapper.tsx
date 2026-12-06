@@ -281,7 +281,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
                 ] as const
               ).map(({ risk, label, cls }) => (
                 <div key={risk} className={`rounded-lg p-3 border text-center ${cls}`}>
-                  <div className="text-xl font-bold">{countByRisk(risk as PQCRiskLevel)}</div>
+                  <div className="type-stat text-current">{countByRisk(risk as PQCRiskLevel)}</div>
                   <div className="text-[10px] font-medium">{label}</div>
                 </div>
               ))}

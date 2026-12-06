@@ -224,23 +224,19 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
         {/* Results */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {fleetStats.totalAircraft.toLocaleString()}
-            </div>
+            <div className="type-stat">{fleetStats.totalAircraft.toLocaleString()}</div>
             <div className="text-muted-foreground">Total Fleet</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-success">
-              {fleetStats.protectedLinksPct}%
-            </div>
+            <div className="type-stat text-status-success">{fleetStats.protectedLinksPct}%</div>
             <div className="text-muted-foreground">Hypothetical aircraft deployment share</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-error">{fleetStats.unprotectedPct}%</div>
+            <div className="type-stat text-status-error">{fleetStats.unprotectedPct}%</div>
             <div className="text-muted-foreground">Other sample aircraft</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-warning">{fleetStats.gatewayPct}%</div>
+            <div className="type-stat text-status-warning">{fleetStats.gatewayPct}%</div>
             <div className="text-muted-foreground">Gateway-only classification share</div>
           </div>
         </div>

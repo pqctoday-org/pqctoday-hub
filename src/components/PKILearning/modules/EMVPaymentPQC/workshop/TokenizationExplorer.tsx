@@ -264,19 +264,19 @@ export const TokenizationExplorer: React.FC = () => {
         <div className="text-sm font-bold text-foreground mb-3">Vulnerability Summary</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-foreground">{totalSteps}</div>
+            <div className="type-stat">{totalSteps}</div>
             <div className="text-[10px] text-muted-foreground">Total Steps</div>
           </div>
           <div className="text-center p-3 bg-status-error/10 rounded-lg border border-status-error/30">
-            <div className="text-lg font-bold text-status-error">{vulnerableCount}</div>
+            <div className="type-stat text-status-error">{vulnerableCount}</div>
             <div className="text-[10px] text-muted-foreground">Classical public-key exposure</div>
           </div>
           <div className="text-center p-3 bg-status-success/10 rounded-lg border border-status-success/30">
-            <div className="text-lg font-bold text-status-success">{symmetricCount}</div>
+            <div className="type-stat text-status-success">{symmetricCount}</div>
             <div className="text-[10px] text-muted-foreground">Symmetric-only in this sample</div>
           </div>
           <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-foreground">{unknownCount}</div>
+            <div className="type-stat">{unknownCount}</div>
             <div className="text-[10px] text-muted-foreground">Not assessed</div>
           </div>
         </div>

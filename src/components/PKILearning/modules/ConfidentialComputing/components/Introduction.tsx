@@ -743,7 +743,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     className="bg-background/50 rounded-lg p-3 border border-border text-center"
                   >
                     <div className="text-xs font-bold text-foreground mb-1">{v.vendor}</div>
-                    <div className="text-lg font-bold text-primary">{v.year}</div>
+                    <div className="type-stat text-primary">{v.year}</div>
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[v.status]}`}
                     >

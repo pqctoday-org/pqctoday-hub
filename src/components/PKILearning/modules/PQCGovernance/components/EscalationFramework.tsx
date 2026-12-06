@@ -378,7 +378,7 @@ export const EscalationFramework: React.FC = () => {
             <div className="flex items-center gap-4">
               {allRated && (
                 <div
-                  className="w-16 h-16 rounded-full border-4 flex items-center justify-center text-xl font-bold shrink-0"
+                  className="type-stat w-16 h-16 rounded-full border-4 flex items-center justify-center shrink-0"
                   style={{
                     borderColor:
                       riskScore >= 70

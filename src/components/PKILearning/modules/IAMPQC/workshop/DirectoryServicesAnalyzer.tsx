@@ -162,9 +162,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
             </div>
           </div>
           <div className="text-right">
-            <div className={`text-2xl sm:text-4xl font-bold ${hndlStyle.color}`}>
-              {service.quantumScore}
-            </div>
+            <div className={`type-stat ${hndlStyle.color}`}>{service.quantumScore}</div>
             <div className="text-[10px] text-muted-foreground">/ 10 quantum risk score</div>
           </div>
         </div>

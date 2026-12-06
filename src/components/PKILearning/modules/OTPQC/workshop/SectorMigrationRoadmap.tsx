@@ -243,19 +243,19 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Total duration</p>
-            <p className="text-lg font-bold">{summary.totalMonths} months</p>
+            <p className="type-stat">{summary.totalMonths} months</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Programme ends</p>
-            <p className="text-lg font-bold">{summary.finishYear}</p>
+            <p className="type-stat">{summary.finishYear}</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Signing roots done</p>
-            <p className="text-lg font-bold">{summary.signingRootsFinish}</p>
+            <p className="type-stat">{summary.signingRootsFinish}</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-[10px] text-muted-foreground">Phases after planning year</p>
-            <p className={`text-lg font-bold ${summary.lateCount ? 'text-status-error' : ''}`}>
+            <p className={`type-stat ${summary.lateCount ? 'text-status-error' : ''}`}>
               {summary.lateCount}
             </p>
           </div>

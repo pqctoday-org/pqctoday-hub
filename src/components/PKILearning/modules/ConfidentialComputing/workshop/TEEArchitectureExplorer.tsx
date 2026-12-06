@@ -192,15 +192,15 @@ export const TEEArchitectureExplorer: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{stats.total}</div>
+          <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">TEEs Shown</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-success">{stats.mature}</div>
+          <div className="type-stat text-status-success">{stats.mature}</div>
           <div className="text-xs text-muted-foreground">Mature Platforms</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-primary">{stats.pqcReady}</div>
+          <div className="type-stat text-primary">{stats.pqcReady}</div>
           <div className="text-xs text-muted-foreground">PQC-Ready</div>
         </div>
       </div>

@@ -121,17 +121,17 @@ export const VehicleArchitectureMapper: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="glass-panel p-3 text-center">
           <Cpu size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.totalECUs}</div>
+          <div className="type-stat">{stats.totalECUs}</div>
           <div className="text-xs text-muted-foreground">Total ECUs</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldAlert size={20} className="mx-auto text-status-error mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.highRiskZones}</div>
+          <div className="type-stat">{stats.highRiskZones}</div>
           <div className="text-xs text-muted-foreground">High Quantum Risk Zones</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.pqcFeasibleBusZones}</div>
+          <div className="type-stat">{stats.pqcFeasibleBusZones}</div>
           <div className="text-xs text-muted-foreground">PQC-Feasible Bus Zones</div>
         </div>
       </div>

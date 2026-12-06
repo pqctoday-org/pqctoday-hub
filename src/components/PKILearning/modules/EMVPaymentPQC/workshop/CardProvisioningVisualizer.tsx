@@ -365,7 +365,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
         {/* Total chain size + delta */}
         <div className={`glass-panel p-4 text-center border ${sizeBgRank(selectedChainAlgo)}`}>
-          <div className={`text-3xl font-bold ${sizeRank(selectedChainAlgo)}`}>
+          <div className={`type-stat ${sizeRank(selectedChainAlgo)}`}>
             {formatBytes(chainComparison.totalChainBytes)}
           </div>
           <div className="text-sm text-muted-foreground">Total Chain Size</div>

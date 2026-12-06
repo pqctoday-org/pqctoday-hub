@@ -524,19 +524,19 @@ export const QuantumThreatMigration: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-status-error">{stats.criticalCount}</div>
+            <div className="type-stat text-status-error">{stats.criticalCount}</div>
             <div className="text-[10px] text-muted-foreground">Critical Vulnerabilities</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-status-warning">{stats.immediateCount}</div>
+            <div className="type-stat text-status-warning">{stats.immediateCount}</div>
             <div className="text-[10px] text-muted-foreground">Need Immediate Migration</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-foreground">{stats.avgEffort}/5</div>
+            <div className="type-stat">{stats.avgEffort}/5</div>
             <div className="text-[10px] text-muted-foreground">Avg Migration Effort</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
-            <div className="text-lg font-bold text-primary">#1</div>
+            <div className="type-stat text-primary">#1</div>
             <div className="text-[10px] text-muted-foreground">First Action</div>
           </div>
         </div>

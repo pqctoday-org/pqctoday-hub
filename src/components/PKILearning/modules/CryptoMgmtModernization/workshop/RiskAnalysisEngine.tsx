@@ -253,7 +253,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {(['critical', 'high', 'medium', 'low'] as RiskLevel[]).map((lvl) => (
           <div key={lvl} className={`rounded-lg p-3 border text-center ${RISK_STYLES[lvl].badge}`}>
-            <div className="text-2xl font-bold">{counts[lvl]}</div>
+            <div className="type-stat text-current">{counts[lvl]}</div>
             <div className="text-xs font-bold mt-0.5">{RISK_STYLES[lvl].label}</div>
           </div>
         ))}

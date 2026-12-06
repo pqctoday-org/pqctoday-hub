@@ -122,9 +122,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {(['pqc', 'classical', 'unknown'] as const).map((category) => (
           <div key={category} className="glass-panel p-4 border border-border text-center">
-            <div className="text-3xl font-bold text-foreground">
-              {rows.filter((r) => r.category === category).length}
-            </div>
+            <div className="type-stat">{rows.filter((r) => r.category === category).length}</div>
             <div className="text-xs text-muted-foreground mt-1">{NAME_LABELS[category]}</div>
           </div>
         ))}

@@ -319,7 +319,7 @@ const VulnerabilitySummary: React.FC<{
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div className="glass-panel p-3 text-center">
         <Clock size={18} className="mx-auto text-primary mb-1" />
-        <div className="text-xl font-bold text-foreground">{result.vehicleEndYear}</div>
+        <div className="type-stat">{result.vehicleEndYear}</div>
         <div className="text-xs text-muted-foreground">Vehicle End Year</div>
       </div>
 
@@ -330,7 +330,7 @@ const VulnerabilitySummary: React.FC<{
           <ShieldCheck size={18} className="mx-auto text-status-success mb-1" />
         )}
         <div
-          className={`text-xl font-bold ${result.isVulnerable ? 'text-status-error' : 'text-status-success'}`}
+          className={`type-stat ${result.isVulnerable ? 'text-status-error' : 'text-status-success'}`}
         >
           {result.isVulnerable ? `${result.vulnerableYears} yr` : 'None'}
         </div>
@@ -339,7 +339,7 @@ const VulnerabilitySummary: React.FC<{
 
       <div className="glass-panel p-3 text-center">
         <Radio size={18} className="mx-auto text-primary mb-1" />
-        <div className="text-xl font-bold text-foreground">{result.otaUpgradeWindows}</div>
+        <div className="type-stat">{result.otaUpgradeWindows}</div>
         <div className="text-xs text-muted-foreground">Pre-CRQC OTA Opportunities</div>
       </div>
 
@@ -350,7 +350,7 @@ const VulnerabilitySummary: React.FC<{
           <Info size={18} className="mx-auto text-status-info mb-1" />
         )}
         <div
-          className={`text-xl font-bold ${needsPqcFromFactory ? 'text-status-warning' : 'text-status-info'}`}
+          className={`type-stat ${needsPqcFromFactory ? 'text-status-warning' : 'text-status-info'}`}
         >
           {needsPqcFromFactory ? 'Yes' : 'No'}
         </div>

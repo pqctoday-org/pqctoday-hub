@@ -42,7 +42,7 @@ const StatCard: React.FC<{ label: string; value: string; note: string }> = ({
   note,
 }) => (
   <div className="bg-muted/50 rounded-lg p-3 border border-border">
-    <div className="text-2xl font-bold text-primary">{value}</div>
+    <div className="type-stat text-primary">{value}</div>
     <div className="text-xs font-bold text-foreground mt-1">{label}</div>
     <p className="text-[11px] text-muted-foreground mt-1">{note}</p>
   </div>

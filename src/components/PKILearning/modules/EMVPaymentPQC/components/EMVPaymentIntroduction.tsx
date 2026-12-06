@@ -795,17 +795,17 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-status-error">{criticalVectors}</div>
+            <div className="type-stat text-status-error">{criticalVectors}</div>
             <div className="text-xs text-muted-foreground">Critical Vectors</div>
           </div>
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-status-warning">
+            <div className="type-stat text-status-warning">
               {MIGRATION_VECTORS.filter((v) => v.hndlExposure).length}
             </div>
             <div className="text-xs text-muted-foreground">HNDL Exposed</div>
           </div>
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-primary">
+            <div className="type-stat text-primary">
               {reviewedNetworks}/{PAYMENT_NETWORKS.length}
             </div>
             <div className="text-xs text-muted-foreground">Network Profiles Reviewed</div>

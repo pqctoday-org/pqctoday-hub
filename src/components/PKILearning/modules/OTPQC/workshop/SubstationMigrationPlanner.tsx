@@ -258,9 +258,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
                 <div className="flex flex-row sm:flex-col items-center sm:items-end gap-3 sm:gap-1 shrink-0">
                   <div className="text-right">
                     <div className="text-[10px] text-muted-foreground">Priority</div>
-                    <div className={`text-xl font-bold font-mono ${priorityColor(priority)}`}>
-                      {priority}
-                    </div>
+                    <div className={`type-stat ${priorityColor(priority)}`}>{priority}</div>
                   </div>
                   <div className="text-right">
                     <div className="text-[10px] text-muted-foreground">Effort</div>
@@ -287,15 +285,15 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] text-muted-foreground mb-1">Zones</div>
-            <div className="text-xl font-bold font-mono text-foreground">{results.length}</div>
+            <div className="type-stat">{results.length}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] text-muted-foreground mb-1">Total effort</div>
-            <div className="text-xl font-bold font-mono text-foreground">{totalEffort}h</div>
+            <div className="type-stat">{totalEffort}h</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] text-muted-foreground mb-1">Zones needing a site visit</div>
-            <div className="text-xl font-bold font-mono text-status-warning">{truckRolls}</div>
+            <div className="type-stat text-status-warning">{truckRolls}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] text-muted-foreground mb-1">First zone</div>

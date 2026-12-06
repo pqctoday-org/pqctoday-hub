@@ -666,29 +666,25 @@ export const TokenMigrationLab: React.FC = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
-              {displayedSigBytes.toLocaleString()}
-            </div>
+            <div className="type-stat">{displayedSigBytes.toLocaleString()}</div>
             <div className="text-[10px] text-muted-foreground">Raw signature bytes</div>
           </div>
           <div
             className={`rounded-lg p-3 border text-center ${parseFloat(sizeRatio) > 1 ? 'bg-warning/5 border-warning/20' : 'bg-status-success/5 border-status-success/20'}`}
           >
             <div
-              className={`text-xl font-bold ${parseFloat(sizeRatio) > 1 ? 'text-warning' : 'text-status-success'}`}
+              className={`type-stat ${parseFloat(sizeRatio) > 1 ? 'text-warning' : 'text-status-success'}`}
             >
               {formatRatio(displayedSigBytes, rs256Size)}
             </div>
             <div className="text-[10px] text-muted-foreground">vs RS256 (256 B)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
-              {formatDuration(algoData.timingMs, 'ms')}
-            </div>
+            <div className="type-stat">{formatDuration(algoData.timingMs, 'ms')}</div>
             <div className="text-[10px] text-muted-foreground">Signing time (est.)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
+            <div className="type-stat">
               {tokenSizeEstimate?.total.toLocaleString() ?? 'Not assessed'}
             </div>
             <div className="text-[10px] text-muted-foreground">
