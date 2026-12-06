@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect, type FC } from 'react'
+import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import {
-  AlertTriangle,
-  BookOpen,
-  Rocket,
-  ClipboardCheck,
-  ChevronDown,
-  ChevronUp,
-} from 'lucide-react'
+import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { EXEC_GUIDE_DATA } from './data'
 import { EXEC_QUANTUM_EXERCISES } from './exercises'
@@ -166,8 +160,6 @@ export function SelfAssessmentStep() {
 }
 
 function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => void }) {
-  const [openRubrics, setOpenRubrics] = useState<Record<number, boolean>>({})
-
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
@@ -179,7 +171,6 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
         </p>
         <div className="space-y-4">
           {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
-            const isOpen = Boolean(openRubrics[idx])
             return (
               <div key={idx} className="glass-panel-row p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -195,37 +186,18 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
                 </div>
                 <p className="text-sm text-foreground/80">{exercise.prompt}</p>
                 <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-muted-foreground italic">
-                      Use all four workshop steps. Classify claims by authority, record Unknown
-                      where evidence is missing, and carry only verified organizational measurements
-                      into the KPI Dashboard.
-                    </p>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setOpenRubrics((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                      className="shrink-0 text-xs"
-                    >
-                      {isOpen ? (
-                        <>
-                          Hide decision checklist <ChevronUp size={14} className="ml-1" />
-                        </>
-                      ) : (
-                        <>
-                          Show decision checklist <ChevronDown size={14} className="ml-1" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  {isOpen && (
+                  <p className="text-xs text-muted-foreground italic">
+                    Use all four workshop steps. Classify claims by authority, record Unknown where
+                    evidence is missing, and carry only verified organizational measurements into
+                    the KPI Dashboard.
+                  </p>
+                  <Expander compact title="Decision checklist">
                     <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
                       {exercise.decisionChecklist.map((point, pointIdx) => (
                         <li key={pointIdx}>{point}</li>
                       ))}
                     </ul>
-                  )}
+                  </Expander>
                 </div>
               </div>
             )
