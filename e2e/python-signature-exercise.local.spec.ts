@@ -73,7 +73,7 @@ for (const width of [1280, 390]) {
         await expect(selectPython).toHaveAttribute('aria-pressed', 'true')
         await selectPython.press('Space')
         await expect(selectPython).toHaveAttribute('aria-pressed', 'false')
-        await page.getByRole('button', { name: 'Expand Python', exact: true }).click()
+        await page.getByRole('button', { name: 'Python details', exact: true }).click()
         await page
           .getByRole('link', { name: 'Edit and test Python signature verification' })
           .click()

@@ -23,7 +23,8 @@ for (const width of [1280, 390]) {
     // The size references sit in the client and server settings (second step); the buffer
     // measurement is on the fourth step.
     await page.goto('/learn/tls-basics?tab=workshop&step=1')
-    const references = page.getByText('Signature and public key sizes', { exact: true })
+    // The compact fold-out is one button whose name ends in an arrow glyph.
+    const references = page.getByRole('button', { name: /^Signature and public key sizes/ })
     await expect(references).toHaveCount(2)
     for (const reference of await references.all()) {
       await reference.click()
@@ -40,10 +41,10 @@ for (const width of [1280, 390]) {
     }
 
     await page.goto('/learn/tls-basics?tab=workshop&step=3')
-    const measure = page.locator('details').filter({
-      has: page.getByText('Measure a public key buffer', { exact: true }),
+    const measure = page.locator('[data-fixed-line="expander"]').filter({
+      has: page.getByRole('button', { name: 'Measure a public key buffer', exact: true }),
     })
-    await measure.getByText('Measure a public key buffer').click()
+    await measure.getByRole('button', { name: 'Measure a public key buffer', exact: true }).click()
     await measure.getByRole('button', { name: 'Generate and measure RSA-2048' }).press('Space')
     const result = measure.getByRole('status')
     await expect(result).toContainText('Measured DER SPKI: 294 B.')

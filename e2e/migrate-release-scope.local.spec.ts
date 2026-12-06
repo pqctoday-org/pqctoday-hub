@@ -27,8 +27,10 @@ for (const width of [1280, 390]) {
     await search.fill('OpenSSL 3.6.5')
     await product.click()
     await expect(page).toHaveURL((url) => url.searchParams.get('open') === 'openssl-3-6')
-    const scope = page.locator('details').filter({ hasText: 'Compare your deployed version' })
-    await scope.getByText('Compare your deployed version', { exact: true }).click()
+    const scope = page.locator('[data-fixed-line="expander"]').filter({
+      has: page.getByRole('button', { name: 'Compare your deployed version', exact: true }),
+    })
+    await scope.getByRole('button', { name: 'Compare your deployed version', exact: true }).click()
     const deployed = scope.getByLabel('Deployed version')
     const decision = scope.getByRole('status')
     await expect(scope).toContainText('Catalogue release 3.6.5')

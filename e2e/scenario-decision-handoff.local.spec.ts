@@ -271,12 +271,12 @@ for (const c of cases) {
       const preview = page.getByRole('radio', { name: 'Preview', exact: true })
       if (c.preview) await preview.click()
       const panel = page
-        .locator('details')
-        .filter({ has: page.locator('summary', { hasText: 'Compare scenario outputs' }) })
+        .locator('[data-fixed-line="expander"]')
+        .filter({ has: page.getByRole('button', { name: 'Compare scenario outputs' }) })
         .last()
-      const summary = panel.locator('summary').first()
+      const summary = panel.getByRole('button', { name: 'Compare scenario outputs' }).first()
       const ensureOpen = async () => {
-        if (!(await panel.evaluate((el) => (el as HTMLDetailsElement).open))) await summary.click()
+        if ((await summary.getAttribute('aria-expanded')) !== 'true') await summary.click()
       }
       const note = panel.getByRole('textbox', { name: 'Decision and next evidence' })
       const exportComparison = panel.getByRole('button', { name: 'Download scenario comparison' })
@@ -319,9 +319,9 @@ for (const c of cases) {
 
       await page.reload()
       const saved = page
-        .locator('details')
-        .filter({ has: page.locator('summary', { hasText: 'Saved scenario comparisons' }) })
-      await saved.locator('summary').click()
+        .locator('[data-fixed-line="expander"]')
+        .filter({ has: page.getByRole('button', { name: 'Saved scenario comparisons' }) })
+      await saved.getByRole('button', { name: 'Saved scenario comparisons' }).click()
       await expect(saved.getByText(c.decision, { exact: true })).toBeVisible()
       const [savedFile] = await Promise.all([
         page.waitForEvent('download'),
