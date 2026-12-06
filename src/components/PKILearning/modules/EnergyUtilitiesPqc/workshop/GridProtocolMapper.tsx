@@ -186,7 +186,7 @@ export const GridProtocolMapper: React.FC = () => {
                 <Radio size={18} className="text-primary" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-foreground">{activeZone.zoneName}</h3>
+                <h3 className="type-block-title">{activeZone.zoneName}</h3>
                 <p className="text-xs text-muted-foreground">{activeZone.mtuOrFrameLimit}</p>
               </div>
             </div>

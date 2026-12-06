@@ -77,7 +77,7 @@ export const SubstationMtuBudget: React.FC = () => {
       {/* Selectors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">1. Select Utility Link Profile</h3>
+          <h3 className="type-block-title">1. Select Utility Link Profile</h3>
           <div role="group" aria-label="Select utility link profile" className="space-y-2">
             {GRID_LINK_PROFILES.map((profile) => {
               const active = profile.id === link.id
@@ -109,7 +109,7 @@ export const SubstationMtuBudget: React.FC = () => {
         </div>
 
         <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">2. Select Cryptographic Mechanism</h3>
+          <h3 className="type-block-title">2. Select Cryptographic Mechanism</h3>
           <div role="group" aria-label="Select cryptographic mechanism" className="space-y-2">
             {GRID_CRYPTO_MECHANISMS.map((m) => {
               const active = m.id === mech.id
