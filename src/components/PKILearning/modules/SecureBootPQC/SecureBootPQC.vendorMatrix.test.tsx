@@ -127,8 +127,8 @@ describe('Firmware Vendor Matrix workshop', () => {
       </MemoryRouter>
     )
     expect(screen.getByText('6 of 6 vendors')).toBeInTheDocument()
-    expect(VENDOR_MATRIX_CHECKED_ON).toBe('24 October 2026')
-    expect(screen.getByText(/Checked on 24 October 2026\./)).toBeInTheDocument()
+    expect(VENDOR_MATRIX_CHECKED_ON).toBe('24–31 October 2026')
+    expect(screen.getByText(/Checked on 24–31 October 2026\./)).toBeInTheDocument()
     expect(screen.queryByText(/Phoenix|Lenovo/)).not.toBeInTheDocument()
     expect(screen.queryByText('Merged / GA')).not.toBeInTheDocument()
 

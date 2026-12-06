@@ -169,7 +169,7 @@ function DetectionPlannerStep() {
                 </div>
                 <span
                   aria-hidden="true"
-                  className={`self-start sm:self-center flex-shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full border
+                  className={`self-start sm:self-center flex-shrink-0 type-chip px-2.5 py-1 rounded-full border
                     ${
                       state === 'operational'
                         ? 'border-status-success text-status-success bg-status-success/10'
@@ -240,7 +240,10 @@ function SelfAssessmentStep() {
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer group max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"

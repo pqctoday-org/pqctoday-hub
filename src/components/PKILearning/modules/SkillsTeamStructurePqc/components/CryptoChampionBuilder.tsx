@@ -119,9 +119,11 @@ export const CryptoChampionBuilder: React.FC = () => {
                 <th
                   key={c.key}
                   className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[90px]"
-                  title={c.help}
                 >
-                  <span className="text-xs">{c.label}</span>
+                  <span className="block text-xs">{c.label}</span>
+                  <span className="block text-xs font-normal text-muted-foreground mt-0.5">
+                    {c.help}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -144,7 +146,7 @@ export const CryptoChampionBuilder: React.FC = () => {
                       onChange={(e) => setName(platform, e.target.value)}
                       placeholder="Named individual"
                       aria-label={`${platform} crypto champion name`}
-                      className="w-full rounded border border-border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="max-md:min-h-touch w-full rounded border border-border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </td>
                   {COMMITMENTS.map((c) => {
@@ -158,7 +160,7 @@ export const CryptoChampionBuilder: React.FC = () => {
                           aria-checked={checked}
                           aria-label={`${platform} — ${c.help}`}
                           onClick={() => toggle(platform, c.key)}
-                          className={`w-full text-center text-xs font-bold rounded border px-1 py-1.5 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors ${
+                          className={`max-md:min-h-touch w-full text-center text-xs font-bold rounded border px-1 py-1.5 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors ${
                             checked
                               ? 'bg-success/20 text-success border-success/40'
                               : 'bg-background text-muted-foreground border-border'

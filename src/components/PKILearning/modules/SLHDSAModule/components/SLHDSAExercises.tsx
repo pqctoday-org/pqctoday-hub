@@ -100,9 +100,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
           <div key={scenario.id} className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <h3 className="type-block-title">{scenario.title}</h3>
-              <span
-                className={`type-small font-medium px-2 py-0.5 rounded border ${scenario.badgeColor}`}
-              >
+              <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                 {scenario.badge}
               </span>
             </div>
@@ -119,7 +117,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
                 onSetWorkshopConfig?.(scenario.config)
                 onNavigateToWorkshop()
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
             >
               <Play size={13} />
               Go to Workshop Step {scenario.config.step + 1}

@@ -146,7 +146,7 @@ export function DecommissionChecklist() {
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground">
+              <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground max-md:min-h-touch">
                 <input
                   type="checkbox"
                   checked={s.depsCleared}
@@ -251,7 +251,7 @@ export function DecommissionChecklist() {
             <Button
               variant="ghost"
               size="sm"
-              className="mt-2"
+              className="mt-2 max-md:min-h-touch"
               onClick={() =>
                 patch(asset.id, () => ({
                   stages: new Set(),

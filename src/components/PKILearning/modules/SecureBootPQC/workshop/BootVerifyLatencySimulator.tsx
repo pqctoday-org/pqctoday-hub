@@ -195,13 +195,6 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               P-256 (~1 M), while RSA-3072 verify in software is roughly 25 M cycles and is by far
               the slowest of the four.
             </p>
-            <p>
-              <span className="font-bold">Model limits:</span> the {ILLUSTRATIVE_BOOT_BUDGET_MS} ms
-              budget is illustrative, not a standard — real boot budgets are product-specific. Cycle
-              counts are Cortex-M4 software figures; scaling them by clock ignores flash wait
-              states, caches and crypto accelerators. Hashing the firmware image is the same for
-              every algorithm and is left out.
-            </p>
           </div>
         </div>
       </div>

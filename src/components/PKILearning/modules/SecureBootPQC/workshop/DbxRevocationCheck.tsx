@@ -52,7 +52,7 @@ export function DbxRevocationCheck() {
         noContainer
         hideDefaultOption
       />
-      <label className="flex min-h-10 items-center gap-2 text-sm">
+      <label className="flex min-h-10 max-md:min-h-touch items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={digestMatches}
@@ -63,7 +63,7 @@ export function DbxRevocationCheck() {
       {certificate && (
         <fieldset className="space-y-1 text-sm">
           <legend className="font-semibold">Certificate revocation</legend>
-          <label className="flex min-h-10 items-center gap-2">
+          <label className="flex min-h-10 max-md:min-h-touch items-center gap-2">
             <input
               type="checkbox"
               checked={datedRevocation}
@@ -71,7 +71,7 @@ export function DbxRevocationCheck() {
             />
             The record contains a nonzero revocation time
           </label>
-          <label className="flex min-h-10 items-center gap-2">
+          <label className="flex min-h-10 max-md:min-h-touch items-center gap-2">
             <input
               type="checkbox"
               checked={supportsTimestamps}

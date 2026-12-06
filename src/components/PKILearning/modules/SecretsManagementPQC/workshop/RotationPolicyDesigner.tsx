@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle, Download } from 'lucide-react'
+import { AlertTriangle, CheckCircle } from 'lucide-react'
 import { ROTATION_POLICIES } from '../data/secretsConstants'
 import { OPENBAO_SIGNING_CONTRACT, OPENBAO_SIGNING_RECIPE } from '../data/openBaoSigningContract'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface PolicyRow {
   id: string
@@ -106,7 +106,6 @@ export const RotationPolicyDesigner: React.FC = () => {
       pqcConsideration: p.pqcConsideration,
     }))
   )
-  const [showYaml, setShowYaml] = useState(false)
 
   const updateTtl = (id: string, ttl: string) => {
     setPolicyRows((prev) => prev.map((r) => (r.id === id ? { ...r, currentTtl: ttl } : r)))
@@ -130,15 +129,6 @@ export const RotationPolicyDesigner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Instructions */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border text-xs text-muted-foreground">
-        Compare TTL selections with the illustrative policy limits shown in this sample. These are
-        not universal PQC requirements or an assessment of cryptographic security. Conversion uses
-        24 hours per day, 30 days per month and 365 days per year as sample approximations. Compound
-        or incomparable lifetimes remain not assessed. The YAML is an unvalidated draft; a TTL
-        comparison does not validate its provider requirements or configuration.
-      </div>
-
       {/* Policy Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -257,7 +247,7 @@ export const RotationPolicyDesigner: React.FC = () => {
       )}
       {/* PQC Considerations Table */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <div className="text-sm font-bold text-foreground mb-3">PQC Rotation Considerations</div>
+        <div className="type-block-title mb-3">PQC Rotation Considerations</div>
         <div className="space-y-2">
           {policyRows.map((row) => (
             <div key={row.id} className="flex items-start gap-2">
@@ -271,37 +261,24 @@ export const RotationPolicyDesigner: React.FC = () => {
         </div>
       </div>
 
-      {/* Generate YAML button */}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="gradient"
-          onClick={() => setShowYaml(!showYaml)}
-          className="flex items-center gap-2 px-4 py-2 font-bold rounded-lg transition-colors text-sm"
-        >
-          <Download size={14} />
-          {showYaml ? 'Hide' : 'View'} Unvalidated YAML Draft
-        </Button>
-        {warningRows.length === 0 && unknownRows.length === 0 && (
-          <div className="flex items-center gap-2 text-sm text-status-success">
-            <CheckCircle size={16} />
-            All assessed TTLs within sample limits
-          </div>
-        )}
-      </div>
-
-      {showYaml && (
-        <div>
-          <div className="text-sm font-bold text-foreground mb-2">
-            Illustrative Rotation Policy Draft — Not Validated
-          </div>
-          <div
-            aria-label="Sample rotation YAML"
-            className="bg-muted font-mono text-xs rounded-lg p-4 overflow-x-auto border border-border whitespace-pre text-foreground/90 max-h-96 overflow-y-auto"
-          >
-            {yamlContent}
-          </div>
+      {warningRows.length === 0 && unknownRows.length === 0 && (
+        <div className="flex items-center gap-2 text-sm text-status-success">
+          <CheckCircle size={16} />
+          All assessed TTLs within sample limits
         </div>
       )}
+
+      <Expander title="View Unvalidated YAML Draft">
+        <div className="type-block-title mb-2">
+          Illustrative Rotation Policy Draft — Not Validated
+        </div>
+        <div
+          aria-label="Sample rotation YAML"
+          className="bg-muted font-mono text-xs rounded-lg p-4 overflow-x-auto border border-border whitespace-pre text-foreground/90 max-h-96 overflow-y-auto"
+        >
+          {yamlContent}
+        </div>
+      </Expander>
     </div>
   )
 }

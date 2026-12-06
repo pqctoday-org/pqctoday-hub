@@ -93,7 +93,8 @@ describe('SecureBootPQC: two integrity checks beside the signature', () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    expect(screen.queryByText(BOX_HEADING)).not.toBeInTheDocument()
+    // The Expander keeps its content mounted but hidden while the section is closed.
+    expect(screen.getByRole('heading', { name: BOX_HEADING, hidden: true })).not.toBeVisible()
     fireEvent.click(
       screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
     )

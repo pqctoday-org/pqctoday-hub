@@ -94,10 +94,10 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               variant="ghost"
               key={s.id}
               onClick={() => setCurrentIdx(idx)}
-              className={`w-9 h-9 rounded-full border-2 text-sm font-bold transition-colors flex items-center justify-center
+              className={`max-md:min-h-touch max-md:min-w-touch w-9 h-9 rounded-full border-2 text-sm font-bold transition-colors flex items-center justify-center
                 ${
                   isCurrent
-                    ? 'border-primary text-primary shadow-[0_0_12px_hsl(var(--primary)/0.3)]'
+                    ? 'border-primary text-primary'
                     : ans.submitted && ans.correct
                       ? 'border-status-success text-status-success bg-status-success/10'
                       : ans.submitted && !ans.correct
@@ -271,7 +271,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               <Button
                 variant="ghost"
                 onClick={resetAnswer}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
+                className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
               >
                 Try again
               </Button>

@@ -85,7 +85,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
                       <Button
                         variant="ghost"
                         onClick={() => onSelect({ region, orgType: type })}
-                        className={`w-full text-left p-2 rounded-lg border text-xs transition-colors min-h-[52px]
+                        className={`max-md:min-h-touch w-full text-left p-2 rounded-lg border text-xs transition-colors min-h-[52px]
                           ${
                             isSelected
                               ? 'bg-primary/10 border-primary/40 text-primary'
@@ -125,7 +125,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
             {selectedCell.orgs.map((org, idx) => (
               <span
                 key={idx}
-                className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm border font-medium ${
+                className={`inline-flex items-center px-3 py-1.5 rounded-full type-chip border ${
                   org === '—'
                     ? 'text-muted-foreground border-border bg-muted/20'
                     : 'text-foreground border-primary/30 bg-primary/5'

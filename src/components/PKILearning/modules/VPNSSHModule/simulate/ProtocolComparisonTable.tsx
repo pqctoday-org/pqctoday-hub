@@ -75,7 +75,7 @@ export const ProtocolComparisonTable: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setFilterProtocol('all')}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border ${
+              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border max-md:min-h-touch ${
                 filterProtocol === 'all'
                   ? 'bg-primary/20 border-primary/50 text-primary'
                   : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -88,7 +88,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 variant="ghost"
                 key={p}
                 onClick={() => setFilterProtocol(p)}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border max-md:min-h-touch ${
                   filterProtocol === p
                     ? 'bg-primary/20 border-primary/50 text-primary'
                     : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -105,7 +105,7 @@ export const ProtocolComparisonTable: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setFilterMode('all')}
-              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border ${
+              className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border max-md:min-h-touch ${
                 filterMode === 'all'
                   ? 'bg-primary/20 border-primary/50 text-primary'
                   : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -118,7 +118,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 variant="ghost"
                 key={m}
                 onClick={() => setFilterMode(m)}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors border max-md:min-h-touch ${
                   filterMode === m
                     ? 'bg-primary/20 border-primary/50 text-primary'
                     : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -140,7 +140,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleSort('protocol')}
-                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors"
+                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   Protocol <ArrowUpDown size={10} />
                 </Button>
@@ -151,7 +151,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleSort('handshakeBytes')}
-                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto"
+                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto max-md:min-h-touch"
                 >
                   Handshake <ArrowUpDown size={10} />
                 </Button>
@@ -160,7 +160,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleSort('roundTrips')}
-                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto"
+                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto max-md:min-h-touch"
                 >
                   RTTs <ArrowUpDown size={10} />
                 </Button>
@@ -169,7 +169,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleSort('publicKeyBytes')}
-                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto"
+                  className="flex items-center gap-1 text-muted-foreground font-bold hover:text-foreground transition-colors ml-auto max-md:min-h-touch"
                 >
                   Key / share <ArrowUpDown size={10} />
                 </Button>
@@ -341,14 +341,7 @@ export const ProtocolComparisonTable: React.FC = () => {
 
       {/* Feature Comparison */}
       <div className="space-y-3">
-        <Button
-          variant="ghost"
-          onClick={() => setShowFeatures(!showFeatures)}
-          className="text-sm font-bold text-foreground hover:text-primary transition-colors"
-        >
-          {showFeatures ? 'Hide' : 'Show'} Feature Comparison
-        </Button>
-        {showFeatures && (
+        <Expander title="Feature Comparison" open={showFeatures} onOpenChange={setShowFeatures}>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
@@ -375,7 +368,7 @@ export const ProtocolComparisonTable: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
+        </Expander>
       </div>
     </div>
   )

@@ -670,7 +670,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
           <Button
             variant="link"
             onClick={goToAlgorithmChecks}
-            className="mt-1 h-auto p-0 text-xs"
+            className="mt-1 h-auto p-0 text-xs max-md:min-h-touch"
             data-testid="go-to-algorithm-checks"
           >
             Go to Algorithm checks
@@ -706,7 +706,17 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                 >
                   Pre-hash mode
                 </label>
-                {showAdvancedPreHash ? (
+                {!showAdvancedPreHash && (
+                  <span className="block mt-2 text-sm text-foreground">
+                    Pure (FIPS 205 — recommended)
+                  </span>
+                )}
+                <Expander
+                  title="Show HashSLH-DSA variants"
+                  open={showAdvancedPreHash}
+                  onOpenChange={setShowAdvancedPreHash}
+                  compact
+                >
                   <>
                     <FilterDropdown
                       items={PREHASH_OPTIONS}
@@ -739,18 +749,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                         </p>
                       )}
                   </>
-                ) : (
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className="text-sm text-foreground">Pure (FIPS 205 — recommended)</span>
-                    <Button
-                      variant="link"
-                      onClick={() => setShowAdvancedPreHash(true)}
-                      className="text-xs h-auto p-0 text-muted-foreground"
-                    >
-                      Show HashSLH-DSA variants
-                    </Button>
-                  </div>
-                )}
+                </Expander>
               </div>
             </div>
 
@@ -850,7 +849,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
 
             <fieldset disabled={!!loading} className="space-y-2 text-sm">
               <legend className="text-xs">Signing mode</legend>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 max-md:min-h-touch">
                 <input
                   type="radio"
                   name="slhdsa-signing-mode"
@@ -859,7 +858,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                 />
                 Hedged — fresh randomness required
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 max-md:min-h-touch">
                 <input
                   type="radio"
                   name="slhdsa-signing-mode"
@@ -1056,33 +1055,15 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
         </p>
       </div>
 
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-        <p className="text-xs text-muted-foreground">
-          <strong>Why is SLH-DSA stateless?</strong> SLH-DSA keeps no counter. A key pair is a very
-          large set of few-time FORS keys; each signature hashes the message with a randomizer, uses
-          part of the digest to select one of them, and authenticates it through the hypertree. A
-          FORS key can be selected again, and its security degrades gradually; the parameter sets
-          are designed for up to 2^64 signatures per key. Because SLH-DSA keeps no counter, a copy
-          of the private key cannot cause the one-time key reuse that NIST SP 800-208 section 9.1
-          warns about for LMS and XMSS. Signatures made by all copies of a key still count towards
-          the same limit of 2^64 signatures per key (FIPS 205 section 11). FIPS 205 gives no rules
-          for backing up or replicating keys, so follow your module&apos;s key-management
-          requirements.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          <strong>The cost of statefulness elimination:</strong> SLH-DSA (FIPS 205, formerly
-          SPHINCS+) signs with a Merkle hypertree whose path proof must be included in full —
-          producing signatures of 7–49 KB depending on the parameter set, versus 1.3–9.3 KB for LMS.
-          The &quot;s&quot; variants optimize for smaller signatures; the &quot;f&quot; variants
-          optimize for faster signing at the expense of larger output.{' '}
-          {isLive
-            ? 'All operations above execute via SoftHSM3 PKCS#11 v3.2 in browser WASM — an educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM.'
-            : 'Turn on the browser HSM above for browser-sandbox cryptographic operations.'}{' '}
-          Generated keys are for educational purposes only; validate key protection, signing-mode
-          policy, and ACVP/CMVP compliance in your production hardware.
-        </p>
-      </div>
+      {/* What the sizes above mean (explains the result; the step's limits are in its frame). */}
+      <p className="type-small text-muted-foreground">
+        <strong>The cost of statefulness elimination:</strong> SLH-DSA (FIPS 205, formerly SPHINCS+)
+        signs with a Merkle hypertree whose path proof must be included in full, so signatures run
+        from 7,856 to 49,856 bytes depending on the parameter set, versus 1.3–9.3 KB for LMS. The
+        &quot;s&quot; variants optimize for smaller signatures; the &quot;f&quot; variants optimize
+        for faster signing at the expense of larger output.
+        {!isLive && ' Turn on the browser HSM above for browser-sandbox cryptographic operations.'}
+      </p>
 
       {/* Algorithm checks: known-answer checks first, then the functional round trips,
           each panel saying which kind of evidence it gives. */}

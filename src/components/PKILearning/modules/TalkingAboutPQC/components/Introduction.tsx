@@ -115,7 +115,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            className="max-md:min-h-touch text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
           >
             {s.label}
           </a>

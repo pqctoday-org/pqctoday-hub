@@ -257,7 +257,7 @@ export const VaultPQCSimulator: React.FC = () => {
           {upgradedAlgo ? (
             <>
               <div className="flex items-start gap-3">
-                <span className="type-small px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <span className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -277,7 +277,7 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="type-small px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <span className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -287,7 +287,7 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="type-small px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold shrink-0">
+                <span className="type-chip px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 shrink-0">
                   BREAKING
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -300,7 +300,7 @@ export const VaultPQCSimulator: React.FC = () => {
             </>
           ) : (
             <div className="flex items-start gap-3">
-              <span className="type-small px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 font-bold shrink-0">
+              <span className="type-chip px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 shrink-0">
                 NO CHANGE
               </span>
               <div className="text-xs text-muted-foreground">
@@ -310,7 +310,7 @@ export const VaultPQCSimulator: React.FC = () => {
             </div>
           )}
           <div className="flex items-start gap-3">
-            <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
               REQUIRED
             </span>
             <div className="text-xs text-muted-foreground">

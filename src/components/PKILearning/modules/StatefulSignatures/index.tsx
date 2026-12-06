@@ -63,9 +63,9 @@ const PARTS: WorkshopPart[] = [
     icon: Fingerprint,
     frame: {
       shows:
-        'The FIPS 205 variant you pick is generated, signed and verified inside the browser PKCS#11 emulator, including a verification with a changed signing context.',
+        'The FIPS 205 variant you pick is generated, signed and verified inside the browser PKCS#11 emulator (SoftHSM3, PKCS#11 v3.2), including a verification with a changed signing context.',
       limits:
-        'The emulator is a WebAssembly build for this page and is not a certified module, so a successful round trip shows the engine agrees with itself. The ACVP sample panel below it runs fixed sample vectors from the data folder, not your keys.',
+        'The emulator is a WebAssembly build for this page and is not a certified module, so a successful round trip shows only that the engine agrees with itself. A key pair is a very large set of few-time FORS keys, and each signature uses part of the digest to select one of them, so its security degrades gradually as signatures accumulate, up to 2^64 signatures per key (FIPS 205 section 11). Because SLH-DSA keeps no counter, a copy of the private key cannot cause the one-time key reuse that NIST SP 800-208 section 9.1 warns about for LMS and XMSS, but all copies share the 2^64 limit, and FIPS 205 gives no rules for backing up or replicating keys. The ACVP sample panel below runs fixed sample vectors from the data folder, not your keys.',
       withYourTools:
         'With OpenSSL 3.5 or later, run openssl genpkey -algorithm SLH-DSA-SHA2-128s -out slh.pem, then run openssl pkey -in slh.pem -text -noout and compare the public key length with the size this page lists for that variant.',
     },

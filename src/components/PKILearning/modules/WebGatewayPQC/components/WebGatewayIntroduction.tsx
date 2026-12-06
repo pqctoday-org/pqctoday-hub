@@ -106,7 +106,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Topology Builder (Workshop Step 1)
             </Button>{' '}
@@ -114,7 +114,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               TLS Termination Patterns (Step 2)
             </Button>{' '}
@@ -177,7 +177,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Certificate Rotation Planner (Workshop Step 4)
             </Button>{' '}
@@ -262,7 +262,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Handshake Budget Calculator (Workshop Step 3)
             </Button>{' '}
@@ -481,7 +481,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={onNavigateToWorkshop}
-              className="text-primary hover:underline"
+              className="text-primary hover:underline max-md:min-h-touch"
             >
               Vendor Readiness Matrix (Workshop Step 5)
             </Button>{' '}

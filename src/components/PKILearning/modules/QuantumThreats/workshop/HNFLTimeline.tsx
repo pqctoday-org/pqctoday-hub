@@ -80,8 +80,7 @@ export const HNFLTimeline: React.FC = () => {
           Explore a planning scenario for re-issuing signing credentials before a selected CRQC
           year. If a CRQC can recover a classical signing key, an attacker could create new
           signatures under that key. This does not change old files or signatures; preserved
-          timestamps and archive evidence can help establish their history. The year below is a
-          scenario input, not an arrival prediction.
+          timestamps and archive evidence can help establish their history.
         </p>
       </div>
 
@@ -102,7 +101,7 @@ export const HNFLTimeline: React.FC = () => {
               max={30}
               value={credentialValidity}
               onChange={(e) => setCredentialValidity(Number(e.target.value))}
-              className="flex-1 accent-primary"
+              className="flex-1 accent-primary max-md:min-h-touch"
             />
             <span className="type-stat text-primary w-28 text-right">{credentialValidity} yrs</span>
           </div>
@@ -122,7 +121,7 @@ export const HNFLTimeline: React.FC = () => {
                 variant="ghost"
                 key={preset.label}
                 onClick={() => setCredentialValidity(preset.years)}
-                className={`text-xs px-2 py-1 rounded border transition-colors ${
+                className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-colors ${
                   credentialValidity === preset.years
                     ? 'bg-primary/20 border-primary/50 text-primary'
                     : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
@@ -163,7 +162,7 @@ export const HNFLTimeline: React.FC = () => {
                 max={2045}
                 value={crqcYear}
                 onChange={(e) => setCrqcYear(Number(e.target.value))}
-                className="flex-1 accent-secondary"
+                className="flex-1 accent-secondary max-md:min-h-touch"
               />
               <span className="type-stat text-secondary w-28 text-right">{crqcYear}</span>
             </div>
@@ -185,9 +184,7 @@ export const HNFLTimeline: React.FC = () => {
             <EstimateClaims estimates={CRQC_ESTIMATES.slice(0, 3)} headingLevel={4} collapsible />
             <p className="type-small text-muted-foreground mt-2">
               One published Google Quantum AI and Ethereum Foundation study estimates a secp256k1
-              key-recovery circuit in minutes under its stated hardware assumptions. That
-              algorithm-specific estimate does not establish a general TLS handshake attack time or
-              a CRQC arrival date. Read the{' '}
+              key-recovery circuit in minutes under its stated hardware assumptions. Read the{' '}
               <a
                 href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
                 target="_blank"
@@ -214,7 +211,7 @@ export const HNFLTimeline: React.FC = () => {
                 max={10}
                 value={reissuanceTime}
                 onChange={(e) => setReissuanceTime(Number(e.target.value))}
-                className="flex-1 accent-warning"
+                className="flex-1 accent-warning max-md:min-h-touch"
               />
               <span className="type-stat text-warning w-28 text-right">{reissuanceTime} yrs</span>
             </div>
@@ -232,7 +229,7 @@ export const HNFLTimeline: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span
-                className={`text-xs px-2 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
+                className={`type-chip px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}
               >
                 {urgency.label}
               </span>
@@ -332,20 +329,6 @@ export const HNFLTimeline: React.FC = () => {
             <div className="type-small font-bold text-destructive -translate-x-1/2">{crqcYear}</div>
           </div>
         </div>
-      </div>
-
-      {/* Key insight */}
-      <div className="bg-secondary/5 rounded-lg p-4 border border-secondary/20">
-        <p className="text-xs text-muted-foreground">
-          <strong className="text-secondary">Key difference from HNDL:</strong> HNFL does not
-          require the adversary to intercept any traffic. Signed artifacts — certificate chains,
-          firmware images, code-signing blobs — are often <em>publicly accessible</em>. Any
-          organization relying on RSA or ECDSA signatures must rotate to{' '}
-          <strong>ML-DSA or SLH-DSA</strong> before a CRQC can recover the classical key. This
-          reduces the opportunity to create new forged signatures; long-term validation of old
-          signatures also depends on trusted timestamps, archived certificate status and evidence
-          preservation.
-        </p>
       </div>
     </div>
   )
