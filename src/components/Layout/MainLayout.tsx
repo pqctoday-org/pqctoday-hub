@@ -7,7 +7,6 @@ import {
   Info,
   MoreHorizontal,
   X,
-  Plane,
   Terminal,
   Clock,
   Search,
@@ -48,9 +47,7 @@ import { PhaseContextBanner } from '../shared/PhaseContextBanner'
 import { ResumeSimBar } from '../shared/ResumeSimBar'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import { WorkflowBanner } from '../common/WorkflowBanner'
-import { AirplaneModeBanner } from '../ui/AirplaneModeBanner'
-import { AirplaneModeToast } from '../ui/AirplaneModeToast'
-import { useAirplaneModeStore } from '../../store/useAirplaneModeStore'
+import { revalidateDataCache } from '../../utils/cacheRevalidation'
 import { CommandPalette } from '../Search/CommandPalette'
 import { useCommandPaletteStore } from '../../store/useCommandPaletteStore'
 import { PersonaSwitchModal } from '../Persona/PersonaSwitchModal'
@@ -397,7 +394,12 @@ export const MainLayout = () => {
       window.__e2e_toggle_panel = openPanel
     }
   }, [openPanel])
-  const { isEnabled: airplaneMode, setEnabled: setAirplaneMode } = useAirplaneModeStore()
+  // When the connection returns, refresh cached data quietly (no banner or pop-up).
+  useEffect(() => {
+    const onOnline = () => void revalidateDataCache()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
   const { isOpen: paletteOpen, open: openPalette, close: closePalette } = useCommandPaletteStore()
 
   // Global ⌘K / Ctrl+K shortcut
@@ -723,29 +725,19 @@ export const MainLayout = () => {
       >
         {/* Brand wordmark — desktop copy lives here now; mobile copy stays in the header below */}
         <div className="p-3 border-b border-border/40">
-          <Button
-            variant="ghost"
-            type="button"
-            onClick={() => setAirplaneMode(!airplaneMode)}
-            className="w-full flex flex-col items-start px-2"
-            aria-label={
-              airplaneMode ? 'Airplane Mode on — click to go online' : 'Toggle Airplane Mode'
-            }
-            title={
-              airplaneMode ? 'Click to disable Airplane Mode' : 'Click to enable Airplane Mode'
-            }
+          <Link
+            to="/"
+            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="PQC Today home"
           >
             <span className="flex items-center gap-2">
               <BrandLogo variant="emblem" size={32} decorative />
               <span className="font-display text-lg font-bold text-heading">PQC Today</span>
-              {airplaneMode && (
-                <Plane size={12} className="text-primary animate-pulse" aria-hidden="true" />
-              )}
             </span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">
               {buildTime}
             </span>
-          </Button>
+          </Link>
         </div>
 
         <nav
@@ -1014,26 +1006,15 @@ export const MainLayout = () => {
             role="banner"
           >
             <div className="glass-panel glass-panel-row p-2 lg:p-4 flex w-full items-center gap-2 relative">
-              {/* Mobile brand — always a button; toggles Airplane Mode on/off.
-                Desktop copy lives in the rail above. */}
-              <Button
-                variant="ghost"
-                type="button"
-                onClick={() => setAirplaneMode(!airplaneMode)}
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch"
-                aria-label={
-                  airplaneMode ? 'Airplane Mode on — tap to go online' : 'Toggle Airplane Mode'
-                }
-                title={
-                  airplaneMode ? 'Tap to disable Airplane Mode' : 'Tap to enable Airplane Mode'
-                }
+              {/* Mobile brand — links home. Desktop copy lives in the rail above. */}
+              <Link
+                to="/"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="PQC Today home"
               >
                 <BrandLogo variant="emblem" size={28} decorative />
                 <span className="font-display text-base font-bold text-heading">PQC</span>
-                {airplaneMode && (
-                  <Plane size={12} className="text-primary animate-pulse" aria-hidden="true" />
-                )}
-              </Button>
+              </Link>
 
               {/* Desktop top bar — region/industry pill, WIP chip, action icon
                 cluster, ⌘K search, role switcher. Rail owns nav on desktop, so
@@ -1353,30 +1334,6 @@ export const MainLayout = () => {
               )}
 
               <div className="grid grid-cols-2 gap-2 mt-3">
-                {/* Airplane Mode toggle */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setAirplaneMode(!airplaneMode)
-                    setMoreMenuOpen(false)
-                  }}
-                  className="col-span-2 w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                  aria-pressed={airplaneMode}
-                >
-                  <span className="flex items-center gap-2">
-                    <Plane size={18} aria-hidden="true" />
-                    Airplane Mode
-                  </span>
-                  <span
-                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                      airplaneMode ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {airplaneMode ? 'On' : 'Off'}
-                  </span>
-                </Button>
-
                 {/* Search shortcut — the only touch-reachable entry point to
                     CommandPalette on mobile; desktop already has the "Search…"
                     chip (hidden lg:flex, in the top bar) plus the ⌘K/Ctrl+K shortcut. */}
@@ -1563,7 +1520,6 @@ export const MainLayout = () => {
                 <DisclaimerModal />
 
                 {/* Offline mode info banner */}
-                <AirplaneModeBanner />
 
                 {/* One-time legacy-Executive notice (2026-09-07 split) — see
                     the component's own doc comment for the acknowledgement
@@ -1683,7 +1639,6 @@ export const MainLayout = () => {
           )}
 
           {/* Offline connectivity toast + monitor */}
-          <AirplaneModeToast />
 
           {/* What's New Modal — persona-aware, data-driven */}
           <React.Suspense fallback={null}>

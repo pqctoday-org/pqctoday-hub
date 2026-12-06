@@ -709,7 +709,6 @@
     "components/shared/RelatedContentPanel.tsx": 1,
     "components/shared/hsmKeyAttrDisplay.tsx": 1,
     "components/shared/research/ResearchWorkspacePanel.tsx": 1,
-    "components/ui/AirplaneModeBanner.tsx": 1,
     "components/ui/CounterClaimBadge.tsx": 1,
     "components/ui/DisclaimerModal.tsx": 1,
     "components/ui/LinkToUsButton.tsx": 2,
