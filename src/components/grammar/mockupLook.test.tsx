@@ -198,7 +198,7 @@ describe('shared parts, mockup look', () => {
   })
 
   it('type-stat: the one number style, defined in the tokens and used by the StatTiles value', () => {
-    render(<StatTiles title="Sources" tiles={[{ id: 'a', value: 12, label: 'Alpha' }]} />)
+    render(<StatTiles title="Sources" tiles={[{ id: 'a', value: '12', label: 'Alpha' }]} />)
     expect(screen.getByText('12')).toHaveClass('type-stat')
     const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
     const rule = css.match(/\.type-stat \{([^}]*)\}/)?.[1] ?? ''
