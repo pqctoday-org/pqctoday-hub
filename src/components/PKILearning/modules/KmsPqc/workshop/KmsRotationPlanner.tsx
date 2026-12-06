@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   BarChart3,
@@ -214,26 +215,28 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Enterprise overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {storageAnalysis.publicCount + storageAnalysis.secretCount}
-          </div>
-          <div className="text-xs text-muted-foreground">Sample material records</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{scenario.hsmCount}</div>
-          <div className="text-xs text-muted-foreground">HSMs</div>
-        </div>
-        <div className="glass-panel p-3 text-center border-destructive/20">
-          <div className="text-2xl font-bold text-destructive">{storageAnalysis.publicCount}</div>
-          <div className="text-xs text-muted-foreground">Asymmetric public entries</div>
-        </div>
-        <div className="glass-panel p-3 text-center border-success/20">
-          <div className="text-2xl font-bold text-success">{storageAnalysis.secretCount}</div>
-          <div className="text-xs text-muted-foreground">AES secret entries (not certificates)</div>
-        </div>
-      </div>
+      <StatTiles
+        title="Enterprise overview"
+        columns={4}
+        tiles={[
+          {
+            id: 'records',
+            label: 'Sample material records',
+            value: String(storageAnalysis.publicCount + storageAnalysis.secretCount),
+          },
+          { id: 'hsms', label: 'HSMs', value: String(scenario.hsmCount) },
+          {
+            id: 'public',
+            label: 'Asymmetric public entries',
+            value: String(storageAnalysis.publicCount),
+          },
+          {
+            id: 'secret',
+            label: 'AES secret entries (not certificates)',
+            value: String(storageAnalysis.secretCount),
+          },
+        ]}
+      />
 
       <p className="text-xs text-muted-foreground">
         The counts mix {storageAnalysis.publicCount} asymmetric-public entries and{' '}
