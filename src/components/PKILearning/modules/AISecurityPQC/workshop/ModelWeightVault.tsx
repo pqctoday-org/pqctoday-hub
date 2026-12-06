@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { StatTiles } from '@/components/grammar'
 import React, { useState, useMemo } from 'react'
 import { Lock } from 'lucide-react'
 import { formatRelativeChange } from '../data/scenarioCalculations'
@@ -134,20 +135,15 @@ export const ModelWeightVault: React.FC = () => {
           defaultLabel="Select Size"
           noContainer
         />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
-            <p className="text-lg font-bold text-foreground">{sizeProfile.parameterCount}</p>
-            <p className="text-xs text-muted-foreground">Parameters</p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
-            <p className="text-lg font-bold text-foreground">{sizeProfile.typicalFileSizeGB} GB</p>
-            <p className="text-xs text-muted-foreground">File Size</p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
-            <p className="text-xs text-foreground/80">{sizeProfile.hndlValueAssessment}</p>
-            <p className="text-xs text-muted-foreground mt-1">HNDL Value</p>
-          </div>
-        </div>
+        <StatTiles
+          title="Model size profile"
+          columns={3}
+          tiles={[
+            { id: 'parameters', label: 'Parameters', value: sizeProfile.parameterCount },
+            { id: 'file-size', label: 'File Size', value: `${sizeProfile.typicalFileSizeGB} GB` },
+            { id: 'hndl-value', label: 'HNDL Value', value: sizeProfile.hndlValueAssessment },
+          ]}
+        />
       </div>
 
       <section className="glass-panel p-4 space-y-3" aria-labelledby="training-compute-heading">
