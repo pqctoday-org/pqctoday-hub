@@ -25,10 +25,16 @@ for (const route of [
         localStorage.setItem('pqc-tour-completed', 'true')
       })
       await page.goto(route)
-      const panel = page.locator('details').filter({
-        has: page.getByText('Optional organization-verified consequence', { exact: true }),
+      const panel = page.locator('[data-fixed-line="expander"]').filter({
+        has: page.getByRole('button', {
+          name: 'Optional organization-verified consequence',
+          exact: true,
+        }),
       })
-      const open = () => panel.getByText('Optional organization-verified consequence').click()
+      const open = () =>
+        panel
+          .getByRole('button', { name: 'Optional organization-verified consequence', exact: true })
+          .click()
       const download = async () => {
         const [file] = await Promise.all([
           page.waitForEvent('download'),
