@@ -625,7 +625,7 @@ export function StatTiles({
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[19px]"
+                className="type-stat"
                 data-tile-value
                 data-testid={t.valueTestId}
               >
