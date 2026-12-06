@@ -37,6 +37,7 @@ const WhatsNewModal = React.lazy(() =>
   import('../ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal }))
 )
 import { DisclaimerModal } from '../ui/DisclaimerModal'
+import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
@@ -522,7 +523,10 @@ export const MainLayout = () => {
   const hasNoRoleYet = !selectedPersona && !hasSkippedPersonalization
   const isMobileFirstRun = hasNoRoleYet && !deepLinkBypass && isHomeRoute
   // Shown only where the page renders: the picker, which replaces the page, never shows with it.
-  const showMobileRolePrompt = isMobileShell && hasNoRoleYet
+  // Also suppressed while the first-visit DisclaimerModal is unacknowledged so a first-time phone
+  // visitor never sees both the Welcome disclaimer box and the role prompt stacked above <h1>.
+  const hasAcknowledgedDisclaimer = useDisclaimerStore((s) => s.hasAcknowledgedCurrentMajor())
+  const showMobileRolePrompt = isMobileShell && hasNoRoleYet && hasAcknowledgedDisclaimer
   // The first-visit notice is one slim strip in flow on every page (DisclaimerModal). It used to be
   // a fixed bottom card on every page but the home page, which covered the lower half of a phone
   // screen, and the lower rows of the role cards on desktop, until it was dismissed. It now renders

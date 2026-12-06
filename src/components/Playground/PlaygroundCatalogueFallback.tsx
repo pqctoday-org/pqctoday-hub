@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useSearchParams } from 'react-router'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { BlockFrame, BlockSkeleton } from '@/components/grammar/BlockFrame'
 import { NoticeLine } from '@/components/grammar/FixedLines'
 import { RoleButton } from '@/components/grammar/RoleButton'
@@ -24,9 +25,11 @@ export function PlaygroundCatalogueFallback({ state }: { state: 'loading' | 'err
     ? { ...playgroundCatalogueHeading, title: `Results for “${query}”`, summary: '' }
     : playgroundCatalogueHeading
   const forYou = usePersonaForYou('/playground')
+  const phoneGutter = usePhoneGutter()
   const section = query ? 'Search results' : 'All tools'
   return (
     <ListPage
+      className={phoneGutter}
       header={<PageHeader {...heading} titleClassName="page-title" forYou={forYou} />}
       notice={
         <NoticeLine

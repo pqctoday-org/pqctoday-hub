@@ -19,6 +19,46 @@ import { useMobileWhatsNewStatus } from './mobileWhatsNew'
 import { MobileBadge } from '../primitives/Badge'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 
+const EXTRA_MOBILE_ROUTE_LABELS: Record<string, string> = {
+  '/changelog': 'Changelog',
+  '/faq': 'FAQ',
+  '/terms': 'Terms',
+  '/editorial-independence': 'Editorial Independence',
+  '/sponsor': 'Sponsor',
+}
+
+const ALL_MOBILE_ROUTE_LABELS: Record<string, string> = {
+  ...NAV_PATH_LABELS,
+  ...EXTRA_MOBILE_ROUTE_LABELS,
+}
+
+// Longest prefix first so `/business/tools/*` matches "Business Tools" before `/business`.
+const SORTED_MOBILE_ROUTE_PREFIXES = Object.keys(ALL_MOBILE_ROUTE_LABELS)
+  .filter((p) => p !== '/')
+  .sort((a, b) => b.length - a.length)
+
+/**
+ * Resolve the section title shown in the mobile header for exact routes and deep sub-routes
+ * (e.g. `/learn/pqc-101` → "Learn", `/business/tools/roi` → "Business Tools",
+ * `/playground/tls-simulator` → "Playground"). Returns `undefined` for `/` and unknown paths.
+ */
+export function mobileHeaderTitleForPath(pathname: string): string | undefined {
+  const normalized =
+    pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
+  if (normalized === '/') return undefined
+  if (Object.prototype.hasOwnProperty.call(ALL_MOBILE_ROUTE_LABELS, normalized)) {
+    // eslint-disable-next-line security/detect-object-injection -- guarded by hasOwnProperty on static map
+    return ALL_MOBILE_ROUTE_LABELS[normalized]
+  }
+  for (const prefix of SORTED_MOBILE_ROUTE_PREFIXES) {
+    if (normalized.startsWith(`${prefix}/`)) {
+      // eslint-disable-next-line security/detect-object-injection -- prefix comes from static map keys
+      return ALL_MOBILE_ROUTE_LABELS[prefix]
+    }
+  }
+  return undefined
+}
+
 export interface MobileHeaderProps {
   persona: PersonaId | null
   onOpenPageActions: () => void
@@ -48,7 +88,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
   const isHome = location.pathname === '/'
   const pageIdForRoute = pageIdForMobileRoute(location.pathname)
   const shareForRoute = ROUTE_SHARE[location.pathname]
-  const title = isHome ? undefined : NAV_PATH_LABELS[location.pathname]
+  const title = isHome ? undefined : mobileHeaderTitleForPath(location.pathname)
   const groupId = isHome ? undefined : mobileGroupIdForPath(location.pathname)
   const crumb = groupId ? FOR_YOU_GROUP_LABELS[groupId] : undefined
   // Handoff: "13px person icon plus the SHORT role label" — PERSONAS has no
