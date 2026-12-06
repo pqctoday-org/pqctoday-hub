@@ -213,7 +213,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* PQC leg */}
             <div className="rounded border border-primary/30 bg-primary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-primary" /> ML-DSA-65 subject — sample ML-DSA
                 issuer
               </h4>
@@ -238,7 +238,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
 
             {/* Classical leg */}
             <div className="rounded border border-secondary/30 bg-secondary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-secondary" /> ECDSA-P256 subject — sample ML-DSA
                 issuer
               </h4>
