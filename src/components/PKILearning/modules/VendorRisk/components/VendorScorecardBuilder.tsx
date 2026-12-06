@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import {
+  AccordionGroup,
   PairedSlider,
   RoleButton,
   StatTiles,
@@ -22,15 +23,7 @@ import { vendorMap } from '@/data/vendorData'
 import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import type { SoftwareItem } from '@/types/MigrateTypes'
-import {
-  Info,
-  CheckSquare,
-  Square,
-  ChevronDown,
-  ChevronRight,
-  SlidersHorizontal,
-  Users,
-} from 'lucide-react'
+import { Info, CheckSquare, Square, SlidersHorizontal, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDateStamp, formatScore } from '@/lib/format'
 
@@ -840,238 +833,232 @@ function VendorWorksheet({
       )}
 
       {/* Dimension cards */}
-      <div className="space-y-3">
-        {DIMENSIONS.map((d) => {
+      <AccordionGroup
+        title="Scorecard dimensions"
+        hideTitle
+        mountClosed={false}
+        openId={expandedDim}
+        onOpenChange={setExpandedDim}
+        items={DIMENSIONS.map((d) => {
           const rawScore = getScore(d.id)
           const score = rawScore ?? 0
           const notAssessed = rawScore === null
-          const isExpanded = expandedDim === d.id
           const isSliderMode = useSlider[d.id] || !hasProducts
           const checked = checkedProducts[d.id] ?? new Set()
           const assessedN = assessedCount(d, selectedItems)
 
-          return (
-            <div key={d.id} className="glass-panel overflow-hidden">
-              {/* Header row */}
-              <Button
-                variant="ghost"
-                type="button"
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
-                aria-expanded={isExpanded}
-                data-workshop-target={`vendor-scorecard-dimension-${d.id}`}
-                onClick={() => setExpandedDim(isExpanded ? null : d.id)}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {hasProducts ? (
-                    isExpanded ? (
-                      <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronRight size={16} className="text-muted-foreground shrink-0" />
-                    )
-                  ) : null}
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">{d.label}</p>
-                    <p className="text-xs text-muted-foreground">{d.description}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 shrink-0 ml-3">
-                  {!isSliderMode && hasProducts && (
-                    <span className="text-xs text-muted-foreground">
-                      {d.catalogueLevel
-                        ? `${assessedN}/${selectedItems.length} assessed`
-                        : `${checked.size}/${selectedItems.length}`}
+          return {
+            id: d.id,
+            rowAttrs: { 'data-workshop-target': `vendor-scorecard-dimension-${d.id}` },
+            title: (
+              <span className="block">
+                <span className="flex items-center justify-between">
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="block min-w-0">
+                      <span className="block text-sm font-medium text-foreground">{d.label}</span>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {d.description}
+                      </span>
                     </span>
-                  )}
-                  {notAssessed ? (
-                    <span className="text-sm font-medium text-muted-foreground">Not assessed</span>
-                  ) : (
-                    <span className={`type-stat tabular-nums ${getScoreColor(score)}`}>
-                      {score}
-                    </span>
-                  )}
-                  <span className="text-xs text-muted-foreground">
-                    ({Math.round(effectiveWeight(d.id) * 100)}%{notAssessed ? ', not counted' : ''})
                   </span>
-                </div>
-              </Button>
+                  <span className="flex items-center gap-3 shrink-0 ml-3">
+                    {!isSliderMode && hasProducts && (
+                      <span className="text-xs text-muted-foreground">
+                        {d.catalogueLevel
+                          ? `${assessedN}/${selectedItems.length} assessed`
+                          : `${checked.size}/${selectedItems.length}`}
+                      </span>
+                    )}
+                    {notAssessed ? (
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Not assessed
+                      </span>
+                    ) : (
+                      <span className={`type-stat tabular-nums ${getScoreColor(score)}`}>
+                        {score}
+                      </span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      ({Math.round(effectiveWeight(d.id) * 100)}%
+                      {notAssessed ? ', not counted' : ''})
+                    </span>
+                  </span>
+                </span>
+                <span className="mt-2 block">
+                  <span className="block h-1.5 bg-muted rounded-full overflow-hidden">
+                    <span
+                      className={`block h-full rounded-full transition-all duration-300 ${getBarColor(score)}`}
+                      style={{ width: `${score}%` }}
+                    />
+                  </span>
+                </span>
+              </span>
+            ),
+            content: (
+              <div>
+                {hasProducts && (
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs text-muted-foreground">
+                      {isSliderMode
+                        ? 'Manual slider scoring'
+                        : 'Pick products that meet this requirement'}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSliderMode(d.id)
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
+                    >
+                      {isSliderMode ? (
+                        <>
+                          <Users size={12} /> Pick products
+                        </>
+                      ) : (
+                        <>
+                          <SlidersHorizontal size={12} /> Use slider
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
 
-              {/* Progress bar */}
-              <div className="px-4 pb-2">
-                <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${getBarColor(score)}`}
-                    style={{ width: `${score}%` }}
+                {isSliderMode || !hasProducts ? (
+                  /* Slider mode */
+                  <div className="flex flex-wrap items-center gap-3">
+                    <PairedSlider
+                      id={`vendor-score-${d.id}`}
+                      label={d.label}
+                      hideLabel
+                      rangeTarget={`vendor-scorecard-score-${d.id}`}
+                      min={0}
+                      max={100}
+                      value={sliderScores[d.id] ?? 0}
+                      onChange={(n) =>
+                        setSliderScores((prev) => ({
+                          ...prev,
+                          [d.id]: n,
+                        }))
+                      }
+                      className="min-w-60 flex-1"
+                    />
+                    {sliderScores[d.id] === undefined && (
+                      <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSliderScores((prev) => {
+                          if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
+                          const next = { ...prev }
+                          delete next[d.id]
+                          return next
+                        })
+                      }
+                    >
+                      {notAssessed ? 'Record zero' : 'Clear score'}
+                    </Button>
+                  </div>
+                ) : (
+                  /* Product picking mode */
+                  <div className="space-y-1 max-h-60 overflow-y-auto">
+                    {d.catalogueLevel && assessedN < selectedItems.length && (
+                      <p className="text-xs text-muted-foreground pb-1">
+                        {selectedItems.length - assessedN} of {selectedItems.length} selected
+                        products have no structured entry in the catalogue. They are not assessed
+                        and are left out of this score; use the slider to enter your own view.
+                      </p>
+                    )}
+                    {selectedItems.map((item) => {
+                      const key = productKey(item)
+                      const isChecked = checked.has(key)
+                      const level = d.catalogueLevel?.(item)
+                      return (
+                        <Button
+                          variant="ghost"
+                          key={key}
+                          type="button"
+                          disabled={level === 'not-assessed'}
+                          onClick={() => toggleProductForDimension(d.id, key)}
+                          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
+                            isChecked ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+                          }`}
+                        >
+                          {isChecked ? (
+                            <CheckSquare size={14} className="text-primary shrink-0" />
+                          ) : (
+                            <Square size={14} className="text-muted-foreground/40 shrink-0" />
+                          )}
+                          <span
+                            className={`text-sm truncate ${isChecked ? 'text-foreground' : 'text-muted-foreground'}`}
+                          >
+                            {item.softwareName}
+                          </span>
+                          {d.autoDetect && (
+                            <span
+                              className={`text-[10px] ml-auto shrink-0 ${
+                                d.autoDetect(item)
+                                  ? 'text-status-success'
+                                  : level === 'not-assessed'
+                                    ? 'text-muted-foreground'
+                                    : 'text-muted-foreground/50'
+                              }`}
+                            >
+                              {level === 'not-assessed'
+                                ? 'Not assessed'
+                                : level === 'partial'
+                                  ? 'partial (experimental)'
+                                  : d.autoDetect(item)
+                                    ? 'detected'
+                                    : ''}
+                            </span>
+                          )}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* Weight override — keeps saved artifact in sync with the on-screen display */}
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30">
+                  <span className="text-xs text-muted-foreground flex-1">Dimension weight</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    aria-label={`Weight for ${d.label} (%)`}
+                    value={Math.round(effectiveWeight(d.id) * 100)}
+                    onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value) || 0)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-16 text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
                   />
+                  <span className="text-xs text-muted-foreground">%</span>
+                  {d.id in weightOverrides && (
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setWeightOverrides((prev) => {
+                          const next = { ...prev }
+                          delete next[d.id]
+                          return next
+                        })
+                      }}
+                    >
+                      Reset
+                    </Button>
+                  )}
                 </div>
               </div>
-
-              {/* Expanded content */}
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border/50 pt-3">
-                  {hasProducts && (
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs text-muted-foreground">
-                        {isSliderMode
-                          ? 'Manual slider scoring'
-                          : 'Pick products that meet this requirement'}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleSliderMode(d.id)
-                        }}
-                        className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
-                      >
-                        {isSliderMode ? (
-                          <>
-                            <Users size={12} /> Pick products
-                          </>
-                        ) : (
-                          <>
-                            <SlidersHorizontal size={12} /> Use slider
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  )}
-
-                  {isSliderMode || !hasProducts ? (
-                    /* Slider mode */
-                    <div className="flex flex-wrap items-center gap-3">
-                      <PairedSlider
-                        id={`vendor-score-${d.id}`}
-                        label={d.label}
-                        hideLabel
-                        rangeTarget={`vendor-scorecard-score-${d.id}`}
-                        min={0}
-                        max={100}
-                        value={sliderScores[d.id] ?? 0}
-                        onChange={(n) =>
-                          setSliderScores((prev) => ({
-                            ...prev,
-                            [d.id]: n,
-                          }))
-                        }
-                        className="min-w-60 flex-1"
-                      />
-                      {sliderScores[d.id] === undefined && (
-                        <span className="text-sm font-medium text-foreground tabular-nums">—</span>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setSliderScores((prev) => {
-                            if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
-                            const next = { ...prev }
-                            delete next[d.id]
-                            return next
-                          })
-                        }
-                      >
-                        {notAssessed ? 'Record zero' : 'Clear score'}
-                      </Button>
-                    </div>
-                  ) : (
-                    /* Product picking mode */
-                    <div className="space-y-1 max-h-60 overflow-y-auto">
-                      {d.catalogueLevel && assessedN < selectedItems.length && (
-                        <p className="text-xs text-muted-foreground pb-1">
-                          {selectedItems.length - assessedN} of {selectedItems.length} selected
-                          products have no structured entry in the catalogue. They are not assessed
-                          and are left out of this score; use the slider to enter your own view.
-                        </p>
-                      )}
-                      {selectedItems.map((item) => {
-                        const key = productKey(item)
-                        const isChecked = checked.has(key)
-                        const level = d.catalogueLevel?.(item)
-                        return (
-                          <Button
-                            variant="ghost"
-                            key={key}
-                            type="button"
-                            disabled={level === 'not-assessed'}
-                            onClick={() => toggleProductForDimension(d.id, key)}
-                            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
-                              isChecked ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
-                            }`}
-                          >
-                            {isChecked ? (
-                              <CheckSquare size={14} className="text-primary shrink-0" />
-                            ) : (
-                              <Square size={14} className="text-muted-foreground/40 shrink-0" />
-                            )}
-                            <span
-                              className={`text-sm truncate ${isChecked ? 'text-foreground' : 'text-muted-foreground'}`}
-                            >
-                              {item.softwareName}
-                            </span>
-                            {d.autoDetect && (
-                              <span
-                                className={`text-[10px] ml-auto shrink-0 ${
-                                  d.autoDetect(item)
-                                    ? 'text-status-success'
-                                    : level === 'not-assessed'
-                                      ? 'text-muted-foreground'
-                                      : 'text-muted-foreground/50'
-                                }`}
-                              >
-                                {level === 'not-assessed'
-                                  ? 'Not assessed'
-                                  : level === 'partial'
-                                    ? 'partial (experimental)'
-                                    : d.autoDetect(item)
-                                      ? 'detected'
-                                      : ''}
-                              </span>
-                            )}
-                          </Button>
-                        )
-                      })}
-                    </div>
-                  )}
-
-                  {/* Weight override — keeps saved artifact in sync with the on-screen display */}
-                  <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30">
-                    <span className="text-xs text-muted-foreground flex-1">Dimension weight</span>
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      aria-label={`Weight for ${d.label} (%)`}
-                      value={Math.round(effectiveWeight(d.id) * 100)}
-                      onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value) || 0)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-16 text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
-                    />
-                    <span className="text-xs text-muted-foreground">%</span>
-                    {d.id in weightOverrides && (
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setWeightOverrides((prev) => {
-                            const next = { ...prev }
-                            delete next[d.id]
-                            return next
-                          })
-                        }}
-                      >
-                        Reset
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* No products hint */}
       {!hasProducts && (
