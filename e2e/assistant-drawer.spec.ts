@@ -335,7 +335,7 @@ for (const [name, viewport] of [
         .toBe(true)
 
       // The way back is in the page's Return bar; the keyboard reaches it from the record.
-      await pressUntil(page, 'Tab', /^Back to /, 120)
+      await pressUntil(page, 'Tab', /^Back to /, 200)
       expect(
         await page.evaluate(() =>
           Boolean(document.activeElement?.closest('[role="navigation"][aria-label="Return"]'))

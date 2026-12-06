@@ -117,7 +117,9 @@ test('Step 2: CMP IR issues a real X.509 cert with ML-DSA-65 CA signature (opens
   // TRIAGE.md previously assumed), scoped via the "Decoded certificate"
   // <details> block since a second CopyableOutput (raw cert PEM) also renders
   // on this page.
-  const decodedCertBox = page.locator('details', { hasText: 'Decoded certificate' })
+  const decodedCertBox = page.locator('[data-fixed-line="expander"]', {
+    hasText: 'Decoded certificate',
+  })
   const decodedCert = decodedCertBox.locator('textarea')
   await expect(decodedCert).toBeVisible()
   await expect(decodedCert).toHaveValue(/Certificate:/)

@@ -76,11 +76,14 @@ for (const moduleId of ALL_MODULE_IDS) {
       await expect(checklist).toHaveCount(0)
     } else {
       await expect(checklist).toHaveAttribute('data-module-id', moduleId)
-      await expect(checklist).not.toHaveAttribute('open', '')
-      // The checklist's own summary: it also holds the evidence worksheet, a nested
-      // <details> with a summary of its own.
-      await checklist.locator(':scope > summary').click()
-      await expect(checklist).toHaveAttribute('open', '')
+      // The checklist's own fold-out control: it also holds the evidence worksheet, a nested
+      // fold-out with a control of its own, so take the first one.
+      const toggle = checklist
+        .locator('[data-fixed-line="expander"] > button[aria-expanded]')
+        .first()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       const items = checklist.locator('ul > li')
       await expect(items).toHaveCount(spec!.productionCapabilities.length)
       await expect(items).toHaveText(spec!.productionCapabilities)

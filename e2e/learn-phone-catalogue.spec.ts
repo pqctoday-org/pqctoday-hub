@@ -140,9 +140,17 @@ test.describe('Browse all on a 390 px phone', () => {
     await expect
       .poll(async () => (await catalogueCount(page)).shown, { timeout: 15_000 })
       .toBeLessThan(total)
-    const { shown } = await catalogueCount(page)
-    expect(shown).toBeGreaterThan(0)
-    await expect(moduleRows(page)).toHaveCount(Math.min(shown, 25))
+    // The results can still be filling in when the count first drops: wait until the rows and the
+    // announced count agree.
+    await expect
+      .poll(
+        async () => {
+          const { shown } = await catalogueCount(page)
+          return shown > 0 && (await moduleRows(page).count()) === Math.min(shown, 25)
+        },
+        { timeout: 15_000 }
+      )
+      .toBe(true)
     await expect(page).toHaveURL(/q=HSM/)
     const first = moduleRows(page).first()
     const tag = await first.getAttribute('data-record-tag')
