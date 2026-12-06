@@ -224,7 +224,7 @@ export const ConditionsScreen: FC<{
           your browser. It is not a measurement of any device or noise source.
         </Notice>
         <section aria-label="How this sample was generated" className="text-sm space-y-2">
-          <h4 className="font-semibold">How this sample was generated</h4>
+          <h4 className="type-block-title">How this sample was generated</h4>
           <p>{syntheticCollectionSummary(labCase.id)}</p>
           <p>
             The browser analyses these generated values when you run the test. It does not contact a
@@ -262,7 +262,7 @@ export const ConditionsScreen: FC<{
   return (
     <div className="space-y-4">
       <section aria-label="How this sample was collected" className="text-sm space-y-2">
-        <h4 className="font-semibold">How this sample was collected</h4>
+        <h4 className="type-block-title">How this sample was collected</h4>
         <p>
           {isContrast
             ? `We saved bytes returned by the operating system’s random generator on ${d.deviceDescription}. These are processed output bytes, not the underlying raw noise measurements.`
@@ -635,14 +635,14 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
         aria-label="What these recordings showed"
         className="glass-panel p-4 space-y-3 text-sm"
       >
-        <h4 className="font-semibold">What these recordings showed</h4>
+        <h4 className="type-block-title">What these recordings showed</h4>
         <p>
           These observations compare our saved CPU-timing recordings from the i.MX95, KV260 and Mac.
           They are not new measurements from your current run. Some comparison datasets are not
           shipped in the Hub; their results were calculated previously with the native NIST tool.
         </p>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             1. A recording can look fine until you check what happens after restarting.
           </h5>
           <p>
@@ -659,7 +659,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             2. Making the machine busier did not consistently improve the results.
           </h5>
           <p>
@@ -677,7 +677,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             3. The same physical computer gave different results under different software
             environments.
           </h5>
@@ -692,7 +692,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             4. OS output scored higher, but we have not traced where its entropy came from.
           </h5>
           <p>

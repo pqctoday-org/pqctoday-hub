@@ -256,7 +256,7 @@ export function ScenarioComparison({ reportId, report }: { reportId: string; rep
             ] as const
           ).map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <h3 className="font-semibold">{label}</h3>
+              <h3 className="type-block-title">{label}</h3>
               <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-xs">
                 {value || '(no text in this section)'}
               </pre>

@@ -167,7 +167,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
           <div className="space-y-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Radio size={16} className="text-status-success" />
               Passive Discovery
             </h3>
@@ -201,7 +201,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
           </div>
 
           <div className="space-y-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <ScanSearch size={16} className="text-status-info" />
               Active Scanning
             </h3>
@@ -795,7 +795,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         className="flex flex-col sm:flex-row items-center gap-4"
       >
         <div className="flex-1">
-          <h3 className="font-bold text-foreground">Ready to test your knowledge?</h3>
+          <h3 className="type-block-title">Ready to test your knowledge?</h3>
           <p className="text-sm text-muted-foreground mt-1">
             {onCertificationRoute
               ? 'Work through the 2 workshop steps on your route (TVLA leakage analysis and ACVP validation).'

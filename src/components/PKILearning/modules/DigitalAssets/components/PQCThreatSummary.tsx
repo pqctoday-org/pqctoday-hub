@@ -99,7 +99,7 @@ export const PQCThreatSummary: React.FC = () => {
 
       {/* HNFL Callout */}
       <div className="glass-panel p-4 border-l-4 border-l-destructive">
-        <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+        <h4 className="type-block-title mb-2 flex items-center gap-2">
           <InfoTooltip term="hnfl" /> Risk for Blockchains
         </h4>
         <p className="text-sm text-muted-foreground leading-relaxed">
@@ -117,7 +117,7 @@ export const PQCThreatSummary: React.FC = () => {
 
       {/* Active Migration Initiatives */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ShieldAlert size={16} className="text-primary" />
           Active PQC Protection Initiatives
         </h4>

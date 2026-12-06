@@ -39,7 +39,7 @@ export function EmailSizeComparison() {
   ] as const
   return (
     <section className="space-y-4" aria-label="Measured email sample comparison">
-      <h4 className="font-bold">Measured public encodings and signed-email size</h4>
+      <h4 className="type-block-title">Measured public encodings and signed-email size</h4>
       <p className="text-sm text-muted-foreground">
         Captured software samples matching the workshop’s existing RSA-3072 / CMS RSA-PSS and
         ML-DSA-65 commands. Independently decoded with OpenSSL 3.6.3. Both contain the same
@@ -156,7 +156,7 @@ export function EmailSizeComparison() {
         <pre className="whitespace-pre-wrap break-words text-xs p-2">{samples.payload}</pre>
         {measured.map(({ sample, value }) => (
           <div key={sample.id} className="mt-3 space-y-2 text-xs break-words">
-            <h5 className="font-bold">{sample.label}</h5>
+            <h5 className="type-block-title">{sample.label}</h5>
             <p>
               Subject: {value.subject}; issuer: {value.issuer}. Validity: {value.notBefore} to{' '}
               {value.notAfter}. Key OID: {value.keyOid}; certificate signature OID:{' '}

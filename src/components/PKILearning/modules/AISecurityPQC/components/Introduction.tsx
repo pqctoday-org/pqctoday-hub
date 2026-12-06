@@ -43,7 +43,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning">
-          <h3 className="font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Harvest Now, Decrypt Later (HNDL)
           </h3>
@@ -159,7 +159,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </ul>
 
         <div className="glass-panel p-4 border-l-4 border-primary mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <Shield size={16} className="text-primary" />
             PQC Imperative
           </h4>
@@ -220,7 +220,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.layer} className="glass-panel p-4 flex gap-3">
               <div className="p-2 rounded-lg bg-primary/10 self-start">{item.icon}</div>
               <div>
-                <h4 className="font-bold text-foreground">{item.layer}</h4>
+                <h4 className="type-block-title">{item.layer}</h4>
                 <p className="text-sm text-foreground/70 mt-1">{item.description}</p>
                 <div className="flex flex-wrap gap-4 mt-2 text-xs">
                   <span className="text-status-error">Classical: {item.classical}</span>
@@ -319,7 +319,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Quantum Threat to Agent Systems
           </h4>

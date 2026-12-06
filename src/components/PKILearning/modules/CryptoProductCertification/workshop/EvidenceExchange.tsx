@@ -54,7 +54,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
       </div>
 
       <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-1">
-        <h4 id="exchange-part-1" className="font-semibold text-foreground">
+        <h4 id="exchange-part-1" className="type-block-title">
           1 — Who stands behind each item?
         </h4>
         <ol className="space-y-3">
@@ -116,7 +116,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
       </section>
 
       <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-2">
-        <h4 id="exchange-part-2" className="font-semibold text-foreground">
+        <h4 id="exchange-part-2" className="type-block-title">
           2 — Send the package, fix the round trips
         </h4>
         <p className="text-xs text-muted-foreground">

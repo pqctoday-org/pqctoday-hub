@@ -50,7 +50,7 @@ const Section: React.FC<SectionProps> = ({ id, title, icon, children }) => (
 
 const Callout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-    <h3 className="mb-1 font-bold text-primary">{title}</h3>
+    <h3 className="type-block-title mb-1 text-primary">{title}</h3>
     <div className="space-y-2 text-xs text-muted-foreground">{children}</div>
   </div>
 )
@@ -871,7 +871,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           ])}
         />
         <div>
-          <h3 className="mb-2 font-semibold text-foreground">The claim ladder</h3>
+          <h3 className="type-block-title mb-2">The claim ladder</h3>
           <p className="mb-2">
             Public wording stays on the highest rung actually reached. Passing rung 6 does not imply
             rungs 7–9 <Cite s="hubPolicy" />.
@@ -914,9 +914,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           </p>
         </Callout>
         <div className="rounded-lg border border-border p-4">
-          <h3 className="mb-1 font-semibold text-foreground">
-            Generated counts, never typed by hand
-          </h3>
+          <h3 className="type-block-title mb-1">Generated counts, never typed by hand</h3>
           <p className="mb-2 text-xs text-muted-foreground">
             Read at build time from the Hub’s vector manifest
             (src/data/validation/validation-counts.generated.json): {counts.vectorFiles.active}{' '}

@@ -29,7 +29,7 @@ export function CurveLookup() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <Waypoints size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Resolve a curve name or OID</h3>
+          <h3 className="type-block-title">Resolve a curve name or OID</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Enter a curve as reported by a certificate, library, or protocol — or pick one below.

@@ -71,7 +71,7 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
         subsectionId={`${section.id}--${slugify(block.heading)}`}
         className="space-y-2"
       >
-        <h3 className="font-semibold text-foreground">{block.heading}</h3>
+        <h3 className="type-block-title">{block.heading}</h3>
         {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
         <ul className="space-y-2">
           {block.sentences.map((s) => (

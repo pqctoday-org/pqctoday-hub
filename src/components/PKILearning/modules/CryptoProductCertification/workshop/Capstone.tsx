@@ -757,7 +757,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* Checks and rubric */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="capstone-checks">
-        <h4 id="capstone-checks" className="font-semibold text-foreground">
+        <h4 id="capstone-checks" className="type-block-title">
           Advisory checks and rubric
         </h4>
         <p className="text-xs text-muted-foreground">{ADVISORY_CHECK_NOTICE}</p>
