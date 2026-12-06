@@ -23,7 +23,7 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
   return (
     <div className="space-y-5">
       <div className="glass-panel p-5">
-        <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
+        <h3 className="type-block-title">{heading}</h3>
         <p className="text-sm text-muted-foreground mt-1">{intro}</p>
         {answered.length > 0 && (
           <p className="text-xs text-muted-foreground mt-3" aria-live="polite">
