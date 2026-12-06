@@ -1193,6 +1193,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       title="At a glance"
       hideTitle={false}
       aside={`from ${fmt(ALL_EVENTS.length)} event records`}
+      phoneLayout="two-column-actions"
       status={localStatus?.glance}
       onRetry={() => setLocalStatus(undefined)}
       tiles={glanceTiles}

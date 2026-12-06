@@ -548,7 +548,13 @@ export function AlgorithmsView({
   const noFilters = slots.activeFilters.filters.length === 0
 
   const tilesFor = (tiles: StatTile[], aside: string) => (
-    <StatTiles title="At a glance" hideTitle={false} aside={aside} tiles={tiles} />
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={aside}
+      phoneLayout="two-column-actions"
+      tiles={tiles}
+    />
   )
 
   // Sections every catalogue tab can carry.

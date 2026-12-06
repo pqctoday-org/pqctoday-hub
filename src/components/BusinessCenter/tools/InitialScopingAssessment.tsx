@@ -412,7 +412,9 @@ function RowList({
   )
 }
 
-export const InitialScopingAssessment: React.FC = () => {
+export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ScopingState>('initial-scoping')
   const { myProducts, industry } = useExecutiveModuleData()
@@ -565,16 +567,18 @@ export const InitialScopingAssessment: React.FC = () => {
           }
         />
       )}
-      <header className="flex items-start gap-3">
-        <ClipboardList size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="type-section-title">Initial Scoping Assessment</h2>
-          <p className="text-sm text-muted-foreground">
-            Phase 0 rapid first-cut: your top {MAX_SYSTEMS} systems triaged by priority and owner, a
-            rough estate-size estimate, and your top {MAX_VENDORS} vendor dependencies.
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <ClipboardList size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="type-section-title">Initial Scoping Assessment</h2>
+            <p className="text-sm text-muted-foreground">
+              Phase 0 rapid first-cut: your top {MAX_SYSTEMS} systems triaged by priority and owner,
+              a rough estate-size estimate, and your top {MAX_VENDORS} vendor dependencies.
+            </p>
+          </div>
+        </header>
+      )}
 
       <DataSourcesPanel />
 

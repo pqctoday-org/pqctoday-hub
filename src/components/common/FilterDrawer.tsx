@@ -97,7 +97,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               </div>
 
               {/* Scrollable content */}
-              <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-6">{filterContent}</div>
+              <div className="p-6 overflow-y-auto flex-1">
+                <div className="flex flex-col gap-6 pb-2">{filterContent}</div>
+              </div>
 
               {/* Footer */}
               <div className="p-6 border-t border-border bg-muted/20 flex gap-3 shrink-0">

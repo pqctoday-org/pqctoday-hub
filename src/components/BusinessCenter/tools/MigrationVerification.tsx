@@ -306,7 +306,9 @@ function isVerifyState(x: unknown): x is VerifyState {
   return Array.isArray(s.records) && Array.isArray(s.decommissions) && !!s.closure
 }
 
-export const MigrationVerification: React.FC = () => {
+export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
   const { myProducts } = useExecutiveModuleData()
@@ -464,16 +466,18 @@ export const MigrationVerification: React.FC = () => {
           }))
         }
       />
-      <header className="flex items-start gap-3">
-        <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="type-section-title">Migration Verification &amp; Program Closure</h2>
-          <p className="text-sm text-muted-foreground">
-            Practise recording evidence references, retirement decisions and closure requirements.
-            These educational prompts do not evaluate evidence or verify a deployment.
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="type-section-title">Migration Verification &amp; Program Closure</h2>
+            <p className="text-sm text-muted-foreground">
+              Practise recording evidence references, retirement decisions and closure requirements.
+              These educational prompts do not evaluate evidence or verify a deployment.
+            </p>
+          </div>
+        </header>
+      )}
 
       {/* 1 — Verification recorder */}
       <section className="glass-panel p-4 space-y-3">
