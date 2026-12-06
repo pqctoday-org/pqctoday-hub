@@ -237,25 +237,19 @@ export const KeyHierarchyDesigner: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(analysis.publicBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(analysis.publicBytes)}</div>
             <div className="text-[10px] text-muted-foreground">Asymmetric public material</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(analysis.privateBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(analysis.privateBytes)}</div>
             <div className="text-[10px] text-muted-foreground">Asymmetric private material</div>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-            <div className="text-lg font-bold text-primary">
-              {formatBytes(analysis.totalMaterialBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(analysis.totalMaterialBytes)}</div>
             <div className="text-[10px] text-muted-foreground">All sample material (AES once)</div>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
-            <div className="text-lg font-bold text-warning">
+            <div className="type-stat text-warning">
               {analysis.publicMultiplier === null
                 ? 'Not assessed'
                 : `${analysis.publicMultiplier.toFixed(1)}x`}

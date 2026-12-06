@@ -243,17 +243,17 @@ export const HybridKeyWrapping: React.FC = () => {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{fmtBytes(hke1TotalBytes(1))}</div>
+              <div className="type-stat">{fmtBytes(hke1TotalBytes(1))}</div>
               <div className="text-[10px] text-muted-foreground">
                 RSA-2048 complete HKE1 envelope (256 B ciphertext inside)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">1 step</div>
+              <div className="type-stat">1 step</div>
               <div className="text-[10px] text-muted-foreground">Direct encryption</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-              <div className="text-lg font-bold text-destructive">Vulnerable</div>
+              <div className="type-small font-semibold text-destructive">Vulnerable</div>
               <div className="text-[10px] text-muted-foreground">to quantum attack</div>
             </div>
           </div>
@@ -278,17 +278,17 @@ export const HybridKeyWrapping: React.FC = () => {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{fmtBytes(hke1TotalBytes(2))}</div>
+              <div className="type-stat">{fmtBytes(hke1TotalBytes(2))}</div>
               <div className="text-[10px] text-muted-foreground">
                 ML-KEM-768 complete HKE1 envelope
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">3 steps</div>
+              <div className="type-stat">3 steps</div>
               <div className="text-[10px] text-muted-foreground">Encaps → KDF → AES-KW</div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
-              <div className="text-lg font-bold text-success">Quantum-Safe</div>
+              <div className="type-small font-semibold text-success">Quantum-Safe</div>
               <div className="text-[10px] text-muted-foreground">NIST Level 3</div>
             </div>
           </div>
@@ -387,9 +387,7 @@ export const HybridKeyWrapping: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-                    <div className="text-lg font-bold text-foreground">
-                      {activeHybrid.outputKeySize * 8}-bit
-                    </div>
+                    <div className="type-stat">{activeHybrid.outputKeySize * 8}-bit</div>
                     <div className="text-[10px] text-muted-foreground">Output Key Size</div>
                   </div>
                   <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">

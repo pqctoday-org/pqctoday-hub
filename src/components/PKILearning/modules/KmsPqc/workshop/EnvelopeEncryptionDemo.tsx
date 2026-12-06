@@ -1592,18 +1592,18 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-                    <div className="text-lg font-bold text-destructive">{classRef} B</div>
+                    <div className="type-stat text-destructive">{classRef} B</div>
                     <div className="text-[10px] text-muted-foreground">
                       RSA-{isRSA ? kekAlgo.split('-')[1] : '2048'},{' '}
                       {hke1Covers ? 'complete HKE1 envelope' : 'ciphertext only'}
                     </div>
                   </div>
                   <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-                    <div className="text-lg font-bold text-primary">{pqcTotalLabel}</div>
+                    <div className="type-stat">{pqcTotalLabel}</div>
                     <div className="text-[10px] text-muted-foreground">{pqcDesc}</div>
                   </div>
                   <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
-                    <div className="text-lg font-bold text-status-warning">{ratio}</div>
+                    <div className="type-stat text-status-warning">{ratio}</div>
                     <div className="text-[10px] text-muted-foreground">Size increase</div>
                   </div>
                 </div>

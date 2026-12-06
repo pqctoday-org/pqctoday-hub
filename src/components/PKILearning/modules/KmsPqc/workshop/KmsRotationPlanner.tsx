@@ -312,19 +312,15 @@ export const KmsRotationPlanner: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="text-xs text-muted-foreground mb-1">Current material inputs</div>
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(storageAnalysis.currentBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(storageAnalysis.currentBytes)}</div>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
             <div className="text-xs text-muted-foreground mb-1">Target material inputs</div>
-            <div className="text-lg font-bold text-primary">
-              {formatBytes(storageAnalysis.targetBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(storageAnalysis.targetBytes)}</div>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
             <div className="text-xs text-muted-foreground mb-1">Material-size ratio</div>
-            <div className="text-lg font-bold text-warning">
+            <div className="type-stat text-warning">
               {storageAnalysis.multiplier?.toFixed(1) ?? 'Not assessed'}x
             </div>
           </div>

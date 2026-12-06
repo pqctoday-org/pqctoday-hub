@@ -677,19 +677,17 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">
-                {ENTERPRISE_SCENARIO.totalCertificates}
-              </div>
+              <div className="type-stat">{ENTERPRISE_SCENARIO.totalCertificates}</div>
               <div className="text-[10px] text-muted-foreground">Total Keys and Certificates</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-              <div className="text-lg font-bold text-destructive">400</div>
+              <div className="type-stat text-destructive">400</div>
               <div className="text-[10px] text-muted-foreground">
                 Quantum-Vulnerable (RSA and ECDSA)
               </div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
-              <div className="text-lg font-bold text-success">100</div>
+              <div className="type-stat text-success">100</div>
               <div className="text-[10px] text-muted-foreground">
                 Already Safe (100 AES-256 data keys)
               </div>
