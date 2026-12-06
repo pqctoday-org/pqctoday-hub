@@ -101,7 +101,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
       <div className="space-y-2">
         <div className="flex items-start gap-2">
           <HeartPulse size={16} className="text-primary mt-0.5 shrink-0" />
-          <h4 className="text-sm font-bold text-foreground leading-tight">{profile.name}</h4>
+          <h4 className="type-block-title">{profile.name}</h4>
         </div>
 
         <p className="text-xs text-muted-foreground">{profile.description}</p>
@@ -151,7 +151,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
       >
         <div className="flex items-center gap-2">
           <Eye size={16} className="text-status-error" />
-          <h3 className="text-sm font-bold text-foreground">Privacy Stigma Amplifiers</h3>
+          <h3 className="type-block-title">Privacy Stigma Amplifiers</h3>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
             {uniqueFactors.length} factors
           </span>
@@ -313,7 +313,7 @@ export const PatientPrivacyMapper: React.FC = () => {
       <UnresolvedEstimatesNotice detail="workshopExample" />
       {/* Header */}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Patient Privacy Mapper</h3>
+        <h3 className="type-section-title mb-2">Patient Privacy Mapper</h3>
         <p className="text-sm text-muted-foreground">
           Select healthcare data categories to visualize true retention periods, privacy stigma
           amplifiers, and HNDL exposure windows. HIPAA&apos;s 6-year rule (45 CFR 164.316(b)(2))
@@ -336,7 +336,7 @@ export const PatientPrivacyMapper: React.FC = () => {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Data Categories</h3>
+            <h3 className="type-block-title">Data Categories</h3>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30">
               {selectedCategories.size} / {HEALTHCARE_DATA_PROFILES.length} selected
             </span>
@@ -389,7 +389,7 @@ export const PatientPrivacyMapper: React.FC = () => {
         <div className="glass-panel p-4 space-y-4">
           <div className="flex items-center gap-2 mb-1">
             <Clock size={16} className="text-secondary" />
-            <h3 className="text-sm font-bold text-foreground">HNDL Exposure Timeline</h3>
+            <h3 className="type-block-title">HNDL Exposure Timeline</h3>
           </div>
 
           <p className="text-xs text-muted-foreground">
@@ -488,7 +488,7 @@ export const PatientPrivacyMapper: React.FC = () => {
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-3">
             <Shield size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Regulatory Overlay</h3>
+            <h3 className="type-block-title">Regulatory Overlay</h3>
           </div>
 
           <div className="overflow-x-auto">

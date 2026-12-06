@@ -71,9 +71,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Case Study: OPM Breach (2015)
-                </h3>
+                <h3 className="type-block-title mb-1">Case Study: OPM Breach (2015)</h3>
                 <p className="text-xs text-muted-foreground">
                   The U.S. Office of Personnel Management&apos;s September 2015 update said that the
                   fingerprints of approximately <strong>5.6 million</strong> of the 21.5 million
@@ -91,13 +89,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           {/* Revocable vs permanent comparison */}
-          <h3 className="text-sm font-bold text-foreground">Revocable vs. Permanent Credentials</h3>
+          <h3 className="type-block-title">Revocable vs. Permanent Credentials</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h4 className="type-block-title mb-2 flex items-center gap-2">
                 <ShieldCheck size={16} className="text-status-success" />
                 Revocable Credentials
-              </h3>
+              </h4>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Passwords &mdash; reset immediately after breach</li>
                 <li>&bull; X.509 certificates &mdash; revoke via CRL or OCSP</li>
@@ -107,10 +105,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h4 className="type-block-title mb-2 flex items-center gap-2">
                 <AlertTriangle size={16} className="text-status-error" />
                 Biometric Traits (Hard to Change)
-              </h3>
+              </h4>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Fingerprints &mdash; cannot be changed</li>
                 <li>&bull; Iris patterns &mdash; stable for life</li>
@@ -123,7 +121,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Key insight */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Shield size={16} className="text-primary" />
               Key Insight
             </h3>
@@ -173,7 +171,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* Drug pipeline data assets */}
-          <h3 className="text-sm font-bold text-foreground">Data Assets by Pipeline Phase</h3>
+          <h3 className="type-block-title">Data Assets by Pipeline Phase</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               {
@@ -218,7 +216,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* 21 CFR Part 11 */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Shield size={16} className="text-primary" />
               <InlineTooltip term="21 CFR Part 11">
                 <strong>FDA 21 CFR Part 11</strong>
@@ -242,9 +240,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <Clock size={16} className="text-status-warning shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Mosca Inequality for Pharma
-                </h3>
+                <h3 className="type-block-title mb-1">Mosca Inequality for Pharma</h3>
                 <p className="text-xs text-muted-foreground">
                   Take a sample drug whose trial data needs 20 years of confidentiality (a US patent
                   term runs 20 years from filing and much of it is used during development, so real
@@ -290,7 +286,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* Privacy categories */}
-          <h3 className="text-sm font-bold text-foreground">Privacy-Sensitive Data Categories</h3>
+          <h3 className="type-block-title">Privacy-Sensitive Data Categories</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -378,9 +374,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  The Stigma Amplifier Effect
-                </h3>
+                <h3 className="type-block-title mb-1">The Stigma Amplifier Effect</h3>
                 <p className="text-xs text-muted-foreground">
                   Certain health data categories &mdash; substance abuse treatment, mental health
                   diagnoses, HIV status, reproductive decisions &mdash; carry significant social
@@ -396,7 +390,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Generational risk */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <HeartPulse size={16} className="text-primary" />
               Genomic Data: A Generational Risk
             </h3>
@@ -430,9 +424,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* FDA device classes */}
-          <h3 className="text-sm font-bold text-foreground">
-            FDA Device Classification &amp; PQC Impact
-          </h3>
+          <h3 className="type-block-title">FDA Device Classification &amp; PQC Impact</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               {
@@ -464,7 +456,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Constrained devices */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Activity size={16} className="text-primary" />
               Constrained Device Challenge
             </h3>
@@ -497,7 +489,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   Real-World Medical Device Security Incidents
                 </h3>
                 <ul className="text-xs text-muted-foreground space-y-1">
@@ -541,9 +533,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <Shield size={16} className="text-primary shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  IoT &amp; Embedded Device PQC module
-                </h3>
+                <h3 className="type-block-title mb-1">IoT &amp; Embedded Device PQC module</h3>
                 <p className="text-xs text-muted-foreground">
                   For general IoT/OT PQC challenges including constrained device cryptography, OTA
                   update signing, and industrial control system migration, see the{' '}
@@ -575,7 +565,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* 7-layer architecture */}
-          <h3 className="text-sm font-bold text-foreground">7-Layer Hospital Architecture</h3>
+          <h3 className="type-block-title">7-Layer Hospital Architecture</h3>
           <div className="space-y-2">
             {[
               {
@@ -643,9 +633,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Interoperability */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">
-              Interoperability: HL7, FHIR &amp; DICOM
-            </h3>
+            <h3 className="type-block-title mb-2">Interoperability: HL7, FHIR &amp; DICOM</h3>
             <p className="text-xs text-muted-foreground mb-2">
               Healthcare data exchange relies on standards that were designed decades before PQC was
               a consideration. <strong>HL7 v2</strong> messages often travel over MLLP (Minimal
@@ -674,7 +662,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           {/* Regulatory delays */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Clock size={14} className="text-primary" />
                 Planning Medical-Device Changes
               </h3>
@@ -695,7 +683,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Building2 size={14} className="text-primary" />
                 Device Lifetimes
               </h3>
@@ -714,9 +702,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* HSCC and H-ISAC */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">
-              Sector Coordination: HSCC &amp; H-ISAC
-            </h3>
+            <h3 className="type-block-title mb-2">Sector Coordination: HSCC &amp; H-ISAC</h3>
             <p className="text-xs text-muted-foreground">
               The <strong>Health Sector Coordinating Council (HSCC)</strong> and the{' '}
               <strong>Health Information Sharing and Analysis Center (H-ISAC)</strong> are the
@@ -734,7 +720,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to assess healthcare PQC risks?</h3>
+            <h3 className="type-block-title">Ready to assess healthcare PQC risks?</h3>
             <p className="text-sm text-muted-foreground">
               Explore biometric threat assessments, pharma IP exposure calculators, patient privacy
               mapping, device safety simulations, and hospital migration planning in the interactive

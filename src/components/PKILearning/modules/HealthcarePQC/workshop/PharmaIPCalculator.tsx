@@ -193,7 +193,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Pipeline Builder ──────────────────────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           Fictional Compound Records
         </h3>
@@ -493,7 +493,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Value dashboard: total value and vulnerable-path value, separately ── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <DollarSign size={16} className="text-primary" />
           Value and Key-Protection Path
         </h3>
@@ -592,7 +592,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── R&D time from the visible steps ───────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <TrendingUp size={16} className="text-status-warning" />
           R&amp;D Time From the Steps You Entered
         </h3>
@@ -623,7 +623,7 @@ export const PharmaIPCalculator: React.FC = () => {
 
       {/* ── Summary Panel ─────────────────────────────────────────────── */}
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Portfolio Summary
         </h3>
