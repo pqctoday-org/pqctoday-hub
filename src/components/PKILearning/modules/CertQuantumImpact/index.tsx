@@ -105,7 +105,7 @@ export function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Evidence scope completed</span>
-          <span className="text-lg font-bold text-primary">
+          <span className="type-stat">
             {answered}/{items.length}
           </span>
         </div>

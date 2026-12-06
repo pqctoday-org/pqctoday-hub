@@ -240,7 +240,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
             <p className="text-xs text-muted-foreground">PQC Total</p>
           </div>
           <div>
-            <p className={`text-2xl font-bold ${latencyVerdict.color}`}>
+            <p className={`type-stat ${latencyVerdict.color}`}>
               {latencyStats.overhead === null
                 ? 'Not defined'
                 : `${latencyStats.overhead >= 0 ? '+' : ''}${latencyStats.overhead.toFixed(1)}%`}
@@ -248,7 +248,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
             <p className="text-xs text-muted-foreground">Overhead</p>
           </div>
           <div>
-            <p className={`text-2xl font-bold ${latencyVerdict.color}`}>{latencyVerdict.label}</p>
+            <p className={`type-block-title ${latencyVerdict.color}`}>{latencyVerdict.label}</p>
             <p className="text-xs text-muted-foreground">Teaching band</p>
           </div>
         </div>

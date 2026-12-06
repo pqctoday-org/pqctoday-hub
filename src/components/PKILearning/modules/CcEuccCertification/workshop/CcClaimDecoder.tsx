@@ -165,7 +165,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <p className="text-xs text-muted-foreground">Headline as a listing shows it</p>
-            <p className="font-mono text-lg font-bold text-foreground">{record.headline}</p>
+            <p className="type-block-title font-mono">{record.headline}</p>
             <p className="text-xs text-muted-foreground">{record.headlineSource}</p>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3">

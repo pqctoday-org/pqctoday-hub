@@ -100,7 +100,7 @@ export function AlgorithmNormalizer() {
                 <CheckCircle2 size={16} /> Resolved to a canonical family
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{match.family.family}</span>
+                <span className="type-block-title">{match.family.family}</span>
                 <span className="text-xs text-muted-foreground">
                   matched via {match.matchedOn.replace('-', ' ')}
                 </span>

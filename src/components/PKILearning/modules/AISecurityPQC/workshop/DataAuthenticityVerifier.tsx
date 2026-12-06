@@ -232,9 +232,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           />
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div>
-              <p className="text-lg font-bold text-foreground">
-                {signingProfile.signatureSize.toLocaleString()}
-              </p>
+              <p className="type-stat">{signingProfile.signatureSize.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">
                 {signingProfile.id === 'ecdsa-p256'
                   ? 'Raw r || s signature (bytes)'
@@ -242,15 +240,15 @@ export const DataAuthenticityVerifier: React.FC = () => {
               </p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.signTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.signTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative signing time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.verifyTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.verifyTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative verification time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.nistLevel || '—'}</p>
+              <p className="type-stat">{signingProfile.nistLevel || '—'}</p>
               <p className="text-xs text-muted-foreground">NIST Level</p>
             </div>
             <div>

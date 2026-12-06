@@ -387,7 +387,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
           }`}
         >
           <p
-            className={`text-2xl font-bold ${
+            className={`type-stat ${
               correct >= 5
                 ? 'text-status-success'
                 : correct >= 3

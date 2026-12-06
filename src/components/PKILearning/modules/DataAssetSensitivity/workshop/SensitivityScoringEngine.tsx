@@ -177,7 +177,7 @@ function AssetScoreRow({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">Sensitivity</p>
-              <p className="text-lg font-bold text-foreground">{scored.sensitivityScore}</p>
+              <p className="type-stat">{scored.sensitivityScore}</p>
               <p className="text-[9px] text-muted-foreground">{tierConfig?.label}</p>
               <p className="text-[9px] text-primary font-semibold">
                 +{Math.round(scored.sensitivityScore * (weights.sensitivity / 100))} pts (
@@ -186,7 +186,7 @@ function AssetScoreRow({
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">Retention</p>
-              <p className="text-lg font-bold text-foreground">{scored.retentionScore}</p>
+              <p className="type-stat">{scored.retentionScore}</p>
               <p className="text-[9px] text-muted-foreground">{retConfig?.label}</p>
               <p className="text-[9px] text-primary font-semibold">
                 +{Math.round(scored.retentionScore * (weights.retention / 100))} pts (
@@ -195,7 +195,7 @@ function AssetScoreRow({
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">Compliance</p>
-              <p className="text-lg font-bold text-foreground">{scored.complianceScore}</p>
+              <p className="type-stat">{scored.complianceScore}</p>
               <p className="text-[9px] text-muted-foreground">
                 {scored.complianceFlags.length > 0
                   ? `${scored.complianceFlags.length} framework(s)`
@@ -208,7 +208,7 @@ function AssetScoreRow({
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="text-[10px] text-muted-foreground">HNDL Window</p>
-              <p className="text-lg font-bold text-foreground">{scored.hndlScore}</p>
+              <p className="type-stat">{scored.hndlScore}</p>
               <p className="text-[9px] text-muted-foreground">
                 {formatConfidentialityPeriod(scored)}
               </p>
@@ -405,7 +405,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
           ] as const
         ).map(({ band, colorClass, bgClass, borderClass }) => (
           <div key={band} className={`p-2 rounded-lg border text-center ${bgClass} ${borderClass}`}>
-            <p className={`text-lg font-bold ${colorClass}`}>
+            <p className={`type-stat ${colorClass}`}>
               {bandCounts[band as keyof typeof bandCounts]}
             </p>
             <p className={`text-[10px] font-bold ${colorClass}`}>{band}</p>
