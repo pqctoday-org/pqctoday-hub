@@ -192,7 +192,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Satellite size={18} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">{orbit.name}</h3>
+          <h3 className="type-block-title">{orbit.name}</h3>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
@@ -225,7 +225,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       {/* Handshake Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-muted-foreground" />
             Handshake Latency ({HANDSHAKE_ROUNDS}-round)
           </h3>
@@ -259,7 +259,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Zap size={16} className="text-status-warning" />
             SEU-Adjusted Key Refresh
           </h3>
@@ -291,9 +291,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
       {/* Bandwidth Impact Visualization */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          Bandwidth Consumption: Handshake Overhead
-        </h3>
+        <h3 className="type-block-title">Bandwidth Consumption: Handshake Overhead</h3>
         <div className="space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
@@ -338,9 +336,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
       {/* Compatible Processors */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          Compatible Rad-Hard Processors for ML-KEM-768
-        </h3>
+        <h3 className="type-block-title">Compatible Rad-Hard Processors for ML-KEM-768</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {compatibleProcessors.map((proc) => (
             <div key={proc.id} className="bg-muted/50 rounded-lg p-3 text-xs">

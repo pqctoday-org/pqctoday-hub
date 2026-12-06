@@ -83,7 +83,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
     <div className="space-y-6">
       {/* Fleet Selector */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Plane size={16} className="text-primary" /> Fleet Composition
         </h3>
 
@@ -130,7 +130,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
       {/* Interoperability Matrix */}
       {fleetAircraft.length >= 2 && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">Sample Upgrade-Category Matrix</h3>
+          <h3 className="type-block-title">Sample Upgrade-Category Matrix</h3>
           <p className="text-xs text-muted-foreground">
             These pair labels use the profiles&apos; declared upgrade categories, independently of
             the deployment slider. They are planning assumptions, not tested interoperability or
@@ -203,7 +203,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
 
       {/* PQC Penetration Slider */}
       <div className="glass-panel p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground">Fleet PQC Deployment Scenario</h3>
+        <h3 className="type-block-title">Fleet PQC Deployment Scenario</h3>
         <div className="space-y-2">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">PQC deployment (% of capable fleet):</span>
@@ -257,7 +257,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
 
       {/* Aircraft Detail Cards */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Aircraft Crypto Profiles</h3>
+        <h3 className="type-block-title">Aircraft Crypto Profiles</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {fleetAircraft.map((ac) => (
             <div key={ac.id} className="bg-muted/50 rounded-lg p-3 text-xs space-y-2">
