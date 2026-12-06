@@ -116,7 +116,7 @@ export const InfrastructureSelector: React.FC = () => {
             <ExternalLink size={14} className="mr-1.5" />
             Edit in Migrate
           </Button>
-          <Button variant="ghost" size="sm" onClick={handleClearAll}>
+          <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleClearAll}>
             <Trash2 size={14} className="mr-1.5" />
             Clear All
           </Button>
@@ -164,7 +164,7 @@ export const InfrastructureSelector: React.FC = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
+                        className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive max-md:min-h-touch"
                         onClick={() => removeSelectedProduct(key)}
                       >
                         Remove

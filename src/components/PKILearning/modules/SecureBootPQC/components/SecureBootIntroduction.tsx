@@ -10,7 +10,6 @@ import {
   Building2,
   Lock,
   ArrowRight,
-  ChevronRight,
   Cpu,
   Route,
   ExternalLink,
@@ -28,6 +27,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
+import { Expander } from '@/components/grammar'
 
 interface SecureBootIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -52,22 +52,20 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
   return (
     <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
+      {/* The section title is the row's button; a long title wraps inside a 390 px viewport. */}
+      <Expander
+        className="border-b-0"
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title={
+          <span className="flex min-w-0 flex-1 items-center gap-3 py-1">
+            <span className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</span>
+            <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
+          </span>
+        }
       >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
+        <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>
+      </Expander>
     </section>
   )
 }
@@ -125,11 +123,7 @@ const LibCite: React.FC<{
   std: { title: string; deepLink: string }
   children: React.ReactNode
 }> = ({ std, children }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary hover:underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary hover:underline">
     {children}
   </Link>
 )

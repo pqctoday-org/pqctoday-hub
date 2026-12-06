@@ -50,7 +50,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The raw public-key and signature sizes of the current algorithm and a new one you choose, next to the sourced sentences for the verifier and transition option you pick.',
       limits:
-        'The sizes are raw algorithm sizes only: certificates, envelopes, timestamps and log proofs are not counted, the composite profile’s encoding is not counted, and no total is given for an update.',
+        'The sizes are raw algorithm sizes only: certificates, envelopes, timestamps and log proofs are not counted, the composite profile’s encoding is not counted, and no total is given for an update. Whether and when to change an updatable verifier is a decision this step does not make.',
       withYourTools:
         'Sign a test file with the new algorithm in your signing tool, run wc -c on the signature file it writes, and add the certificate and envelope bytes you need before you size a verifier update.',
     },

@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react'
-import { Info, ChevronDown, ChevronUp, Key, PenLine } from 'lucide-react'
+import { Info, Key, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -57,12 +58,54 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
 
   const [decodeError, setDecodeError] = useState<string | null>(null)
 
-  const displayParams = useMemo(() => {
-    if (showAllParams) return LMS_PARAMETER_SETS
-    return LMS_PARAMETER_SETS.filter((p) =>
-      (WORKSHOP_DISPLAY_PARAMS.lms as readonly string[]).includes(p.id)
-    )
-  }, [showAllParams])
+  const recommendedParams = useMemo(
+    () =>
+      LMS_PARAMETER_SETS.filter((p) =>
+        (WORKSHOP_DISPLAY_PARAMS.lms as readonly string[]).includes(p.id)
+      ),
+    []
+  )
+  const extraParams = useMemo(
+    () => LMS_PARAMETER_SETS.filter((p) => !recommendedParams.includes(p)),
+    [recommendedParams]
+  )
+  const renderParams = (params: LMSParameterSet[]) =>
+    params.map((param) => {
+      const isProductionOnly = param.treeHeight > 15
+      return (
+        <div key={param.id}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSelectedParamId(param.id)
+              setActiveKeyHandle(null)
+              setSignatureHex(null)
+            }}
+            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors max-md:min-h-touch ${
+              isProductionOnly
+                ? selectedParamId === param.id
+                  ? 'bg-muted/30 text-muted-foreground border border-border/50'
+                  : 'bg-muted/20 text-muted-foreground border border-border/30'
+                : selectedParamId === param.id
+                  ? 'bg-primary/20 text-primary border border-primary/50'
+                  : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
+            }`}
+          >
+            {param.name}
+            {isProductionOnly && (
+              <span className="ml-1 type-small text-muted-foreground">prod</span>
+            )}
+            {/* Which document defines this set. RFC 8554 is the original
+                      LMS/HSS; RFC 9858 added the 192-bit and SHAKE256 families
+                      in 2025. SP 800-208 approves both but assigns numeric
+                      identifiers to neither — those come from IANA. */}
+            <span className="ml-1.5 type-small font-normal text-muted-foreground">
+              {param.provenance}
+            </span>
+          </Button>
+        </div>
+      )
+    })
 
   const selected: LMSParameterSet =
     LMS_PARAMETER_SETS.find((p) => p.id === selectedParamId) || LMS_PARAMETER_SETS[0]
@@ -204,68 +247,28 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
 
       {/* Parameter selector */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="mb-2">
           <span className="text-sm font-bold text-foreground">Parameter Set</span>
-          <Button
-            variant="ghost"
-            onClick={() => setShowAllParams(!showAllParams)}
-            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-          >
-            {showAllParams ? (
-              <>
-                Show recommended <ChevronUp size={12} />
-              </>
-            ) : (
-              <>
-                Show all params <ChevronDown size={12} />
-              </>
-            )}
-          </Button>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {displayParams.map((param) => {
-            const isProductionOnly = param.treeHeight > 15
-            return (
-              <div key={param.id} className="relative group">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setSelectedParamId(param.id)
-                    setActiveKeyHandle(null)
-                    setSignatureHex(null)
-                  }}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                    isProductionOnly
-                      ? selectedParamId === param.id
-                        ? 'bg-muted/30 text-muted-foreground border border-border/50'
-                        : 'bg-muted/20 text-muted-foreground border border-border/30'
-                      : selectedParamId === param.id
-                        ? 'bg-primary/20 text-primary border border-primary/50'
-                        : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                  }`}
-                >
-                  {param.name}
-                  {isProductionOnly && (
-                    <span className="ml-1 type-small text-muted-foreground">prod</span>
-                  )}
-                  {/* Which document defines this set. RFC 8554 is the original
-                      LMS/HSS; RFC 9858 added the 192-bit and SHAKE256 families
-                      in 2025. SP 800-208 approves both but assigns numeric
-                      identifiers to neither — those come from IANA. */}
-                  <span className="ml-1.5 type-small font-normal text-muted-foreground">
-                    {param.provenance}
-                  </span>
-                </Button>
-                {isProductionOnly && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                    H{param.treeHeight}: 2^{param.treeHeight} signatures — keygen takes minutes.
-                    Production deployments only.
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        <div className="flex flex-wrap gap-2">{renderParams(recommendedParams)}</div>
+        {extraParams.length > 0 && (
+          <div className="mt-2">
+            <Expander
+              title="Show all params"
+              open={showAllParams}
+              onOpenChange={setShowAllParams}
+              compact
+            >
+              <div className="flex flex-wrap gap-2">{renderParams(extraParams)}</div>
+            </Expander>
+          </div>
+        )}
+        {selected.treeHeight > 15 && (
+          <p className="type-small text-muted-foreground">
+            H{selected.treeHeight}: 2^{selected.treeHeight} signatures — keygen takes minutes.
+            Production deployments only.
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -518,7 +521,10 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="lms-sign-input" className="text-xs font-bold text-muted-foreground">
+                <label
+                  htmlFor="lms-sign-input"
+                  className="text-xs font-bold text-muted-foreground max-md:min-h-touch"
+                >
                   Input Data (String)
                 </label>
                 <input
@@ -526,7 +532,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                   type="text"
                   value={messageToSign}
                   onChange={(e) => setMessageToSign(e.target.value)}
-                  className="w-full bg-background border border-input rounded px-3 py-2 text-sm"
+                  className="w-full bg-background border border-input rounded px-3 py-2 text-sm max-md:min-h-touch"
                 />
               </div>
               <div className="space-y-2">
@@ -537,7 +543,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                   {toHex(new TextEncoder().encode(messageToSign))}
                 </pre>
               </div>
-              <Button variant="ghost" onClick={handleSign} className="w-full">
+              <Button variant="ghost" onClick={handleSign} className="w-full max-md:min-h-touch">
                 <PenLine className="mr-2 h-4 w-4" /> Sign with CKM_HSS
               </Button>
             </div>

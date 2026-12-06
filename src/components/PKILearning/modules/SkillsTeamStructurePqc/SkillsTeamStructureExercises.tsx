@@ -70,9 +70,7 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{exercise.title}</h3>
-                  <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${exercise.badgeColor}`}>
                     {exercise.badge}
                   </span>
                 </div>

@@ -2,8 +2,6 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import {
   Info,
-  ChevronDown,
-  ChevronUp,
   Key,
   PenLine,
   AlertTriangle,
@@ -13,6 +11,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -469,12 +468,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   setStructure(s)
                   resetSigning()
                 }}
-                title={
-                  s === 'multi'
-                    ? 'CKM_XMSSMT — d trees of height h/d, so a total height of 60 stays generatable'
-                    : 'CKM_XMSS — one tree of the selected height'
-                }
-                className={`flex flex-col items-start gap-0.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                className={`flex flex-col items-start gap-0.5 px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                   structure === s
                     ? 'bg-secondary/20 text-foreground border border-secondary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-secondary/30'
@@ -486,6 +480,12 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
             ))}
           </div>
         </div>
+
+        <p className="type-small text-muted-foreground">
+          {structure === 'multi'
+            ? 'CKM_XMSSMT — d trees of height h/d, so a total height of 60 stays generatable'
+            : 'CKM_XMSS — one tree of the selected height'}
+        </p>
 
         {/* Multi-tree parameter sets (total height / layers) */}
         {isMulti && (
@@ -500,8 +500,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                     setMtSetId(m.id)
                     resetSigning()
                   }}
-                  title={`Total height ${m.label.split('/')[0]} across ${m.layers} layers — 2^${m.label.split('/')[0]} signatures`}
-                  className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                     mtSetId === m.id
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -514,6 +513,13 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           </div>
         )}
 
+        {isMulti && (
+          <p className="type-small text-muted-foreground">
+            Total height {mtSet.label.split('/')[0]} across {mtSet.layers} layers — 2^
+            {mtSet.label.split('/')[0]} signatures
+          </p>
+        )}
+
         {/* Hash family — single-tree only; the XMSS^MT sets offered here are all SHA-256 */}
         <div className={`flex items-center gap-3 ${isMulti ? 'hidden' : ''}`}>
           <span className="text-xs text-muted-foreground w-14 shrink-0">Hash</span>
@@ -523,8 +529,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 variant="ghost"
                 key={h}
                 onClick={() => handleHashChange(h)}
-                title={`XMSS parameter sets using ${h}: ${XMSS_PARAM_SET_APPROVAL[h].note}`}
-                className={`h-auto flex flex-col items-start gap-0.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                className={`h-auto flex flex-col items-start gap-0.5 px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                   xmssHash === h
                     ? 'bg-secondary/20 text-foreground border border-secondary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-secondary/30'
@@ -545,18 +550,24 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           </div>
         </div>
 
+        {!isMulti && (
+          <p className="type-small text-muted-foreground">
+            XMSS parameter sets using {xmssHash}: {XMSS_PARAM_SET_APPROVAL[xmssHash].note}
+          </p>
+        )}
+
         {/* Tree height — single-tree only; multi-tree height comes from h/d above */}
         <div className={`flex items-center gap-3 ${isMulti ? 'hidden' : ''}`}>
           <span className="text-xs text-muted-foreground w-14 shrink-0">Height</span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {XMSS_HEIGHTS_FOR[xmssHash].map((h) => {
               const isProductionOnly = h > 15
               return (
-                <div key={h} className="relative group">
+                <div key={h}>
                   <Button
                     variant="ghost"
                     onClick={() => handleHeightChange(h)}
-                    className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                       isProductionOnly
                         ? xmssHeight === h
                           ? 'bg-muted/30 text-muted-foreground border border-border/50 cursor-not-allowed'
@@ -571,14 +582,15 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                       <span className="ml-1 type-small text-muted-foreground">prod</span>
                     )}
                   </Button>
-                  {isProductionOnly && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                      H{h}: 2^{h} signatures — keygen takes minutes. Production deployments only.
-                    </div>
-                  )}
                 </div>
               )
             })}
+            {xmssHeight > 15 && (
+              <p className="basis-full type-small text-muted-foreground">
+                H{xmssHeight}: 2^{xmssHeight} signatures — keygen takes minutes. Production
+                deployments only.
+              </p>
+            )}
           </div>
         </div>
 
@@ -596,71 +608,67 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
 
       {/* Collapsible algorithm details */}
       <div className="border border-border rounded-lg overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setShowAlgoInfo(!showAlgoInfo)}
-          className="h-auto whitespace-normal w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-foreground bg-muted/30 hover:bg-muted/50 transition-colors"
+        <Expander
+          title={
+            <span className="flex items-center gap-2">
+              <Info size={14} className="text-secondary" />
+              {isMulti
+                ? 'Selected multi-tree context'
+                : 'Algorithm details — XMSS (RFC 8391 / SP 800-208)'}
+            </span>
+          }
+          open={showAlgoInfo}
+          onOpenChange={setShowAlgoInfo}
         >
-          <span className="flex items-center gap-2">
-            <Info size={14} className="text-secondary" />
-            {isMulti
-              ? 'Selected multi-tree context'
-              : 'Algorithm details — XMSS (RFC 8391 / SP 800-208)'}
-          </span>
-          {showAlgoInfo ? (
-            <ChevronUp size={14} className="text-muted-foreground" />
-          ) : (
-            <ChevronDown size={14} className="text-muted-foreground" />
+          {isMulti && (
+            <p role="note" className="p-4 text-xs text-muted-foreground">
+              Selected {selectedContext.parameterName}: {selectedContext.hash}, total height{' '}
+              {selectedContext.totalHeight}, {selectedContext.layers} layers. This is selected
+              sample metadata; multi-tree structure is not decoded or visualized here. The
+              single-tree explanation is not applied to this mode.
+            </p>
           )}
-        </Button>
-        {showAlgoInfo && isMulti && (
-          <p role="note" className="p-4 text-xs text-muted-foreground">
-            Selected {selectedContext.parameterName}: {selectedContext.hash}, total height{' '}
-            {selectedContext.totalHeight}, {selectedContext.layers} layers. This is selected sample
-            metadata; multi-tree structure is not decoded or visualized here. The single-tree
-            explanation is not applied to this mode.
-          </p>
-        )}
-        {showAlgoInfo && !isMulti && (
-          <div className="px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-muted/10">
-            {[
-              {
-                label: 'Hash Function',
-                value: xmssHash,
-                body:
-                  xmssHash === 'SHA-256'
-                    ? 'SHA-256: RFC 8391 says XMSS does not rely on the collision resistance of the hash functions it uses. Standard choice; NIST FIPS 180-4 compliant. The XMSS-SHA2_h_256 sets are approved in SP 800-208.'
-                    : 'SHAKE128 XOF per the RFC 8391 XMSS-SHAKE_h_256 sets — same sizes as SHA-256. Note: SP 800-208’s SHAKE sets are the separate XMSS-SHAKE256_h_192/256 sets, which use SHAKE256.',
-              },
-              {
-                label: 'n = 32 B (fixed)',
-                value: 'n=32 → 256-bit output',
-                body: 'SP 800-208 §5 approves only 256-bit (n=32) XMSS sets. RFC 8391 also defines n=64 (512-bit) variants (e.g. XMSS-SHA2_10_512), but these are NOT included in NIST SP 800-208 and are not implemented here. No m selector needed.',
-              },
-              {
-                label: 'H — Tree Height',
-                value: `H${xmssHeight} → 2^${xmssHeight} = ${formatSignatureCount(maxSigs)} sigs`,
-                body: `Each WOTS+ leaf key is used exactly once. H10=1,024 · H16=65,536 · H20=1,048,576 signatures. H20 keygen is disabled here — too slow for demo purposes (~10 min).`,
-              },
-              {
-                label: 'WOTS+ (w=16, fixed)',
-                value: '67 chains · ≤15 hash steps/chain',
-                body: 'XMSS fixes w=16 per RFC 8391 — the same as LMOTS W=4. Each WOTS+ chain can encode log₂(16)=4 bits of the message hash and requires at most 15 hash iterations to evaluate. 67 chains × n=32 B = 2,144 B of chain values per WOTS+ leaf.',
-              },
-              {
-                label: 'Selected Parameter Set',
-                value: selected.name,
-                body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · n = 32: generic collision bound 2^128 (SP 800-208 §9.2)`,
-              },
-            ].map((tile) => (
-              <div key={tile.label} className="bg-background rounded p-3 border border-border">
-                <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
-                <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
-                <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
-              </div>
-            ))}
-          </div>
-        )}
+          {!isMulti && (
+            <div className="px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-muted/10">
+              {[
+                {
+                  label: 'Hash Function',
+                  value: xmssHash,
+                  body:
+                    xmssHash === 'SHA-256'
+                      ? 'SHA-256: RFC 8391 says XMSS does not rely on the collision resistance of the hash functions it uses. Standard choice; NIST FIPS 180-4 compliant. The XMSS-SHA2_h_256 sets are approved in SP 800-208.'
+                      : 'SHAKE128 XOF per the RFC 8391 XMSS-SHAKE_h_256 sets — same sizes as SHA-256. Note: SP 800-208’s SHAKE sets are the separate XMSS-SHAKE256_h_192/256 sets, which use SHAKE256.',
+                },
+                {
+                  label: 'n = 32 B (fixed)',
+                  value: 'n=32 → 256-bit output',
+                  body: 'SP 800-208 §5 approves only 256-bit (n=32) XMSS sets. RFC 8391 also defines n=64 (512-bit) variants (e.g. XMSS-SHA2_10_512), but these are NOT included in NIST SP 800-208 and are not implemented here. No m selector needed.',
+                },
+                {
+                  label: 'H — Tree Height',
+                  value: `H${xmssHeight} → 2^${xmssHeight} = ${formatSignatureCount(maxSigs)} sigs`,
+                  body: `Each WOTS+ leaf key is used exactly once. H10=1,024 · H16=65,536 · H20=1,048,576 signatures. H20 keygen is disabled here — too slow for demo purposes (~10 min).`,
+                },
+                {
+                  label: 'WOTS+ (w=16, fixed)',
+                  value: '67 chains · ≤15 hash steps/chain',
+                  body: 'XMSS fixes w=16 per RFC 8391 — the same as LMOTS W=4. Each WOTS+ chain can encode log₂(16)=4 bits of the message hash and requires at most 15 hash iterations to evaluate. 67 chains × n=32 B = 2,144 B of chain values per WOTS+ leaf.',
+                },
+                {
+                  label: 'Selected Parameter Set',
+                  value: selected.name,
+                  body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · n = 32: generic collision bound 2^128 (SP 800-208 §9.2)`,
+                },
+              ].map((tile) => (
+                <div key={tile.label} className="bg-background rounded p-3 border border-border">
+                  <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
+                  <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
+                  <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Expander>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -757,7 +765,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 variant="ghost"
                 onClick={handleGenerateKey}
                 disabled={!hsm.isReady || isGenerating}
-                className="w-full font-bold bg-secondary hover:bg-secondary/90 text-secondary-foreground hover:text-secondary-foreground"
+                className="w-full font-bold bg-secondary hover:bg-secondary/90 text-secondary-foreground hover:text-secondary-foreground max-md:min-h-touch"
               >
                 <Key className="mr-2 h-4 w-4" />
                 {isGenerating
@@ -871,19 +879,15 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           {/* LMS comparison */}
           {!isMulti && comparableLMS && (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="type-eyebrow">
-                  vs LMS (H{comparableLMS.treeHeight}/W{comparableLMS.winternitzParam})
-                </h4>
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowComparison(!showComparison)}
-                  className="text-xs text-secondary hover:text-secondary/80 transition-colors"
-                >
-                  {showComparison ? 'Hide' : 'Show'}
-                </Button>
-              </div>
-              {showComparison && (
+              <Expander
+                title={
+                  <span className="type-eyebrow">
+                    vs LMS (H{comparableLMS.treeHeight}/W{comparableLMS.winternitzParam})
+                  </span>
+                }
+                open={showComparison}
+                onOpenChange={setShowComparison}
+              >
                 <div className="space-y-2">
                   {[
                     {
@@ -945,7 +949,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                     </div>
                   ))}
                 </div>
-              )}
+              </Expander>
             </div>
           )}
         </div>
@@ -1003,7 +1007,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               <div className="space-y-1">
                 <label
                   htmlFor="xmss-sign-input"
-                  className="text-xs text-muted-foreground font-bold"
+                  className="text-xs text-muted-foreground font-bold max-md:min-h-touch"
                 >
                   Message
                 </label>
@@ -1013,10 +1017,10 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   value={messageToSign}
                   onChange={(e) => setMessageToSign(e.target.value)}
                   disabled={isExhausted}
-                  className="w-full bg-background border border-input rounded px-3 py-2 text-sm disabled:opacity-50"
+                  className="w-full bg-background border border-input rounded px-3 py-2 text-sm disabled:opacity-50 max-md:min-h-touch"
                 />
               </div>
-              <label className="flex items-center gap-2 cursor-pointer select-none">
+              <label className="flex items-center gap-2 cursor-pointer select-none max-md:min-h-touch">
                 <input
                   type="checkbox"
                   checked={preHash}
@@ -1031,7 +1035,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 variant="ghost"
                 onClick={handleSign}
                 disabled={isExhausted}
-                className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground hover:text-secondary-foreground"
+                className="w-full bg-secondary hover:bg-secondary/90 text-secondary-foreground hover:text-secondary-foreground max-md:min-h-touch"
               >
                 <PenLine className="mr-2 h-4 w-4" /> Sign with {selectedContext.mechanism}
               </Button>
@@ -1085,23 +1089,22 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                     return (
                       <div key={entryKey}>
                         <div
-                          role="button"
-                          tabIndex={0}
-                          className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded transition-colors ${
                             isInspecting
                               ? 'bg-secondary/10 border border-secondary/30 text-foreground'
                               : 'bg-background/50 text-muted-foreground hover:bg-muted/60'
                           }`}
-                          onClick={() => setInspectedEntry(isInspecting ? null : entry)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ')
-                              setInspectedEntry(isInspecting ? null : entry)
-                          }}
                         >
                           <CheckCircle size={10} className="text-success shrink-0" />
-                          <span className="font-bold w-12 shrink-0 text-secondary">
+                          <Button
+                            variant="ghost"
+                            type="button"
+                            aria-expanded={isInspecting}
+                            onClick={() => setInspectedEntry(isInspecting ? null : entry)}
+                            className="font-bold w-12 shrink-0 text-left text-secondary cursor-pointer max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          >
                             #{String(entry.index).padStart(4, '0')}
-                          </span>
+                          </Button>
                           <span className="truncate flex-1">
                             {entry.context.parameterName}: {entry.message}
                           </span>
@@ -1189,7 +1192,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                                     e.stopPropagation()
                                     handleCopySig(entry)
                                   }}
-                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small"
+                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small max-md:min-h-touch"
                                 >
                                   {copiedKey === entryKey ? (
                                     <>

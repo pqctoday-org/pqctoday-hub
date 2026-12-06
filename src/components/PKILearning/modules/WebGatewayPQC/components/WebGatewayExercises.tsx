@@ -144,7 +144,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
                   variant="ghost"
                   key={stepLink.label}
                   onClick={() => handleOpenStep(stepLink.step)}
-                  className="text-xs px-2 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-2 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors max-md:min-h-touch"
                 >
                   {stepLink.label}
                 </Button>

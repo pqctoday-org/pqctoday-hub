@@ -77,11 +77,6 @@ export const HNDLTimeline: React.FC = () => {
           requirements and the expected arrival of a Cryptographically Relevant Quantum Computer
           (CRQC).
         </p>
-        <p className="text-xs text-muted-foreground mt-2">
-          This scenario models records captured from sessions that rely on quantum-vulnerable
-          public-key key establishment. It is not a claim that every encrypted archive is exposed or
-          a prediction of CRQC arrival.
-        </p>
       </div>
 
       {/* Input controls */}
@@ -101,7 +96,7 @@ export const HNDLTimeline: React.FC = () => {
               max={75}
               value={dataLifetime}
               onChange={(e) => setDataLifetime(Number(e.target.value))}
-              className="flex-1 accent-primary"
+              className="flex-1 accent-primary max-md:min-h-touch"
             />
             <span className="type-stat text-primary w-28 text-right">{dataLifetime} yrs</span>
           </div>
@@ -131,7 +126,7 @@ export const HNDLTimeline: React.FC = () => {
                 variant="ghost"
                 key={preset.label}
                 onClick={() => setDataLifetime(preset.years)}
-                className={`text-xs px-2 py-1 rounded border transition-colors ${
+                className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-colors ${
                   dataLifetime === preset.years
                     ? 'bg-primary/20 border-primary/50 text-primary'
                     : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
@@ -163,7 +158,7 @@ export const HNDLTimeline: React.FC = () => {
                 max={2045}
                 value={crqcYear}
                 onChange={(e) => setCrqcYear(Number(e.target.value))}
-                className="flex-1 accent-secondary"
+                className="flex-1 accent-secondary max-md:min-h-touch"
               />
               <span className="type-stat text-secondary w-28 text-right">{crqcYear}</span>
             </div>
@@ -214,7 +209,7 @@ export const HNDLTimeline: React.FC = () => {
                 max={15}
                 value={migrationTime}
                 onChange={(e) => setMigrationTime(Number(e.target.value))}
-                className="flex-1 accent-warning"
+                className="flex-1 accent-warning max-md:min-h-touch"
               />
               <span className="type-stat text-warning w-28 text-right">{migrationTime} yrs</span>
             </div>
@@ -232,7 +227,7 @@ export const HNDLTimeline: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span
-                className={`text-xs px-2 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
+                className={`type-chip px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}
               >
                 {urgency.label}
               </span>

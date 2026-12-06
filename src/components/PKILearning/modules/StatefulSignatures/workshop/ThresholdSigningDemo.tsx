@@ -358,7 +358,10 @@ export const ThresholdSigningDemo: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="threshold-message" className="text-sm font-medium text-foreground">
+                <label
+                  htmlFor="threshold-message"
+                  className="text-sm font-medium text-foreground max-md:min-h-touch"
+                >
                   Message to sign
                 </label>
                 <input
@@ -366,7 +369,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 max-md:min-h-touch"
                 />
               </div>
 
@@ -387,7 +390,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                       key={tr.id}
                       variant="ghost"
                       onClick={() => toggleTrustee(tr.id)}
-                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start ${
+                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start max-md:min-h-touch ${
                         tr.selected
                           ? 'border-primary/60 bg-primary/10 text-foreground'
                           : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/30 hover:bg-primary/5'
@@ -485,7 +488,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={handleReset}
-                  className="flex-1 flex items-center justify-center gap-2 text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 text-sm max-md:min-h-touch"
                 >
                   <RotateCcw size={14} />
                   Reset Demo

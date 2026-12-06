@@ -218,10 +218,6 @@ export const SignatureLongevityCalculator = () => {
 
       <section className="space-y-3">
         <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
-        <p className="text-xs text-muted-foreground">
-          The stage windows are this module&apos;s illustrative ranges, not dates for your algorithm
-          or your certificates.
-        </p>
         {inScope.map((s) => (
           <div key={s.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

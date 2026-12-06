@@ -143,7 +143,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
                       <td className="p-2 border-b border-border text-foreground font-medium text-xs">
                         {role.label}
                         {detail.dedicatedOverhead && (
-                          <span className="ml-1 inline-block type-small px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          <span className="ml-1 inline-block type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
                             core
                           </span>
                         )}

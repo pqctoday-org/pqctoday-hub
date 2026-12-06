@@ -144,14 +144,14 @@ export const VendorReadinessMatrix: React.FC = () => {
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Select All
             </Button>
             <Button
               variant="ghost"
               onClick={clearAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Clear
             </Button>
@@ -174,7 +174,7 @@ export const VendorReadinessMatrix: React.FC = () => {
                     key={vendor.id}
                     onClick={() => toggleVendor(vendor.id)}
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors max-md:min-h-touch ${
                       isSelected
                         ? 'border-primary bg-primary/5'
                         : 'border-border bg-background hover:bg-muted'

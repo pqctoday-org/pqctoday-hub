@@ -90,7 +90,13 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
       })}
 
       {answered.length > 0 && (
-        <Button type="button" variant="link" size="sm" onClick={() => setPicked({})}>
+        <Button
+          className="max-md:min-h-touch"
+          type="button"
+          variant="link"
+          size="sm"
+          onClick={() => setPicked({})}
+        >
           Start again
         </Button>
       )}

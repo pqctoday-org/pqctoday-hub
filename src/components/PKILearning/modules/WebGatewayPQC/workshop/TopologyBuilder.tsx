@@ -144,7 +144,8 @@ export const TopologyBuilder: React.FC = () => {
                           <Button
                             variant="ghost"
                             onClick={() => handleRemoveComponent(component.id)}
-                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label={`Remove ${component.name}`}
+                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
                           >
                             <X size={10} />
                           </Button>
@@ -232,7 +233,7 @@ export const TopologyBuilder: React.FC = () => {
                   variant="ghost"
                   key={component.id}
                   onClick={() => handleAddComponent(component)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm max-md:min-h-touch"
                 >
                   <Plus size={12} className="text-muted-foreground" />
                   <Icon size={14} className="text-primary" />

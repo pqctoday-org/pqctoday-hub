@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { Building2, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
+import { Building2, ExternalLink } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   FIRMWARE_VENDORS,
@@ -10,6 +10,7 @@ import {
 } from '../data/secureBootProviderData'
 import type { VendorTier, FirmwareVendorStatus } from '../data/secureBootProviderData'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 const TIER_LABELS: Record<VendorTier, string> = {
   enterprise: 'Enterprise',
@@ -103,7 +104,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
               setSelectedTier('All')
               setSelectedStatus('All')
             }}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+            className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
           >
             Clear filters
           </Button>
@@ -121,55 +122,46 @@ export const FirmwareVendorMatrix: React.FC = () => {
             <p className="text-sm">No vendors match the selected filters.</p>
           </div>
         ) : (
-          filtered.map((vendor: FirmwareVendorStatus) => {
-            const status = VENDOR_STATUS_LABELS[vendor.pqcStatus]
-            const isExpanded = expandedVendor === vendor.id
-
-            return (
-              <div
-                key={vendor.id}
-                className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-              >
-                <Button
-                  variant="ghost"
-                  onClick={() => setExpandedVendor(isExpanded ? null : vendor.id)}
-                  className="flex items-start gap-3 w-full p-4 text-left"
-                >
-                  <div className="p-2 rounded-lg bg-primary/10 shrink-0 mt-0.5">
-                    <Building2 size={16} className="text-primary" aria-hidden="true" />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                      <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
-                        {vendor.vendor}
+          <AccordionGroup
+            title="Firmware vendors"
+            hideTitle
+            mountClosed={false}
+            openId={expandedVendor}
+            onOpenChange={setExpandedVendor}
+            items={filtered.map((vendor: FirmwareVendorStatus) => {
+              const status = VENDOR_STATUS_LABELS[vendor.pqcStatus]
+              return {
+                id: vendor.id,
+                title: (
+                  <span className="flex items-start gap-3">
+                    <span className="p-2 rounded-lg bg-primary/10 shrink-0 mt-0.5">
+                      <Building2 size={16} className="text-primary" aria-hidden="true" />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="flex items-center gap-2 mb-1 flex-wrap">
+                        <span className="text-sm font-bold text-foreground">{vendor.product}</span>
+                        <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                          {vendor.vendor}
+                        </span>
+                        <span
+                          className={`type-chip px-2 py-0.5 rounded border ${status.className}`}
+                        >
+                          {status.label}
+                        </span>
+                        <span className="type-chip px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
+                          {TIER_LABELS[vendor.tier]}
+                        </span>
                       </span>
-                      <span
-                        className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
-                      >
-                        {status.label}
+                      <span className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 type-small font-normal text-muted-foreground">
+                        <span>Category: {vendor.category}</span>
+                        <span>PQC: {vendor.pqcAlgorithm}</span>
+                        <span>Source dated: {formatVendorDate(vendor.statementDate)}</span>
                       </span>
-                      <span className="type-small px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
-                        {TIER_LABELS[vendor.tier]}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 type-small text-muted-foreground">
-                      <span>Category: {vendor.category}</span>
-                      <span>PQC: {vendor.pqcAlgorithm}</span>
-                      <span>Source dated: {formatVendorDate(vendor.statementDate)}</span>
-                    </div>
-                  </div>
-
-                  {isExpanded ? (
-                    <ChevronDown size={16} className="text-muted-foreground shrink-0 mt-1" />
-                  ) : (
-                    <ChevronRight size={16} className="text-muted-foreground shrink-0 mt-1" />
-                  )}
-                </Button>
-
-                {isExpanded && (
-                  <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
+                    </span>
+                  </span>
+                ),
+                content: (
+                  <div className="space-y-4">
                     {/* Products */}
                     <div>
                       <div className="type-eyebrow text-muted-foreground mb-1">
@@ -224,16 +216,14 @@ export const FirmwareVendorMatrix: React.FC = () => {
                       </ul>
                     </div>
                   </div>
-                )}
-              </div>
-            )
-          })
+                ),
+              }
+            })}
+          />
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Checked on {VENDOR_MATRIX_CHECKED_ON}. Each row shows only what its linked sources state.
-      </p>
+      <p className="text-xs text-muted-foreground">Checked on {VENDOR_MATRIX_CHECKED_ON}.</p>
     </div>
   )
 }

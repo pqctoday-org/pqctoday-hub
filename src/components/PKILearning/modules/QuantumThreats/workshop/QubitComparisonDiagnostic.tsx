@@ -163,7 +163,7 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
           {CHOICES.map((option) => (
             <label
               key={option.id}
-              className="flex items-start gap-2 rounded border border-border p-3 text-xs cursor-pointer"
+              className="flex items-start gap-2 rounded border border-border p-3 text-xs cursor-pointer max-md:min-h-touch"
             >
               <input
                 type="radio"

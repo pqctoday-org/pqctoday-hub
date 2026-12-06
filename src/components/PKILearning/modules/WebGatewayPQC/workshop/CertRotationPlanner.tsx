@@ -303,7 +303,7 @@ export const CertRotationPlanner: React.FC = () => {
             and a successful verification by an internal staging client. The record covers an
             internal trust anchor and includes no public log acceptance result.
           </p>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={stagingRecord}
@@ -311,7 +311,7 @@ export const CertRotationPlanner: React.FC = () => {
             />
             Use the Northstar staging ACME record
           </label>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={publicLogRequired}
@@ -333,11 +333,6 @@ export const CertRotationPlanner: React.FC = () => {
               X.509 encoding and chain.
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            The ratio above uses illustrative leaf file sizes. For a real rollout, exercise the
-            exact CA profile, enrollment client and relying party. Check the intended log separately
-            when policy requires public logging.
-          </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
               className="text-primary underline"

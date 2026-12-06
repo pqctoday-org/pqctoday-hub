@@ -478,9 +478,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             <div key={item.provider} className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <span className="text-sm font-bold text-foreground">{item.provider}</span>
-                <span
-                  className={`type-small px-2 py-0.5 rounded border font-bold ${item.statusCls}`}
-                >
+                <span className={`type-chip px-2 py-0.5 rounded border ${item.statusCls}`}>
                   {item.status}
                 </span>
               </div>

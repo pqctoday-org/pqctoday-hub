@@ -11,7 +11,9 @@ import { PipelineIntegrationLab } from './workshop/PipelineIntegrationLab'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 
-const PARTS: WorkshopPart[] = [
+// Exported for the render tests that pin frame wording.
+// eslint-disable-next-line react-refresh/only-export-components
+export const PARTS: WorkshopPart[] = [
   {
     id: 'secrets-architecture-mapper',
     title: 'Step 1: Architecture Mapper',
@@ -33,9 +35,9 @@ const PARTS: WorkshopPart[] = [
     icon: Database,
     frame: {
       shows:
-        'Classical and PQC key and ciphertext sizes for each Vault transit operation in the sample, and a browser example that runs ML-KEM-768 encapsulation, authenticated decryption and tamper checks.',
+        'Classical and PQC key and ciphertext sizes for each Vault transit operation in the sample, and a fictional application that encrypts a sample token with ML-KEM-768 encapsulation, an HKDF-SHA256 key and AES-256-GCM, then runs authenticated decryption and tamper checks.',
       limits:
-        'The size figures are fixed numbers in the module. The Vault calls are documented examples this page does not send to a Vault server, and the envelope is an application-side example in which Vault transit does not perform ML-KEM.',
+        'The size figures are fixed numbers in the module. The Vault calls are documented examples this page does not send to a Vault server; the envelope is an application-side example that Vault KV can store as opaque versioned data, while Vault transit does not perform ML-KEM.',
       withYourTools:
         'Start a throwaway Vault dev server with vault server -dev on your own machine, run the transit command for the operation you chose, and check whether your Vault version accepts the key type it names.',
     },
@@ -49,7 +51,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Each policy row’s TTL, checked against the sample’s maximum TTL when both are single durations, and an unvalidated YAML draft built from the rows.',
       limits:
-        'The maximum TTLs are sample limits rather than requirements, and months and years are converted as 30 and 365 days. A TTL that is not a single duration is left unassessed, and the YAML is not native OpenBao configuration.',
+        'The maximum TTLs are illustrative sample limits, not universal PQC requirements or an assessment of cryptographic security, and days are converted as 24 hours, 30 days a month and 365 days a year. A TTL that is not a single duration stays unassessed, and a comparison does not validate provider requirements; the YAML is an unvalidated draft and not native OpenBao configuration.',
       withYourTools:
         'Take one secret’s real rotation setting from your own secrets manager, compare it with the maximum TTL shown here, and replace that limit with the one your compliance requirement sets.',
     },
@@ -78,7 +80,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Four pipeline patterns (Kubernetes with a Vault agent, GitHub Actions OIDC, GitLab CI tokens and the Terraform Vault provider), each with its secret injection method and the PQC status of its token, transport and identity layers.',
       limits:
-        'The patterns and snippets are written examples that the page does not run against a cluster, a CI system or a Vault server. The GitLab fixture was tested only with a local test key source, so live GitLab issuance was not checked.',
+        'The patterns and snippets are written examples that the page does not run against a cluster, a CI system or a Vault server. The Vault 1.21.0 JWT and KV-v2 fixture used a local test JWT key source, so live GitLab issuance and discovery were not tested, and the Hub sample does not verify your deployed identity provider or Vault.',
       withYourTools:
         'Run one non-production job from your own pipeline that reads a secret, and check that the identity token it receives carries only the claims and paths you expect.',
     },

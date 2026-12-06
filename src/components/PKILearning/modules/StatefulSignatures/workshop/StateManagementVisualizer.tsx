@@ -7,8 +7,6 @@ import {
   Info,
   ShieldAlert,
   CheckCircle,
-  ChevronDown,
-  ChevronUp,
   AlertCircle,
   Copy,
   Check,
@@ -20,6 +18,7 @@ import { hsm_extractKeyValue } from '@/wasm/softhsm'
 import { useHSM, type UseHSMResult } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { StateReviewGuide } from './StateReviewGuide'
 import type { RollbackProbe } from './stateRollbackProbe'
 import { formatSessionTime } from '@/lib/format'
@@ -552,7 +551,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 variant="ghost"
                 key={h}
                 onClick={() => handleHashChange(h)}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                   lmsHash === h
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -573,7 +572,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 variant="ghost"
                 key={m}
                 onClick={() => handleMChange(m)}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                   lmsM === m
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -592,11 +591,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             {LMS_HEIGHTS.map((h) => {
               const isProdOnly = h > 15
               return (
-                <div key={h} className="relative group">
+                <div key={h}>
                   <Button
                     variant="ghost"
                     onClick={() => handleHeightChange(h)}
-                    className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                       isProdOnly
                         ? lmsHeight === h
                           ? 'bg-muted/30 text-muted-foreground border border-border/50'
@@ -611,14 +610,15 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                       <span className="ml-1 type-small text-muted-foreground">prod</span>
                     )}
                   </Button>
-                  {isProdOnly && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                      H{h}: 2^{h} signatures — keygen takes minutes. Production deployments only.
-                    </div>
-                  )}
                 </div>
               )
             })}
+            {lmsHeight > 15 && (
+              <p className="basis-full type-small text-muted-foreground">
+                H{lmsHeight}: 2^{lmsHeight} signatures — keygen takes minutes. Production
+                deployments only.
+              </p>
+            )}
           </div>
         </div>
 
@@ -631,7 +631,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 variant="ghost"
                 key={w}
                 onClick={() => handleWChange(w)}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                   lmsW === w
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -653,7 +653,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   variant="ghost"
                   key={l}
                   onClick={() => handleLevelsChange(l)}
-                  className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded text-xs font-medium transition-colors max-md:min-h-touch ${
                     hssLevels === l
                       ? 'bg-primary/20 text-primary border border-primary/50'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -670,15 +670,15 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             {hssLevels >= 2 && (
               <div className="flex items-center gap-2 pl-1">
                 <span className="type-small text-muted-foreground w-14 shrink-0">Level 2 H</span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {LMS_HEIGHTS.map((h) => {
                     const isProdOnly = h > 15
                     return (
-                      <div key={h} className="relative group">
+                      <div key={h}>
                         <Button
                           variant="ghost"
                           onClick={() => handleLevel2HeightChange(h)}
-                          className={`px-2 py-1 rounded type-small font-medium transition-colors ${
+                          className={`px-2 py-1 rounded type-small font-medium transition-colors max-md:min-h-touch ${
                             isProdOnly
                               ? level2Height === h
                                 ? 'bg-muted/30 text-muted-foreground border border-border/50'
@@ -693,30 +693,30 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                             <span className="ml-1 type-small text-muted-foreground">prod</span>
                           )}
                         </Button>
-                        {isProdOnly && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                            H{h}: 2^{h} signatures — keygen takes minutes. Production deployments
-                            only.
-                          </div>
-                        )}
                       </div>
                     )
                   })}
+                  {level2Height > 15 && (
+                    <p className="basis-full type-small text-muted-foreground">
+                      H{level2Height}: 2^{level2Height} signatures — keygen takes minutes.
+                      Production deployments only.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
             {hssLevels >= 3 && (
               <div className="flex items-center gap-2 pl-1">
                 <span className="type-small text-muted-foreground w-14 shrink-0">Level 3 H</span>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {LMS_HEIGHTS.map((h) => {
                     const isProdOnly = h > 15
                     return (
-                      <div key={h} className="relative group">
+                      <div key={h}>
                         <Button
                           variant="ghost"
                           onClick={() => handleLevel3HeightChange(h)}
-                          className={`px-2 py-1 rounded type-small font-medium transition-colors ${
+                          className={`px-2 py-1 rounded type-small font-medium transition-colors max-md:min-h-touch ${
                             isProdOnly
                               ? level3Height === h
                                 ? 'bg-muted/30 text-muted-foreground border border-border/50'
@@ -731,15 +731,15 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                             <span className="ml-1 type-small text-muted-foreground">prod</span>
                           )}
                         </Button>
-                        {isProdOnly && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                            H{h}: 2^{h} signatures — keygen takes minutes. Production deployments
-                            only.
-                          </div>
-                        )}
                       </div>
                     )
                   })}
+                  {level3Height > 15 && (
+                    <p className="basis-full type-small text-muted-foreground">
+                      H{level3Height}: 2^{level3Height} signatures — keygen takes minutes.
+                      Production deployments only.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -823,71 +823,67 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
 
       {/* Collapsible algorithm details */}
       <div className="border border-border rounded-lg overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setShowAlgoInfo(!showAlgoInfo)}
-          className="h-auto whitespace-normal w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-foreground bg-muted/30 hover:bg-muted/50 transition-colors"
+        <Expander
+          title={
+            <span className="flex items-center gap-2">
+              <Info size={14} className="text-primary" />
+              Algorithm details — SP 800-208 LMS/HSS
+            </span>
+          }
+          open={showAlgoInfo}
+          onOpenChange={setShowAlgoInfo}
         >
-          <span className="flex items-center gap-2">
-            <Info size={14} className="text-primary" />
-            Algorithm details — SP 800-208 LMS/HSS
-          </span>
-          {showAlgoInfo ? (
-            <ChevronUp size={14} className="text-muted-foreground" />
-          ) : (
-            <ChevronDown size={14} className="text-muted-foreground" />
-          )}
-        </Button>
-        {showAlgoInfo && (
-          <div className="px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-muted/10">
-            {[
-              {
-                label: 'Hash Function',
-                value: lmsHash,
-                body:
-                  lmsHash === 'SHA-256'
-                    ? 'SHA-256: RFC 8554 §9 requires the hash function H to have second-preimage resistance. Standard choice; NIST FIPS 180-4 compliant.'
-                    : 'SHAKE-256: SHAKE256/256 is the first 256 bits of the SHAKE256 extendable-output function (XOF) (RFC 9858 §2.2); RFC 9858 §8 describes its security as essentially the same as the SHA-256-based signatures, because the strength of HSS/LMS signatures rests on the difficulty of finding preimages or second preimages.',
-              },
-              {
-                label: 'm / n — Output Length',
-                value: `M${lmsM} (${lmsM} B = ${lmsM * 8} bits)`,
-                body:
-                  lmsM === 32
-                    ? 'M32: 32 B hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
-                    : 'M24: 24 B output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
-              },
-              {
-                label: 'H — Tree Height',
-                value: `H${lmsHeight} → 2^${lmsHeight} = ${formatSignatureCount(maxSigs)} sigs`,
-                body: `Each leaf is one LMOTS one-time key. Keygen time ≈ O(2^H) — estimated: ${keygenNote}. H≥20 is impractical for demo purposes.`,
-              },
-              {
-                label: 'W — Winternitz Parameter',
-                value: `W${lmsW} → ${cfg.p} chains/sig · ≤${Math.pow(2, lmsW) - 1} hashes/chain`,
-                body:
-                  lmsW === 1
-                    ? 'W1: 265 chains (N32), 1 hash step per chain iteration. Fastest signing — each chain completes in a single hash — but the largest signature (~8.5 KB of chain values per RFC 8554). Choose W1 only when sign latency is the bottleneck and bandwidth is plentiful.'
-                    : lmsW === 2
-                      ? 'W2: 133 chains (N32), ≤3 hash steps per chain. Halves the chain count vs W1 at only 3× more work per chain. Useful middle ground when moderate size savings are needed without the full cost of W4.'
-                      : lmsW === 4
-                        ? 'W4: 67 chains (N32), ≤15 hash steps per chain. Cuts the LM-OTS signature to 2,180 B (N32) at a middle-of-the-range hash cost — between W1 (largest, cheapest) and W8 (smallest, costliest).'
-                        : 'W8: 34 chains (N32), ≤255 hash steps per chain. Smallest LM-OTS output (1,124 B per RFC 8554) at about 33× the chain hashing of W1 (34 × 255 + 1 against 265 × 1 + 1 hashes, RFC 8554 §4.1). Best for bandwidth-constrained channels (IoT, firmware update protocols) where signing throughput is not critical.',
-              },
-              {
-                label: 'Selected Parameter Set',
-                value: pkcs11Name,
-                body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · Security: ${security}`,
-              },
-            ].map((tile) => (
-              <div key={tile.label} className="bg-background rounded p-3 border border-border">
-                <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
-                <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
-                <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
-              </div>
-            ))}
-          </div>
-        )}
+          {
+            <div className="px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-muted/10">
+              {[
+                {
+                  label: 'Hash Function',
+                  value: lmsHash,
+                  body:
+                    lmsHash === 'SHA-256'
+                      ? 'SHA-256: RFC 8554 §9 requires the hash function H to have second-preimage resistance. Standard choice; NIST FIPS 180-4 compliant.'
+                      : 'SHAKE-256: SHAKE256/256 is the first 256 bits of the SHAKE256 extendable-output function (XOF) (RFC 9858 §2.2); RFC 9858 §8 describes its security as essentially the same as the SHA-256-based signatures, because the strength of HSS/LMS signatures rests on the difficulty of finding preimages or second preimages.',
+                },
+                {
+                  label: 'm / n — Output Length',
+                  value: `M${lmsM} (${lmsM} B = ${lmsM * 8} bits)`,
+                  body:
+                    lmsM === 32
+                      ? 'M32: 32 B hash output. SP 800-208 §9.2: a generic collision in a 256-bit hash may be found as the number of sampled inputs approaches 2^128.'
+                      : 'M24: 24 B output (SHA-256/192 or SHAKE256/192), approved by SP 800-208. §9.2: a generic collision may be found as the number of sampled inputs approaches 2^96, which weakens a verifier\u2019s assurance that the signer cannot change a message after signing; the formal security of the scheme is not affected. NSA CNSA 2.0 prefers LMS with SHA-256/192 (CNSA 2.0 FAQ v2.2); M24 signatures are also smaller.',
+                },
+                {
+                  label: 'H — Tree Height',
+                  value: `H${lmsHeight} → 2^${lmsHeight} = ${formatSignatureCount(maxSigs)} sigs`,
+                  body: `Each leaf is one LMOTS one-time key. Keygen time ≈ O(2^H) — estimated: ${keygenNote}. H≥20 is impractical for demo purposes.`,
+                },
+                {
+                  label: 'W — Winternitz Parameter',
+                  value: `W${lmsW} → ${cfg.p} chains/sig · ≤${Math.pow(2, lmsW) - 1} hashes/chain`,
+                  body:
+                    lmsW === 1
+                      ? 'W1: 265 chains (N32), 1 hash step per chain iteration. Fastest signing — each chain completes in a single hash — but the largest signature (~8.5 KB of chain values per RFC 8554). Choose W1 only when sign latency is the bottleneck and bandwidth is plentiful.'
+                      : lmsW === 2
+                        ? 'W2: 133 chains (N32), ≤3 hash steps per chain. Halves the chain count vs W1 at only 3× more work per chain. Useful middle ground when moderate size savings are needed without the full cost of W4.'
+                        : lmsW === 4
+                          ? 'W4: 67 chains (N32), ≤15 hash steps per chain. Cuts the LM-OTS signature to 2,180 B (N32) at a middle-of-the-range hash cost — between W1 (largest, cheapest) and W8 (smallest, costliest).'
+                          : 'W8: 34 chains (N32), ≤255 hash steps per chain. Smallest LM-OTS output (1,124 B per RFC 8554) at about 33× the chain hashing of W1 (34 × 255 + 1 against 265 × 1 + 1 hashes, RFC 8554 §4.1). Best for bandwidth-constrained channels (IoT, firmware update protocols) where signing throughput is not critical.',
+                },
+                {
+                  label: 'Selected Parameter Set',
+                  value: pkcs11Name,
+                  body: `Sig size: ${formatBytes(sigSize)} · Max sigs: ${formatSignatureCount(maxSigs)} · Security: ${security}`,
+                },
+              ].map((tile) => (
+                <div key={tile.label} className="bg-background rounded p-3 border border-border">
+                  <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
+                  <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
+                  <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
+                </div>
+              ))}
+            </div>
+          }
+        </Expander>
       </div>
 
       {/* Error banner */}
@@ -1096,7 +1092,10 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
 
           {/* Message input + pre-hash */}
           <div className="space-y-2">
-            <label htmlFor="hss-sign-input" className="text-xs font-bold text-muted-foreground">
+            <label
+              htmlFor="hss-sign-input"
+              className="text-xs font-bold text-muted-foreground max-md:min-h-touch"
+            >
               Message to Sign
             </label>
             <input
@@ -1105,9 +1104,9 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               value={messageToSign}
               onChange={(e) => setMessageToSign(e.target.value)}
               disabled={operationPending || counterUnavailable || isExhausted}
-              className="w-full bg-background border border-input rounded px-3 py-2 text-sm disabled:opacity-50"
+              className="w-full bg-background border border-input rounded px-3 py-2 text-sm disabled:opacity-50 max-md:min-h-touch"
             />
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex items-center gap-2 cursor-pointer select-none max-md:min-h-touch">
               <input
                 type="checkbox"
                 checked={preHash}
@@ -1137,7 +1136,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 variant="ghost"
                 onClick={() => void runKeyOperation(() => handleBatchSign(10))}
                 disabled={signingDisabled}
-                className="flex items-center gap-2 px-4 py-2 bg-secondary/20 text-secondary font-medium rounded-lg hover:bg-secondary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm border border-secondary/30"
+                className="flex items-center gap-2 px-4 py-2 bg-secondary/20 text-secondary font-medium rounded-lg hover:bg-secondary/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm border border-secondary/30 max-md:min-h-touch"
               >
                 Batch Sign (10)
               </Button>
@@ -1146,7 +1145,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               variant="ghost"
               onClick={() => void runKeyOperation(handleSimulateStateLoss)}
               disabled={operationPending || counterUnavailable || !hsm.isReady || counter === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-destructive/10 text-status-error font-medium rounded-lg hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm border border-destructive/30"
+              className="flex items-center gap-2 px-4 py-2 bg-destructive/10 text-status-error font-medium rounded-lg hover:bg-destructive/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm border border-destructive/30 max-md:min-h-touch"
             >
               <AlertTriangle size={14} />
               Simulate State Loss
@@ -1155,7 +1154,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               variant="ghost"
               onClick={handleReset}
               disabled={operationPending}
-              className="flex items-center gap-2 px-3 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm border border-border"
+              className="flex items-center gap-2 px-3 py-2 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm border border-border max-md:min-h-touch"
             >
               <RotateCcw size={14} />
               Reset key
@@ -1185,23 +1184,22 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   return (
                     <div key={`${entry.index}-${entry.timestamp}`}>
                       <div
-                        role="button"
-                        tabIndex={0}
-                        className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
+                        className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded transition-colors ${
                           isInspecting
                             ? 'bg-primary/10 border border-primary/30 text-foreground'
                             : 'bg-background/50 text-muted-foreground hover:bg-muted/60'
                         }`}
-                        onClick={() => setInspectedEntry(isInspecting ? null : entry)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ')
-                            setInspectedEntry(isInspecting ? null : entry)
-                        }}
                       >
                         <CheckCircle size={10} className="text-success shrink-0" />
-                        <span className="font-bold w-12 shrink-0 text-primary">
+                        <Button
+                          variant="ghost"
+                          type="button"
+                          aria-expanded={isInspecting}
+                          onClick={() => setInspectedEntry(isInspecting ? null : entry)}
+                          className="font-bold w-12 shrink-0 text-left text-primary cursor-pointer max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        >
                           #{String(entry.index).padStart(4, '0')}
-                        </span>
+                        </Button>
                         <span className="truncate flex-1">{entry.message}</span>
                         <span className="text-muted-foreground shrink-0">{entry.sigSize} B</span>
                         <span className="text-muted-foreground shrink-0">
@@ -1338,7 +1336,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                       e.stopPropagation()
                                       handleCopySig(entry)
                                     }}
-                                    className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small"
+                                    className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small max-md:min-h-touch"
                                   >
                                     {copiedKey === `${entry.index}-${entry.timestamp}` ? (
                                       <>
@@ -1389,18 +1387,16 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
           {/* State loss explainer toggle */}
           <StateReviewGuide />
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <Button
-              variant="ghost"
-              onClick={() => setShowStateLossExplainer(!showStateLossExplainer)}
-              className="flex items-center gap-2 text-sm font-bold text-foreground w-full"
+            <Expander
+              title={
+                <span className="flex items-center gap-2 type-block-title">
+                  <Info size={14} className="text-primary" />
+                  What happens if state is lost?
+                </span>
+              }
+              open={showStateLossExplainer}
+              onOpenChange={setShowStateLossExplainer}
             >
-              <Info size={14} className="text-primary" />
-              What happens if state is lost?
-              <span className="ml-auto text-xs text-primary">
-                {showStateLossExplainer ? 'Hide' : 'Show'}
-              </span>
-            </Button>
-            {showStateLossExplainer && (
               <div className="mt-3 space-y-3 text-xs text-foreground/80">
                 <p>
                   In stateful hash-based signatures, the private key state includes a{' '}
@@ -1449,7 +1445,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   validated HSM uses them. Inspect the actual implementation.
                 </p>
               </div>
-            )}
+            </Expander>
           </div>
         </div>
       </div>

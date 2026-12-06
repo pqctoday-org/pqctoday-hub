@@ -40,7 +40,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-sm font-bold text-foreground mb-2">Classical Bit</div>
-            <div className="font-mono text-center text-2xl mb-2 text-muted-foreground">0 or 1</div>
+            <div className="type-stat text-center mb-2 text-muted-foreground">0 or 1</div>
             <p className="text-xs text-muted-foreground">
               Always in a definite state. N bits represent exactly one of 2<sup>N</sup> values at a
               time.
@@ -489,7 +489,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 shrink-0"
+            className="btn btn-primary flex items-center gap-2 px-6 py-3 shrink-0 max-md:min-h-touch"
           >
             Open Workshop <ArrowRight size={16} />
           </Button>

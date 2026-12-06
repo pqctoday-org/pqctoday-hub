@@ -53,7 +53,7 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="rounded border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            className="inline-flex max-md:min-h-touch items-center rounded border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
           >
             {s.label}
           </a>

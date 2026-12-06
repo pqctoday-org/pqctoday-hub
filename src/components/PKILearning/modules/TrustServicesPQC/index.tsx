@@ -19,7 +19,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'For the retention period you set, which long-term validation stages fall inside the window of an assumed RSA-2048 or ECDSA P-256 signature, and whether the renewal year you choose meets the sample archive deadlines.',
       limits:
-        'The algorithm, policy cutoff and stage windows are the module assumptions, and the archive dates belong to a fictional example. A retention period does not show that a signature stays valid, so the result is arithmetic over assumptions, not a policy determination.',
+        'The algorithm, policy cutoff and stage windows are the module’s illustrative assumptions, not dates for your algorithm or certificates, and the archive dates belong to a fictional example. A retention period does not show that a signature stays valid, so the result is arithmetic over assumptions, not a policy determination.',
       withYourTools:
         'For an archived RFC 3161 timestamp response, run openssl ts -reply -in token.tsr -text (add -token_in for a bare timestamp token) to read its timestamp time and the hash algorithm in its message imprint, then compare that hash algorithm with the renewal deadline your archive policy sets.',
     },

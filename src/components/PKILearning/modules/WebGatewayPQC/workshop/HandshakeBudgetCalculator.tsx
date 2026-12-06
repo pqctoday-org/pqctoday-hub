@@ -71,7 +71,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-xs text-muted-foreground" data-testid="handshake-mitigations-note">
           {HANDSHAKE_MITIGATIONS_NOTE}
         </p>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('compression')}
@@ -86,7 +86,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
             </small>
           </span>
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('rpk')}
@@ -173,7 +173,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
       </section>
       <section className="glass-panel p-4 space-y-3">
         <h3 className="type-block-title">Transport and connection reuse</h3>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('http3-quic')}

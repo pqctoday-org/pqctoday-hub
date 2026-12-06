@@ -28,7 +28,7 @@ export interface FirmwareVendorStatus {
 }
 
 /** The day every source in FIRMWARE_VENDORS was last opened and read. */
-export const VENDOR_MATRIX_CHECKED_ON = '24 October 2026'
+export const VENDOR_MATRIX_CHECKED_ON = '24–31 October 2026'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

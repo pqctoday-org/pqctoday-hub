@@ -56,9 +56,10 @@ describe('StandardsCertChain', () => {
   it('opens the explanation only for a placed link, and orders the chain when all three are placed', async () => {
     render(<Harness />)
     await pick(standard.label, 'Standard')
-    expect(screen.queryByText(standard.description)).not.toBeInTheDocument()
+    // The Expander keeps the explanation mounted but hidden until the link is revealed.
+    expect(screen.getByText(standard.description)).not.toBeVisible()
     await userEvent.click(screen.getByRole('button', { name: /Reveal/ }))
-    expect(screen.getByText(standard.description)).toBeInTheDocument()
+    expect(screen.getByText(standard.description)).toBeVisible()
 
     await pick(certification.label, 'Certification')
     await pick(compliance.label, 'Compliance')

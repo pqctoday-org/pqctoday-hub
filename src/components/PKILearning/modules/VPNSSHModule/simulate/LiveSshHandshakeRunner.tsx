@@ -209,6 +209,7 @@ function RunnerInner({ algorithm }: Props) {
             <Play className="w-3 h-3 mr-1" /> {runLabel}
           </Button>
           <Button
+            className="max-md:min-w-touch"
             size="sm"
             variant="outline"
             onClick={handleReset}

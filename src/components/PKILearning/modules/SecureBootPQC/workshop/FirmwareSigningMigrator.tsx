@@ -357,7 +357,7 @@ const LibRef = ({ id, label }: { id: string; label: string }) => (
     href={`/library?ref=${id}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center gap-1 px-2 py-0.5 rounded type-code font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+    className="max-md:min-h-touch inline-flex items-center gap-1 px-2 py-0.5 rounded type-code font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
   >
     <BookOpen size={9} />
     {label}
@@ -1793,7 +1793,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 type-small gap-1 px-2"
+                      className="max-md:min-h-touch h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(classicalCmsDer, 'classical-signed.p7s')}
                     >
                       <Download size={10} /> classical-signed.p7s
@@ -1815,7 +1815,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 type-small gap-1 px-2"
+                      className="max-md:min-h-touch h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(pqcCmsDer, 'pqc-signed.p7s')}
                     >
                       <Download size={10} /> pqc-signed.p7s
@@ -1835,25 +1835,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             </div>
           )}
 
-          {/* CMS cert placeholder note */}
-          <div className="bg-muted/30 rounded p-3 border border-border text-xs space-y-1">
-            <div className="flex items-center gap-1.5">
-              <Info size={12} className="text-status-warning shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-foreground">
-                Demo cert: IssuerAndSerialNumber is a placeholder
-              </span>
-            </div>
-            <p className="text-muted-foreground pl-5">
-              This demo uses a stub SignerInfo (issuer=&quot;demo&quot;, serial=1) with no
-              certificate chain. In production the CMS{' '}
-              <span className="font-mono">certificates</span> field carries an X.509 cert binding
-              the PQC public key: <span className="font-mono">RFC 9881</span> for ML-DSA (
-              <span className="font-mono">id-ML-DSA</span> AlgorithmIdentifier in
-              SubjectPublicKeyInfo) or <span className="font-mono">RFC 9909</span> for SLH-DSA. The
-              UEFI db stores that cert as an <span className="font-mono">EFI_CERT_X509</span>{' '}
-              signature list entry.
-            </p>
-          </div>
+          {/* CMS certificate note */}
+          <p className="text-xs text-muted-foreground">
+            In this demo the signer is a stub (issuer &quot;demo&quot;, serial 1) with no
+            certificate chain. In production the CMS <span className="font-mono">certificates</span>{' '}
+            field carries an X.509 cert binding the PQC public key:{' '}
+            <span className="font-mono">RFC 9881</span> for ML-DSA (
+            <span className="font-mono">id-ML-DSA</span> AlgorithmIdentifier in
+            SubjectPublicKeyInfo) or <span className="font-mono">RFC 9909</span> for SLH-DSA. The
+            UEFI db stores that cert as an <span className="font-mono">EFI_CERT_X509</span>{' '}
+            signature list entry.
+          </p>
 
           {/* Explanation */}
           <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
@@ -1983,8 +1975,10 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {isLive && (
-            <section aria-label="Sample rollback policy" className="glass-panel p-3 space-y-2">
-              <h4 className="type-block-title">Sample rollback policy</h4>
+            <section aria-labelledby="sample-rollback-heading" className="space-y-2">
+              <h4 id="sample-rollback-heading" className="type-block-title">
+                Sample rollback check
+              </h4>
               {fileBytes ? (
                 <p className="text-xs text-muted-foreground">
                   The uploaded-file exercise signs a content fingerprint. This sample has no
@@ -1993,10 +1987,9 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground">
-                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The tamper
-                    test&apos;s Changed copy row modifies that sequence. The minimum below
-                    represents the fictional device’s stored sequence. This example uses the
-                    sequence rule described in{' '}
+                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}, and the
+                    tamper test&apos;s Changed copy row modifies it. A manifest sequence is
+                    independent of the firmware version; the sequence rule is in{' '}
                     <a
                       href="https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.1"
                       target="_blank"
@@ -2005,7 +1998,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     >
                       RFC 9124 §4.3.1
                     </a>
-                    . A manifest sequence is independent of the firmware version.
+                    .
                   </p>
                   <label className="flex flex-wrap items-center gap-2 text-xs">
                     Minimum manifest sequence
@@ -2238,8 +2231,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <p className="text-muted-foreground">
                 The certificate, EFI signature list and authenticated update are different file
                 types. The following efitools example prepares and applies an append update with
-                matching attributes. It is not executed by the Hub and does not establish PQC
-                support in a firmware or tool build.
+                matching attributes.
               </p>
               <ol className="text-muted-foreground list-decimal list-inside space-y-0.5">
                 <li>
@@ -2301,7 +2293,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           <Button
             onClick={handleReset}
             variant="ghost"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="max-md:min-h-touch flex items-center gap-1.5 text-xs text-muted-foreground"
           >
             <RotateCcw size={13} />
             Reset
@@ -2323,20 +2315,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         error={wizardError || signError || null}
         isStepComplete={isCurrentStepComplete}
       />
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
-        <p className="text-xs text-muted-foreground">
-          <strong>Educational sandbox note:</strong>{' '}
-          {isLive
-            ? 'All cryptographic operations execute in SoftHSM3 WASM (PKCS#11 v3.2) in your browser. Key and signature sizes match FIPS 204/205 exactly, and CMS SignedData uses pure mode per RFC 9882/9814.'
-            : 'Simulation mode active. Algorithm selection, comparison table, and CMS structure are always shown.'}{' '}
-          Browser WASM is an educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM.
-          Passing this exercise does not verify a deployed UEFI firmware verifier or production
-          signing pipeline — validate HSM firmware, certificate chains, and target boot-verifier
-          acceptance in your own hardware environment.
-        </p>
-      </div>
 
       <p className="text-xs text-muted-foreground px-1">
         <span className="font-medium text-foreground">KAT note:</span> These checks do not follow

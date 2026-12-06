@@ -12,7 +12,9 @@ import { HNFLTimeline } from './workshop/HNFLTimeline'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 
-const PARTS: WorkshopPart[] = [
+// Exported for the render tests that pin frame wording.
+// eslint-disable-next-line react-refresh/only-export-components
+export const PARTS: WorkshopPart[] = [
   {
     id: 'security-levels',
     title: 'Step 1: Security Level Degradation',
@@ -64,7 +66,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The migration deadline that follows from a chosen confidentiality period and migration time, counted back from the planning year of the one arrival forecast in the data, which is the midpoint of its 2030 to 2041 range.',
       limits:
-        'The deadline is plain subtraction, and the sector lifetime presets are informed planning ranges, not cited figures. The calculator does not check which of your records were actually captured.',
+        'The deadline is plain subtraction, and the sector presets are informed planning ranges, not cited figures. The calculator models records from sessions that rely on quantum-vulnerable public-key key establishment and does not check which of your records were captured; it is not a claim that every encrypted archive is exposed or a prediction of CRQC arrival.',
       withYourTools:
         'Take your longest-lived data class, add the years your migration will take, subtract both from the year your risk review adopts, and write the result into the migration plan.',
     },
@@ -76,9 +78,9 @@ const PARTS: WorkshopPart[] = [
     icon: PenLine,
     frame: {
       shows:
-        'Whether a signing credential issued today is still valid in the chosen CRQC year, and the re-issuance deadline that must fall before that year.',
+        'Whether a signing credential issued today is still valid in the chosen CRQC year, and the re-issuance deadline before it. Unlike HNDL, it needs no traffic interception, since signed artifacts such as certificate chains and firmware images are often public, so RSA and ECDSA signers must move to ML-DSA or SLH-DSA before a CRQC can recover the classical key.',
       limits:
-        'The CRQC year starts at a hard-coded 2035, and the credential test only compares the expiry year with that year. It does not look at timestamps, revocation status or archived signatures.',
+        'The CRQC year is a scenario input, not an arrival prediction, and it starts at a hard-coded 2035. The credential test only compares the expiry year, without checking timestamps, revocation or archived signatures; long-term validation of old signatures also needs trusted timestamps and archived certificate status, and the cited secp256k1 estimate gives no TLS handshake attack time or arrival date.',
       withYourTools:
         'List your signing certificates, run openssl x509 -in cert.pem -noout -enddate on each, and mark every certificate whose notAfter date falls after the CRQC year you chose.',
     },

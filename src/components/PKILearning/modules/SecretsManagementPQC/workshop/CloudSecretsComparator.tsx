@@ -9,6 +9,7 @@ import {
   type SecretsProviderPqcStatus,
 } from '../data/secretsConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 type FilterType = 'all' | 'cloud' | 'on-prem' | 'hybrid'
 
@@ -58,7 +59,7 @@ export const CloudSecretsComparator: React.FC = () => {
             variant="ghost"
             key={id}
             onClick={() => setFilter(id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+            className={`max-md:min-h-touch px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
               filter === id
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'border-border text-muted-foreground hover:bg-muted'
@@ -94,24 +95,30 @@ export const CloudSecretsComparator: React.FC = () => {
               const isExpanded = expandedId === provider.id
               return (
                 <React.Fragment key={provider.id}>
-                  <tr
-                    className="border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors"
-                    onClick={() => setExpandedId(isExpanded ? null : provider.id)}
-                  >
+                  <tr className="border-b border-border/50">
                     <td className="py-3 px-3">
-                      <div className="font-bold text-foreground">{provider.product}</div>
-                      <div className="type-small text-muted-foreground">{provider.name}</div>
+                      <Button
+                        variant="ghost"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedId(isExpanded ? null : provider.id)}
+                        className="h-auto max-md:min-h-touch flex-col items-start gap-0 p-0 whitespace-normal text-left"
+                      >
+                        <span className="font-bold text-foreground">{provider.product}</span>
+                        <span className="type-small font-normal text-muted-foreground">
+                          {provider.name}
+                        </span>
+                      </Button>
                     </td>
                     <td className="py-3 px-2">
                       <span
-                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
+                        className={`type-chip px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}
                       >
                         {provider.type}
                       </span>
                     </td>
                     <td className="py-3 px-2">
                       <span
-                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                        className={`type-chip px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                       >
                         {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
                       </span>
@@ -182,27 +189,16 @@ export const CloudSecretsComparator: React.FC = () => {
             })}
           </tbody>
         </table>
-        <p className="type-small text-muted-foreground mt-2">Click a row to expand details.</p>
+        <p className="type-small text-muted-foreground mt-2">
+          Select a provider&apos;s name to expand its details.
+        </p>
       </div>
 
       {/* Mobile cards */}
       <div className="sm:hidden space-y-3">
         {filtered.map((provider) => {
-          const isExpanded = expandedId === provider.id
           return (
-            <div
-              key={provider.id}
-              className="glass-panel p-4 cursor-pointer"
-              onClick={() => setExpandedId(isExpanded ? null : provider.id)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setExpandedId(isExpanded ? null : provider.id)
-                }
-              }}
-            >
+            <div key={provider.id} className="glass-panel p-4">
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div>
                   <div className="text-sm font-bold text-foreground">{provider.product}</div>
@@ -210,12 +206,12 @@ export const CloudSecretsComparator: React.FC = () => {
                 </div>
                 <div className="flex flex-col gap-1 items-end">
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}
                   >
                     {provider.type}
                   </span>
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                   >
                     {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
                   </span>
@@ -226,15 +222,17 @@ export const CloudSecretsComparator: React.FC = () => {
                 <BoolIndicator value={provider.dynamicSecrets} label="Dynamic Secrets" />
                 <BoolIndicator value={provider.fipsMode} label="FIPS" />
               </div>
-              {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-border space-y-2 type-small text-muted-foreground">
-                  <p>{provider.roadmapNote}</p>
-                  <div>
-                    <span className="font-bold text-foreground">Algorithms: </span>
-                    {provider.pqcAlgorithms.join(', ')}
+              <div className="mt-3">
+                <Expander title="Roadmap and algorithms">
+                  <div className="mt-2 space-y-2 type-small text-muted-foreground">
+                    <p>{provider.roadmapNote}</p>
+                    <div>
+                      <span className="font-bold text-foreground">Algorithms: </span>
+                      {provider.pqcAlgorithms.join(', ')}
+                    </div>
                   </div>
-                </div>
-              )}
+                </Expander>
+              </div>
             </div>
           )
         })}

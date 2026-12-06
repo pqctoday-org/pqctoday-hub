@@ -816,7 +816,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
+              className="flex max-md:min-h-touch items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors border border-border hover:border-primary/30"
             >
               <ExternalLink size={16} className="text-primary shrink-0" />
               <div>
