@@ -906,6 +906,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                   : 'ready'
         }
         label="Key derivation output"
+        // The demo's own status line states whether a live KBKDF ran or an illustration was shown;
+        // a generic "Done" here would claim a derivation after only the fetch or an illustration.
+        completion={false}
         firstVerb="Fetch QKD key"
         error={operationError ? `Sample operation failed: ${operationError}` : undefined}
         onRetry={currentStep < STEPS.length ? stepHandlers[currentStep] : undefined}
