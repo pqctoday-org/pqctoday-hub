@@ -1463,7 +1463,7 @@ export function KmipPlaygroundView() {
                         <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-start">
                           {/* ── Left · Operate (Plane 2 — KMIP lifecycle) ─────────────────── */}
                           <section className="rounded-xl border border-border bg-card p-4">
-                            <h3 className="font-semibold flex items-center gap-2 text-primary">
+                            <h3 className="type-block-title flex items-center gap-2">
                               <KeyRound size={16} /> Plane 2 · KMIP Lifecycle
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1 mb-3">
@@ -1488,7 +1488,7 @@ export function KmipPlaygroundView() {
                             >
                               <h3
                                 id="kmip-lifecycle-result"
-                                className="font-semibold flex items-center gap-2 text-foreground"
+                                className="type-block-title flex items-center gap-2"
                               >
                                 <ScrollText size={16} /> Result
                               </h3>

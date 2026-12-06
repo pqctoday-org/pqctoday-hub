@@ -9,7 +9,7 @@ export function ThreatResponsePractice({ threatId }: { threatId: string }) {
       aria-label="Payment signature evidence and practice"
       className="glass-panel space-y-2 p-3 text-xs"
     >
-      <h3 className="font-semibold text-foreground">Payment signature evidence and practice</h3>
+      <h3 className="type-block-title">Payment signature evidence and practice</h3>
       <p className="text-muted-foreground">
         Project Leap Phase 2 tested a change to payment-message signatures during liquidity
         transfers in an acceptance test environment. The report describes what worked in that setup,

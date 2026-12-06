@@ -277,7 +277,7 @@ export function ProductionEvidenceWorksheet({
               aria-labelledby={`${id}-comparison`}
               className="space-y-2 rounded-md border border-border p-3"
             >
-              <h3 id={`${id}-comparison`} className="font-medium text-foreground">
+              <h3 id={`${id}-comparison`} className="type-block-title">
                 Compare builds
               </h3>
               <label className="block space-y-1">

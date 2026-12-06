@@ -108,9 +108,9 @@ export const EvidenceBundlePanel: FC<EvidenceBundlePanelProps> = ({ placement })
       data-testid={`${id}`}
       aria-labelledby={`${id}-title`}
     >
-      <h2 id={`${id}-title`} className="flex items-center gap-2 font-semibold text-primary">
+      <h3 id={`${id}-title`} className="type-block-title flex items-center gap-2">
         <PackageCheck size={16} aria-hidden="true" /> Evidence bundle
-      </h2>
+      </h3>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
         One zip you can cite or hand to a reviewer: your research question, your bookmarked and
         collected Library records with their revision, lifecycle and last-verified date (and the

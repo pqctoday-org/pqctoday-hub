@@ -907,7 +907,7 @@ export const HsmClassicalSignPanel = () => {
         {/* Header */}
         <div className="flex items-center gap-2">
           <PenLine size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Classical Sign / Verify / Encrypt</h3>
+          <h3 className="type-block-title">Classical Sign / Verify / Encrypt</h3>
           <span className="text-xs text-muted-foreground ml-auto">{currentMode.spec}</span>
         </div>
 

@@ -111,7 +111,7 @@ export function MigrationView() {
     <div className="space-y-4" data-tour="migration-root">
       {/* ── Intro ─────────────────────────────────────────────────────────── */}
       <div>
-        <h3 className="flex items-center gap-2 font-semibold text-primary">
+        <h3 className="type-block-title flex items-center gap-2">
           <ArrowRightLeft size={16} /> PQC Migration — label-only crypto, policy-driven algorithms
         </h3>
         <p className="mt-1 max-w-3xl text-xs text-muted-foreground">

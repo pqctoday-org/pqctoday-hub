@@ -136,7 +136,7 @@ export function TermsView() {
               <div className="space-y-4">
                 <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source licence and export authorization are separate questions." />
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     4.1 Classification and public availability
                   </h3>
                   <p>
@@ -157,9 +157,7 @@ export function TermsView() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
-                    4.2 Conditions and exceptions
-                  </h3>
+                  <h3 className="type-block-title mb-1">4.2 Conditions and exceptions</h3>
                   <p>
                     <a
                       className="text-primary underline"
@@ -177,7 +175,7 @@ export function TermsView() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     4.3 Your responsibility for export and sanctions law
                   </h3>
                   <p>
