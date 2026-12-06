@@ -113,6 +113,26 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
 const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, kat: 3 }
 const ADDRESS_OWNER_DEFAULT = 2
 
+const RECORD_KEY_MARKER = '#rec='
+
+/**
+ * Unique resource key for `Catalogue.resources` / `Catalogue.passages`.
+ * The address owner keeps its canonical route so `Answerer` lookups by route (`pin`, `page_words`,
+ * `learnForConcept`, `resByLink`) continue resolving to the page or module. Every other active record
+ * sharing that route receives a deterministic `#rec=<id>` suffix so its own title, type, extract and
+ * passages are preserved individually and deduplicated only at final card assembly.
+ */
+export function resourceKeyFor(link: string, id: string, isOwner: boolean): string {
+  if (isOwner) return link
+  return `${link}${RECORD_KEY_MARKER}${encodeURIComponent(id)}`
+}
+
+/** Strips any synthetic `#rec=<id>` suffix added by `resourceKeyFor`. */
+export function stripRecordKey(link: string): string {
+  const idx = link.indexOf(RECORD_KEY_MARKER)
+  return idx >= 0 ? link.slice(0, idx) : link
+}
+
 /** Families whose records of one label may be the same thing under two ids (their one value is then not a clash). */
 const SAME_LABEL_SAME_THING = ['standard_row']
 
@@ -276,10 +296,11 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     },
   }
 
-  // ---------------------------------------------------------------- resources: one per address
-  // An address several records share is one resource, named by the record the address opens: the page, else the lesson,
-  // else the first record of the file. A known-answer test shares its lesson's address and never names it, whatever
-  // the order of the file ("/learn/tls-basics" is the lesson TLS Basics, not the first test that runs in it).
+  // ---------------------------------------------------------------- resources: one per active record
+  // Every active non-omitted record with a link keeps its own Resource entry keyed by `r.id`.
+  // When several records share one route, the address owner (page, else module, else first record;
+  // known-answer tests last) keeps the canonical `r.link` so `Answerer` route lookups resolve to it,
+  // while non-owner records get a deterministic `#rec=<id>` key stripped back at card assembly.
   const resources = new Map<string, Resource>()
   const rankOf = (r: KnowledgeRecord) => ADDRESS_OWNER_RANK[r.type] ?? ADDRESS_OWNER_DEFAULT
   const owner = new Map<string, KnowledgeRecord>()
@@ -288,31 +309,21 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     const cur = owner.get(r.link)
     if (!cur || rankOf(r) < rankOf(cur)) owner.set(r.link, r)
   }
-  const sharing = new Map<string, KnowledgeRecord[]>()
   for (const r of keptRecords) {
     if (!r.link || !ACTIVE(r)) continue
-    const list = sharing.get(r.link)
-    if (!list) sharing.set(r.link, r === owner.get(r.link) ? [r] : [owner.get(r.link)!, r])
-    else if (r !== owner.get(r.link)) list.push(r)
-  }
-  for (const r of [...sharing.values()].flat()) {
-    const cur = resources.get(r.link)
-    const extract = recordExtract(r, extractOf(definitionOf(r, entries[r.id]?.full)))
-    if (!cur) {
-      resources.set(r.link, {
-        link: r.link,
-        title: decodeCodes(r.label),
-        type: r.type,
-        group: groupOf(r.link, r.type),
-        extract,
-        record_ids: [r.id],
-        passages: [],
-      })
-    } else {
-      cur.record_ids.push(r.id)
-      // a test or single checklist line never stands for the page
-      if (!cur.extract && r.type !== 'kat' && r.type !== 'checklistitem') cur.extract = extract
-    }
+    const isOwner = owner.get(r.link) === r
+    const resKey = resourceKeyFor(r.link, r.id, isOwner)
+    const extract =
+      r.type === 'kat' ? '' : recordExtract(r, extractOf(definitionOf(r, entries[r.id]?.full)))
+    resources.set(r.id, {
+      link: resKey,
+      title: decodeCodes(r.label),
+      type: r.type,
+      group: groupOf(r.link, r.type),
+      extract,
+      record_ids: [r.id],
+      passages: [],
+    })
   }
 
   // ---------------------------------------------------------------- passages: each active record's own text
@@ -320,22 +331,23 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
   const addPassage = (r: KnowledgeRecord, rawTitle: string, rawContent: string, source: string) => {
     const title = decodeCodes(rawTitle)
     const content = decodeCodes(rawContent)
-    let res = resources.get(r.link)
+    let res = resources.get(r.id)
     if (!res) {
+      const isOwner = owner.get(r.link) === r
       res = {
-        link: r.link,
+        link: resourceKeyFor(r.link, r.id, isOwner),
         title: decodeCodes(r.label),
         type: r.kind,
         group: groupOf(r.link),
         extract: '',
-        record_ids: [],
+        record_ids: [r.id],
         passages: [],
       }
-      resources.set(r.link, res)
+      resources.set(r.id, res)
     }
     res.passages.push(passages.length)
     if (!res.extract && source !== TEST_SOURCE) res.extract = extractOf(content)
-    passages.push({ link: r.link, title, text: content, source })
+    passages.push({ link: res.link, title, text: content, source })
   }
   for (const [id, entry] of Object.entries(entries)) {
     const r = byId.get(id)
@@ -405,8 +417,8 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
   }
 
   // a workshop step the Hub holds no words on (its text was only its place in the lesson) is not offered: its lesson is
-  for (const [link, r] of resources) {
-    if (r.type === 'step' && !r.extract) resources.delete(link)
+  for (const [id, r] of resources) {
+    if (r.type === 'step' && !r.extract) resources.delete(id)
   }
 
   const catalogue: Catalogue = {

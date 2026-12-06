@@ -17,6 +17,7 @@ import {
   FAMILY_FILE_PREFIX,
   groupOf,
   isOmittedFromAssistant,
+  stripRecordKey,
 } from './buildEngine'
 import { decodeCodes, matchedExtract } from './engine/answerer'
 import {
@@ -539,15 +540,22 @@ describe('what the file builder reads from the knowledge files', () => {
 
   it('offers only active records as resources, and gives each module its stage', () => {
     const active = new Set(core.records.filter((r) => r.status === 'active').map((r) => r.link))
+    const activeIds = new Set(core.records.filter((r) => r.status === 'active').map((r) => r.id))
     for (const r of built.catalogue.resources) {
-      if (r.record_ids.length) expect(active.has(r.link), r.link).toBe(true)
+      if (r.record_ids.length) {
+        expect(active.has(stripRecordKey(r.link)), r.link).toBe(true)
+        expect(activeIds.has(r.record_ids[0]), r.record_ids[0]).toBe(true)
+      }
     }
     expect(built.catalogue.curriculum?.stages['1']).toBe('Basics')
     expect(built.catalogue.curriculum?.modules['pqc-101'].stage).toBe(1)
   })
 
-  it('names every lesson and page address by the lesson or the page, never by a test that runs in it', () => {
+  it('names every lesson and page address by the lesson or the page, while preserving shared-route records individually', () => {
     const byLink = new Map(built.catalogue.resources.map((r) => [r.link, r]))
+    const byRecordId = new Map(
+      built.catalogue.resources.filter((r) => r.record_ids.length).map((r) => [r.record_ids[0], r])
+    )
     const byId = new Map(core.records.map((r) => [r.id, r]))
     const lessons = core.records.filter(
       (r) => r.type === 'module' && r.status === 'active' && !isOmittedFromAssistant(r)
@@ -566,18 +574,21 @@ describe('what the file builder reads from the knowledge files', () => {
     }
     expect(byLink.has('/changelog')).toBe(false)
     expect(byLink.has('/learn/quiz')).toBe(false)
-    // a known-answer test shares an address; it is kept among the records of that address and never names it
+    // a known-answer test shares an address; the canonical address is still owned by the lesson/page,
+    // while each active KAT keeps its own individual record-keyed resource entry
     const tests = core.records.filter((r) => r.type === 'kat' && r.status === 'active')
     expect(tests.length).toBeGreaterThan(0)
     for (const t of tests) {
-      const res = byLink.get(t.link)
-      expect(res?.record_ids, t.id).toContain(t.id)
-      expect(byId.get(res?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      const ownerRes = byLink.get(t.link)
+      expect(byId.get(ownerRes?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      const katRes = byRecordId.get(t.id)
+      expect(katRes?.record_ids, t.id).toEqual([t.id])
+      expect(stripRecordKey(katRes?.link ?? ''), t.id).toBe(t.link)
+      expect(katRes?.link, t.id).not.toBe(t.link)
     }
-    expect(built.catalogue.resources.some((r) => r.type === 'kat')).toBe(false)
   })
 
-  it('names a shared address by its lesson whatever the order of the file, and keeps the order of the file otherwise', () => {
+  it('gives the address owner the canonical route whatever the order of the file, and preserves every sharing record individually', () => {
     const rec = (id: string, type: string, label: string, link: string) => ({
       ...core.records[0],
       id,
@@ -602,9 +613,13 @@ describe('what the file builder reads from the knowledge files', () => {
     } as typeof core
     const res = buildEngineInput(small, { entries: {} } as never).catalogue.resources
     expect(res.map((r) => [r.link, r.title, r.type, r.record_ids])).toEqual([
-      ['/learn/x', 'Lesson X', 'module', ['LM-900', 'KAT:T-1']],
-      ['/y', 'Page Y', 'page', ['PAGE:y', 'CHK:a', 'CHK:b']],
-      ['/z', 'Third item', 'checklistitem', ['CHK:c', 'CHK:d']],
+      ['/learn/x#rec=KAT%3AT-1', 'ML-KEM-768: Builder step_1_keygen', 'kat', ['KAT:T-1']],
+      ['/y#rec=CHK%3Aa', 'First item', 'checklistitem', ['CHK:a']],
+      ['/learn/x', 'Lesson X', 'module', ['LM-900']],
+      ['/y#rec=CHK%3Ab', 'Second item', 'checklistitem', ['CHK:b']],
+      ['/y', 'Page Y', 'page', ['PAGE:y']],
+      ['/z', 'Third item', 'checklistitem', ['CHK:c']],
+      ['/z#rec=CHK%3Ad', 'Fourth item', 'checklistitem', ['CHK:d']],
     ])
   })
 
