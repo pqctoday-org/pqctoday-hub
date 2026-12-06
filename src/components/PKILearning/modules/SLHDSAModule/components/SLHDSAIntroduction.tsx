@@ -16,7 +16,7 @@ interface SLHDSAIntroductionProps {
 const Step1Overview: React.FC = () => (
   <div className="space-y-8 w-full">
     <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">What is SLH-DSA?</h2>
+      <h2 className="type-section-title">What is SLH-DSA?</h2>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SLH-DSA (Stateless Hash-Based Digital Signature Algorithm) is the NIST-standardized
         post-quantum signature scheme published as{' '}
@@ -33,9 +33,7 @@ const Step1Overview: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">
-        Stateless vs Stateful: The Key Difference
-      </h2>
+      <h2 className="type-section-title">Stateless vs Stateful: The Key Difference</h2>
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="bg-status-error/5 border border-status-error/20 rounded-lg p-4 space-y-2">
           <div className="font-semibold text-status-error text-sm">Stateful (LMS / XMSS)</div>
@@ -119,7 +117,7 @@ const Step1Overview: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 space-y-3">
-      <h2 className="text-xl font-bold text-foreground">Deployment Context</h2>
+      <h2 className="type-section-title">Deployment Context</h2>
       <div className="grid sm:grid-cols-3 gap-3 text-xs">
         {[
           {
@@ -177,9 +175,7 @@ const Step1Overview: React.FC = () => (
 const Step2Internals: React.FC = () => (
   <div className="space-y-8 w-full">
     <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">
-        FIPS 205 §§5–8: The Three Building Blocks
-      </h2>
+      <h2 className="type-section-title">FIPS 205 §§5–8: The Three Building Blocks</h2>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SLH-DSA stacks three primitives. Understanding them explains why signatures are large, why
         some parameter sets are slow, and what&apos;s actually inside a 7,856 B signature.
@@ -393,7 +389,7 @@ const PARAM_TABLE = [
 const Step3Parameters: React.FC = () => (
   <div className="space-y-8 w-full">
     <section className="glass-panel p-6 space-y-4">
-      <h2 className="text-xl font-bold text-foreground">FIPS 205 §11 — Parameter Sets</h2>
+      <h2 className="type-section-title">FIPS 205 §11 — Parameter Sets</h2>
       <p className="text-sm text-muted-foreground leading-relaxed">
         FIPS 205 defines 12 parameter sets (6 SHA-2 variants shown, each has a SHAKE counterpart
         with identical parameters). Every set uses{' '}
@@ -513,9 +509,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
   <div className="space-y-8 w-full">
     <ReaderSubsection subsectionId="advanced-1">
       <section className="glass-panel p-6 space-y-4">
-        <h2 className="text-xl font-bold text-foreground">
-          Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)
-        </h2>
+        <h2 className="type-section-title">Pure SLH-DSA vs HashSLH-DSA (§10.2.1 vs §10.2.2)</h2>
         <div className="grid sm:grid-cols-2 gap-4 text-sm">
           <div className="bg-muted/40 rounded-lg p-4 space-y-2">
             <div className="font-semibold text-foreground">Pure SLH-DSA (CKM_SLH_DSA)</div>
@@ -549,9 +543,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 
     <ReaderSubsection subsectionId="advanced-2">
       <section className="glass-panel p-6 space-y-4">
-        <h2 className="text-xl font-bold text-foreground">
-          Context Strings — FIPS 205 §§10.2–10.3
-        </h2>
+        <h2 className="type-section-title">Context Strings — FIPS 205 §§10.2–10.3</h2>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The live demo provides separate signing and verification contexts for pure and pre-hash
           modes. Leave both empty for zero bytes, or use the same label in both fields. Change only
@@ -588,9 +580,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 
     <ReaderSubsection subsectionId="advanced-3">
       <section className="glass-panel p-6 space-y-4">
-        <h2 className="text-xl font-bold text-foreground">
-          Why can two signatures of the same message differ?
-        </h2>
+        <h2 className="type-section-title">Why can two signatures of the same message differ?</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
           SLH-DSA offers two signing modes:
         </p>
@@ -634,7 +624,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 
     <ReaderSubsection subsectionId="advanced-4">
       <section className="glass-panel p-6 space-y-4">
-        <h2 className="text-xl font-bold text-foreground">What the lab tests</h2>
+        <h2 className="type-section-title">What the lab tests</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
           A validated SLH-DSA module is checked in three separate ways, and none of them replaces
           another: algorithm tests, the module&apos;s own self-tests, and the certificate path. A
