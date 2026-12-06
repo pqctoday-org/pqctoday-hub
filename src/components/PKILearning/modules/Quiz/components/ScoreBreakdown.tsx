@@ -30,7 +30,7 @@ export const ScoreBreakdown: React.FC<ScoreBreakdownProps> = ({
 
   return (
     <div className="space-y-4">
-      <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">{title}</h4>
+      <h4 className="type-eyebrow">{title}</h4>
       <div className="space-y-3">
         {entries.map(([categoryId, score]) => {
           const meta = QUIZ_CATEGORIES.find((c) => c.id === categoryId)
