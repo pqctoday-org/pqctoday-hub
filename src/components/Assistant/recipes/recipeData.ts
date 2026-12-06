@@ -12,6 +12,16 @@ export function rowsOf(p: PreparedAnswer): AssistantRow[] {
   return p.groups.flatMap((group) => group.rows)
 }
 
+/**
+ * The rows of the group the answer was drawn from (the group holding the source or name card), else every row. Learn is shown
+ * first in every answer, so a header that lists or compares "the records" reads them here, not from the first rows.
+ */
+export function answerRowsOf(p: PreparedAnswer): AssistantRow[] {
+  const tag = p.source?.tag ?? p.nameCard?.tag
+  const group = tag ? p.groups.find((g) => g.rows.some((r) => r.tag === tag)) : undefined
+  return group ? group.rows : rowsOf(p)
+}
+
 /** The row the answer was drawn from, else the first row. */
 export function leadRowOf(p: PreparedAnswer): AssistantRow | null {
   const rows = rowsOf(p)

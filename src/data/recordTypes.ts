@@ -196,7 +196,7 @@ export const recordTypes = {
   section: rt('section', 'learning', 'learn', ['/learn/<module>'], 'SectionRow', 'GraduationCap'),
   release: rt('release', 'navigation', 'releases', ['/changelog'], 'ReleaseNoteRow', 'FileClock'),
   person: rt('person', 'community', 'leaders', ['/leaders'], 'PersonCard', 'Users'),
-  step: rt('step', 'learning', 'learn', ['/learn/<module>'], 'StepRow', 'GraduationCap'),
+  step: rt('step', 'learning', 'tools', ['/learn/<module>'], 'StepRow', 'GraduationCap'), // hands-on: the Tools tab
   event: rt('event', 'timeline', 'timeline', ['/timeline'], 'TimelineEventRow', 'Globe'),
   guidance: rt(
     'guidance',

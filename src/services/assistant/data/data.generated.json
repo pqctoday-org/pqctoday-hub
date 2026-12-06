@@ -820,8 +820,7 @@
     "lead": "best",
     "only": {
      "Data pages": [
-      "type:page",
-      "type:release"
+      "type:page"
      ],
      "Learn": [
       "type:page"
@@ -836,8 +835,7 @@
     "prior": {
      "Data pages": {
       "path:/faq": 2.15,
-      "type:page": 2.0,
-      "type:release": 2.0
+      "type:page": 2.0
      },
      "Learn": {
       "type:page": 2.0
@@ -966,28 +964,6 @@
     "toolkit",
     "scorecards",
     "builders"
-   ],
-   "/changelog": [
-    "changelog",
-    "release",
-    "releases",
-    "released",
-    "version",
-    "versions",
-    "new",
-    "news",
-    "whats",
-    "latest",
-    "newest",
-    "recent",
-    "recently",
-    "updated",
-    "update",
-    "updates",
-    "changes",
-    "changed",
-    "added",
-    "notes"
    ],
    "/compliance": [
     "compliance",
@@ -1119,19 +1095,6 @@
    "/report": [
     "report",
     "results"
-   ],
-   "/revisions": [
-    "revisions",
-    "revision",
-    "corrections",
-    "correction",
-    "corrected",
-    "audit",
-    "trail",
-    "log",
-    "reviewed",
-    "errors",
-    "mistakes"
    ],
    "/simulation": [
     "simulation",
@@ -1537,9 +1500,9 @@
   },
   "note": {
    "broad": "Broad match: the Hub has no direct answer to this. These are the closest resources.",
-   "direct": "Grouped for {label}: best first.",
-   "name": "Matched by name: one Hub record, shown above. Related resources follow, best first.",
-   "no_direct": "Grouped for {label}: best first. No direct answer: resources only.",
+   "direct": "Grouped for {label}: lessons first, then tools, references and data pages.",
+   "name": "Matched by name: one Hub record, shown above. Related resources follow: lessons first, then tools, references and data pages.",
+   "no_direct": "Grouped for {label}: lessons first, then tools, references and data pages. No direct answer: resources only.",
    "not_fact": "The Hub does not state this as a fact and gives no personal advice or prediction. These are the closest resources."
   },
   "source_line": {

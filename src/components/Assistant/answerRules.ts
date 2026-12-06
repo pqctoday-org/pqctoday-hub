@@ -4,6 +4,7 @@
  * show more than the contract allows. The drawer reads only the fields of the contract: anything
  * else on an answer object (a private field, a code) is never drawn.
  */
+import { groupOf } from '@/services/assistant/buildEngine'
 import {
   ASSISTANT_NOT_HELD_NOTE,
   ASSISTANT_NOT_HELD_TEXT,
@@ -106,6 +107,8 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
     if (source && source.label !== 'Closest source') source = { ...source, label: 'Closest source' }
   }
 
+  // an answer kept from before 6 Dec 2026 may name the Content Revisions page, the changelog or a release note: never shown
+  if (source && /^(?:PAGE:revisions|PAGE:changelog|CHG:)/.test(source.tag)) source = null
   const nameCard = answer.state === 'name' ? (answer.nameCard ?? null) : null
   const choices = answer.state === 'choices' ? (answer.choices ?? []) : []
   const held =
@@ -128,11 +131,12 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
   }
 }
 
-/** Evidence line of a direct answer: the engine's own line, built the same way when it has none. */
+/**
+ * Evidence line of a direct answer, always built from the record it names: no data file, revision or check date is shown, even
+ * for an answer kept from before they were removed (owner decision 6 Dec 2026), so the stored line and revision are not read.
+ */
 export function evidenceLine(d: AssistantDirect): string {
-  if (filled(d.evidence.line)) return d.evidence.line
-  const rev = d.evidence.revision.trim().replace(/\.$/, '')
-  return `Evidence: ${d.evidence.kind}: ${d.evidence.title} (${d.evidence.tag}). ${rev}. Checked against the record.`
+  return `Evidence: ${d.evidence.kind}: ${d.evidence.title} (${d.evidence.tag}). Source document checked. Checked against the record.`
 }
 
 /** Source line text. */
@@ -180,7 +184,7 @@ export function nameCardAsRow(card: AssistantNameCard): AssistantRow {
     action: 'Go to page',
     link: card.link,
     goLink: card.goLink,
-    group: 'Data pages',
+    group: groupOf(card.link, card.type ?? '') as AssistantRow['group'], // the record's own group, as the engine files it
   }
 }
 

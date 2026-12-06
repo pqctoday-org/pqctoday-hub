@@ -33,7 +33,7 @@ export interface ResponseCardProps {
   /** True for the one open card; the others fold to one line. */
   open: boolean
   onOpen: () => void
-  /** The card's own tab and position; unset opens on the best-matching category tab, first resource. */
+  /** The card's own tab and position; unset opens on the first tab (Learn when the answer has lessons), first resource. */
   nav: CardNav | undefined
   onNav: (nav: CardNav) => void
   /** The phone sheet: smaller tabs and a slightly shorter stepper. */

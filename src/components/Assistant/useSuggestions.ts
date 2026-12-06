@@ -251,7 +251,7 @@ export function lastAnswerOf(turns: readonly AssistantTurn[]): LastAnswerRef | n
   const lesson = lessonRow ? lessonRef(lessonRow.tag) : matchedLesson
   return {
     matched:
-      record && !/^(?:LM-|PAGE:)/.test(record.tag)
+      record && !/^(?:LM-|PAGE:|CHG:)/.test(record.tag)
         ? { tag: record.tag, title: record.title, ...(record.recordLink ?? {}) }
         : null,
     lesson,

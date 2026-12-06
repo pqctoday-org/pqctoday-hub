@@ -141,6 +141,7 @@ const SAME_LABEL_SAME_THING = ['standard_row']
 export function groupOf(link: string, type = ''): string {
   const path = link.split('?')[0]
   if (link.startsWith('/learn?glossary=') || type === 'term') return 'References'
+  if (type === 'step') return 'Tools' // a lesson's workshop step is hands-on: it sits with the tools, not the lessons
   if (path.startsWith('/learn')) return 'Learn'
   if (TOOL_PATHS.some((p) => path.startsWith(p))) return 'Tools'
   if (path.startsWith('/library') || link.startsWith('http')) return 'References'
@@ -339,7 +340,7 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
         link: resourceKeyFor(r.link, r.id, isOwner),
         title: decodeCodes(r.label),
         type: r.kind,
-        group: groupOf(r.link),
+        group: groupOf(r.link, r.type),
         extract: '',
         record_ids: [r.id],
         passages: [],

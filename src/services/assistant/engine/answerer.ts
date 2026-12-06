@@ -734,7 +734,7 @@ export class Answerer {
   kindChip(rec: Rec): string { return this.data.rows.kind_chip[rec.type] ?? titleCase(rec.type) }
   evidence(rec: Rec, res: Result): Item | null {
     // The evidence line never names a data file or its revision (owner decision, 6 Dec 2026): it says what the answer
-    // was checked against, and for a Library document the date it was last verified.
+    // was checked against ("Source document checked"), with no date.
     const file = this.revisionOf(rec.family)
     const lv = rec.family === 'library' ? rec.last_verified : ''
     if (!file && !lv && !(res.evidence && res.evidence.length)) return null
@@ -1000,7 +1000,7 @@ export class Answerer {
     for (const id of members) {
       const link = this.rec(id).link
       const item = link ? this.resByLink.get(link) : undefined
-      if (item && item.group in groups && !(lead[item.group] ?? []).some((x) => x.link === item.link)) (lead[item.group] ??= []).push(item as unknown as Item)
+      if (item && item.group in groups && !(lead[item.group] ?? []).some((x) => x.link === item.link)) (lead[item.group] ??= []).push({ ...(item as unknown as Item), named: true }) // named by the answer: a strong match
     }
     const out: Record<string, Item[]> = Object.fromEntries(Object.entries(groups).map(([g, items]) => [g, [...items]]))
     const size = PER_GROUP * 2
