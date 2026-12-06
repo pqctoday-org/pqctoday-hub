@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
-import { Loader2, Play, CheckCircle2, AlertCircle, ChevronDown, ChevronRight } from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { Loader2, Play, CheckCircle2, AlertCircle } from 'lucide-react'
 import { hybridCryptoService, type CertResult } from '../services/HybridCryptoService'
 import { Button } from '@/components/ui/button'
 
@@ -19,7 +20,6 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
   const [classicalCA, setClassicalCA] = useState<CAResult | null>(null)
   const [pqcCA, setPqcCA] = useState<CAResult | null>(null)
   const [isGenerating, setIsGenerating] = useState<'classical' | 'pqc' | 'both' | null>(null)
-  const [expandedPem, setExpandedPem] = useState<Record<string, boolean>>({})
 
   const generateCA = useCallback(
     async (type: 'classical' | 'pqc') => {
@@ -65,10 +65,6 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
     onCAGenerated?.({ classical, pqc })
     setIsGenerating(null)
   }, [onCAGenerated])
-
-  const togglePem = (key: string) => {
-    setExpandedPem((prev) => ({ ...prev, [key]: !prev[key] }))
-  }
 
   const renderCACard = (ca: CAResult | null, type: 'classical' | 'pqc', generating: boolean) => {
     const typeLabel = type === 'classical' ? 'Classical' : 'PQC'
@@ -149,20 +145,11 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
                   </div>
                 </div>
 
-                <Button
-                  variant="ghost"
-                  onClick={() => togglePem(type)}
-                  className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {expandedPem[type] ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  {expandedPem[type] ? 'Hide' : 'Show'} parsed certificate
-                </Button>
-
-                {expandedPem[type] && (
+                <Expander compact title="Parsed certificate">
                   <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-60 overflow-y-auto font-mono whitespace-pre-wrap">
                     {ca.parsed.trim()}
                   </pre>
-                )}
+                </Expander>
               </>
             )}
           </div>
