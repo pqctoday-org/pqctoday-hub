@@ -348,10 +348,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             Use HSM key
           </label>
           {composite && (
-            <span
-              className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent"
-              title="The sample CMS SignerInfo uses a Composite ML-DSA identifier (RFC 10073 / RFC 10082). Both signature components must verify."
-            >
+            <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent">
               Composite ML-DSA · live
             </span>
           )}
@@ -374,6 +371,12 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             </Button>
           )}
         </div>
+        {composite && (
+          <Expander compact title="What Composite ML-DSA means here">
+            The sample CMS SignerInfo uses a Composite ML-DSA identifier (RFC 10073 / RFC 10082).
+            Both signature components must verify.
+          </Expander>
+        )}
 
         <label htmlFor="mldsa-sign-payload" className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Payload</span>

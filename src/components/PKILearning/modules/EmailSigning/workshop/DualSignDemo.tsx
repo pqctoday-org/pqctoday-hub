@@ -256,10 +256,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
         <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
           <Combine size={18} className="text-primary" />
           PQ + classical dual signature (multi-SignerInfo)
-          <span
-            className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning"
-            title="Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious party can strip one SignerInfo. Composite ML-DSA (single combined OID) requires both to verify atomically."
-          >
+          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning">
             Multi-SignerInfo ≠ Composite ML-DSA
           </span>
         </h2>
@@ -278,6 +275,11 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           is the strictly-stronger Phase 5 path once pkcs11-provider's composite dispatch is
           verified for the target OID pair.
         </p>
+        <Expander compact title="Why multi-SignerInfo is not Composite ML-DSA">
+          Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious
+          party can strip one SignerInfo. Composite ML-DSA (single combined OID) requires both to
+          verify atomically.
+        </Expander>
       </header>
 
       <div className="glass-panel space-y-3 p-4">
