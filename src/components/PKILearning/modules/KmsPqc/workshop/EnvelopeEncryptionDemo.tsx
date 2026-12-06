@@ -2,7 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
-import { ChevronDown, CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
+import { CheckCircle, Circle, Lock, Info, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DeltaTable, Expander, StepStrip, Verdict, WizardFooter } from '@/components/grammar'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
@@ -1474,19 +1474,11 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       )}
 
       {/* Flow diagram */}
-      <div className="glass-panel border border-border">
-        <Button
-          variant="ghost"
-          className="w-full flex items-center justify-between p-4 text-sm font-semibold text-foreground hover:bg-muted/30 transition-colors h-auto rounded-none"
-          onClick={() => setFlowDiagramOpen((v) => !v)}
-          aria-expanded={flowDiagramOpen}
-        >
-          <span>Envelope Encryption Flow</span>
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${flowDiagramOpen ? 'rotate-180' : ''}`}
-          />
-        </Button>
+      <Expander
+        title="Envelope Encryption Flow"
+        open={flowDiagramOpen}
+        onOpenChange={setFlowDiagramOpen}
+      >
         {flowDiagramOpen && (
           <div className="px-4 pb-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1575,7 +1567,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             </div>
           </div>
         )}
-      </div>
+      </Expander>
 
       {/* Total comparison — shown when all steps complete */}
       {completedSteps.size === ENVELOPE_ENCRYPTION_STEPS.length && (
