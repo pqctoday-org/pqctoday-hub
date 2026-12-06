@@ -144,6 +144,21 @@
     font-size: 14px;
   }
 
+  /* A standalone number a reader scans (a count, a score, a result): the StatTiles value look.
+     A status class may set a different colour. */
+  .type-stat {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    color: hsl(var(--heading));
+    font-size: 26px;
+  }
+  @media (max-width: 767px) {
+    .type-stat {
+      font-size: 19px;
+    }
+  }
+
   .type-small {
     font-family: var(--font-sans);
     font-weight: 400;
