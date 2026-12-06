@@ -1403,7 +1403,7 @@ function SupplyChainWorksheet({
 
       {/* Likelihood × Impact Risk Matrix */}
       <div className={cardClass('p-4')}>
-        <h2 className="text-base font-semibold text-foreground mb-1">
+        <h2 className="type-section-title mb-1">
           Supply Chain Risk Matrix (Migration Gap × Impact)
         </h2>
         <p className="text-xs text-muted-foreground mb-3">
@@ -1532,7 +1532,7 @@ function SupplyChainWorksheet({
         <div className={cardClass('p-4')}>
           <div className="flex items-center gap-2 mb-1">
             <Link2 size={16} className="text-primary" />
-            <h3 className="text-base font-semibold text-foreground">Product Dependencies</h3>
+            <h3 className="type-block-title">Product Dependencies</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Library/HSM products referenced by name in another product&apos;s own catalog
@@ -1602,7 +1602,7 @@ function SupplyChainWorksheet({
                   <Icon size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-foreground">{label}</h3>
+                  <h3 className="type-block-title">{label}</h3>
                   <span className="text-xs text-muted-foreground">
                     {stat.total} product{stat.total !== 1 ? 's' : ''}
                   </span>
@@ -1710,9 +1710,7 @@ function SupplyChainWorksheet({
 
       {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5.3 */}
       <div className={cardClass('p-4')}>
-        <h3 className="text-base font-semibold text-foreground mb-1">
-          CBOM — 6 asset classes (informed by CSWP.39 §5.3)
-        </h3>
+        <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5.3)</h3>
         <p className="text-xs text-muted-foreground mb-3">
           Auto-derived from{' '}
           {sample
@@ -1755,9 +1753,7 @@ function SupplyChainWorksheet({
           className="flex h-auto w-full items-start justify-between gap-3 whitespace-normal p-0 text-left font-normal"
         >
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Document your pipeline (optional)
-            </h3>
+            <h3 className="type-block-title">Document your pipeline (optional)</h3>
             <p className="text-xs text-muted-foreground mt-1">
               Note the upstream sources that keep the CBOM fresh and the cadence at which they
               refresh it. Educational only — these notes export with the artifact below.
