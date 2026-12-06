@@ -14,16 +14,9 @@
  * modules" panel already points to may be listed again in "Related lessons": its reason adds what the panel's does not.
  */
 import { useEffect, useId, useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
-import {
-  Chip,
-  Eyebrow,
-  StickerCard,
-  StoryButton,
-  StoryRow,
-  focusRing,
-} from '@/components/storybook'
+import { ClosedSection, HeadingLevelBelow } from '@/components/grammar'
+import { Chip, StickerCard, StoryButton, StoryRow, focusRing } from '@/components/storybook'
 import {
   lessonLabelOf,
   pageLabelOf,
@@ -198,8 +191,6 @@ interface GroupProps {
 function ResourceGroup({ group, title, items, shown, layout }: GroupProps) {
   const [open, setOpen] = useState(false)
   const [all, setAll] = useState(false)
-  const buttonId = useId()
-  const panelId = useId()
   const listId = useId()
   // Two records can share a label (a glossary term and the algorithm of the same name): then the chip says which is which.
   const sharedLabels = useMemo(() => {
@@ -213,38 +204,20 @@ function ResourceGroup({ group, title, items, shown, layout }: GroupProps) {
   const visible = all ? items : items.slice(0, shown)
   return (
     <div data-testid={`lesson-resources-${group}`}>
-      <h3>
-        <StoryButton
-          variant="quiet"
-          id={buttonId}
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => {
-            if (open) setAll(false)
-            setOpen(!open)
-          }}
-          className="w-full justify-between gap-3 whitespace-normal rounded-2xl px-2 text-left font-normal no-underline hover:bg-muted hover:text-foreground"
-        >
-          <span>
-            <Eyebrow as="span">{title}</Eyebrow>{' '}
-            <span className="text-[11px] font-semibold text-muted-foreground">
-              ({items.length})
-            </span>
-          </span>
-          <ChevronDown
-            size={18}
-            aria-hidden="true"
-            className={cn(
-              'shrink-0 text-heading transition-transform motion-reduce:transition-none print:hidden',
-              open && 'rotate-180'
-            )}
-          />
-        </StoryButton>
-      </h3>
-      <div id={panelId} hidden={!open} data-resource-panel="" className="space-y-2 pb-2 pt-1">
+      <ClosedSection
+        id={`lesson-resources-${group}`}
+        title={title}
+        count={items.length}
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setAll(false)
+          setOpen(next)
+        }}
+        printOpen
+      >
         <ul
           id={listId}
-          aria-labelledby={buttonId}
+          aria-label={`${title} (${items.length})`}
           className={
             layout === 'chips' ? 'flex flex-wrap gap-x-1.5 gap-y-0' : 'grid gap-2 sm:grid-cols-2'
           }
@@ -260,7 +233,7 @@ function ResourceGroup({ group, title, items, shown, layout }: GroupProps) {
         {hidden && (
           <StoryButton
             variant="quiet"
-            className="-ml-2 print:hidden"
+            className="-ml-2 self-start print:hidden"
             aria-expanded={all}
             aria-controls={listId}
             onClick={() => setAll((v) => !v)}
@@ -268,17 +241,10 @@ function ResourceGroup({ group, title, items, shown, layout }: GroupProps) {
             {all ? 'Show fewer' : `Show all ${items.length}`}
           </StoryButton>
         )}
-      </div>
+      </ClosedSection>
     </div>
   )
 }
-
-/**
- * On paper every group prints open. The page's base styles hide `[hidden]` with an important rule in the `base`
- * layer, which no utility class can beat, so this rule joins that layer with a more specific selector.
- */
-const PRINT_CSS =
-  '@layer base { @media print { [data-resource-panel][hidden] { display: block !important; } } }'
 
 const LESSONS_SHOWN = 5
 const PAGES_SHOWN = 5
@@ -325,54 +291,55 @@ function LessonBox({ moduleId }: LessonResourcesBoxProps) {
   if (count === 0 && state.status === 'ready') return null
   return (
     <StickerCard as="section" aria-labelledby={headingId} data-testid="lesson-resources">
-      <style>{PRINT_CSS}</style>
       <h2 id={headingId} className="type-section-title mb-2">
         Related resources
       </h2>
-      <div className="space-y-1">
-        <ResourceGroup
-          group="lessons"
-          title="Related lessons"
-          items={lessons}
-          shown={LESSONS_SHOWN}
-          layout="rows"
-        />
-        <ResourceGroup
-          group="pages"
-          title="Elsewhere on the Hub"
-          items={pages}
-          shown={PAGES_SHOWN}
-          layout="rows"
-        />
-        <ResourceGroup
-          group="terms"
-          title="Terms taught here"
-          items={resources?.terms ?? []}
-          shown={TERMS_SHOWN}
-          layout="chips"
-        />
-        <ResourceGroup
-          group="documents"
-          title="Documents this lesson draws on"
-          items={resources?.documents ?? []}
-          shown={DOCUMENTS_SHOWN}
-          layout="rows"
-        />
-        <ResourceGroup
-          group="compliance"
-          title="Compliance frameworks covered"
-          items={resources?.compliance ?? []}
-          shown={COMPLIANCE_SHOWN}
-          layout="rows"
-        />
-        <ResourceGroup
-          group="use-cases"
-          title="Industry use cases covered"
-          items={resources?.useCases ?? []}
-          shown={USE_CASES_SHOWN}
-          layout="rows"
-        />
-      </div>
+      <HeadingLevelBelow level={2}>
+        <div className="space-y-2">
+          <ResourceGroup
+            group="lessons"
+            title="Related lessons"
+            items={lessons}
+            shown={LESSONS_SHOWN}
+            layout="rows"
+          />
+          <ResourceGroup
+            group="pages"
+            title="Elsewhere on the Hub"
+            items={pages}
+            shown={PAGES_SHOWN}
+            layout="rows"
+          />
+          <ResourceGroup
+            group="terms"
+            title="Terms taught here"
+            items={resources?.terms ?? []}
+            shown={TERMS_SHOWN}
+            layout="chips"
+          />
+          <ResourceGroup
+            group="documents"
+            title="Documents this lesson draws on"
+            items={resources?.documents ?? []}
+            shown={DOCUMENTS_SHOWN}
+            layout="rows"
+          />
+          <ResourceGroup
+            group="compliance"
+            title="Compliance frameworks covered"
+            items={resources?.compliance ?? []}
+            shown={COMPLIANCE_SHOWN}
+            layout="rows"
+          />
+          <ResourceGroup
+            group="use-cases"
+            title="Industry use cases covered"
+            items={resources?.useCases ?? []}
+            shown={USE_CASES_SHOWN}
+            layout="rows"
+          />
+        </div>
+      </HeadingLevelBelow>
       {state.status === 'loading' && (
         <p className="mt-2 text-xs text-muted-foreground">Loading terms, documents and more…</p>
       )}
