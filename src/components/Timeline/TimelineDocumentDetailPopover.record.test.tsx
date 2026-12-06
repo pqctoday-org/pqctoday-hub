@@ -54,7 +54,7 @@ describe('timeline record: binding force, status and revision history', () => {
         <TimelineDocumentDetailPopover isOpen row={row} onClose={vi.fn()} />
       </MemoryRouter>
     )
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('complementary', { name: /^Record:/ })
     // The shared record facts render the binding force as a plain-language pill,
     // the mandate as its own pill and the review status as "Status: …".
     expect(within(dialog).getByText('Binding')).toBeInTheDocument()

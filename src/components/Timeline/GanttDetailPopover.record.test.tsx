@@ -61,7 +61,7 @@ describe('timeline event popover: binding force, status and revision history', (
         <GanttDetailPopover isOpen onClose={vi.fn()} phase={phase} focusEvent={event} />
       </MemoryRouter>
     )
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('complementary', { name: /^Record:/ })
     // Shown once, by the shared record facts.
     expect(within(dialog).getAllByTestId('timeline-record-facts')).toHaveLength(1)
     expect(within(dialog).getByText('Binding')).toBeInTheDocument()
