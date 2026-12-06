@@ -126,7 +126,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
                   <p className="text-sm text-foreground/80">{stage.description}</p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="glass-panel p-3">
+                    <div className="rounded-lg border border-border bg-card p-3">
                       <p className="text-xs text-muted-foreground mb-1">Classical Algorithm</p>
                       <p
                         className={`text-sm font-mono ${stage.quantumVulnerable ? 'text-status-error' : 'text-foreground'}`}
@@ -134,7 +134,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
                         {stage.classicalAlgorithm}
                       </p>
                     </div>
-                    <div className="glass-panel p-3">
+                    <div className="rounded-lg border border-border bg-card p-3">
                       <p className="text-xs text-muted-foreground mb-1">PQC Replacement</p>
                       <p className="text-sm font-mono text-status-success">{stage.pqcAlgorithm}</p>
                     </div>

@@ -135,15 +135,15 @@ export const ModelWeightVault: React.FC = () => {
           noContainer
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="glass-panel p-3 text-center">
+          <div className="rounded-lg border border-border bg-card p-3 text-center">
             <p className="text-lg font-bold text-foreground">{sizeProfile.parameterCount}</p>
             <p className="text-xs text-muted-foreground">Parameters</p>
           </div>
-          <div className="glass-panel p-3 text-center">
+          <div className="rounded-lg border border-border bg-card p-3 text-center">
             <p className="text-lg font-bold text-foreground">{sizeProfile.typicalFileSizeGB} GB</p>
             <p className="text-xs text-muted-foreground">File Size</p>
           </div>
-          <div className="glass-panel p-3 text-center">
+          <div className="rounded-lg border border-border bg-card p-3 text-center">
             <p className="text-xs text-foreground/80">{sizeProfile.hndlValueAssessment}</p>
             <p className="text-xs text-muted-foreground mt-1">HNDL Value</p>
           </div>
@@ -391,7 +391,7 @@ export const ModelWeightVault: React.FC = () => {
             does not establish update confidentiality.
           </p>
         )}
-        <div className="glass-panel p-3 mt-3 border-l-4 border-primary">
+        <div className="rounded-lg border border-border bg-card p-3 mt-3 border-l-4 border-primary">
           <p className="text-xs text-foreground/70">
             <strong>Sample profile review topics (not checked):</strong>{' '}
             {deployProfile.pqcConsiderations}

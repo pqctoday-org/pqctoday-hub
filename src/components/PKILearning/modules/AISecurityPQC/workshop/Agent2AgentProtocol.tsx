@@ -338,7 +338,7 @@ export const Agent2AgentProtocol: React.FC = () => {
             const pqcBW = (rate * metrics.perMessageOverheadBytes) / 1024
             const overheadPct = classicalBW > 0 ? ((pqcBW - classicalBW) / classicalBW) * 100 : 0
             return (
-              <div key={rate} className="glass-panel p-3 text-center">
+              <div key={rate} className="rounded-lg border border-border bg-card p-3 text-center">
                 <p className="text-sm font-bold text-foreground">{rate.toLocaleString()} msg/s</p>
                 <div className="mt-2 text-xs space-y-1">
                   <p className="text-muted-foreground">

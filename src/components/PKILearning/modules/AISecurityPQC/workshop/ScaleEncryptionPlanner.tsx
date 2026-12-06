@@ -214,7 +214,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Estimated DEKs"
           >
@@ -224,7 +224,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">Estimated DEKs</p>
           </div>
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Estimated KEKs"
           >
@@ -234,7 +234,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">Estimated KEKs</p>
           </div>
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Modeled KMS operations per day"
           >
@@ -244,7 +244,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">Modeled KMS Ops/Day</p>
           </div>
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Modeled storage delta"
           >
@@ -256,7 +256,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">Modeled Storage Delta</p>
           </div>
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Illustrative bandwidth overhead"
           >
@@ -266,7 +266,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             <p className="text-xs text-muted-foreground">Illustrative Bandwidth Overhead</p>
           </div>
           <div
-            className="glass-panel p-3 text-center min-w-0"
+            className="rounded-lg border border-border bg-card p-3 text-center min-w-0"
             role="group"
             aria-label="Illustrative retention window"
           >
