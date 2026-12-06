@@ -182,7 +182,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
       <div className="flex items-center gap-3">
         <Activity size={20} className="text-primary" />
         <div>
-          <h3 className="type-section-title">Streaming Entropy Monitor</h3>
+          <h2 className="type-section-title">Streaming Entropy Monitor</h2>
           <p className="text-xs text-muted-foreground">
             Watch the checks react in real time. Switch sources mid-stream and see which group
             responds — none of them measures entropy.
@@ -247,7 +247,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
           return (
             <div key={g.group} className="space-y-2">
               <div className="flex items-center gap-3 flex-wrap">
-                <h4 className="type-eyebrow text-muted-foreground">{g.label}</h4>
+                <h3 className="type-eyebrow text-muted-foreground">{g.label}</h3>
                 <span
                   className={`text-xs font-bold ${failed > 0 ? 'text-warning' : 'text-success'}`}
                 >
