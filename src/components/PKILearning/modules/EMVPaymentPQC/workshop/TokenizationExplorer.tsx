@@ -223,7 +223,7 @@ export const TokenizationExplorer: React.FC = () => {
               {selectedWallet.biometricAuth.map((method) => (
                 <span
                   key={method}
-                  className="type-small bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+                  className="type-chip bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
                 >
                   {method}
                 </span>
@@ -257,7 +257,7 @@ export const TokenizationExplorer: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground mb-3">Vulnerability Summary</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
+          <div className="text-center p-3">
             <div className="type-stat">{totalSteps}</div>
             <div className="type-small text-muted-foreground">Total Steps</div>
           </div>
@@ -269,7 +269,7 @@ export const TokenizationExplorer: React.FC = () => {
             <div className="type-stat text-status-success">{symmetricCount}</div>
             <div className="type-small text-muted-foreground">Symmetric-only in this sample</div>
           </div>
-          <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
+          <div className="text-center p-3">
             <div className="type-stat">{unknownCount}</div>
             <div className="type-small text-muted-foreground">Not assessed</div>
           </div>
@@ -281,7 +281,7 @@ export const TokenizationExplorer: React.FC = () => {
           transaction path.
         </p>
 
-        <div className="mt-3 bg-muted/20 rounded-lg p-3 border border-border">
+        <div className="mt-3 border-t border-border pt-3">
           <div className="type-eyebrow text-muted-foreground mb-1">PQC Replacement Overview</div>
           <p className="text-xs text-muted-foreground mb-2">
             Conceptual replacements address the named component only. Changing key exchange alone
@@ -337,12 +337,12 @@ function ProvisioningStepCard({
           <span className="text-sm font-bold text-foreground">{step.label}</span>
         </div>
         {step.quantumVulnerable ? (
-          <span className="inline-flex items-center gap-1 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+          <span className="inline-flex items-center gap-1 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
             <ShieldAlert size={10} />
             Classical public-key exposure
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 type-small font-bold rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
+          <span className="inline-flex items-center gap-1 type-chip rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
             {assessment === 'not-assessed' ? <CircleHelp size={10} /> : <ShieldCheck size={10} />}
             {assessment === 'not-assessed' ? 'Not assessed' : 'Symmetric-only in this sample'}
           </span>

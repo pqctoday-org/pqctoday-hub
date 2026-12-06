@@ -321,7 +321,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                             {/* Annotation badge */}
                             {annotation && (
                               <span
-                                className={`absolute -top-2 -right-2 w-4 h-4 rounded-full type-small font-bold flex items-center justify-center ${
+                                className={`absolute -top-2 -right-2 w-4 h-4 rounded-full type-code font-bold flex items-center justify-center ${
                                   annotation.type === 'selected'
                                     ? 'bg-primary text-primary-foreground'
                                     : annotation.type === 'provided'
@@ -348,7 +348,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                             {/* Type label for annotated nodes */}
                             {annotation && annotation.type !== 'selected' && (
                               <div
-                                className={`type-small mt-0.5 font-bold ${
+                                className={`type-code mt-0.5 font-bold ${
                                   annotation.type === 'provided'
                                     ? 'text-warning'
                                     : annotation.type === 'root'

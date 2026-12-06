@@ -93,7 +93,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
 
             <div className="space-y-3">
               {/* Source Type */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div>
                 <p className="text-xs font-bold text-foreground block mb-1.5">Source Type</p>
                 <div className="flex flex-wrap gap-2">
                   {SOURCE_TYPES.map((type) => (
@@ -108,7 +108,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
 
               {/* Operating Conditions */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="border-t border-border pt-3">
                 <p className="text-xs font-bold text-foreground block mb-1.5">
                   Operating Conditions
                 </p>
@@ -118,7 +118,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
 
               {/* Expected Entropy Rate */}
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="border-t border-border pt-3">
                 <p className="text-xs font-bold text-foreground block mb-1.5">
                   Expected Entropy Rate
                 </p>
@@ -202,7 +202,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="border-t border-border pt-3">
               <span className="text-xs font-bold text-foreground block mb-2">
                 Sample Raw Output Preview (hex)
               </span>
@@ -331,10 +331,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
                 Vetted conditioning components (SP 800-90B &sect;3.1.5.1.1)
               </span>
               {CONDITIONING_FUNCTIONS.map((fn) => (
-                <div
-                  key={fn.name}
-                  className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-3"
-                >
+                <div key={fn.name} className="flex items-start gap-3">
                   <div className="p-1.5 rounded bg-primary/10 shrink-0 mt-0.5">
                     <Layers size={14} className="text-primary" />
                   </div>
@@ -346,7 +343,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
               ))}
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="border-t border-border pt-3">
               <span className="text-xs font-bold text-foreground block mb-2">
                 Conditioning Flow
               </span>

@@ -36,15 +36,19 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
 
   return (
     <div className="space-y-1">
-      <div className="flex items-end gap-1 h-[60px] px-1">
+      <div className="flex items-end gap-1 h-[76px] pt-4 px-1">
         {bins.map((count, i) => {
           const heightPct = (count / maxCount) * 100
           return (
             <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
-                className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+                className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
-              />
+              >
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                  {count}
+                </span>
+              </div>
               <div className="bg-muted/30 w-full h-[1px]" />
             </div>
           )
@@ -357,7 +361,7 @@ export const QRNGDemo: React.FC = () => {
             <Atom size={18} className="text-primary" />
             <h2 className="type-block-title">Simulated QRNG</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
           </span>
           <ValueCard
@@ -374,7 +378,7 @@ export const QRNGDemo: React.FC = () => {
             <Cpu size={18} className="text-primary" />
             <h2 className="type-block-title">CSPRNG (OS Entropy)</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Browser Web Crypto API
           </span>
           {trngData ? (
@@ -404,7 +408,7 @@ export const QRNGDemo: React.FC = () => {
             <Cpu size={18} className="text-status-error" />
             <h2 className="type-block-title">Weak PRNG</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
           </span>
           <ValueCard

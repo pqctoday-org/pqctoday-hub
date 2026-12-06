@@ -126,7 +126,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               )
             })}
           </div>
-          <p className="text-xs text-muted-foreground bg-muted/40 p-2.5 rounded border border-border">
+          <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Design note:</strong>{' '}
             {activePreset.architectureNotes}
           </p>
@@ -219,10 +219,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {selectedProfiles.map((profile) => (
-            <div
-              key={profile.id}
-              className="p-3 rounded-lg bg-muted/40 border border-border space-y-1.5 text-xs"
-            >
+            <div key={profile.id} className="border-t border-border pt-3 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-foreground">{profile.shortName}</span>
                 <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
@@ -407,10 +404,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               const claim = SOURCE_CLAIMS[item.claimId]
               const std = getStandard(claim.sourceId)
               return (
-                <div
-                  key={item.id}
-                  className="p-3 rounded-lg bg-background/60 border border-border text-xs space-y-1"
-                >
+                <div key={item.id} className="border-t border-border pt-3 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <Link to={std.deepLink} className="font-semibold text-primary hover:underline">
                       {item.title}

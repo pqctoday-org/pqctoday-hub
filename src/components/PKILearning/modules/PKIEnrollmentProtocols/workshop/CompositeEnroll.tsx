@@ -256,7 +256,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
 
           <Expander
             title="ECDSA leg: PEM artifacts (key + cert)"
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>

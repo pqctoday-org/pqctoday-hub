@@ -199,7 +199,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                   {/* Row label */}
                   <div className="w-20 shrink-0 flex items-center">
                     <span
-                      className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
+                      className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
                     >
                       {SEVERITY_LABELS[severity]}
                     </span>
@@ -353,7 +353,7 @@ export const MigrationRiskMatrix: React.FC = () => {
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm font-bold text-foreground">{selectedVector.componentLabel}</div>
             <span
-              className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
+              className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
             >
               {SEVERITY_LABELS[selectedVector.severity]}
             </span>
@@ -380,7 +380,7 @@ export const MigrationRiskMatrix: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
+            <div className="p-2 text-center">
               <div className="type-small text-muted-foreground">Effort</div>
               <div className="flex items-center justify-center gap-0.5 mt-1">
                 {Array.from({ length: 5 }, (_, i) => (
@@ -397,7 +397,7 @@ export const MigrationRiskMatrix: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
+            <div className="p-2 text-center">
               <div className="type-small text-muted-foreground">HNDL</div>
               {selectedVector.hndlExposure ? (
                 <div className="flex items-center justify-center gap-1 mt-1">
@@ -412,12 +412,12 @@ export const MigrationRiskMatrix: React.FC = () => {
               )}
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
+            <div className="p-2 text-center">
               <div className="type-small text-muted-foreground">Scale</div>
               <p className="type-small text-foreground mt-1">{selectedVector.affectedScale}</p>
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
+            <div className="p-2 text-center">
               <div className="type-small text-muted-foreground">Timeline</div>
               <div className="text-xs font-mono font-bold text-foreground mt-1">
                 {selectedVector.migrationTimeline}

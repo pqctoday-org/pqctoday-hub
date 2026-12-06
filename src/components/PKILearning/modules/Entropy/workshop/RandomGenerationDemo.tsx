@@ -112,15 +112,19 @@ const FrequencyHistogram: React.FC<{
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-foreground">{label}</p>
-      <div className="flex items-end gap-1 h-[72px] px-1">
+      <div className="flex items-end gap-1 h-[88px] pt-4 px-1">
         {bins.map((count, i) => {
           const heightPct = (count / sharedMaxCount) * 100
           return (
             <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
-                className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+                className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
-              />
+              >
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                  {count}
+                </span>
+              </div>
               <div className="bg-muted/30 w-full h-[1px]" />
             </div>
           )

@@ -118,7 +118,7 @@ const CertLink = ({ cert }: { cert: string }) => (
 )
 
 const AsOf = () => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 type-small font-medium text-muted-foreground">
+  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
   </span>
 )

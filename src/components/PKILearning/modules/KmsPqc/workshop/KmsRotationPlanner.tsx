@@ -331,7 +331,7 @@ export const KmsRotationPlanner: React.FC = () => {
           {storageAnalysis.rows.map((cat) => (
             <div
               key={cat.label}
-              className="flex items-center gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center gap-3"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
@@ -412,7 +412,10 @@ export const KmsRotationPlanner: React.FC = () => {
             const status = fullProvider ? KMS_STATUS_LABELS[getKmsPqcStatus(fullProvider)] : null
 
             return (
-              <div key={provider.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div
+                key={provider.id}
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+              >
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <Shield size={14} className="text-primary" />
                   <span className="text-sm font-bold text-foreground">{provider.name}</span>
@@ -460,7 +463,7 @@ export const KmsRotationPlanner: React.FC = () => {
         </div>
 
         {/* KMIP note */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+        <div className="border-t border-border pt-3 mt-4">
           <div className="flex items-start gap-2">
             <Info size={14} className="text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-foreground/80">
@@ -482,7 +485,7 @@ export const KmsRotationPlanner: React.FC = () => {
           {scenario.complianceDeadlines.map((deadline) => (
             <div
               key={deadline.framework}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
             >
               <span className="text-sm font-bold text-primary shrink-0 w-12">
                 {deadline.deadline}

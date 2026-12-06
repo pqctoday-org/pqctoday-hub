@@ -188,7 +188,7 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
 
               <div className="pt-1 border-t border-border/60">
                 <Expander compact title="Decision &amp; Production Evidence Checklist">
-                  <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
+                  <div className="mt-3 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/90">
                       {ex.checklist.map((item) => (
                         <li key={item}>{item}</li>

@@ -39,19 +39,19 @@ function VendorCard({ vendor }: { vendor: IAMVendorStatus }) {
 
       {/* Detail Panels */}
       <div className="space-y-2 pt-2 border-t border-border">
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div>
           <div className="type-small font-bold text-primary mb-1">Token Signing</div>
           <p className="type-small text-muted-foreground">{vendor.tokenSigning}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <div className="type-small font-bold text-secondary mb-1">MFA / Attestation</div>
           <p className="type-small text-muted-foreground">{vendor.mfaPqc}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <div className="type-small font-bold text-accent mb-1">API Security</div>
           <p className="type-small text-muted-foreground">{vendor.apiSecurity}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <div className="type-small font-bold text-muted-foreground mb-1">Notes</div>
           <p className="type-small text-muted-foreground">{vendor.notes}</p>
         </div>

@@ -64,7 +64,7 @@ export const MigrationProgramExercises: React.FC<MigrationProgramExercisesProps>
           {EXERCISES.map((exercise, idx) => (
             <div
               key={exercise.id}
-              className="rounded-lg border border-border bg-card p-5 space-y-3"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 space-y-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h3 className="type-block-title">
@@ -81,7 +81,7 @@ export const MigrationProgramExercises: React.FC<MigrationProgramExercisesProps>
                 </Button>
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div>
                 <p className="text-xs text-muted-foreground italic">{exercise.workshopHint}</p>
               </div>
             </div>

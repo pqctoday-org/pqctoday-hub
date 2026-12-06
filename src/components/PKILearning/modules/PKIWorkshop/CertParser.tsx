@@ -8,8 +8,6 @@ import {
   Download,
   ArrowRightLeft,
   Check,
-  ChevronDown,
-  ChevronRight,
   Eye,
   Code,
   ShieldCheck,
@@ -257,41 +255,30 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     children?: React.ReactNode
     defaultOpen?: boolean
   }> = ({ label, value, children, defaultOpen = false }) => {
-    const [isOpen, setIsOpen] = useState(defaultOpen)
-    const hasChildren = !!children
-
-    const rowContent = (
-      <>
-        {hasChildren ? (
-          <span className="text-muted-foreground mt-0.5">
-            {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          </span>
-        ) : (
-          <span className="w-[14px]" />
-        )}
-        <span className="text-primary font-medium">{label}:</span>
-        {value && <span className="text-foreground">{value}</span>}
-      </>
-    )
-
+    if (children) {
+      return (
+        <div className="text-xs">
+          <Expander
+            compact
+            defaultOpen={defaultOpen}
+            title={
+              <>
+                <span className="text-primary font-medium">{label}:</span>
+                {value && <span className="text-foreground ml-1">{value}</span>}
+              </>
+            }
+          >
+            <div className="ml-4 border-l border-border pl-2">{children}</div>
+          </Expander>
+        </div>
+      )
+    }
     return (
       <div className="text-xs">
-        {hasChildren ? (
-          <Button
-            variant="ghost"
-            type="button"
-            aria-expanded={isOpen}
-            className="h-auto w-full justify-start items-start gap-1 rounded-none px-0 py-0.5 text-left text-xs font-normal hover:bg-muted/10 max-md:min-h-touch"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {rowContent}
-          </Button>
-        ) : (
-          <div className="flex items-start gap-1 py-0.5">{rowContent}</div>
-        )}
-        {hasChildren && isOpen && (
-          <div className="ml-4 border-l border-border pl-2">{children}</div>
-        )}
+        <div className="flex items-start gap-1 py-0.5">
+          <span className="text-primary font-medium">{label}:</span>
+          {value && <span className="text-foreground">{value}</span>}
+        </div>
       </div>
     )
   }
@@ -695,7 +682,7 @@ S8Y=
         }}
       />
       {/* Artifact Selection */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div>
         <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Search className="text-primary" size={20} />
           Inspect Generated Artifacts
@@ -774,7 +761,7 @@ S8Y=
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 border-t border-border pt-6">
         {/* Input Section */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
@@ -915,10 +902,7 @@ S8Y=
           )}
 
           {selectedIsEndEntity && rootCAs.length > 0 && (
-            <fieldset
-              disabled={isMeasuringChain || verificationBusy}
-              className="min-w-0 space-y-3 rounded border border-border p-3"
-            >
+            <fieldset disabled={isMeasuringChain || verificationBusy} className="min-w-0 space-y-3">
               <p className="text-xs text-muted-foreground">
                 Choose the sample issuer explicitly. Menu suffixes hash input bytes; they are not
                 certificate fingerprints. This bounded checker compares encoded issuer names and

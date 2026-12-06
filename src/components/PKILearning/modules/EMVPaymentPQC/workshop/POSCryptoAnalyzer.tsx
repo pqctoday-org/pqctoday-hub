@@ -220,12 +220,12 @@ export const POSCryptoAnalyzer: React.FC = () => {
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-xs font-bold text-foreground">{level.label}</div>
                   {level.quantumSafe ? (
-                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                       <ShieldAlert size={10} />
                       Vulnerable
                     </span>
@@ -305,18 +305,18 @@ export const POSCryptoAnalyzer: React.FC = () => {
                   </div>
                   {step.quantumVulnerable ? (
                     ceremonyMode === 'pqc' ? (
-                      <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                      <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                         <ShieldCheck size={10} />
                         PQC Protected
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                      <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                         <ShieldAlert size={10} />
                         Vulnerable
                       </span>
                     )
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
                     </span>

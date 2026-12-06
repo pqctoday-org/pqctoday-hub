@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { AccordionGroup } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
@@ -65,8 +65,8 @@ const ThreatBadge: React.FC<{ level: ThreatLevel; size?: 'sm' | 'md' }> = ({
   const config = THREAT_LEVEL_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium ${config.bgClass} ${config.colorClass} ${
-        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'
+      className={`inline-flex items-center gap-1 rounded-full ${config.bgClass} ${config.colorClass} ${
+        size === 'sm' ? 'px-2 py-0.5 type-chip' : 'px-3 py-1 text-sm'
       }`}
     >
       <AlertTriangle size={size === 'sm' ? 10 : 12} />
@@ -176,6 +176,17 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
     }
   }, [])
 
+  // Scroll the opened layer into view (each item carries data-layer with its id).
+  useEffect(() => {
+    if (!expandedLayer) return
+    const timeout = setTimeout(() => {
+      document
+        .querySelector(`[data-layer="${expandedLayer}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 100)
+    return () => clearTimeout(timeout)
+  }, [expandedLayer])
+
   const handleTxStepChange = useCallback((step: number) => {
     setTxFlowStep(step)
     setVisitedTxSteps((previous) => new Set([...previous, step]))
@@ -239,13 +250,17 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
         items={ARCHITECTURE_LAYERS.map((layer) => {
           const Icon = LAYER_ICONS[layer.id] ?? Shield
           const worstThreat = getWorstThreatLevel(layer)
+          const threatConfig = THREAT_LEVEL_CONFIG[worstThreat]
           const isExplored = exploredLayers.has(layer.id)
           const isHighlightedByTxFlow = currentTxStep?.activeLayerId === layer.id
 
           return {
             id: layer.id,
+            dataAttrs: { 'data-layer': layer.id },
             title: (
-              <div className="flex min-w-0 items-center gap-3">
+              <div
+                className={`flex min-w-0 items-center gap-3 border-l-4 pl-3 ${threatConfig.borderClass}`}
+              >
                 <div
                   className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
                     isExplored
@@ -350,7 +365,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                 Step {currentTxStep.step}: {currentTxStep.title}
               </h3>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
+                <span className="type-chip font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
                   Active layer:{' '}
                   {ARCHITECTURE_LAYERS.find((l) => l.id === currentTxStep.activeLayerId)?.name}
                 </span>

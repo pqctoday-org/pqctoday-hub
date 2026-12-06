@@ -85,7 +85,7 @@ const ArtifactSummaryStrip: React.FC = () => {
   ]
 
   return (
-    <div className="mb-4 rounded-lg border border-border bg-muted/30 overflow-hidden">
+    <div className="mb-4 overflow-hidden">
       <Expander
         title={
           <div className="flex items-center gap-1 flex-wrap">

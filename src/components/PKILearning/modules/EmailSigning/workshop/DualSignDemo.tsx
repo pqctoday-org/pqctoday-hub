@@ -256,7 +256,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
         <h2 className="type-section-title flex items-center gap-2">
           <Combine size={18} className="text-primary" />
           PQ + classical dual signature (multi-SignerInfo)
-          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 type-small font-medium text-status-warning">
+          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 type-chip text-status-warning">
             Multi-SignerInfo ≠ Composite ML-DSA
           </span>
         </h2>

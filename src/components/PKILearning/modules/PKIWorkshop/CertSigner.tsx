@@ -541,7 +541,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       {/* Row 1: Step 1 & Step 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Step 1: CSR Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div className="border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono type-stat">01</span>
@@ -579,7 +579,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         </div>
 
         {/* Step 2: Profile Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono type-stat">02</span>
@@ -631,7 +631,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             </div>
 
             {profileMetadata && (
-              <div className="text-xs space-y-2 p-3 bg-muted/30 rounded border border-border/30">
+              <div className="text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Industry:</span>
                   <span className="text-foreground">{profileMetadata.industry}</span>
@@ -647,7 +647,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       </div>
 
       {/* Row 2: Step 3 (Attributes) */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div className="border-t border-border pt-6">
         <div className="mb-4 border-b border-border pb-3">
           <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
@@ -682,9 +682,9 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       )}
 
       {/* Row 3: Step 4 & Output */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-6">
         {/* Step 4: Signing */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">

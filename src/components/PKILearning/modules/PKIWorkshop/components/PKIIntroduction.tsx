@@ -48,8 +48,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <h2 className="type-section-title flex items-center gap-2 mb-3">
           <GitBranch size={20} /> CA Hierarchies
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
             <div className="type-block-title text-primary mb-1">Components</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Certificate Authorities (CAs)</li>
@@ -57,7 +57,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               <li>End Entities (subscribers)</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-success mb-1">Trust Models</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Hierarchical (Root → Intermediate → EE)</li>
@@ -65,7 +65,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               <li>Web of Trust (PGP model)</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-warning mb-1">Standards</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>X.509v3 certificates (RFC 5280)</li>
@@ -357,7 +357,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           signature), so its figures differ.
         </p>
 
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <div className="flex items-start gap-2">
             <GitBranch size={16} className="text-primary mt-0.5 shrink-0" />
             <p className="text-xs text-muted-foreground">

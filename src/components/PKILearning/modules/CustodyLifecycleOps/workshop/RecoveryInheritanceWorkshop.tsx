@@ -83,7 +83,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">
               Recovery Delay &amp; Veto Window
             </span>
@@ -105,7 +105,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Heir / Succession Path</span>
             <div className="flex flex-wrap gap-2">
               {(['none', 'seed-in-will', 'sealed-quorum-or-timelock'] as const).map((hp) => (

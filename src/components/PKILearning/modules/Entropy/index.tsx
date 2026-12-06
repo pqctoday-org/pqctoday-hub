@@ -33,7 +33,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The four generators are the only sources, and the health tests are defined for raw noise-source samples, so here they only describe generator output. A buffer that looks random says nothing about whether the seed behind it was unpredictable.',
       withYourTools:
-        "Draw 32 bytes with openssl rand -hex 32, then read the language runtime's documentation for the generator your application calls and check that it draws from the operating system's CSPRNG and not from a seeded general-purpose generator.",
+        "Draw 32 random bytes with openssl rand -hex 32, then read the language runtime's documentation for the generator your application calls and check that it draws from the operating system's CSPRNG and not from a seeded general-purpose generator.",
     },
     title: 'Random Byte Generation',
     description: 'Generate and compare random bytes from Web Crypto API and OpenSSL WASM.',
@@ -45,7 +45,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Visual checks and the SP 800-90B repetition-count and adaptive-proportion health tests, each reported as its own group on a 64 or 1,024 byte built-in buffer (random, or one of three deliberately bad patterns) or on hex you paste, with a SHA-256 and HMAC known-answer group beside them.',
       limits:
-        'The buffers are far below the 1,000,000 sequential samples SP 800-90B needs for an entropy estimate, so no estimate is computed and the tests only catch gross failure. The known-answer checks show that a hash or HMAC matches its known-answer vectors and say nothing about entropy.',
+        'The buffers are far below the 1,000,000 sequential samples SP 800-90B needs for an entropy estimate, so no estimate is computed and the tests only catch gross failure. The known-answer checks show that a hash or HMAC matches its known-answer vectors and say nothing about entropy. On a phone the bit-matrix cells are too small to tap; use the Flip 5%, 10% and 25% buttons instead.',
       withYourTools:
         'Capture a raw, unconditioned dump from your noise source and run the NIST SP 800-90B EntropyAssessment tool (ea_non_iid, or ea_iid if you can justify the IID track) on it, then compare its min-entropy figure with the value your design assumes.',
     },

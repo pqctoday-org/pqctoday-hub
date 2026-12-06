@@ -379,8 +379,9 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                   variant="ghost"
                   onClick={onClose}
                   className="p-2 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
+                  aria-label="Close"
                 >
-                  <X size={20} aria-label="Close" />
+                  <X size={20} aria-hidden="true" />
                 </Button>
               </div>
             </div>

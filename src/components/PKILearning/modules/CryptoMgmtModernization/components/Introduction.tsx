@@ -41,7 +41,7 @@ const StatCard: React.FC<{ label: string; value: string; note: string }> = ({
   value,
   note,
 }) => (
-  <div className="bg-muted/50 rounded-lg p-3 border border-border">
+  <div className="p-3">
     <div className="type-stat text-primary">{value}</div>
     <div className="text-xs font-bold text-foreground mt-1">{label}</div>
     <p className="type-small text-muted-foreground mt-1">{note}</p>
@@ -238,7 +238,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 pillar: 'Inventory',
               },
             ].map(({ name, detail, pillar }) => (
-              <div key={name} className="bg-muted/40 rounded-lg p-3 border border-border">
+              <div key={name} className="p-3">
                 <div className="text-xs font-bold text-foreground mb-1">{name}</div>
                 <p className="type-small text-muted-foreground">{detail}</p>
                 <div className="mt-1 type-small text-primary font-medium">CPM pillar: {pillar}</div>
@@ -408,14 +408,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <InlineTooltip term="CBOM">CBOM</InlineTooltip>.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="font-bold text-primary mb-1">Certificates &amp; PKI</div>
               <p className="text-xs text-muted-foreground">
                 Discovery via CT-log ingest, ACME/EST/CMP inventories, internal CA enumeration,
                 passive TLS scanning. Lives mostly in the Lifecycle pillar (CLM).
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="font-bold text-secondary mb-1">Cryptographic Libraries</div>
               <p className="text-xs text-muted-foreground">
                 OpenSSL, BoringSSL, liboqs, WolfSSL, Bouncy Castle, Mbed TLS. Discovery via SBOM
@@ -423,7 +423,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 against CMVP validation status, PQC support, and CVE feeds.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="font-bold text-accent mb-1">Application Software</div>
               <p className="text-xs text-muted-foreground">
                 Source-code crypto usage patterns (regex/AST signatures for RSA, ECDSA, MD5, SHA-1,
@@ -431,7 +431,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 rolled-your-own crypto.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="font-bold text-status-warning mb-1">Key Material</div>
               <p className="text-xs text-muted-foreground">
                 Keys, secrets, and HSM/KMS entries. CPM tracks inventory and policy enforcement;
@@ -456,14 +456,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">1. Inventory</div>
               <p className="type-small text-muted-foreground">
                 Unified CBOM across the four asset classes. Continuously refreshed, not
                 point-in-time.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-secondary mb-1">2. Governance</div>
               <p className="type-small text-muted-foreground">
                 Policy, standards, exception handling, ownership. Detailed in{' '}
@@ -473,21 +473,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 .
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-accent mb-1">3. Lifecycle (CLM)</div>
               <p className="type-small text-muted-foreground">
                 Provisioning → rotation → retirement. 47-day public TLS cert automation
                 (ACME/EST/CMP), shadow-cert discovery, root rotation, revocation propagation.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-status-info mb-1">4. Observability</div>
               <p className="type-small text-muted-foreground">
                 Posture metrics, SIEM drift alerts, coverage trends. Feeds both loops of the
                 iterative process.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-status-warning mb-1">5. Assurance (FIPS)</div>
               <p className="type-small text-muted-foreground">
                 Audit, attestation, CMVP validation tracking for libraries &amp; HSMs, CAVP
@@ -760,14 +760,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             outweigh programme costs depends on the selected scope and assumptions.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-sm font-bold text-status-success">Outage avoidance</div>
               <p className="type-small text-muted-foreground mt-1">
                 an illustrative assumption of ~$11M per cert-expiry event &times; 86% annual
                 incidence (this module&apos;s assumption, not a sourced figure).
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-sm font-bold text-status-success">CLM automation</div>
               <p className="type-small text-muted-foreground mt-1">
                 A DigiCert-commissioned Forrester composite model reported 312% ROI and $10.1M NPV
@@ -775,26 +775,26 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 savings.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-sm font-bold text-status-success">FIPS assurance</div>
               <p className="type-small text-muted-foreground mt-1">
                 Avoided re-validation cost, preserved eligibility for federal/regulated contracts.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-sm font-bold text-status-success">Library CVE response</div>
               <p className="type-small text-muted-foreground mt-1">
                 Faster detect → patch → attest cycles reduce exposure windows.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-sm font-bold text-status-success">Time-to-market / M&amp;A</div>
               <p className="type-small text-muted-foreground mt-1">
                 Unified crypto policy accelerates product launches and acquisition integration.
               </p>
             </div>
           </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-2">
+          <div className="space-y-2 border-t border-border pt-4">
             <p className="font-semibold">Study summary — Hub paraphrase</p>
             <p>
               The July 2025 DigiCert-commissioned Forrester TEI models one composite organisation,
@@ -1064,7 +1064,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="font-bold text-foreground text-sm mb-2">Lab isolation requirements</div>
             <ul className="text-xs space-y-1 text-muted-foreground list-disc list-inside">
               <li>
@@ -1195,7 +1195,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </table>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="bg-muted/40 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="font-bold text-foreground mb-1">Scale difference</div>
               <p className="text-muted-foreground">
                 CSWP.39 uses 4 tiers — this module&apos;s native scale. Meta and CMMI use 5 levels.

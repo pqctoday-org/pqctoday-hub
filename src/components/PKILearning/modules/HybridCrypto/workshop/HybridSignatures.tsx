@@ -787,7 +787,7 @@ export const HybridSignatures: React.FC = () => {
           }
           className="border-b-0"
         >
-          <div className="mt-1 rounded-lg border border-border bg-muted/10 px-4 py-3 text-sm text-muted-foreground space-y-2">
+          <div className="mt-1 text-sm text-muted-foreground space-y-2">
             <p>
               During the PQC transition, systems must support verifiers that understand{' '}
               <strong className="text-foreground">only classical algorithms</strong> (legacy) and

@@ -586,7 +586,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
       {stage === 'done' && result.verifyOk === true && (
         <section
           aria-labelledby="received-cms-heading"
-          className="space-y-3 rounded-md border border-border p-4"
+          className="space-y-3 border-t border-border pt-4"
         >
           <h3 id="received-cms-heading" className="type-block-title">
             Verify a received CMS message

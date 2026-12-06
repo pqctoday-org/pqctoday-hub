@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import { Play, BookOpen, ArrowRight, Eye } from 'lucide-react'
+import React from 'react'
+import { Play, BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useLearnPathFilter } from '@/components/PKILearning/common/useLearnPath'
 import type { PathScoped } from '@/components/PKILearning/manifest/types'
 
@@ -130,7 +131,6 @@ export const FheExercises: React.FC<ExercisesProps> = ({
 }) => {
   const navigate = useNavigate()
   const scenarios = useLearnPathFilter(SCENARIOS, 'homomorphic-encryption')
-  const [revealed, setRevealed] = useState<Set<string>>(new Set())
 
   return (
     <div className="space-y-6 w-full">
@@ -160,11 +160,11 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                 <p className="text-xs font-semibold text-primary">
                   Predict first: what result do you expect, and why?
                 </p>
-                {revealed.has(scenario.id) && (
-                  <p className="mt-2 text-xs text-muted-foreground" role="status">
-                    <strong className="text-foreground">Explanation:</strong> {scenario.observe}
+                <Expander compact title="Explanation" className="mt-2">
+                  <p className="text-xs text-muted-foreground" role="status">
+                    {scenario.observe}
                   </p>
-                )}
+                </Expander>
               </div>
               <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto sm:justify-end">
                 {scenario.target === 'learn' ? (
@@ -186,22 +186,6 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                     <Play size={14} fill="currentColor" /> Open Workshop
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setRevealed((current) => {
-                      const next = new Set(current)
-                      if (next.has(scenario.id)) next.delete(scenario.id)
-                      else next.add(scenario.id)
-                      return next
-                    })
-                  }
-                  aria-expanded={revealed.has(scenario.id)}
-                  className="gap-2"
-                >
-                  <Eye size={14} />{' '}
-                  {revealed.has(scenario.id) ? 'Hide explanation' : 'Reveal explanation'}
-                </Button>
               </div>
             </div>
           </div>

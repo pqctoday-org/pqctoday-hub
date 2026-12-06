@@ -297,7 +297,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               (f) => f.severity === 'error'
             )
             return (
-              <div key={l.id} className="rounded-lg border border-border p-3">
+              <div key={l.id} className="p-3">
                 <p className="text-xs font-semibold text-foreground">{l.label}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={l.label}>
                   {ANCHOR_SCENARIO.components.map((c) => {
@@ -658,7 +658,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
         title="Certified baseline versus PQC candidate"
         minutes={minutesFor('a12')}
       >
-        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+        <div className="border-b border-border pb-3 text-xs">
           <p className="font-semibold text-foreground">
             Market deadlines for the anchor customers (read from the Hub timeline)
           </p>
@@ -680,7 +680,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             {ANCHOR_CUSTOMER_PROFILES['payment-processor'].deadlineNote}
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {RELEASE_SCHEMES.map((r) => {
             const row = s.release[r.id]
             const setRow = (patch: Partial<typeof row>) =>
@@ -690,7 +690,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               label: COVERAGE_LABEL[c],
             }))
             return (
-              <div key={r.id} className="space-y-2 rounded-lg border border-border p-3">
+              <div key={r.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <p className="text-sm font-semibold text-foreground">{r.label}</p>
                 <Choice
                   label={`Baseline — firmware ${baseline?.firmware}`}

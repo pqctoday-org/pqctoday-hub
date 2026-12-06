@@ -83,9 +83,9 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A fictional digital car key flow of pairing, authentication and key sharing, with classical and post-quantum payload bytes and NFC fragment counts, and network traffic kept apart from local radio traffic.',
       limits:
-        'The message table is authored for this module and is not the CCC Digital Key wire format. It runs no NFC, BLE or UWB exchange and shows no timing unless you enter your own. Fragment counts assume short NFC commands of about 256 bytes, and sizes exclude framing.',
+        'The message table is authored for this module and is not the CCC Digital Key wire format. It runs no NFC, BLE or UWB exchange and shows no timing unless you enter your own. Fragment counts assume short NFC commands of about 256 B, and sizes exclude framing.',
       withYourTools:
-        'Take the Digital Key specification your platform implements, and work out which of its messages would exceed one NFC command with an ML-KEM-768 public value of 1,184 bytes.',
+        'Take the Digital Key specification your platform implements, and work out which of its messages would exceed one NFC command with an ML-KEM-768 public value of 1,184 B.',
     },
   },
   {

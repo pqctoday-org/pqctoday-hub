@@ -350,20 +350,20 @@ export const CMSEncryptionDemo: React.FC = () => {
                 <div className="text-xs font-bold text-success mb-2">
                   KEM Encapsulation Detail (RFC 9629)
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+                  <div className="text-center">
                     <div className="type-small font-bold text-foreground">Encapsulate</div>
                     <div className="type-small text-muted-foreground">
                       ML-KEM-768(pk) &rarr; (ss, ct)
                     </div>
                   </div>
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
+                  <div className="pt-2 sm:pt-0 sm:pl-2 text-center">
                     <div className="type-small font-bold text-foreground">Key Derivation</div>
                     <div className="type-small text-muted-foreground">
                       HKDF-SHA256(ss) &rarr; wrap_key
                     </div>
                   </div>
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
+                  <div className="pt-2 sm:pt-0 sm:pl-2 text-center">
                     <div className="type-small font-bold text-foreground">Key Wrap</div>
                     <div className="type-small text-muted-foreground">
                       AES-WRAP(wrap_key, CEK) &rarr; wrapped_cek

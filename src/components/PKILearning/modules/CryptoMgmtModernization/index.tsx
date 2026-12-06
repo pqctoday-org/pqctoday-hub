@@ -197,7 +197,7 @@ export const CryptoMgmtModernizationModule: FC = () => {
   const sbomSourceNotice = (
     <aside
       aria-label="Step 3 mapping source"
-      className="rounded-lg border border-border p-3 text-xs text-muted-foreground"
+      className="mb-6 border-b border-border pb-3 text-xs text-muted-foreground"
     >
       {!sbomDraft
         ? 'No Step 3 components mapping has been made in this module session. The tool below uses its own illustrative defaults or edited inputs.'

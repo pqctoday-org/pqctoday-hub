@@ -152,7 +152,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
       {/* Phase 1: Asset selection */}
       {phase === 'select' && (
         <div className="space-y-4">
-          <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-3">
+          <div className="space-y-3">
             <div className="font-bold text-foreground text-sm">Select an asset to assess</div>
             {!usingLive && (
               <p className="text-xs text-muted-foreground">
@@ -201,9 +201,9 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             Assessing: <span className="text-primary">{selectedAsset}</span>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-border">
             {QUESTIONS.map((q, i) => (
-              <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+              <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <div className="text-sm font-medium text-foreground">
                   Q{i + 1}. {q.text}
                 </div>

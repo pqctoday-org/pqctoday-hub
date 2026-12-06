@@ -88,11 +88,7 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
       {error && <ErrorAlert message={error} onRetry={handleDecode} />}
 
       {decoded && (
-        <Expander
-          title="Decoded certificate"
-          defaultOpen
-          className="rounded border border-border bg-muted/30 px-3"
-        >
+        <Expander title="Decoded certificate" defaultOpen className="border-t border-border">
           <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
             {decoded}
           </pre>
@@ -100,7 +96,7 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
       )}
 
       {verifyOut && (
-        <div className="rounded border border-border bg-muted/30 p-3">
+        <div className="border-t border-border pt-3">
           <div className="text-sm font-medium text-foreground mb-1">Chain verification</div>
           <pre className="whitespace-pre-wrap font-mono text-xs text-muted-foreground">
             {verifyOut}

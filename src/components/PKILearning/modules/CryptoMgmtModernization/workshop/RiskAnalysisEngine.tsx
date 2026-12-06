@@ -276,15 +276,15 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       </div>
 
       {/* Ranked asset table */}
-      <div className="space-y-3">
+      <div className="divide-y divide-border">
         {visible.length === 0 && (
-          <div className="flex items-center gap-2 text-status-success text-sm p-4 bg-muted/30 rounded-lg border border-border">
+          <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             No assets in this risk category.
           </div>
         )}
         {visible.map((asset, i) => (
-          <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+          <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
@@ -321,7 +321,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
         ))}
       </div>
 
-      <div className="text-xs text-muted-foreground bg-muted/30 rounded p-3 border border-border">
+      <div className="text-xs text-muted-foreground">
         <strong className="text-foreground">Next:</strong> For Critical and High assets, proceed to
         Step 8 (Mitigate or Migrate) to run the CSWP.39 §4.6 crypto-agility decision wizard and
         determine whether a crypto gateway or full algorithm migration is appropriate.

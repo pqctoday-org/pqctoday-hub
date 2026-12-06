@@ -280,7 +280,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
             return (
               <div
                 key={level.id}
-                className="flex items-center gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center gap-3"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">

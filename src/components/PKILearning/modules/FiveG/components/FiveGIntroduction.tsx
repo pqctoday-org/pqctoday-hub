@@ -33,8 +33,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           when the home network has configured it, or when no Home Network Public Key is provisioned
           on the USIM.
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
             <div className="type-block-title text-status-error mb-1">Pre-5G Problem</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>IMSI sent in cleartext over the air</li>
@@ -42,7 +42,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
               <li>No subscriber identity privacy</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-primary mb-1">5G Solution</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -57,7 +57,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
               </li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-success mb-1">PQC Future</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -203,7 +203,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           compute five cryptographic functions from the subscriber key (K) and a random challenge
           (RAND):
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">f1</span>
             <span className="text-foreground/80">
@@ -264,7 +264,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           generation is often performed in an HSM and that MNO–UICC-vendor transport commonly uses
           TLS.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">1.</span>
             <span className="text-foreground/80">
@@ -401,7 +401,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           </a>
           .
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs space-y-1 mb-4">
+        <div className="text-xs space-y-1 mb-4">
           <p className="font-bold text-foreground/80">
             Hybrid Mode Secret Combination (this playground&apos;s own construction)
           </p>

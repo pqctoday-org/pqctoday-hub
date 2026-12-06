@@ -640,7 +640,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               }))}
             />
             {katRun.outcomes[0] && (
-              <div className="rounded-md border border-border p-3 text-xs">
+              <div className="border-t border-border pt-3 text-xs">
                 <Expander compact title={`Compare output bytes for ${katRun.outcomes[0].id}`}>
                   <dl className="mt-2 space-y-2">
                     <div>

@@ -1192,7 +1192,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                                     e.stopPropagation()
                                     handleCopySig(entry)
                                   }}
-                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small max-md:min-h-touch"
+                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-code max-md:min-h-touch"
                                 >
                                   {copiedKey === entryKey ? (
                                     <>

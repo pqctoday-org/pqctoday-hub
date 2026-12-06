@@ -234,8 +234,7 @@ export const TLSClientPanel: React.FC = () => {
                         })
                       }
                       className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
-                      title="Inspect Identity Certificate"
-                      aria-label="Inspect certificate"
+                      aria-label="Inspect identity certificate"
                     >
                       <Eye size={18} />
                     </Button>
@@ -243,7 +242,7 @@ export const TLSClientPanel: React.FC = () => {
                 </div>
 
                 {certSelection === 'custom' && (
-                  <div className="space-y-3 mt-3 p-4 rounded-lg bg-muted border border-border">
+                  <div className="space-y-3 mt-3">
                     {/* ... (Keep custom import logic if needed, but for now assuming it's handled by modal or simplified) */}
                     <div>
                       <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
@@ -317,7 +316,7 @@ export const TLSClientPanel: React.FC = () => {
               </div>
 
               {/* Trusted Root CA */}
-              <div className="p-3 rounded-lg bg-muted/50 border border-border">
+              <div>
                 <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
                   <label htmlFor="client-ca-pem" className="flex items-center gap-1">
                     <Shield size={12} className="text-warning" /> Trusted Root CA
@@ -333,7 +332,6 @@ export const TLSClientPanel: React.FC = () => {
                           })
                         }
                         className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
-                        title="Inspect Root CA"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
                       </Button>
@@ -474,7 +472,6 @@ export const TLSClientPanel: React.FC = () => {
                     // Visual feedback via button text change handled inline
                   }}
                   className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
-                  title="Copy Config"
                 >
                   <Copy size={10} />
                   Copy

@@ -30,7 +30,7 @@ export const ProviderArchitecture: React.FC = () => {
             provider crate, while the workshop is a JS reimplementation of the
             same PKCS#11 primitives. Both drive real softhsmv3 crypto, so the
             distinction is easy to miss and worth stating outright. */}
-        <p className="mt-4 rounded-md border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+        <p className="mt-4 text-xs text-muted-foreground">
           <strong className="text-foreground">What this table describes:</strong> the real{' '}
           <code>openmls_pqctoday_crypto</code> Rust crate, which runs server-side. The workshop in
           this module is a JavaScript reimplementation of the same PKCS#11 calls against the same

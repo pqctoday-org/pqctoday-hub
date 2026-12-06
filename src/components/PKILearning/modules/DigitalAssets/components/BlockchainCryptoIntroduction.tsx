@@ -35,8 +35,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           from elliptic curve mathematics. There is no central authority — cryptography alone
           establishes ownership and prevents fraud.
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
             <div className="type-block-title text-primary mb-1">Keys & Signatures</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Private key controls funds (256-bit secret)</li>
@@ -44,7 +44,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               <li>Digital signatures prove transaction authority</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-success mb-1">Hash Functions</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>SHA-256 secures Bitcoin blocks and addresses</li>
@@ -52,7 +52,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               <li>RIPEMD-160 shortens Bitcoin address hashes</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-warning mb-1">Address Derivation</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Addresses are hashes of public keys</li>
@@ -169,7 +169,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           without revealing the key itself. Each chain uses a different signature scheme with
           different trade-offs:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-start gap-2">
             <span className="text-muted-foreground font-mono text-xs mt-0.5">1.</span>
             <span className="text-foreground/80">
@@ -200,10 +200,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             <span className="text-muted-foreground font-mono text-xs mt-0.5">4.</span>
             <span className="text-foreground/80">
               <strong className="text-accent">Ethereum special case</strong> — ECDSA signatures
-              include a <CryptoTerm term="recoveryParam" /> (v) per EIP-155, allowing the
-              signer&apos;s public key (and therefore address) to be recovered from the signature
-              itself. This is why Ethereum transactions don&apos;t need to include the sender&apos;s
-              public key.
+              include a <CryptoTerm term="recoveryParam" /> per EIP-155, allowing the signer&apos;s
+              public key (and therefore address) to be recovered from the signature itself. This is
+              why Ethereum transactions don&apos;t need to include the sender&apos;s public key.
             </span>
           </div>
         </div>

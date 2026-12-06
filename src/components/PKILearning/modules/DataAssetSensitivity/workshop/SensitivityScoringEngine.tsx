@@ -135,7 +135,7 @@ function AssetScoreRow({
                 <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
                 {tierConfig && (
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
                   >
                     {tierConfig.label}
                   </span>
@@ -156,7 +156,7 @@ function AssetScoreRow({
                 {scored.compositeScore}
               </div>
               <span
-                className={`hidden sm:inline type-small px-2 py-0.5 rounded border font-bold ${band.colorClass} ${band.bgClass}`}
+                className={`hidden sm:inline type-chip px-2 py-0.5 rounded border ${band.colorClass} ${band.bgClass}`}
               >
                 {band.label}
               </span>
@@ -211,7 +211,7 @@ function AssetScoreRow({
             </div>
           </div>
 
-          <div className="bg-muted/20 rounded p-3 text-xs text-muted-foreground border border-border">
+          <div className="border-t border-border pt-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Composite: </strong>
             {scored.sensitivityScore}×{weights.sensitivity}% + {scored.retentionScore}×
             {weights.retention}% + {scored.complianceScore}×{weights.compliance}% +{' '}

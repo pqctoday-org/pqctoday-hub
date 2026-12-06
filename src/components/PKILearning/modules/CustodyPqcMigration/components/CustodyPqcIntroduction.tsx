@@ -484,7 +484,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-muted-foreground">
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">MPC + HSM Hybrids (Module A1 §5b)</h3>
             <p>
               Output remains classical ECDSA/EdDSA; replace RSA/ECDH share wrapping with a KEM-DEM
@@ -494,7 +494,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               computation to preserve Variant (b) (Section 8b).
             </p>
           </div>
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">Rotation &amp; Revocation (Module A2 §5e)</h3>
             <p>
               After a CRQC arrives, an exposed on-chain key cannot be revoked — only outrun. MPC
@@ -503,7 +503,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               availability.
             </p>
           </div>
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">Recovery &amp; Inheritance (Module A2 §5f)</h3>
             <p>
               Recovery envelopes are long-lived HNDL targets — re-wrap them under hybrid KEM-DEM now
@@ -514,7 +514,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               8d).
             </p>
           </div>
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
               Key Ceremonies &amp; Backup DR (Module A2 §5g, §5j)
             </h3>
@@ -528,7 +528,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               ) must never be restored twice (RFC 10033).
             </p>
           </div>
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
               Audit Evidence, Monitoring &amp; Insurance (Module A2 §5h; Module C §6c, optional
               further reading)
@@ -544,7 +544,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               established across the custody market.
             </p>
           </div>
-          <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+          <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
               Access Control &amp; Destruction (Module A2 §5i, §5k)
             </h3>

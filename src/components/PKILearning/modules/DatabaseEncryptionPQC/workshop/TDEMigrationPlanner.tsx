@@ -137,11 +137,11 @@ export const TDEMigrationPlanner: React.FC = () => {
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                  <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     Step {step.step} of {TDE_MIGRATION_STEPS.length}
                   </span>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded border font-bold ${RISK_STYLES[step.risk]}`}
+                    className={`type-chip px-2 py-0.5 rounded border ${RISK_STYLES[step.risk]}`}
                   >
                     {step.risk.charAt(0).toUpperCase() + step.risk.slice(1)} Risk
                   </span>
@@ -168,7 +168,7 @@ export const TDEMigrationPlanner: React.FC = () => {
 
             {/* Classical vs PQC comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="bg-muted/30 rounded-lg p-4 border border-border">
+              <div className="p-4">
                 <div className="text-xs font-bold text-status-error mb-2">
                   Classical Approach (RSA/ECC)
                 </div>
@@ -245,16 +245,13 @@ export const TDEMigrationPlanner: React.FC = () => {
             <CheckCircle size={20} className="text-status-success" />
             <h3 className="type-block-title">TDE Migration Plan Generated</h3>
           </div>
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-3">
               Migration Summary — {DB_ITEMS.find((d) => d.id === selectedDbId)?.label}
             </div>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {TDE_MIGRATION_STEPS.map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-start gap-3 p-2 rounded bg-background border border-border"
-                >
+                <div key={s.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center border type-small font-bold shrink-0 mt-0.5 ${RISK_STYLES[s.risk]}`}
                   >

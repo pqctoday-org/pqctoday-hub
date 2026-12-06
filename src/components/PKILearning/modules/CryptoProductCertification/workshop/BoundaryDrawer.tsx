@@ -176,15 +176,12 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
             <p>Nothing in this boundary contradicts how the scheme defines its object.</p>
           </Callout>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border">
             {findings.map((f) => {
               const s = SEVERITY.get(f.severity)
               const Icon = s?.Icon ?? Info
               return (
-                <li
-                  key={`${f.severity}-${f.component}`}
-                  className="rounded-lg border border-border p-3"
-                >
+                <li key={`${f.severity}-${f.component}`} className="py-3 first:pt-0 last:pb-0">
                   <p
                     className={`flex items-center gap-2 text-xs font-semibold ${s?.className ?? ''}`}
                   >
@@ -211,7 +208,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
             </p>
           </Callout>
         ) : (
-          <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+          <div className="space-y-2 text-sm">
             <p>
               <strong>Object:</strong> {ANCHOR_SCENARIO.name} {lensMeta?.object}, firmware{' '}
               {baseline?.firmware},{' '}

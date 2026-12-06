@@ -223,8 +223,7 @@ export const TLSServerPanel: React.FC = () => {
                       })
                     }
                     className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-tertiary transition-colors max-md:min-h-touch max-md:min-w-touch"
-                    title="Inspect Identity Certificate"
-                    aria-label="Inspect certificate"
+                    aria-label="Inspect identity certificate"
                   >
                     <Eye size={18} />
                   </Button>
@@ -232,7 +231,7 @@ export const TLSServerPanel: React.FC = () => {
               </div>
 
               {certSelection === 'custom' && (
-                <div className="space-y-3 mt-3 p-4 rounded-lg bg-muted border border-border">
+                <div className="space-y-3 mt-3">
                   <div>
                     <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
                       <label htmlFor="server-cert-pem" className="flex items-center gap-1">
@@ -300,7 +299,7 @@ export const TLSServerPanel: React.FC = () => {
 
               {/* Root CA for verifying client certificates (mTLS) */}
               {serverConfig.verifyClient && (
-                <div className="mt-3 p-3 rounded-lg bg-muted/50 border border-border">
+                <div className="mt-3">
                   <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
                     <label htmlFor="server-ca-pem" className="flex items-center gap-1">
                       <Shield size={12} className="text-warning" /> Root CA (to verify client certs)
@@ -316,7 +315,6 @@ export const TLSServerPanel: React.FC = () => {
                             })
                           }
                           className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
-                          title="Inspect Root CA"
                           aria-label="Inspect root CA certificate"
                         >
                           <Eye size={10} className="mr-1" /> Inspect
@@ -456,7 +454,6 @@ export const TLSServerPanel: React.FC = () => {
                     navigator.clipboard.writeText(serverConfig.rawConfig || '')
                   }}
                   className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-tertiary hover:text-tertiary/80 transition-colors max-md:min-h-touch"
-                  title="Copy Config"
                 >
                   <Copy size={10} />
                   Copy

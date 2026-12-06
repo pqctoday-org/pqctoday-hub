@@ -375,7 +375,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Global controls ──────────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-4">
+      <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <ParamSlider
             label="Horizon"
@@ -411,7 +411,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Annual program cost ──────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-6">
         <div className="flex justify-between items-center mb-1">
           <span className="text-xs font-bold text-foreground">Annual CPM program cost</span>
           <span className="text-sm font-bold text-primary">{fmt$(annualProgramCost)}/yr</span>
@@ -808,7 +808,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Sensitivity strip ────────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-6">
         <div className="text-xs font-bold text-foreground mb-2">
           Which stream dominates? (share of total horizon benefit, Scenario B)
         </div>
@@ -838,11 +838,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
 
       {/* ── Scenario outputs ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div
-          role="region"
-          aria-label="Scenario A results"
-          className="bg-muted/40 rounded-lg p-4 border border-border"
-        >
+        <div role="region" aria-label="Scenario A results">
           <div className="font-bold text-foreground mb-2">
             Scenario A — quantum never arrives ({horizonYears} y horizon)
           </div>
@@ -894,11 +890,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
           </p>
         </div>
 
-        <div
-          role="region"
-          aria-label="Scenario B results"
-          className="bg-muted/40 rounded-lg p-4 border border-border"
-        >
+        <div role="region" aria-label="Scenario B results">
           <div className="font-bold text-foreground mb-2">
             Scenario B — assumed P(CRQC within {horizonYears} y) = {fmtPct(pCrqc, 0)}
           </div>
@@ -982,7 +974,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Output math explanation ──────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-3">
+      <div className="border-t border-border pt-6 space-y-3">
         <div className="text-xs font-bold text-foreground">
           How ROI, payback, and NPV are computed
         </div>

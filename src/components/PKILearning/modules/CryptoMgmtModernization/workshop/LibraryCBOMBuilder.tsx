@@ -606,7 +606,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             selected bundled sample. Pasted text stays in this mounted module; saved reports do not
             restore pasted source after a reload.
           </p>
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground block mb-2">Sample SBOM</div>
             <FilterDropdown
               items={SAMPLE_SBOMS.map((s) => ({ id: s.id, label: s.filename }))}
@@ -636,7 +636,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             />
           </div>
 
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="font-bold text-sm text-foreground mb-2">CBOM slice</div>
             {parsedSbom.valid && cbomSlice.length > 0 && (
               <p role="status" className="text-xs text-muted-foreground mb-2">
@@ -714,7 +714,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         <td className="p-2">{row.version}</td>
                         <td className="p-2">
                           {isPastEol(row) ? (
-                            <span className="inline-block rounded px-1.5 py-0.5 type-small border bg-status-error/15 text-status-error border-status-error/30">
+                            <span className="inline-block rounded px-1.5 py-0.5 type-chip border bg-status-error/15 text-status-error border-status-error/30">
                               {eolLabel(row)}
                             </span>
                           ) : (
@@ -723,14 +723,14 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         </td>
                         <td className="p-2">
                           <span
-                            className={`inline-block rounded px-1.5 py-0.5 type-small border ${FIPS_COLOR[row.fipsStatus]}`}
+                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[row.fipsStatus]}`}
                           >
                             {FIPS_LABEL[row.fipsStatus]}
                           </span>
                         </td>
                         <td className="p-2">
                           <span
-                            className={`inline-block rounded px-1.5 py-0.5 type-small border ${ESV_COLOR[row.esvStatus]}`}
+                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[row.esvStatus]}`}
                           >
                             {ESV_LABEL[row.esvStatus]}
                           </span>
@@ -801,7 +801,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   <td className="p-2 text-muted-foreground">{lib.eolDate ?? 'active'}</td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-small border ${FIPS_COLOR[lib.fipsStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[lib.fipsStatus]}`}
                     >
                       {FIPS_LABEL[lib.fipsStatus]}
                     </span>
@@ -817,7 +817,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-small border ${ESV_COLOR[lib.esvStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[lib.esvStatus]}`}
                     >
                       {ESV_LABEL[lib.esvStatus]}
                     </span>
@@ -871,7 +871,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-small border ${FIPS_COLOR[h.fipsStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[h.fipsStatus]}`}
                     >
                       L{h.fipsLevel} · {FIPS_LABEL[h.fipsStatus]}
                     </span>
@@ -885,7 +885,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2">
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-small border ${ESV_COLOR[h.esvStatus]}`}
+                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[h.esvStatus]}`}
                     >
                       {ESV_LABEL[h.esvStatus]}
                     </span>
