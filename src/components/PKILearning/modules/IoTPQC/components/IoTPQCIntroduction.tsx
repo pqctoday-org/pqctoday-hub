@@ -52,7 +52,7 @@ function Section({
     <section data-section-id={id} className="glass-panel p-6 scroll-mt-20">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-        <h2 className="text-xl font-bold text-gradient">{title}</h2>
+        <h2 className="type-section-title">{title}</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">{children}</div>
     </section>
