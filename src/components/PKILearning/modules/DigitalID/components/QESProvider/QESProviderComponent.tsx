@@ -320,9 +320,9 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
 
             {step === 'PID_CHECK' && !pidCredential && (
               <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                <h4 className="font-bold flex items-center gap-2">
+                <h3 className="type-block-title text-warning flex items-center gap-2">
                   <Lock className="w-4 h-4" /> Identity Required
-                </h4>
+                </h3>
                 <p className="text-sm mt-1">
                   You must have a valid PID in your wallet to use QES services.
                 </p>
@@ -335,9 +335,9 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
             {step === 'AUTH' && (
               <div className="space-y-4">
                 <div className="bg-warning/5 p-4 rounded border border-warning/30">
-                  <h4 className="font-bold flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <Lock className="w-4 h-4" /> Authorization Required
-                  </h4>
+                  </h3>
                   <p className="text-sm mt-1">
                     Continue the simulated authorization; this does not contact a QTSP.
                   </p>
@@ -366,7 +366,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
             {step === 'COMPLETE' && (
               <div className="bg-success/5 p-6 rounded-lg text-center border border-success/30">
                 <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
-                <h2 className="type-block-title text-success">Sample Signature Checked</h2>
+                <h3 className="type-block-title text-success">Sample Signature Checked</h3>
                 <p className="text-success mt-2">
                   The selected algorithm signed the sample document hash and its signature check
                   passed. This demonstration does not establish legal QES status.
