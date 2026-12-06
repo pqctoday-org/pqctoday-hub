@@ -91,9 +91,10 @@ describe('Hub 4.230/4.232 Gate 1: browser-path parity', () => {
       entries: {},
     })
 
+    const rolePaths = catalogue.rolePaths ?? {}
     for (const role of NICE_WORK_ROLES) {
-      expect(catalogue.rolePaths[role], `rolePaths should include ${role}`).toBeDefined()
-      expect(catalogue.rolePaths[role].first.length).toBeGreaterThan(0)
+      expect(rolePaths[role], `rolePaths should include ${role}`).toBeDefined()
+      expect(rolePaths[role]?.first.length ?? 0).toBeGreaterThan(0)
     }
 
     for (const role of NICE_WORK_ROLES) {
