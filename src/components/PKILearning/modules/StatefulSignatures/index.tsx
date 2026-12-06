@@ -23,7 +23,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The tree drawing is a sketch that shows at most five levels of the tree, and the signature is decoded for display, not verified. Sets above height 15 are marked production-only because key generation takes minutes.',
       withYourTools:
-        'Generate an HSS or LMS key with your own signing tool, sign the same message the page uses, and compare the signature length with the size the Performance Matrix reports, allowing 4 bytes for HSS framing if your tool emits a bare LMS signature.',
+        'Generate an HSS or LMS key with your own signing tool, sign the same message the page uses, and compare the signature length with the size the Performance Matrix reports, allowing 4 B for HSS framing if your tool emits a bare LMS signature.',
     },
   },
   {

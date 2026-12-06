@@ -41,7 +41,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Signing runs in a browser WASM sandbox, which is not a FIPS 140-3 validated module, and the CMS blob has a placeholder signer with no certificate chain, so passing this step does not verify a deployed firmware verifier or production signing pipeline, and validating HSM firmware, certificate chains and target boot-verifier acceptance needs your own hardware. If WASM is not ready, the step falls back to a simulation with no live signatures. The rollback check uses a fictional device’s stored minimum sequence, and the efitools steps are not executed by the Hub and do not establish PQC support in any firmware or tool build.',
       withYourTools:
-        'Sign the same firmware file with ML-DSA-65 in OpenSSL 3.5 or later, then check that the public key is 1,952 bytes and the signature 3,309 bytes, the FIPS 204 sizes.',
+        'Sign the same firmware file with ML-DSA-65 in OpenSSL 3.5 or later, then check that the public key is 1,952 B and the signature 3,309 B, the FIPS 204 sizes.',
     },
   },
   {

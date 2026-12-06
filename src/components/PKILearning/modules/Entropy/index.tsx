@@ -33,7 +33,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The four generators are the only sources, and the health tests are defined for raw noise-source samples, so here they only describe generator output. A buffer that looks random says nothing about whether the seed behind it was unpredictable.',
       withYourTools:
-        "Draw 32 bytes with openssl rand -hex 32, then read the language runtime's documentation for the generator your application calls and check that it draws from the operating system's CSPRNG and not from a seeded general-purpose generator.",
+        "Draw 32 random bytes with openssl rand -hex 32, then read the language runtime's documentation for the generator your application calls and check that it draws from the operating system's CSPRNG and not from a seeded general-purpose generator.",
     },
     title: 'Random Byte Generation',
     description: 'Generate and compare random bytes from Web Crypto API and OpenSSL WASM.',

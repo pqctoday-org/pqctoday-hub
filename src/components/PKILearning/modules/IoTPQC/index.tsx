@@ -75,7 +75,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The size of a root, intermediate and leaf certificate chain for each signature algorithm you pick, with the root not sent, and how compression, C509, raw public keys, a Merkle Tree Certificate proof or resumption change the bytes delivered.',
       limits:
-        'Each certificate is modelled as about 300 bytes of X.509 structure (about 140 for C509) plus exact key and signature sizes, so real certificates with long names and extensions differ. Each delivery mode carries its own caveat, and the landmark-relative Merkle Tree Certificate proof only works if the relying party holds up-to-date landmarks.',
+        'Each certificate is modelled as about 300 B of X.509 structure (about 140 for C509) plus exact key and signature sizes, so real certificates with long names and extensions differ. Each delivery mode carries its own caveat, and the landmark-relative Merkle Tree Certificate proof only works if the relying party holds up-to-date landmarks.',
       withYourTools:
         "Measure the real chain a device receives with openssl x509 -in cert.pem -outform DER | wc -c for each certificate, then compare the total with this step's estimate for the same algorithms.",
     },

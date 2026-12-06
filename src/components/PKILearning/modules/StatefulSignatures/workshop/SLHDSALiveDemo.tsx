@@ -1059,7 +1059,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       <p className="type-small text-muted-foreground">
         <strong>The cost of statefulness elimination:</strong> SLH-DSA (FIPS 205, formerly SPHINCS+)
         signs with a Merkle hypertree whose path proof must be included in full, so signatures run
-        from 7,856 to 49,856 bytes depending on the parameter set, versus 1.3–9.3 KB for LMS. The
+        from 7,856 B to 49,856 B depending on the parameter set, versus 1.3–9.3 KB for LMS. The
         &quot;s&quot; variants optimize for smaller signatures; the &quot;f&quot; variants optimize
         for faster signing at the expense of larger output.
         {!isLive && ' Turn on the browser HSM above for browser-sandbox cryptographic operations.'}
