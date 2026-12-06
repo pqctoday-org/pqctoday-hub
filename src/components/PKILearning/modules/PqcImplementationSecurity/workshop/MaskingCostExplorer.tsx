@@ -170,7 +170,7 @@ export const MaskingCostExplorer: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary shrink-0" />
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="type-block-title">
               {targetProfile.label} — {orderMeta.label}
             </h3>
           </div>

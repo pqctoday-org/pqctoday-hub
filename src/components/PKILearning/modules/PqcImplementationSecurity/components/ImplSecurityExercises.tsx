@@ -175,7 +175,7 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                       {ex.role}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     {ex.icon}
                     <span>{ex.title}</span>
                   </h3>
