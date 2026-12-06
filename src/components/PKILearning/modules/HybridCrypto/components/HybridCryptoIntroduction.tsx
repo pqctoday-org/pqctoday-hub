@@ -999,7 +999,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         {/* Non-separability spectrum */}
-        <div className="glass-panel p-4 space-y-3">
+        <div className="glass-panel-row p-4 space-y-3">
           <h3 className="type-block-title">Non-Separability Spectrum</h3>
           <div className="flex items-center gap-0 text-xs">
             <div className="flex-1 text-center py-2 bg-status-error/10 border border-status-error/20 rounded-l-lg">
@@ -1022,7 +1022,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         {/* Silithium */}
-        <div className="glass-panel p-5 space-y-4">
+        <div className="glass-panel-row p-5 space-y-4">
           <div className="flex items-start gap-3">
             <Fingerprint className="text-primary shrink-0 mt-0.5" size={18} />
             <div>
@@ -1147,7 +1147,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   'A valid signature in one hybrid scheme is replayed in another. Prevented by including both pk_ec and pk_ml in the challenge, tying the sig to both key pairs.',
               },
             ].map(({ name, description }) => (
-              <div key={name} className="glass-panel p-3 space-y-1">
+              <div key={name} className="glass-panel-row p-3 space-y-1">
                 <div className="font-semibold text-foreground">{name}</div>
                 <div className="text-muted-foreground">{description}</div>
               </div>
