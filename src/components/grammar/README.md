@@ -73,7 +73,8 @@ the header — never a generic educational banner. Filters come after.
 expand (`Expander`, one or two lines; tooltips hold glossary definitions only — icon-only buttons
 keep `aria-label`), ② closed section (`ClosedSection` / `AccordionGroup`, sorted by ladder level
 with ties keeping the page's order), ③ the one record viewer (`RecordViewer`). Dialogs confirm
-actions only and never hold content. Raw `<details>` outside the grammar, content dialogs and
+actions only and never hold content; the one exception is the image viewer (`ImageLightbox`), which is the
+one non-confirmation dialog and holds a picture only. Raw `<details>` outside the grammar, content dialogs and
 non-glossary tooltips are ratcheted to zero. On chronological or grouped feeds (such as Changelog),
 keep only the active/latest group open with its inner categories collapsible (primary category open,
 secondary/long categories closed with counts) and start older groups collapsed with date/version,
