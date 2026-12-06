@@ -295,7 +295,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
             <Database size={20} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="type-block-title">
               Source reading references — {maturityRequirements.length} entries from {uniqueSources}{' '}
               sources
             </h3>

@@ -794,9 +794,7 @@ export const HybridTransitionPlanner: React.FC = () => {
       <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
         <GitBranch size={20} className="text-status-info mt-0.5 shrink-0" />
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Hybrid Algorithm Transition Planner
-          </h2>
+          <h2 className="type-section-title">Hybrid Algorithm Transition Planner</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Hub planning worksheet with references to NIST CSWP 39 Section 3.2.4 — Hybrid
             Cryptographic Algorithms. It suggests a target and produces an editable planning draft,
