@@ -85,7 +85,7 @@ export interface NoticeLineProps {
   expanded?: boolean
   /** R-Header: compact one-line text notice without the thick pill banner. */
   compact?: boolean
-  /** Whether the reader can dismiss the notice to reclaim vertical space (default true). */
+  /** Whether the reader can dismiss the notice to reclaim vertical space (default true). Remembered per page; a notice with no key (JSX text without `dismissKey` or `notA`) is not dismissible. */
   dismissible?: boolean
   /** Explicit persistence key in localStorage (defaults to a deterministic key derived from notA / text). */
   dismissKey?: string
@@ -138,9 +138,10 @@ function resolveNoticeDismissKey(
   about: string | undefined,
   text: React.ReactNode
 ): string | null {
-  if (dismissKey) return dismissKey
-  if (typeof text === 'string' && text.trim()) return `text:${text.trim()}`
-  if (notA) return `notA:${about ? `${about}:` : ''}${notA}`
+  const page = typeof window === 'undefined' ? '' : window.location.pathname
+  if (dismissKey) return `${page}|${dismissKey}`
+  if (typeof text === 'string' && text.trim()) return `${page}|text:${text.trim()}`
+  if (notA) return `${page}|notA:${about ? `${about}:` : ''}${notA}`
   return null
 }
 
@@ -197,28 +198,31 @@ export function NoticeLine({
   const resolvedDismissKey = resolveNoticeDismissKey(dismissKey, notA, about, text)
   const [dismissed, setDismissed] = React.useState(
     () =>
-      dismissible &&
-      resolvedDismissKey !== null &&
-      readDismissedNotices().has(resolvedDismissKey)
+      dismissible && resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey)
   )
   React.useEffect(() => {
     if (!dismissible) {
       setDismissed(false)
       return
     }
-    if (resolvedDismissKey !== null) {
-      setDismissed(readDismissedNotices().has(resolvedDismissKey))
-    }
+    setDismissed(resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey))
   }, [dismissible, resolvedDismissKey])
 
   const foldId = React.useId()
   const label = moreLabel ?? 'More ›'
 
-  if (dismissible && dismissed) return null
+  const canDismiss = dismissible && resolvedDismissKey !== null
+  if (canDismiss && dismissed) return null
 
   const handleDismiss = () => {
     if (resolvedDismissKey !== null) {
       persistDismissedNotice(resolvedDismissKey)
+    }
+    // The focused button is about to unmount: hand focus to the main content, not to <body>.
+    const main = typeof document === 'undefined' ? null : document.getElementById('main-content')
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1')
+      main.focus({ preventScroll: true })
     }
     setDismissed(true)
   }
@@ -227,7 +231,7 @@ export function NoticeLine({
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
       <div
         className={cn(
-          'flex items-center gap-2',
+          'flex items-center gap-2 max-md:flex-wrap',
           compact
             ? 'min-h-[24px] py-0.5'
             : 'min-h-[32px] rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]'
@@ -236,7 +240,7 @@ export function NoticeLine({
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
           ⓘ
         </span>
-        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2 max-md:min-w-[12rem]">
           {text ?? (
             <>
               About this content: educational — {about ? `${about}, ` : ''}not {notA}.
@@ -274,7 +278,7 @@ export function NoticeLine({
             </button>
           ))}
         {actions}
-        {dismissible && (
+        {canDismiss && (
           // eslint-disable-next-line no-restricted-syntax -- a slim band holds an inline dismiss icon button, which Button's 36 px pill cannot be
           <button
             type="button"

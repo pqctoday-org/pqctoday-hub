@@ -320,6 +320,11 @@ export function PageTabBar({
       ro?.disconnect()
     }
   }, [updateScrollCue, visible.length])
+  // Labels, counts and late fonts change scrollWidth without resizing the bar.
+  const tabsSignature = visible.map((t) => `${t.label}|${t.count ?? ''}|${t.note ?? ''}`).join('\n')
+  React.useEffect(() => {
+    updateScrollCue()
+  }, [tabsSignature, updateScrollCue])
   const move = (to: number) => {
     const t = visible[(to + visible.length) % visible.length]
     rememberTabMove({ label, slug: t.slug })
@@ -348,13 +353,13 @@ export function PageTabBar({
     updateScrollCue()
   }, [value, updateScrollCue])
   return (
-    <div className="relative">
+    <div className={cn('relative', className)}>
       <div
         ref={listRef}
         role="tablist"
         aria-label={label}
         data-page-part="C"
-        className={cn('flex gap-0.5 overflow-x-auto border-b border-border', className)}
+        className="flex gap-0.5 overflow-x-auto border-b border-border"
       >
         {visible.map((t, i) => {
           const selected = t.slug === value
@@ -389,7 +394,9 @@ export function PageTabBar({
             >
               {t.label}
               {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
-              {t.note && <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>}
+              {t.note && (
+                <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>
+              )}
               {t.dot && (
                 <span
                   aria-hidden="true"
@@ -405,7 +412,7 @@ export function PageTabBar({
         <span
           aria-hidden="true"
           data-tab-scroll-fade
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background via-background/80 to-transparent"
+          className="pointer-events-none absolute top-0 bottom-px right-0 w-8 bg-gradient-to-l from-background via-background/80 to-transparent"
         />
       )}
     </div>

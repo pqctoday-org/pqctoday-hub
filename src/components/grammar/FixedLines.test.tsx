@@ -89,9 +89,7 @@ describe('fixed lines', () => {
     ).toBeInTheDocument()
   })
   it('notice line supports explicit dismissKey and dismissible={false}', () => {
-    const { unmount } = render(
-      <NoticeLine text="Custom note." dismissKey="custom-key-1" />
-    )
+    const { unmount } = render(<NoticeLine text="Custom note." dismissKey="custom-key-1" />)
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
     expect(screen.queryByText('Custom note.')).toBeNull()
     unmount()
@@ -102,6 +100,30 @@ describe('fixed lines', () => {
     render(<NoticeLine text="Pinned note." dismissible={false} />)
     expect(screen.getByText('Pinned note.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
+  })
+  it('notice line dismissal is per page, keyless notices are not dismissible, focus goes to main', () => {
+    window.history.pushState({}, '', '/business/tools/program-charter')
+    const main = document.createElement('div')
+    main.id = 'main-content'
+    document.body.appendChild(main)
+    const { unmount } = render(<NoticeLine notA="a compliance verdict" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    expect(screen.queryByText(/not a compliance verdict\./)).toBeNull()
+    expect(document.activeElement).toBe(main)
+    unmount()
+
+    // The same notice on another tool's page is still shown.
+    window.history.pushState({}, '', '/business/tools/skills-team-plan')
+    const view = render(<NoticeLine notA="a compliance verdict" />)
+    expect(screen.getByText(/not a compliance verdict\./)).toBeInTheDocument()
+    view.unmount()
+
+    // A JSX notice with no key cannot be remembered, so it offers no dismiss button.
+    render(<NoticeLine text={<span>Rich note.</span>} />)
+    expect(screen.getByText('Rich note.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
+    main.remove()
+    window.history.pushState({}, '', '/')
   })
   it('empty state: No x yet, why, one action', () => {
     const onClick = vi.fn()
