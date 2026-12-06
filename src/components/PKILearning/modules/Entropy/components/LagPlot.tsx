@@ -60,7 +60,7 @@ const LagPlotInner: React.FC<LagPlotProps> = ({ data, size = 200, hideLagSelecto
                 key={k}
                 variant={lag === k ? 'secondary' : 'ghost'}
                 size="sm"
-                className="h-7 min-w-0 px-1 text-[10px]"
+                className="h-7 min-w-0 px-1 type-small"
                 onClick={() => setLag(k)}
               >
                 k={k}
@@ -193,7 +193,7 @@ const LagPlotInner: React.FC<LagPlotProps> = ({ data, size = 200, hideLagSelecto
       </div>
 
       {/* Caption */}
-      <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
+      <p className="type-small text-muted-foreground text-center leading-relaxed">
         Random data fills the square uniformly. Patterns create lines, clusters, or voids.
       </p>
     </div>

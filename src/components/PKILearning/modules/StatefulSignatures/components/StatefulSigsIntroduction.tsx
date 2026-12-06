@@ -149,16 +149,16 @@ const Step1WhyAndMerkle: React.FC = () => (
               <div className="text-muted-foreground text-xs">&darr;</div>
               {/* Level 2 */}
               <div className="flex justify-center gap-4">
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(0)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(1)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(2)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(3)
                 </div>
               </div>
@@ -169,7 +169,7 @@ const Step1WhyAndMerkle: React.FC = () => (
                   (label, i) => (
                     <div
                       key={label}
-                      className={`px-2 py-1 rounded text-[10px] font-bold border ${
+                      className={`px-2 py-1 rounded type-small font-bold border ${
                         i === 0
                           ? 'bg-success/10 text-success border-success/30'
                           : 'bg-muted/50 text-muted-foreground border-border'
@@ -180,7 +180,7 @@ const Step1WhyAndMerkle: React.FC = () => (
                   )
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Green = next available OTS key. Each leaf can only be used ONCE.
               </p>
             </div>
@@ -215,7 +215,7 @@ const Step1WhyAndMerkle: React.FC = () => (
               of times based on the message digest &mdash; revealing an intermediate chain value.
               The public key is the <em>fully hashed</em> end of each chain.
             </p>
-            <div className="space-y-1 text-[10px] font-mono">
+            <div className="space-y-1 type-code font-mono">
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">sk</span>
                 <span className="text-muted-foreground">&rarr;</span>

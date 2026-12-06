@@ -521,7 +521,7 @@ export const TLSBasicsModule: React.FC = () => {
                           {line}
                         </p>
                       ))}
-                      <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/30">
+                      <p className="type-small text-muted-foreground pt-1 border-t border-border/30">
                         Real output from SoftHSM3 WASM · PKCS#11 v3.2
                       </p>
                     </div>

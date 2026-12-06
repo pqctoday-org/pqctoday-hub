@@ -109,7 +109,7 @@ export const ProviderCapabilityMatrix: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-muted text-foreground">
+                    <span className="type-chip px-2 py-0.5 rounded bg-muted text-foreground">
                       {row.providerLabel}
                     </span>
                     <span className="text-xs text-muted-foreground">{row.layerLabel}</span>
@@ -139,7 +139,7 @@ export const ProviderCapabilityMatrix: React.FC = () => {
                     <Terminal size={13} className="text-primary" />
                     <span>Production Verification Command</span>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px] text-foreground/90 bg-background/60 p-2 rounded border border-border/60">
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono type-code text-foreground/90 bg-background/60 p-2 rounded border border-border/60">
                     {row.verificationCommand}
                   </pre>
                 </div>

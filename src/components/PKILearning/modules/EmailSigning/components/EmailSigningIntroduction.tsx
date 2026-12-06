@@ -157,7 +157,7 @@ const Step1SmimeCmsKem: React.FC = () => (
                   Store encryptedKey in KeyTransRecipientInfo
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 The CEK is directly encrypted &mdash; vulnerable to{' '}
                 <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>.
               </p>
@@ -183,7 +183,7 @@ const Step1SmimeCmsKem: React.FC = () => (
                   <InlineTooltip term="KEMRecipientInfo">KEMRecipientInfo</InlineTooltip>
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 No direct encryption of CEK &mdash; quantum-resistant shared secret derivation.
               </p>
             </div>

@@ -357,7 +357,7 @@ const LibRef = ({ id, label }: { id: string; label: string }) => (
     href={`/library?ref=${id}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+    className="inline-flex items-center gap-1 px-2 py-0.5 rounded type-code font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
   >
     <BookOpen size={9} />
     {label}
@@ -1513,7 +1513,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 )}
               </Button>
               {keysGenerated && (
-                <span className="text-[11px] text-status-success font-semibold">
+                <span className="type-small text-status-success font-semibold">
                   ✓ {classicalAlgo} + {pqcAlgo} keys generated via C_GenerateKeyPair
                 </span>
               )}
@@ -1644,7 +1644,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   )}
                 </Button>
                 {signaturesReady && (
-                  <span className="text-[11px] text-status-success font-semibold">
+                  <span className="type-small text-status-success font-semibold">
                     ✓ Both signatures produced + CMS envelopes built
                   </span>
                 )}
@@ -1667,7 +1667,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             <div className="space-y-1">
               <div className="flex gap-2">
                 <span className="text-muted-foreground shrink-0 w-20">Content:</span>
-                <span className="font-mono text-foreground break-all text-[10px]">
+                <span className="font-mono text-foreground break-all type-code">
                   {contentToSign.length > 90 ? `${contentToSign.slice(0, 90)}…` : contentToSign}
                 </span>
               </div>
@@ -1675,36 +1675,36 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-border/50">
               {/* Classical formatting */}
               <div className="space-y-0.5">
-                <div className="text-[10px] font-semibold text-status-error">{classicalAlgo}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small font-semibold text-status-error">{classicalAlgo}</div>
+                <div className="type-small text-muted-foreground">
                   Mechanism: <span className="font-mono text-foreground">{classicalMechName}</span>
                 </div>
                 {classicalAlgo.startsWith('RSA') ? (
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Flow: <span className="font-mono">SHA-{hashAlgo.split('-')[1]}(msg)</span> →{' '}
                     <span className="font-mono">DigestInfo</span> → RSA-sign
-                    <span className="ml-1 text-[9px]">(PKCS#1 v1.5, RFC 8017 §9.2)</span>
+                    <span className="ml-1 type-small">(PKCS#1 v1.5, RFC 8017 §9.2)</span>
                   </div>
                 ) : (
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Flow: <span className="font-mono">SHA-{hashAlgo.split('-')[1]}(msg)</span> →
                     ECDSA-sign → <span className="font-mono">DER(r, s)</span>
-                    <span className="ml-1 text-[9px]">(ANSI X9.62, FIPS 186-5)</span>
+                    <span className="ml-1 type-small">(ANSI X9.62, FIPS 186-5)</span>
                   </div>
                 )}
               </div>
               {/* PQC formatting */}
               <div className="space-y-0.5">
-                <div className="text-[10px] font-semibold text-primary">{pqcAlgo}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small font-semibold text-primary">{pqcAlgo}</div>
+                <div className="type-small text-muted-foreground">
                   Mechanism: <span className="font-mono text-foreground">C_SignMessage (pure)</span>
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small text-muted-foreground">
                   Flow: raw msg →{' '}
                   <span className="font-mono">
                     {pqcAlgo.startsWith('ML-DSA') ? 'SHAKE-256 / SHAKE-128' : 'SHA-256'} internal
                   </span>
-                  <span className="ml-1 text-[9px]">
+                  <span className="ml-1 type-small">
                     (no pre-hash, {pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'})
                   </span>
                 </div>
@@ -1733,14 +1733,14 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
-              <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
+              <p className="type-small text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
             {/* PQC */}
             <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-2">
               <div className="text-xs font-bold text-primary">
                 {pqcAlgo} — Pure mode
-                <span className="ml-1 text-[9px] font-normal text-muted-foreground">
+                <span className="ml-1 type-small font-normal text-muted-foreground">
                   ({pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'})
                 </span>
               </div>
@@ -1758,7 +1758,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'}
               </p>
             </div>
@@ -1787,13 +1787,13 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               {classicalCmsDer && (
                 <div className="bg-muted/40 rounded p-3 border border-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-status-error">
+                    <span className="type-small font-semibold text-status-error">
                       {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-[10px] gap-1 px-2"
+                      className="h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(classicalCmsDer, 'classical-signed.p7s')}
                     >
                       <Download size={10} /> classical-signed.p7s
@@ -1809,13 +1809,13 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               {pqcCmsDer && (
                 <div className="bg-primary/5 rounded p-3 border border-primary/20 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-primary">
+                    <span className="type-small font-semibold text-primary">
                       {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-[10px] gap-1 px-2"
+                      className="h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(pqcCmsDer, 'pqc-signed.p7s')}
                     >
                       <Download size={10} /> pqc-signed.p7s
@@ -1828,7 +1828,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   />
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 ContentInfo → SignedData (RFC 5652) · Pure ML-DSA/SLH-DSA mandated by RFC 9882/9814
                 · In production: add X.509 certificate to certificates field
               </p>
@@ -1947,7 +1947,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               {isLive && (
                 <TamperTest changed={tamperChanged} result={tamperResult?.classical ?? null} />
               )}
-              <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
+              <p className="type-small text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
             {/* PQC */}
@@ -1976,7 +1976,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <Verdict word={pqcVerified ? 'Valid' : 'Invalid'} detail="Signature verification" />
               )}
               {isLive && <TamperTest changed={tamperChanged} result={tamperResult?.pqc ?? null} />}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'} · Pure mode
               </p>
             </div>
@@ -2213,7 +2213,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     &nbsp;&nbsp;-days 3650 -sha256
                   </span>
                   <br />
-                  <span className="text-[10px]">
+                  <span className="type-small">
                     (ML-DSA AlgorithmIdentifier:{' '}
                     <span className="font-mono">
                       {pqcAlgo === 'SLH-DSA-SHA2-128S'

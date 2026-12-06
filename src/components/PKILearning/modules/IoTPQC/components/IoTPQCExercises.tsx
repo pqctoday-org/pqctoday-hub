@@ -145,7 +145,7 @@ export const IoTPQCExercises: React.FC<IoTPQCExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
+                  <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
                     {scenario.badge}
                   </span>
                 </div>

@@ -200,21 +200,17 @@ function GapDetailPanel({
         {detail.description && <p className="text-sm text-foreground">{detail.description}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">
               Enforcement Body
             </span>
             <span className="text-foreground">{detail.enforcementBody || '—'}</span>
           </div>
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-              Deadline
-            </span>
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">Deadline</span>
             <span className="text-foreground font-mono">{detail.deadlineText}</span>
           </div>
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-              Binding status
-            </span>
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">Binding status</span>
             {detail.bindingStatus ? (
               <BindingForcePill value={detail.bindingStatus} />
             ) : (
@@ -223,7 +219,7 @@ function GapDetailPanel({
           </div>
           {detail.libraryRefs.length > 0 && (
             <div>
-              <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
+              <span className="type-eyebrow block text-muted-foreground mb-0.5">
                 Related Standards
               </span>
               <span className="text-foreground">{detail.libraryRefs.join(', ')}</span>
@@ -261,23 +257,17 @@ function GapDetailPanel({
       )}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Organization
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Organization</span>
           <span className="text-foreground">{detail.bodyFullName}</span>
         </div>
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Period
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Period</span>
           <span className="text-foreground font-mono">
             {detail.startYear}–{detail.endYear}
           </span>
         </div>
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Phase
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Phase</span>
           <span className="text-foreground">{detail.phaseTitle}</span>
         </div>
       </div>
@@ -1086,7 +1076,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-sm font-mono text-primary">{item.deadlineYear}</span>
                         <span
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                          className={`type-small font-bold uppercase px-2 py-0.5 rounded ${
                             item.status === 'unknown'
                               ? 'bg-muted text-muted-foreground'
                               : item.status === 'at-risk'

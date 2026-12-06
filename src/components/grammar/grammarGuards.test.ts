@@ -25,6 +25,8 @@ import {
   sourceFiles,
   textGradientHeadingFindings,
   workshopStepWithoutFrameFindings,
+  pixelTextSizeFindings,
+  handEyebrowFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -41,6 +43,8 @@ type Baseline = {
   boldHeadingText?: Record<string, number>
   headingsWithoutTypeStyle?: Record<string, number>
   workshopStepsWithoutFrame?: Record<string, number>
+  pixelTextSizes?: Record<string, number>
+  handEyebrows?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -71,6 +75,8 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     const boldHeadingText: Record<string, number> = {}
     const headingsWithoutTypeStyle: Record<string, number> = {}
     const workshopStepsWithoutFrame: Record<string, number> = {}
+    const pixelTextSizes: Record<string, number> = {}
+    const handEyebrows: Record<string, number> = {}
     for (const f of outsideFiles) {
       const c = colourFindings(f)
       const h = headingSizeFindings(f)
@@ -84,6 +90,8 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       const b = boldHeadingTextFindings(f)
       const w = headingWithoutTypeStyleFindings(f)
       const fr = workshopStepWithoutFrameFindings(f)
+      const px = pixelTextSizeFindings(f)
+      const eb = handEyebrowFindings(f)
       if (c.length) colours[c[0].file] = c.length
       if (h.length) headings[h[0].file] = h.length
       if (d.length) rawDetails[d[0].file] = d.length
@@ -96,6 +104,8 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       if (b.length) boldHeadingText[b[0].file] = b.length
       if (w.length) headingsWithoutTypeStyle[w[0].file] = w.length
       if (fr.length) workshopStepsWithoutFrame[fr[0].file] = fr.length
+      if (px.length) pixelTextSizes[px[0].file] = px.length
+      if (eb.length) handEyebrows[eb[0].file] = eb.length
     }
     if (process.env.UPDATE_GRAMMAR_BASELINE) {
       fs.writeFileSync(
@@ -114,6 +124,8 @@ describe('(a) no hard-coded colours or heading sizes', () => {
             boldHeadingText,
             headingsWithoutTypeStyle,
             workshopStepsWithoutFrame,
+            pixelTextSizes,
+            handEyebrows,
           },
           null,
           2
@@ -201,6 +213,21 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         over(workshopStepsWithoutFrame, base.workshopStepsWithoutFrame),
         'a Learn workshop step without its learning frame added: give the WorkshopPart a frame (R-Frame)'
       ).toEqual([])
+    }
+    for (const [key, now, why] of [
+      [
+        'pixelTextSizes',
+        pixelTextSizes,
+        'a fixed pixel text size added: use a type style (SVG drawing labels are exempt)',
+      ],
+      [
+        'handEyebrows',
+        handEyebrows,
+        'a hand-made eyebrow (uppercase + tracking) added: use type-eyebrow or type-chip',
+      ],
+    ] as const) {
+      expect(base[key], `the ${key} ratchet must stay in the baseline`).toBeDefined()
+      expect(over(now, base[key] ?? {}), why).toEqual([])
     }
   })
 

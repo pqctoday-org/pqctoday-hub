@@ -139,7 +139,7 @@ export const SizeComparison: React.FC = () => {
                   {formatBatchSize(cfg.batch)} certs
                 </span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border ${
+                  className={`type-small px-2 py-0.5 rounded border ${
                     cfg.accent === 'success'
                       ? 'bg-success/10 text-success border-success/30'
                       : 'bg-primary/10 text-primary border-primary/30'
@@ -167,7 +167,7 @@ export const SizeComparison: React.FC = () => {
                   key={mark.exp}
                   onClick={() => cfg.setExponent(mark.exp)}
                   variant="link"
-                  className={`whitespace-normal text-[9px] h-auto p-0 text-left transition-colors ${
+                  className={`whitespace-normal type-small h-auto p-0 text-left transition-colors ${
                     cfg.exponent === mark.exp
                       ? 'text-primary font-bold'
                       : 'text-muted-foreground hover:text-foreground'
@@ -197,7 +197,7 @@ export const SizeComparison: React.FC = () => {
               }`}
             >
               {a.shortName}
-              <span className="ml-1 text-[10px]">({formatBytes(a.signatureBytes)} sig)</span>
+              <span className="ml-1 type-small">({formatBytes(a.signatureBytes)} sig)</span>
             </Button>
           ))}
         </div>
@@ -237,7 +237,7 @@ export const SizeComparison: React.FC = () => {
         {/* Standalone MTC */}
         <div className="bg-success/5 rounded-lg p-4 border border-success/20">
           <h4 className="type-block-title text-success mb-3">Standalone MTC</h4>
-          <p className="text-[10px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             Carries {STANDALONE_COSIGNATURE_COUNT} CA cosignature (the minimum; the draft leaves the
             number to relying-party policy) — works without predistributed state.
           </p>
@@ -271,9 +271,9 @@ export const SizeComparison: React.FC = () => {
         <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
           <h4 className="type-block-title mb-3">
             Landmark MTC{' '}
-            <span className="text-[10px] font-normal text-success">(no cosignatures)</span>
+            <span className="type-small font-normal text-success">(no cosignatures)</span>
           </h4>
-          <p className="text-[10px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             Client pre-syncs the trusted subtree, so the certificate carries no cosignatures. The
             server still sends its key and CertificateVerify signature.
           </p>
@@ -344,50 +344,50 @@ export const SizeComparison: React.FC = () => {
                     {a.shortName}
                   </span>
                   <div className="flex items-center gap-3">
-                    <span className="text-success font-bold text-[10px]">
+                    <span className="text-success font-bold type-small">
                       Standalone {describeSizeChange(b.reductionPercent).text}
                     </span>
-                    <span className="text-primary font-bold text-[10px]">
+                    <span className="text-primary font-bold type-small">
                       Landmark {describeSizeChange(b.landmarkReductionPercent).text}
                     </span>
                   </div>
                 </div>
                 {/* Traditional bar */}
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">Trad.</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">Trad.</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-destructive/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.traditionalTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.traditionalTotal)}
                   </span>
                 </div>
                 {/* Standalone MTC bar */}
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">MTC</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">MTC</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-success/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.mtcTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.mtcTotal)}
                   </span>
                 </div>
                 {/* Landmark MTC bar */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">Landmark</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">Landmark</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-primary/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.mtcLandmarkTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.mtcLandmarkTotal)}
                   </span>
                 </div>
@@ -447,7 +447,7 @@ export const SizeComparison: React.FC = () => {
                   <td className="py-2 pr-3 font-medium text-foreground">{a.shortName}</td>
                   <td className="py-2 px-2">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded ${
+                      className={`type-small px-1.5 py-0.5 rounded ${
                         a.category === 'classical'
                           ? 'bg-primary/20 text-primary'
                           : a.category === 'pqc-lattice'

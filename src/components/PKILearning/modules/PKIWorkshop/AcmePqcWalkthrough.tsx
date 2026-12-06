@@ -164,7 +164,7 @@ export function AcmePqcWalkthrough() {
           return (
             <div key={step.id} className="flex items-center gap-1 shrink-0">
               <div
-                className={`flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold border transition-colors ${
+                className={`flex items-center justify-center w-6 h-6 rounded-full type-small font-bold border transition-colors ${
                   st === 'done'
                     ? 'bg-primary/20 text-primary border-primary/40'
                     : st === 'active'
@@ -189,7 +189,7 @@ export function AcmePqcWalkthrough() {
           <div className="glass-panel p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 className="type-section-title">{currentStep.title}</h2>
-              <span className="text-[10px] font-mono text-muted-foreground shrink-0 mt-0.5">
+              <span className="type-code font-mono text-muted-foreground shrink-0 mt-0.5">
                 {currentStep.rfc}
               </span>
             </div>
@@ -239,7 +239,7 @@ export function AcmePqcWalkthrough() {
             {/* Mock request */}
             {currentStep.mockRequest && (
               <div className="mb-3">
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                   HTTP Request (simulated)
                 </p>
                 <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed">
@@ -258,7 +258,7 @@ export function AcmePqcWalkthrough() {
             {/* Mock response */}
             {currentStep.mockResponse && (
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                   HTTP Response (simulated)
                 </p>
                 <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed">
@@ -287,7 +287,7 @@ export function AcmePqcWalkthrough() {
                 )}
                 {state.csrPem && (
                   <div>
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                    <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                       Sample CSR — self-signature verified; public key matched
                     </p>
                     <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed max-h-32 overflow-y-auto">
@@ -317,7 +317,7 @@ export function AcmePqcWalkthrough() {
                         </Button>
                       )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground mt-2">
+                    <p className="type-small text-muted-foreground mt-2">
                       The CSR signature was checked and its embedded public key matches this run’s
                       exported SPKI. These public sample artifacts do not establish domain control,
                       CA acceptance or a deployed certificate. No private key is downloaded.

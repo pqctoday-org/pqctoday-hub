@@ -94,33 +94,33 @@ export const PackageSigning: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Name</div>
+            <div className="type-small text-muted-foreground">Name</div>
             <div className="text-sm font-mono text-foreground">{MOCK_RPM_PACKAGE.name}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Version</div>
+            <div className="type-small text-muted-foreground">Version</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_RPM_PACKAGE.version}-{MOCK_RPM_PACKAGE.release}
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Architecture</div>
+            <div className="type-small text-muted-foreground">Architecture</div>
             <div className="text-sm font-mono text-foreground">{MOCK_RPM_PACKAGE.arch}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Size</div>
+            <div className="type-small text-muted-foreground">Size</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_RPM_PACKAGE.sizeKB.toLocaleString()} KB
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1">Files</div>
+          <div className="type-small font-bold text-muted-foreground mb-1">Files</div>
           <div className="bg-background rounded p-2 border border-border">
             {MOCK_RPM_PACKAGE.files.map((file) => (
               <div key={file} className="flex items-center gap-2 py-0.5">
                 <FileText size={10} className="text-muted-foreground shrink-0" />
-                <span className="font-mono text-[11px] text-foreground">{file}</span>
+                <span className="font-mono type-code text-foreground">{file}</span>
               </div>
             ))}
           </div>
@@ -150,7 +150,7 @@ export const PackageSigning: React.FC = () => {
               }`}
             >
               <div>{mode.label}</div>
-              <div className="text-[10px]">{mode.algorithm}</div>
+              <div className="type-small">{mode.algorithm}</div>
             </Button>
           ))}
         </div>
@@ -264,7 +264,7 @@ export const PackageSigning: React.FC = () => {
               <div className="text-xs font-bold text-foreground mb-2">
                 RPM Signature Header Structure
               </div>
-              <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
+              <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
                   # rpm --query --qf &apos;%&#123;SIGPGP&#125;\n&apos;
                 </div>
@@ -281,7 +281,7 @@ export const PackageSigning: React.FC = () => {
                 <div>
                   <span className="text-primary">Signature:</span>
                 </div>
-                <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                <div className="ml-4 type-small text-muted-foreground break-all">
                   {signingResult.headerHex.slice(0, 128)}...
                 </div>
                 {selectedMode === 'hybrid' && (
@@ -307,7 +307,7 @@ export const PackageSigning: React.FC = () => {
               <CheckCircle size={16} className="text-success" />
               <span className="text-sm font-bold text-success">Verification Passed</span>
             </div>
-            <div className="font-mono text-[11px] text-foreground space-y-1">
+            <div className="font-mono type-code text-foreground space-y-1">
               <div className="text-muted-foreground">
                 $ rpm --checksig {MOCK_RPM_PACKAGE.name}-{MOCK_RPM_PACKAGE.version}-
                 {MOCK_RPM_PACKAGE.release}.{MOCK_RPM_PACKAGE.arch}.rpm
@@ -344,7 +344,7 @@ export const PackageSigning: React.FC = () => {
                   <td className="p-2 font-medium text-foreground">
                     {mode.label}
                     {mode.id === selectedMode && (
-                      <span className="ml-2 text-[10px] text-primary font-bold">(selected)</span>
+                      <span className="ml-2 type-small text-primary font-bold">(selected)</span>
                     )}
                   </td>
                   <td className="p-2 font-mono text-xs text-foreground">{mode.algorithm}</td>

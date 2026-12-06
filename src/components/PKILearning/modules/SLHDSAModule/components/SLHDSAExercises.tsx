@@ -101,7 +101,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <h3 className="type-block-title">{scenario.title}</h3>
               <span
-                className={`text-[11px] font-medium px-2 py-0.5 rounded border ${scenario.badgeColor}`}
+                className={`type-small font-medium px-2 py-0.5 rounded border ${scenario.badgeColor}`}
               >
                 {scenario.badge}
               </span>

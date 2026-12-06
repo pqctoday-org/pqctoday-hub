@@ -228,7 +228,7 @@ export const CMSSigningDemo: React.FC = () => {
         <div className="bg-background rounded-lg p-3 border border-border max-h-96 overflow-y-auto">
           <ASN1TreeNode node={CMS_SIGNED_DATA_STRUCTURE} activeStep={activeStep} />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Click to expand/collapse nodes. Highlighted fields correspond to the active step.
         </p>
       </div>

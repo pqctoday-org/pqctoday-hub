@@ -197,7 +197,7 @@ export const ModuleTable = ({
                         className="text-secondary shrink-0"
                         aria-hidden="true"
                       />
-                      <span className="text-xs font-mono uppercase tracking-widest text-secondary whitespace-nowrap shrink-0">
+                      <span className="type-eyebrow font-mono text-secondary whitespace-nowrap shrink-0">
                         Quiz Checkpoint
                       </span>
                       <span className="text-sm font-semibold text-foreground group-hover:text-secondary transition-colors flex-1 min-w-0 truncate">
@@ -248,7 +248,7 @@ export const ModuleTable = ({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-foreground">{module.title}</span>
                     {isRelevant && (
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 rounded px-1 py-0.5">
+                      <span className="type-chip font-mono text-primary border border-primary/30 rounded px-1 py-0.5">
                         Relevant
                       </span>
                     )}
@@ -257,12 +257,7 @@ export const ModuleTable = ({
 
                 {/* Path */}
                 <td className="py-3 px-4 hidden md:table-cell">
-                  <span
-                    className={clsx(
-                      'text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded',
-                      trackColorClass
-                    )}
-                  >
+                  <span className={clsx('type-chip px-2 py-0.5 rounded', trackColorClass)}>
                     {track}
                   </span>
                 </td>
@@ -272,7 +267,7 @@ export const ModuleTable = ({
                   {module.difficulty ? (
                     <span
                       className={clsx(
-                        'text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded',
+                        'type-chip px-1.5 py-0.5 rounded',
                         module.difficulty === 'beginner'
                           ? 'bg-status-success/15 text-status-success'
                           : module.difficulty === 'intermediate'

@@ -483,21 +483,15 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <p className="mt-1 text-sm text-muted-foreground">{rail.description}</p>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Protected today by
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Protected today by</dt>
                   <dd className="mt-0.5 text-foreground">{rail.classical}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Data lifetime
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Data lifetime</dt>
                   <dd className="mt-0.5 text-foreground">{rail.dataLifetime}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    PQC posture
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">PQC posture</dt>
                   <dd className="mt-0.5 text-foreground">{rail.pqcPosture}</dd>
                 </div>
               </dl>

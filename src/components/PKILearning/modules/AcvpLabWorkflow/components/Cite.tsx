@@ -18,7 +18,7 @@ export const Cite: React.FC<CiteProps> = ({ s, at }) => {
   const src: ModuleSource = SOURCES[s]
   const label = at ? `${src.short} ${at}` : src.short
   return (
-    <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+    <span className="whitespace-nowrap type-small text-muted-foreground">
       [
       <a
         href={src.url}

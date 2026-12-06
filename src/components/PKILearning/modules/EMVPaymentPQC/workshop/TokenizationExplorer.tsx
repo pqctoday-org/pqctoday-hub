@@ -205,19 +205,15 @@ export const TokenizationExplorer: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-              Secure Element
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Secure Element</div>
             <p className="text-xs text-foreground">{selectedWallet.secureElement}</p>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-              Token Protocol
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Token Protocol</div>
             <p className="text-xs text-foreground">{selectedWallet.tokenProtocol}</p>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+            <div className="type-eyebrow text-muted-foreground mb-1">
               <span className="inline-flex items-center gap-1">
                 <Fingerprint size={10} className="text-muted-foreground" />
                 Biometric Auth
@@ -227,7 +223,7 @@ export const TokenizationExplorer: React.FC = () => {
               {selectedWallet.biometricAuth.map((method) => (
                 <span
                   key={method}
-                  className="text-[10px] bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+                  className="type-small bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
                 >
                   {method}
                 </span>
@@ -235,7 +231,7 @@ export const TokenizationExplorer: React.FC = () => {
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+            <div className="type-eyebrow text-muted-foreground mb-1">
               <span className="inline-flex items-center gap-1">
                 <Lock size={10} className="text-muted-foreground" />
                 Crypto Capabilities
@@ -243,7 +239,7 @@ export const TokenizationExplorer: React.FC = () => {
             </div>
             <ul className="space-y-0.5">
               {selectedWallet.cryptoCapabilities.map((cap) => (
-                <li key={cap} className="text-[10px] text-foreground">
+                <li key={cap} className="type-small text-foreground">
                   {cap}
                 </li>
               ))}
@@ -252,9 +248,7 @@ export const TokenizationExplorer: React.FC = () => {
         </div>
 
         <div className="mt-3 pt-3 border-t border-border">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-            PQC Status
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-1">PQC Status</div>
           <p className="text-xs text-foreground">{selectedWallet.pqcStatus}</p>
         </div>
       </div>
@@ -265,19 +259,19 @@ export const TokenizationExplorer: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat">{totalSteps}</div>
-            <div className="text-[10px] text-muted-foreground">Total Steps</div>
+            <div className="type-small text-muted-foreground">Total Steps</div>
           </div>
           <div className="text-center p-3 bg-status-error/10 rounded-lg border border-status-error/30">
             <div className="type-stat text-status-error">{vulnerableCount}</div>
-            <div className="text-[10px] text-muted-foreground">Classical public-key exposure</div>
+            <div className="type-small text-muted-foreground">Classical public-key exposure</div>
           </div>
           <div className="text-center p-3 bg-status-success/10 rounded-lg border border-status-success/30">
             <div className="type-stat text-status-success">{symmetricCount}</div>
-            <div className="text-[10px] text-muted-foreground">Symmetric-only in this sample</div>
+            <div className="type-small text-muted-foreground">Symmetric-only in this sample</div>
           </div>
           <div className="text-center p-3 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat">{unknownCount}</div>
-            <div className="text-[10px] text-muted-foreground">Not assessed</div>
+            <div className="type-small text-muted-foreground">Not assessed</div>
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
@@ -288,9 +282,7 @@ export const TokenizationExplorer: React.FC = () => {
         </p>
 
         <div className="mt-3 bg-muted/20 rounded-lg p-3 border border-border">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-            PQC Replacement Overview
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-1">PQC Replacement Overview</div>
           <p className="text-xs text-muted-foreground mb-2">
             Conceptual replacements address the named component only. Changing key exchange alone
             leaves classical certificate, request-signature or attestation authentication to assess.
@@ -339,32 +331,32 @@ function ProvisioningStepCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-muted-foreground w-5 text-center">
+          <span className="type-code font-mono font-bold text-muted-foreground w-5 text-center">
             {index + 1}
           </span>
           <span className="text-sm font-bold text-foreground">{step.label}</span>
         </div>
         {step.quantumVulnerable ? (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+          <span className="inline-flex items-center gap-1 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
             <ShieldAlert size={10} />
             Classical public-key exposure
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
+          <span className="inline-flex items-center gap-1 type-small font-bold rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
             {assessment === 'not-assessed' ? <CircleHelp size={10} /> : <ShieldCheck size={10} />}
             {assessment === 'not-assessed' ? 'Not assessed' : 'Symmetric-only in this sample'}
           </span>
         )}
       </div>
 
-      <div className="text-[10px] text-primary font-medium mb-1">{step.actor}</div>
+      <div className="type-small text-primary font-medium mb-1">{step.actor}</div>
       <p className="text-xs text-muted-foreground mb-2">{step.description}</p>
 
       <div className="flex flex-wrap gap-1 mb-1">
         {step.cryptoUsed.map((crypto) => (
           <span
             key={crypto}
-            className="text-[10px] font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+            className="type-code font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
           >
             {crypto}
           </span>
@@ -377,7 +369,7 @@ function ProvisioningStepCard({
         ))}
       </ul>
       {step.quantumVulnerable && step.pqcReplacement && (
-        <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-status-success">
+        <div className="mt-1.5 flex items-center gap-1.5 type-small text-status-success">
           <ShieldCheck size={10} className="shrink-0" />
           <span className="font-medium">PQC: {step.pqcReplacement}</span>
         </div>

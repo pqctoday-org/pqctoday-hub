@@ -479,7 +479,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Tracked threats from /threats ({myTrackedThreats.length})
           </div>
-          <p className="text-[11px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             These threats are part of your scenario. Adjust the slider below to model when CRQC
             arrives and re-evaluate exposure.
           </p>
@@ -488,14 +488,14 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
               <Link
                 key={t.threatId}
                 to={`/threats?id=${encodeURIComponent(t.threatId)}`}
-                className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
+                className="type-small px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
                 title={t.description}
               >
                 {t.threatId}
               </Link>
             ))}
             {myTrackedThreats.length > 6 && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 +{myTrackedThreats.length - 6} more
               </span>
             )}

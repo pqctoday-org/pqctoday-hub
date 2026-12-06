@@ -94,16 +94,14 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
         </div>
 
         <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-            Statement to classify
-          </p>
+          <p className="type-eyebrow text-primary">Statement to classify</p>
           <p className="text-sm font-semibold text-foreground">{card.productLabel}</p>
           <p className="text-sm text-muted-foreground">{card.statement}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               1. Which of the four parts does it cover?
             </p>
             {(Object.keys(PART_LABELS) as HwPartId[]).map((partId) => (
@@ -124,9 +122,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              2. What is its maturity status?
-            </p>
+            <p className="type-eyebrow text-muted-foreground">2. What is its maturity status?</p>
             {MATURITY_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}

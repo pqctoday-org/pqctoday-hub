@@ -103,7 +103,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="font-semibold text-xs text-foreground">{t.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-semibold border shrink-0 ${
+                    className={`type-small px-1.5 py-0.5 rounded font-semibold border shrink-0 ${
                       t.implementation === 'masked'
                         ? 'text-status-success bg-status-success/10 border-status-success/30'
                         : 'text-status-error bg-destructive/10 border-destructive/30'

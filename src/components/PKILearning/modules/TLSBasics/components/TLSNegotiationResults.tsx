@@ -511,7 +511,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('protocol')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'protocol'
               ? bgColor + ' text-foreground'
@@ -524,7 +524,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('wire')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'wire'
               ? bgColor + ' text-foreground'
@@ -537,7 +537,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('crypto')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 transition-colors flex items-center justify-center gap-2',
             view === 'crypto'
               ? bgColor + ' text-foreground'
               : 'text-muted-foreground hover:text-foreground'
@@ -560,7 +560,7 @@ const LogColumn = ({
       </div>
 
       {/* C7: Tab description bar */}
-      <div className="px-3 py-1 border-b bg-muted/20 text-[10px] text-muted-foreground italic">
+      <div className="px-3 py-1 border-b bg-muted/20 type-small text-muted-foreground italic">
         {view === 'protocol' && 'High-level handshake messages exchanged between client and server'}
         {view === 'wire' && 'Raw encrypted bytes as they appear on the network wire'}
         {view === 'crypto' &&
@@ -612,8 +612,8 @@ const LogColumn = ({
       </div>
 
       {/* See also: deployment-context modules */}
-      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-        <span className="font-semibold uppercase tracking-wider">See also:</span>
+      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
+        <span className="type-eyebrow">See also:</span>
         <a href="/learn/web-gateway-pqc" className="text-primary hover:underline">
           Web Gateway PQC →
         </a>

@@ -99,29 +99,25 @@ export const POSCryptoAnalyzer: React.FC = () => {
         <div className="text-sm font-bold text-foreground mb-3">{selectedProfile.name}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Processor
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Processor</div>
             <div className="text-xs font-mono text-foreground mt-0.5">
               {selectedProfile.processorClass}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">RAM</div>
+            <div className="type-eyebrow text-muted-foreground">RAM</div>
             <div className="text-xs font-mono text-foreground mt-0.5">
               {formatMemory(selectedProfile.ramKB)}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Flash</div>
+            <div className="type-eyebrow text-muted-foreground">Flash</div>
             <div className="text-xs font-mono text-foreground mt-0.5">
               {formatMemory(selectedProfile.flashKB)}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Tamper Resistant
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Tamper Resistant</div>
             <div className="text-xs text-foreground mt-0.5 flex items-center gap-1">
               {selectedProfile.tamperResistant ? (
                 <>
@@ -140,14 +136,12 @@ export const POSCryptoAnalyzer: React.FC = () => {
 
         {/* Key Schemes */}
         <div className="mb-3">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-            Key Schemes
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-1">Key Schemes</div>
           <div className="flex flex-wrap gap-1">
             {selectedProfile.keySchemes.map((scheme) => (
               <span
                 key={scheme}
-                className="text-[10px] font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+                className="type-code font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
               >
                 {KEY_SCHEME_LABELS[scheme]}
               </span>
@@ -157,14 +151,12 @@ export const POSCryptoAnalyzer: React.FC = () => {
 
         {/* Crypto Chips */}
         <div>
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-            Crypto Chips
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-1">Crypto Chips</div>
           <div className="flex flex-wrap gap-1">
             {selectedProfile.cryptoChips.map((chip) => (
               <span
                 key={chip}
-                className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
+                className="type-small bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
               >
                 {chip}
               </span>
@@ -228,19 +220,19 @@ export const POSCryptoAnalyzer: React.FC = () => {
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-xs font-bold text-foreground">{level.label}</div>
                   {level.quantumSafe ? (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                       <ShieldAlert size={10} />
                       Vulnerable
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-muted-foreground mb-1">{level.description}</p>
-                <div className="text-[10px] font-mono text-foreground">{level.algorithm}</div>
+                <p className="type-small text-muted-foreground mb-1">{level.description}</p>
+                <div className="type-code font-mono text-foreground">{level.algorithm}</div>
               </div>
 
               {/* Arrow connector */}
@@ -257,7 +249,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
             <AlertTriangle size={14} className="text-status-error shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-bold text-foreground">Critical Vulnerability</div>
-              <p className="text-[10px] text-foreground mt-0.5">
+              <p className="type-small text-foreground mt-0.5">
                 {DUKPT_DERIVATION_TREE.vulnerablePoint}
               </p>
             </div>
@@ -313,25 +305,25 @@ export const POSCryptoAnalyzer: React.FC = () => {
                   </div>
                   {step.quantumVulnerable ? (
                     ceremonyMode === 'pqc' ? (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                      <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                         <ShieldCheck size={10} />
                         PQC Protected
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                      <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                         <ShieldAlert size={10} />
                         Vulnerable
                       </span>
                     )
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <span className="inline-flex items-center gap-0.5 type-small font-bold rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-muted-foreground mb-1.5">{step.description}</p>
-                <div className="text-[10px]">
+                <p className="type-small text-muted-foreground mb-1.5">{step.description}</p>
+                <div className="type-small">
                   <span className="text-muted-foreground">Crypto: </span>
                   <span className="font-mono text-foreground">
                     {showPqcCrypto ? step.pqcReplacement : step.cryptoUsed}
@@ -401,7 +393,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
         </div>
         <div className="mt-2">
           {RESOURCE_MATRIX_ALGORITHMS.map((alg) => (
-            <p key={alg.algorithm} className="text-[10px] text-muted-foreground">
+            <p key={alg.algorithm} className="type-small text-muted-foreground">
               <span className="font-mono font-medium text-foreground">{alg.algorithm}:</span>{' '}
               {alg.notes}
             </p>

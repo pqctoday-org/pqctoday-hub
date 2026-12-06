@@ -31,7 +31,7 @@ interface PositionGroup {
 }
 
 const SourceLinks: React.FC<{ sources: SourceRef[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -415,7 +415,7 @@ export const HybridPositions: React.FC = () => (
                 <th
                   colSpan={4}
                   scope="colgroup"
-                  className="text-left text-[10px] font-bold uppercase tracking-wider text-foreground pt-3 pb-1"
+                  className="type-eyebrow text-left text-foreground pt-3 pb-1"
                 >
                   {group.heading}
                 </th>

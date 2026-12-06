@@ -124,7 +124,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
         <div key={scenario.id} className="glass-panel p-6 space-y-4">
           <div className="flex items-start gap-3">
             <div
-              className={`text-[10px] px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
+              className={`type-small px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
             >
               {scenario.badge}
             </div>

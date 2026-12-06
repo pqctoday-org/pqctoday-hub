@@ -83,12 +83,12 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
             <span className="text-sm font-bold text-foreground">{scored.name}</span>
             {tierConfig && (
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
               >
                 {tierConfig.label}
               </span>
             )}
-            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+            <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
               {typeConfig?.label ?? scored.assetType}
             </span>
           </div>
@@ -132,26 +132,20 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {scored.pqcRecommendation.kem && (
                 <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-                  <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">
-                    Key Encapsulation
-                  </p>
+                  <p className="type-eyebrow text-muted-foreground mb-1">Key Encapsulation</p>
                   <p className="text-xs font-bold text-primary">{scored.pqcRecommendation.kem}</p>
                 </div>
               )}
               {scored.pqcRecommendation.signature && (
                 <div className="bg-secondary/5 rounded-lg p-3 border border-secondary/20">
-                  <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">
-                    Digital Signature
-                  </p>
+                  <p className="type-eyebrow text-muted-foreground mb-1">Digital Signature</p>
                   <p className="text-xs font-bold text-secondary">
                     {scored.pqcRecommendation.signature}
                   </p>
                 </div>
               )}
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <p className="text-[10px] text-muted-foreground mb-1 font-semibold uppercase tracking-wide">
-                  Hybrid Transition
-                </p>
+                <p className="type-eyebrow text-muted-foreground mb-1">Hybrid Transition</p>
                 <p className="text-xs font-bold text-foreground">
                   {scored.pqcRecommendation.hybrid}
                 </p>
@@ -349,7 +343,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
                 {bandCounts[band as keyof typeof bandCounts]}
               </p>
               <p className={`text-xs font-bold ${colorClass}`}>{band}</p>
-              <p className="text-[10px] text-muted-foreground">{range}</p>
+              <p className="type-small text-muted-foreground">{range}</p>
             </div>
           ))}
         </div>

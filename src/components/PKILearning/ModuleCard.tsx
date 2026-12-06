@@ -107,7 +107,7 @@ export const ModuleCard = ({
           <div className="shrink-0 w-24 space-y-1.5">
             {/* Learn bar */}
             <div>
-              <div className="flex justify-between text-[9px] mb-0.5">
+              <div className="flex justify-between type-small mb-0.5">
                 <span
                   className={`flex items-center gap-0.5 font-medium ${learnPct === 100 ? 'text-status-success' : 'text-muted-foreground'}`}
                 >
@@ -135,7 +135,7 @@ export const ModuleCard = ({
             {/* Workshop bar — only for modules with workshop steps */}
             {hasWorkshop && (
               <div>
-                <div className="flex justify-between text-[9px] mb-0.5">
+                <div className="flex justify-between type-small mb-0.5">
                   <span
                     className={`flex items-center gap-0.5 font-medium ${workshopPct === 100 ? 'text-status-success' : 'text-muted-foreground'}`}
                   >
@@ -183,7 +183,7 @@ export const ModuleCard = ({
             {isBookmarked ? <CheckSquare size={16} /> : <Square size={16} />}
           </Button>
           {isRelevant && (
-            <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 rounded px-1.5 py-0.5">
+            <span className="type-chip font-mono text-primary border border-primary/30 rounded px-1.5 py-0.5">
               Relevant
             </span>
           )}
@@ -250,7 +250,7 @@ export const ModuleCard = ({
           {module.difficulty && (
             <span
               className={
-                'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide shrink-0 ' +
+                'type-chip px-1.5 py-0.5 rounded shrink-0 ' +
                 (module.difficulty === 'beginner'
                   ? 'bg-status-success/15 text-status-success'
                   : module.difficulty === 'intermediate'
@@ -263,7 +263,7 @@ export const ModuleCard = ({
           )}
           {primaryCA && (
             <span
-              className={`font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 ${CA_CHIP_COLORS[primaryCA] ?? 'bg-muted text-muted-foreground'}`}
+              className={`font-mono type-code px-1.5 py-0.5 rounded shrink-0 ${CA_CHIP_COLORS[primaryCA] ?? 'bg-muted text-muted-foreground'}`}
               title="NICE Competency Area"
             >
               {primaryCA}
@@ -271,7 +271,7 @@ export const ModuleCard = ({
           )}
           {trackName && (
             <span
-              className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 font-medium ${trackColor}`}
+              className={`type-small px-1.5 py-0.5 rounded shrink-0 font-medium ${trackColor}`}
               title="Module track"
             >
               {trackName}

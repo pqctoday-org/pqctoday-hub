@@ -186,7 +186,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted on disk via AES-XTS or similar. Protected by volume encryption (LUKS,
                   BitLocker) or database-level TDE.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
+                <div className="type-small px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
                   WELL-ESTABLISHED
                 </div>
               </div>
@@ -196,7 +196,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted over the network via TLS 1.3, IPsec, or WireGuard. Protects against
                   eavesdropping and tampering during transmission.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
+                <div className="type-small px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
                   WELL-ESTABLISHED
                 </div>
               </div>
@@ -206,7 +206,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted in memory while being processed. TEEs provide hardware-enforced
                   isolation so data remains protected during computation.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 text-center font-bold">
+                <div className="type-small px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 text-center font-bold">
                   EMERGING (TEE-DEPENDENT)
                 </div>
               </div>
@@ -235,13 +235,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     <div className="flex items-center gap-2">
                       <h3 className="type-block-title">{arch.name}</h3>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-medium ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
                       >
                         {SCOPE_LABELS[arch.scope]}
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
                     >
                       {arch.maturityLevel.toUpperCase()}
                     </span>
@@ -259,9 +259,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     </li>
                   </ul>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground font-medium">PQC:</span>
+                    <span className="type-small text-muted-foreground font-medium">PQC:</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
                     >
                       {arch.pqcReadiness.replace('-', ' ').toUpperCase()}
                     </span>
@@ -300,7 +300,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{arch.deploymentModel}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
                         >
                           {arch.maturityLevel.toUpperCase()}
                         </span>
@@ -348,22 +348,22 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Enclave
-                  <div className="text-[10px] text-muted-foreground font-sans">Generate Report</div>
+                  <div className="type-small text-muted-foreground font-sans">Generate Report</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Platform
-                  <div className="text-[10px] text-muted-foreground font-sans">Sign evidence</div>
+                  <div className="type-small text-muted-foreground font-sans">Sign evidence</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Attestation Service
-                  <div className="text-[10px] text-muted-foreground font-sans">Verify Chain</div>
+                  <div className="type-small text-muted-foreground font-sans">Verify Chain</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
                   Relying Party
-                  <div className="text-[10px] text-muted-foreground font-sans font-normal">
+                  <div className="type-small text-muted-foreground font-sans font-normal">
                     Trust Decision
                   </div>
                 </div>
@@ -398,7 +398,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
                         >
                           {flow.pqcMigrationStatus.replace('-', ' ').toUpperCase()}
                         </span>
@@ -476,7 +476,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{engine.integrityKind}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${
                             engine.quantumImpact === 'grover-halved'
                               ? 'bg-status-warning/20 text-status-warning border-status-warning/50'
                               : 'bg-status-success/20 text-status-success border-status-success/50'
@@ -586,13 +586,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   TEE / Enclave
-                  <div className="text-[10px] text-muted-foreground font-sans">
+                  <div className="type-small text-muted-foreground font-sans">
                     Attestation Report
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-0.5">
                   <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                  <span className="text-[10px] text-primary font-sans font-bold">TLS 1.3</span>
+                  <span className="type-small text-primary font-sans font-bold">TLS 1.3</span>
                   <ArrowRight
                     size={14}
                     className="text-muted-foreground sm:rotate-180 -rotate-90"
@@ -600,7 +600,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
                   HSM
-                  <div className="text-[10px] text-muted-foreground font-sans font-normal">
+                  <div className="type-small text-muted-foreground font-sans font-normal">
                     Key Provisioning
                   </div>
                 </div>
@@ -703,7 +703,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{threat.component}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${SEVERITY_COLORS[threat.severity]}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${SEVERITY_COLORS[threat.severity]}`}
                         >
                           {threat.severity.toUpperCase()}
                         </span>
@@ -745,7 +745,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     <div className="text-xs font-bold text-foreground mb-1">{v.vendor}</div>
                     <div className="type-stat text-primary">{v.year}</div>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[v.status]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[v.status]}`}
                     >
                       {v.status.toUpperCase()}
                     </span>

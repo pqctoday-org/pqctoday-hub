@@ -197,7 +197,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border"
               >
                 <div
-                  className={`text-[10px] px-1.5 py-1 rounded border font-bold shrink-0 mt-0.5 ${
+                  className={`type-small px-1.5 py-1 rounded border font-bold shrink-0 mt-0.5 ${
                     s.risk === 'high'
                       ? 'bg-status-error/15 text-status-error border-status-error/30'
                       : 'bg-status-warning/15 text-status-warning border-status-warning/30'
@@ -491,7 +491,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   className={
                     item.conceptual
                       ? 'text-xs text-primary bg-muted rounded px-1.5 py-0.5 break-words'
-                      : 'font-mono text-[10px] text-primary bg-muted rounded px-1.5 py-0.5 break-all'
+                      : 'font-mono type-code text-primary bg-muted rounded px-1.5 py-0.5 break-all'
                   }
                 >
                   {item.metric}
@@ -550,7 +550,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <span className="flex-1 text-foreground font-medium">{p.title}</span>
                 <span className="text-muted-foreground">{p.weeks}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded border type-small font-bold shrink-0 ${
                     p.priority === 'critical'
                       ? 'bg-status-error/15 text-status-error border-status-error/30'
                       : p.priority === 'high'

@@ -75,8 +75,8 @@ export const IDSSignatureUpdater: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4 text-center">
           <div className="type-stat text-primary">{stats.enabledCount}</div>
-          <div className="text-[10px] text-muted-foreground">Active Rule Sets</div>
-          <div className="text-[10px] text-muted-foreground">of {stats.totalCount} total</div>
+          <div className="type-small text-muted-foreground">Active Rule Sets</div>
+          <div className="type-small text-muted-foreground">of {stats.totalCount} total</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <div
@@ -84,8 +84,8 @@ export const IDSSignatureUpdater: React.FC = () => {
           >
             {stats.uniqueCoverage}%
           </div>
-          <div className="text-[10px] text-muted-foreground">Detection Coverage</div>
-          <div className="text-[10px] text-muted-foreground">PQC traffic</div>
+          <div className="type-small text-muted-foreground">Detection Coverage</div>
+          <div className="type-small text-muted-foreground">PQC traffic</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <div
@@ -93,8 +93,8 @@ export const IDSSignatureUpdater: React.FC = () => {
           >
             {stats.adjustedFpRate}%
           </div>
-          <div className="text-[10px] text-muted-foreground">Est. False Positive</div>
-          <div className="text-[10px] text-muted-foreground">rate</div>
+          <div className="type-small text-muted-foreground">Est. False Positive</div>
+          <div className="type-small text-muted-foreground">rate</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <div
@@ -102,8 +102,8 @@ export const IDSSignatureUpdater: React.FC = () => {
           >
             {stats.highFpEnabled}
           </div>
-          <div className="text-[10px] text-muted-foreground">High-FP Rules</div>
-          <div className="text-[10px] text-muted-foreground">active</div>
+          <div className="type-small text-muted-foreground">High-FP Rules</div>
+          <div className="type-small text-muted-foreground">active</div>
         </div>
       </div>
 
@@ -119,7 +119,7 @@ export const IDSSignatureUpdater: React.FC = () => {
             style={{ width: `${stats.uniqueCoverage}%` }}
           />
         </div>
-        <div className="flex justify-between text-[10px] text-muted-foreground">
+        <div className="flex justify-between type-small text-muted-foreground">
           <span>0%</span>
           <span className="font-bold text-primary">{stats.uniqueCoverage}% coverage</span>
           <span>100%</span>
@@ -152,12 +152,12 @@ export const IDSSignatureUpdater: React.FC = () => {
           className="w-full accent-primary"
           aria-label="Base false positive rate"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+        <div className="flex justify-between type-small text-muted-foreground mt-1">
           <span>1% (tight tuning)</span>
           <span>20% (broad detection)</span>
         </div>
         {stats.highFpEnabled > 0 && (
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Adjusted FP rate is{' '}
             <span className="font-bold text-status-warning">{stats.adjustedFpRate}%</span> —
             elevated by {stats.highFpEnabled} high-risk rule
@@ -206,13 +206,13 @@ export const IDSSignatureUpdater: React.FC = () => {
                       {rule.name}
                     </span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${RISK_BG[rule.falsePositiveRisk]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${RISK_BG[rule.falsePositiveRisk]}`}
                     >
                       <span className={RISK_COLORS[rule.falsePositiveRisk]}>
                         FP: {rule.falsePositiveRisk}
                       </span>
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="type-small text-muted-foreground">
                       Coverage: {rule.detectionCoverage}%
                     </span>
                     {rule.enabled ? (
@@ -246,14 +246,14 @@ export const IDSSignatureUpdater: React.FC = () => {
                       className="flex items-start gap-2 bg-background rounded px-3 py-2 border border-border"
                     >
                       <span className="text-muted-foreground shrink-0">•</span>
-                      <code className="text-[10px] text-foreground font-mono">{pattern}</code>
+                      <code className="type-code text-foreground font-mono">{pattern}</code>
                     </div>
                   ))}
                 </div>
                 {rule.falsePositiveRisk === 'high' && (
                   <div className="flex items-start gap-2 bg-destructive/5 rounded-lg p-3 border border-destructive/30">
                     <AlertTriangle size={12} className="text-status-error shrink-0 mt-0.5" />
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="type-small text-muted-foreground">
                       <strong className="text-status-error">High false positive risk:</strong> This
                       rule requires environment-specific tuning and baselining before production
                       deployment. Consider deploying in alert-only mode for 30 days first.

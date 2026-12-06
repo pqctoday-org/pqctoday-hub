@@ -445,9 +445,7 @@ export const ThresholdSigningDemo: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  Simulated LMS Signature
-                </span>
+                <span className="type-eyebrow text-muted-foreground">Simulated LMS Signature</span>
                 <code className="block text-xs font-mono text-foreground bg-muted/60 rounded px-3 py-2 break-all">
                   {signature}
                 </code>

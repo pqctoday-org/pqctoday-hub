@@ -356,13 +356,13 @@ export const PlatformMigrationPlanner: React.FC = () => {
                   </span>
                   <span className="text-sm font-bold text-foreground">{phase.title}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
                   >
                     {phase.crqcUrgency.toUpperCase()}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">~{phase.durationWeeks}w</span>
+                  <span className="type-small text-muted-foreground">~{phase.durationWeeks}w</span>
                   {isLocked && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
                       Locked
                     </span>
                   )}
@@ -383,7 +383,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
                     {phase.stageIds.map((sid) => (
                       <span
                         key={sid}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
+                        className="type-small px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
                       >
                         {stageLabel(sid)}
                       </span>
@@ -422,7 +422,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
                       return (
                         <span
                           key={dep}
-                          className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded border type-small font-bold ${
                             completedPhases.has(dep)
                               ? 'bg-status-success/10 text-status-success border-status-success/30'
                               : 'bg-status-error/10 text-status-error border-status-error/30'

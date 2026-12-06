@@ -37,7 +37,7 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
           <span className="flex min-w-0 flex-wrap items-center gap-2 font-semibold text-foreground">
             <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>Production Tool Capabilities &amp; Verification Checklist</span>
-            <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 type-small font-medium text-primary">
               {spec.roleFocus}
             </span>
           </span>
@@ -57,15 +57,11 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                How to evaluate in your environment
-              </p>
+              <p className="type-eyebrow text-foreground">How to evaluate in your environment</p>
               <p className="mt-1 text-xs leading-relaxed">{spec.evaluationMethod}</p>
             </div>
             <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                Production evidence to collect
-              </p>
+              <p className="type-eyebrow text-foreground">Production evidence to collect</p>
               <p className="mt-1 text-xs leading-relaxed">{spec.evidenceRequired}</p>
             </div>
           </div>

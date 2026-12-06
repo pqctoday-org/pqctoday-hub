@@ -927,7 +927,7 @@ Note: Address derived from the HSM Ed25519 public key.`
         />
       )}
 
-      <p className="text-[11px] text-muted-foreground text-center pt-4">
+      <p className="type-small text-muted-foreground text-center pt-4">
         Educational browser sandbox — keys and transactions generated here are not for production
         wallets or mainnet use.
       </p>

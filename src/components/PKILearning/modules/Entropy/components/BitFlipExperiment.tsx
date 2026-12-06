@@ -181,7 +181,7 @@ export const BitFlipExperiment: React.FC = () => {
           >
             {flipCount} / {totalBits}
           </span>
-          <span className="text-[10px] text-muted-foreground">({flipPct}%)</span>
+          <span className="type-small text-muted-foreground">({flipPct}%)</span>
         </div>
         {/* Progress bar */}
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-48">
@@ -222,7 +222,7 @@ export const BitFlipExperiment: React.FC = () => {
               </div>
             </div>
           ))}
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <p className="type-small text-muted-foreground leading-relaxed">
             Visual checks describe these 64 B only and give no security verdict. The health tests
             treat each byte as a raw noise-source sample at an assumed H = 8 bits/sample; on browser
             output they are a demonstration only.
@@ -270,11 +270,11 @@ const TestResultRow: React.FC<{ result: TestResult }> = ({ result }) => (
     )}
     <div className="flex-1 min-w-0">
       <span className="text-xs font-medium text-foreground">{result.name}</span>
-      <span className="text-[10px] text-muted-foreground ml-2">
+      <span className="type-small text-muted-foreground ml-2">
         {result.passed ? TEST_GROUP_STATUS[result.group].ok : TEST_GROUP_STATUS[result.group].bad}
       </span>
     </div>
-    <div className="text-[10px] font-mono text-muted-foreground shrink-0">
+    <div className="type-code font-mono text-muted-foreground shrink-0">
       {result.value.toFixed(3)}
       <span className="text-muted-foreground"> / {result.threshold.toFixed(3)}</span>
     </div>

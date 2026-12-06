@@ -387,7 +387,7 @@ export const CostModelExplorer: React.FC<{
                   />
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">{row.why}</p>
+              <p className="type-small text-muted-foreground mt-1">{row.why}</p>
             </div>
           ))}
         </div>
@@ -461,19 +461,19 @@ export const CostModelExplorer: React.FC<{
               className="grid grid-cols-3 gap-2 text-center"
             >
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P10</div>
+                <div className="type-small text-muted-foreground">P10</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p10)}
                 </div>
               </div>
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P50 (median)</div>
+                <div className="type-small text-muted-foreground">P50 (median)</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p50)}
                 </div>
               </div>
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P90</div>
+                <div className="type-small text-muted-foreground">P90</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p90)}
                 </div>
@@ -515,7 +515,7 @@ export const CostModelExplorer: React.FC<{
         </p>
       </ExportableArtifact>
 
-      <p className="text-[10px] italic text-muted-foreground">
+      <p className="type-small italic text-muted-foreground">
         Illustrative simulation for building intuition. Figures derive from the sliders above and
         the labelled constants in each method — not from your organization&apos;s data.
       </p>

@@ -33,11 +33,11 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
     <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-medium bg-muted text-muted-foreground border-border">
+        <span className="inline-block type-small px-2 py-0.5 rounded border font-medium bg-muted text-muted-foreground border-border">
           {forceLabel}
         </span>
       </div>
@@ -63,7 +63,7 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       data-analysis-claim={id}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold bg-status-info/15 text-status-info border-status-info/40">
+        <span className="inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold bg-status-info/15 text-status-info border-status-info/40">
           <ShieldAlert size={11} aria-hidden="true" /> {entry.kind} · as of {entry.asOfDate}
         </span>
         {title ? <span className="text-xs font-semibold text-foreground">{title}</span> : null}
@@ -72,7 +72,7 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       <p className="text-xs text-muted-foreground">
         <strong className="text-foreground">Rule G1:</strong> {entry.g1Authorities}
       </p>
-      <p className="text-[11px] text-muted-foreground">Premises: {entry.premiseIds.join(', ')}</p>
+      <p className="type-small text-muted-foreground">Premises: {entry.premiseIds.join(', ')}</p>
     </div>
   )
 }

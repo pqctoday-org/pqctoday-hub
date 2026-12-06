@@ -94,7 +94,7 @@ export const SuiteComparator = () => {
         <h4 className="type-block-title">{row.purpose}</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">CNSA 1.0</p>
+            <p className="type-eyebrow text-muted-foreground">CNSA 1.0</p>
             <p className="mt-1 font-mono text-sm text-foreground">{row.cnsa1}</p>
           </div>
           <div
@@ -104,7 +104,7 @@ export const SuiteComparator = () => {
                 : 'bg-primary/10 border-primary/30'
             }`}
           >
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">CNSA 2.0</p>
+            <p className="type-eyebrow text-muted-foreground">CNSA 2.0</p>
             <p className="mt-1 font-mono text-sm text-foreground">{row.cnsa2}</p>
             <p className="mt-2 inline-flex items-center gap-1 text-xs">
               {selectedChange === 'retained' || selectedChange === 'expanded' ? (

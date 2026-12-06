@@ -198,7 +198,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                 <div className="flex-1 min-w-[220px]">
                   <div className="text-sm font-bold text-foreground">{e.system}</div>
                   <p className="text-xs text-muted-foreground mt-0.5">{e.reason}</p>
-                  <div className="flex flex-wrap gap-2 mt-2 text-[10px]">
+                  <div className="flex flex-wrap gap-2 mt-2 type-small">
                     <span className="px-2 py-0.5 rounded border border-border bg-muted/50 text-muted-foreground">
                       Age: {e.ageMonths} mo
                     </span>

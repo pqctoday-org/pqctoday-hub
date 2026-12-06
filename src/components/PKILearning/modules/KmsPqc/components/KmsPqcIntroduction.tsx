@@ -398,7 +398,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             PQC public keys are about 3&times; (ML-KEM-512) to 10&times; (ML-DSA-87) the size of the
             RSA-2048 modulus width, and up to about 40&times; the size of an uncompressed ECDSA
             P-256 public point. Budget certificate and network sizes using the actual encodings and
@@ -442,19 +442,19 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-                  <div className="text-[10px] font-bold text-destructive mb-1">
+                  <div className="type-small font-bold text-destructive mb-1">
                     Classical (RSA-OAEP)
                   </div>
                   <p className="text-xs text-muted-foreground mb-2">{step.classicalDescription}</p>
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between type-small">
                     <span className="text-foreground/70">{step.classicalArtifact}</span>
                     <span className="font-mono text-destructive">{step.classicalSize}</span>
                   </div>
                 </div>
                 <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-                  <div className="text-[10px] font-bold text-primary mb-1">PQC (ML-KEM)</div>
+                  <div className="type-small font-bold text-primary mb-1">PQC (ML-KEM)</div>
                   <p className="text-xs text-muted-foreground mb-2">{step.pqcDescription}</p>
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between type-small">
                     <span className="text-foreground/70">{step.pqcArtifact}</span>
                     <span className="font-mono text-primary">{step.pqcSize}</span>
                   </div>
@@ -530,22 +530,22 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   <span className="text-primary font-bold shrink-0">PQC:</span>
                   <span>{mode.pqc}</span>
                 </div>
-                <div className="bg-background p-2 rounded border border-border font-mono text-[10px] break-all">
+                <div className="bg-background p-2 rounded border border-border font-mono type-code break-all">
                   {mode.combiner}
                 </div>
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between type-small">
                   <span>
                     Output: <strong>{mode.outputKeySize * 8}-bit</strong> key
                   </span>
                   <span className="text-warning">{mode.totalOverhead}</span>
                 </div>
                 {mode.completeEnvelopeBytes && (
-                  <div className="text-[10px] text-warning">
+                  <div className="type-small text-warning">
                     Complete HKE1 sample envelope: {mode.completeEnvelopeBytes.toLocaleString()} B
                     (project sample format, not a standard)
                   </div>
                 )}
-                <p className="text-[10px] text-foreground/70">{mode.useCase}</p>
+                <p className="type-small text-foreground/70">{mode.useCase}</p>
               </div>
             </div>
           ))}
@@ -590,18 +590,16 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <div className="bg-muted/50 rounded-lg p-4 border border-border">
                   <div className="flex items-center gap-2 mb-3 flex-wrap">
                     <span className="text-sm font-bold text-foreground">{provider.product}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
                       {provider.type}
                     </span>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                     >
                       {status.label}
                     </span>
                     {provider.fipsLevel && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {provider.fipsLevel}
-                      </span>
+                      <span className="type-small text-muted-foreground">{provider.fipsLevel}</span>
                     )}
                   </div>
 
@@ -609,10 +607,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                     {provider.pqcAlgorithms.kem.length > 0 && (
                       <div>
-                        <div className="text-[10px] font-bold text-primary mb-1">KEM</div>
+                        <div className="type-small font-bold text-primary mb-1">KEM</div>
                         <div className="space-y-1">
                           {provider.pqcAlgorithms.kem.map((algo) => (
-                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                            <div key={algo.name} className="type-small text-muted-foreground">
                               {algo.name}{' '}
                               <span className="text-foreground/50">&mdash; {algo.status}</span>
                             </div>
@@ -622,10 +620,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                     )}
                     {provider.pqcAlgorithms.sign.length > 0 && (
                       <div>
-                        <div className="text-[10px] font-bold text-secondary mb-1">Signing</div>
+                        <div className="type-small font-bold text-secondary mb-1">Signing</div>
                         <div className="space-y-1">
                           {provider.pqcAlgorithms.sign.map((algo) => (
-                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                            <div key={algo.name} className="type-small text-muted-foreground">
                               {algo.name}{' '}
                               <span className="text-foreground/50">&mdash; {algo.status}</span>
                             </div>
@@ -636,18 +634,18 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   </div>
 
                   {/* API Pattern */}
-                  <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
+                  <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
                     {provider.apiPattern}
                   </pre>
 
                   {provider.launchStageNote && (
-                    <p className="text-[10px] text-warning mb-2">{provider.launchStageNote}</p>
+                    <p className="type-small text-warning mb-2">{provider.launchStageNote}</p>
                   )}
-                  <p className="text-[10px] text-muted-foreground">{provider.notes}</p>
-                  <p className="text-[10px] text-muted-foreground mt-2">
+                  <p className="type-small text-muted-foreground">{provider.notes}</p>
+                  <p className="type-small text-muted-foreground mt-2">
                     <strong>Key import:</strong> {provider.keyImportPath}
                   </p>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="type-small text-muted-foreground mt-1">
                     <strong>Rotation:</strong> {provider.autoRotationNote}
                   </p>
                 </div>
@@ -678,17 +676,17 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
             <div className="bg-background rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{ENTERPRISE_SCENARIO.totalCertificates}</div>
-              <div className="text-[10px] text-muted-foreground">Total Keys and Certificates</div>
+              <div className="type-small text-muted-foreground">Total Keys and Certificates</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
               <div className="type-stat text-destructive">400</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 Quantum-Vulnerable (RSA and ECDSA)
               </div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
               <div className="type-stat text-success">100</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 Already Safe (100 AES-256 data keys)
               </div>
             </div>
@@ -734,7 +732,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <div key={p.phase} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-bold text-foreground">{p.phase}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                   {p.timeline}
                 </span>
               </div>
@@ -755,7 +753,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <span className="text-sm font-bold text-primary shrink-0 w-16">{d.deadline}</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-foreground">{d.framework}</div>
-                  <p className="text-[10px] text-muted-foreground">{d.requirement}</p>
+                  <p className="type-small text-muted-foreground">{d.requirement}</p>
                 </div>
               </div>
             ))}
@@ -784,13 +782,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </div>
           <div className="space-y-2 text-center">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Applications
               </div>
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Microservices
               </div>
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 IoT / Edge
               </div>
             </div>
@@ -800,22 +798,22 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
             <div className="text-muted-foreground text-xs">&darr; Provider APIs &darr;</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 AWS KMS
               </div>
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 Google Cloud KMS
               </div>
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 Azure Key Vault
               </div>
             </div>
             <div className="text-muted-foreground text-xs">&darr; HSM-backed &darr;</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="p-2 rounded bg-warning/10 text-warning text-[10px] font-bold">
+              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
                 On-Prem HSM (Thales / Entrust)
               </div>
-              <div className="p-2 rounded bg-warning/10 text-warning text-[10px] font-bold">
+              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
                 Vault Transit Engine
               </div>
             </div>
@@ -838,7 +836,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               Deactivated objects, so an Active key is first deactivated with Revoke.
             </p>
             <div
-              className="mt-2 flex flex-wrap items-center gap-1 text-[10px]"
+              className="mt-2 flex flex-wrap items-center gap-1 type-small"
               role="img"
               aria-label="KMIP key lifecycle: Pre-Active, then Activate to Active, then Revoke to Deactivated, then Destroy to Destroyed"
             >
@@ -890,8 +888,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <Shield size={14} className="text-primary shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-foreground">{p.name}</div>
-                  <p className="text-[10px] text-muted-foreground">{p.rotationFeature}</p>
-                  <p className="text-[10px] text-primary/80">{p.pqcCapability}</p>
+                  <p className="type-small text-muted-foreground">{p.rotationFeature}</p>
+                  <p className="type-small text-primary/80">{p.pqcCapability}</p>
                 </div>
               </div>
             ))}
@@ -946,9 +944,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           ].map((m) => (
             <div key={m.model} className="p-4 rounded-lg bg-muted/50 border border-border">
               <h4 className="type-block-title">{m.model}</h4>
-              <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
-                Root of trust
-              </p>
+              <p className="type-eyebrow mt-1 text-muted-foreground">Root of trust</p>
               <p className="text-sm text-foreground">{m.root}</p>
               <p className="mt-2 text-sm text-muted-foreground">{m.migration}</p>
             </div>

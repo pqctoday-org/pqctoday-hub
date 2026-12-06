@@ -213,7 +213,7 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
                   {showBoundary && (
                     <div className="relative flex items-center gap-2 py-2 my-1">
                       <div className="flex-1 border-t border-dashed border-success/30" />
-                      <span className="text-[10px] text-success font-bold uppercase flex items-center gap-1 shrink-0">
+                      <span className="type-small text-success font-bold uppercase flex items-center gap-1 shrink-0">
                         <Lock size={10} /> Handshake keys derived
                       </span>
                       <div className="flex-1 border-t border-dashed border-success/30" />
@@ -234,7 +234,7 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
           </div>
         </div>
 
-        <p className="mt-4 text-[10px] text-muted-foreground text-center">
+        <p className="mt-4 type-small text-muted-foreground text-center">
           First offered group <span className="font-mono">{selectedGroup}</span>.{' '}
           {ks
             ? `Client share ${ks.ek} B and server share ${ks.ct} B. Hybrid shares include both components.`
@@ -315,15 +315,15 @@ const MessageArrow: React.FC<{
               {label}
             </span>
             {isMtlsMessage && (
-              <span className="text-[8px] text-warning ml-1 font-sans">(mTLS)</span>
+              <span className="type-small text-warning ml-1 font-sans">(mTLS)</span>
             )}
           </div>
           {sublabel && (
-            <div className="text-[10px] text-muted-foreground text-center whitespace-nowrap">
+            <div className="type-small text-muted-foreground text-center whitespace-nowrap">
               {sublabel}
             </div>
           )}
-          <div className="text-[9px] text-muted-foreground text-center whitespace-nowrap font-mono">
+          <div className="type-code text-muted-foreground text-center whitespace-nowrap font-mono">
             {rfcRef}
           </div>
         </div>

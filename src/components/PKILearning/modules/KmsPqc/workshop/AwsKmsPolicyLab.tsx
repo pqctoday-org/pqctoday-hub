@@ -121,7 +121,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(SIGNING_SOLUTION)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0"
               >
                 Insert Solution Snippet
               </Button>
@@ -129,7 +129,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(ML_KEM_OPTIONAL)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0"
               >
                 Insert optional ML-KEM snippet
               </Button>

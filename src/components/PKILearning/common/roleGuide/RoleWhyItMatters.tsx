@@ -61,7 +61,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="type-block-title">{impact.title}</h4>
                       <span
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${SEVERITY_BADGE[impact.severity]}`}
+                        className={`px-2 py-0.5 type-small font-bold rounded-full uppercase ${SEVERITY_BADGE[impact.severity]}`}
                       >
                         {impact.severity}
                       </span>
@@ -69,7 +69,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                     <p className="text-xs text-muted-foreground">{impact.description}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Clock size={12} className="text-muted-foreground" />
-                      <span className="text-[11px] text-muted-foreground">{impact.timeframe}</span>
+                      <span className="type-small text-muted-foreground">{impact.timeframe}</span>
                     </div>
                   </div>
                 </div>

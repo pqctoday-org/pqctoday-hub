@@ -185,7 +185,7 @@ export const JWTInspector: React.FC = () => {
               <span className="text-destructive">{parts.signature}</span>
             </code>
           </div>
-          <div className="flex flex-wrap gap-3 mt-2 text-[10px]">
+          <div className="flex flex-wrap gap-3 mt-2 type-small">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded bg-primary/20 border border-primary/50" />
               <span className="text-muted-foreground">Header ({parts.header.length} chars)</span>
@@ -241,23 +241,23 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
                     </span>
                   ) : (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50 flex items-center gap-1">
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
                     </span>
                   )
                 ) : (
-                  <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
+                  <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
                     Unknown Algorithm
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 The <code>alg</code> header is chosen by whoever made the token, so this describes
                 what the token claims, not what protects it. Nothing here is trustworthy until the
                 signature verifies against a key you already trust and whose algorithm you expect.
@@ -330,7 +330,7 @@ export const JWTInspector: React.FC = () => {
                 <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}
               {katError && <span className="text-xs text-destructive">{katError}</span>}
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 Public key derived from the all-zeros AKP seed in RFC 9964 Appendix A.1
               </span>
             </div>

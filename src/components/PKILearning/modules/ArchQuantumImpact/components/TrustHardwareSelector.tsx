@@ -69,9 +69,7 @@ const CardsView: React.FC = () => (
         <dl className="space-y-3">
           {card.sentences.map((s, i) => (
             <div key={i} className="space-y-1">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-primary">
-                {QUESTION_LABEL[s.q]}
-              </dt>
+              <dt className="type-eyebrow text-primary">{QUESTION_LABEL[s.q]}</dt>
               <dd className="space-y-1 text-sm text-foreground/90 leading-relaxed">
                 {s.text}
                 <SourceList ids={s.sources} />
@@ -85,7 +83,7 @@ const CardsView: React.FC = () => (
             aria-label={card.ancestorBox.title}
           >
             <h4 className="type-eyebrow">{card.ancestorBox.title}</h4>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               A separate product, not evidence about Tessera.
             </p>
             <ul className="list-disc pl-4 space-y-1">
@@ -155,7 +153,7 @@ const GridView: React.FC = () => {
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-20 bg-muted border-r border-border text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none text-[11px] md:text-xs font-semibold text-foreground"
+                className="sticky left-0 z-20 bg-muted border-r border-border text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none type-small md:text-xs font-semibold text-foreground"
               >
                 Question
               </th>
@@ -179,13 +177,13 @@ const GridView: React.FC = () => {
                   <tr className="align-top">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 bg-background border-t border-border border-r text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none align-top text-[11px] md:text-xs font-semibold text-foreground"
+                      className="sticky left-0 z-10 bg-background border-t border-border border-r text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none align-top type-small md:text-xs font-semibold text-foreground"
                     >
                       <span className="block">{row.label}</span>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="mt-1 h-auto px-0 py-1 text-[11px] text-primary whitespace-normal"
+                        className="mt-1 h-auto px-0 py-1 type-small text-primary whitespace-normal"
                         aria-expanded={open}
                         aria-label={`${open ? 'Hide' : 'Show'} sources for ${row.label}`}
                         onClick={() => toggle(row.id)}
@@ -217,7 +215,7 @@ const GridView: React.FC = () => {
                         >
                           {cell.text}
                           {kindLabel && (
-                            <span className="mt-1 block text-[10px] uppercase tracking-wide text-status-warning not-italic">
+                            <span className="type-eyebrow mt-1 block text-status-warning not-italic">
                               {kindLabel}
                             </span>
                           )}
@@ -227,7 +225,7 @@ const GridView: React.FC = () => {
                   </tr>
                   {open && (
                     <tr>
-                      <td className="sticky left-0 z-10 bg-muted border-t border-border border-r p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none text-[11px] text-muted-foreground">
+                      <td className="sticky left-0 z-10 bg-muted border-t border-border border-r p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none type-small text-muted-foreground">
                         Sources for “{row.label}”
                       </td>
                       {CATEGORY_IDS.map((id) => (
@@ -235,7 +233,7 @@ const GridView: React.FC = () => {
                           {row.cells[id].sources.length > 0 ? (
                             <SourceList ids={row.cells[id].sources} label={CATEGORY_NAMES[id]} />
                           ) : (
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="type-small text-muted-foreground">
                               {CATEGORY_NAMES[id]}: none to cite
                             </span>
                           )}
@@ -312,7 +310,7 @@ const PickView: React.FC = () => {
         <div className="space-y-1">
           <h4 className="type-block-title">{scenario.title}</h4>
           <p className="text-sm text-foreground/90">{scenario.prompt}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             {scenario.origin === 'landscape'
               ? `Starts from the Industry Landscape use case “${scenario.landscapeUseCaseId}”.`
               : 'Written for this step from the cited documents; the Industry Landscape has no use case for it.'}

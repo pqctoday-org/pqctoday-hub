@@ -64,7 +64,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               The header specifies the algorithm (<code className="text-foreground/70">alg</code>)
               and token type (<code className="text-foreground/70">typ</code>). The payload carries
               claims. The signature covers both header and payload.
@@ -153,11 +153,11 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                     <td className="p-2 text-xs text-muted-foreground">{row.attack}</td>
                     <td className="p-2">
                       {row.broken ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="type-small px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable to a CRQC
                         </span>
                       ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                        <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
                           Post-quantum
                         </span>
                       )}
@@ -315,7 +315,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   Concat KDF &rarr; Content Encryption Key (CEK)
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ECDH falls to Shor&apos;s algorithm on a CRQC (discrete log on elliptic curves).
               </p>
             </div>
@@ -328,7 +328,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="text-muted-foreground">&darr;</div>
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
                   HPKE key schedule(shared_secret) &rarr; AEAD key + nonce
-                  <div className="text-[10px] font-normal">
+                  <div className="type-small font-normal">
                     the suite&apos;s KDF (SHAKE256 in the ML-KEM suites)
                   </div>
                 </div>
@@ -337,7 +337,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   AES-256-GCM-Encrypt(key, payload, AAD = header) &rarr; ciphertext
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ML-KEM is a lattice-based KEM with no known quantum attack at its standardized
                 parameters.
               </p>
@@ -571,7 +571,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.component}</div>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${
                       item.priority === 'high'
                         ? 'bg-destructive/20 text-destructive border-destructive/50'
                         : item.priority === 'medium'

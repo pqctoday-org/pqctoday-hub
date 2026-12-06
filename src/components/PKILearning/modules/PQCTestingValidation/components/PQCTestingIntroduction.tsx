@@ -612,7 +612,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </Link>
             .
           </p>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Sources: ISO catalogue pages above; NIST SP 800-140F (March 2020) abstract and §6.2; SP
             800-140F Rev. 1 draft (August 2021) §6.2; FIPS 140-3 Implementation Guidance (last
             update 19 August 2026) IG 12.A, Additional Comments and Resolution.

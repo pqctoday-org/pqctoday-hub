@@ -419,18 +419,18 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 </p>
                 <p className="text-muted-foreground">{po.reason}</p>
                 {po.hidingCommitmentHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     D_i: {po.hidingCommitmentHex.slice(0, 22)}...
                   </p>
                 ) : null}
                 {po.signatureShareHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     z_i: {po.signatureShareHex.slice(0, 22)}... (verifyShare:{' '}
                     {po.shareVerified ? 'true' : 'false'})
                   </p>
                 ) : null}
                 {activeHsmAuthResults.length === 3 && po.approved ? (
-                  <p className="text-[10px] text-primary font-semibold">
+                  <p className="type-small text-primary font-semibold">
                     HSM ML-DSA-65 Auth: {activeHsmAuthResults[idx] ? 'VERIFIED' : 'FAILED'}
                   </p>
                 ) : null}

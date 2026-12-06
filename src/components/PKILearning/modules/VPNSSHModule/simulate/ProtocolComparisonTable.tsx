@@ -70,7 +70,7 @@ export const ProtocolComparisonTable: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-wrap gap-4">
         <div className="space-y-1">
-          <span className="text-[10px] text-muted-foreground font-bold uppercase">Protocol</span>
+          <span className="type-small text-muted-foreground font-bold uppercase">Protocol</span>
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"
@@ -100,7 +100,7 @@ export const ProtocolComparisonTable: React.FC = () => {
           </div>
         </div>
         <div className="space-y-1">
-          <span className="text-[10px] text-muted-foreground font-bold uppercase">Mode</span>
+          <span className="type-small text-muted-foreground font-bold uppercase">Mode</span>
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"
@@ -190,7 +190,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 </td>
                 <td className="p-2">
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
                   >
                     {entry.modeLabel}
                   </span>
@@ -224,7 +224,7 @@ export const ProtocolComparisonTable: React.FC = () => {
                 role="img"
                 aria-label={`${entry.protocol} ${entry.modeLabel}: ${entry.handshakeBytes} handshake bytes`}
               >
-                <div className="flex items-center justify-between text-[10px]">
+                <div className="flex items-center justify-between type-small">
                   <span className={`font-medium ${PROTOCOL_COLORS[entry.protocol]}`}>
                     {entry.protocol} ({entry.modeLabel})
                   </span>

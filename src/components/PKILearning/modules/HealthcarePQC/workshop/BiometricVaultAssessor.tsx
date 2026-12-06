@@ -122,13 +122,13 @@ export const BiometricVaultAssessor: React.FC = () => {
             <div className="flex flex-wrap gap-4 mt-2">
               <div className="flex items-center gap-1.5">
                 <Database size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Template size: {formatBytes(profile.templateSizeBytes)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Lock size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Revocability:{' '}
                   <span
                     className={`inline-block rounded px-1 py-0.5 ${REVOCABILITY_COLORS[profile.revocability]}`}
@@ -228,7 +228,7 @@ export const BiometricVaultAssessor: React.FC = () => {
             <span className="text-sm font-mono text-primary">{crqcYear}</span>
             <span>2040</span>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             {yearsUntilCrqc > 0
               ? `Approximately ${yearsUntilCrqc} years until a cryptographically relevant quantum computer`
               : 'CRQC may already be available'}
@@ -285,9 +285,9 @@ export const BiometricVaultAssessor: React.FC = () => {
 
               {/* Severity Badge */}
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground">HNDL Severity:</span>
+                <span className="type-small text-muted-foreground">HNDL Severity:</span>
                 <span
-                  className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[profile.hndlSeverity]}`}
+                  className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[profile.hndlSeverity]}`}
                 >
                   {profile.hndlSeverity.toUpperCase()}
                 </span>
@@ -363,7 +363,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                     </td>
                     <td className="p-2 text-center">
                       <span
-                        className={`text-[10px] font-bold rounded px-1.5 py-0.5 ${REVOCABILITY_COLORS[item.revocability]}`}
+                        className={`type-small font-bold rounded px-1.5 py-0.5 ${REVOCABILITY_COLORS[item.revocability]}`}
                       >
                         {item.revocability}
                       </span>
@@ -407,7 +407,7 @@ export const BiometricVaultAssessor: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* KEM Recommendation */}
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                <div className="type-eyebrow text-muted-foreground mb-1">
                   Key Encapsulation (KEM)
                 </div>
                 <div className="text-sm font-bold font-mono text-primary">
@@ -415,7 +415,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <Lock size={10} className="text-status-success" />
-                  <span className="text-[10px] text-status-success">
+                  <span className="type-small text-status-success">
                     Quantum-resistant key exchange
                   </span>
                 </div>
@@ -423,15 +423,13 @@ export const BiometricVaultAssessor: React.FC = () => {
 
               {/* Signature Recommendation */}
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                  Digital Signature
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">Digital Signature</div>
                 <div className="text-sm font-bold font-mono text-primary">
                   {profile.pqcRecommendation.signature}
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <Shield size={10} className="text-status-success" />
-                  <span className="text-[10px] text-status-success">
+                  <span className="type-small text-status-success">
                     Quantum-resistant authentication
                   </span>
                 </div>
@@ -440,15 +438,13 @@ export const BiometricVaultAssessor: React.FC = () => {
 
             {/* Rationale */}
             <div className="bg-muted/20 rounded-lg p-3 border border-border">
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                Rationale
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Rationale</div>
               <p className="text-xs text-foreground">{profile.pqcRecommendation.rationale}</p>
             </div>
 
             {/* Action Summary */}
             <div className="bg-status-success/10 rounded-lg p-3 border border-status-success/30">
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">
+              <div className="type-eyebrow text-muted-foreground mb-2">
                 Recommended Actions for {profile.name}
               </div>
               <ul className="space-y-1.5">

@@ -430,7 +430,7 @@ const Step3Parameters: React.FC = () => (
           </span>,
         ])}
       />
-      <p className="text-[11px] text-muted-foreground leading-relaxed">
+      <p className="type-small text-muted-foreground leading-relaxed">
         SHAKE variants (SHAKE-128s/f, SHAKE-192s/f, SHAKE-256s/f) use identical (n,h,d,a,k) values
         but replace SHA-2 with SHAKE-256 as the tree hash function.
       </p>

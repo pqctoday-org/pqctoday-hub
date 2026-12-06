@@ -53,7 +53,7 @@ export const SecretHunt: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="space-y-2" role="group" aria-label="Sample repository files">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Sample Repository Artifacts ({remediatedIds.size}/{SAMPLE_REPO_FILES.length}{' '}
               remediated)
             </p>
@@ -81,7 +81,7 @@ export const SecretHunt: React.FC = () => {
                       <ShieldCheck size={14} className="text-status-success shrink-0" />
                     ) : scanExecuted ? (
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
+                        className={`type-small px-1.5 py-0.5 rounded border shrink-0 ${
                           file.regexDetectable
                             ? 'bg-status-success/15 text-status-success border-status-success/40'
                             : 'bg-status-warning/15 text-status-warning border-status-warning/40'
@@ -91,7 +91,7 @@ export const SecretHunt: React.FC = () => {
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">{file.label}</p>
+                  <p className="type-small text-muted-foreground mt-1">{file.label}</p>
                 </Button>
               )
             })}

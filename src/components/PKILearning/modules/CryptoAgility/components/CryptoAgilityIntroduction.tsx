@@ -104,7 +104,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Applications link to a crypto library through an abstraction API (like JCA or
                 OpenSSL Providers). The algorithm is selected in config, one application at a time.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App Code</div>
                 <div className="text-center text-muted-foreground">&darr;</div>
                 <div className="text-secondary text-center">Provider API</div>
@@ -127,7 +127,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Cryptography for data-in-transit (mTLS) is completely offloaded to an infrastructure
                 proxy (Envoy, Istio). The application behind the proxy needs no crypto code changes.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (Plaintext)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-success text-center">Sidecar Proxy</div>
@@ -155,7 +155,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 adopts new key types, handles larger outputs and is re-tested; upgrading the service
                 is not instant enterprise-wide migration.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (API Request)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-warning text-center">Cloud KMS API</div>

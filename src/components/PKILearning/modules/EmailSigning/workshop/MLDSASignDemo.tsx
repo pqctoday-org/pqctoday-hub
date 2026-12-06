@@ -348,7 +348,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             Use HSM key
           </label>
           {composite && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent">
+            <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 type-small font-medium text-accent">
               Composite ML-DSA · live
             </span>
           )}
@@ -434,7 +434,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             ) : null}
             {result.keyPem && (
               <Expander compact title="Show private key PEM" className="mt-2">
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {result.keyPem}
                 </pre>
               </Expander>
@@ -456,7 +456,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             ) : null}
             {result.certPem && (
               <Expander compact title="Show cert PEM" className="mt-2">
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {result.certPem}
                 </pre>
               </Expander>
@@ -486,7 +486,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             )}
             {result.signedP7m && (
               <Expander compact title="First 96 B (hex)" className="mt-2">
-                <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {hexDump(result.signedP7m.slice(0, 96))}
                 </pre>
               </Expander>
@@ -553,7 +553,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                 <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
                   <Expander compact title="Show recovered payload" className="mt-2">
-                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {verifyPayloadText}
                     </pre>
                   </Expander>
@@ -564,7 +564,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <>
                 <Verdict word="Invalid" detail="Signature did NOT verify" />
                 {result.verifyStderr && (
-                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                     {result.verifyStderr}
                   </pre>
                 )}
@@ -668,7 +668,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

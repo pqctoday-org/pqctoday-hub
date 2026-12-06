@@ -84,13 +84,13 @@ export const CryptanalysisTimeline: React.FC = () => {
                   <div className="text-xs text-foreground/85 italic">{KIND_LESSON[evt.kind]}</div>
                   {affected.length > 0 ? (
                     <div className="space-y-2">
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+                      <div className="type-eyebrow text-muted-foreground">
                         Schemes affected — and their response
                       </div>
                       {affected.map((c) => (
                         <div key={c.id} className="rounded border border-border bg-card/40 p-2">
                           <div className="text-xs font-semibold text-foreground">{c.name}</div>
-                          <p className="text-[11px] text-muted-foreground leading-snug mt-1">
+                          <p className="type-small text-muted-foreground leading-snug mt-1">
                             {c.caveats}
                           </p>
                         </div>

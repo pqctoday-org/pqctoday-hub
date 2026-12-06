@@ -45,9 +45,7 @@ export const HybridSuitePicker = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            Use case
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">Use case</legend>
           <div className="flex flex-wrap gap-1.5">
             <Button
               type="button"

@@ -143,7 +143,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
                       <td className="p-2 border-b border-border text-foreground font-medium text-xs">
                         {role.label}
                         {detail.dedicatedOverhead && (
-                          <span className="ml-1 inline-block text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          <span className="ml-1 inline-block type-small px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
                             core
                           </span>
                         )}
@@ -157,7 +157,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
                       <td className="p-2 border-b border-border text-xs text-muted-foreground">
                         {role.niceRoles.map((nr) => (
                           <span key={nr} className="block">
-                            <span className="font-mono text-[10px] text-accent">
+                            <span className="font-mono type-code text-accent">
                               {NICE_WORK_ROLES[nr].niceCode}
                             </span>{' '}
                             {NICE_WORK_ROLES[nr].officialName}
@@ -305,7 +305,7 @@ const Step2SizingAndSourcing: React.FC = () => (
                 <div className="flex-1">
                   <div className="text-sm font-medium text-foreground">
                     {row.capability}
-                    <span className={`ml-2 text-[10px] font-bold uppercase ${tone}`}>
+                    <span className={`ml-2 type-small font-bold uppercase ${tone}`}>
                       {row.recommendation}
                     </span>
                   </div>
@@ -347,7 +347,7 @@ const Step3TrainingAndChampions: React.FC = () => (
               <div className="flex-1">
                 <div className="text-sm font-medium text-foreground">
                   {t.name}{' '}
-                  <span className="text-[10px] text-muted-foreground font-normal">
+                  <span className="type-small text-muted-foreground font-normal">
                     ({t.duration})
                   </span>
                 </div>
@@ -355,7 +355,7 @@ const Step3TrainingAndChampions: React.FC = () => (
                   <strong>Audience:</strong> {t.audience}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t.content}</p>
-                <p className="text-[11px] text-foreground/70 mt-1">
+                <p className="type-small text-foreground/70 mt-1">
                   <strong>Outcome:</strong> {t.outcome}
                 </p>
               </div>

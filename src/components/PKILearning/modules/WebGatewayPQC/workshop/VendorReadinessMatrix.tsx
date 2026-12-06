@@ -160,7 +160,7 @@ export const VendorReadinessMatrix: React.FC = () => {
 
         {Object.entries(grouped).map(([category, vendors]) => (
           <div key={category}>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               {CATEGORY_LABELS[category] || category}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">

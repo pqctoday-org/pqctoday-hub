@@ -146,17 +146,17 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
                 s.id === selectedId ? 'border-primary ring-1 ring-primary/40' : 'border-border'
               } bg-card`}
             >
-              <span className="text-[10px] text-muted-foreground">{SECTOR_LABEL[s.sector]}</span>
+              <span className="type-small text-muted-foreground">{SECTOR_LABEL[s.sector]}</span>
               <span className="text-sm font-bold text-foreground leading-tight">{s.name}</span>
               <span className="flex items-center gap-2 mt-1">
                 <span className="type-stat">{r.compound}</span>
                 <span
-                  className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
+                  className={`type-small font-bold uppercase px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
                 >
                   {r.riskLevel}
                 </span>
               </span>
-              <span className="text-[10px] text-muted-foreground">default inputs</span>
+              <span className="type-small text-muted-foreground">default inputs</span>
             </Button>
           )
         })}
@@ -172,7 +172,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="text-sm font-bold text-foreground">{ap.name}</span>
               <span
-                className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${THREAT_BADGE[ap.threat].cls}`}
+                className={`type-small font-bold px-1.5 py-0.5 rounded ${THREAT_BADGE[ap.threat].cls}`}
               >
                 {THREAT_BADGE[ap.threat].label}
               </span>
@@ -185,7 +185,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         <div className="space-y-1.5 pt-1">
           {scenario.consequenceChain.map((step, idx) => (
             <div key={idx} className="flex items-start gap-3">
-              <div className="shrink-0 w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold">
+              <div className="shrink-0 w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center type-small font-bold">
                 {idx + 1}
               </div>
               <p className="text-sm text-foreground/80 pt-0.5">{step}</p>
@@ -275,11 +275,11 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         </div>
         <div className="mt-4 flex justify-center">
           <div className={`rounded-xl p-5 text-center border ${levelColor(result.riskLevel)}`}>
-            <p className="text-[10px] font-bold uppercase text-muted-foreground">
+            <p className="type-small font-bold uppercase text-muted-foreground">
               Illustrative compound score
             </p>
             <p className="type-hero-stat text-inherit">{result.compound}</p>
-            <p className="text-[10px] font-bold uppercase mt-1">{result.riskLevel}</p>
+            <p className="type-small font-bold uppercase mt-1">{result.riskLevel}</p>
           </div>
         </div>
         <div className="mt-4 space-y-3 text-sm" aria-label="Configured exposure components">
@@ -350,7 +350,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
           {scenario.regimes.map((r) => (
             <span
               key={r}
-              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted border border-border"
+              className="type-small font-bold px-1.5 py-0.5 rounded bg-muted border border-border"
             >
               {r}
             </span>

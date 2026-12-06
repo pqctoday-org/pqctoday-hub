@@ -95,11 +95,11 @@ export const SubstationMtuBudget: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-bold text-foreground">{profile.name}</span>
-                    <span className="text-[11px] font-mono text-primary">
+                    <span className="type-code font-mono text-primary">
                       MTU {profile.mtuBytes} B · &lt;{profile.latencyBudgetMs} ms
                     </span>
                   </div>
-                  <p className="text-[11px] font-normal text-muted-foreground mt-1">
+                  <p className="type-small font-normal text-muted-foreground mt-1">
                     {profile.protocol}
                   </p>
                 </Button>
@@ -127,11 +127,11 @@ export const SubstationMtuBudget: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-bold text-foreground">{m.label}</span>
-                    <span className="text-[11px] font-mono font-normal text-muted-foreground">
+                    <span className="type-code font-mono font-normal text-muted-foreground">
                       Wire: {m.wirePayloadBytes.toLocaleString()} B
                     </span>
                   </div>
-                  <p className="text-[11px] font-normal text-muted-foreground mt-1">{m.standard}</p>
+                  <p className="type-small font-normal text-muted-foreground mt-1">{m.standard}</p>
                 </Button>
               )
             })}
@@ -201,7 +201,7 @@ export const SubstationMtuBudget: React.FC = () => {
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Total Frame Size</p>
           <p className="type-stat mt-1">{totalFrameBytes.toLocaleString()} B</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Hdr {link.headerOverheadBytes} + App {appPayloadBytes} + Crypto {mech.wirePayloadBytes}
           </p>
         </div>
@@ -212,7 +212,7 @@ export const SubstationMtuBudget: React.FC = () => {
           >
             {fragmentsRequired}x
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Link MTU: {link.mtuBytes.toLocaleString()} B
           </p>
         </div>
@@ -223,7 +223,7 @@ export const SubstationMtuBudget: React.FC = () => {
           >
             {estimatedLatencyMs} ms
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             Budget: &lt;{link.latencyBudgetMs} ms
           </p>
         </div>
@@ -232,7 +232,7 @@ export const SubstationMtuBudget: React.FC = () => {
           <p className="type-stat mt-1">
             {mech.publicKeyBytes === 0 ? 'Symmetric' : `${mech.publicKeyBytes.toLocaleString()} B`}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             {mech.quantumStatus === 'quantum-safe' ? 'Quantum-resistant' : 'Shor-vulnerable'}
           </p>
         </div>

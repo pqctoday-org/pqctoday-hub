@@ -109,7 +109,7 @@ export function AlgorithmNormalizer() {
                 {[...new Set(match.family.variant.map((v) => v.primitive))].map((p) => (
                   <span
                     key={p}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
+                    className="type-chip rounded bg-muted/50 px-1.5 py-0.5 text-muted-foreground"
                   >
                     {p}
                   </span>

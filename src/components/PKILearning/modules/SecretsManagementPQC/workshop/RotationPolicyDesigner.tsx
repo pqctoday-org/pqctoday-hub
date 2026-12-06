@@ -183,10 +183,10 @@ export const RotationPolicyDesigner: React.FC = () => {
                         className="max-w-[120px]"
                       />
                     </div>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 type-small text-muted-foreground">
                       Selected: {row.currentTtl}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground sm:hidden">
+                    <p className="mt-1 type-small text-muted-foreground sm:hidden">
                       Sample limit: {row.maxTtl || 'Not specified'}
                     </p>
                   </td>
@@ -262,7 +262,7 @@ export const RotationPolicyDesigner: React.FC = () => {
           {policyRows.map((row) => (
             <div key={row.id} className="flex items-start gap-2">
               <span className="text-primary shrink-0 mt-0.5 text-xs">&#8227;</span>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 <strong className="text-foreground">{row.secretType}</strong>:{' '}
                 {row.pqcConsideration}
               </div>

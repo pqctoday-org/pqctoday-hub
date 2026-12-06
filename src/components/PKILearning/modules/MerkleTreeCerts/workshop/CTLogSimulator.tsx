@@ -235,7 +235,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
           <strong className="text-foreground">cosigners</strong> then sign the same subtrees once
           they have checked the log only grew; relying parties decide which cosigners they require.
         </p>
-        <p className="text-[10px] border-t border-border/50 pt-1.5">
+        <p className="type-small border-t border-border/50 pt-1.5">
           <strong className="text-foreground">Signed bytes:</strong> every signature here covers a
           real <span className="font-mono">CosignedSubtree</span> (draft §5.3.1, TLS presentation
           language): the label <span className="font-mono">subtree/v1</span>, the signer&apos;s
@@ -252,7 +252,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             <Key size={14} className="text-primary" />
             <span className="text-xs font-bold text-foreground">Generate CA and Cosigner Keys</span>
           </div>
-          <p className="text-[10px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             Generate two key pairs via SoftHSMv3: the CA&apos;s, which signs checkpoints and
             subtrees, and an external cosigner&apos;s, which signs only after checking the log grew
             append-only. In a real deployment the cosigner is a different organisation with its own
@@ -279,7 +279,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       )}
 
       {caKeyReady && (
-        <div className="flex items-center gap-2 text-[10px] text-success">
+        <div className="flex items-center gap-2 type-small text-success">
           <ShieldCheck size={12} />
           {caAlgo} CA and cosigner keys ready (SoftHSMv3 · FIPS 204 ·{' '}
           {caSize.pubKey.toLocaleString()} B public keys)
@@ -306,7 +306,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex-1 min-w-[160px]">
-            <label htmlFor="ct-subject" className="text-[10px] text-muted-foreground block mb-1">
+            <label htmlFor="ct-subject" className="type-small text-muted-foreground block mb-1">
               Domain / Subject CN
             </label>
             <Input
@@ -320,7 +320,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             />
           </div>
           <div className="min-w-[140px]">
-            <p className="text-[10px] text-muted-foreground block mb-1">Cert subject key algo</p>
+            <p className="type-small text-muted-foreground block mb-1">Cert subject key algo</p>
             <FilterDropdown
               label="Subject key"
               items={ALGO_OPTIONS}
@@ -329,7 +329,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               noContainer
               className="w-full"
             />
-            <p className="text-[9px] text-muted-foreground mt-0.5">CA signs with {caAlgo}</p>
+            <p className="type-small text-muted-foreground mt-0.5">CA signs with {caAlgo}</p>
           </div>
           <Button
             variant="ghost"
@@ -355,14 +355,14 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               [0, {signedBatch.treeSize}) — {signedBatch.treeSize} cert
               {signedBatch.treeSize !== 1 ? 's' : ''}
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">
+            <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">
               {signedBatch.signatureStatus === 'signed'
                 ? `CA ${signedBatch.caAlgo} signature created`
                 : 'No CA signature created'}
             </span>
             {signedBatch.signatureStatus === 'signed' && (
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                className={`type-small px-1.5 py-0.5 rounded border ${
                   signedBatch.cosignerStatus === 'cosigned'
                     ? 'bg-success/10 text-success border-success/20'
                     : 'bg-destructive/10 text-destructive border-destructive/20'
@@ -374,7 +374,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               </span>
             )}
           </div>
-          <div className="grid grid-cols-1 gap-1 text-[10px]">
+          <div className="grid grid-cols-1 gap-1 type-small">
             <div className="flex gap-2">
               <span className="text-muted-foreground w-24 shrink-0">Root hash:</span>
               <span className="font-mono text-accent break-all">
@@ -434,7 +434,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               </div>
             )}
           </div>
-          <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground bg-success/5 rounded p-2 border border-success/10">
+          <div className="flex items-start gap-1.5 type-small text-muted-foreground bg-success/5 rounded p-2 border border-success/10">
             <Info size={11} className="text-success mt-0.5 shrink-0" />
             {signedBatch.signatureStatus === 'signed' ? (
               <span>
@@ -475,28 +475,28 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                     className="w-full flex items-center gap-3 p-2.5 text-left hover:bg-muted/80 transition-colors"
                     onClick={() => setExpandedIdx(expandedIdx === idx ? null : idx)}
                   >
-                    <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center type-small font-bold shrink-0">
                       {idx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-medium text-foreground truncate">
                         {cert.subject}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">{cert.algorithm}</div>
+                      <div className="type-small text-muted-foreground">{cert.algorithm}</div>
                     </div>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="type-small text-muted-foreground">
                       {expandedIdx === idx ? '▲' : '▼'}
                     </span>
                   </Button>
 
                   {expandedIdx === idx && (
                     <div className="px-3 pb-3 pt-0 space-y-2 border-t border-border">
-                      <p className="text-[10px] text-muted-foreground pt-2">
+                      <p className="type-small text-muted-foreground pt-2">
                         <strong className="text-foreground">Certificate fields</strong> — in MTC,
                         the cert body is just data. No per-cert CA signature. The inclusion proof
                         (log₂N × 32 B) replaces the traditional CA signature chain.
                       </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 type-small">
                         <div>
                           <span className="text-muted-foreground">Subject CN:</span>{' '}
                           <span className="text-foreground">{cert.subject}</span>
@@ -533,8 +533,8 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground">Leaf hash:</span>
-                        <div className="font-mono text-[10px] text-foreground break-all mt-0.5">
+                        <span className="type-small text-muted-foreground">Leaf hash:</span>
+                        <div className="font-mono type-code text-foreground break-all mt-0.5">
                           {cert.leafHash}
                         </div>
                       </div>
@@ -648,7 +648,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             <span className="text-xs font-bold text-foreground">Snapshot T1 (old tree)</span>
           </div>
           {snapshot ? (
-            <div className="space-y-1 text-[10px]">
+            <div className="space-y-1 type-small">
               <div className="text-muted-foreground">
                 {snapshot.certs.length} cert{snapshot.certs.length !== 1 ? 's' : ''}
               </div>
@@ -659,7 +659,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Submit at least 2 certs, then freeze a snapshot.
               </p>
               <Button
@@ -680,7 +680,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             <span className="text-xs font-bold text-foreground">Current T2 (live tree)</span>
           </div>
           {logLevels ? (
-            <div className="space-y-1 text-[10px]">
+            <div className="space-y-1 type-small">
               <div className="text-muted-foreground">
                 {logCerts.length} cert{logCerts.length !== 1 ? 's' : ''}
               </div>
@@ -692,7 +692,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[10px] text-muted-foreground">No certs yet</p>
+            <p className="type-small text-muted-foreground">No certs yet</p>
           )}
         </div>
       </div>
@@ -718,7 +718,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
       {proof && nodesByLevel && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-3 text-[10px]">
+          <div className="flex flex-wrap gap-3 type-small">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded bg-success/20 border-2 border-success inline-block" />
               Shared (in T1 and T2)
@@ -740,7 +740,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 const isRoot = lvl === maxLevel
                 return (
                   <div key={lvl}>
-                    <div className="text-[10px] text-muted-foreground mb-1">
+                    <div className="type-small text-muted-foreground mb-1">
                       {isRoot ? 'Root (T2)' : lvl === 0 ? 'Leaves' : `Level ${lvl}`}
                     </div>
                     <div className="flex justify-center gap-1 flex-wrap">
@@ -755,12 +755,12 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                         return (
                           <div
                             key={`${lvl}-${n.index}`}
-                            className={`px-2 py-1.5 rounded text-[10px] font-mono border ${cls}`}
+                            className={`px-2 py-1.5 rounded type-code font-mono border ${cls}`}
                           >
-                            <div className="text-[9px] text-muted-foreground mb-0.5">{n.label}</div>
+                            <div className="type-small text-muted-foreground mb-0.5">{n.label}</div>
                             <div>{truncateHash(n.hash, 6)}</div>
                             {n.isOld && (
-                              <div className="text-[8px] mt-0.5 font-bold text-success">shared</div>
+                              <div className="type-small mt-0.5 font-bold text-success">shared</div>
                             )}
                           </div>
                         )
@@ -789,17 +789,15 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                       } ${step.isOldRoot ? 'border-success/60 ring-1 ring-success/30' : 'border-border'}`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground">
-                          {step.description}
-                        </span>
+                        <span className="type-small text-muted-foreground">{step.description}</span>
                         {step.isOldRoot && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30">
+                          <span className="type-small font-bold px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30">
                             ✓ T1 root found
                           </span>
                         )}
                       </div>
                       <div
-                        className={`font-mono text-[10px] mt-0.5 break-all ${
+                        className={`font-mono type-code mt-0.5 break-all ${
                           step.isOldRoot ? 'text-success font-bold' : 'text-foreground'
                         }`}
                       >
@@ -814,10 +812,10 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
           {/* Root hash comparison — key proof fact */}
           <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-            <div className="text-[10px] font-bold text-foreground">
+            <div className="type-small font-bold text-foreground">
               Visual comparison of tree roots
             </div>
-            <div className="grid grid-cols-1 gap-1.5 text-[10px]">
+            <div className="grid grid-cols-1 gap-1.5 type-small">
               <div className="flex gap-2">
                 <span className="text-success font-bold w-16 shrink-0">T1 root:</span>
                 <span className="font-mono text-success break-all">
@@ -831,7 +829,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 </span>
               </div>
             </div>
-            <p className="text-[9px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Every <span className="text-success font-medium">green (shared)</span> node above
               exists in both visual trees. Shared-node highlighting alone is not a consistency
               check. The compressed-proof check below reconstructs both advertised roots.
@@ -841,15 +839,15 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
           {/* RFC 9162 compressed proof */}
           {rfc9162Proof && (
             <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-              <div className="text-[10px] font-bold text-foreground">
+              <div className="type-small font-bold text-foreground">
                 RFC 9162 §2.1.4 Compressed Proof
               </div>
-              <p className="text-[9px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 The SubProof algorithm produces the <em>minimal</em> set of hashes needed to verify
                 consistency. Compare this to the {proof?.nodes.filter((n) => n.isOld).length ?? 0}{' '}
                 shared nodes shown in the visual tree above.
               </p>
-              <div className="flex items-center gap-3 text-[10px]">
+              <div className="flex items-center gap-3 type-small">
                 <span className="text-muted-foreground">Proof size:</span>
                 <span className="font-bold text-primary">
                   {rfc9162Proof.proof.length} node{rfc9162Proof.proof.length !== 1 ? 's' : ''}
@@ -863,8 +861,8 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <div className="space-y-1">
                   {rfc9162Proof.proof.map((hash, i) => (
                     <div key={i} className="bg-background rounded px-2 py-1 border border-border">
-                      <span className="text-[9px] text-muted-foreground mr-2">Node {i + 1}:</span>
-                      <span className="font-mono text-[10px] text-foreground">
+                      <span className="type-small text-muted-foreground mr-2">Node {i + 1}:</span>
+                      <span className="font-mono type-code text-foreground">
                         {truncateHash(hash, 16)}
                       </span>
                     </div>
@@ -884,7 +882,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <ShieldCheck size={18} className="text-success" />
                 <div className="text-left">
                   <div className="text-sm font-bold text-success">Consistency Verified</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Both roots reconstructed from the proof for the displayed tree sizes
                   </div>
                 </div>
@@ -894,7 +892,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <ShieldX size={18} className="text-destructive" />
                 <div className="text-left">
                   <div className="text-sm font-bold text-destructive">Consistency Failed</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     The proof did not reconstruct both advertised roots
                   </div>
                 </div>
@@ -1011,7 +1009,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
           Editing a certificate changes that comparison. The original signature can still be valid
           for the original checkpoint; it does not authenticate the altered contents.
         </p>
-        <p className="text-[10px] text-muted-foreground mt-1">
+        <p className="type-small text-muted-foreground mt-1">
           This sample separately checks the published signature when the signing engine and key are
           available. An unsigned batch or unavailable check is not a verified signature. Production
           monitoring also needs authenticated checkpoints, consistency checks and an investigation
@@ -1022,7 +1020,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
       {auditError && <p role="alert">Incomplete audit: {auditError}</p>}
       {/* Published checkpoint */}
       {signedBatch && (
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-[10px]">
+        <div className="bg-muted/50 rounded-lg p-3 border border-border type-small">
           <div className="text-muted-foreground mb-1">
             {signedBatch.signatureStatus === 'signed'
               ? 'Published signed sample checkpoint (original)'
@@ -1050,7 +1048,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
           <span className="text-xs font-bold text-foreground">
             Batch Contents
             {hasTampering && (
-              <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30 font-bold">
+              <span className="ml-1 type-small px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30 font-bold">
                 {changedIndices.length} modified
               </span>
             )}
@@ -1083,7 +1081,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
             >
               <div className="flex items-center gap-2">
                 <div
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                     isChanged
                       ? 'bg-destructive/20 text-destructive border border-destructive/40'
                       : 'bg-muted text-muted-foreground'
@@ -1127,14 +1125,14 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                         {cert.subject}
                       </span>
                       {isChanged && (
-                        <span className="text-[10px] text-muted-foreground shrink-0">
+                        <span className="type-small text-muted-foreground shrink-0">
                           (was: {logCerts[idx].subject})
                         </span>
                       )}
                     </div>
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground shrink-0">{cert.algorithm}</span>
+                <span className="type-small text-muted-foreground shrink-0">{cert.algorithm}</span>
                 {!isEditing && (
                   <Button
                     variant="ghost"
@@ -1191,7 +1189,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
               <ShieldCheck size={20} className="text-success" />
               <div>
                 <div className="text-sm font-bold text-success">Audit Passed</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small text-muted-foreground">
                   Recomputed root matches the published checkpoint · CA and cosigner ML-DSA
                   signatures verified via SoftHSMv3
                 </div>
@@ -1205,14 +1203,14 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                   <div className="text-sm font-bold text-destructive">
                     Sample verification failed
                   </div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     {auditResult.rootMatches
                       ? 'The CA signature check failed.'
                       : 'The recomputed root or batch size differs from the published sample.'}
                   </div>
                 </div>
               </div>
-              <div className="space-y-1 text-[10px]">
+              <div className="space-y-1 type-small">
                 <div className="flex gap-2">
                   <span className="text-muted-foreground w-28 shrink-0">Published root:</span>
                   <span className="font-mono text-success break-all">
@@ -1226,7 +1224,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                   </span>
                 </div>
               </div>
-              <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground bg-destructive/5 rounded p-2 border border-destructive/20">
+              <div className="flex items-start gap-1.5 type-small text-muted-foreground bg-destructive/5 rounded p-2 border border-destructive/20">
                 <AlertTriangle size={11} className="text-destructive mt-0.5 shrink-0" />A root
                 mismatch indicates that these sample contents do not match the published batch. A
                 failed or unavailable signature check must be distinguished from that content

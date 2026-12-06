@@ -142,7 +142,7 @@ export const InPageToc: React.FC<InPageTocProps> = ({
         <div
           className={`sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 ${mode === 'auto' ? 'hidden xl:block' : ''}`}
         >
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <p className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1.5">
             <List size={11} />
             On this page
           </p>

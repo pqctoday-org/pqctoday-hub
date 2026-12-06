@@ -462,16 +462,16 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                               >
                                 {c.key}
                               </label>
-                              <span className="text-[10px] px-1 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span className="type-small px-1 py-0.5 rounded bg-muted text-muted-foreground">
                                 {c.source === 'pid' ? 'PID' : 'diploma'}
                               </span>
                               {asked && (
-                                <span className="text-[10px] px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
+                                <span className="type-small px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
                                   requested
                                 </span>
                               )}
                               {c.key === 'birth_date' && (
-                                <span className="text-[10px] text-muted-foreground italic">
+                                <span className="type-small text-muted-foreground italic">
                                   not requested — age_over_18 proves eligibility instead
                                 </span>
                               )}

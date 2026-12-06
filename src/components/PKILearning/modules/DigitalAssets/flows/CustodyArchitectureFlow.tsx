@@ -372,7 +372,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                     >
                       <StepIcon size={18} />
                     </div>
-                    <span className="text-[10px] sm:text-xs font-medium text-center leading-tight max-w-[80px]">
+                    <span className="type-small sm:text-xs font-medium text-center leading-tight max-w-[80px]">
                       Step {step.step}
                     </span>
                   </Button>

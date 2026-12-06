@@ -108,10 +108,10 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
         <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{category.description}</p>
 
         <div className="flex flex-wrap gap-2 mb-2">
-          <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${riskClass}`}>
+          <span className={`type-small px-2 py-0.5 rounded border font-bold ${riskClass}`}>
             {HNDL_RISK_LABELS[category.pqcRisk]} Risk
           </span>
-          <span className={`text-[10px] font-medium ${hndlClass}`}>
+          <span className={`type-small font-medium ${hndlClass}`}>
             {HNDL_LABELS[category.hndlExposure]}
           </span>
         </div>
@@ -119,7 +119,7 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
 
       <Button
         variant="ghost"
-        className="text-[10px] text-primary hover:underline"
+        className="type-small text-primary hover:underline"
         aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
       >
@@ -129,24 +129,24 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
       {expanded && (
         <div className="mt-3 space-y-2 border-t border-border pt-2">
           <div>
-            <div className="text-[10px] font-bold text-foreground mb-1">Transit Risk</div>
-            <p className="text-[10px] text-muted-foreground">{category.transitRisk}</p>
+            <div className="type-small font-bold text-foreground mb-1">Transit Risk</div>
+            <p className="type-small text-muted-foreground">{category.transitRisk}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-foreground mb-1">At-Rest Risk</div>
-            <p className="text-[10px] text-muted-foreground">{category.atRestRisk}</p>
+            <div className="type-small font-bold text-foreground mb-1">At-Rest Risk</div>
+            <p className="type-small text-muted-foreground">{category.atRestRisk}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-primary mb-1">Mitigation Strategy</div>
-            <p className="text-[10px] text-muted-foreground">{category.mitigationStrategy}</p>
+            <div className="type-small font-bold text-primary mb-1">Mitigation Strategy</div>
+            <p className="type-small text-muted-foreground">{category.mitigationStrategy}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-muted-foreground mb-1">Example Products</div>
+            <div className="type-small font-bold text-muted-foreground mb-1">Example Products</div>
             <div className="flex flex-wrap gap-1">
               {category.exampleProducts.map((p) => (
                 <span
                   key={p}
-                  className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                  className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                 >
                   {p}
                 </span>
@@ -282,7 +282,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
               ).map(({ risk, label, cls }) => (
                 <div key={risk} className={`rounded-lg p-3 border text-center ${cls}`}>
                   <div className="type-stat text-current">{countByRisk(risk as PQCRiskLevel)}</div>
-                  <div className="text-[10px] font-medium">{label}</div>
+                  <div className="type-small font-medium">{label}</div>
                 </div>
               ))}
             </div>
@@ -309,13 +309,13 @@ export const SecretsArchitectureMapper: React.FC = () => {
                       className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
                     >
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
                       >
                         P{idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold text-foreground">{cat.name}</div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="type-small text-muted-foreground mt-0.5">
                           {cat.mitigationStrategy}
                         </p>
                       </div>

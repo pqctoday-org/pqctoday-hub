@@ -608,11 +608,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   >
                     H{h}
                     {isProdOnly && (
-                      <span className="ml-1 text-[9px] text-muted-foreground">prod</span>
+                      <span className="ml-1 type-small text-muted-foreground">prod</span>
                     )}
                   </Button>
                   {isProdOnly && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg text-[10px] text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
                       H{h}: 2^{h} signatures — keygen takes minutes. Production deployments only.
                     </div>
                   )}
@@ -663,13 +663,13 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 </Button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               NSA CNSA 2.0 approves only single-tree LMS and XMSS for National Security Systems; the
               multi-tree HSS is not allowed (FAQ v2.2, p. 11). L2 and L3 are shown for education.
             </p>
             {hssLevels >= 2 && (
               <div className="flex items-center gap-2 pl-1">
-                <span className="text-[10px] text-muted-foreground w-14 shrink-0">Level 2 H</span>
+                <span className="type-small text-muted-foreground w-14 shrink-0">Level 2 H</span>
                 <div className="flex gap-1.5">
                   {LMS_HEIGHTS.map((h) => {
                     const isProdOnly = h > 15
@@ -678,7 +678,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                         <Button
                           variant="ghost"
                           onClick={() => handleLevel2HeightChange(h)}
-                          className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
+                          className={`px-2 py-1 rounded type-small font-medium transition-colors ${
                             isProdOnly
                               ? level2Height === h
                                 ? 'bg-muted/30 text-muted-foreground border border-border/50'
@@ -690,11 +690,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                         >
                           H{h}
                           {isProdOnly && (
-                            <span className="ml-1 text-[9px] text-muted-foreground">prod</span>
+                            <span className="ml-1 type-small text-muted-foreground">prod</span>
                           )}
                         </Button>
                         {isProdOnly && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg text-[10px] text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
                             H{h}: 2^{h} signatures — keygen takes minutes. Production deployments
                             only.
                           </div>
@@ -707,7 +707,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             )}
             {hssLevels >= 3 && (
               <div className="flex items-center gap-2 pl-1">
-                <span className="text-[10px] text-muted-foreground w-14 shrink-0">Level 3 H</span>
+                <span className="type-small text-muted-foreground w-14 shrink-0">Level 3 H</span>
                 <div className="flex gap-1.5">
                   {LMS_HEIGHTS.map((h) => {
                     const isProdOnly = h > 15
@@ -716,7 +716,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                         <Button
                           variant="ghost"
                           onClick={() => handleLevel3HeightChange(h)}
-                          className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
+                          className={`px-2 py-1 rounded type-small font-medium transition-colors ${
                             isProdOnly
                               ? level3Height === h
                                 ? 'bg-muted/30 text-muted-foreground border border-border/50'
@@ -728,11 +728,11 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                         >
                           H{h}
                           {isProdOnly && (
-                            <span className="ml-1 text-[9px] text-muted-foreground">prod</span>
+                            <span className="ml-1 type-small text-muted-foreground">prod</span>
                           )}
                         </Button>
                         {isProdOnly && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg text-[10px] text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
                             H{h}: 2^{h} signatures — keygen takes minutes. Production deployments
                             only.
                           </div>
@@ -744,7 +744,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               </div>
             )}
             {hssLevels > 1 && (
-              <p className="text-[10px] text-muted-foreground pl-1">
+              <p className="type-small text-muted-foreground pl-1">
                 Total capacity: 2^({heightLabels.join('+')}) ={' '}
                 {heightLabels.reduce((s, h) => s + h, 0)} bits →{' '}
                 <span className="font-bold text-foreground">
@@ -758,7 +758,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
         </div>
 
         {/* W explanation */}
-        <div className="ml-[4.25rem] space-y-1 text-[10px] text-muted-foreground leading-relaxed">
+        <div className="ml-[4.25rem] space-y-1 type-small text-muted-foreground leading-relaxed">
           <p>
             <span className="font-bold text-foreground">W (Winternitz parameter)</span> controls the
             time–bandwidth trade-off in LMOTS — the one-time signature that protects each leaf node.
@@ -799,7 +799,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               )
             })}
           </div>
-          <p className="text-[9px]">
+          <p className="type-small">
             SP 800-208 approves W = 1, 2, 4 and 8. Larger W gives smaller signatures at a higher
             hash cost: RFC 8554 §4.1 puts one-time public-key generation at p × (2^W − 1) + 1
             hashes, with signing and verifying about half that on average. For M{lmsM} that is{' '}
@@ -810,7 +810,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
         </div>
 
         {/* Computed summary bar */}
-        <div className="mt-1 pt-3 border-t border-border flex flex-wrap gap-3 text-[10px] font-mono">
+        <div className="mt-1 pt-3 border-t border-border flex flex-wrap gap-3 type-code font-mono">
           <span className="text-primary font-bold">{pkcs11Name}</span>
           <span className="text-muted-foreground">·</span>
           <span className="text-foreground">{formatSignatureCount(maxSigs)} signatures max</span>
@@ -881,9 +881,9 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               },
             ].map((tile) => (
               <div key={tile.label} className="bg-background rounded p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground mb-1">{tile.label}</div>
+                <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
                 <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
-                <div className="text-[10px] text-foreground/70 leading-relaxed">{tile.body}</div>
+                <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
               </div>
             ))}
           </div>
@@ -930,7 +930,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   }}
                 />
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 {keygenPhase === 'done'
                   ? `✓ ${formatSignatureCount(maxSigs)} one-time signatures available`
                   : 'Generating the sample key. Larger LMS trees take longer.'}
@@ -961,7 +961,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 />
               </div>
 
-              <div className="flex justify-between text-[10px] text-muted-foreground">
+              <div className="flex justify-between type-small text-muted-foreground">
                 <span>
                   {counterUnavailable ? 'Last confirmed used' : 'Used'}: {counter}
                 </span>
@@ -976,7 +976,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               {progressPercent > 80 && !isExhausted && !counterUnavailable && (
                 <div className="mt-3 flex items-center gap-2 bg-warning/10 rounded p-2 border border-warning/30">
                   <AlertTriangle size={14} className="text-warning shrink-0" />
-                  <p className="text-[10px] text-warning">
+                  <p className="type-small text-warning">
                     Warning: {Math.round(progressPercent)}% of signing capacity used. Plan key
                     rotation.
                   </p>
@@ -1066,7 +1066,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               </p>
               <ul className="space-y-2" aria-label="Rollback attempts and the HSM's replies">
                 {rollback.probe.attempts.map((a) => (
-                  <li key={a.id} className="text-[10px] leading-relaxed">
+                  <li key={a.id} className="type-small leading-relaxed">
                     <span className="block text-foreground">{a.action}</span>
                     <span className="block font-mono text-muted-foreground break-words">
                       {a.call} &rarr;{' '}
@@ -1080,7 +1080,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   </li>
                 ))}
               </ul>
-              <p className="text-[10px] text-muted-foreground leading-relaxed">
+              <p className="type-small text-muted-foreground leading-relaxed">
                 This is how this software emulator answers; it does not show that any certified
                 module does the same. SP 800-208 &sect;8.1 asks it of a module that generates keys
                 and signs: no export of private keying material, and the leaf index stored in
@@ -1161,7 +1161,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
               Reset key
             </Button>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Simulate State Loss asks the HSM to take this key back to an earlier signature, as a
             backup restore or a cloned key would, and shows how it answers.
           </p>
@@ -1187,7 +1187,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                       <div
                         role="button"
                         tabIndex={0}
-                        className={`flex items-center gap-2 text-[10px] font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
+                        className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
                           isInspecting
                             ? 'bg-primary/10 border border-primary/30 text-foreground'
                             : 'bg-background/50 text-muted-foreground hover:bg-muted/60'
@@ -1277,7 +1277,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                             },
                           ]
                           return (
-                            <div className="mt-1 mb-1 p-3 bg-background border border-primary/20 rounded text-[9px] font-mono space-y-2">
+                            <div className="mt-1 mb-1 p-3 bg-background border border-primary/20 rounded type-code font-mono space-y-2">
                               <div className="flex gap-3 flex-wrap">
                                 <span>
                                   <span className="text-muted-foreground">Size:</span>{' '}
@@ -1322,7 +1322,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                       className={`px-1.5 py-0.5 rounded border text-center ${s.color}`}
                                     >
                                       <div className="font-bold">{s.label}</div>
-                                      <div className="text-[8px] opacity-70">{s.bytes} B</div>
+                                      <div className="type-small opacity-70">{s.bytes} B</div>
                                     </div>
                                   ))}
                                 </div>
@@ -1338,7 +1338,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                                       e.stopPropagation()
                                       handleCopySig(entry)
                                     }}
-                                    className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-[8px]"
+                                    className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small"
                                   >
                                     {copiedKey === `${entry.index}-${entry.timestamp}` ? (
                                       <>

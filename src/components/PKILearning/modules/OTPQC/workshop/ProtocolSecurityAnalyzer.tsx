@@ -181,7 +181,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                     {protocol.description}
                   </p>
-                  <div className="flex items-center gap-2 mt-2 flex-wrap text-[10px]">
+                  <div className="flex items-center gap-2 mt-2 flex-wrap type-small">
                     <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5">
                       {protocol.transport}
                     </span>
@@ -191,7 +191,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 mt-2 text-[10px] flex-wrap">
+                  <div className="flex items-center gap-3 mt-2 type-small flex-wrap">
                     <span className="text-status-success">{s.symmetricSafe} symmetric</span>
                     <span className="text-status-error">{s.forgery} forgery</span>
                     <span className="text-status-warning">{s.hndl} HNDL</span>
@@ -265,7 +265,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
                           <span className="text-sm font-medium text-foreground">
                             {layer.layerName}
                           </span>
-                          <span className={`text-[10px] rounded px-1.5 py-0.5 ${meta.cls}`}>
+                          <span className={`type-small rounded px-1.5 py-0.5 ${meta.cls}`}>
                             {meta.label}
                           </span>
                         </div>

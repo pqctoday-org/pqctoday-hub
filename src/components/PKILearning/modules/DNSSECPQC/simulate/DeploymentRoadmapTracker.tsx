@@ -63,7 +63,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{step.label}</span>
-                <span className="text-[10px] text-muted-foreground shrink-0">{step.source}</span>
+                <span className="type-small text-muted-foreground shrink-0">{step.source}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">{step.detail}</p>
             </div>

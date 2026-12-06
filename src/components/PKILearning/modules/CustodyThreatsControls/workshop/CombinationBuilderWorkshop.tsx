@@ -80,7 +80,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{prof.label}</span>
-              <span className="text-[11px] opacity-80 mt-1">{prof.description}</span>
+              <span className="type-small opacity-80 mt-1">{prof.description}</span>
             </Button>
           ))}
         </div>

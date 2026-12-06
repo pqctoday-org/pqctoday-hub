@@ -62,19 +62,19 @@ export const FirmwareVendorMatrix: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
           <div className="type-stat text-foreground">{stats.total}</div>
-          <div className="text-[10px] text-muted-foreground">Vendors Tracked</div>
+          <div className="type-small text-muted-foreground">Vendors Tracked</div>
         </div>
         <div className="bg-status-success/5 rounded-lg p-3 border border-status-success/20 text-center">
           <div className="type-stat text-status-success">{stats.available}</div>
-          <div className="text-[10px] text-muted-foreground">Available</div>
+          <div className="type-small text-muted-foreground">Available</div>
         </div>
         <div className="bg-status-info/5 rounded-lg p-3 border border-status-info/20 text-center">
           <div className="type-stat text-status-info">{stats.announced}</div>
-          <div className="text-[10px] text-muted-foreground">Announced</div>
+          <div className="type-small text-muted-foreground">Announced</div>
         </div>
         <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20 text-center">
           <div className="type-stat text-status-warning">{stats.inProgress}</div>
-          <div className="text-[10px] text-muted-foreground">In Progress</div>
+          <div className="type-small text-muted-foreground">In Progress</div>
         </div>
       </div>
 
@@ -142,19 +142,19 @@ export const FirmwareVendorMatrix: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
+                      <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
                         {vendor.vendor}
                       </span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                       >
                         {status.label}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
+                      <span className="type-small px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
                         {TIER_LABELS[vendor.tier]}
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 text-[10px] text-muted-foreground">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 type-small text-muted-foreground">
                       <span>Category: {vendor.category}</span>
                       <span>PQC: {vendor.pqcAlgorithm}</span>
                       <span>Source dated: {formatVendorDate(vendor.statementDate)}</span>
@@ -172,14 +172,14 @@ export const FirmwareVendorMatrix: React.FC = () => {
                   <div className="px-4 pb-4 border-t border-border/50 pt-4 space-y-4">
                     {/* Products */}
                     <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                      <div className="type-small font-bold text-muted-foreground uppercase mb-1">
                         Affected Products
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {vendor.products.map((product) => (
                           <span
                             key={product}
-                            className="text-[10px] px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
+                            className="type-small px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
                           >
                             {product}
                           </span>
@@ -189,7 +189,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
 
                     {/* PQC algorithm named in the sources */}
                     <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-                      <div className="text-[10px] font-bold text-primary mb-1">
+                      <div className="type-small font-bold text-primary mb-1">
                         PQC algorithm named in the sources
                       </div>
                       <p className="text-xs text-foreground/80">{vendor.pqcAlgorithm}</p>
@@ -205,7 +205,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
 
                     {/* Sources */}
                     <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                      <div className="type-small font-bold text-muted-foreground uppercase mb-1">
                         Sources
                       </div>
                       <ul className="space-y-1">

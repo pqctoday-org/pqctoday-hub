@@ -289,7 +289,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
             className="rounded border border-border bg-muted/30 px-3"
           >
             <div className="mt-2">
-              <CopyableOutput value={result.certText} rows={8} className="text-[10px]" />
+              <CopyableOutput value={result.certText} rows={8} className="type-small" />
             </div>
           </Expander>
 
@@ -298,7 +298,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
             defaultOpen
             className="rounded border border-border bg-muted/30 px-3"
           >
-            <ul className="mt-2 space-y-1 font-mono text-[11px]">
+            <ul className="mt-2 space-y-1 font-mono type-code">
               {result.transcript.map((t, i) => (
                 <li key={i} className="flex gap-2">
                   <span className={t.side === 'server' ? 'text-primary' : 'text-status-info'}>
@@ -321,7 +321,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
                 label="Issued Certificate PEM"
                 rows={5}
                 downloadFilename="issued-cert.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
           </Expander>

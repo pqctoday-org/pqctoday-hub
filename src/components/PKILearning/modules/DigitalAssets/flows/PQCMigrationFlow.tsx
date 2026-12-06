@@ -479,7 +479,7 @@ const EthereumPQC: React.FC = () => (
       </p>
       <div className="space-y-2 text-xs">
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             1
           </span>
           <span className="text-muted-foreground">
@@ -488,7 +488,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             2
           </span>
           <span className="text-muted-foreground">
@@ -497,7 +497,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             3
           </span>
           <span className="text-muted-foreground">
@@ -508,7 +508,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             4
           </span>
           <span className="text-muted-foreground">

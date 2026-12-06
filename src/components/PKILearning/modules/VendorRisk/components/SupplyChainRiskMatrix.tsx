@@ -147,7 +147,7 @@ function renderPqcBadge(support: string) {
   }
   return (
     <span
-      className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full border ${badgeClass}`}
+      className={`inline-flex items-center type-small px-1.5 py-0.5 rounded-full border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>
@@ -159,7 +159,7 @@ function hybridBadge(item: SoftwareItem): React.ReactNode {
   const level = hybridSupportLevel(item)
   if (level !== 'yes' && level !== 'partial') return undefined
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+    <span className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
       <GitMerge size={9} /> {level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
     </span>
   )
@@ -230,7 +230,7 @@ const StatBadge: React.FC<StatBadgeProps> = ({ label, count, total, isGap, value
           style={{ width: `${barWidth}%` }}
         />
       </div>
-      {note && <p className="text-[10px] text-muted-foreground">{note}</p>}
+      {note && <p className="type-small text-muted-foreground">{note}</p>}
     </div>
   )
 }
@@ -1379,7 +1379,7 @@ function SupplyChainWorksheet({
                       </td>
                       <td className="py-1.5 px-2 text-center">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full border ${
+                          className={`type-small px-1.5 py-0.5 rounded-full border ${
                             score === null
                               ? 'bg-muted text-muted-foreground border-border'
                               : isLow
@@ -1452,7 +1452,7 @@ function SupplyChainWorksheet({
             <div className="flex items-start gap-2">
               <div className="flex items-center justify-center w-5 shrink-0 self-center">
                 <span
-                  className="text-[10px] font-bold text-muted-foreground whitespace-nowrap tracking-widest"
+                  className="type-small font-bold text-muted-foreground whitespace-nowrap tracking-widest"
                   style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                 >
                   MIGRATION GAP
@@ -1465,7 +1465,7 @@ function SupplyChainWorksheet({
                   selectedCell={selectedCell}
                 />
                 <div className="text-center">
-                  <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
+                  <span className="type-small font-bold text-muted-foreground tracking-widest">
                     IMPACT
                   </span>
                 </div>
@@ -1703,7 +1703,7 @@ function SupplyChainWorksheet({
           anywhere in this tab — a stale catalog silently shifted every
           number with no visible caveat. */}
       {softwareMetadata && (
-        <p className="text-center text-[11px] text-muted-foreground">
+        <p className="text-center type-small text-muted-foreground">
           Catalog data as of {formatDateStamp(softwareMetadata.lastUpdate)}
         </p>
       )}

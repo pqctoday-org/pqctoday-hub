@@ -145,7 +145,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="type-block-title">{result.scheme.label}</h3>
-          <span className="text-[10px] rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
+          <span className="type-small rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
             {result.scheme.validation === 'acvp-kat'
               ? 'ML-DSA reference signature checks available below'
               : result.scheme.validation === 'rfc8554-kat'
@@ -153,7 +153,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
                 : 'Size/capacity model only — no XMSS signature check is available'}
           </span>
           {result.scheme.cnsa2 !== 'not-cnsa' && (
-            <span className="text-[10px] rounded px-1.5 py-0.5 bg-primary/10 text-primary">
+            <span className="type-small rounded px-1.5 py-0.5 bg-primary/10 text-primary">
               {result.scheme.cnsa2 === 'firmware-signing'
                 ? 'CNSA 2.0 software/firmware signing (SP 800-208)'
                 : 'CNSA 2.0 signature parameter set'}
@@ -163,18 +163,18 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         <p className="text-xs text-muted-foreground">{result.scheme.note}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signature</p>
+            <p className="type-small text-muted-foreground">Signature</p>
             <p className="type-stat">{result.scheme.signatureBytes.toLocaleString()} B</p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               +{result.extraBytesVsEcdsa.toLocaleString()} B vs ECDSA P-256
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Public key in bootloader</p>
+            <p className="type-small text-muted-foreground">Public key in bootloader</p>
             <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signatures per HSM</p>
+            <p className="type-small text-muted-foreground">Signatures per HSM</p>
             <p className="type-stat">
               {Number.isFinite(result.perPartitionCapacity)
                 ? result.perPartitionCapacity.toLocaleString()
@@ -182,7 +182,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Key lasts</p>
+            <p className="type-small text-muted-foreground">Key lasts</p>
             <p
               className={`type-stat ${
                 result.coversServiceLife ? 'text-status-success' : 'text-status-error'
@@ -243,7 +243,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           LMS/HSS sizes computed from RFC 8554 (n = 32, W8); ML-DSA from FIPS 204; XMSS from RFC
           8391.
         </p>

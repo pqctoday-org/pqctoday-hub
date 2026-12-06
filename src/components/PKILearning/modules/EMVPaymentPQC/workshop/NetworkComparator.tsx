@@ -311,12 +311,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             At 31 Dec 2025 ({cardComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Only exact counts dated the same day are added. Cards and accounts are defined a little
             differently and can overlap, so this is not a count of unique or at-risk cards.
           </div>
           {cardComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {cardComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the card
@@ -341,12 +341,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             Purchase volume, {volumeComparison.periodLabel} ({volumeComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Gross purchases of the networks that report them on the same basis, in US dollars. Not
             an all-network market total, unique spend or cryptographic risk.
           </div>
           {volumeComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {volumeComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the total:{' '}
@@ -484,7 +484,7 @@ export const NetworkComparator: React.FC = () => {
               <div className="space-y-1">
                 <h4 className="type-eyebrow text-secondary">Public / Tentative Plan</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcTimeline}</p>
-                <p className="text-[11px] text-muted-foreground italic">{net.evidenceBasis}</p>
+                <p className="type-small text-muted-foreground italic">{net.evidenceBasis}</p>
               </div>
 
               <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -551,7 +551,7 @@ export const NetworkComparator: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Scores 2 and 4 sit between the anchors on either side.
           </p>
         </Expander>

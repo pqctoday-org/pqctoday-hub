@@ -185,7 +185,7 @@ export const HNFLTimeline: React.FC = () => {
               ))}
             </div>
             <EstimateClaims estimates={CRQC_ESTIMATES.slice(0, 3)} headingLevel={4} collapsible />
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               One published Google Quantum AI and Ethereum Foundation study estimates a secp256k1
               key-recovery circuit in minutes under its stated hardware assumptions. That
               algorithm-specific estimate does not establish a general TLS handshake attack time or
@@ -281,11 +281,11 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${Math.max(0, Math.min(100, getPosition(reissuanceDeadline)))}%` }}
           >
-            <div className="text-[10px] font-bold text-warning whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-warning whitespace-nowrap -translate-x-1/2">
               Re-issue by
             </div>
             <div className="w-0.5 flex-1 bg-warning" />
-            <div className="text-[10px] font-bold text-warning -translate-x-1/2">
+            <div className="type-small font-bold text-warning -translate-x-1/2">
               {reissuanceDeadline}
             </div>
           </div>
@@ -295,13 +295,11 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(CURRENT_YEAR)}%` }}
           >
-            <div className="text-[10px] font-bold text-primary whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-primary whitespace-nowrap -translate-x-1/2">
               Today
             </div>
             <div className="w-0.5 flex-1 bg-primary" />
-            <div className="text-[10px] font-bold text-primary -translate-x-1/2">
-              {CURRENT_YEAR}
-            </div>
+            <div className="type-small font-bold text-primary -translate-x-1/2">{CURRENT_YEAR}</div>
           </div>
 
           {/* Credential expiry marker */}
@@ -311,7 +309,7 @@ export const HNFLTimeline: React.FC = () => {
               style={{ left: `${Math.max(0, Math.min(100, getPosition(credentialExpiryYear)))}%` }}
             >
               <div
-                className={`text-[10px] font-bold whitespace-nowrap -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
+                className={`type-small font-bold whitespace-nowrap -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
               >
                 Cred. expires
               </div>
@@ -319,7 +317,7 @@ export const HNFLTimeline: React.FC = () => {
                 className={`w-0.5 flex-1 ${credentialAtRisk ? 'bg-destructive/60' : 'bg-success/60'}`}
               />
               <div
-                className={`text-[10px] font-bold -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
+                className={`type-small font-bold -translate-x-1/2 ${credentialAtRisk ? 'text-destructive' : 'text-success'}`}
               >
                 {credentialExpiryYear}
               </div>
@@ -331,13 +329,11 @@ export const HNFLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(crqcYear)}%` }}
           >
-            <div className="text-[10px] font-bold text-destructive whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-destructive whitespace-nowrap -translate-x-1/2">
               CRQC
             </div>
             <div className="w-0.5 flex-1 bg-destructive" />
-            <div className="text-[10px] font-bold text-destructive -translate-x-1/2">
-              {crqcYear}
-            </div>
+            <div className="type-small font-bold text-destructive -translate-x-1/2">{crqcYear}</div>
           </div>
         </div>
       </div>

@@ -160,7 +160,7 @@ export const CertChainBuilder: React.FC = () => {
                   <div className="flex items-center gap-2 mb-2">
                     <ShieldCheck size={16} className={colors.text} />
                     <span className={`text-sm font-bold ${colors.text}`}>{template.level}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       {template.algorithm}
                     </span>
                   </div>
@@ -223,7 +223,7 @@ export const CertChainBuilder: React.FC = () => {
                   <div className="flex justify-center">
                     <div className="flex flex-col items-center">
                       <ArrowDown size={20} className="text-muted-foreground" />
-                      <span className="text-[10px] text-muted-foreground">signs</span>
+                      <span className="type-small text-muted-foreground">signs</span>
                     </div>
                   </div>
                 )}
@@ -237,11 +237,11 @@ export const CertChainBuilder: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <ShieldCheck size={16} className={colors.text} />
                         <span className={`text-sm font-bold ${colors.text}`}>{cert.level}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">
+                        <span className="type-code font-mono text-muted-foreground">
                           {cert.algorithm}
                         </span>
                         {cert.ekuOid && (
-                          <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                          <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
                             Code Signing
                           </span>
                         )}
@@ -258,7 +258,7 @@ export const CertChainBuilder: React.FC = () => {
                   {isExpanded && (
                     <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
                       {/* ASN.1-style Info */}
-                      <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
+                      <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                         <div>
                           <span className="text-muted-foreground">Version:</span> v3
                         </div>
@@ -294,7 +294,7 @@ export const CertChainBuilder: React.FC = () => {
                           <span className="text-muted-foreground">Public Key:</span>{' '}
                           {cert.keySize.toLocaleString()} B
                         </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                        <div className="ml-4 type-small text-muted-foreground break-all">
                           {truncateHex(cert.publicKeyHex, 80)}
                         </div>
                         <div className="mt-2 font-bold text-foreground">Extensions:</div>
@@ -323,13 +323,13 @@ export const CertChainBuilder: React.FC = () => {
                           <span className="text-muted-foreground">Signature:</span>{' '}
                           {cert.signatureSize.toLocaleString()} B ({cert.signatureAlgorithm})
                         </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                        <div className="ml-4 type-small text-muted-foreground break-all">
                           {truncateHex(cert.signatureHex, 80)}
                         </div>
                         <div className="mt-1">
                           <span className="text-muted-foreground">SHA-256 Fingerprint:</span>
                         </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground">
+                        <div className="ml-4 type-small text-muted-foreground">
                           {cert.fingerprint.match(/.{2}/g)?.join(':')}
                         </div>
                       </div>
@@ -378,7 +378,7 @@ export const CertChainBuilder: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Total chain overhead: ~
             {certificates.reduce((sum, c) => sum + c.keySize + c.signatureSize, 0).toLocaleString()}{' '}
             B (keys + signatures). A classical RSA-2048 chain would be ~1,536 B total.

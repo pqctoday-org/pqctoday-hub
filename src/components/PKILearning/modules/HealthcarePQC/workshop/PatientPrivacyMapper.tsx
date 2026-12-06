@@ -109,14 +109,14 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
 
         <div className="flex flex-wrap gap-2">
           {/* True retention badge */}
-          <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary font-bold">
+          <span className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary font-bold">
             <Clock size={10} />
             {formatRetention(profile.trueRetentionYears)}
           </span>
 
           {/* Severity badge */}
           <span
-            className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${severityClasses}`}
+            className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold uppercase ${severityClasses}`}
           >
             {profile.hndlExposure}
           </span>
@@ -153,7 +153,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
         <div className="flex items-center gap-2">
           <Eye size={16} className="text-status-error" />
           <h3 className="type-block-title">Privacy Stigma Amplifiers</h3>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
+          <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
             {uniqueFactors.length} factors
           </span>
         </div>
@@ -185,7 +185,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
                   <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
                   <div className="min-w-0">
                     <span className="text-xs font-medium text-foreground">{factor}</span>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       {sourceProfiles.map((p) => p.name).join(' &bull; ')}
                     </div>
                   </div>
@@ -218,7 +218,7 @@ const TimelineBar: React.FC<TimelineBarProps> = ({ profile, maxRetention, crqcYe
     <div className="space-y-1">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-foreground">{profile.name}</span>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           {formatRetention(profile.trueRetentionYears)}
         </span>
       </div>
@@ -244,7 +244,7 @@ const TimelineBar: React.FC<TimelineBarProps> = ({ profile, maxRetention, crqcYe
             className="absolute inset-y-0 w-0.5 bg-status-error z-10"
             style={{ left: `${crqcPosition}%` }}
           >
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-status-error whitespace-nowrap">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 type-small font-bold text-status-error whitespace-nowrap">
               CRQC
             </div>
           </div>
@@ -338,7 +338,7 @@ export const PatientPrivacyMapper: React.FC = () => {
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-primary" />
             <h3 className="type-block-title">Data Categories</h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30">
+            <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30">
               {selectedCategories.size} / {HEALTHCARE_DATA_PROFILES.length} selected
             </span>
           </div>
@@ -421,7 +421,7 @@ export const PatientPrivacyMapper: React.FC = () => {
               onChange={(e) => setCrqcYear(Number(e.target.value))}
               className="w-full accent-primary"
             />
-            <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+            <div className="flex justify-between type-small text-muted-foreground mt-1">
               <span>{CRQC_ESTIMATES.lowerBound} (aggressive)</span>
               <span>{CRQC_ESTIMATES.moderate} (median)</span>
               <span>{CRQC_ESTIMATES.upperBound} (conservative)</span>
@@ -429,7 +429,7 @@ export const PatientPrivacyMapper: React.FC = () => {
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 text-[10px]">
+          <div className="flex flex-wrap gap-4 type-small">
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-primary/30 border border-primary" />
               <span className="text-muted-foreground">Sample Planning Lifetime</span>
@@ -446,7 +446,7 @@ export const PatientPrivacyMapper: React.FC = () => {
 
           {/* Timeline axis */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[10px] text-muted-foreground px-1">
+            <div className="flex justify-between type-small text-muted-foreground px-1">
               <span>0 years</span>
               <span>{Math.round(maxRetention / 4)}y</span>
               <span>{Math.round(maxRetention / 2)}y</span>
@@ -521,7 +521,7 @@ export const PatientPrivacyMapper: React.FC = () => {
                         {profile.applicableRegulations.map((reg) => (
                           <span
                             key={reg}
-                            className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                            className="inline-block type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                           >
                             {reg}
                           </span>

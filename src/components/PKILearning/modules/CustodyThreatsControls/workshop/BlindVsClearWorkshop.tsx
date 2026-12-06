@@ -161,7 +161,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
           </h3>
 
           <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
-            <p className="text-muted-foreground uppercase tracking-wide font-semibold">
+            <p className="type-eyebrow text-muted-foreground">
               Browser Screen Summary (Always Shows Benign Text):
             </p>
             <p className="text-foreground font-medium">{payload.displayedSummary}</p>

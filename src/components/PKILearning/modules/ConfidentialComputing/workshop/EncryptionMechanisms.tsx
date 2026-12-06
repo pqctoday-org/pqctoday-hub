@@ -130,14 +130,14 @@ export const EncryptionMechanisms: React.FC = () => {
                     <span className="text-xs text-muted-foreground">{engine.vendor}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
+                    <span className="type-code px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
                       {engine.algorithm}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
+                    <span className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
                       {engine.keyWidth}-bit
                     </span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${badge.className}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${badge.className}`}
                     >
                       {badge.label}
                     </span>
@@ -203,7 +203,7 @@ export const EncryptionMechanisms: React.FC = () => {
                           <div key={idx} className="flex flex-col items-start">
                             <div className="flex items-center gap-2">
                               <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
-                              <span className="text-foreground font-mono text-[10px]">{step}</span>
+                              <span className="text-foreground font-mono type-code">{step}</span>
                             </div>
                             {idx < arr.length - 1 && (
                               <div className="ml-0.5 flex items-center">
@@ -256,7 +256,7 @@ export const EncryptionMechanisms: React.FC = () => {
             onChange={(e) => setGroverKeyWidth(Number(e.target.value))}
             className="w-full accent-primary"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+          <div className="flex justify-between type-small text-muted-foreground mt-1">
             <span>AES-128</span>
             <span>AES-192</span>
             <span>AES-256</span>
@@ -266,21 +266,19 @@ export const EncryptionMechanisms: React.FC = () => {
         {/* Results */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground mb-1">Classical key search</div>
+            <div className="type-small text-muted-foreground mb-1">Classical key search</div>
             <div className="type-stat">
               2<sup>{groverCalc.classicalBits}</sup>
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground mb-1">
-              Idealized Grover iterations
-            </div>
+            <div className="type-small text-muted-foreground mb-1">Idealized Grover iterations</div>
             <div className="type-stat">
               2<sup>{groverCalc.idealGroverBits}</sup>
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground mb-1">NIST category (definition)</div>
+            <div className="type-small text-muted-foreground mb-1">NIST category (definition)</div>
             <div className="text-sm font-bold text-foreground">{groverCalc.nist.label}</div>
           </div>
         </div>
@@ -324,7 +322,7 @@ export const EncryptionMechanisms: React.FC = () => {
                   <th key={engine.id} className="p-3 text-center text-foreground font-bold">
                     <div className="flex flex-col items-center gap-0.5">
                       <span>{engine.name}</span>
-                      <span className="text-[10px] font-normal text-muted-foreground">
+                      <span className="type-small font-normal text-muted-foreground">
                         {engine.vendor}
                       </span>
                     </div>
@@ -409,7 +407,7 @@ export const EncryptionMechanisms: React.FC = () => {
                     <div key={idx} className="flex flex-col items-start">
                       <div className="flex items-center gap-2">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                          className={`w-6 h-6 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                             idx === 0
                               ? 'bg-status-error/20 text-status-error border border-status-error/50'
                               : idx === steps.length - 1
@@ -419,7 +417,7 @@ export const EncryptionMechanisms: React.FC = () => {
                         >
                           {idx + 1}
                         </div>
-                        <span className="text-[10px] font-mono text-foreground">{step}</span>
+                        <span className="type-code font-mono text-foreground">{step}</span>
                       </div>
                       {idx < steps.length - 1 && (
                         <div className="ml-2.5 my-0.5">

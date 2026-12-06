@@ -255,7 +255,7 @@ export const SecureBootChain: React.FC = () => {
               }`}
             >
               <div>{alg.name}</div>
-              <div className="text-[10px]">
+              <div className="type-small">
                 {alg.stateful ? 'Stateful' : 'Stateless'} &middot; {alg.standard}
               </div>
             </Button>
@@ -281,31 +281,31 @@ export const SecureBootChain: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Name</div>
+            <div className="type-small text-muted-foreground">Name</div>
             <div className="text-sm font-mono text-foreground">{MOCK_FIRMWARE_IMAGE.name}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Version</div>
+            <div className="type-small text-muted-foreground">Version</div>
             <div className="text-sm font-mono text-foreground">v{MOCK_FIRMWARE_IMAGE.version}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Target</div>
+            <div className="type-small text-muted-foreground">Target</div>
             <div className="text-sm font-mono text-foreground">{MOCK_FIRMWARE_IMAGE.target}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Size</div>
+            <div className="type-small text-muted-foreground">Size</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1">Components</div>
+          <div className="type-small font-bold text-muted-foreground mb-1">Components</div>
           <div className="bg-background rounded p-2 border border-border">
             {MOCK_FIRMWARE_IMAGE.components.map((file) => (
               <div key={file} className="flex items-center gap-2 py-0.5">
                 <FileText size={10} className="text-muted-foreground shrink-0" />
-                <span className="font-mono text-[11px] text-foreground">{file}</span>
+                <span className="font-mono type-code text-foreground">{file}</span>
               </div>
             ))}
           </div>
@@ -441,7 +441,7 @@ export const SecureBootChain: React.FC = () => {
           </div>
           <div className="flex items-center gap-4">
             <div className="bg-background rounded-lg p-3 border border-border font-mono text-center">
-              <div className="text-[10px] text-muted-foreground mb-1">Current Leaf Index</div>
+              <div className="type-small text-muted-foreground mb-1">Current Leaf Index</div>
               <div className="type-stat text-warning">{stateCounter}</div>
             </div>
             <div className="text-xs text-muted-foreground flex-1">
@@ -546,7 +546,7 @@ export const SecureBootChain: React.FC = () => {
             {/* Firmware Header Structure */}
             <div className="mt-3">
               <div className="text-xs font-bold text-foreground mb-2">Firmware Image Header</div>
-              <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
+              <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
                   # fwupd verify {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}.bin
                 </div>
@@ -568,7 +568,7 @@ export const SecureBootChain: React.FC = () => {
                   <span className="text-primary">Signature:</span>{' '}
                   {activeAlgorithm.signatureSize.toLocaleString()} B
                 </div>
-                <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                <div className="ml-4 type-small text-muted-foreground break-all">
                   {signingResult.signature.slice(0, 128)}...
                 </div>
                 <div>
@@ -587,7 +587,7 @@ export const SecureBootChain: React.FC = () => {
                 Firmware Signature Verified &mdash; Boot Authorized
               </span>
             </div>
-            <div className="font-mono text-[11px] text-foreground space-y-1">
+            <div className="font-mono type-code text-foreground space-y-1">
               <div className="text-muted-foreground">
                 $ fwupdtool verify-update {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}
                 .bin
@@ -630,7 +630,7 @@ export const SecureBootChain: React.FC = () => {
                   <td className="p-2 font-medium text-foreground">
                     {alg.name}
                     {alg.id === selectedAlgorithm && (
-                      <span className="ml-2 text-[10px] text-primary font-bold">(selected)</span>
+                      <span className="ml-2 type-small text-primary font-bold">(selected)</span>
                     )}
                   </td>
                   <td className="p-2 text-right font-mono text-xs text-foreground">
@@ -695,7 +695,7 @@ export const SecureBootChain: React.FC = () => {
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Separate general dates, not specific to signing (NSA CNSA 2.0 FAQ v2.2, October 2026):
           CNSA 2.0 required in new NSS acquisitions from 1 January 2027; NSS equipment and services
           that cannot support CNSA 2.0 phased out by 31 December 2030 unless excepted; CNSA 2.0
@@ -703,7 +703,7 @@ export const SecureBootChain: React.FC = () => {
           for quantum-resistant NSS. Check NSA&apos;s current documents for the date that applies to
           your equipment type.
         </p>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           NSA prioritizes firmware signing because the verification algorithm in deployed devices is
           often not easily updated, so firmware-signing algorithms are frequently locked in for the
           life of a system (CNSA 2.0 FAQ v2.2).

@@ -55,7 +55,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{sc.title}</span>
-              <span className="text-[10px] opacity-80 mt-0.5">{sc.rtoTarget}</span>
+              <span className="type-small opacity-80 mt-0.5">{sc.rtoTarget}</span>
             </Button>
           ))}
         </div>

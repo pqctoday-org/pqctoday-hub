@@ -8,7 +8,7 @@ function Field({ name, field }: { name: string; field: EncodedField }) {
       compact
       className="rounded border border-border px-2 py-1"
     >
-      <pre className="mt-1 whitespace-pre-wrap break-all text-[10px]">{field.hex}</pre>
+      <pre className="mt-1 whitespace-pre-wrap break-all type-small">{field.hex}</pre>
     </Expander>
   )
 }

@@ -215,8 +215,8 @@ export const HsmMigrationPlanner: React.FC = () => {
         <div className="mt-3 flex items-center justify-between">
           <p className="text-xs text-muted-foreground">{PHASES[currentPhase].description}</p>
           <div className="flex items-center gap-1 shrink-0 ml-4">
-            <span className="text-[10px] text-muted-foreground">Risk:</span>
-            <span className={`text-[10px] font-bold ${getRiskColor(currentPhase)}`}>
+            <span className="type-small text-muted-foreground">Risk:</span>
+            <span className={`type-small font-bold ${getRiskColor(currentPhase)}`}>
               {getRiskLabel(currentPhase)}
             </span>
           </div>
@@ -366,7 +366,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                 {selectedPath.pqcAlgorithmsAdded.map((alg) => (
                   <span
                     key={alg}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                    className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                   >
                     {alg}
                   </span>
@@ -439,31 +439,29 @@ export const HsmMigrationPlanner: React.FC = () => {
             {/* Visual Timeline */}
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono text-muted-foreground w-20 shrink-0">
+                <span className="type-code font-mono text-muted-foreground w-20 shrink-0">
                   Classical
                 </span>
                 <div className="flex-1 h-6 rounded bg-success/20 border border-success/30 flex items-center px-2">
-                  <span className="text-[10px] text-success font-medium">
+                  <span className="type-small text-success font-medium">
                     Illustrated RSA, ECDSA, AES workload (continuity not tested)
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono text-muted-foreground w-20 shrink-0">
-                  PQC
-                </span>
+                <span className="type-code font-mono text-muted-foreground w-20 shrink-0">PQC</span>
                 <div className="flex-1 h-6 rounded flex items-stretch">
                   <div className="w-1/4 bg-warning/20 border border-warning/30 rounded-l flex items-center px-1">
-                    <span className="text-[10px] text-warning truncate">Setup</span>
+                    <span className="type-small text-warning truncate">Setup</span>
                   </div>
                   <div className="w-1/4 bg-primary/20 border-y border-primary/30 flex items-center px-1">
-                    <span className="text-[10px] text-primary truncate">Test</span>
+                    <span className="type-small text-primary truncate">Test</span>
                   </div>
                   <div className="w-1/4 bg-primary/20 border-y border-primary/30 flex items-center px-1">
-                    <span className="text-[10px] text-primary truncate">Validate</span>
+                    <span className="type-small text-primary truncate">Validate</span>
                   </div>
                   <div className="w-1/4 bg-success/20 border border-success/30 rounded-r flex items-center px-1">
-                    <span className="text-[10px] text-success truncate">Live</span>
+                    <span className="type-small text-success truncate">Live</span>
                   </div>
                 </div>
               </div>
@@ -569,7 +567,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     Review topic: {item.label}
                   </span>
                   {item.required && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold shrink-0">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold shrink-0">
                       CORE TOPIC
                     </span>
                   )}
@@ -624,8 +622,8 @@ export const HsmMigrationPlanner: React.FC = () => {
                   key={alg}
                   className="text-center p-2 rounded bg-primary/10 border border-primary/20"
                 >
-                  <span className="text-[10px] font-mono text-primary block">{alg}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-code font-mono text-primary block">{alg}</span>
+                  <span className="type-small text-muted-foreground">
                     Review applicable testing
                   </span>
                 </div>

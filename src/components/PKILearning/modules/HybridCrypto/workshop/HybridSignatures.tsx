@@ -168,7 +168,7 @@ function BackendBadge({ kind, label }: { kind: 'hsm' | 'noble'; label: string })
   const isHsm = kind === 'hsm'
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded border ${
+      className={`inline-flex items-center gap-1.5 type-code font-mono px-2 py-0.5 rounded border ${
         isHsm
           ? 'bg-primary/5 border-primary/20 text-primary'
           : 'bg-muted border-border text-muted-foreground'
@@ -763,7 +763,7 @@ export const HybridSignatures: React.FC = () => {
           </div>
           {hsmInitError && (
             <Expander compact title="Show diagnostic details" className="mt-1">
-              <pre className="mt-2 text-[11px] font-mono whitespace-pre-wrap break-words bg-status-error/10 border border-status-error/20 rounded p-2 text-status-error/90 max-h-48 overflow-y-auto">
+              <pre className="mt-2 type-code font-mono whitespace-pre-wrap break-words bg-status-error/10 border border-status-error/20 rounded p-2 text-status-error/90 max-h-48 overflow-y-auto">
                 {hsmInitError}
               </pre>
             </Expander>
@@ -1082,10 +1082,10 @@ export const HybridSignatures: React.FC = () => {
                 <span className="text-primary break-all">
                   {current.sigResult.components.sharedChallenge}
                 </span>
-                <div className="text-muted-foreground mt-1 text-[11px]">
+                <div className="text-muted-foreground mt-1 type-small">
                   Local model: H(R ‖ pk_ec ‖ pk_ml ‖ msg), expanded to a 64 B input
                 </div>
-                <div className="text-muted-foreground mt-0.5 text-[10px] italic">
+                <div className="text-muted-foreground mt-0.5 type-small italic">
                   This model uses the provider’s internal externalMu extension. Its input and
                   operations are not the published Silithium transcript or a standardized external
                   signature profile.

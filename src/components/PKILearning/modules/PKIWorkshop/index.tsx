@@ -89,9 +89,7 @@ const ArtifactSummaryStrip: React.FC = () => {
       <Expander
         title={
           <div className="flex items-center gap-1 flex-wrap">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide mr-2">
-              Session Artifacts
-            </span>
+            <span className="type-eyebrow text-muted-foreground mr-2">Session Artifacts</span>
             {groups.map((g) => (
               <div
                 key={g.label}

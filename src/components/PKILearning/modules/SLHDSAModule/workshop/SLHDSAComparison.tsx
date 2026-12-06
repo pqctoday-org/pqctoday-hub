@@ -111,7 +111,7 @@ export const SLHDSAComparison: React.FC = () => (
       </table>
     </div>
 
-    <p className="text-[10px] text-muted-foreground leading-relaxed">
+    <p className="type-small text-muted-foreground leading-relaxed">
       Sizes: LMS public key 4 + 4 + 16 + m bytes and signature 12 + n(p + 1) + m·h bytes (RFC 8554
       &sect;5.3 and &sect;5.4, with the SP 800-208 SHA-256/192 parameters n = m = {COMPARED_LMS.n},
       p = {COMPARED_LMS.p}, h = {COMPARED_LMS.h}); XMSS public key 4 + 2n bytes and signature 4 + n

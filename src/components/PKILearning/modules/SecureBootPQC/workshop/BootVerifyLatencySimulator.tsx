@@ -83,7 +83,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
             />
           </div>
 
-          <div className="text-[11px] text-muted-foreground space-y-1 border-t border-border pt-3">
+          <div className="type-small text-muted-foreground space-y-1 border-t border-border pt-3">
             <div>
               <span className="font-semibold text-foreground">Sizes:</span>{' '}
               {selectedAlgo.sizeSource}
@@ -101,9 +101,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               size={40}
               className={exceedsBudget ? 'text-warning mx-auto' : 'text-success mx-auto'}
             />
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              Model estimate
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Model estimate</div>
             <h3 className="type-block-title">Signature load + verify</h3>
             <div className="type-stat font-mono text-primary ">
               {totalBootDelayMs.toFixed(2)} ms

@@ -435,7 +435,7 @@ export const PackageSigningMigrator: React.FC = () => {
             </Button>
             {expandedStep === step.id && (
               <div className="px-4 pb-4 space-y-3">
-                <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
                   {step.command}
                 </pre>
                 <div className="flex items-center gap-2 text-xs">
@@ -457,7 +457,7 @@ export const PackageSigningMigrator: React.FC = () => {
           {workflow.trustChain.map((level, idx) => (
             <div key={level.level} className="flex items-start gap-3">
               <div className="flex flex-col items-center">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary shrink-0">
+                <div className="w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 type-small font-bold text-primary shrink-0">
                   {idx + 1}
                 </div>
                 {idx < workflow.trustChain.length - 1 && (
@@ -467,10 +467,10 @@ export const PackageSigningMigrator: React.FC = () => {
               <div className="flex-1 bg-muted/30 rounded-lg p-3 border border-border min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-bold text-foreground">{level.level}</span>
-                  <span className="text-[10px] text-muted-foreground">{level.component}</span>
+                  <span className="type-small text-muted-foreground">{level.component}</span>
                 </div>
-                <div className="text-[10px] font-mono text-primary mb-1">{level.algorithm}</div>
-                <p className="text-[10px] text-muted-foreground">{level.notes}</p>
+                <div className="type-code font-mono text-primary mb-1">{level.algorithm}</div>
+                <p className="type-small text-muted-foreground">{level.notes}</p>
               </div>
             </div>
           ))}
@@ -490,7 +490,7 @@ export const PackageSigningMigrator: React.FC = () => {
             >
               <div className="flex-1">
                 <div className="text-xs font-medium text-foreground">{tool.tool}</div>
-                <div className="text-[10px] text-muted-foreground">{tool.pqcStatus}</div>
+                <div className="type-small text-muted-foreground">{tool.pqcStatus}</div>
               </div>
               <div>
                 {tool.pqcStatus.includes('No') || tool.pqcStatus.includes('only') ? (
@@ -513,7 +513,7 @@ export const PackageSigningMigrator: React.FC = () => {
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-bold text-foreground">{fmt.name}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                     fmt.status === 'production'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : fmt.status === 'experimental'
@@ -524,10 +524,10 @@ export const PackageSigningMigrator: React.FC = () => {
                   {fmt.status}
                 </span>
               </div>
-              <div className="text-[10px] text-muted-foreground mb-1">
+              <div className="type-small text-muted-foreground mb-1">
                 Current: <span className="text-foreground font-mono">{fmt.currentSigningAlgo}</span>
               </div>
-              <div className="text-[10px] text-primary">PQC path: {fmt.pqcMigrationPath}</div>
+              <div className="type-small text-primary">PQC path: {fmt.pqcMigrationPath}</div>
             </div>
           ))}
         </div>

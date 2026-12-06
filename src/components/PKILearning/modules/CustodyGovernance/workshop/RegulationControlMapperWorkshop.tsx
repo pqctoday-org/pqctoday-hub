@@ -88,7 +88,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               &ldquo;non-compliant&rdquo;.
             </p>
           </div>
-          <span className="text-[11px] px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30 font-medium">
+          <span className="type-small px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30 font-medium">
             As of 2026-11-21 · Standalone presets
           </span>
         </div>
@@ -117,11 +117,11 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">{preset.name}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
+                    <span className="type-small px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
                       {preset.implementedControls.length}/{CONTROL_ROWS.length} controls
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1 font-normal">
+                  <p className="type-small text-muted-foreground mt-1 font-normal">
                     {preset.summary}
                   </p>
                 </Button>
@@ -227,7 +227,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-foreground">{profile.shortName}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
+                <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
                   {profile.band}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 {selectedProfiles.map((profile) => (
                   <th key={profile.id} className="p-2.5 font-semibold min-w-[210px]">
                     <div>{profile.shortName}</div>
-                    <div className="text-[10px] font-normal text-muted-foreground">
+                    <div className="type-small font-normal text-muted-foreground">
                       {profile.band}
                     </div>
                   </th>
@@ -281,13 +281,13 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   <>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
                       <div>Insurer Asks</div>
-                      <div className="text-[10px] font-normal text-status-info">
+                      <div className="type-small font-normal text-status-info">
                         Market practice — not a mandate
                       </div>
                     </th>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
                       <div>Auditor Tests</div>
-                      <div className="text-[10px] font-normal text-status-info">
+                      <div className="type-small font-normal text-status-info">
                         Market practice — not a mandate
                       </div>
                     </th>
@@ -314,13 +314,13 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     <tr key={ctrl.id} className="align-top">
                       <td className="p-2.5 space-y-1">
                         <div className="font-semibold text-foreground">{ctrl.label}</div>
-                        <div className="text-[11px] text-muted-foreground">{ctrl.moduleLink}</div>
+                        <div className="type-small text-muted-foreground">{ctrl.moduleLink}</div>
                         {hasControl ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-small px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-medium">
                             <CheckCircle2 size={11} aria-hidden="true" /> Mapped in preset
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-small px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium">
                             <ShieldAlert size={11} aria-hidden="true" /> no mapped control found
                             (reviewer analysis)
                           </span>
@@ -339,18 +339,18 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             ) : (
                               <>
                                 <div className="flex flex-wrap items-center gap-1">
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded border bg-muted text-foreground border-border font-medium">
+                                  <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-foreground border-border font-medium">
                                     {cell.bindingVerb}
                                   </span>
                                   {std && cell.citation ? (
                                     <Link
                                       to={std.deepLink}
-                                      className="text-[11px] font-medium text-primary hover:underline"
+                                      className="type-small font-medium text-primary hover:underline"
                                     >
                                       {cell.citation}
                                     </Link>
                                   ) : (
-                                    <span className="text-[11px] font-medium text-foreground">
+                                    <span className="type-small font-medium text-foreground">
                                       {cell.citation}
                                     </span>
                                   )}
@@ -365,7 +365,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                       {showMarketPractice ? (
                         <>
                           <td className="p-2.5 space-y-1 bg-status-info/5 text-muted-foreground">
-                            <div className="text-[10px] font-semibold text-status-info">
+                            <div className="type-small font-semibold text-status-info">
                               {mp.insurerAsks.sourceLabel}
                             </div>
                             <p className={mp.insurerAsks.notStatedInSource ? 'italic' : ''}>
@@ -373,7 +373,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             </p>
                           </td>
                           <td className="p-2.5 space-y-1 bg-status-info/5 text-muted-foreground">
-                            <div className="text-[10px] font-semibold text-status-info">
+                            <div className="type-small font-semibold text-status-info">
                               {mp.auditorTests.sourceLabel}
                             </div>
                             <p>{mp.auditorTests.text}</p>
@@ -417,12 +417,12 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     <Link to={std.deepLink} className="font-semibold text-primary hover:underline">
                       {item.title}
                     </Link>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                       {item.instrumentType}
                     </span>
                   </div>
                   <p className="text-muted-foreground">{claim.text}</p>
-                  <p className="text-[11px] text-foreground">
+                  <p className="type-small text-foreground">
                     <strong>Gate reason:</strong> {item.whyExcludedFromControlCells} (
                     {item.asOfVersion})
                   </p>

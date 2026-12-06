@@ -142,7 +142,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'bit' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 text-[10px]"
+              className="h-6 px-2 type-small"
               onClick={() => setViewMode('bit')}
             >
               <Grid3x3 size={10} className="mr-1" />
@@ -151,7 +151,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
             <Button
               variant={viewMode === 'byte' ? 'secondary' : 'ghost'}
               size="sm"
-              className="h-6 px-2 text-[10px]"
+              className="h-6 px-2 type-small"
               onClick={() => setViewMode('byte')}
             >
               <Layers size={10} className="mr-1" />
@@ -194,7 +194,7 @@ const BitMatrixGridInner: React.FC<BitMatrixGridProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+      <div className="flex items-center gap-3 type-small text-muted-foreground">
         {viewMode === 'bit' ? (
           <>
             <span className="flex items-center gap-1">

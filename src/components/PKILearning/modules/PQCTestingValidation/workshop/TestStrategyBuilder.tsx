@@ -166,7 +166,7 @@ export const TestStrategyBuilder: React.FC = () => {
               }`}
             >
               <div className="font-semibold text-xs text-foreground mb-0.5">{p.label}</div>
-              <div className="text-[10px] text-muted-foreground">{p.description}</div>
+              <div className="type-small text-muted-foreground">{p.description}</div>
             </Button>
           ))}
         </div>

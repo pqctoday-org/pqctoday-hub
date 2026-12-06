@@ -29,7 +29,7 @@ export const TrustHardwareVenn: React.FC = () => {
             className="w-full h-auto rounded-md shadow-md"
           />
         </Button>
-        <p className="text-center text-[11px] text-muted-foreground mt-1.5">Click image to zoom</p>
+        <p className="text-center type-small text-muted-foreground mt-1.5">Click image to zoom</p>
       </div>
       <figcaption className="text-xs text-muted-foreground text-center">{VENN.caption}</figcaption>
       <p className="text-xs text-muted-foreground md:hidden">

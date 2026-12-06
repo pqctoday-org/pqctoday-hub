@@ -430,7 +430,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                             : `Certificate signed with ${pqcAlgos.primary.name} (${pqcAlgos.primary.info.level})`}
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 type-small">
                         {pqcAlgos.key && (
                           <>
                             <div className="text-muted-foreground">Public Key Size</div>
@@ -473,7 +473,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t bg-muted/30 text-[10px] text-muted-foreground flex justify-between">
+            <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
               <span>Powered by OpenSSL 3.6.3 (WASM)</span>
               <span className="font-mono">{pem.length} B loaded</span>
             </div>

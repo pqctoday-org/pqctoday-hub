@@ -999,7 +999,7 @@ function VendorWorksheet({
                           </span>
                           {d.autoDetect && (
                             <span
-                              className={`text-[10px] ml-auto shrink-0 ${
+                              className={`type-small ml-auto shrink-0 ${
                                 d.autoDetect(item)
                                   ? 'text-status-success'
                                   : level === 'not-assessed'

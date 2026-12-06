@@ -213,7 +213,7 @@ export const TLSClientPanel: React.FC = () => {
             <div className="space-y-6">
               {/* Identity Selection */}
               <div>
-                <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block flex items-center gap-2">
+                <span className="type-eyebrow text-muted-foreground mb-3 block flex items-center gap-2">
                   <Shield size={14} /> Client Identity (mTLS)
                 </span>
                 <div className="flex gap-2">
@@ -254,7 +254,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -279,7 +279,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -334,7 +334,7 @@ export const TLSClientPanel: React.FC = () => {
                             title: 'Trusted Root CA',
                           })
                         }
-                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                        className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                         title="Inspect Root CA"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
@@ -343,7 +343,7 @@ export const TLSClientPanel: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                      className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
                     >
                       <Import size={10} /> Import from Studio
                     </Button>
@@ -365,7 +365,7 @@ export const TLSClientPanel: React.FC = () => {
                   />
                   <SampleTrustControls side="client" />
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Import the Root CA that signed the server's certificate.
                 </p>
               </div>
@@ -387,7 +387,7 @@ export const TLSClientPanel: React.FC = () => {
 
             {/* Supported Groups */}
             <div>
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">
+              <span className="type-eyebrow text-muted-foreground mb-3 block">
                 Key exchange groups
               </span>
 
@@ -405,7 +405,7 @@ export const TLSClientPanel: React.FC = () => {
               >
                 <div className="mt-1 rounded-lg border border-border overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[10px]">
+                    <table className="w-full type-small">
                       <thead>
                         <tr className="bg-muted text-muted-foreground">
                           <th className="p-1.5 text-left font-medium">Group</th>
@@ -451,7 +451,7 @@ export const TLSClientPanel: React.FC = () => {
                 disabled={isConnected}
                 onChange={(signatureAlgorithms) => setClientConfig({ signatureAlgorithms })}
               />
-              <p className="text-[10px] text-muted-foreground mb-2">
+              <p className="type-small text-muted-foreground mb-2">
                 SLH-DSA (FIPS 205) is not listed: OpenSSL registers no SLH-DSA TLS signature
                 schemes, so it cannot be negotiated here. No IETF working-group draft yet specifies
                 SLH-DSA for TLS 1.3 (an individual draft exists; signatures are 7–50 KB).
@@ -475,7 +475,7 @@ export const TLSClientPanel: React.FC = () => {
                     navigator.clipboard.writeText(clientConfig.rawConfig || '')
                     // Visual feedback via button text change handled inline
                   }}
-                  className="px-2 py-0.5 text-[10px] bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
+                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
                   title="Copy Config"
                 >
                   <Copy size={10} />

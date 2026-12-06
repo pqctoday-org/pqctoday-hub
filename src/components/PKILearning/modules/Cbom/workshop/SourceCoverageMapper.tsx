@@ -96,7 +96,7 @@ export function SourceCoverageMapper() {
                 />
                 <span className="text-sm font-medium text-foreground">{tool.name}</span>
                 {tool.netNew && (
-                  <span className="rounded bg-status-info/15 px-1 text-[10px] text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 type-small text-status-info">
                     ＋ net-new
                   </span>
                 )}

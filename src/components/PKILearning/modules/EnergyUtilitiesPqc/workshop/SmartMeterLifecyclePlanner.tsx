@@ -73,7 +73,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
                 }`}
               >
                 <span className="text-xs font-bold text-foreground block">{asset.name}</span>
-                <span className="text-[11px] text-primary font-mono font-normal mt-1 block">
+                <span className="type-code text-primary font-mono font-normal mt-1 block">
                   Typical lifespan: {asset.typicalLifespanYears} yrs
                 </span>
               </Button>

@@ -239,7 +239,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
           spellCheck={false}
         />
         {!isPayloadValid && (
-          <p className="text-[10px] text-status-error mt-1">
+          <p className="type-small text-status-error mt-1">
             Invalid JSON. Fix the payload to see size calculations.
           </p>
         )}
@@ -311,23 +311,23 @@ export const TokenSizeAnalyzer: React.FC = () => {
                         {item.name}
                       </span>
                       {item.broken ? (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable
                         </span>
                       ) : (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                        <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
                           L{item.nistLevel}
                         </span>
                       )}
                       {item.measured && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+                        <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
                           measured
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[10px] font-bold ${getSizeLabelColor(item.totalLength)}`}
+                        className={`type-small font-bold ${getSizeLabelColor(item.totalLength)}`}
                       >
                         {getSizeLabel(item.totalLength)}
                       </span>
@@ -367,7 +367,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
                   </div>
 
                   {/* Segment labels */}
-                  <div className="flex gap-3 mt-1 text-[10px] text-muted-foreground">
+                  <div className="flex gap-3 mt-1 type-small text-muted-foreground">
                     <span>Header: {item.headerB64Length}</span>
                     <span>Payload: {item.payloadB64Length}</span>
                     <span>Signature: {item.signatureB64Length}</span>

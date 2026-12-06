@@ -116,7 +116,7 @@ export const TDEMigrationPlanner: React.FC = () => {
                 >
                   {completedSteps.has(idx) ? <CheckCircle size={14} /> : s.step}
                 </div>
-                <span className="text-[10px] font-medium hidden sm:block max-w-[80px] text-center leading-tight">
+                <span className="type-small font-medium hidden sm:block max-w-[80px] text-center leading-tight">
                   {s.title.split(' ').slice(0, 2).join(' ')}
                 </span>
               </Button>
@@ -192,7 +192,7 @@ export const TDEMigrationPlanner: React.FC = () => {
                 {step.tooling.map((tool) => (
                   <span
                     key={tool}
-                    className="text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border font-mono"
+                    className="type-code px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border font-mono"
                   >
                     {tool}
                   </span>
@@ -256,13 +256,13 @@ export const TDEMigrationPlanner: React.FC = () => {
                   className="flex items-start gap-3 p-2 rounded bg-background border border-border"
                 >
                   <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center border text-[10px] font-bold shrink-0 mt-0.5 ${RISK_STYLES[s.risk]}`}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center border type-small font-bold shrink-0 mt-0.5 ${RISK_STYLES[s.risk]}`}
                   >
                     {s.step}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-bold text-foreground">{s.title}</div>
-                    <div className="text-[10px] text-muted-foreground flex items-center gap-2">
+                    <div className="type-small text-muted-foreground flex items-center gap-2">
                       <span>Downtime: {s.downtime}</span>
                       <span className="capitalize">Risk: {s.risk}</span>
                     </div>

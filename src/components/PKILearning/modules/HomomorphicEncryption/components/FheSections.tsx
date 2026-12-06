@@ -501,7 +501,7 @@ export const FheSchemesSection: React.FC = () => (
           automatic IND-CPA-D security”.
         </p>
         <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
-          <div className="text-[11px] text-status-warning mb-1">
+          <div className="type-small text-status-warning mb-1">
             Illustration with made-up numbers, not a measurement
           </div>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
@@ -526,7 +526,7 @@ export const FheSchemesSection: React.FC = () => (
           destroyed.
         </p>
         <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
-          <div className="text-[11px] text-status-success mb-1">
+          <div className="type-small text-status-success mb-1">
             Measured on our test setup (CKKS, Lattigo v6.2.0 default bootstrappable set, scale 2^40)
           </div>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
@@ -665,7 +665,7 @@ export const FheKeysOperationsSection: React.FC = () => (
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-xs font-bold text-foreground">{k.name}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                   k.secret
                     ? 'text-status-success border-success/30'
                     : 'text-muted-foreground border-border'
@@ -675,7 +675,7 @@ export const FheKeysOperationsSection: React.FC = () => (
               </span>
             </div>
             <p className="text-xs text-muted-foreground">{k.what}</p>
-            <p className="text-[11px] text-foreground/70 mt-1">Size: {k.sizeOrder}</p>
+            <p className="type-small text-foreground/70 mt-1">Size: {k.sizeOrder}</p>
           </div>
         ))}
       </div>
@@ -811,7 +811,7 @@ const LifecycleLinks: React.FC<{
 }> = ({ view, open, label }) =>
   open ? (
     <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label={label}>
-      <span className="text-[11px] text-muted-foreground">Try it in the workshop:</span>
+      <span className="type-small text-muted-foreground">Try it in the workshop:</span>
       <Button size="sm" variant="outline" onClick={() => open(view, 'concepts')}>
         Interactive view (step 2) <ArrowRight size={12} className="ml-1" />
       </Button>
@@ -835,7 +835,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           <ShieldCheck size={14} className="text-primary" />
           HSM as FHE key custodian
         </h3>
-        <p className="text-[11px] text-status-warning mb-2">
+        <p className="type-small text-status-warning mb-2">
           Deployment pattern: our composition of standard HSM functions around library calls. No FHE
           library or paper defines an HSM role.
         </p>
@@ -1013,7 +1013,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Single runs, 8 limbs per call unless noted, software token (an educational engine, not
         hardware custody). Files: <EvidenceCite of="macToken">Mac (M4 Pro)</EvidenceCite>,{' '}
         <EvidenceCite of="mx95">MX95</EvidenceCite>,{' '}
@@ -1231,7 +1231,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           The educational software token used in the workshop has no tamper resistance, so on a
           board these controls have to cover the host it runs on as well.
         </p>
@@ -1308,7 +1308,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           who already holds the old secret.
         </li>
       </ul>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Measured with the software token in a container on a Mac, not on a board (
         <EvidenceCite of="rotation">rotation run</EvidenceCite>).
       </p>
@@ -1404,21 +1404,19 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
                   >
                     {lib.name}
                   </a>
-                  <div className="text-[10px] text-muted-foreground">{lib.maintainer}</div>
+                  <div className="type-small text-muted-foreground">{lib.maintainer}</div>
                 </td>
                 <td className="p-2 text-muted-foreground whitespace-nowrap">
                   <div>Current: {lib.currentVersion}</div>
-                  <div className="text-[10px]">
-                    Tested: {lib.testedVersion ?? 'not tested here'}
-                  </div>
-                  <div className="text-[10px]">Checked {lib.checkedOn}</div>
+                  <div className="type-small">Tested: {lib.testedVersion ?? 'not tested here'}</div>
+                  <div className="type-small">Checked {lib.checkedOn}</div>
                 </td>
                 <td className="p-2 text-muted-foreground font-mono">{lib.license}</td>
                 <td className="p-2 text-muted-foreground">{lib.schemes}</td>
                 <td className="p-2 text-muted-foreground">
                   {lib.wasm}
                   {lib.caveat && (
-                    <div className="text-[10px] text-status-warning mt-0.5">{lib.caveat}</div>
+                    <div className="type-small text-status-warning mt-0.5">{lib.caveat}</div>
                   )}
                 </td>
               </tr>
@@ -1527,7 +1525,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       </p>
       <FactsTable rows={OPENFHE_ITERATIVE_ROWS} />
       <p className="text-xs text-muted-foreground">{OPENFHE_EXPORT_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Merged: {OPENFHE_EXPORT_REFS.map(citeMerged).join('; ')}.
       </p>
     </div>
@@ -1557,7 +1555,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       <FactsTable rows={COMPUTE_SERVICE_MACHINE_ROWS} />
       <p className="text-xs text-muted-foreground">{COMPUTE_SERVICE_MACHINES_SAME_RESULT}</p>
       <p className="text-xs text-muted-foreground">{COMPUTE_SERVICE_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Merged: {citeMerged(COMPUTE_SERVICE_REF)}; {citeMerged(COMPUTE_SERVICE_RUNS_REF)};{' '}
         {citeMerged(COMPUTE_SERVICE_KMIP_REF)}. The custodian of the first virtual machine run and
         the board run was built from pqctoday-hsm main at {COMPUTE_SERVICE_RUNS_CUSTODIAN_COMMIT}.
@@ -1577,7 +1575,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       </p>
       <FactsTable rows={TFHE_LOAN_ROWS} />
       <p className="text-xs text-muted-foreground">{TFHE_LOAN_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">Merged: {citeMerged(TFHE_LOAN_REF)}.</p>
+      <p className="type-small text-muted-foreground">Merged: {citeMerged(TFHE_LOAN_REF)}.</p>
     </div>
   </div>
 )

@@ -157,7 +157,7 @@ export const KriCascadeBuilder: React.FC = () => {
             <div key={lvl} className="glass-panel p-4">
               <div className="flex items-baseline justify-between mb-3">
                 <h3 className="type-block-title">{meta.label}</h3>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {meta.audience} &mdash; {meta.cadence}
                 </span>
               </div>
@@ -172,7 +172,7 @@ export const KriCascadeBuilder: React.FC = () => {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-foreground">{k.name}</div>
-                        <div className="text-[11px] text-muted-foreground truncate">
+                        <div className="type-small text-muted-foreground truncate">
                           {k.threshold}
                         </div>
                       </div>
@@ -198,7 +198,7 @@ export const KriCascadeBuilder: React.FC = () => {
                             onClick={() => setLevel(k.id, target)}
                             aria-pressed={levelOf[k.id] === target}
                             aria-label={`Move ${k.name} to ${KRI_LEVELS[target].label}`}
-                            className={`text-[10px] font-bold rounded border px-2 py-1 min-h-[32px] uppercase focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                            className={`type-small font-bold rounded border px-2 py-1 min-h-[32px] uppercase focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                               levelOf[k.id] === target
                                 ? 'bg-primary/20 text-primary border-primary/40'
                                 : 'bg-background text-muted-foreground border-border'

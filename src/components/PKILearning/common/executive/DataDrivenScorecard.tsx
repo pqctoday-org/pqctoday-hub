@@ -654,7 +654,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     {d.label}
                   </p>
                   <p className="text-xs text-muted-foreground">{d.description}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 type-small text-muted-foreground">
                     <OriginChip word={kpiOriginChipWord(valueOrigin(d), d.disabled)} />
                     <span>Origin: {originLabel(d)}</span>
                   </p>
@@ -886,7 +886,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                       'Enter counts for the same reporting scope to calculate inventory coverage.'}
                   </p>
                 )}
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-2 type-small text-muted-foreground">
                   {d.reportingOnly
                     ? 'The raw reported percent may exceed 100 and is independent of the optional actual-spend and approved-budget notes; the Hub does not calculate or verify their consistency.'
                     : 'The slider is an illustrative 0–100 value.'}{' '}

@@ -268,7 +268,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
               </div>
               <div className="mt-2">
                 <span
-                  className={`inline-block px-2 py-0.5 rounded border text-[10px] font-medium ${feasibility.cls}`}
+                  className={`inline-block px-2 py-0.5 rounded border type-small font-medium ${feasibility.cls}`}
                 >
                   Sample fit: {feasibility.label}
                 </span>
@@ -405,7 +405,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                             {ACTOR_LABELS[m.toActor]}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded border text-[10px] font-medium ${
+                            className={`px-2 py-0.5 rounded border type-small font-medium ${
                               m.transport === 'network'
                                 ? 'border-status-info/40 bg-status-info/10 text-status-info'
                                 : 'border-primary/40 bg-primary/10 text-primary'
@@ -429,7 +429,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                         </div>
                         <div className="space-y-1">
                           <div>
-                            <div className="flex justify-between text-[10px] mb-0.5">
+                            <div className="flex justify-between type-small mb-0.5">
                               <span className="text-muted-foreground">Classical</span>
                               <span className="font-mono text-foreground">
                                 {formatBytes(m.classicalBytes)}
@@ -443,7 +443,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                             </div>
                           </div>
                           <div>
-                            <div className="flex justify-between text-[10px] mb-0.5">
+                            <div className="flex justify-between type-small mb-0.5">
                               <span className="text-muted-foreground">PQC</span>
                               <span className="font-mono text-foreground">
                                 {formatBytes(m.pqcBytes)}
@@ -611,7 +611,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                     </td>
                     <td className="py-2">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded border text-[10px] font-medium ${feasibility.cls}`}
+                        className={`inline-block px-2 py-0.5 rounded border type-small font-medium ${feasibility.cls}`}
                       >
                         {feasibility.label}
                       </span>
@@ -622,7 +622,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Fragments are counted per message (a payload of n bytes takes ceil(n / bound) fragments),
           so the public value and the ciphertext of a key agreement are never merged. Payload bounds
           and fit ratings describe this authored scenario, not universal NFC, BLE or UWB limits. BLE

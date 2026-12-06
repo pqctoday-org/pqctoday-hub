@@ -122,7 +122,7 @@ const PciClockSource = ({ source }: { source: PciClock['source'] }) =>
   )
 
 const AsOf = () => (
-  <span className="ml-1 inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="ml-1 inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" />
     as of {PCI_AS_OF_LABEL}
   </span>
@@ -132,14 +132,14 @@ const AsOf = () => (
 const StatusBadge = ({ status }: { status: string }) => {
   if (status === 'open') {
     return (
-      <span className="ml-1 rounded bg-status-warning/15 px-1 text-[10px] font-semibold text-status-warning">
+      <span className="ml-1 rounded bg-status-warning/15 px-1 type-small font-semibold text-status-warning">
         open question
       </span>
     )
   }
   if (status === 'not used') {
     return (
-      <span className="ml-1 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+      <span className="ml-1 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
         not used
       </span>
     )

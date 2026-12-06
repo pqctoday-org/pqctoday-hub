@@ -214,12 +214,12 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
         )}
         <div className="flex items-center gap-1 shrink-0">
           {isFullPqc && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success font-medium">
+            <span className="inline-flex items-center gap-0.5 type-small px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success font-medium">
               <CheckCircle2 size={10} /> PQC
             </span>
           )}
           {isLimited && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning font-medium">
+            <span className="type-small px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning font-medium">
               Limited
             </span>
           )}
@@ -228,12 +228,12 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
             productId={product.productId}
             softwareName={product.softwareName}
             hideNegative
-            className="text-[10px]"
+            className="type-small"
           />
         </div>
       </div>
       <p className="text-xs text-muted-foreground line-clamp-2">{product.productBrief}</p>
-      <div className="text-[10px] text-muted-foreground">{product.infrastructureLayer}</div>
+      <div className="type-small text-muted-foreground">{product.infrastructureLayer}</div>
     </div>
   )
 }
@@ -448,9 +448,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from(regions.entries()).map(([region, jurs]) => (
             <div key={region} className="space-y-2">
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                {region}
-              </div>
+              <div className="type-eyebrow text-muted-foreground">{region}</div>
               {jurs.map((jur) => {
                 const isSelected = selectedJurisdictions.includes(jur.id)
                 const fwCount = frameworkMap.get(jur.id)?.length ?? 0
@@ -530,7 +528,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span
-                    className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                    className={`type-small font-bold uppercase px-1.5 py-0.5 rounded ${
                       conflict.severity === 'high'
                         ? 'bg-status-error/20 text-status-error'
                         : conflict.severity === 'medium'

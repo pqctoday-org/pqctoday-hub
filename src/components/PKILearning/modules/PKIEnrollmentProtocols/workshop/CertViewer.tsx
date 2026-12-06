@@ -93,7 +93,7 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
           defaultOpen
           className="rounded border border-border bg-muted/30 px-3"
         >
-          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
             {decoded}
           </pre>
         </Expander>

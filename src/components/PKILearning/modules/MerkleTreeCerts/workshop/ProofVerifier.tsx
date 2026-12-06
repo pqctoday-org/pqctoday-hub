@@ -381,7 +381,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
           Build the tree below to verify proofs against the same certs you built.
         </div>
       ) : (
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-[10px] text-muted-foreground">
+        <div className="bg-muted/50 rounded-lg p-3 border border-border type-small text-muted-foreground">
           <strong className="text-foreground">Tip:</strong> Build your own tree in Step 1 first — it
           will automatically load here so you can verify your own certificates&apos; inclusion
           proofs.
@@ -427,7 +427,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                 const isLeaf = levelIdx === 0
                 return (
                   <div key={levelIdx}>
-                    <div className="text-[10px] text-muted-foreground mb-1">
+                    <div className="type-small text-muted-foreground mb-1">
                       {isRoot ? 'Root' : isLeaf ? 'Leaves (click to select)' : `Level ${levelIdx}`}
                     </div>
                     <div className="flex justify-center gap-1 flex-wrap">
@@ -437,7 +437,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                           onClick={() => isLeaf && handleSelectLeaf(node.index)}
                           disabled={!isLeaf}
                           variant="ghost"
-                          className={`px-2 py-1.5 h-auto rounded text-[10px] font-mono border transition-all ${
+                          className={`px-2 py-1.5 h-auto rounded type-code font-mono border transition-all ${
                             isRoot
                               ? 'bg-accent/20 text-accent border-accent/50 cursor-default'
                               : isLeaf
@@ -445,12 +445,12 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                 : 'bg-muted text-foreground border-border cursor-default'
                           }`}
                         >
-                          <div className="text-[9px] text-muted-foreground mb-0.5">
+                          <div className="type-small text-muted-foreground mb-0.5">
                             {node.carried ? `${node.label} ↑` : node.label}
                           </div>
                           <div>{truncateHash(node.hash, 6)}</div>
                           {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
-                            <div className="text-[8px] mt-0.5 text-muted-foreground">
+                            <div className="type-small mt-0.5 text-muted-foreground">
                               {PROOF_VERIFIER_CERTS[node.index].subject}
                             </div>
                           )}
@@ -473,7 +473,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                 {PROOF_VERIFIER_CERTS[selectedLeaf ?? 0]?.subject})
               </h4>
               {tamperCount > 0 && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30 font-bold">
+                <span className="type-small px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30 font-bold">
                   {tamperCount} char{tamperCount !== 1 ? 's' : ''} modified
                 </span>
               )}
@@ -481,14 +481,14 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <div>
-                <div className="text-[10px] text-muted-foreground mb-1">Leaf Hash</div>
-                <div className="font-mono text-[10px] text-foreground bg-background rounded p-2 border border-border break-all">
+                <div className="type-small text-muted-foreground mb-1">Leaf Hash</div>
+                <div className="font-mono type-code text-foreground bg-background rounded p-2 border border-border break-all">
                   {truncateHash(originalProof.leafHash, 16)}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-muted-foreground mb-1">Expected Root</div>
-                <div className="font-mono text-[10px] text-accent bg-background rounded p-2 border border-accent/30 break-all">
+                <div className="type-small text-muted-foreground mb-1">Expected Root</div>
+                <div className="font-mono type-code text-accent bg-background rounded p-2 border border-accent/30 break-all">
                   {truncateHash(originalProof.root, 16)}
                 </div>
               </div>
@@ -496,7 +496,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
 
             {/* Interactive sibling hashes */}
             <div>
-              <div className="text-[10px] text-muted-foreground mb-1">
+              <div className="type-small text-muted-foreground mb-1">
                 Authentication Path &mdash; click any hex character to flip it
               </div>
               <div className="space-y-2">
@@ -510,11 +510,9 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] text-muted-foreground">
-                        Sibling {sibIdx + 1}
-                      </span>
+                      <span className="type-small text-muted-foreground">Sibling {sibIdx + 1}</span>
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`type-small font-bold px-1.5 py-0.5 rounded ${
                           s.position === 'left'
                             ? 'bg-primary/20 text-primary'
                             : 'bg-warning/20 text-warning'
@@ -523,7 +521,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                         {s.position === 'left' ? 'L' : 'R'}
                       </span>
                     </div>
-                    <div className="font-mono text-[10px] leading-relaxed flex flex-wrap">
+                    <div className="font-mono type-code leading-relaxed flex flex-wrap">
                       {s.hash.split('').map((char, charIdx) => {
                         const key = `${sibIdx}-${charIdx}`
                         const isTampered = tamperedPositions.has(key)
@@ -532,7 +530,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                             key={key}
                             onClick={() => handleFlipChar(sibIdx, charIdx)}
                             variant="ghost"
-                            className={`w-[10px] h-auto p-0 text-[10px] font-mono leading-relaxed text-center hover:bg-primary/20 rounded-sm cursor-pointer ${
+                            className={`w-[10px] h-auto p-0 type-code font-mono leading-relaxed text-center hover:bg-primary/20 rounded-sm cursor-pointer ${
                               isTampered
                                 ? 'bg-destructive/30 text-destructive font-bold'
                                 : 'text-foreground'
@@ -561,13 +559,13 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                 <TreePine size={14} className="text-primary" />
                 <h4 className="type-block-title">Authentication Path in Tree</h4>
               </div>
-              <p className="text-[10px] text-muted-foreground mb-3">
+              <p className="type-small text-muted-foreground mb-3">
                 Cert {(selectedLeaf ?? 0) + 1} is the selected leaf. The highlighted siblings are
                 the hashes you must provide to recompute the root. Tampered nodes appear in red.
               </p>
 
               {/* Legend */}
-              <div className="flex flex-wrap gap-3 text-[10px] mb-3">
+              <div className="flex flex-wrap gap-3 type-small mb-3">
                 <span className="flex items-center gap-1">
                   <span className="w-3 h-3 rounded bg-primary/30 border-2 border-primary inline-block" />
                   Selected leaf
@@ -600,7 +598,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                     const isLeaf = levelIdx === 0
                     return (
                       <div key={levelIdx}>
-                        <div className="text-[10px] text-muted-foreground mb-1">
+                        <div className="type-small text-muted-foreground mb-1">
                           {isRootLevel ? 'Root' : isLeaf ? 'Leaves' : `Level ${levelIdx}`}
                         </div>
                         <div className="flex justify-center gap-1 flex-wrap">
@@ -643,11 +641,11 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                             return (
                               <div
                                 key={`${levelIdx}-${node.index}`}
-                                className={`relative px-2 py-1.5 rounded text-[10px] font-mono border ${borderClass}`}
+                                className={`relative px-2 py-1.5 rounded type-code font-mono border ${borderClass}`}
                               >
                                 {annotation && (
                                   <span
-                                    className={`absolute -top-2 -right-2 w-4 h-4 rounded-full text-[8px] font-bold flex items-center justify-center ${
+                                    className={`absolute -top-2 -right-2 w-4 h-4 rounded-full type-small font-bold flex items-center justify-center ${
                                       isTampered
                                         ? 'bg-destructive text-destructive-foreground'
                                         : annotation.type === 'selected'
@@ -665,18 +663,18 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                                       : annotation.order}
                                   </span>
                                 )}
-                                <div className="text-[9px] text-muted-foreground mb-0.5">
+                                <div className="type-small text-muted-foreground mb-0.5">
                                   {node.carried ? `${node.label} ↑` : node.label}
                                 </div>
                                 <div>{truncateHash(node.hash, 6)}</div>
                                 {isLeaf && node.index < PROOF_VERIFIER_CERTS.length && (
-                                  <div className="text-[8px] mt-0.5 text-muted-foreground">
+                                  <div className="type-small mt-0.5 text-muted-foreground">
                                     {PROOF_VERIFIER_CERTS[node.index].subject}
                                   </div>
                                 )}
                                 {annotation && annotation.type !== 'selected' && (
                                   <div
-                                    className={`text-[8px] mt-0.5 font-bold ${
+                                    className={`type-small mt-0.5 font-bold ${
                                       isTampered
                                         ? 'text-destructive'
                                         : annotation.type === 'provided'
@@ -762,8 +760,8 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
               <div className="space-y-2">
                 {/* Starting hash */}
                 <div className="bg-background rounded-lg p-3 border border-primary/30">
-                  <div className="text-[10px] text-muted-foreground mb-1">Start: Leaf Hash</div>
-                  <div className="font-mono text-[10px] text-primary break-all">
+                  <div className="type-small text-muted-foreground mb-1">Start: Leaf Hash</div>
+                  <div className="font-mono type-code text-primary break-all">
                     {displayProof.leafHash}
                   </div>
                 </div>
@@ -779,47 +777,47 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                       } ${step.isDivergencePoint ? 'border-destructive/60 ring-1 ring-destructive/30' : 'border-border'}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="type-small text-muted-foreground">
                           {step.label}: SHA-256(0x01 || left || right)
                         </span>
                         {step.isDivergencePoint && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30">
+                          <span className="type-small font-bold px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30">
                             ⚠ first divergence
                           </span>
                         )}
                       </div>
                       <div className="grid grid-cols-1 gap-1">
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] font-bold text-primary w-4">L:</span>
-                          <span className="font-mono text-[10px] text-foreground break-all">
+                          <span className="type-small font-bold text-primary w-4">L:</span>
+                          <span className="font-mono type-code text-foreground break-all">
                             {truncateHash(step.inputLeft, 12)}
                           </span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-[10px] font-bold text-warning w-4">R:</span>
-                          <span className="font-mono text-[10px] text-foreground break-all">
+                          <span className="type-small font-bold text-warning w-4">R:</span>
+                          <span className="font-mono type-code text-foreground break-all">
                             {truncateHash(step.inputRight, 12)}
                           </span>
                         </div>
                         <div className="flex items-center gap-1 mt-1">
                           <span
-                            className={`text-[10px] font-bold w-4 ${step.isDivergencePoint ? 'text-destructive' : 'text-success'}`}
+                            className={`type-small font-bold w-4 ${step.isDivergencePoint ? 'text-destructive' : 'text-success'}`}
                           >
                             =
                           </span>
                           <span
-                            className={`font-mono text-[10px] break-all ${step.isDivergencePoint ? 'text-destructive' : 'text-foreground'}`}
+                            className={`font-mono type-code break-all ${step.isDivergencePoint ? 'text-destructive' : 'text-foreground'}`}
                           >
                             {truncateHash(step.output, 12)}
                           </span>
                         </div>
                         {step.isDivergencePoint && step.expectedOutput && (
                           <div className="flex items-center gap-1 mt-1 pt-1 border-t border-destructive/20">
-                            <span className="text-[10px] font-bold text-success w-4">✓</span>
-                            <span className="font-mono text-[10px] text-success break-all">
+                            <span className="type-small font-bold text-success w-4">✓</span>
+                            <span className="font-mono type-code text-success break-all">
                               {truncateHash(step.expectedOutput, 12)}
                             </span>
-                            <span className="text-[9px] text-muted-foreground ml-1">
+                            <span className="type-small text-muted-foreground ml-1">
                               (expected)
                             </span>
                           </div>
@@ -843,7 +841,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                         <ShieldCheck size={24} className="text-success" />
                         <div>
                           <div className="text-sm font-bold text-success">Verification Passed</div>
-                          <div className="text-[10px] text-muted-foreground">
+                          <div className="type-small text-muted-foreground">
                             Computed root matches the expected root hash
                           </div>
                         </div>
@@ -855,7 +853,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                           <div className="text-sm font-bold text-destructive">
                             Verification Failed
                           </div>
-                          <div className="text-[10px] text-muted-foreground">
+                          <div className="type-small text-muted-foreground">
                             {tamperCount > 0
                               ? `${tamperCount} flipped character${tamperCount !== 1 ? 's' : ''} caused the computed root to diverge completely`
                               : 'Computed root does not match the expected root'}

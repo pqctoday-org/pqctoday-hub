@@ -174,7 +174,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                                   title={inspection.encodedLabel}
                                   className="mb-2"
                                 >
-                                  <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                                  <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspection.encoded}
                                   </pre>
                                 </Expander>
@@ -183,7 +183,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                                   title="Decoded encoded fields — not verified"
                                   className="mb-2"
                                 >
-                                  <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                                  <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                     {inspectedJson(inspection.decoded)}
                                   </pre>
                                 </Expander>
@@ -197,7 +197,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                               compact
                               title="Stored wrapper / raw field — separate representation"
                             >
-                              <pre className="p-3 bg-card border border-border font-mono text-[10px] rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
+                              <pre className="p-3 bg-card border border-border font-mono type-code rounded overflow-auto whitespace-pre-wrap break-all max-h-48">
                                 {cred.raw ?? 'Not recorded'}
                               </pre>
                             </Expander>

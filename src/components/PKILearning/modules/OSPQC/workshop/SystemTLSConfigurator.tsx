@@ -325,9 +325,7 @@ export const SystemTLSConfigurator: React.FC = () => {
                   )}
                   <span className="font-mono text-foreground truncate">{cipher.name}</span>
                   {cipher.note && (
-                    <span className="text-[10px] text-muted-foreground shrink-0">
-                      {cipher.note}
-                    </span>
+                    <span className="type-small text-muted-foreground shrink-0">{cipher.note}</span>
                   )}
                 </div>
               ))}
@@ -362,9 +360,7 @@ export const SystemTLSConfigurator: React.FC = () => {
                     {cipher.name}
                   </span>
                   {cipher.note && (
-                    <span className="text-[10px] text-muted-foreground shrink-0">
-                      {cipher.note}
-                    </span>
+                    <span className="type-small text-muted-foreground shrink-0">{cipher.note}</span>
                   )}
                 </div>
               ))}
@@ -394,7 +390,7 @@ export const SystemTLSConfigurator: React.FC = () => {
         </Button>
         <pre
           aria-label="TLS configuration commands"
-          className="mt-3 text-[11px] bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre leading-relaxed text-foreground"
+          className="mt-3 type-code bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre leading-relaxed text-foreground"
         >
           {showAfter ? config.afterConfig : config.beforeConfig}
         </pre>

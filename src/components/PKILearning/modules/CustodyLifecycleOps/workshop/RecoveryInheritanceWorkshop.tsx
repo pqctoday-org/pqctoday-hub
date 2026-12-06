@@ -69,7 +69,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{h.label}</span>
-              <span className="text-[11px] opacity-80 mt-0.5">{h.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{h.summary}</span>
             </Button>
           ))}
         </div>

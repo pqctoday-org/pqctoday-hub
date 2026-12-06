@@ -129,7 +129,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             RFC 7228 defines Classes 0–2 only. Classes 3 and 4 come from draft-ietf-iotops-7228bis,
             which also classifies link-layer frame sizes: an IEEE 802.15.4 frame is 127 B, with
             about {F.radioFramePayload} B left for payload once link security is on (not sourced in
@@ -453,7 +453,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <div className="space-y-2">
             {F.chainTable.map((c) => (
               <div key={c.name}>
-                <div className="flex justify-between text-[10px] mb-0.5">
+                <div className="flex justify-between type-small mb-0.5">
                   <span className="text-muted-foreground">{c.name}</span>
                   <span className="font-mono text-foreground">
                     {n(c.sent)} B ({kib(c.sent)})
@@ -468,7 +468,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             An all-ML-DSA-65 chain is {F.chainMldsa65OverEcdsa}× the ECDSA one — larger than a Class
             1 device&apos;s whole RAM.
           </p>

@@ -18,7 +18,7 @@ interface Src {
 const lib = (refId: string) => `/library?ref=${encodeURIComponent(refId)}`
 
 const Sources: React.FC<{ sources: Src[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -408,7 +408,7 @@ export const HybridInCryptoApis: React.FC = () => (
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           &ldquo;Not offered&rdquo; means the project&apos;s release notes and documentation list no
           such algorithm as of 1 November 2026. The TLS groups are those of RFC 10024:
           X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. The Migrate catalog shows the
