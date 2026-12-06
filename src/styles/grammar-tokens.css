@@ -151,6 +151,18 @@
     font-size: 12px;
   }
 
+  .type-stat {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    color: hsl(var(--heading));
+    font-size: 19px;
+  }
+  @media (min-width: 768px) {
+    .type-stat {
+      font-size: 26px;
+    }
+  }
   .type-button {
     font-family: var(--font-sans);
     font-weight: 700;

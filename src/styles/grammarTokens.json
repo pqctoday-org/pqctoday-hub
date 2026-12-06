@@ -152,6 +152,15 @@
       "phone": 12,
       "md": 12
     },
+    "stat": {
+      "font": "display",
+      "color": "heading",
+      "weight": 700,
+      "lineHeight": 1.15,
+      "phone": 19,
+      "md": 26,
+      "note": "A standalone number a reader scans (count, score, result): the StatTiles value look. A status class may set another colour."
+    },
     "button": {
       "font": "sans",
       "weight": 700,
