@@ -68,14 +68,14 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
 
       <div className={`glass-panel p-5 space-y-4 border ${model.borderClass}`}>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className={`text-xl font-bold ${model.colorClass}`}>{model.label}</h3>
+          <h3 className={`type-block-title ${model.colorClass}`}>{model.label}</h3>
           <span className="text-xs text-muted-foreground italic">{model.tagline}</span>
         </div>
 
         <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
           <div className="flex items-center gap-2">
             <Lightbulb size={16} className="text-warning shrink-0" />
-            <h4 className="text-sm font-bold text-warning">In plain English</h4>
+            <h4 className="type-eyebrow text-warning">In plain English</h4>
           </div>
           <p className="text-sm text-foreground/85 leading-relaxed">{model.layman.analogy}</p>
           <p className="text-sm text-foreground/85 leading-relaxed">

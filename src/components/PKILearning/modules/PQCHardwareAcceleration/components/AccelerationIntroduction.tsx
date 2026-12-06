@@ -113,7 +113,7 @@ const SectionHeader: React.FC<{
     <div className={`p-2 rounded-lg ${TONES[tone].box}`}>
       <Icon size={24} className={TONES[tone].icon} />
     </div>
-    <h2 className="text-xl font-bold text-gradient">{title}</h2>
+    <h2 className="type-section-title">{title}</h2>
   </div>
 )
 
@@ -462,7 +462,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
             <ReaderSubsection key={area} subsectionId={`arm-work-${slugify(area)}`} title={area}>
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold text-foreground">{area}</h3>
+                <h3 className="type-block-title">{area}</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>

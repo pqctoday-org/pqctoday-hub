@@ -52,7 +52,7 @@ export const CommonPlatformResults: React.FC = () => {
     <div className="glass-panel p-5 space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-section-title flex items-center gap-2">
             <BarChart3 size={18} className="text-primary" /> Step 3A — Current common platform
             benchmark
           </h3>
