@@ -1379,7 +1379,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         <Expander title="Quantum Threat Analysis" defaultOpen className="border-b-0">
           <div className="mt-4 space-y-6">
             {/* ── Quantum Threat Analysis ──────────────────────────────── */}
-            <div className="glass-panel p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Shield size={14} className="text-status-error" />
                 Quantum Threat Analysis — TEE &amp; HSM Components
@@ -1433,7 +1433,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             </div>
 
             {/* ── Memory Encryption Quantum Impact ─────────────────────── */}
-            <div className="glass-panel p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Cpu size={14} className="text-status-warning" />
                 Memory Encryption Engines — Quantum Impact

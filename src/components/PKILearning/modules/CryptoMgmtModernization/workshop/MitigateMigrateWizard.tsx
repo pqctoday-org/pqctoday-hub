@@ -283,7 +283,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-success/10 rounded-lg p-5 border border-status-success/30 space-y-4">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <span className="text-lg font-bold text-status-success">
+                <span className="type-block-title text-status-success">
                   PLANNING SUGGESTION: EXPLORE MIGRATION
                 </span>
               </div>
@@ -341,7 +341,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-warning/10 rounded-lg p-5 border border-status-warning/30 space-y-4">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={20} className="text-status-warning" />
-                <span className="text-lg font-bold text-status-warning">
+                <span className="type-block-title text-status-warning">
                   PLANNING SUGGESTION: EXPLORE MITIGATION
                 </span>
               </div>

@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import {
-  Play,
-  ChevronDown,
-  ChevronUp,
-  CheckSquare,
-  Code2,
-  ShieldAlert,
-  Cpu,
-  ClipboardCheck,
-} from 'lucide-react'
+import { Play, Code2, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 export interface ImplSecurityWorkshopConfig {
   step: number
@@ -201,23 +193,12 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
               </div>
 
               <div className="pt-2 border-t border-border/50">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleChecklist(ex.id)}
-                  aria-expanded={isOpen}
-                  className="h-8 px-2 text-xs text-primary hover:text-primary"
+                <Expander
+                  compact
+                  title="Decision &amp; Production Evidence Checklist"
+                  open={isOpen}
+                  onOpenChange={() => toggleChecklist(ex.id)}
                 >
-                  <CheckSquare size={14} className="mr-1.5" />
-                  Decision &amp; Production Evidence Checklist
-                  {isOpen ? (
-                    <ChevronUp size={14} className="ml-1.5" />
-                  ) : (
-                    <ChevronDown size={14} className="ml-1.5" />
-                  )}
-                </Button>
-
-                {isOpen && (
                   <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/85">
                       {ex.checklist.map((item) => (
@@ -237,7 +218,7 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                       </p>
                     </div>
                   </div>
-                )}
+                </Expander>
               </div>
             </article>
           )

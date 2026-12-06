@@ -108,7 +108,7 @@ export const StranglerFigArchitect: React.FC = () => {
         )}
         {migrationStep === 2 && (
           <div className="text-center">
-            <div className="flex items-center justify-center gap-2 text-success font-bold text-lg mb-2">
+            <div className="flex items-center justify-center gap-2 text-success type-block-title mb-2">
               <CheckCircle2 /> Migration Complete
             </div>
             <p className="text-sm text-muted-foreground">

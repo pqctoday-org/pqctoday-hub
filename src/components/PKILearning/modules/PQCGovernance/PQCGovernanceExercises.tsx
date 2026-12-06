@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface PQCGovernanceExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -120,16 +121,6 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => toggleRubric(exercise.id)}
-                    aria-expanded={isOpen}
-                    className="text-xs gap-1"
-                  >
-                    Decision Checklist
-                    {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </Button>
-                  <Button
                     variant="gradient"
                     onClick={() => onNavigateToWorkshop(exercise.step)}
                     className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
@@ -138,7 +129,12 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                   </Button>
                 </div>
               </div>
-              {isOpen && (
+              <Expander
+                compact
+                title="Decision Checklist"
+                open={isOpen}
+                onOpenChange={() => toggleRubric(exercise.id)}
+              >
                 <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
                   <div className="text-xs font-semibold text-foreground">
                     Executive Decision Checklist
@@ -156,7 +152,7 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                     ))}
                   </ul>
                 </div>
-              )}
+              </Expander>
             </div>
           )
         })}

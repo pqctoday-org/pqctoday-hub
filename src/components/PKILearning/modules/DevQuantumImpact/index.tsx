@@ -136,7 +136,7 @@ function ExercisesTab() {
         </p>
         <div className="space-y-4">
           {DEV_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="bg-muted/50 rounded-lg p-3 border border-border">

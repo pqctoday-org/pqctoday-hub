@@ -206,7 +206,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
 
       {/* Detail panel */}
       {detail && (
-        <div className="glass-panel p-4 border border-primary/20 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 border border-primary/20 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-primary" />
             <span className="font-bold text-foreground">{detail.title}</span>

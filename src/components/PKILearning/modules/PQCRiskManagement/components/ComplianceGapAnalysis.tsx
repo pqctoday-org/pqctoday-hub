@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Info, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { CNSA_2_0, NIST_DEPRECATION } from '@/data/regulatoryTimelines'
 import { NssWorkedCases } from './NssWorkedCases'
 import {
@@ -146,22 +146,23 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
         <h4 className="type-block-title">Sample algorithm-name review</h4>
         {rows.map(({ entry, category }) => (
           <div key={entry.id} className="glass-panel overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => setExpandedRow(expandedRow === entry.id ? null : entry.id)}
-              className="w-full h-auto flex items-center justify-between p-4 text-left whitespace-normal"
-              aria-expanded={expandedRow === entry.id}
-            >
-              <span className="min-w-0">
-                <span className="block font-medium">{entry.assetName}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {entry.currentAlgorithm}
+            <Expander
+              title={
+                <span className="flex w-full min-w-0 items-center justify-between text-left">
+                  <span className="min-w-0">
+                    <span className="block font-medium">{entry.assetName}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {entry.currentAlgorithm}
+                    </span>
+                  </span>
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {NAME_LABELS[category]}
+                  </span>
                 </span>
-              </span>
-              <span className="ml-2 text-xs text-muted-foreground">{NAME_LABELS[category]}</span>
-              <ChevronRight size={14} className="shrink-0" />
-            </Button>
-            {expandedRow === entry.id && (
+              }
+              open={expandedRow === entry.id}
+              onOpenChange={(o) => setExpandedRow(o ? entry.id : null)}
+            >
               <div className="p-4 border-t border-border space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {MILESTONES.map((m) => (
@@ -179,7 +180,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
                   checks.
                 </p>
               </div>
-            )}
+            </Expander>
           </div>
         ))}
       </section>

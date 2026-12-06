@@ -138,7 +138,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
         </p>
         <div className="space-y-4">
           {OPS_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h3 className="type-block-title">{exercise.title}</h3>
                 <Button
