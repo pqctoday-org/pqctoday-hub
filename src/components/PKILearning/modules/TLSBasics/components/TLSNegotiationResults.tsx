@@ -279,7 +279,7 @@ export const TLSNegotiationResults: React.FC = () => {
             <div
               className={clsx('w-3 h-3 rounded-full', isSuccess ? 'bg-success' : 'bg-destructive')}
             />
-            <span className="font-bold text-lg">
+            <span className="type-block-title">
               {isSuccess ? 'Negotiation Successful' : 'Negotiation Failed'}
             </span>
           </div>

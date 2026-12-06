@@ -283,7 +283,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
             const info = ALGORITHM_SET_LABELS[alg]
             return (
               <div key={alg}>
-                <div className={`text-xl font-bold tabular-nums ${info.color}`}>{pct}%</div>
+                <div className={`type-stat ${info.color}`}>{pct}%</div>
                 <div className="text-muted-foreground">{info.label}</div>
                 <div className="text-muted-foreground text-[10px]">of classical</div>
               </div>

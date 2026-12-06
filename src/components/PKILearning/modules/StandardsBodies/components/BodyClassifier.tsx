@@ -287,7 +287,7 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
               : 'bg-muted/50 border-border'
           }`}
         >
-          <div className="text-lg font-bold text-foreground mb-1">
+          <div className="type-block-title mb-1">
             {correctCount} / {CLASSIFY_CARDS.length} Correctly Classified
           </div>
           {correctCount === CLASSIFY_CARDS.length ? (

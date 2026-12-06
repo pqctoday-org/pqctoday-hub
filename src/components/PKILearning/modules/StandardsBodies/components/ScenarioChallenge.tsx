@@ -296,7 +296,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               : 'bg-muted/50 border-border'
           }`}
         >
-          <div className="text-lg font-bold text-foreground mb-1">
+          <div className="type-block-title mb-1">
             {correctCount} / {WORKSHOP_SCENARIOS.length} Scenarios Correct
           </div>
           {correctCount === WORKSHOP_SCENARIOS.length ? (

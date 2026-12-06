@@ -275,7 +275,7 @@ export const ActivePQCScanner: React.FC = () => {
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         <span
-                          className={`text-2xl font-bold tabular-nums ${RISK_COLOR(r.riskScore)}`}
+                          className={`type-stat ${RISK_COLOR(r.riskScore)}`}
                         >
                           {r.riskScore}
                         </span>
