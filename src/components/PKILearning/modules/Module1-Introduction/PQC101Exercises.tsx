@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { SCENARIO_QUESTIONS } from './data/scenarioQuestions'
 import { LESSON_TEXT } from './data/lessonText'
 
@@ -33,14 +34,11 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
             <p className="font-semibold text-foreground mb-3">
               {idx + 1}. {exercise.q}
             </p>
-            <details className="text-sm text-muted-foreground">
-              <summary className="text-primary hover:underline cursor-pointer select-none">
-                Show answer
-              </summary>
+            <Expander compact title="Show answer" className="text-sm text-muted-foreground">
               <p className="mt-2 leading-relaxed pl-4 border-l-2 border-primary/30">
                 {exercise.hint}
               </p>
-            </details>
+            </Expander>
             {step !== null && (
               <Button
                 variant="ghost"
@@ -90,14 +88,15 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">{item.scenario}</p>
               <p className="text-sm font-medium text-foreground">{item.question}</p>
-              <details className="text-sm text-muted-foreground">
-                <summary className="text-primary hover:underline cursor-pointer select-none">
-                  Show recommended decision &amp; rationale
-                </summary>
+              <Expander
+                compact
+                title="Show recommended decision & rationale"
+                className="text-sm text-muted-foreground"
+              >
                 <p className="mt-2 leading-relaxed pl-4 border-l-2 border-primary/30">
                   {item.answer}
                 </p>
-              </details>
+              </Expander>
             </div>
           )
         })}
