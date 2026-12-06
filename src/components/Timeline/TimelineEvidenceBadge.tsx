@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ExternalLink } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 
 interface TimelineEvidenceBadgeProps {
   confidenceScore?: number
@@ -85,13 +86,17 @@ export function TimelineEvidenceBadge({
           {tier.text}
         </span>
         {sourceClass === 'secondary' && (
-          <span
-            data-testid="timeline-secondary-source"
-            title="Cited from reputable secondary reporting, not the issuer's own publication"
-            className="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
-          >
-            Secondary source
-          </span>
+          <>
+            <span
+              data-testid="timeline-secondary-source"
+              className="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
+            >
+              Secondary source
+            </span>
+            <Expander compact title="What this means">
+              Cited from reputable secondary reporting, not the issuer's own publication
+            </Expander>
+          </>
         )}
         {published && (
           <span
@@ -131,13 +136,17 @@ export function TimelineEvidenceBadge({
           {tier.text}
         </span>
         {sourceClass === 'secondary' && (
-          <span
-            data-testid="timeline-secondary-source"
-            title="Cited from reputable secondary reporting, not the issuer's own publication"
-            className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
-          >
-            Secondary source
-          </span>
+          <>
+            <span
+              data-testid="timeline-secondary-source"
+              className="inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
+            >
+              Secondary source
+            </span>
+            <Expander compact title="What this means">
+              Cited from reputable secondary reporting, not the issuer's own publication
+            </Expander>
+          </>
         )}
         {published && (
           <span

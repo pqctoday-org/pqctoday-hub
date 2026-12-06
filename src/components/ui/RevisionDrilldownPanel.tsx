@@ -6,6 +6,7 @@ import {
   nonCommitReferenceLabel,
   formatRevisionDate,
 } from './revisionProvenance'
+import { Expander } from '@/components/grammar'
 import { useRef } from 'react'
 import { X, GitMerge, Bot } from 'lucide-react'
 import FocusLock from 'react-focus-lock'
@@ -163,16 +164,20 @@ function RevisionRow({ r, entityId }: { r: RevisionEntry; entityId: string }) {
             <GitMerge className="w-3 h-3" />#{r.pr_number}
           </a>
         ) : hasCommitReference(r.merge_sha) ? (
-          <a
-            href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline font-mono"
-            title="Recorded Git reference; commit availability is not checked here."
-          >
-            <GitMerge className="w-3 h-3" />
-            {r.merge_sha.slice(0, 7)}
-          </a>
+          <>
+            <a
+              href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 text-xs text-primary hover:underline font-mono"
+            >
+              <GitMerge className="w-3 h-3" />
+              {r.merge_sha.slice(0, 7)}
+            </a>
+            <Expander compact title="What this means">
+              Recorded Git reference; commit availability is not checked here.
+            </Expander>
+          </>
         ) : (
           <span className="text-xs text-muted-foreground break-words [overflow-wrap:anywhere]">
             {nonCommitReferenceLabel(r.merge_sha)}

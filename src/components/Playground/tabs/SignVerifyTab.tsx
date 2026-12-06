@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { FileSignature, CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { Verdict, Expander } from '@/components/grammar'
 import { useSettingsContext } from '../contexts/SettingsContext'
 import { useKeyStoreContext } from '../contexts/KeyStoreContext'
 import { useOperationsContext } from '../contexts/OperationsContext'
@@ -434,13 +434,15 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
           </div>
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="hsm-dsa-context"
-                className="text-muted-foreground"
-                title="FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or applications."
-              >
-                Context:
-              </label>
+              <>
+                <label htmlFor="hsm-dsa-context" className="text-muted-foreground">
+                  Context:
+                </label>
+                <Expander compact title="What this means">
+                  FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or
+                  applications.
+                </Expander>
+              </>
               <Input
                 id="hsm-dsa-context"
                 value={context}

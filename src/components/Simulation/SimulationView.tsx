@@ -22,7 +22,7 @@
  * co-render and the GUIDED-vs-Expert mode split that existed only to hide the
  * intel rail from beginners.
  */
-import { useMemo, useState, useEffect, useRef, Suspense } from 'react'
+import { Fragment, useMemo, useState, useEffect, useRef, Suspense } from 'react'
 import { FileText, Pencil } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
@@ -4090,12 +4090,15 @@ export function SimulationView() {
                   return (
                     <span className="flex shrink-0 items-center gap-1.5">
                       {!hasGate && (
-                        <span
-                          className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground"
-                          title="No comprehension check exists for this module yet — marking it done is self-reported, not checked."
-                        >
-                          check unavailable
-                        </span>
+                        <>
+                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                            check unavailable
+                          </span>
+                          <Expander compact title="What this means">
+                            No comprehension check exists for this module yet — marking it done is
+                            self-reported, not checked.
+                          </Expander>
+                        </>
                       )}
                       {sharedDone && (
                         <span role="status" className="text-[11px] font-semibold text-success">
@@ -4541,12 +4544,15 @@ export function SimulationView() {
                     {phaseAutoActive && (
                       // W2c: be honest that an AI-delegated phase wasn't learned by the
                       // player — the maturity credit is real, the understanding isn't.
-                      <span
-                        className="rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning"
-                        title="This phase was run by your AI team — its tasks are auto-completed, so your own understanding is unverified. See the recommended study below."
-                      >
-                        RUN BY AI · UNVERIFIED
-                      </span>
+                      <>
+                        <span className="rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
+                          RUN BY AI · UNVERIFIED
+                        </span>
+                        <Expander compact title="What this means">
+                          This phase was run by your AI team — its tasks are auto-completed, so your
+                          own understanding is unverified. See the recommended study below.
+                        </Expander>
+                      </>
                     )}
                     <h1 className="page-title">{phase.name}</h1>
                     {phase.gate && (
@@ -4990,25 +4996,29 @@ export function SimulationView() {
                                               sandboxAvail !== 'available'
                                             )
                                               return (
-                                                <div
-                                                  key={`${step.to}-${i}`}
-                                                  aria-disabled="true"
-                                                  title="Hands-on lab — start a sandbox to run it. Optional: it never blocks your maturity level."
-                                                  className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
-                                                >
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
-                                                    🔒
-                                                  </span>
-                                                  {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                    {step.label}
-                                                  </span>
-                                                  <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
-                                                    {sandboxAvail === 'checking'
-                                                      ? 'checking sandbox…'
-                                                      : 'bonus · start sandbox'}
-                                                  </span>
-                                                </div>
+                                                <Fragment key={`${step.to}-${i}`}>
+                                                  <div
+                                                    aria-disabled="true"
+                                                    className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
+                                                  >
+                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
+                                                      🔒
+                                                    </span>
+                                                    {chip}
+                                                    <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                      {step.label}
+                                                    </span>
+                                                    <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
+                                                      {sandboxAvail === 'checking'
+                                                        ? 'checking sandbox…'
+                                                        : 'bonus · start sandbox'}
+                                                    </span>
+                                                  </div>
+                                                  <Expander compact title="Why?">
+                                                    Hands-on lab — start a sandbox to run it.
+                                                    Optional: it never blocks your maturity level.
+                                                  </Expander>
+                                                </Fragment>
                                               )
                                             // a measured condition: show the live value, not a link to /simulation
                                             if (step.kind === 'measure')
@@ -5069,20 +5079,24 @@ export function SimulationView() {
                                               )
                                             // WS-06: target no longer resolves — never a dead link
                                             return (
-                                              <div
-                                                key={`${step.to}-${i}`}
-                                                aria-disabled="true"
-                                                title="This resource has moved — it'll return when the link is updated."
-                                                className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
-                                              >
-                                                {chip}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-warning">
-                                                  resource moved
-                                                </span>
-                                              </div>
+                                              <Fragment key={`${step.to}-${i}`}>
+                                                <div
+                                                  aria-disabled="true"
+                                                  className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
+                                                >
+                                                  {chip}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-warning">
+                                                    resource moved
+                                                  </span>
+                                                </div>
+                                                <Expander compact title="Why?">
+                                                  This resource has moved — it'll return when the
+                                                  link is updated.
+                                                </Expander>
+                                              </Fragment>
                                             )
                                           })}
                                         </div>
@@ -5179,21 +5193,25 @@ export function SimulationView() {
                                               )
                                             // WS-06: target no longer resolves — never a dead link
                                             return (
-                                              <div
-                                                key={`${step.to}-${i}`}
-                                                aria-disabled="true"
-                                                title="This resource has moved — it'll return when the link is updated."
-                                                className="flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60"
-                                              >
-                                                {chip}
-                                                {optionalBadge}
-                                                <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
-                                                  {step.label}
-                                                </span>
-                                                <span className="shrink-0 font-mono text-sim-micro text-warning">
-                                                  resource moved
-                                                </span>
-                                              </div>
+                                              <Fragment key={`${step.to}-${i}`}>
+                                                <div
+                                                  aria-disabled="true"
+                                                  className="flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60"
+                                                >
+                                                  {chip}
+                                                  {optionalBadge}
+                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    {step.label}
+                                                  </span>
+                                                  <span className="shrink-0 font-mono text-sim-micro text-warning">
+                                                    resource moved
+                                                  </span>
+                                                </div>
+                                                <Expander compact title="Why?">
+                                                  This resource has moved — it'll return when the
+                                                  link is updated.
+                                                </Expander>
+                                              </Fragment>
                                             )
                                           })}
                                         </div>

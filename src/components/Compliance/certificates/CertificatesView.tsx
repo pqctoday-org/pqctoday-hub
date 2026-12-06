@@ -19,6 +19,7 @@ import {
   type DataColumn,
   type FacetColumnGroup,
   type ShapeSection,
+  Expander,
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import type { TrustTier } from '@/data/trustScore'
@@ -597,14 +598,17 @@ export function CertificatesView(props: CertificatesViewProps) {
         <div className="flex flex-col gap-1.5 type-small text-muted-foreground">
           <p data-testid="records-snapshot-notice">{SNAPSHOT_NOTICE}</p>
           {(retrieval.length > 0 || newestRecordDate) && (
-            <p
-              data-testid="records-retrieval"
-              title="When each source list was retrieved for this snapshot, and the date of the most recent certificate in it (not the retrieval date)."
-            >
-              {retrieval.length > 0 && retrievalSummary(retrieval)}
-              {retrieval.length > 0 && newestRecordDate && ' · '}
-              {newestRecordDate && `Newest record date: ${newestRecordDate}`}
-            </p>
+            <>
+              <p data-testid="records-retrieval">
+                {retrieval.length > 0 && retrievalSummary(retrieval)}
+                {retrieval.length > 0 && newestRecordDate && ' · '}
+                {newestRecordDate && `Newest record date: ${newestRecordDate}`}
+              </p>
+              <Expander compact title="What this means">
+                When each source list was retrieved for this snapshot, and the date of the most
+                recent certificate in it (not the retrieval date).
+              </Expander>
+            </>
           )}
           <p data-testid="records-scope-notice">
             <span className="font-semibold text-foreground">Scope:</span> {scopeNotice(meta)} PQC

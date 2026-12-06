@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { useLocation, useSearchParams } from 'react-router'
 import { ShieldCheck, Terminal, Cpu } from 'lucide-react'
 import {
@@ -119,12 +120,15 @@ export default function TpmPlayground() {
                   </span>
                 )}
                 {isWasmReady && bridgeStatus === 'unavailable' && (
-                  <span
-                    className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30"
-                    title="registerPqcBridge() failed to load — every PQC command this session returns synthetic placeholder bytes, not real ML-KEM/ML-DSA output."
-                  >
-                    PQC BRIDGE UNAVAILABLE — PLACEHOLDER CRYPTO
-                  </span>
+                  <>
+                    <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
+                      PQC BRIDGE UNAVAILABLE — PLACEHOLDER CRYPTO
+                    </span>
+                    <Expander compact title="What this means">
+                      registerPqcBridge() failed to load — every PQC command this session returns
+                      synthetic placeholder bytes, not real ML-KEM/ML-DSA output.
+                    </Expander>
+                  </>
                 )}
                 {initError && (
                   <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">

@@ -17,6 +17,7 @@
 // policy, or the built-in permissive default) — `policyModulesStatus()`
 // then reports an empty `modules` list.
 import { useCallback, useEffect, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { Boxes, Power, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -111,17 +112,21 @@ export function ModuleStatusPanel({ engine }: { engine: KmipEngine }) {
           </Button>
         </div>
       ))}
-      <span
-        className={cn(
-          'ml-1 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide',
-          status.uncoveredOps === 'deny'
-            ? 'bg-status-success/15 text-status-success'
-            : 'bg-status-warning/15 text-status-warning'
-        )}
-        title="What the engine does with a request whose op no active module's scope covers"
-      >
-        uncovered ops: {status.uncoveredOps}
-      </span>
+      <>
+        <span
+          className={cn(
+            'ml-1 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide',
+            status.uncoveredOps === 'deny'
+              ? 'bg-status-success/15 text-status-success'
+              : 'bg-status-warning/15 text-status-warning'
+          )}
+        >
+          uncovered ops: {status.uncoveredOps}
+        </span>
+        <Expander compact title="What this means">
+          What the engine does with a request whose op no active module's scope covers
+        </Expander>
+      </>
     </div>
   )
 }

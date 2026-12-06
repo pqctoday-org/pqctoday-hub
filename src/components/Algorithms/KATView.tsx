@@ -243,16 +243,20 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
         {referenceSampleUrl && (
           <div className="flex justify-between">
             <span className="text-muted-foreground">Reference sample</span>
-            <a
-              href={referenceSampleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline text-xs inline-flex items-center gap-1"
-              title="Pinned upstream NIST ACVP-Server file this tile's reference-sample test reads"
-            >
-              NIST ACVP-Server
-              <ExternalLink size={10} />
-            </a>
+            <>
+              <a
+                href={referenceSampleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline text-xs inline-flex items-center gap-1"
+              >
+                NIST ACVP-Server
+                <ExternalLink size={10} />
+              </a>
+              <Expander compact title="What this means">
+                Pinned upstream NIST ACVP-Server file this tile's reference-sample test reads
+              </Expander>
+            </>
           </div>
         )}
       </div>

@@ -32,6 +32,7 @@ import {
   verbLabel,
   type DataColumn,
   type ViewerRecord,
+  Expander,
 } from '@/components/grammar'
 
 // Label lookup: pt_id / moduleId / xwalkId → human-readable name. Built lazily to avoid circular dependency crashes.
@@ -148,16 +149,23 @@ export function ReferenceCell({ r }: { r: RevisionEntry }) {
     )
   if (hasCommitReference(r.merge_sha))
     return (
-      <a
-        href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`${link} type-code`}
-        title="Recorded Git reference; commit availability is not checked here."
-        onClick={(e) => e.stopPropagation()}
-      >
-        {r.merge_sha.slice(0, 7)}
-      </a>
+      <>
+        <a
+          href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${link} type-code`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {r.merge_sha.slice(0, 7)}
+        </a>
+        {/* The row opens the record on click: this toggle must not. */}
+        <span role="presentation" onClick={(e) => e.stopPropagation()}>
+          <Expander compact title="What this means">
+            Recorded Git reference; commit availability is not checked here.
+          </Expander>
+        </span>
+      </>
     )
   return <span className="[overflow-wrap:anywhere]">{nonCommitReferenceLabel(r.merge_sha)}</span>
 }
