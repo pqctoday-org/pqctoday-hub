@@ -111,7 +111,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Zero Trust Identity Architect</h3>
+        <h3 className="type-section-title mb-2">Zero Trust Identity Architect</h3>
         <p className="text-sm text-muted-foreground">
           Design a PQC migration roadmap across the five zero trust identity pillars. Assign a
           migration year to each pillar, then generate a phased roadmap summary. The years are
@@ -241,9 +241,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
       {/* Roadmap Output */}
       {showRoadmap && (
         <div className="glass-panel p-5 space-y-4">
-          <h4 className="text-sm font-bold text-foreground">
-            PQC Zero Trust Identity Migration Roadmap
-          </h4>
+          <h4 className="type-block-title">PQC Zero Trust Identity Migration Roadmap</h4>
           {ZERO_TRUST_MIGRATION_YEARS.map((year) => {
             const items = roadmap[year]
             if (items.length === 0) return null

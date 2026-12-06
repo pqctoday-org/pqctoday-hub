@@ -117,7 +117,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Directory Services Analyzer</h3>
+        <h3 className="type-section-title mb-2">Directory Services Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Analyze quantum vulnerabilities in Active Directory, OpenLDAP, and Azure AD / Entra ID.
           Understand quantum risk scores and migration paths for each service.
@@ -151,7 +151,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           <div className="flex items-center gap-3 flex-1">
             <Database size={24} className={hndlStyle.color} aria-hidden="true" />
             <div>
-              <h4 className="text-sm font-bold text-foreground">{service.name}</h4>
+              <h4 className="type-block-title">{service.name}</h4>
               <div className="flex items-center gap-2 mt-1">
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded border font-bold ${hndlStyle.bg}`}

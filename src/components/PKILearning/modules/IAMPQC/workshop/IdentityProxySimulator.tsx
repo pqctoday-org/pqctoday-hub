@@ -24,7 +24,7 @@ export const IdentityProxySimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">Identity Proxy Simulator</h2>
+        <h2 className="type-section-title">Identity Proxy Simulator</h2>
         <p className="text-muted-foreground mt-2">
           Migrating a central Identity Provider (IdP) to PQC can break legacy downstream Service
           Providers (SPs) that do not understand ML-DSA signatures. Use an Identity Proxy to
