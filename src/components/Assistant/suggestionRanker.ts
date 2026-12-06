@@ -155,7 +155,6 @@ const ask = {
     publishes: 'which documents it published; the Hub links each document to its publisher',
   } satisfies Record<RecordRelation, string>,
   read: (title: string) => `Where can I read about ${title}?`,
-  changed: (title: string) => `What changed in ${title}?`,
   whatIs: (title: string) => `What is ${title}?`,
   role: (label: string) => `Which lessons are for the ${label} role?`,
 }
@@ -289,16 +288,7 @@ function candidates(state: SuggestionState): RankedSuggestion[] {
         why: `${pre.title} is listed as a lesson to take first${of ? ` for ${of.title}` : ''}, and it is not finished. This asks what it covers.`,
       })
     }
-    // 4. an update that touches the objective
-    for (const up of [...objective.updates].sort(byOrder)) {
-      out.push({
-        rule: 4,
-        question: ask.changed(up.title),
-        label: 'Update',
-        basedOn: `an update to a lesson in your objective, ${up.title}`,
-        why: `${up.title} changed since you made your objective "${objective.title}" (${up.kindLabel.toLowerCase()}). This asks what changed.`,
-      })
-    }
+    // 4. (removed, owner decision 6 Dec 2026) no suggestion asks what changed: the Assistant gives no revision information
   } else if (state.choices.length >= 2) {
     // 2, with no objective in focus: resume the one used most recently, and name the others (most recent first, then by title)
     const sorted = [...state.choices].sort(

@@ -6,6 +6,9 @@
  * reading into the answer text, note and source-line label.
  */
 
+/** The order of the answer groups in every answer: lessons, hands-on tools, references, catalogue pages. */
+export const ANSWER_GROUP_ORDER = ['Learn', 'Tools', 'References', 'Data pages'] as const
+
 export interface Data {
   intents: { groups: Record<string, string>; intents: Record<string, IntentSpec> }
   rules: Rules
@@ -289,7 +292,17 @@ export class Engine {
   }
 
   // ------------------------------------------------------------------ answer shell
-  groupOrder(intent: string, role: string | null): string[] {
+  /**
+   * One order for every answer (owner decision, 6 Dec 2026): lessons first, then the hands-on tools, then references,
+   * then the catalogue pages. Neither the question's intent nor the reader's role reorders it.
+   */
+  groupOrder(_intent: string, _role: string | null): string[] {
+    return [...ANSWER_GROUP_ORDER]
+  }
+
+  /** Which group holds the closest source for this kind of question (the intent's or the role's own ranking); it picks the
+   * row the source line names and never the order the groups are shown in. */
+  sourceOrder(intent: string, role: string | null): string[] {
     let order = this.data.intents.intents[intent].order
     if (order === 'role') order = this.data.roles.roles[role ?? '']?.order ?? this.data.roles.no_role
     return order.map((x) => this.data.intents.groups[x])

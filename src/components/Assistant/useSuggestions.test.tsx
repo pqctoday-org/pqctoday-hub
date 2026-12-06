@@ -135,15 +135,15 @@ describe('the suggestions the drawer offers, from the learner state', () => {
     expect(suggestions('/').map((s) => s.rule)).toEqual([5, 6, 6, 6])
   })
 
-  it('offers a question about a lesson of the objective that changed since the objective was made', () => {
+  it('never offers a question about what changed in a lesson of the objective', () => {
     setLearner({
       persona: 'architect',
       objective: makeObjective({ builtOn: OBJECTIVE_BUILT_ON }),
       completions: { 'LM-001': 1 },
     })
     const rules = suggestions('/').map((s) => s.rule)
-    expect(rules).toContain(4)
-    expect(suggestions('/').find((s) => s.rule === 4)?.question).toBe('What changed in TLS Basics?')
+    expect(rules).not.toContain(4)
+    expect(suggestions('/').some((s) => /what changed/i.test(s.question))).toBe(false)
   })
 
   it('leaves out a question already asked', () => {

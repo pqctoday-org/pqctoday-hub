@@ -163,8 +163,8 @@ describe('rule 3: a prerequisite for the next step', () => {
   })
 })
 
-describe('rule 4: an update that touches the objective', () => {
-  it('offers a question about each changed lesson, in curriculum order then tag', () => {
+describe('rule 4 is gone: no suggestion asks what changed', () => {
+  it('offers no question about a changed lesson, even when the objective has updates', () => {
     const state = {
       ...EMPTY,
       objective: {
@@ -177,13 +177,9 @@ describe('rule 4: an update that touches the objective', () => {
         ],
       },
     }
-    const got = rankSuggestions(state).filter((x) => x.rule === 4)
-    expect(got.map((x) => x.question)).toEqual([
-      'What changed in PKI Basics?',
-      'What changed in Hybrid Certificates?',
-    ])
-    expect(got[0]).toMatchObject({ label: 'Update' })
-    expect(got[0].why).toContain('tool updated')
+    const got = rankSuggestions(state)
+    expect(got.filter((x) => x.rule === 4)).toEqual([])
+    expect(got.some((x) => /what changed/i.test(x.question))).toBe(false)
   })
 })
 
@@ -202,12 +198,12 @@ describe('rule 5: role exploration', () => {
 })
 
 describe('the order between the rules', () => {
-  it('lists the rules in order: 1, 2, 3, 4, 5, then the starting questions', () => {
+  it('lists the rules in order: 1, 2, 3, 5, then the starting questions', () => {
     const rules = ruleOf(FULL)
     expect(rules).toEqual([...rules].sort())
-    expect([...new Set(rules)]).toEqual([1, 2, 3, 4, 5, 6])
+    expect([...new Set(rules)]).toEqual([1, 2, 3, 5, 6])
   })
-  for (const k of [1, 2, 3, 4, 5] as const) {
+  for (const k of [1, 2, 3, 5] as const) {
     it(`makes rule ${k} the main question when no earlier rule applies`, () => {
       const state: SuggestionState = {
         ...FULL,

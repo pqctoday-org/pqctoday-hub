@@ -34,7 +34,7 @@ const OMITTED_TYPES = new Set([
   'roleboard',
   'persona',
 ])
-const OMITTED_IDS = new Set(['PAGE:changelog', 'PAGE:quiz', 'LM:quiz'])
+const OMITTED_IDS = new Set(['PAGE:changelog', 'PAGE:revisions', 'PAGE:quiz', 'LM:quiz'])
 const OMITTED_PREFIXES = [
   'CHG:',
   'QZ:',
@@ -47,9 +47,9 @@ const OMITTED_PREFIXES = [
   'roleboard:',
   'persona:',
 ]
-const OMITTED_PATH = /^\/(?:changelog|learn\/quiz)(?:$|[/?#])/
+const OMITTED_PATH = /^\/(?:changelog|revisions|learn\/quiz)(?:$|[/?#])/
 
-/** Release notes, standalone quizzes and generic curriculum overview wrappers are omitted from Assistant answers. */
+/** Release notes, the Content Revisions log, standalone quizzes and generic curriculum overview wrappers are omitted from Assistant answers. */
 export function isOmittedFromAssistant(r: Pick<KnowledgeRecord, 'id' | 'type' | 'link'>): boolean {
   return (
     OMITTED_TYPES.has(r.type) ||

@@ -17,12 +17,16 @@ const SAMPLE_PROFILE: EntityProfile = {
   id: 'CMP:CNSA-2',
   type: 'compliance',
   label: 'CNSA 2.0',
-  summary: 'NSA post-quantum algorithm suite and migration milestones for national security systems.',
+  summary:
+    'NSA post-quantum algorithm suite and migration milestones for national security systems.',
   time_span: '2025–2035',
   facts: [
     { text: 'Selects ML-KEM-1024 for key establishment.', source_id: 'CMP:CNSA-2' },
     { text: 'Selects ML-DSA-87 for digital signatures.', source_id: 'CMP:CNSA-2' },
-    { text: 'Software and firmware signing migration begins in 2025.', source_id: 'LIB:CNSA-2-FAQ' },
+    {
+      text: 'Software and firmware signing migration begins in 2025.',
+      source_id: 'LIB:CNSA-2-FAQ',
+    },
   ],
 }
 

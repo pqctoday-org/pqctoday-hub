@@ -11,7 +11,7 @@
         "directField": "deadline",
         "sourceLabel": "Answer drawn from",
         "sourceTag": "CMP:CNSA-2",
-        "groupOrder": ["Data pages", "References", "Learn", "Tools"],
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"],
         "firstRow": {
           "group": "Data pages",
           "tag": "CMP:CNSA-2"
@@ -26,7 +26,7 @@
         "intent": "concept",
         "sourceLabel": "Closest source",
         "sourceTag": "GL:ml-kem",
-        "groupOrder": ["References", "Learn", "Data pages", "Tools"],
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"],
         "firstRow": {
           "group": "References",
           "tag": "GL:ml-kem"
@@ -68,11 +68,11 @@
         "intent": "not_fact",
         "note": "The Hub does not state this as a fact and gives no personal advice or prediction. These are the closest resources.",
         "noSource": true,
-        "groupOrder": ["Learn", "References", "Tools", "Data pages"]
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"]
       },
       "withPersona": {
         "executive": {
-          "groupOrder": ["Learn", "References", "Data pages", "Tools"]
+          "groupOrder": ["Learn", "Tools", "References", "Data pages"]
         },
         "architect": {
           "groupOrder": ["Learn", "Tools", "References", "Data pages"]
@@ -95,7 +95,7 @@
       "expect": {
         "state": "resources",
         "intent": "planning",
-        "firstGroup": "Tools",
+        "firstGroup": "Learn",
         "toolsStartWith": ["TOOL:assess", "TOOL:report"]
       }
     },

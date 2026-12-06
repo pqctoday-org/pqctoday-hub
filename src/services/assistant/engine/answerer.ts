@@ -20,7 +20,7 @@ export interface Catalogue {
   filePrefix: Record<string, string | null>
 }
 type Item = Record<string, any>
-const GROUPS = ['Learn', 'References', 'Tools', 'Data pages']
+const GROUPS = ['Learn', 'Tools', 'References', 'Data pages']
 const PER_GROUP = 3
 const STRONG = 0.75
 /** A row the plain text match adds beside the finders' rows must hold this many different words of the question: one rare word alone ("ok", "new") is not a match. */
@@ -476,11 +476,6 @@ export class Answerer {
     }
     return out
   }
-  /** The group order with the group that leads first (the group the finder marked as holding the best row); the others keep their order. */
-  leadFirst(order: string[], groups: Record<string, Item[]>): string[] {
-    const best = order.find((g) => (groups[g] ?? []).length && groups[g][0].leads)
-    return best === undefined ? order : [best, ...order.filter((g) => g !== best)]
-  }
   score(item: Item, cfg: any, filt: Map<string, number> | null): number {
     const w = cfg.w
     let v = w.text * item.text + w.res * item.res + w.title * item.title_overlap + w.name * (item.named && (!cfg.name_types.length || cfg.name_types.includes(item.type)) ? 1.0 : 0.0) + w.link * item.follow + w.prior * this.prior(item, cfg.prior) + (w.reader ?? 0.0) * (item.reader ?? 0.0) + (w.asked ?? 0.0) * (item.asked ?? 0.0)
@@ -738,11 +733,12 @@ export class Answerer {
   private fmt(t: string, ev: Item) { return t.replace('{kind}', ev.kind).replace('{title}', ev.title).replace('{tag}', ev.tag).replace('{revision}', ev.revision) }
   kindChip(rec: Rec): string { return this.data.rows.kind_chip[rec.type] ?? titleCase(rec.type) }
   evidence(rec: Rec, res: Result): Item | null {
-    let rev = this.revisionOf(rec.family)
-    if (rec.family === 'library') { const lv = rec.last_verified; if (lv) rev = rev ? `Verified ${lv}, ${rev}` : `Verified ${lv}`; else if (rev) rev = `Data file ${rev}` }
-    else if (rev) rev = `Data file ${rev}`
-    if (!rev && !(res.evidence && res.evidence.length)) return null
-    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: rev || 'Source document checked' }
+    // The evidence line never names a data file or its revision (owner decision, 6 Dec 2026): it says what the answer
+    // was checked against, and for a Library document the date it was last verified.
+    const file = this.revisionOf(rec.family)
+    const lv = rec.family === 'library' ? rec.last_verified : ''
+    if (!file && !lv && !(res.evidence && res.evidence.length)) return null
+    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: lv ? `Verified ${lv}` : 'Source document checked' }
   }
   documentAnswer(reading: Reading): Result | null {
     const shape = (this.data.rules.direct_shape.source_document as string[]).map((r) => new RegExp(r, 'i'))
@@ -963,7 +959,11 @@ export class Answerer {
       findReading = { ...findReading, clean: INTRODUCTION }
       groups = this.find(findReading, PER_GROUP, PER_GROUP)
     }
-    const order = this.leadFirst(this.groupOrder(intent, role), groups)
+    const order = this.groupOrder(intent, role) // fixed: the best row never moves its group ahead of Learn
+    // The source line still names the closest source: the first row of the group the finder marked as leading, else of
+    // the group this kind of question ranks first.
+    const ranked = this.engine.sourceOrder(intent, role).filter((g) => (groups[g] ?? []).length)
+    const leadGroup = ranked.find((g) => groups[g][0].leads) ?? ranked[0]
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
     const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading) : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null
@@ -975,12 +975,13 @@ export class Answerer {
       if (!items.length) continue
       const rows = items.map((x) => this.row(x, words))
       let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
-      if (!first && shown.length) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
+      if (shown.length && g === leadGroup) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
       // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      const late = outGroups.length > 0 && this.lateGroup(intent, head)
+      // the group holding the closest source is the answer and never waits, even now that Learn is shown first
+      const late = outGroups.length > 0 && g !== leadGroup && this.lateGroup(intent, head)
       outGroups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
     }
     model.groups = outGroups

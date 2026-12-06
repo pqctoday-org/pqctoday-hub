@@ -71,7 +71,7 @@ describe('every suggested question can be answered from the Hub', () => {
         if (!GOOD.has(a.state) || !hasRows) bad.push(`rule ${rule}: ${question} -> ${a.state}`)
       }
     }
-    expect(asked).toBeGreaterThan(TREE_LESSONS.length * 4)
+    expect(asked).toBeGreaterThanOrEqual(TREE_LESSONS.length * 4)
     expect(bad).toEqual([])
   }, 300_000)
 

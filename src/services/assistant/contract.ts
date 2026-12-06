@@ -14,7 +14,7 @@
 import type { PersonaId } from '@/data/personaIds'
 
 /** The four groups of resources, in the names the learner sees. */
-export const ASSISTANT_GROUPS = ['Learn', 'References', 'Tools', 'Data pages'] as const
+export const ASSISTANT_GROUPS = ['Learn', 'Tools', 'References', 'Data pages'] as const
 export type AssistantGroupName = (typeof ASSISTANT_GROUPS)[number]
 
 /** Up to this many rows of a group show at once; the rest sit behind "Show n more records". */

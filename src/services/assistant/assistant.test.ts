@@ -127,11 +127,16 @@ describe('the Assistant answers from the Hub knowledge files', () => {
         const x = a()
         if (e.groupOrder) expect(x.groups.map((g) => g.name)).toEqual(e.groupOrder)
         if (e.firstGroup) expect(x.groups[0].name).toBe(e.firstGroup)
+        // Learn always leads (owner decision, 6 Dec 2026); the closest row still leads its own group.
         if (e.firstRow) {
-          expect(x.groups[0].name).toBe(e.firstRow.group)
-          expect(x.groups[0].rows[0].tag).toBe(e.firstRow.tag)
+          const own = x.groups.find((g) => g.name === e.firstRow!.group)
+          expect(own?.rows[0].tag).toBe(e.firstRow.tag)
         }
-        if (e.secondRowTag) expect(x.groups[0].rows[1].tag).toBe(e.secondRowTag)
+        if (e.secondRowTag)
+          expect(
+            x.groups.find((g) => g.name === e.firstRow?.group)?.rows[1].tag ??
+              x.groups[0].rows[1].tag
+          ).toBe(e.secondRowTag)
         if (e.toolsStartWith) {
           const tools = x.groups.find((g) => g.name === 'Tools')!
           expect(tools.rows.map((r) => r.tag).slice(0, e.toolsStartWith.length)).toEqual(
@@ -287,7 +292,9 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     }
     for (const [q, link] of Object.entries(firstPage)) {
       const a = held(await answer(q))
-      expect(a.groups[0].rows[0], q).toMatchObject({ link, kind: 'Page' })
+      // Learn leads every answer; the page asked for still leads its own group
+      const page = a.groups.find((g) => g.rows[0]?.link === link)
+      expect(page?.rows[0], q).toMatchObject({ link, kind: 'Page' })
     }
     // the same words about something else are not a question about the site
     for (const q of ['What is the latest version of OpenSSL?', 'Is ML-KEM free to use?'])
@@ -303,8 +310,8 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     ]) {
       const a = held(await answer(q))
       expect(a.intent, q).toBe('planning')
-      expect(a.groups[0].name, q).toBe('Tools')
-      expect(a.groups[0].rows[0].link, q).toBe('/assess')
+      expect(a.groups[0].name, q).toBe('Learn')
+      expect(a.groups.find((g) => g.name === 'Tools')?.rows[0].link, q).toBe('/assess')
     }
     // a choice between two algorithms is not a migration decision
     expect(held(await answer('should I use ML-KEM-768 or ML-KEM-1024')).intent).not.toBe('planning')
@@ -328,8 +335,9 @@ describe('lessons under their own name, plain matches, and questions nothing is 
   it('lets another kind of resource take its turn among the first rows only when it is a strong match', async () => {
     const a = held(await answer('Which HSM vendors support ML-DSA?'))
     expect(a.intent).toBe('products')
-    expect(a.groups[0].name).toBe('Data pages')
+    expect(a.groups[0].name).toBe('Learn')
     expect(a.groups[0].late).toBeUndefined()
+    expect(a.groups.find((g) => g.name === 'Data pages')?.late).toBeUndefined()
     // a group whose first row is neither named by the question nor titled with its words waits
     expect(a.groups.filter((g) => g.late).length).toBeGreaterThan(0)
     // the same holds for every kind of question, and the first group never waits
@@ -467,14 +475,15 @@ describe('a direct answer is never shown without its evidence', () => {
     vi.resetModules()
   })
 
-  it('shows the value with the data file revision when the record has one', async () => {
+  it('shows the value, and never the data file revision, when the record has one', async () => {
     const a = await ask(
       [['src/data/compliance_11182026_r3.csv', 'x']],
       'When is the Testland Act deadline?'
     )
     if (a.state !== 'direct') throw new Error(`expected a direct answer, got ${a.state}`)
     expect(a.direct.value).toBe('2031-01-01')
-    expect(a.direct.evidence.revision).toBe('Data file compliance_11182026_r3')
+    expect(a.direct.evidence.revision).toBe('Source document checked')
+    expect(a.direct.evidence.line).not.toMatch(/compliance_11182026|Data file/)
     expect(a.source.label).toBe('Answer drawn from')
   })
 
