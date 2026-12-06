@@ -29,6 +29,64 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.232.0] - 2026-12-06
+
+Lessons and pages read more calmly: headings follow one style in every Learn lesson and across the site, numbers and fold-outs share one look, explanations and reading content open in the page instead of in hover notes and pop-ups, notices on phones can be dismissed page by page, Airplane Mode is gone and the logo takes you home, and the Assistant keeps track of your follow-up questions and shows a short "At a glance" card for the record you ask about.
+
+### Added
+
+- **"At a glance" card in Assistant answers** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: When you ask the Assistant about something the Hub has a sourced profile for, the answer opens with a short "At a glance" summary above the links.
+- **A quiet "Section read" and "Done" line** [view:/learn] [view:/business/tools] [view:/playground] [persona:curious] [persona:developer] [persona:ops]: Ticking a lesson section now shows "Section read" with how many sections the lesson has, and a tool shows a short "Done" line when its result is ready, as workshops already did.
+- **A full-screen picture viewer for lesson pictures** [view:/learn] [persona:curious] [persona:architect]: A lesson's infographic and the Architecture Quantum Impact picture now open in one new full-screen viewer. Close it with the button, Escape or a click outside; on a phone, pinch to zoom and pan. The keyboard stays inside the viewer, a large picture can be scrolled with the keyboard, and the viewer does not fade if you prefer reduced motion.
+- **A lesson's related resources print in full** [view:/learn] [persona:curious] [persona:grc] [persona:cert-engineer]: The related-resources groups at the end of a lesson are now fold-outs, and when you print the lesson they print open, so the printout lists every resource.
+
+### Changed
+
+- **Headings follow one style in every lesson and across the site** [view:/learn] [view:/learn/quiz] [view:/] [view:/library] [view:/migrate] [view:/compliance] [view:/business/tools] [view:/playground] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Section and card titles in all 85 Learn lessons, the Quiz and the site's other pages now use the shared sizes and heading colour, so a heading is never bigger than what it introduces. This includes several hundred headings that had only bold text and looked like body text. Headings in warning and error notes keep the note's colour.
+- **Numbers in summary tiles and results have one look** [view:/learn] [view:/business/tools] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: The big number in the site's shared summary tiles, and counts, sizes, years and scores in the summaries and workshop results of 42 lessons, now use one number style. Status colours stay.
+- **Calmer lessons: no stacked cards, no decorative motion, notes in the page** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:researcher]:
+  - Cards are no longer stacked inside cards in 25 lessons, and 23 lessons use the site's shared fold-outs for longer details.
+  - Decorative fades and pulses are gone from 25 lessons.
+  - In 21 lessons, long notes that only appeared on hover are now visible text or small fold-outs, and pop-ups that held lesson text open in the page.
+  - Finishing a lesson shows its completion card in place instead of over the whole screen.
+- **"Why?" toggles instead of long hover notes** [view:/algorithms] [view:/compliance] [view:/timeline] [view:/playground] [view:/simulation] [view:/report] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:curious]:
+  - Longer explanations beside a chip, badge or status word now open under a small "What this means" toggle. This also works on a phone and with the keyboard.
+  - In the simulation, the Maturity figure's explanation opens under the dark strip from a "Why?" toggle. In the VPN simulator, the HSM routing note opens from a toggle.
+  - In Compliance, "Why shown?" opens the trust path in place.
+- **Reading content opens in the page instead of in pop-ups** [view:/about] [view:/assess] [view:/report] [view:/compliance] [view:/algorithms] [view:/playground] [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:curious]: These now open as sections in the page:
+  - About: the career journey.
+  - Assess: how each step is personalised.
+  - Your score and report: how the score works, the report methodology and each section's explanation.
+  - Compliance: the framework concept graph.
+  - Algorithms: "About this data".
+  - The VPN simulation's certificate inspector and session history, and the KMIP guide.
+  - The newcomer tour and counter-claim details.
+
+  Opening one brings it into view.
+
+- **Records open in the one record viewer** [view:/library] [view:/timeline] [view:/leaders] [view:/revisions] [persona:executive] [persona:grc] [persona:researcher] [persona:ops]: Revision history, a person named in a Library document, and a Timeline chart bar or table row now open in the same record viewer as the Library, Community and Timeline pages, with everything the old pop-ups showed.
+- **Less motion on the site's pages** [view:/] [persona:curious] [persona:executive]: Decorative fades, slide-ins, bounces and idle pulses are removed from pages outside Learn.
+- **The Assistant follows your follow-up questions** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Follow-up questions are handled more reliably: a short follow-up keeps the topic of your previous question, a new standalone question starts fresh, and the Assistant recognises more question topics and common typos.
+- **The Assistant lists every matching resource** [view:/] [persona:developer] [persona:researcher] [persona:cert-engineer]: Resources that share one page, such as test vectors and checklist items, now each appear in an answer, with exact duplicate links shown once.
+- **Notices on phones can be dismissed, page by page** [view:/business/tools] [view:/playground] [persona:executive] [persona:ops] [persona:curious]: A notice at the top of a page can be dismissed. It stays dismissed for that page only, so the same caveat still shows on other tools. A notice that cannot be remembered has no dismiss button, and a notice that changes shows again. On a phone the notice wraps to a readable width, and only one banner shows at a time.
+- **A tidier phone header and layout** [view:/business/tools] [view:/playground] [view:/migrate] [view:/library] [view:/timeline] [view:/threats] [view:/leaders] [persona:executive] [persona:ops] [persona:curious]: On a phone the header names the page you are on, summary tiles take less space, tab bars show when there are more tabs to scroll to (the fade no longer covers the bar's bottom line), tables and side-by-side comparisons show plain cards, filter drawers have more breathing room, Business Tool headers are tidier, and Playground pages keep a margin at the screen edge.
+
+### Removed
+
+- **Airplane Mode** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: The PQC Today logo now takes you to the home page instead of switching Airplane Mode, and the Airplane Mode switch, banner and offline pop-ups are gone. When your connection comes back, saved data still refreshes quietly in the background.
+
+### Fixed
+
+- **Keyboard focus stays where you are** [view:/business/tools] [view:/playground] [persona:developer] [persona:ops]: Dismissing a notice moves keyboard focus to the page content instead of the top of the page.
+- **Business Tools keep their caveats in view** [view:/business/tools] [persona:executive] [persona:grc] [persona:ops]: Inside a tool page, accuracy notes, citations and disclaimers stay visible; only the one-line summary that repeated the page header is dropped.
+- **FIPS 140-3 tables fit a phone** [view:/learn] [persona:cert-engineer] [persona:grc]: Tables in the FIPS 140-3 Certification lesson no longer make the page wider than a phone screen.
+- **Lesson next steps fit a phone** [view:/learn] [persona:curious] [persona:developer]: On a phone, the "With your own tools" note at the end of a lesson section now sits on its own line under the next-step button instead of being squeezed beside it, and a long button label wraps inside the row.
+- **The Assistant answers who makes a hypervisor product** [view:/] [persona:architect] [persona:ops]: Asking who makes a hypervisor product now names the vendor. This fix went live in 4.231.0 and was not listed there.
+
+### Data
+
+- **Broadcom listed once** [view:/migrate] [persona:architect] [persona:ops]: Broadcom appeared as two vendors. Its products (including Emulex SecureHBA and the PGP Cryptographic Engine) now sit under one Broadcom entry.
+
 ## [4.231.0] - 2026-12-05
 
 Every page, Learn lesson, Business Tool and Playground tool now opens with what it helps you decide and the one thing to take away, the 3D Navigate graph gives each kind of record its own detailed shape, the PQC 101, Merkle Tree Certificates and AI as an Attacker lessons are brought up to date, the Library adds 29 new documents (US government, IETF, ETSI, AI security and Microsoft's Caliptra 2.1), Library and Timeline list what matters to your role first, Migrate adds seven products and this week's browser and CA certificate plans, the Protocol Support matrix tracks this week's IETF last calls, and a new member joins the PQC Community.
