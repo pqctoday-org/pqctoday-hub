@@ -150,7 +150,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
             <div key={t.id} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
               <div className="text-sm font-medium text-foreground">{t.dimension}</div>
               <p className="text-xs text-muted-foreground mt-0.5">{t.statement}</p>
-              {t.target && <p className="type-small text-primary/80 mt-1">{t.target}</p>}
+              {t.target && <p className="type-small text-primary mt-1">{t.target}</p>}
             </div>
           ))}
         </div>
@@ -286,7 +286,7 @@ const Step3HandoffAndVendors: React.FC = () => (
               </div>
               <p className="type-small text-muted-foreground mt-1 flex-grow">{v.description}</p>
               <p className="type-small text-muted-foreground/80 mt-2">{v.examples}</p>
-              <p className="type-small text-primary/80 mt-2 border-t border-border pt-2">
+              <p className="type-small text-primary mt-2 border-t border-border pt-2">
                 {v.treatment}
               </p>
             </div>
