@@ -60,7 +60,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="type-block-title">{org.name}</h3>
+            <h3 className="type-section-title">{org.name}</h3>
             <div className="text-sm text-muted-foreground mt-0.5">
               {org.acronym} &bull; Founded {org.founded} &bull; {org.region}
             </div>
