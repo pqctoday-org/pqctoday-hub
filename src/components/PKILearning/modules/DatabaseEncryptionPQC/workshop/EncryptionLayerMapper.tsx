@@ -190,7 +190,7 @@ export const EncryptionLayerMapper: React.FC = () => {
               <div className="glass-panel p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Layers size={18} className="text-primary" />
-                  <h3 className="text-base font-bold text-foreground">{activeLayerInfo.label}</h3>
+                  <h3 className="type-block-title">{activeLayerInfo.label}</h3>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
                     {activeLayerInfo.depth}
                   </span>
