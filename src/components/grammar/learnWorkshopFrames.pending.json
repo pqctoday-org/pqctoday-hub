@@ -24,11 +24,7 @@
     "matrix-audit",
     "attack-lab"
   ],
-  "AcvpLabWorkflow": [
-    "evidence-classifier",
-    "vector-set-anatomy",
-    "response-artifact-lab"
-  ],
+  "AcvpLabWorkflow": ["evidence-classifier", "vector-set-anatomy", "response-artifact-lab"],
   "AerospacePQC": [
     "avionics-protocol-analyzer",
     "satellite-link-budget",
@@ -53,15 +49,8 @@
     "car-key-protocol-explorer",
     "lifecycle-migration-roadmap"
   ],
-  "CcEuccCertification": [
-    "cc-claim-decoder"
-  ],
-  "CertQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
+  "CcEuccCertification": ["cc-claim-decoder"],
+  "CertQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
   "CloudPqc": [
     "estate-mapper",
     "provider-capabilities",
@@ -104,107 +93,6 @@
     "crypto-agility-patterns",
     "migration-decision-lab"
   ],
-  "Entropy": [
-    "random-generation"
-  ],
-  "ExecQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "Fips1403Certification": [
-    "fips-level-planner",
-    "fips-algorithm-records"
-  ],
-  "GovernmentDefensePQC": [
-    "suite-comparator",
-    "mandate-explorer",
-    "fpki-profile-pair"
-  ],
-  "HealthcarePQC": [
-    "biometric-vault",
-    "pharma-ip-calculator",
-    "patient-privacy-mapper",
-    "device-safety-simulator",
-    "hospital-migration-planner"
-  ],
-  "HomomorphicEncryption": [
-    "fhe-concepts",
-    "fhe-hsm-flows"
-  ],
-  "HsmPqc": [
-    "pkcs11-simulator",
-    "vendor-comparison",
-    "migration-planner",
-    "fips-tracker",
-    "capacity-calculator"
-  ],
-  "HybridCrypto": [
-    "key-generation",
-    "encrypt-sign",
-    "hpke",
-    "hybrid-signatures",
-    "ca-setup",
-    "hybrid-formats",
-    "inspect-compare"
-  ],
-  "IAMPQC": [
-    "iam-crypto-inventory",
-    "token-migration-lab",
-    "directory-services",
-    "vendor-readiness",
-    "zero-trust-identity",
-    "identity-proxy"
-  ],
-  "IoTPQC": [
-    "iot-pqc",
-    "why-iot",
-    "algorithm-selection",
-    "firmware-signing",
-    "constrained-protocols",
-    "certificates-identity",
-    "fleet-keys-lpwan",
-    "hardware-support",
-    "hybrid",
-    "regulations"
-  ],
-  "KmsPqc": [
-    "key-hierarchy",
-    "envelope-encryption",
-    "hybrid-wrapping",
-    "rotation-planner",
-    "kmip-explorer",
-    "aws-policy-lab",
-    "cloud-kms-exchange"
-  ],
-  "MediaDrmPQC": [
-    "key-ladder-explorer",
-    "spec-vs-quantum",
-    "provenance-algorithm-check"
-  ],
-  "MerkleTreeCerts": [
-    "cert-bloat",
-    "how-mtc-works",
-    "mtc-architecture",
-    "cert-types",
-    "adoption-tension",
-    "landmark-certs",
-    "ietf-status"
-  ],
-  "MigrationProgram": [
-    "roadmap-builder",
-    "stakeholder-comms",
-    "kpi-tracker",
-    "deployment-playbook"
-  ],
-  "Module1-Introduction": [
-    "harvest-exposure",
-    "which-locks-break",
-    "replacement-in-action",
-    "which-deadline",
-    "first-six-actions"
-  ],
   "NetworkSecurityPQC": [
     "ngfw-cipher-analyzer",
     "tls-inspection-lab",
@@ -213,13 +101,7 @@
     "ztna-pqc-designer",
     "network-telemetry-analyzer"
   ],
-  "OSPQC": [
-    "crypto-inventory",
-    "system-tls",
-    "ssh-keys",
-    "package-signing",
-    "fips-compat"
-  ],
+  "OSPQC": ["crypto-inventory", "system-tls", "ssh-keys", "package-signing", "fips-compat"],
   "OTPQC": [
     "protocol-security-analyzer",
     "zone-conduit-planner",
@@ -228,17 +110,8 @@
     "sector-migration-roadmap",
     "firmware-project-signing-lab"
   ],
-  "OpsQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "PQCAlgorithms": [
-    "ml-kem-round-trip",
-    "ml-dsa-sign-verify",
-    "size-comparator"
-  ],
+  "OpsQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
+  "PQCAlgorithms": ["ml-kem-round-trip", "ml-dsa-sign-verify", "size-comparator"],
   "PQCBusinessCase": [
     "cost-model-explorer",
     "roi-calculator",
@@ -254,12 +127,7 @@
     "future-rounds",
     "worldwide-map"
   ],
-  "PQCGovernance": [
-    "raci-builder",
-    "policy-generator",
-    "kpi-dashboard",
-    "escalation-framework"
-  ],
+  "PQCGovernance": ["raci-builder", "policy-generator", "kpi-dashboard", "escalation-framework"],
   "PQCHardwareAcceleration": [
     "acceleration-models",
     "building-blocks",
@@ -273,12 +141,8 @@
     "risk-heatmap",
     "compliance-gap-analysis"
   ],
-  "PQCTestingValidation": [
-    "passive-discovery-lab"
-  ],
-  "PciCertification": [
-    "pci-evidence-review"
-  ],
+  "PQCTestingValidation": ["passive-discovery-lab"],
+  "PciCertification": ["pci-evidence-review"],
   "PlatformEngPQC": [
     "pipeline-crypto-inventory",
     "quantum-threat-timeline",
@@ -287,10 +151,7 @@
     "crypto-posture-monitor",
     "platform-migration-planner"
   ],
-  "PqcGrc": [
-    "kri-cascade",
-    "exception-triage"
-  ],
+  "PqcGrc": ["kri-cascade", "exception-triage"],
   "PqcImplementationSecurity": [
     "timing-leak-lab",
     "fo-rejection-audit",
@@ -312,22 +173,9 @@
     "hnfl-timeline",
     "crqc-trajectory"
   ],
-  "ResearchQuantumImpact": [
-    "why-it-matters",
-    "what-to-learn",
-    "how-to-act",
-    "self-assessment"
-  ],
-  "SLHDSAModule": [
-    "keygen",
-    "sign-verify",
-    "context-deterministic",
-    "comparison"
-  ],
-  "Sbom": [
-    "sbom-format-explorer",
-    "sbom-generation-picker"
-  ],
+  "ResearchQuantumImpact": ["why-it-matters", "what-to-learn", "how-to-act", "self-assessment"],
+  "SLHDSAModule": ["keygen", "sign-verify", "context-deterministic", "comparison"],
+  "Sbom": ["sbom-format-explorer", "sbom-generation-picker"],
   "SecretsManagementPQC": [
     "secrets-architecture-mapper",
     "vault-pqc-simulator",
@@ -343,10 +191,7 @@
     "attestation-designer",
     "boot-verify-latency"
   ],
-  "SkillsTeamStructurePqc": [
-    "team-sizing",
-    "crypto-champions"
-  ],
+  "SkillsTeamStructurePqc": ["team-sizing", "crypto-champions"],
   "SocImplementationPqc": [
     "why-it-matters",
     "what-to-learn",
@@ -373,20 +218,9 @@
     "slh-dsa-live",
     "threshold-signing"
   ],
-  "TalkingAboutPQC": [
-    "claim-checker",
-    "question-practice"
-  ],
-  "TrustServicesPQC": [
-    "longevity-calculator",
-    "supersession-explorer",
-    "hybrid-suite-picker"
-  ],
-  "VPNSSHModule": [
-    "ikev2-handshake",
-    "ssh-key-exchange",
-    "protocol-comparison"
-  ],
+  "TalkingAboutPQC": ["claim-checker", "question-practice"],
+  "TrustServicesPQC": ["longevity-calculator", "supersession-explorer", "hybrid-suite-picker"],
+  "VPNSSHModule": ["ikev2-handshake", "ssh-key-exchange", "protocol-comparison"],
   "VendorRisk": [
     "infrastructure-selector",
     "vendor-scorecard",

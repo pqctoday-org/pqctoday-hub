@@ -36,7 +36,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "The demo's combiner mixes in only the two secrets and a fixed label, not the key shares or public keys that deployed combiners bind, so it shows the idea and not a design to copy. It runs in a browser sandbox engine that is not a validated HSM.",
       withYourTools:
-        'Check a real server with openssl s_client -connect <host>:443 -groups X25519MLKEM768 on OpenSSL 3.5 or later, and read the negotiated group line in the output.',
+        'In the documentation or source of the TLS or KMS library you use, find how its X25519MLKEM768 hybrid joins the two shared secrets (their order and the key derivation that follows), and compare that with the combiner built in this step.',
     },
     title: 'Step 2: Hybrid KEM',
     description:
