@@ -30,7 +30,7 @@ export const HybridSuitePicker = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Hybrid Suite Picker</h3>
+            <h3 className="type-section-title">Hybrid Suite Picker</h3>
             <p className="text-sm text-muted-foreground">
               The hybrid combinations ETSI recommends, and the rule that governs them.
             </p>
