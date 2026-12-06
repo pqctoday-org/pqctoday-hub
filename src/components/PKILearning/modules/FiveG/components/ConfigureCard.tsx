@@ -49,7 +49,7 @@ export const ConfigureCard: React.FC<ConfigureCardProps> = ({
   }, [expanded])
 
   return (
-    <div className="glass-panel border border-border rounded-xl overflow-hidden">
+    <div className="glass-panel-row border border-border rounded-xl overflow-hidden">
       <div className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <Settings2 size={16} className="text-primary shrink-0" />
