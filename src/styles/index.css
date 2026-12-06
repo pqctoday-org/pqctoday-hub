@@ -210,42 +210,47 @@
   --status-tone-info: var(--color-info);
 }
 
+/* prettier-ignore */
 @utility bg-status-* {
   background-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   background-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   background-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
+/* prettier-ignore */
 @utility border-status-* {
   border-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   border-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   border-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
+/* prettier-ignore */
 @utility text-status-* {
   color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
+/* prettier-ignore */
 @utility fill-status-* {
   fill: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   fill: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   fill: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
+/* prettier-ignore */
 @utility decoration-status-* {
   text-decoration-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   text-decoration-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   text-decoration-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
+/* prettier-ignore */
 @utility ring-status-* {
   --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
   --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
   --tw-ring-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
-
 
 /* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
    is on the page, the sheet sits above it instead of under it, so none of its rows are hidden. */
