@@ -186,7 +186,7 @@ export function SelfAssessmentStep() {
         </div>
         <Link
           to="/learn/crypto-product-certification"
-          className="mt-2 inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          className="mt-2 inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted max-md:min-h-touch"
         >
           Explore the Cryptographic Product Certification guide
         </Link>

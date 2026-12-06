@@ -110,12 +110,12 @@ export const EncryptionMechanisms: React.FC = () => {
               <span className="flex min-w-0 flex-1 items-center gap-3 font-normal">
                 <Lock size={16} className="text-primary shrink-0" />
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                <span className="block flex-1 min-w-0">
+                  <span className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{engine.name}</span>
                     <span className="text-xs text-muted-foreground">{engine.vendor}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  </span>
+                  <span className="flex flex-wrap items-center gap-2">
                     <span className="type-code px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
                       {engine.algorithm}
                     </span>
@@ -125,8 +125,8 @@ export const EncryptionMechanisms: React.FC = () => {
                     <span className={`type-chip px-1.5 py-0.5 rounded border ${badge.className}`}>
                       {badge.label}
                     </span>
-                  </div>
-                </div>
+                  </span>
+                </span>
               </span>
             ),
             content: (

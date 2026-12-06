@@ -209,7 +209,9 @@ export const QuantumThreatMigration: React.FC = () => {
                         <Button
                           variant="ghost"
                           aria-expanded={isExpanded}
-                          aria-controls={`threat-vector-details-${vector.id}`}
+                          aria-controls={
+                            isExpanded ? `threat-vector-details-${vector.id}` : undefined
+                          }
                           onClick={() => toggleExpand(vector.id)}
                           className="h-auto w-full justify-start gap-1.5 whitespace-normal px-0 py-0 text-left font-normal hover:bg-transparent max-md:min-h-touch"
                         >

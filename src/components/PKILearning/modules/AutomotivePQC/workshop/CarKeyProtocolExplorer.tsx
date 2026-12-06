@@ -399,12 +399,12 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                       <div className="flex-1 space-y-2 min-w-0">
                         <h3 className="type-block-title">{m.label}</h3>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
+                          <span className="type-chip flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
                             <FromIcon size={12} />
                             {ACTOR_LABELS[m.fromActor]}
                           </span>
                           <ArrowRight size={14} className="text-muted-foreground" />
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
+                          <span className="type-chip flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
                             <ToIcon size={12} />
                             {ACTOR_LABELS[m.toActor]}
                           </span>

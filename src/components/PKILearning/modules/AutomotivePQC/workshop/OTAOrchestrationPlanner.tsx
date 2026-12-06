@@ -358,7 +358,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                         <div className="text-xs font-bold text-foreground">{ecu.ecuName}</div>
                         <div className="flex items-center justify-center gap-2 mt-1">
                           <span
-                            className={`type-small font-bold rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
+                            className={`type-chip rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
                           >
                             {ecu.asilLevel}
                           </span>
