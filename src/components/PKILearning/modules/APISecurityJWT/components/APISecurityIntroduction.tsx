@@ -33,7 +33,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <FileCode2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JWT/JWS/JWE Fundamentals</h2>
+          <h2 className="type-section-title">JWT/JWS/JWE Fundamentals</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -109,9 +109,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Current JWT Algorithms &amp; Quantum Vulnerability
-          </h2>
+          <h2 className="type-section-title">Current JWT Algorithms &amp; Quantum Vulnerability</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -203,7 +201,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-success/10">
             <ShieldCheck size={24} className="text-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Signing with ML-DSA</h2>
+          <h2 className="type-section-title">PQC JWT Signing with ML-DSA</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -273,7 +271,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Key Agreement with ML-KEM</h2>
+          <h2 className="type-section-title">PQC JWT Key Agreement with ML-KEM</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -354,7 +352,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileCode2 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JOSE Header Changes</h2>
+          <h2 className="type-section-title">JOSE Header Changes</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -453,7 +451,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Token Size Implications</h2>
+          <h2 className="type-section-title">Token Size Implications</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -535,7 +533,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">OAuth 2.0 / OIDC with PQC</h2>
+          <h2 className="type-section-title">OAuth 2.0 / OIDC with PQC</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -598,9 +596,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            JWT Validation Basics That PQC Does Not Change
-          </h2>
+          <h2 className="type-section-title">JWT Validation Basics That PQC Does Not Change</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

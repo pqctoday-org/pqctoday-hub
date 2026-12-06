@@ -208,7 +208,7 @@ export const HybridJWT: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Hybrid JWT Creation</h3>
+        <h3 className="type-section-title mb-2">Hybrid JWT Creation</h3>
         <p className="text-sm text-muted-foreground">
           During the PQC transition, a hybrid JWT combines a classical and a PQC signature, so
           forging a token requires breaking both algorithms, provided the verifier requires both
@@ -297,7 +297,7 @@ export const HybridJWT: React.FC = () => {
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">Signing backend</h4>
+            <h4 className="type-block-title">Signing backend</h4>
             {selectedApproach === 'composite' && (
               <span className="text-[10px] text-muted-foreground ml-1">(nested outer only)</span>
             )}
@@ -348,7 +348,7 @@ export const HybridJWT: React.FC = () => {
 
       {/* Step-by-step visual */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           {selectedApproach === 'nested' ? 'Nested JWT' : 'Composite'} Creation Flow
         </h4>
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
@@ -443,7 +443,7 @@ export const HybridJWT: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-warning" />
-              <h4 className="text-sm font-bold text-foreground">Inner JWT (ES256, WebCrypto)</h4>
+              <h4 className="type-block-title">Inner JWT (ES256, WebCrypto)</h4>
               <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
                 Classical signature
               </span>
@@ -462,7 +462,7 @@ export const HybridJWT: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">
+              <h4 className="type-block-title">
                 Outer JWT (ML-DSA-65,{' '}
                 {effectiveBackend === 'softhsmv3'
                   ? 'softhsmv3 PKCS#11 v3.2'
@@ -491,7 +491,7 @@ export const HybridJWT: React.FC = () => {
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={16} className="text-success" />
-            <h4 className="text-sm font-bold text-foreground">Composite JWT (ML-DSA-65-Ed25519)</h4>
+            <h4 className="type-block-title">Composite JWT (ML-DSA-65-Ed25519)</h4>
             <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
               draft-ietf-jose-pq-composite-sigs-06 · experimental
             </span>
@@ -517,7 +517,7 @@ export const HybridJWT: React.FC = () => {
 
       {result && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Size Breakdown</h4>
+          <h4 className="type-block-title mb-3">Size Breakdown</h4>
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">

@@ -198,9 +198,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Interactive Token Size Comparison
-        </h3>
+        <h3 className="type-section-title mb-2">Interactive Token Size Comparison</h3>
         <p className="text-sm text-muted-foreground">
           Edit the JWT payload below and see how total token size changes across every signing
           algorithm in scope. PQC rows are <span className="font-bold text-primary">measured</span>{' '}
@@ -232,7 +230,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
 
       {/* Payload Editor */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">JWT Payload (Editable)</h4>
+        <h4 className="type-block-title mb-3">JWT Payload (Editable)</h4>
         <Textarea
           aria-label="JWT payload (editable JSON)"
           value={payloadJson}
@@ -296,7 +294,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">JWT Size by Algorithm</h4>
+            <h4 className="type-block-title">JWT Size by Algorithm</h4>
           </div>
 
           <div className="space-y-4">
@@ -399,7 +397,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
 
       {/* Segment Legend */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Bar Segments</h4>
+        <h4 className="type-eyebrow mb-3">Bar Segments</h4>
         <div className="flex flex-wrap gap-4 text-xs">
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-primary/40" />
@@ -419,7 +417,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
       {/* Summary Table */}
       {sizeData.length > 0 && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Detailed Size Table</h4>
+          <h4 className="type-block-title mb-3">Detailed Size Table</h4>
           <DeltaTable
             caption="Detailed Size Table"
             rowHeader="Algorithm"
