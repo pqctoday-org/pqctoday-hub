@@ -43,7 +43,7 @@ export const CLMVendorEvaluator: React.FC = () => {
       </div>
 
       {vendor && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Criterion 1 */}
           <div
             className={`p-6 rounded-xl border ${vendor.api ? 'bg-success/10 border-success/30' : 'bg-destructive/10 border-destructive/30'}`}
