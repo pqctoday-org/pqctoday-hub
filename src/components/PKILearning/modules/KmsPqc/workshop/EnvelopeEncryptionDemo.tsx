@@ -1114,7 +1114,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gradient mb-2">Envelope Encryption Demo</h2>
+        <h2 className="type-section-title mb-2">Envelope Encryption Demo</h2>
         <p className="text-sm text-muted-foreground">
           Step through the complete envelope encryption flow. Compare how RSA-OAEP directly wraps a
           DEK in one step versus the 3-step ML-KEM process: encapsulate &rarr; KDF &rarr; AES wrap
@@ -1259,7 +1259,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
           {envelopeBlob && (
             <div className="space-y-3 pt-3 border-t border-border/40">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold text-foreground">Stored Envelope Blobs</h3>
+                <h3 className="type-block-title">Stored Envelope Blobs</h3>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">
                   {envelopeBlob.hke1
                     ? `HKE1\u202f·\u202f${envelopeBlob.hke1.length}\u00a0B`
@@ -1381,7 +1381,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
                   Step {displayStep.step} of {ENVELOPE_ENCRYPTION_STEPS.length}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-gradient">{displayStep.title}</h3>
+              <h3 className="type-block-title">{displayStep.title}</h3>
               {displayStep.step === 1 && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
                   <Info size={12} className="shrink-0" />
@@ -1580,7 +1580,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       {/* Total comparison — shown when all steps complete */}
       {completedSteps.size === ENVELOPE_ENCRYPTION_STEPS.length && (
         <div className="glass-panel p-6 border-status-success/20">
-          <h3 className="text-sm font-bold text-foreground mb-3">Size Comparison Summary</h3>
+          <h3 className="type-block-title mb-3">Size Comparison Summary</h3>
           {(() => {
             // One boundary on both sides: complete HKE1 envelopes where the format covers the
             // selection, otherwise data fields only.

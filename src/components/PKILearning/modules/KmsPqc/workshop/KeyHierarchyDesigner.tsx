@@ -121,7 +121,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Hierarchy Designer</h3>
+        <h3 className="type-section-title mb-2">Key Hierarchy Designer</h3>
         <p className="text-sm text-muted-foreground">
           Compare raw key-material inputs for three sample levels. AES DEKs are symmetric secrets,
           counted once. These subtotals are not complete encoded storage or rotation traffic.
@@ -130,7 +130,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
 
       {/* Visual Tree Diagram */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">Hierarchy Tree</h4>
+        <h4 className="type-block-title mb-4">Hierarchy Tree</h4>
         <div className="space-y-3">
           {KEY_HIERARCHY_LEVELS.map((level, idx) => {
             const config = levels[level.id]
@@ -233,7 +233,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Sample material subtotals</h4>
+          <h4 className="type-block-title">Sample material subtotals</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
@@ -330,7 +330,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
-          <h4 className="text-sm font-bold">Object and transfer scope</h4>
+          <h4 className="type-block-title">Object and transfer scope</h4>
         </div>
         <p className="text-xs">
           {analysis.logicalRecords} logical sample records: 12 asymmetric-pair profiles and 500 AES
@@ -355,7 +355,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-3">
           <Info size={14} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Constituent key-material reference</h4>
+          <h4 className="type-block-title">Constituent key-material reference</h4>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

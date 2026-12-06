@@ -102,9 +102,7 @@ const AWS_EXCHANGE_PATHS: ExchangePath[] = [
 
 const CloudKeyExchange: React.FC = () => (
   <div className="space-y-4" data-testid="cloud-key-exchange">
-    <h3 className="text-base font-bold text-foreground">
-      Exchanging keys with a third-party HSM or KMS
-    </h3>
+    <h3 className="type-block-title">Exchanging keys with a third-party HSM or KMS</h3>
     <p className="text-muted-foreground">
       Moving a key between a partner HSM or key manager and a cloud KMS is a different problem from
       encrypting data with a KMS. This section sets out what AWS KMS, Google Cloud KMS and Azure Key

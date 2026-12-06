@@ -205,7 +205,7 @@ export const KmsRotationPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">KMS Rotation Planner</h3>
+        <h3 className="type-section-title mb-2">KMS Rotation Planner</h3>
         <p className="text-sm text-muted-foreground">
           Plan PQC key rotation for <strong>{scenario.name}</strong> &mdash; a fictional financial
           services scenario with {storageAnalysis.publicCount + storageAnalysis.secretCount} sample
@@ -273,7 +273,7 @@ export const KmsRotationPlanner: React.FC = () => {
 
       {/* Phase detail */}
       <div className="glass-panel p-6 border-l-4 border-l-primary">
-        <h4 className="text-xl font-bold text-foreground mb-1">{currentPhase.title}</h4>
+        <h4 className="type-block-title mb-1">{currentPhase.title}</h4>
         <p className="text-sm text-muted-foreground mb-4">{currentPhase.description}</p>
         <div className="space-y-2">
           {currentPhase.tasks.map((task, idx) => (
@@ -304,7 +304,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Sample material-size comparison</h4>
+          <h4 className="type-block-title">Sample material-size comparison</h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
@@ -368,7 +368,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
-          <h4 className="text-sm font-bold">Material categories and unassessed transfer scope</h4>
+          <h4 className="type-block-title">Material categories and unassessed transfer scope</h4>
         </div>
         <p className="text-xs">
           Current public material:{' '}
@@ -404,9 +404,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Cloud size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">
-            Provider-Specific Rotation Capabilities
-          </h4>
+          <h4 className="type-block-title">Provider-Specific Rotation Capabilities</h4>
         </div>
         <div className="space-y-3">
           {scenario.kmsProviders.map((provider) => {
@@ -479,7 +477,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Calendar size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Compliance Deadlines</h4>
+          <h4 className="type-block-title">Compliance Deadlines</h4>
         </div>
         <div className="space-y-2">
           {scenario.complianceDeadlines.map((deadline) => (
@@ -501,7 +499,7 @@ export const KmsRotationPlanner: React.FC = () => {
 
       {/* Rotation Policy Reference */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-3">Rotation Policy Reference</h4>
+        <h4 className="type-block-title mb-3">Rotation Policy Reference</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>

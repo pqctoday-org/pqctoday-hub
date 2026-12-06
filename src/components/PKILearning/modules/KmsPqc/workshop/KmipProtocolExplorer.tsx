@@ -156,7 +156,7 @@ const OperationSimulator: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Globe size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">KMIP Operation Lab</h3>
+        <h3 className="type-section-title">KMIP Operation Lab</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Compare illustrative KMIP v3.0 (draft) XML with provider-specific API examples, then execute
@@ -340,7 +340,7 @@ const PqcKeyTypeMapping: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Shield size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">PQC Key Type Mapping</h3>
+        <h3 className="type-section-title">PQC Key Type Mapping</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         KMIP 3.0 (Committee Specification Draft 02, 7 May 2026; KMIP 2.1 is the OASIS Standard, and
@@ -460,7 +460,7 @@ const CrossProviderSync: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Server size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">Cross-Provider Key Sync</h3>
+        <h3 className="type-section-title">Cross-Provider Key Sync</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Walk through an illustrative deployment scenario: a KMIP orchestrator managing an ML-KEM-768
@@ -494,7 +494,7 @@ const CrossProviderSync: React.FC = () => {
         {/* Left: description + KMIP snippet */}
         <div className="space-y-3">
           <div>
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               Step {activeStep.id}: {activeStep.title}
             </h4>
             <p className="text-xs text-muted-foreground mt-1">{activeStep.description}</p>
@@ -590,7 +590,7 @@ const ReadinessChecklist: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <CheckCircle2 size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">KMIP PQC Checklist Review</h3>
+        <h3 className="type-section-title">KMIP PQC Checklist Review</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Mark the sample considerations you have reviewed. These Hub teaching priorities are not a
@@ -620,9 +620,7 @@ const ReadinessChecklist: React.FC = () => {
       {/* Checklist by category */}
       {Array.from(categories.entries()).map(([category, items]) => (
         <div key={category}>
-          <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-            {category}
-          </h4>
+          <h4 className="type-eyebrow text-muted-foreground mb-2">{category}</h4>
           <div className="space-y-2">
             {items.map((item) => (
               <Button

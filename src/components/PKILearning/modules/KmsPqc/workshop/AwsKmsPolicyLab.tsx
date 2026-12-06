@@ -78,7 +78,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl font-bold text-foreground">AWS KMS Policy Lab</h2>
+        <h2 className="type-section-title">AWS KMS Policy Lab</h2>
         <p className="text-muted-foreground mt-2">
           Explore the structure of a sample IAM policy fragment for post-quantum signing-key
           creation. AWS KMS offers ML-DSA keys for signing (key specs <code>ML_DSA_44</code>,{' '}
@@ -147,7 +147,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
         {/* Validation Dashboard */}
         <div className="min-w-0 glass-panel p-6 flex flex-col justify-between h-[500px] overflow-y-auto">
           <div>
-            <h3 className="font-bold text-lg mb-6 flex items-center gap-2">
+            <h3 className="type-block-title mb-6 flex items-center gap-2">
               <Cloud size={20} /> Declared sample subset check
             </h3>
 
