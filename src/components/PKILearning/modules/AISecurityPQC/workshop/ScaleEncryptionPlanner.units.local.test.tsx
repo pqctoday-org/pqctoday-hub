@@ -5,11 +5,8 @@ import { ScaleEncryptionPlanner } from './ScaleEncryptionPlanner'
 const set = (name: string, value: string) =>
   fireEvent.change(screen.getByRole('spinbutton', { name }), { target: { value } })
 // A StatTiles tile is a list item: its label is a span, its value another.
-const TILE_LABEL: Record<string, string> = {
-  'modeled kms operations per day': 'modeled kms ops/day',
-}
 const tile = (name: string) => {
-  const want = TILE_LABEL[name.toLowerCase()] ?? name.toLowerCase()
+  const want = name.toLowerCase()
   const span = screen.getAllByText(
     (_text, el) =>
       el?.matches('li[data-stat-tile] span') === true &&

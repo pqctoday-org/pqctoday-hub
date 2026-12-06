@@ -218,7 +218,11 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           tiles={[
             { id: 'deks', label: 'Estimated DEKs', value: formatCount(analysis.totalDEKs) },
             { id: 'keks', label: 'Estimated KEKs', value: formatCount(analysis.totalKEKs) },
-            { id: 'kms-ops', label: 'Modeled KMS Ops/Day', value: formatCount(analysis.kmsOps) },
+            {
+              id: 'kms-ops',
+              label: 'Modeled KMS operations per day',
+              value: formatCount(analysis.kmsOps),
+            },
             {
               id: 'storage',
               label: 'Modeled Storage Delta',
