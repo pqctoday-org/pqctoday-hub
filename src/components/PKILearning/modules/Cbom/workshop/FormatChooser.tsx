@@ -173,7 +173,7 @@ export function FormatChooser() {
       </div>
 
       <div className="glass-panel p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">Feature matrix</h4>
+        <h4 className="type-block-title mb-2">Feature matrix</h4>
         <div className="space-y-1">
           {MATRIX.map((m) => (
             <div key={m.feature} className="flex items-center justify-between text-xs">
