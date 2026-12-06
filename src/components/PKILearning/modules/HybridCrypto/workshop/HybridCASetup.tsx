@@ -137,16 +137,16 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="text-center bg-muted/50 rounded-lg p-3">
                     <div className="type-stat">{ca.pem.length}</div>
-                    <div className="text-[10px] text-muted-foreground">Cert PEM chars</div>
+                    <div className="type-small text-muted-foreground">Cert PEM chars</div>
                   </div>
                   <div className="text-center bg-muted/50 rounded-lg p-3">
                     <div className="type-stat">{ca.timingMs.toFixed(0)}</div>
-                    <div className="text-[10px] text-muted-foreground">Total (ms)</div>
+                    <div className="type-small text-muted-foreground">Total (ms)</div>
                   </div>
                 </div>
 
                 <Expander compact title="Parsed certificate">
-                  <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-60 overflow-y-auto font-mono whitespace-pre-wrap">
+                  <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-60 overflow-y-auto font-mono whitespace-pre-wrap">
                     {ca.parsed.trim()}
                   </pre>
                 </Expander>

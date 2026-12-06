@@ -158,7 +158,7 @@ const DataAtRestStrategyChooser: React.FC = () => {
         <p className="text-xs text-muted-foreground">{rec.how}</p>
       </div>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Source: Applied Quantum PQC Migration Framework §5.6 (Data-at-rest strategy).
       </p>
     </div>
@@ -475,7 +475,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Sizes are algorithm encodings, not complete serialized keys or certificates; ECDH
             produces a shared secret, not a ciphertext. Under this module&apos;s proposed per-DEK
             ML-KEM wrapping design, each stored ML-KEM-1024 ciphertext is 1,568 B; total metadata
@@ -519,7 +519,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               the index &mdash; the server matches encrypted index tokens without learning plaintext
               order.
             </p>
-            <div className="mt-2 text-[10px] bg-background rounded p-2 border border-border font-mono text-muted-foreground">
+            <div className="mt-2 type-code bg-background rounded p-2 border border-border font-mono text-muted-foreground">
               PQC Impact: HMAC-SHA-256 is quantum-safe. Range indexes use symmetric primitives
               (quantum-safe). DEK wrapping upgrade path: RSA-OAEP → ML-KEM-1024 (this module&apos;s
               projection, not a MongoDB statement).

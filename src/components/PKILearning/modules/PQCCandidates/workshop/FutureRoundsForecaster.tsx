@@ -132,7 +132,7 @@ export const FutureRoundsForecaster: React.FC = () => {
                 <p className="text-xs text-muted-foreground leading-snug mt-1">{entry.summary}</p>
               </div>
               <span
-                className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}
+                className={`type-small uppercase font-bold px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}
               >
                 {entry.outcome}
                 {entry.finalName ? ` · ${entry.finalName}` : ''}

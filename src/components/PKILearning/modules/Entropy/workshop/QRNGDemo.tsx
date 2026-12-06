@@ -58,7 +58,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
         {bins.map((_, i) => (
           <div
             key={i}
-            className="flex-1 text-center text-[9px] text-muted-foreground leading-tight"
+            className="flex-1 text-center type-small text-muted-foreground leading-tight"
           >
             {i % 4 === 0 ? binLabel(i).split('-')[0] : ''}
           </div>
@@ -353,7 +353,7 @@ export const QRNGDemo: React.FC = () => {
         {/* QRNG Card */}
         <div className="min-w-0 glass-panel p-4 space-y-3 relative">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
+            <span className="type-chip inline-flex items-center bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
               Simulated
             </span>
           </div>
@@ -400,7 +400,7 @@ export const QRNGDemo: React.FC = () => {
         {/* Weak PRNG Card — pedagogical contrast (visibly bad source) */}
         <div className="min-w-0 glass-panel p-4 space-y-3 relative border border-status-error/30">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
+            <span className="type-chip inline-flex items-center bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
               Broken
             </span>
           </div>
@@ -535,7 +535,7 @@ export const QRNGDemo: React.FC = () => {
                         <th
                           colSpan={7}
                           scope="colgroup"
-                          className="text-left py-2 px-2 text-xs font-bold text-muted-foreground uppercase tracking-wider"
+                          className="type-eyebrow text-left py-2 px-2 text-muted-foreground"
                         >
                           {g.label}
                         </th>
@@ -549,7 +549,7 @@ export const QRNGDemo: React.FC = () => {
                             <td className="py-2 pr-4">
                               <div className="font-medium text-foreground">{qr.name}</div>
                               <div className="text-xs text-muted-foreground">{qr.description}</div>
-                              <div className="text-[10px] text-muted-foreground/80 font-mono">
+                              <div className="type-code text-muted-foreground/80 font-mono">
                                 {qr.detail}
                               </div>
                             </td>
@@ -648,7 +648,7 @@ export const QRNGDemo: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Checked on the CMVP entropy-validation search on {QRNG_ESV_CHECKED_ON}. A certificate
               covers the implementation and versions it lists, not a vendor&apos;s whole product
               line. The classification is the certificate&apos;s own: a Non-Physical noise source

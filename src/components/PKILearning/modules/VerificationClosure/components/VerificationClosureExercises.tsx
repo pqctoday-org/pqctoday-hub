@@ -57,7 +57,7 @@ export const VerificationClosureExercises: FC<Props> = ({ onNavigateToWorkshop }
       <div key={i} className="glass-panel p-5 space-y-3">
         <div className="flex items-center gap-2">
           <h3 className="type-block-title">{ex.title}</h3>
-          <span className="text-[10px] px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
+          <span className="type-small px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
             {ex.badge}
           </span>
         </div>

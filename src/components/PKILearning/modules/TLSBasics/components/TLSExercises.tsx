@@ -363,11 +363,11 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         <Expander title="Algorithm trade-off reference (level × size × speed)" compact>
           <div className="mt-3 space-y-3">
             <div className="rounded-lg border border-border overflow-hidden">
-              <div className="bg-muted px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow bg-muted px-3 py-1.5 text-muted-foreground">
                 Signature Algorithms (FIPS 204 / 205)
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-[10px]">
+                <table className="w-full type-small">
                   <thead>
                     <tr className="bg-muted/50 text-muted-foreground border-b border-border">
                       <th className="p-2 text-left font-medium">Algorithm</th>
@@ -438,11 +438,11 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
               </div>
             </div>
             <div className="rounded-lg border border-border overflow-hidden">
-              <div className="bg-muted px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow bg-muted px-3 py-1.5 text-muted-foreground">
                 Key Exchange Groups (FIPS 203, RFC 9846)
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-[10px]">
+                <table className="w-full type-small">
                   <thead>
                     <tr className="bg-muted/50 text-muted-foreground border-b border-border">
                       <th className="p-2 text-left font-medium">Group</th>
@@ -500,7 +500,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>

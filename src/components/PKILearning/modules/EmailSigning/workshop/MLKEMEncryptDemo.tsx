@@ -440,7 +440,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                 done={Boolean(result.caKeyPem)}
                 running={stage === 'ca-key'}
               >
-                <p className="text-[11px] italic">
+                <p className="type-small italic">
                   {displayed.alg} can't self-sign — a PQ signing CA issues Bob's cert (RFC 9935
                   path).
                 </p>
@@ -521,7 +521,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             {result.enveloped ? <KVRow label="Size" value={`${sizes.envBytes} B`} /> : null}
             {result.enveloped && (
               <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
-                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {smimeEnvelopeEncrypted(
                     result.enveloped,
                     {
@@ -552,7 +552,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                 />
                 {decryptedText && (
                   <Expander compact title="Show recovered plaintext" className="mt-2">
-                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {decryptedText}
                     </pre>
                   </Expander>
@@ -563,7 +563,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
               <>
                 <Verdict word="Fail" detail="Decryption failed" />
                 {result.decryptStderr && (
-                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                     {result.decryptStderr}
                   </pre>
                 )}
@@ -576,7 +576,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         </div>
       )}
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         <Mail size={11} className="mr-1 inline" />
         This sample MIME wrapper uses the inspected CMS content type (RFC 8551). Compatibility
         depends on the recipient client's exact CMS algorithms and version; passing this workshop
@@ -618,7 +618,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

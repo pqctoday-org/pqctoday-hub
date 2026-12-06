@@ -753,7 +753,7 @@ distinguished_name = dn
         <div className="overflow-x-auto">
           <table className="w-full min-w-[48rem] text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
+              <tr className="type-eyebrow border-b border-border text-muted-foreground">
                 <th className="p-3 w-10 text-center">Use</th>
                 <th className="p-3">Type</th>
                 <th className="p-3">Name</th>

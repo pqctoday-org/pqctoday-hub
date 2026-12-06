@@ -77,9 +77,7 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
         className="w-full flex items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors"
       >
         <div>
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider mr-2">
-            Profile {vector.profile}
-          </span>
+          <span className="type-eyebrow text-muted-foreground mr-2">Profile {vector.profile}</span>
           <span className="text-xs text-muted-foreground">Scheme {vector.scheme_id}</span>
           <span className="text-xs text-muted-foreground ml-2">· {vector.supi_type}</span>
         </div>

@@ -326,7 +326,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                         {r.paths.map((x) => (
                           <span
                             key={x.path + x.role}
-                            className={`text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap ${PATH_TONE[x.path]}`}
+                            className={`type-small rounded px-1.5 py-0.5 whitespace-nowrap ${PATH_TONE[x.path]}`}
                           >
                             {x.path} · {x.role}
                           </span>

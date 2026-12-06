@@ -118,7 +118,7 @@ export const ContainerSigningMigration: React.FC = () => {
       case 'pqcReadiness':
         return (
           <span
-            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
+            className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
           >
             {PQC_READINESS_LABELS[tool.pqcReadiness]}
           </span>
@@ -199,12 +199,12 @@ export const ContainerSigningMigration: React.FC = () => {
                     <span className="text-sm font-bold text-foreground">{tool.name}</span>
                     <span className="text-xs text-muted-foreground">{tool.vendor}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tool.pqcReadiness]}`}
                     >
                       {PQC_READINESS_LABELS[tool.pqcReadiness]}
                     </span>
                     {tool.transparencyLog && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-info/10 text-status-info border border-status-info/30 font-bold">
+                      <span className="type-small px-1.5 py-0.5 rounded bg-status-info/10 text-status-info border border-status-info/30 font-bold">
                         Transparency Log
                       </span>
                     )}

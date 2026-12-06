@@ -75,7 +75,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             Select the earliest quantum failure mode:
           </p>
           {scenario.firstBreakOptions.map((opt) => {
@@ -143,7 +143,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
             </div>
 
             <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+              <p className="type-eyebrow text-primary">
                 Targeted change ({scenario.remediation.maturity})
               </p>
               <p className="text-sm text-foreground">{scenario.remediation.action}</p>

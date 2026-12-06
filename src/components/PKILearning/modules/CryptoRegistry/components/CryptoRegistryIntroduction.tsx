@@ -16,7 +16,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
+    className={`inline-block type-small font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'

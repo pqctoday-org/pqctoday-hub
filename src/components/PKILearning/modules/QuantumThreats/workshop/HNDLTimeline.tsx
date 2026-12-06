@@ -185,7 +185,7 @@ export const HNDLTimeline: React.FC = () => {
               ))}
             </div>
             <EstimateClaims estimates={CRQC_ESTIMATES.slice(0, 3)} headingLevel={4} collapsible />
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               <strong>Fast-clock CRQCs</strong> (superconducting, photonic) arriving first enable
               &quot;on-spend&quot; interception of unconfirmed transactions. Slow-clock CRQCs
               (trapped ion, neutral atom) enable &quot;at-rest&quot; attacks on archived ciphertext
@@ -280,11 +280,11 @@ export const HNDLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${Math.max(0, Math.min(100, getPosition(migrationDeadline)))}%` }}
           >
-            <div className="text-[10px] font-bold text-warning whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-warning whitespace-nowrap -translate-x-1/2">
               Migrate by
             </div>
             <div className="w-0.5 flex-1 bg-warning" />
-            <div className="text-[10px] font-bold text-warning -translate-x-1/2">
+            <div className="type-small font-bold text-warning -translate-x-1/2">
               {migrationDeadline}
             </div>
           </div>
@@ -294,13 +294,11 @@ export const HNDLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(CURRENT_YEAR)}%` }}
           >
-            <div className="text-[10px] font-bold text-primary whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-primary whitespace-nowrap -translate-x-1/2">
               Today
             </div>
             <div className="w-0.5 flex-1 bg-primary" />
-            <div className="text-[10px] font-bold text-primary -translate-x-1/2">
-              {CURRENT_YEAR}
-            </div>
+            <div className="type-small font-bold text-primary -translate-x-1/2">{CURRENT_YEAR}</div>
           </div>
 
           {/* CRQC marker */}
@@ -308,13 +306,11 @@ export const HNDLTimeline: React.FC = () => {
             className="absolute top-0 bottom-0 flex flex-col items-center"
             style={{ left: `${getPosition(crqcYear)}%` }}
           >
-            <div className="text-[10px] font-bold text-destructive whitespace-nowrap -translate-x-1/2">
+            <div className="type-small font-bold text-destructive whitespace-nowrap -translate-x-1/2">
               CRQC
             </div>
             <div className="w-0.5 flex-1 bg-destructive" />
-            <div className="text-[10px] font-bold text-destructive -translate-x-1/2">
-              {crqcYear}
-            </div>
+            <div className="type-small font-bold text-destructive -translate-x-1/2">{crqcYear}</div>
           </div>
         </div>
       </div>

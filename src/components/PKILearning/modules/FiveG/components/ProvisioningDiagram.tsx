@@ -22,7 +22,7 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       >
         <Factory className="w-8 h-8 mb-2" />
         <div className="font-bold text-center text-xs">SIM Factory</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">Illustrated HSM zone</div>
+        <div className="type-small text-muted-foreground mt-0.5">Illustrated HSM zone</div>
       </div>
 
       {/* Path 1: Factory to USIM (Personalization) */}
@@ -80,7 +80,7 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       >
         <Server className="w-8 h-8 mb-2" />
         <div className="font-bold text-center text-xs">MNO Core</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">Illustrated UDM zone</div>
+        <div className="type-small text-muted-foreground mt-0.5">Illustrated UDM zone</div>
       </div>
 
       {/* Node 3: USIM (Physical Card) - Positioned absolutely bottom center */}
@@ -91,7 +91,7 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       `}
       >
         <CreditCard className="w-6 h-6 mb-2 rotate-90" />
-        <div className="font-bold text-center text-[10px]">USIM</div>
+        <div className="font-bold text-center type-small">USIM</div>
       </div>
 
       {/* Background Matrix/Grid Effect */}

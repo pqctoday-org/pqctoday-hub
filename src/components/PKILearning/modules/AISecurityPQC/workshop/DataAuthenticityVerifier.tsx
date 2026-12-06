@@ -95,7 +95,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           noContainer
         />
         <span
-          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
+          className={`type-small px-2 py-0.5 rounded border font-bold ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
         >
           {scenario.riskLevel.toUpperCase()} RISK
         </span>
@@ -145,12 +145,12 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {isRecommended && (
-                      <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
+                      <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
                         Recommended
                       </span>
                     )}
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
                     >
                       {layer.maturity}
                     </span>
@@ -255,7 +255,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
             </div>
             <div>
               <span
-                className={`inline-block text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`inline-block type-small px-2 py-0.5 rounded border font-bold ${
                   signingProfile.quantumSafe
                     ? 'bg-status-success/20 text-status-success border-status-success/50'
                     : 'bg-status-error/20 text-status-error border-status-error/50'

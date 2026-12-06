@@ -155,7 +155,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
               )
             })}
           </div>
-          <p className="text-[10px] text-muted-foreground italic">
+          <p className="type-small text-muted-foreground italic">
             SLSA (v1.2) names no signature algorithm and does not mention post-quantum cryptography,
             so ECDSA, Ed25519, ML-DSA and SLH-DSA signatures can all satisfy Build L2 and L3. The
             policy rules below that require ML-DSA or SLH-DSA are this module&apos;s projection for
@@ -187,12 +187,12 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="text-sm font-bold text-foreground">{rule.name}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${ENGINE_COLORS[rule.engine]}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${ENGINE_COLORS[rule.engine]}`}
                       >
                         {ENGINE_LABELS[rule.engine]}
                       </span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                           rule.severity === 'error'
                             ? 'bg-status-error/15 text-status-error border-status-error/30'
                             : 'bg-status-warning/15 text-status-warning border-status-warning/30'
@@ -201,12 +201,12 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                         {rule.severity === 'error' ? 'Enforce' : 'Audit'}
                       </span>
                       {rule.slsaLevel && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                        <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
                           SLSA L{rule.slsaLevel}
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-1 type-small text-muted-foreground">
                       <span>
                         Target:{' '}
                         <span className="font-mono text-foreground">{rule.targetResource}</span>
@@ -232,7 +232,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                         {rule.blockedAlgorithms.map((algo) => (
                           <span
                             key={algo}
-                            className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/20"
+                            className="font-mono type-code px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/20"
                           >
                             {algo}
                           </span>
@@ -250,7 +250,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                         {rule.requiredAlgorithms.map((algo) => (
                           <span
                             key={algo}
-                            className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20"
+                            className="font-mono type-code px-1.5 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20"
                           >
                             {algo}
                           </span>
@@ -263,9 +263,9 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-muted-foreground">Policy Rule</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{rule.id}</span>
+                      <span className="type-code text-muted-foreground font-mono">{rule.id}</span>
                     </div>
-                    <pre className="bg-muted rounded-lg p-3 text-[11px] font-mono text-foreground overflow-x-auto border border-border whitespace-pre-wrap leading-relaxed">
+                    <pre className="bg-muted rounded-lg p-3 type-code font-mono text-foreground overflow-x-auto border border-border whitespace-pre-wrap leading-relaxed">
                       {rule.rule}
                     </pre>
                   </div>

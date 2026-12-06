@@ -140,19 +140,19 @@ export const JWTAttackLab: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-primary mb-1">Header</div>
-              <pre className="text-[10px] font-mono text-foreground/80 whitespace-pre-wrap break-all">
+              <div className="type-small font-bold text-primary mb-1">Header</div>
+              <pre className="type-code font-mono text-foreground/80 whitespace-pre-wrap break-all">
                 {decode(h)}
               </pre>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-primary mb-1">Claims</div>
-              <pre className="text-[10px] font-mono text-foreground/80 whitespace-pre-wrap break-all">
+              <div className="type-small font-bold text-primary mb-1">Claims</div>
+              <pre className="type-code font-mono text-foreground/80 whitespace-pre-wrap break-all">
                 {decode(p)}
               </pre>
             </div>
           </div>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="type-small text-muted-foreground">
             Signature:{' '}
             {sig ? `${base64urlDecode(sig).length.toLocaleString()} B` : 'empty (no signature)'}
           </div>
@@ -226,7 +226,7 @@ export const JWTAttackLab: React.FC = () => {
               />
             </div>
             <p className="text-xs text-muted-foreground">{outcome.naive.reason}.</p>
-            <p className="text-[10px] text-muted-foreground mt-3">
+            <p className="type-small text-muted-foreground mt-3">
               The anti-pattern: it reads <code>&quot;alg&quot;</code> from the token and stops at
               the signature. RFC 8725 §3.1 says to pin the algorithm to the key instead, and to
               check issuer, audience and expiry on every token.

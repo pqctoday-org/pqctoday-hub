@@ -120,7 +120,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
                 label="Private Key PEM"
                 rows={5}
                 downloadFilename="ee-key.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
           </Expander>

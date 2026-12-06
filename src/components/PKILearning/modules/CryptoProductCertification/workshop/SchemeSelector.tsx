@@ -206,7 +206,7 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
             const right = chosen === c.answer
             return (
               <li key={c.id} className="rounded-lg border border-border p-4">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow text-muted-foreground">
                   Claim {i + 1} · {customerLabel(c.customer)}
                 </p>
                 <p className="mt-1 text-sm text-foreground">“{c.claim}”</p>

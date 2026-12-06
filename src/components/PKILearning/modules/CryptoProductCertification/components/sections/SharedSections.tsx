@@ -670,7 +670,7 @@ export const AgilityLatency = () => (
               </li>
             ))}
           </ol>
-          {r.caveat ? <p className="mt-2 text-[11px] text-muted-foreground">{r.caveat}</p> : null}
+          {r.caveat ? <p className="mt-2 type-small text-muted-foreground">{r.caveat}</p> : null}
         </div>
       ))}
     </div>
@@ -1082,7 +1082,7 @@ export const TransitionDeadlines = () => {
               {c.when} · {c.scheme}
             </p>
             <p className="mt-1 text-xs">{c.what}</p>
-            <p className="mt-1 flex flex-wrap gap-x-2 text-[11px]">
+            <p className="mt-1 flex flex-wrap gap-x-2 type-small">
               {c.sources.map((s) => (
                 <SourceLink key={s.id} source={s} label={s.id} />
               ))}

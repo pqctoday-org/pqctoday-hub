@@ -37,7 +37,7 @@ export const TimingLeakInspector: React.FC = () => {
       {/* Pattern Selector */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Select Side-Channel Defect Pattern ({reviewedCount} / {TIMING_LEAK_PATTERNS.length}{' '}
             reviewed)
           </span>
@@ -85,7 +85,7 @@ export const TimingLeakInspector: React.FC = () => {
                     <CheckCircle2 size={14} className="shrink-0 text-status-success" />
                   )}
                 </div>
-                <span className="text-[11px] opacity-85">
+                <span className="type-small opacity-85">
                   {pattern.algorithm} · {pattern.leakClass} · {pattern.severity}
                 </span>
               </Button>

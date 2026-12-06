@@ -133,9 +133,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
 
       {/* Context */}
       <div className="bg-muted/40 rounded-lg p-4 border border-border">
-        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-          Scenario Context
-        </div>
+        <div className="type-eyebrow text-muted-foreground mb-1">Scenario Context</div>
         <p className="text-sm text-foreground">{activeScenario.context}</p>
       </div>
 

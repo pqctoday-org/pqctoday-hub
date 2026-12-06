@@ -202,7 +202,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
                 {auth.framework} &middot; {auth.standard}
               </div>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`type-small px-2 py-0.5 rounded border font-bold ${
                   auth.status.includes('Mandated')
                     ? 'bg-status-success/15 text-status-success border-status-success/30'
                     : 'bg-status-warning/15 text-status-warning border-status-warning/30'

@@ -109,12 +109,12 @@ function FunctionCard({
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <span className="type-block-title">{fn.name}</span>
         <span
-          className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
+          className={`shrink-0 type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
         >
           {ASIL_LABELS[fn.asilLevel]}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
         <span className="flex items-center gap-1">
           <Clock size={10} />
           {fn.maxVerificationMs} ms max
@@ -135,11 +135,11 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
         <Car size={16} className="text-primary" />
         <h4 className="type-block-title">{fn.name}</h4>
         <span
-          className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
+          className={`type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
         >
           {ASIL_LABELS[fn.asilLevel]}
         </span>
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+        <span className="type-small font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
           {FAIL_MODE_LABELS[fn.failMode]}
         </span>
       </div>
@@ -151,7 +151,7 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
           {fn.cryptoInPath.map((cp) => (
             <span
               key={cp}
-              className="text-[10px] px-2 py-1 rounded bg-muted border border-border text-foreground"
+              className="type-small px-2 py-1 rounded bg-muted border border-border text-foreground"
             >
               {cp}
             </span>
@@ -217,13 +217,13 @@ function RiskMatrixHeatmap() {
           <thead>
             <tr className="border-b border-border">
               <th className="text-left p-2 text-muted-foreground font-medium text-xs">Function</th>
-              <th className="text-center p-2 text-muted-foreground font-medium text-[10px]">
+              <th className="text-center p-2 text-muted-foreground font-medium type-small">
                 Budget
               </th>
               {ALGORITHM_THROUGHPUT.map((alg) => (
                 <th
                   key={alg.algorithm}
-                  className="text-center p-2 text-muted-foreground font-medium text-[10px]"
+                  className="text-center p-2 text-muted-foreground font-medium type-small"
                 >
                   {alg.algorithm}
                 </th>
@@ -236,7 +236,7 @@ function RiskMatrixHeatmap() {
                 <td className="p-2">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[9px] font-bold px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
+                      className={`type-small font-bold px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
                     >
                       {fn.asilLevel}
                     </span>
@@ -256,7 +256,7 @@ function RiskMatrixHeatmap() {
                   return (
                     <td key={alg.algorithm} className="p-1.5 text-center">
                       <div
-                        className={`rounded px-1.5 py-1 border text-[10px] font-mono font-bold ${colors}`}
+                        className={`rounded px-1.5 py-1 border type-code font-mono font-bold ${colors}`}
                         title={`${alg.algorithm}: ${alg.verificationTimeMs}ms vs ${fn.maxVerificationMs}ms budget — ${timingStatusLabel(status)}`}
                       >
                         {alg.verificationTimeMs}ms
@@ -272,15 +272,15 @@ function RiskMatrixHeatmap() {
 
       {/* Legend */}
       <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border/50">
-        <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="flex items-center gap-1.5 type-small">
           <div className="w-3 h-3 rounded bg-status-success/20 border border-status-success/30" />
           <span className="text-muted-foreground">Feasible (within budget)</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="flex items-center gap-1.5 type-small">
           <div className="w-3 h-3 rounded bg-status-warning/20 border border-status-warning/30" />
           <span className="text-muted-foreground">Marginal (within 2x budget)</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="flex items-center gap-1.5 type-small">
           <div className="w-3 h-3 rounded bg-status-error/20 border border-status-error/30" />
           <span className="text-muted-foreground">Exceeds (over 2x budget)</span>
         </div>
@@ -323,7 +323,7 @@ function ASILRequirementsTable() {
               <tr key={req.asilLevel} className={idx % 2 === 1 ? 'bg-muted/30' : ''}>
                 <td className="p-2">
                   <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}
+                    className={`type-small font-bold px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}
                   >
                     {ASIL_LABELS[req.asilLevel]}
                   </span>

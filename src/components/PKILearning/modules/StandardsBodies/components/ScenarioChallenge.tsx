@@ -115,7 +115,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
       <div className="space-y-5">
         {/* Situation */}
         <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-1.5">
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          <div className="type-eyebrow text-muted-foreground">
             Scenario {currentIdx + 1} of {WORKSHOP_SCENARIOS.length}
           </div>
           <p className="text-sm text-foreground leading-relaxed">{scenario.situation}</p>
@@ -261,9 +261,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
 
             {/* Detailed explanation */}
             <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-1.5">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Detailed Explanation
-              </div>
+              <div className="type-eyebrow text-muted-foreground">Detailed Explanation</div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {scenario.detailedExplanation}
               </p>

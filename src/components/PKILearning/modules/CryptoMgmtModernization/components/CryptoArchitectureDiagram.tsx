@@ -621,9 +621,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                       ariaLabel={`Kind of ${c.id}`}
                       size="sm"
                     />
-                    <div className="text-[10px] font-mono text-muted-foreground mt-1">
-                      id: {c.id}
-                    </div>
+                    <div className="type-code font-mono text-muted-foreground mt-1">id: {c.id}</div>
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input

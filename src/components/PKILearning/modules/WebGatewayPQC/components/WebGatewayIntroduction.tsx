@@ -208,7 +208,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <div className="text-xs font-bold text-foreground mb-3">
               Handshake Size Comparison (Full TLS 1.3, 2-cert chain)
             </div>
-            <p className="text-[10px] text-muted-foreground mb-2">
+            <p className="type-small text-muted-foreground mb-2">
               Retained OpenSSL 3.6.3 captures, 9 November 2026: seven handshake-layer messages,
               including headers, leaf plus intermediate (root omitted); record/TCP/IP framing
               excluded. Modelled certificate alternatives are compared separately in the workshop.

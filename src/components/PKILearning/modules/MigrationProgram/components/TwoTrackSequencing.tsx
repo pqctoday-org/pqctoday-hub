@@ -69,9 +69,7 @@ const TrackCard: React.FC<{
     <div className="flex items-center gap-3 mb-2">
       <div className="p-2 rounded-lg bg-background/60">{icon}</div>
       <div>
-        <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-          {track}
-        </div>
+        <div className="type-eyebrow text-muted-foreground">{track}</div>
         <div className="text-sm font-bold text-foreground">{title}</div>
       </div>
     </div>
@@ -204,7 +202,7 @@ export const TwoTrackSequencing: React.FC = () => (
           </div>
         </Link>
       </div>
-      <p className="text-[11px] text-muted-foreground mt-3 flex items-center gap-1">
+      <p className="type-small text-muted-foreground mt-3 flex items-center gap-1">
         Source: Applied Quantum PQC Migration Framework §5 (Migration Execution).
         <ArrowRight size={12} className="shrink-0" />
       </p>

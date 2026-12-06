@@ -38,7 +38,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
               <div className={`text-sm font-bold ${i === idx ? f.colorClass : 'text-foreground'}`}>
                 {f.label}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+              <div className="type-code text-muted-foreground mt-0.5 font-mono">
                 {f.candidateIds.join(' · ').toUpperCase()}
               </div>
             </Button>
@@ -64,21 +64,15 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Hardness
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Hardness</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.hardness}</p>
           </div>
           <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Why kept
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Why kept</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.whyKept}</p>
           </div>
           <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Open concerns
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Open concerns</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.openConcerns}</p>
           </div>
         </div>

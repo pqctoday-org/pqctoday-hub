@@ -99,7 +99,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${stageColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${stageColor}`}
                   >
                     {PIPELINE_STAGE_LABELS[stage.stage]}
                   </span>
@@ -109,7 +109,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-2">
                   {stage.hndlExposure && (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
+                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
                       HNDL
                     </span>
                   )}

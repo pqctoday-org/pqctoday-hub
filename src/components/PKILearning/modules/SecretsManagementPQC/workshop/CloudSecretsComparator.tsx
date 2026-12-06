@@ -32,7 +32,7 @@ const BoolIndicator: React.FC<{ value: boolean; label?: string }> = ({ value, la
     ) : (
       <XCircle size={13} className="text-status-error shrink-0" />
     )}
-    {label && <span className="text-[10px] text-muted-foreground">{label}</span>}
+    {label && <span className="type-small text-muted-foreground">{label}</span>}
   </span>
 )
 
@@ -100,18 +100,18 @@ export const CloudSecretsComparator: React.FC = () => {
                   >
                     <td className="py-3 px-3">
                       <div className="font-bold text-foreground">{provider.product}</div>
-                      <div className="text-[10px] text-muted-foreground">{provider.name}</div>
+                      <div className="type-small text-muted-foreground">{provider.name}</div>
                     </td>
                     <td className="py-3 px-2">
                       <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
                       >
                         {provider.type}
                       </span>
                     </td>
                     <td className="py-3 px-2">
                       <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                       >
                         {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
                       </span>
@@ -125,7 +125,7 @@ export const CloudSecretsComparator: React.FC = () => {
                     <td className="py-3 px-2 text-center">
                       <BoolIndicator value={provider.fipsMode} />
                     </td>
-                    <td className="py-3 px-2 text-[10px] text-muted-foreground">
+                    <td className="py-3 px-2 type-small text-muted-foreground">
                       <span className="line-clamp-2">{provider.kubernetesIntegration}</span>
                     </td>
                   </tr>
@@ -134,14 +134,14 @@ export const CloudSecretsComparator: React.FC = () => {
                       <td colSpan={7} className="px-3 py-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <div className="text-[10px] font-bold text-foreground mb-1">
+                            <div className="type-small font-bold text-foreground mb-1">
                               PQC Algorithms
                             </div>
                             <ul className="space-y-0.5">
                               {provider.pqcAlgorithms.map((alg) => (
                                 <li
                                   key={alg}
-                                  className="text-[10px] text-muted-foreground flex items-start gap-1"
+                                  className="type-small text-muted-foreground flex items-start gap-1"
                                 >
                                   <span className="text-primary shrink-0">&#8227;</span>
                                   {alg}
@@ -150,26 +150,26 @@ export const CloudSecretsComparator: React.FC = () => {
                             </ul>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-foreground mb-1">
+                            <div className="type-small font-bold text-foreground mb-1">
                               Roadmap Note
                             </div>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="type-small text-muted-foreground">
                               {provider.roadmapNote}
                             </p>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-foreground mb-1">
+                            <div className="type-small font-bold text-foreground mb-1">
                               Encryption at Rest
                             </div>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="type-small text-muted-foreground">
                               {provider.encryptionAtRest}
                             </p>
                           </div>
                           <div>
-                            <div className="text-[10px] font-bold text-foreground mb-1">
+                            <div className="type-small font-bold text-foreground mb-1">
                               Encryption in Transit
                             </div>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="type-small text-muted-foreground">
                               {provider.encryptionInTransit}
                             </p>
                           </div>
@@ -182,7 +182,7 @@ export const CloudSecretsComparator: React.FC = () => {
             })}
           </tbody>
         </table>
-        <p className="text-[10px] text-muted-foreground mt-2">Click a row to expand details.</p>
+        <p className="type-small text-muted-foreground mt-2">Click a row to expand details.</p>
       </div>
 
       {/* Mobile cards */}
@@ -206,28 +206,28 @@ export const CloudSecretsComparator: React.FC = () => {
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div>
                   <div className="text-sm font-bold text-foreground">{provider.product}</div>
-                  <div className="text-[10px] text-muted-foreground">{provider.name}</div>
+                  <div className="type-small text-muted-foreground">{provider.name}</div>
                 </div>
                 <div className="flex flex-col gap-1 items-end">
                   <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${TYPE_BADGE[provider.type]}`}
                   >
                     {provider.type}
                   </span>
                   <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                   >
                     {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
                   </span>
                 </div>
               </div>
-              <div className="flex gap-3 text-[10px] text-muted-foreground">
+              <div className="flex gap-3 type-small text-muted-foreground">
                 <BoolIndicator value={provider.envelopeEncryption} label="Envelope Enc." />
                 <BoolIndicator value={provider.dynamicSecrets} label="Dynamic Secrets" />
                 <BoolIndicator value={provider.fipsMode} label="FIPS" />
               </div>
               {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-border space-y-2 text-[10px] text-muted-foreground">
+                <div className="mt-3 pt-3 border-t border-border space-y-2 type-small text-muted-foreground">
                   <p>{provider.roadmapNote}</p>
                   <div>
                     <span className="font-bold text-foreground">Algorithms: </span>

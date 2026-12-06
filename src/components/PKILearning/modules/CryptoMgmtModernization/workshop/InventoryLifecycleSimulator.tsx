@@ -232,33 +232,29 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
             key={stage}
             className="bg-muted/30 rounded-lg p-2 border border-border min-h-[200px]"
           >
-            <div className="font-bold text-xs text-primary uppercase tracking-wide mb-2">
-              {LOOP_STAGE_LABELS[stage]}
-            </div>
+            <div className="type-eyebrow text-primary mb-2">{LOOP_STAGE_LABELS[stage]}</div>
             <div className="space-y-2">
               {stageBuckets[stage].map((a) => (
                 <div
                   key={a.id}
-                  className={`rounded border p-2 text-[11px] ${riskColor(a.riskScore)}`}
+                  className={`rounded border p-2 type-small ${riskColor(a.riskScore)}`}
                 >
-                  <div className="font-bold text-foreground text-[11px] leading-tight">
-                    {a.name}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                  <div className="font-bold text-foreground type-small leading-tight">{a.name}</div>
+                  <div className="type-small text-muted-foreground mt-0.5">
                     {ASSET_CLASS_LABELS[a.class]} · risk {a.riskScore}/5
                   </div>
                   <div className="flex gap-1 mt-2">
                     <Button
                       variant="ghost"
                       onClick={() => rewind(a)}
-                      className="px-1 py-0.5 text-[10px] h-auto border border-border"
+                      className="px-1 py-0.5 type-small h-auto border border-border"
                     >
                       ←
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => advance(a)}
-                      className="flex-1 px-1 py-0.5 text-[10px] h-auto border border-border"
+                      className="flex-1 px-1 py-0.5 type-small h-auto border border-border"
                     >
                       {stage === 'reassess' ? '✓' : '→'}
                     </Button>
@@ -266,7 +262,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
                 </div>
               ))}
               {stageBuckets[stage].length === 0 && (
-                <div className="text-[10px] text-muted-foreground italic p-1">empty</div>
+                <div className="type-small text-muted-foreground italic p-1">empty</div>
               )}
             </div>
           </div>
@@ -282,12 +278,12 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
             <div key={s.id} className="bg-muted/40 rounded-lg p-3 border border-border">
               <div className="flex justify-between items-start gap-2 mb-1">
                 <div className="font-bold text-xs text-foreground">{s.title}</div>
-                <div className="text-[10px] text-muted-foreground uppercase whitespace-nowrap">
+                <div className="type-small text-muted-foreground uppercase whitespace-nowrap">
                   {LOOP_STAGE_LABELS[s.triggerStage]}
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mb-2">{s.description}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+              <p className="type-small text-muted-foreground mb-2">{s.description}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 type-small">
                 <div className="bg-status-error/10 rounded p-2 border border-status-error/20">
                   <div className="font-bold text-status-error mb-0.5">Failure mode</div>
                   <div className="text-muted-foreground">{s.canonicalFailure}</div>
@@ -297,7 +293,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
                   <div className="text-muted-foreground">{s.goodPractice}</div>
                 </div>
               </div>
-              <div className="text-[10px] text-muted-foreground italic mt-2">
+              <div className="type-small text-muted-foreground italic mt-2">
                 KPI impact: {s.kpiImpact}
               </div>
             </div>

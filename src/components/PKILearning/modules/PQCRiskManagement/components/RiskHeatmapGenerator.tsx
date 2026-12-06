@@ -499,14 +499,14 @@ function RiskHeatmapGrid({
                           className="w-full h-full min-h-[64px] rounded-none p-1.5 flex flex-col gap-1 items-stretch justify-start text-left font-normal text-inherit focus-visible:ring-inset"
                         >
                           {/* Score badge */}
-                          <span className="text-[10px] font-bold opacity-80 self-end">{score}</span>
+                          <span className="type-small font-bold opacity-80 self-end">{score}</span>
                           {/* Entry markers */}
                           {cellEntries.map((entry) => {
                             const idx = entryIndexMap.get(entry.id)
                             return (
                               <div
                                 key={entry.id}
-                                className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                                className="bg-background/80 rounded px-1 py-0.5 type-small font-medium text-foreground truncate leading-tight"
                               >
                                 #{idx} {entry.assetName || 'Unnamed'}
                               </div>
@@ -919,7 +919,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           {/* Y-axis label */}
           <div className="flex items-center justify-center w-5 shrink-0 self-center">
             <span
-              className="text-[10px] font-bold text-muted-foreground whitespace-nowrap tracking-widest"
+              className="type-small font-bold text-muted-foreground whitespace-nowrap tracking-widest"
               style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
             >
               LIKELIHOOD
@@ -935,7 +935,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
             />
             {/* X-axis label */}
             <div className="text-center">
-              <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
+              <span className="type-small font-bold text-muted-foreground tracking-widest">
                 IMPACT
               </span>
             </div>

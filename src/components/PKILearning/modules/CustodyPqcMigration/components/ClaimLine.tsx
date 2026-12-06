@@ -48,17 +48,17 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
     <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}
         <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-semibold ${maturity.className}`}
+          className={`inline-block type-small px-2 py-0.5 rounded border font-semibold ${maturity.className}`}
         >
           {maturity.label}
         </span>
         {claim.asOfDate ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
+          <span className="inline-block type-small px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
             As of {claim.asOfDate}
           </span>
         ) : null}

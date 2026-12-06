@@ -156,7 +156,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
               Application Code
               <span className="text-xs text-success ml-2 font-normal">(call sites unchanged)</span>
             </h4>
-            <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono max-h-64 overflow-y-auto">
+            <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono max-h-64 overflow-y-auto">
               {APP_CODE_SAMPLE}
             </pre>
           </div>
@@ -173,7 +173,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
               </span>
             </h4>
             <pre
-              className={`text-[10px] p-3 rounded border overflow-x-auto font-mono ${
+              className={`type-code p-3 rounded border overflow-x-auto font-mono ${
                 backend.quantumSafe
                   ? 'bg-success/5 border-success/20'
                   : 'bg-destructive/5 border-destructive/20'
@@ -230,7 +230,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
             <div key={pattern.id} className="glass-panel p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                  className={`type-small px-2 py-0.5 rounded border font-bold ${
                     pattern.severity === 'critical'
                       ? 'bg-destructive/10 text-status-error border-destructive/20'
                       : 'bg-warning/10 text-warning border-warning/20'
@@ -240,8 +240,8 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                 </span>
                 <span className="text-xs font-bold text-foreground">{pattern.label}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{pattern.description}</p>
-              <pre className="text-[10px] bg-background p-2 rounded border border-border font-mono overflow-x-auto">
+              <p className="type-small text-muted-foreground">{pattern.description}</p>
+              <pre className="type-code bg-background p-2 rounded border border-border font-mono overflow-x-auto">
                 {pattern.example}
               </pre>
             </div>

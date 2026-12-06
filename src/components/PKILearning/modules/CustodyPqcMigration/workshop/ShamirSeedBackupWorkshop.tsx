@@ -73,7 +73,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-status-success">
+            <p className="type-eyebrow text-status-success">
               Ideal Shamir over GF(256) with only t−1 = 1 share
             </p>
             <label className="block text-xs text-foreground space-y-1">
@@ -101,7 +101,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">
+            <p className="type-eyebrow text-primary">
               SLIP-39 Concrete Encoding (Interpolated 4-Byte Digest)
             </p>
             <p className="text-xs text-muted-foreground">
@@ -118,7 +118,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                 {guessedDigest === trueDigest ? 'MATCH' : 'REJECTED'})
               </p>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               No Shor attack applies to PBKDF2/HMAC, but Grover gives a quadratic search speedup, so
               weak passphrases or low-entropy secrets stay vulnerable.
             </p>
@@ -154,7 +154,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               ({reconstructionMatches ? 'Exact match to sample secret' : 'Mismatch'})
             </span>
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Operational limit (not quantum): recovery rebuilds the full seed in one place, and
             SLIP-39’s RS1024 checksum detects typos — it does not authenticate share holders.
           </p>

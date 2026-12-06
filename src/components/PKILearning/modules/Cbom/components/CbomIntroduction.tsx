@@ -20,7 +20,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
+    className={`inline-block type-small font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'
@@ -229,8 +229,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
           ].map((row, i) => (
             <div key={i} className="bg-muted/50 rounded-lg p-2.5 border border-border">
-              <div className="text-[11px] font-bold text-primary mb-0.5">{row.f}</div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed">{row.d}</p>
+              <div className="type-small font-bold text-primary mb-0.5">{row.f}</div>
+              <p className="type-small text-muted-foreground leading-relaxed">{row.d}</p>
             </div>
           ))}
         </div>

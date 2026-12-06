@@ -61,7 +61,7 @@ function scoreColor(n: number) {
 function Bar({ label, value, cls }: { label: string; value: number; cls: string }) {
   return (
     <div>
-      <div className="flex justify-between text-[10px] mb-0.5">
+      <div className="flex justify-between type-small mb-0.5">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono text-foreground">{value}/100</span>
       </div>
@@ -119,26 +119,26 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
               <div className="flex flex-col gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono bg-muted text-muted-foreground rounded px-1.5 py-0.5">
+                    <span className="type-code font-mono bg-muted text-muted-foreground rounded px-1.5 py-0.5">
                       {zone.purdue}
                     </span>
                     <span className="text-sm font-bold text-foreground">{zone.name}</span>
-                    <span className="text-[10px] bg-primary/10 text-primary rounded px-1.5 py-0.5">
+                    <span className="type-small bg-primary/10 text-primary rounded px-1.5 py-0.5">
                       SL-T {zone.slTarget}
                     </span>
-                    <span className="text-[10px] bg-muted text-muted-foreground rounded px-1.5 py-0.5">
+                    <span className="type-small bg-muted text-muted-foreground rounded px-1.5 py-0.5">
                       {zone.lifecycleYears}-yr assets
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{zone.assets}</p>
-                  <p className="text-[11px] text-foreground/70 mt-1">
+                  <p className="type-small text-foreground/70 mt-1">
                     <span className="text-muted-foreground">Authenticity anchor:</span>{' '}
                     {zone.authenticityAnchor}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="type-small text-muted-foreground block mb-0.5">
                       Firmware & projects signed with
                     </span>
                     <FilterDropdown
@@ -149,7 +149,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="type-small text-muted-foreground block mb-0.5">
                       Commands authenticated by
                     </span>
                     <FilterDropdown
@@ -160,7 +160,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="type-small text-muted-foreground block mb-0.5">
                       Traffic protected by
                     </span>
                     <FilterDropdown
@@ -177,10 +177,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
                 <Bar label="HNDL (confidentiality)" value={a.hndl} cls="bg-status-warning/70" />
               </div>
               {a.todayGaps.map((g) => (
-                <p
-                  key={g}
-                  className="text-[11px] text-muted-foreground mt-2 flex items-start gap-1"
-                >
+                <p key={g} className="type-small text-muted-foreground mt-2 flex items-start gap-1">
                   <Info size={12} className="shrink-0 mt-0.5" />
                   {GAP_TEXT[g]}
                 </p>
@@ -256,7 +253,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
               size="sm"
               aria-pressed={pathFilter === f.id}
               onClick={() => setPathFilter(f.id)}
-              className={`h-auto text-[11px] rounded-full px-2.5 py-1 ${
+              className={`h-auto type-small rounded-full px-2.5 py-1 ${
                 pathFilter === f.id
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:text-foreground'
@@ -281,16 +278,16 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
                 <span className="font-bold text-foreground">
                   {zoneName(c.from)} ↔ {zoneName(c.to)}
                 </span>
-                <span className={`text-[10px] rounded px-1.5 py-0.5 ${PATH_TAG[c.path]}`}>
+                <span className={`type-small rounded px-1.5 py-0.5 ${PATH_TAG[c.path]}`}>
                   {ATTACK_PATHS.find((x) => x.id === c.path)!.short} ·{' '}
                   {ATTACK_PATHS.find((x) => x.id === c.path)!.label}
                 </span>
                 {c.bypass && (
-                  <span className="text-[10px] rounded px-1.5 py-0.5 bg-status-error/10 text-status-error inline-flex items-center gap-1">
+                  <span className="type-small rounded px-1.5 py-0.5 bg-status-error/10 text-status-error inline-flex items-center gap-1">
                     <Ban size={10} aria-hidden="true" /> DMZ bypass — should not exist
                   </span>
                 )}
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <span className="type-code font-mono text-muted-foreground">
                   endpoint priorities {zonePriority(c.from)} / {zonePriority(c.to)}
                 </span>
               </div>

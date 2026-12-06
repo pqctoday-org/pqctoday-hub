@@ -68,7 +68,7 @@ export const PostureKPIDesigner: React.FC = () => {
             {AUDIENCE_LABELS[a]}
           </Button>
         ))}
-        <span className="text-[11px] text-muted-foreground ml-2">
+        <span className="type-small text-muted-foreground ml-2">
           ({filteredByAudience.length} KPIs suggested for {AUDIENCE_LABELS[audience]})
         </span>
       </div>
@@ -99,8 +99,8 @@ export const PostureKPIDesigner: React.FC = () => {
                     />
                     <div className="flex-1">
                       <div className="font-bold text-foreground">{k.name}</div>
-                      <div className="text-[10px] text-muted-foreground">{k.description}</div>
-                      <div className="text-[10px] text-muted-foreground italic mt-0.5">
+                      <div className="type-small text-muted-foreground">{k.description}</div>
+                      <div className="type-small text-muted-foreground italic mt-0.5">
                         Example: {k.example}
                       </div>
                     </div>
@@ -116,7 +116,7 @@ export const PostureKPIDesigner: React.FC = () => {
         <div className="flex justify-between items-center mb-3">
           <div>
             <div className="font-bold text-foreground">CPM Posture Dashboard — Preview</div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               All {selectedForPreview.length} selected KPIs retained · Emphasis:{' '}
               {AUDIENCE_LABELS[audience]}
             </div>
@@ -133,7 +133,7 @@ export const PostureKPIDesigner: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {selectedForPreview.map((k) => (
               <div key={k.id} className="bg-muted/40 rounded-lg p-3 border border-border">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                <div className="type-eyebrow text-muted-foreground">
                   {PILLARS.find((p) => p.id === k.pillar)?.label}
                 </div>
                 <div className="text-xs font-bold text-foreground mt-1">{k.name}</div>

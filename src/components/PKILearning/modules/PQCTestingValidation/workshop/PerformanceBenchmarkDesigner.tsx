@@ -285,7 +285,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
               <div key={alg}>
                 <div className={`text-xl font-bold tabular-nums ${info.color}`}>{pct}%</div>
                 <div className="text-muted-foreground">{info.label}</div>
-                <div className="text-muted-foreground text-[10px]">of classical</div>
+                <div className="text-muted-foreground type-small">of classical</div>
               </div>
             )
           })}
@@ -417,11 +417,11 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 <div key={kpi.label} className="p-2 rounded bg-muted/50">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-xs font-medium text-foreground">{kpi.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{kpi.unit}</span>
+                    <span className="type-small text-muted-foreground">{kpi.unit}</span>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-warning w-14 shrink-0">
+                      <span className="type-small text-status-warning w-14 shrink-0">
                         Classical
                       </span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
@@ -432,12 +432,12 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedClassical, kpi.unit)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-info w-14 shrink-0">Hybrid</span>
+                      <span className="type-small text-status-info w-14 shrink-0">Hybrid</span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
                         <div
                           className="h-full bg-status-info transition-all duration-500"
@@ -446,7 +446,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedHybrid, kpi.unit)}
                       </span>
                     </div>
@@ -483,11 +483,11 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 <div key={kpi.label} className="p-2 rounded bg-muted/50">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-xs font-medium text-foreground">{kpi.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{kpi.unit}</span>
+                    <span className="type-small text-muted-foreground">{kpi.unit}</span>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-warning w-14 shrink-0">
+                      <span className="type-small text-status-warning w-14 shrink-0">
                         Classical
                       </span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
@@ -498,12 +498,12 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedClassical, kpi.unit)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-info w-14 shrink-0">Hybrid</span>
+                      <span className="type-small text-status-info w-14 shrink-0">Hybrid</span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
                         <div
                           className="h-full bg-status-info transition-all duration-500"
@@ -512,7 +512,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedHybrid, kpi.unit)}
                       </span>
                     </div>

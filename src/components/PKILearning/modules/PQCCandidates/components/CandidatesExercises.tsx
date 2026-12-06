@@ -102,16 +102,14 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <h3 className="type-block-title">{s.title}</h3>
             <span
-              className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${s.badgeColor}`}
+              className={`type-small uppercase font-bold px-2 py-0.5 rounded border ${s.badgeColor}`}
             >
               {s.badge}
             </span>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">{s.description}</p>
           <div className="rounded-md border border-border bg-card/50 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              What to observe
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">What to observe</div>
             <p className="text-xs text-foreground/80 leading-relaxed">{s.observe}</p>
           </div>
           <div className="flex justify-end">

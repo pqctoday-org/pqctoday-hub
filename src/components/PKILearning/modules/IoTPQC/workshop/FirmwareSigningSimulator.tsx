@@ -285,7 +285,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
               }`}
             >
               <div className="text-sm font-bold text-foreground">{d.name}</div>
-              <div className="text-[10px] text-muted-foreground mt-1">
+              <div className="type-small text-muted-foreground mt-1">
                 {d.firmwareKB.toLocaleString('en-US')} KiB image · {d.link}
               </div>
             </Button>
@@ -311,11 +311,11 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
                 }`}
               >
                 <div className="text-sm font-bold text-foreground">{info.name}</div>
-                <div className="text-[10px] text-muted-foreground mt-1">
+                <div className="type-small text-muted-foreground mt-1">
                   Sig {info.outputBytes.toLocaleString('en-US')} B · key{' '}
                   {info.publicKeyBytes.toLocaleString('en-US')} B
                 </div>
-                <div className="text-[10px] mt-0.5">
+                <div className="type-small mt-0.5">
                   <span
                     className={
                       a.execution === 'size-only' ? 'text-muted-foreground' : 'text-success'
@@ -330,12 +330,12 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
           })}
         </div>
         {fa.cnsa2 === 'allowed' ? (
-          <p className="text-[11px] text-success mt-3">
+          <p className="type-small text-success mt-3">
             CNSA 2.0: accepted for national-security-system firmware signing (ML-DSA-87, or LMS/XMSS
             per NIST SP 800-208).
           </p>
         ) : (
-          <p className="text-[11px] text-warning mt-3">
+          <p className="type-small text-warning mt-3">
             CNSA 2.0: not accepted for national-security-system firmware — CNSA 2.0 allows only
             ML-DSA-87 or LMS/XMSS. Fine for commercial devices that follow FIPS 204 or other
             profiles.
@@ -387,7 +387,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
                 2. JSON manifest bytes used by this sample
               </div>
               <pre
-                className="bg-muted/50 rounded p-2 border border-border font-mono text-[10px] overflow-x-auto"
+                className="bg-muted/50 rounded p-2 border border-border font-mono type-code overflow-x-auto"
                 // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
                 tabIndex={0}
                 aria-label="Scrollable code"
@@ -459,7 +459,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
               sketch. No COSE Sig_structure or SUIT encoding is built by this demonstration.
             </p>
             <pre
-              className="bg-muted/50 rounded p-2 border border-border font-mono text-[10px] overflow-x-auto"
+              className="bg-muted/50 rounded p-2 border border-border font-mono type-code overflow-x-auto"
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
               tabIndex={0}
               aria-label="Scrollable code"
@@ -498,7 +498,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
             <div className="font-mono font-bold">{firmwareSeconds.toFixed(0)} s</div>
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           At {device.downlinkKbps.toLocaleString('en-US')} kbit/s ({device.linkSource}). The public
           key is provisioned once as the device&apos;s trust anchor, so only the signature travels
           with each update. The image dominates.
@@ -510,7 +510,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
         <div className="text-sm font-bold text-foreground mb-1">
           Verification cost on the device (fastest build of each)
         </div>
-        <p className="text-[10px] text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Benchmarks on Arm Cortex-M4, time at {MODEL_MCU_HZ / 1e6} MHz; varies by implementation.
         </p>
         <div className="space-y-1">
@@ -527,7 +527,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           LMS is not the fastest verifier: FN-DSA-512, ECDSA and the speed-optimised ML-DSA-44 and
           ML-DSA-65 all verify in fewer cycles. LMS&apos;s strengths are the 60 B key, hash-only
           security assumptions and a tiny verifier stack.
@@ -539,7 +539,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
         label="Firmware signing known-answer tests"
         authorityNote="NIST FIPS 204 · IETF RFC 8554 Appendix F"
       />
-      <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+      <div className="type-small text-muted-foreground flex items-center gap-1">
         <ShieldCheck size={12} /> The HSS rows run the RFC&apos;s own public key, message and
         signature through the same CKM_HSS verifier this step signs with, and also check that a
         one-bit-flipped signature is refused.

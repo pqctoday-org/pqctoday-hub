@@ -150,7 +150,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                     className="h-full bg-primary rounded-full transition-all duration-500 flex items-center justify-end pr-2"
                     style={{ width: `${(algorithmData.classicalBits / maxBits) * 100}%` }}
                   >
-                    <span className="text-[10px] font-bold text-primary-foreground">
+                    <span className="type-small font-bold text-primary-foreground">
                       {algorithmData.classicalBits}-bit
                     </span>
                   </div>
@@ -171,7 +171,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                       className={`h-full ${getBarColor(algorithmData.status)} rounded-full transition-all duration-500 flex items-center justify-end pr-2`}
                       style={{ width: `${(algorithmData.quantumBits / maxBits) * 100}%` }}
                     >
-                      <span className="text-[10px] font-bold text-primary-foreground">
+                      <span className="type-small font-bold text-primary-foreground">
                         {algorithmData.quantumBits}-bit
                       </span>
                     </div>
@@ -231,7 +231,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
               algorithmData.quantumAttack === 'shor' &&
               algorithmData.estimatedQubits !== null &&
               algorithmData.estimatedQubits <= 1200 && (
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Qubit estimate revised per{' '}
                   <a
                     href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"

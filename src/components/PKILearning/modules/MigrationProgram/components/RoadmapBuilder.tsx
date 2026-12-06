@@ -752,7 +752,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {deadlineGroups.map(([source, group]) => (
                 <div key={source}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                  <p className="type-eyebrow text-muted-foreground mb-1">
                     {source} ({group.length})
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -773,7 +773,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                           ]
                             .filter(Boolean)
                             .join(' · ')}
-                          className={`h-auto rounded px-2 py-0.5 text-[11px] border font-normal ${
+                          className={`h-auto rounded px-2 py-0.5 type-small border font-normal ${
                             on
                               ? 'bg-primary/15 border-primary/40 text-primary'
                               : 'bg-background border-border text-muted-foreground'
@@ -856,7 +856,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                           : 'outline'
                       }
                       size="sm"
-                      className="h-7 px-2 text-[10px] shrink-0"
+                      className="h-7 px-2 type-small shrink-0"
                       onClick={() => toggleMyProduct(row.gatewayProductId)}
                       title={
                         myProductIdsBookmarked.includes(row.gatewayProductId)

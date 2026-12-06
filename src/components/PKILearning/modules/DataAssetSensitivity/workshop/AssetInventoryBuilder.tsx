@@ -34,7 +34,7 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   if (!config) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
+      className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
     >
       {tier === 'critical' && <ShieldAlert size={10} />}
       {tier === 'high' && <Shield size={10} />}
@@ -164,12 +164,12 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             className="w-full accent-primary"
             aria-label="Assumed CRQC arrival year"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between type-small text-muted-foreground">
             <span>2028 (earlier)</span>
             <span>2034 (module default)</span>
             <span>2042 (later)</span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Drag to explore how CRQC timing moves each asset&apos;s HNDL threshold year. The HNDL
             Risk Year column updates live for each asset.
           </p>
@@ -298,7 +298,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             <legend className="text-xs text-muted-foreground mb-1">
               Applicable laws and standards
             </legend>
-            <p id="asset-flags-help" className="text-[10px] text-muted-foreground mb-2">
+            <p id="asset-flags-help" className="type-small text-muted-foreground mb-2">
               Tick the laws and standards you have confirmed apply to this asset. An asset with none
               ticked is scored without a legal mandate.
             </p>

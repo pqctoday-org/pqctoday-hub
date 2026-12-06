@@ -537,14 +537,14 @@ export const HybridCertFormats: React.FC = () => {
             </a>
           </div>
           {fmt.oids.map((oid, i) => (
-            <div key={i} className="font-mono text-[10px] text-muted-foreground">
+            <div key={i} className="font-mono type-code text-muted-foreground">
               OID: {oid}
             </div>
           ))}
         </div>
 
         {/* ASN.1 Structure Diagram */}
-        <div className="font-mono text-[10px] bg-background p-3 rounded border border-border">
+        <div className="font-mono type-code bg-background p-3 rounded border border-border">
           {fmt.structureLines.map((line, i) => (
             <div
               key={i}
@@ -613,10 +613,10 @@ export const HybridCertFormats: React.FC = () => {
                   . The certificates can be downloaded for separate testing in a compatible
                   verifier.
                 </p>
-                <p className="text-[10px] leading-relaxed text-muted-foreground">
+                <p className="type-small leading-relaxed text-muted-foreground">
                   {compositeChoice.useWhen}
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   <span className="font-mono">{compositeChoice.profile.label}</span> — PH{' '}
                   {compositeChoice.profile.preHash}, traditional{' '}
                   {compositeChoice.profile.classical.kind === 'ed25519'
@@ -637,7 +637,7 @@ export const HybridCertFormats: React.FC = () => {
                     aria-label="Composite signing way"
                   >
                     <div>
-                      <div className="text-[10px] text-muted-foreground mb-1">
+                      <div className="type-small text-muted-foreground mb-1">
                         Before 3.3 (standard, today)
                       </div>
                       <Button
@@ -652,7 +652,7 @@ export const HybridCertFormats: React.FC = () => {
                       </Button>
                     </div>
                     <div>
-                      <div className="text-[10px] text-muted-foreground mb-1">
+                      <div className="type-small text-muted-foreground mb-1">
                         After 3.3 (working draft)
                       </div>
                       <Button
@@ -667,7 +667,7 @@ export const HybridCertFormats: React.FC = () => {
                       </Button>
                     </div>
                   </div>
-                  <p className="text-[10px] leading-relaxed text-muted-foreground">
+                  <p className="type-small leading-relaxed text-muted-foreground">
                     {compositeSigning === 'one-call'
                       ? 'One combined key object holds both halves. The HSM is handed the certificate bytes and does everything the Before 3.3 way does by hand: it builds M\u2032, signs the ML-DSA half with its context and the traditional half, and returns both signatures. The PKCS#11 v3.3 draft is unpublished; an engine without CKM_COMP_SIG answers "Not in this engine yet".'
                       : 'Two separate keys. The browser builds M\u2032 (prefix, label, context, hash), then asks the HSM to sign it twice, once per key, and joins the two signatures. This uses only PKCS#11 v3.2 calls and shows exactly how the composite binding is made.'}
@@ -715,7 +715,7 @@ export const HybridCertFormats: React.FC = () => {
             </span>
           )}
           {result?.error && (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               {fmt.id === 'pure-pqc' &&
                 'Requires ML-DSA-65 key pairs in the HSM for the workshop CA and the end entity (C_GenerateKeyPair + C_Sign).'}
               {fmt.id === 'pure-pqc-slh' &&
@@ -772,7 +772,7 @@ export const HybridCertFormats: React.FC = () => {
               {(fmt.id === 'composite' || fmt.id === 'composite-kem') && (
                 <div
                   data-testid="stock-openssl-note"
-                  className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2 text-[11px] text-muted-foreground"
+                  className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2 type-small text-muted-foreground"
                 >
                   <Info size={14} className="mt-0.5 shrink-0 text-warning" />
                   <span>
@@ -811,7 +811,7 @@ export const HybridCertFormats: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-foreground">{cert.label}</span>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${certBadgeClass}`}
+                        className={`type-small px-1.5 py-0.5 rounded border font-bold ${certBadgeClass}`}
                       >
                         {cert.role === 'ca'
                           ? 'Issuer CA'
@@ -825,7 +825,7 @@ export const HybridCertFormats: React.FC = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleView(viewKey, 'parsed')}
-                        className={`text-[10px] h-7 px-2 ${
+                        className={`type-small h-7 px-2 ${
                           currentView === 'parsed'
                             ? 'bg-primary/20 text-primary border border-primary/50'
                             : 'text-muted-foreground border border-border hover:border-primary/30'
@@ -837,7 +837,7 @@ export const HybridCertFormats: React.FC = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleView(viewKey, 'pem')}
-                        className={`text-[10px] h-7 px-2 ${
+                        className={`type-small h-7 px-2 ${
                           currentView === 'pem'
                             ? 'bg-primary/20 text-primary border border-primary/50'
                             : 'text-muted-foreground border border-border hover:border-primary/30'
@@ -859,7 +859,7 @@ export const HybridCertFormats: React.FC = () => {
                                 copyKey
                               )
                             }
-                            className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto"
+                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30 ml-auto"
                           >
                             {isCopied ? (
                               <Check size={11} className="text-success" />
@@ -879,7 +879,7 @@ export const HybridCertFormats: React.FC = () => {
                                   : `${fmt.id}-${certIdx}-${cert.role}-parsed.txt`
                               )
                             }
-                            className="text-[10px] h-7 px-2 text-muted-foreground border border-border hover:border-primary/30"
+                            className="type-small h-7 px-2 text-muted-foreground border border-border hover:border-primary/30"
                           >
                             <Download size={11} />
                           </Button>
@@ -887,7 +887,7 @@ export const HybridCertFormats: React.FC = () => {
                       )}
                     </div>
                     {currentView && (
-                      <pre className="text-[10px] bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
+                      <pre className="type-code bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
                         {currentView === 'parsed' ? cert.parsed.trim() : cert.pem.trim()}
                       </pre>
                     )}
@@ -900,7 +900,7 @@ export const HybridCertFormats: React.FC = () => {
 
         {/* Educational note */}
         <div className="bg-muted/30 rounded-lg p-3 border border-border">
-          <p className="text-[10px] text-muted-foreground">{fmt.educationalNote}</p>
+          <p className="type-small text-muted-foreground">{fmt.educationalNote}</p>
         </div>
       </div>
     )
@@ -1074,7 +1074,7 @@ export const HybridCertFormats: React.FC = () => {
                   <tr className="border-b border-border/50">
                     <td className="p-2 text-muted-foreground">Standard</td>
                     {comparisonFormats.map((fmt) => (
-                      <td key={fmt.id} className="p-2 text-center font-mono text-[10px] break-all">
+                      <td key={fmt.id} className="p-2 text-center font-mono type-code break-all">
                         {fmt.standard}
                       </td>
                     ))}
@@ -1136,7 +1136,7 @@ export const HybridCertFormats: React.FC = () => {
                       return (
                         <td key={fmt.id} className="p-2 text-center">
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${cls}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold ${cls}`}
                           >
                             {fmt.status}
                           </span>

@@ -134,7 +134,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
               >
                 <div className="min-w-0">
                   <p className="text-sm text-foreground">{p.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     declares {fixed.has(p.id) ? EXCHANGE_MANIFEST_VERSION : p.declaredVersion}
                     {own.length ? '' : ' · complete'}
                   </p>

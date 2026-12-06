@@ -794,7 +794,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                 suffix="%"
                 formatEnd={(v) => `${v}%`}
               />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
                 organization size (Figures 6 and 7 of the report). The tiers sit close together
                 because IRIS 2025's finding is that they have converged: small-firm risk has more
@@ -945,7 +945,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                     Per-product model (your count)
                   </div>
                   <div className="type-stat">{formatCurrency(crossCheck.scenarioCost)}</div>
-                  <div className="text-[11px] text-muted-foreground mt-1 font-mono">
+                  <div className="type-code text-muted-foreground mt-1 font-mono">
                     {formatCurrency(assumptions.costPerProduct)} ×{' '}
                     {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products
                   </div>
@@ -955,7 +955,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                     Assessment-derived estimate
                   </div>
                   <div className="type-stat">{formatCurrency(crossCheck.assessmentCost)}</div>
-                  <div className="text-[11px] text-muted-foreground mt-1">
+                  <div className="type-small text-muted-foreground mt-1">
                     Count selects scale band {crossCheck.estate.bandLabel} (
                     {crossCheck.estate.details.sysScale}×).
                   </div>

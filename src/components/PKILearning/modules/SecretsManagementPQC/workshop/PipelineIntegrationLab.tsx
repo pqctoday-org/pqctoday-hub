@@ -141,7 +141,7 @@ export const PipelineIntegrationLab: React.FC = () => {
                 ) : (
                   <AlertCircle size={12} className="text-status-warning shrink-0 mt-0.5" />
                 )}
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small text-muted-foreground">
                   <strong className="text-foreground">{label}:</strong> {status}
                 </div>
               </div>

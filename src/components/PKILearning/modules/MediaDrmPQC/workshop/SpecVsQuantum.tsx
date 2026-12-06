@@ -51,7 +51,7 @@ export const SpecVsQuantum = () => {
         </h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Public-key mechanisms this lesson draws from it
             </p>
             {e.publicKey.length > 0 ? (
@@ -65,7 +65,7 @@ export const SpecVsQuantum = () => {
             )}
           </div>
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Symmetric and hash primitives drawn from it
             </p>
             <ul className="mt-1 list-disc pl-5 text-sm text-foreground space-y-1">

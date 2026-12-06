@@ -20,7 +20,7 @@ export const PlainEnglishRail: React.FC<PlainEnglishRailProps> = ({ bullets, ena
       aria-label="What just happened in plain English"
       className="lg:w-[280px] lg:shrink-0 glass-panel border border-border rounded-xl p-3 text-xs"
     >
-      <div className="flex items-center gap-1.5 mb-2 text-muted-foreground uppercase tracking-wider font-semibold text-[10px]">
+      <div className="type-eyebrow flex items-center gap-1.5 mb-2 text-muted-foreground">
         <Lightbulb size={12} className="text-primary" />
         What just happened
       </div>

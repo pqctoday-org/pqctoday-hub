@@ -226,7 +226,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                               {item.label}
                             </span>
                             <span
-                              className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_STYLES[item.priority]}`}
+                              className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_STYLES[item.priority]}`}
                             >
                               {item.priority}
                             </span>

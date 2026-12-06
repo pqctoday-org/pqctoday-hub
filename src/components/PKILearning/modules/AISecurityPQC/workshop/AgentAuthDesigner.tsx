@@ -63,7 +63,7 @@ export const AgentAuthDesigner: React.FC = () => {
         />
         <div className="flex items-start gap-3">
           <span
-            className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
+            className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
           >
             {AGENT_TYPE_LABELS[agentProfile.type]}
           </span>
@@ -115,7 +115,7 @@ export const AgentAuthDesigner: React.FC = () => {
               <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info text-sm font-medium">
                 {link.to}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border ml-auto">
+              <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border ml-auto">
                 {CREDENTIAL_TYPE_LABELS[link.credentialType]}
               </span>
             </div>

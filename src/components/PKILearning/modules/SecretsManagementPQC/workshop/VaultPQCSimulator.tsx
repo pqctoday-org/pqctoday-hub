@@ -57,7 +57,7 @@ const SizeBar: React.FC<SizeBarProps> = ({ label, value, max, colorClass }) => {
   const pct = Math.max(4, Math.round((value / max) * 100))
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between type-small text-muted-foreground">
         <span>{label}</span>
         <span className="font-mono font-bold text-foreground">{value.toLocaleString()} B</span>
       </div>
@@ -119,9 +119,7 @@ export const VaultPQCSimulator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Classical */}
         <div className="bg-status-error/5 rounded-lg p-5 border border-status-error/20">
-          <div className="text-[10px] font-bold text-status-error mb-3 uppercase tracking-wide">
-            Classical
-          </div>
+          <div className="type-eyebrow text-status-error mb-3">Classical</div>
           <div className="text-xl font-mono font-bold text-foreground mb-2">
             {scenario.classicalMechanism}
           </div>
@@ -160,9 +158,7 @@ export const VaultPQCSimulator: React.FC = () => {
 
         {/* PQC */}
         <div className="bg-primary/5 rounded-lg p-5 border border-primary/20">
-          <div className="text-[10px] font-bold text-primary mb-3 uppercase tracking-wide">
-            Post-Quantum
-          </div>
+          <div className="type-eyebrow text-primary mb-3">Post-Quantum</div>
           <div className="text-xl font-mono font-bold text-foreground mb-2">
             {scenario.pqcMechanism.split('(')[0].trim()}
           </div>
@@ -263,7 +259,7 @@ export const VaultPQCSimulator: React.FC = () => {
           {upgradedAlgo ? (
             <>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <span className="type-small px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
                   CHANGE
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -283,7 +279,7 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <span className="type-small px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
                   CHANGE
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -293,7 +289,7 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold shrink-0">
+                <span className="type-small px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold shrink-0">
                   BREAKING
                 </span>
                 <div className="text-xs text-muted-foreground">
@@ -306,7 +302,7 @@ export const VaultPQCSimulator: React.FC = () => {
             </>
           ) : (
             <div className="flex items-start gap-3">
-              <span className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 font-bold shrink-0">
+              <span className="type-small px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 font-bold shrink-0">
                 NO CHANGE
               </span>
               <div className="text-xs text-muted-foreground">
@@ -316,7 +312,7 @@ export const VaultPQCSimulator: React.FC = () => {
             </div>
           )}
           <div className="flex items-start gap-3">
-            <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
+            <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
               REQUIRED
             </span>
             <div className="text-xs text-muted-foreground">

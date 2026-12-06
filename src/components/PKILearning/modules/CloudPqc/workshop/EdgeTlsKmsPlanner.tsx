@@ -49,7 +49,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
               >
                 <div className="space-y-0.5">
                   <div className="font-semibold text-sm">{mode.title}</div>
-                  <div className="text-[11px] opacity-80">{mode.layer}</div>
+                  <div className="type-small opacity-80">{mode.layer}</div>
                 </div>
               </Button>
             )
@@ -91,7 +91,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
             <Terminal size={13} className="text-primary" />
             <span>Sample Staging Telemetry</span>
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[11px] text-foreground/90 bg-background/60 p-2.5 rounded border border-border/60">
+          <pre className="overflow-x-auto whitespace-pre-wrap font-mono type-code text-foreground/90 bg-background/60 p-2.5 rounded border border-border/60">
             {activeFailure.sampleTelemetry}
           </pre>
         </div>
@@ -150,7 +150,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
                     <span className="font-bold text-foreground">
                       Phase {phase.phase}: {phase.title}
                     </span>
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                    <span className="type-small px-2 py-0.5 rounded bg-muted text-muted-foreground">
                       {phase.ownerRoles}
                     </span>
                   </div>

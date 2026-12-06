@@ -289,7 +289,7 @@ export const PKILearningView: React.FC = () => {
             />
           )}
           {showSidebar && (
-            <p className="text-[11px] text-muted-foreground text-center mt-4">
+            <p className="type-small text-muted-foreground text-center mt-4">
               Learning module content can be inaccurate. Please double-check its information. Report
               inaccuracies in{' '}
               <a

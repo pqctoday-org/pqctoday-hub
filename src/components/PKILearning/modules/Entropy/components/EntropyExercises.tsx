@@ -211,7 +211,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
                     <Icon size={18} className="text-primary shrink-0" />
                     <h3 className="type-block-title">{exercise.title}</h3>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                     >
                       {exercise.badge}
                     </span>

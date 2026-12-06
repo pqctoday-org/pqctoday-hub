@@ -111,7 +111,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
               }`}
             >
               <span className="text-sm font-medium text-foreground">{m.name}</span>
-              <span className="text-[10px] font-mono text-muted-foreground">{m.ref}</span>
+              <span className="type-code font-mono text-muted-foreground">{m.ref}</span>
             </Button>
           ))}
         </div>
@@ -161,7 +161,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
             onChange={(e) => setRamKB(Number(e.target.value))}
             className="w-full accent-primary"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between type-small text-muted-foreground">
             <span>Class 1 ≈ 10 KiB</span>
             <span>Class 2 ≈ 50 KiB</span>
             <span>Class 3 ≈ 100 KiB</span>
@@ -175,7 +175,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
               style={{ width: `${Math.min(ramPct, 100)}%` }}
             />
           </div>
-          <div className="text-[10px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Holding the received chain uses {ramPct.toFixed(0)}% of {ramKB} KiB (a verifier that
             streams certificates needs less).
           </div>
@@ -189,7 +189,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
         </div>
       </div>
 
-      <p className="text-[10px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Model estimate: ≈300 B of X.509 structure per certificate (≈140 B for C509) plus the exact
         key and signature sizes; real certificates vary with names and extensions. For a deep dive
         on MTC see the{' '}
@@ -229,7 +229,7 @@ function Level({
         Certificate:{' '}
         <span className="font-mono text-foreground">{size.toLocaleString('en-US')} B</span>
       </div>
-      <div className="text-[10px] text-muted-foreground">{note}</div>
+      <div className="type-small text-muted-foreground">{note}</div>
     </div>
   )
 }

@@ -336,11 +336,11 @@ export const KmsRotationPlanner: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className="text-xs font-bold text-foreground">{cat.label}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     ({cat.count} sample entries)
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px]">
+                <div className="flex items-center gap-2 type-small">
                   <span className="text-destructive">
                     {cat.currentAlgorithm}: {cat.currentSize.toLocaleString()} B each
                   </span>
@@ -418,7 +418,7 @@ export const KmsRotationPlanner: React.FC = () => {
                   <span className="text-sm font-bold text-foreground">{provider.name}</span>
                   {status && (
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                     >
                       {status.label}
                     </span>
@@ -426,11 +426,11 @@ export const KmsRotationPlanner: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="text-[10px] font-bold text-foreground mb-1">Auto-Rotation</div>
+                    <div className="type-small font-bold text-foreground mb-1">Auto-Rotation</div>
                     <p className="text-xs text-muted-foreground">{provider.rotationFeature}</p>
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-foreground mb-1">PQC Capability</div>
+                    <div className="type-small font-bold text-foreground mb-1">PQC Capability</div>
                     <p className="text-xs text-muted-foreground">{provider.pqcCapability}</p>
                   </div>
                 </div>
@@ -439,7 +439,7 @@ export const KmsRotationPlanner: React.FC = () => {
                     {fullProvider.pqcAlgorithms.kem.map((a) => (
                       <span
                         key={a.name}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
+                        className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
                       >
                         {a.name}
                       </span>
@@ -447,7 +447,7 @@ export const KmsRotationPlanner: React.FC = () => {
                     {fullProvider.pqcAlgorithms.sign.map((a) => (
                       <span
                         key={a.name}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20"
+                        className="type-small px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20"
                       >
                         {a.name}
                       </span>
@@ -489,7 +489,7 @@ export const KmsRotationPlanner: React.FC = () => {
               </span>
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-bold text-foreground">{deadline.framework}</div>
-                <p className="text-[10px] text-muted-foreground">{deadline.requirement}</p>
+                <p className="type-small text-muted-foreground">{deadline.requirement}</p>
               </div>
             </div>
           ))}
@@ -521,7 +521,7 @@ export const KmsRotationPlanner: React.FC = () => {
                       {policy.applicableTo.map((algo) => (
                         <span
                           key={algo}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                          className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
                         >
                           {algo}
                         </span>

@@ -132,8 +132,8 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
               }`}
             >
               <div className="type-stat text-current">{summaryStats[year]}</div>
-              <div className="text-[10px]">{year}</div>
-              <div className="text-[9px] opacity-75">
+              <div className="type-small">{year}</div>
+              <div className="type-small opacity-75">
                 pillar{summaryStats[year] !== 1 ? 's' : ''}
               </div>
             </div>
@@ -159,15 +159,15 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <span className="text-sm font-bold text-foreground">{layer.name}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                        <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                           {layer.pillar} Pillar
                         </span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${riskStyle.badge}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${riskStyle.badge}`}
                         >
                           {riskStyle.label} Risk
                         </span>
-                        <span className={`text-[10px] font-medium ${complexityStyle}`}>
+                        <span className={`type-small font-medium ${complexityStyle}`}>
                           {layer.migrationComplexity.charAt(0).toUpperCase() +
                             layer.migrationComplexity.slice(1)}{' '}
                           complexity
@@ -179,16 +179,16 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                      <div className="text-[10px] font-bold text-status-error mb-1">
+                      <div className="type-small font-bold text-status-error mb-1">
                         Current Crypto (Vulnerable)
                       </div>
-                      <code className="text-[10px] text-muted-foreground font-mono">
+                      <code className="type-code text-muted-foreground font-mono">
                         {layer.currentCrypto}
                       </code>
                     </div>
                     <div className="bg-muted/50 rounded-lg p-3 border border-primary/20">
-                      <div className="text-[10px] font-bold text-primary mb-1">PQC Approach</div>
-                      <p className="text-[10px] text-muted-foreground">{layer.pqcApproach}</p>
+                      <div className="type-small font-bold text-primary mb-1">PQC Approach</div>
+                      <p className="type-small text-muted-foreground">{layer.pqcApproach}</p>
                     </div>
                   </div>
                 </div>
@@ -207,7 +207,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
                     noContainer
                   />
                   <div
-                    className={`text-[10px] px-2 py-1 rounded border text-center font-bold ${yearColor}`}
+                    className={`type-small px-2 py-1 rounded border text-center font-bold ${yearColor}`}
                   >
                     {selectedYear}
                   </div>
@@ -262,9 +262,9 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
                       <div className="flex items-center gap-2 mb-1">
                         <CheckCircle2 size={12} aria-hidden="true" />
                         <span className="text-xs font-bold">{layer.name}</span>
-                        <span className="text-[10px] opacity-75">({layer.pillar} Pillar)</span>
+                        <span className="type-small opacity-75">({layer.pillar} Pillar)</span>
                       </div>
-                      <p className="text-[10px] opacity-80 ml-5">{layer.pqcApproach}</p>
+                      <p className="type-small opacity-80 ml-5">{layer.pqcApproach}</p>
                     </div>
                   ))}
                 </div>
@@ -275,7 +275,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
           {/* Key Principles */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-2">Design Principles</div>
-            <ul className="text-[10px] text-muted-foreground space-y-1">
+            <ul className="type-small text-muted-foreground space-y-1">
               <li>
                 &bull; Prioritize pillars with Critical/High risk and long migration lead times
               </li>

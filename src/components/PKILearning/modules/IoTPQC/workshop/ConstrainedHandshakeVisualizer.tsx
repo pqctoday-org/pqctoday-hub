@@ -145,7 +145,7 @@ export const ConstrainedHandshakeVisualizer: React.FC<{ initial?: HandshakeConfi
               </p>
             </div>
           )}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Model estimate with no stated error band, not a packet capture. Datagrams use the IPv6
             minimum MTU (1,280 B); radio frames assume 6LoWPAN header compression and ~
             {IEEE802154_PAYLOAD} B of payload per IEEE 802.15.4 frame (draft-ietf-iotops-7228bis,
@@ -200,7 +200,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
             warn={!ctSeg.fits}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Mesh Protocol 1.1 also adds certificate-based provisioning: the device&apos;s X.509
           certificate is read from provisioning records rather than trusted from an OOB value. With
           a PQC certificate those records grow by the key and signature sizes below. A practical PQC
@@ -235,7 +235,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
             note={`≈ ${matterMessages} IPv6-MTU message${matterMessages === 1 ? '' : 's'}; the PAA is not sent`}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Certificate sizes use the module&apos;s X.509 model (≈300 B of structure + subject key +
           issuer signature). Model estimate.
         </p>
@@ -292,11 +292,11 @@ function FlowPanel({
   return (
     <div className="glass-panel p-4">
       <div className="text-sm font-bold text-foreground">{title}</div>
-      <div className="text-[10px] text-muted-foreground mb-3">{subtitle}</div>
+      <div className="type-small text-muted-foreground mb-3">{subtitle}</div>
       <div className="space-y-2">
         {result.messages.map((m, i) => (
           <div key={`${m.label}-${i}`}>
-            <div className="flex justify-between text-[10px] mb-0.5">
+            <div className="flex justify-between type-small mb-0.5">
               <span className="text-muted-foreground">
                 {m.from === 'client' ? 'Device → server' : 'Server → device'} — {m.label}
               </span>
@@ -337,9 +337,9 @@ function Stat({
     <div
       className={`rounded-lg p-3 border ${warn ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-muted/50'}`}
     >
-      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="type-small text-muted-foreground">{label}</div>
       <div className="text-sm font-bold font-mono text-foreground">{value}</div>
-      {note && <div className="text-[10px] text-muted-foreground">{note}</div>}
+      {note && <div className="type-small text-muted-foreground">{note}</div>}
     </div>
   )
 }

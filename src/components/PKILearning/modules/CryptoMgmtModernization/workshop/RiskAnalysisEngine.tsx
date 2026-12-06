@@ -290,11 +290,11 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
                 <span className="text-xs text-muted-foreground font-mono">{asset.version}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${RISK_STYLES[asset.riskLevel].badge}`}
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold uppercase ${RISK_STYLES[asset.riskLevel].badge}`}
                 >
                   {RISK_STYLES[asset.riskLevel].label} · score {asset.riskScore}
                 </span>
-                <span className="text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5">
+                <span className="type-small text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   {asset.type}
                 </span>
               </div>
@@ -305,7 +305,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
               {asset.factors.map((f) => (
                 <span
                   key={f}
-                  className="text-[10px] bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
+                  className="type-small bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
                 >
                   {f}
                 </span>

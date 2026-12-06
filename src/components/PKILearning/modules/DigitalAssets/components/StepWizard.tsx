@@ -277,7 +277,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
                     >
                       {tab}
                       {isCanonical && (
-                        <span className="ml-1.5 text-[9px] font-mono uppercase tracking-wider text-primary border border-primary/40 rounded px-1 py-[1px]">
+                        <span className="type-chip ml-1.5 font-mono text-primary border border-primary/40 rounded px-1 py-[1px]">
                           canonical
                         </span>
                       )}
@@ -300,7 +300,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
                     {explainerOpen && (
                       <div
                         role="tooltip"
-                        className="absolute right-0 top-full mt-1 z-20 w-64 p-2 rounded-md border border-border bg-background shadow-lg text-[11px] leading-relaxed text-foreground/90"
+                        className="absolute right-0 top-full mt-1 z-20 w-64 p-2 rounded-md border border-border bg-background shadow-lg type-small leading-relaxed text-foreground/90"
                       >
                         {tabExplainer}
                       </div>

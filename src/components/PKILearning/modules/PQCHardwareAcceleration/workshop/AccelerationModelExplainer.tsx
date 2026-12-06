@@ -102,9 +102,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
             const style = FIT_STYLE[model.fit[f.key]]
             return (
               <div key={f.key} className={`rounded-md border p-2 text-center ${style.cls}`}>
-                <div className="text-[10px] uppercase tracking-wider font-bold opacity-80">
-                  {f.label}
-                </div>
+                <div className="type-eyebrow opacity-80">{f.label}</div>
                 <div className="text-sm font-bold">{style.label}</div>
               </div>
             )
@@ -115,9 +113,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         {(model.id === 'npu' || model.id === 'fpga') && <KernelFitExamples />}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Examples
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Examples</div>
             <p className="text-xs text-foreground/85 leading-snug">{model.examples}</p>
           </div>
           <div
@@ -125,7 +121,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
               model.ourEvidence ? 'border-primary/30 bg-primary/5' : 'border-border bg-muted/30'
             }`}
           >
-            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold mb-1">
+            <div className="type-eyebrow flex items-center gap-1.5 mb-1">
               {model.ourEvidence ? (
                 <>
                   <FlaskConical size={12} className="text-primary" />

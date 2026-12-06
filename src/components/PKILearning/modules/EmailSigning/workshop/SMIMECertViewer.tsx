@@ -65,10 +65,10 @@ export const SMIMECertViewer: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-primary" />
                     <span className="font-bold text-foreground text-sm">{ext.name}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">({ext.oid})</span>
+                    <span className="font-mono type-code text-muted-foreground">({ext.oid})</span>
                   </div>
                   {ext.critical && (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                    <span className="type-small px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
                       CRITICAL
                     </span>
                   )}
@@ -76,14 +76,12 @@ export const SMIMECertViewer: React.FC = () => {
                 <p className="text-xs text-muted-foreground mb-2">{ext.description}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="bg-muted/50 rounded p-2 border border-border">
-                    <div className="text-[10px] font-bold text-primary mb-1">For Signing</div>
-                    <p className="text-[10px] font-mono text-foreground/80">{ext.signingValue}</p>
+                    <div className="type-small font-bold text-primary mb-1">For Signing</div>
+                    <p className="type-code font-mono text-foreground/80">{ext.signingValue}</p>
                   </div>
                   <div className="bg-muted/50 rounded p-2 border border-border">
-                    <div className="text-[10px] font-bold text-secondary mb-1">For Encryption</div>
-                    <p className="text-[10px] font-mono text-foreground/80">
-                      {ext.encryptionValue}
-                    </p>
+                    <div className="type-small font-bold text-secondary mb-1">For Encryption</div>
+                    <p className="type-code font-mono text-foreground/80">{ext.encryptionValue}</p>
                   </div>
                 </div>
               </div>

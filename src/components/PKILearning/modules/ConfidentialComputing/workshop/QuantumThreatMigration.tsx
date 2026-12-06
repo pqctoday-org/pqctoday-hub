@@ -161,7 +161,7 @@ export const QuantumThreatMigration: React.FC = () => {
 
         {/* Sort buttons */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-[10px] text-muted-foreground">Sort by:</span>
+          <span className="type-small text-muted-foreground">Sort by:</span>
           {(
             [
               { key: 'severity', label: 'Severity' },
@@ -222,14 +222,14 @@ export const QuantumThreatMigration: React.FC = () => {
                       <td className="p-2 text-xs text-muted-foreground hidden sm:table-cell">
                         {vector.component}
                       </td>
-                      <td className="p-2 text-[10px] text-muted-foreground hidden md:table-cell font-mono">
+                      <td className="p-2 type-code text-muted-foreground hidden md:table-cell font-mono">
                         {vector.currentCrypto.length > 50
                           ? vector.currentCrypto.slice(0, 50) + '...'
                           : vector.currentCrypto}
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
+                          className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
                         >
                           {vector.severity}
                         </span>
@@ -246,7 +246,7 @@ export const QuantumThreatMigration: React.FC = () => {
                           <span className="text-xs text-muted-foreground">--</span>
                         )}
                       </td>
-                      <td className="p-2 text-[10px] text-muted-foreground hidden lg:table-cell">
+                      <td className="p-2 type-small text-muted-foreground hidden lg:table-cell">
                         {vector.pqcSolution.length > 60
                           ? vector.pqcSolution.slice(0, 60) + '...'
                           : vector.pqcSolution}
@@ -266,26 +266,26 @@ export const QuantumThreatMigration: React.FC = () => {
                         <td colSpan={8} className="p-3 bg-muted/20">
                           <div className="space-y-2">
                             <div>
-                              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                              <div className="type-eyebrow text-muted-foreground mb-0.5">
                                 Vulnerability
                               </div>
                               <p className="text-xs text-foreground">{vector.vulnerability}</p>
                             </div>
                             <div>
-                              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                              <div className="type-eyebrow text-muted-foreground mb-0.5">
                                 PQC Solution
                               </div>
                               <p className="text-xs text-foreground">{vector.pqcSolution}</p>
                             </div>
                             <div className="flex flex-wrap gap-3">
                               <div>
-                                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                                <div className="type-eyebrow text-muted-foreground mb-0.5">
                                   Vendor Timeline
                                 </div>
                                 <p className="text-xs text-foreground">{vector.vendorTimeline}</p>
                               </div>
                               <div>
-                                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+                                <div className="type-eyebrow text-muted-foreground mb-0.5">
                                   Migration Effort
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -325,8 +325,8 @@ export const QuantumThreatMigration: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 min-h-[280px]">
             {/* Top-left: Migrate Now (high severity, low effort) */}
             <div className="bg-status-error/10 border-r border-b border-border p-3 relative">
-              <span className="text-[10px] font-bold text-status-error">Migrate Now</span>
-              <p className="text-[9px] text-muted-foreground">High severity, low effort</p>
+              <span className="type-small font-bold text-status-error">Migrate Now</span>
+              <p className="type-small text-muted-foreground">High severity, low effort</p>
               {QUANTUM_THREAT_VECTORS.filter(
                 (v) => SEVERITY_RANK[v.severity] >= 3 && v.migrationEffort <= 3
               ).map((v) => (
@@ -335,7 +335,7 @@ export const QuantumThreatMigration: React.FC = () => {
                   className="mt-1.5 inline-flex items-center gap-1 bg-background/80 rounded px-1.5 py-0.5 border border-border mr-1"
                 >
                   <div className="w-2 h-2 rounded-full bg-status-error" />
-                  <span className="text-[9px] text-foreground font-medium">
+                  <span className="type-small text-foreground font-medium">
                     {v.name.split(' ').slice(0, 3).join(' ')}
                   </span>
                 </div>
@@ -344,8 +344,8 @@ export const QuantumThreatMigration: React.FC = () => {
 
             {/* Top-right: Plan Carefully (high severity, high effort) */}
             <div className="bg-status-warning/10 border-b border-border p-3 relative">
-              <span className="text-[10px] font-bold text-status-warning">Plan Carefully</span>
-              <p className="text-[9px] text-muted-foreground">High severity, high effort</p>
+              <span className="type-small font-bold text-status-warning">Plan Carefully</span>
+              <p className="type-small text-muted-foreground">High severity, high effort</p>
               {QUANTUM_THREAT_VECTORS.filter(
                 (v) => SEVERITY_RANK[v.severity] >= 3 && v.migrationEffort > 3
               ).map((v) => (
@@ -354,7 +354,7 @@ export const QuantumThreatMigration: React.FC = () => {
                   className="mt-1.5 inline-flex items-center gap-1 bg-background/80 rounded px-1.5 py-0.5 border border-border mr-1"
                 >
                   <div className="w-2 h-2 rounded-full bg-status-warning" />
-                  <span className="text-[9px] text-foreground font-medium">
+                  <span className="type-small text-foreground font-medium">
                     {v.name.split(' ').slice(0, 3).join(' ')}
                   </span>
                 </div>
@@ -363,8 +363,8 @@ export const QuantumThreatMigration: React.FC = () => {
 
             {/* Bottom-left: Schedule (low severity, low effort) */}
             <div className="bg-muted/30 border-r border-border p-3 relative">
-              <span className="text-[10px] font-bold text-muted-foreground">Schedule</span>
-              <p className="text-[9px] text-muted-foreground">Low severity, low effort</p>
+              <span className="type-small font-bold text-muted-foreground">Schedule</span>
+              <p className="type-small text-muted-foreground">Low severity, low effort</p>
               {QUANTUM_THREAT_VECTORS.filter(
                 (v) => SEVERITY_RANK[v.severity] < 3 && v.migrationEffort <= 3
               ).map((v) => (
@@ -373,7 +373,7 @@ export const QuantumThreatMigration: React.FC = () => {
                   className="mt-1.5 inline-flex items-center gap-1 bg-background/80 rounded px-1.5 py-0.5 border border-border mr-1"
                 >
                   <div className="w-2 h-2 rounded-full bg-primary" />
-                  <span className="text-[9px] text-foreground font-medium">
+                  <span className="type-small text-foreground font-medium">
                     {v.name.split(' ').slice(0, 3).join(' ')}
                   </span>
                 </div>
@@ -382,8 +382,8 @@ export const QuantumThreatMigration: React.FC = () => {
 
             {/* Bottom-right: Monitor (low severity, high effort) */}
             <div className="bg-muted/30 p-3 relative">
-              <span className="text-[10px] font-bold text-muted-foreground">Monitor</span>
-              <p className="text-[9px] text-muted-foreground">Low severity, high effort</p>
+              <span className="type-small font-bold text-muted-foreground">Monitor</span>
+              <p className="type-small text-muted-foreground">Low severity, high effort</p>
               {QUANTUM_THREAT_VECTORS.filter(
                 (v) => SEVERITY_RANK[v.severity] < 3 && v.migrationEffort > 3
               ).map((v) => (
@@ -392,7 +392,7 @@ export const QuantumThreatMigration: React.FC = () => {
                   className="mt-1.5 inline-flex items-center gap-1 bg-background/80 rounded px-1.5 py-0.5 border border-border mr-1"
                 >
                   <div className="w-2 h-2 rounded-full bg-muted-foreground" />
-                  <span className="text-[9px] text-foreground font-medium">
+                  <span className="type-small text-foreground font-medium">
                     {v.name.split(' ').slice(0, 3).join(' ')}
                   </span>
                 </div>
@@ -401,10 +401,10 @@ export const QuantumThreatMigration: React.FC = () => {
           </div>
 
           {/* Axis labels */}
-          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] text-muted-foreground pointer-events-none">
+          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 type-small text-muted-foreground pointer-events-none">
             Migration Effort →
           </div>
-          <div className="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] text-muted-foreground pointer-events-none">
+          <div className="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 type-small text-muted-foreground pointer-events-none">
             Severity →
           </div>
         </div>
@@ -413,7 +413,7 @@ export const QuantumThreatMigration: React.FC = () => {
       {/* ── Vendor PQC Timeline ───────────────────────────────────── */}
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground">Vendor PQC Timeline (assumed)</div>
-        <p className="text-[11px] text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           The years below are this module&apos;s own planning assumptions for the exercise. They are
           not vendor commitments; no Intel, Arm, AMD or AWS date is published in the sources this
           module holds.
@@ -423,7 +423,7 @@ export const QuantumThreatMigration: React.FC = () => {
           <div className="flex items-center pl-20 pr-2">
             {Array.from({ length: TIMELINE_SPAN + 1 }, (_, i) => (
               <div key={i} className="flex-1 text-center">
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <span className="type-code font-mono text-muted-foreground">
                   {TIMELINE_START + i}
                 </span>
               </div>
@@ -466,7 +466,7 @@ export const QuantumThreatMigration: React.FC = () => {
                   )}
                   {/* Label */}
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-[9px] font-medium text-foreground">
+                    <span className="type-small font-medium text-foreground">
                       {readyYear ? `Assumed ~${readyYear}` : 'TBD'}
                     </span>
                   </div>
@@ -479,11 +479,11 @@ export const QuantumThreatMigration: React.FC = () => {
           <div className="flex items-center gap-4 pl-20 mt-1">
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 rounded bg-status-warning/30 border border-status-warning/50" />
-              <span className="text-[10px] text-muted-foreground">Planning window</span>
+              <span className="type-small text-muted-foreground">Planning window</span>
             </div>
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 rounded bg-status-success/30 border border-status-success/50" />
-              <span className="text-[10px] text-muted-foreground">Assumed ready year</span>
+              <span className="type-small text-muted-foreground">Assumed ready year</span>
             </div>
           </div>
         </div>
@@ -525,28 +525,28 @@ export const QuantumThreatMigration: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat text-status-error">{stats.criticalCount}</div>
-            <div className="text-[10px] text-muted-foreground">Critical Vulnerabilities</div>
+            <div className="type-small text-muted-foreground">Critical Vulnerabilities</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat text-status-warning">{stats.immediateCount}</div>
-            <div className="text-[10px] text-muted-foreground">Need Immediate Migration</div>
+            <div className="type-small text-muted-foreground">Need Immediate Migration</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat">{stats.avgEffort}/5</div>
-            <div className="text-[10px] text-muted-foreground">Avg Migration Effort</div>
+            <div className="type-small text-muted-foreground">Avg Migration Effort</div>
           </div>
           <div className="text-center p-2 bg-muted/30 rounded-lg border border-border">
             <div className="type-stat text-primary">#1</div>
-            <div className="text-[10px] text-muted-foreground">First Action</div>
+            <div className="type-small text-muted-foreground">First Action</div>
           </div>
         </div>
         {stats.firstAction && (
           <div className="mt-3 bg-muted/20 rounded-lg p-3 border border-border">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
+            <div className="type-eyebrow text-muted-foreground mb-0.5">
               Recommended First Action
             </div>
             <p className="text-xs text-foreground font-medium">{stats.firstAction.name}</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">
+            <p className="type-small text-muted-foreground mt-0.5">
               {stats.firstAction.pqcSolution}
             </p>
           </div>

@@ -40,9 +40,7 @@ export const ResearcherTaxonomyFilter = ({
   return (
     <section aria-label="Researcher: browse modules by algorithm or standard" className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Browse by
-        </span>
+        <span className="type-eyebrow text-muted-foreground">Browse by</span>
         <Button
           variant={open === 'algorithm' ? 'gradient' : 'outline'}
           size="sm"
@@ -52,7 +50,7 @@ export const ResearcherTaxonomyFilter = ({
         >
           Algorithm
           {selection.algorithm && (
-            <span className="ml-1.5 text-[10px] opacity-80">· {selection.algorithm}</span>
+            <span className="ml-1.5 type-small opacity-80">· {selection.algorithm}</span>
           )}
         </Button>
         <Button
@@ -64,7 +62,7 @@ export const ResearcherTaxonomyFilter = ({
         >
           Standard
           {selection.standard && (
-            <span className="ml-1.5 text-[10px] opacity-80">· {selection.standard}</span>
+            <span className="ml-1.5 type-small opacity-80">· {selection.standard}</span>
           )}
         </Button>
         {activeLabel && (
@@ -100,7 +98,7 @@ export const ResearcherTaxonomyFilter = ({
                 aria-selected={isSelected}
                 onClick={() => setAlgorithm(isSelected ? null : alg)}
                 className={clsx(
-                  'text-[11px] h-6 px-2 rounded-full border',
+                  'type-small h-6 px-2 rounded-full border',
                   isSelected
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:text-foreground'
@@ -130,7 +128,7 @@ export const ResearcherTaxonomyFilter = ({
                 aria-selected={isSelected}
                 onClick={() => setStandard(isSelected ? null : std)}
                 className={clsx(
-                  'text-[11px] h-6 px-2 rounded-full border',
+                  'type-small h-6 px-2 rounded-full border',
                   isSelected
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:text-foreground'

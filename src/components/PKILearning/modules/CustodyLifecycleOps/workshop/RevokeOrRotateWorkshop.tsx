@@ -68,7 +68,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
               className="h-auto p-2.5 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{entry.label}</span>
-              <span className="text-[10px] opacity-80">{entry.category}</span>
+              <span className="type-small opacity-80">{entry.category}</span>
             </Button>
           ))}
         </div>
@@ -76,7 +76,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
 
       <div className="glass-panel p-5 space-y-4">
         <div>
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30 mb-1">
+          <span className="inline-block type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30 mb-1">
             {item.category}
           </span>
           <h4 className="type-block-title">{item.label}</h4>

@@ -116,7 +116,7 @@ export const FpgaLimitsLab: React.FC = () => {
                 <span className="text-xs font-mono text-muted-foreground">KV260: {r.total}</span>
               </div>
               <p className="text-xs text-foreground/80 leading-relaxed mt-1">{r.plain}</p>
-              <p className="text-[11px] text-primary leading-relaxed mt-1">Ours: {r.ours}</p>
+              <p className="type-small text-primary leading-relaxed mt-1">Ours: {r.ours}</p>
             </div>
           ))}
         </div>
@@ -140,7 +140,7 @@ export const FpgaLimitsLab: React.FC = () => {
                 </div>
                 {b.bram !== undefined && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground w-16 shrink-0">
+                    <span className="type-small text-muted-foreground w-16 shrink-0">
                       block RAM
                     </span>
                     <div className="h-2 flex-1 bg-muted/40 rounded-sm overflow-hidden">
@@ -149,12 +149,12 @@ export const FpgaLimitsLab: React.FC = () => {
                         style={{ width: `${(b.bram / FPGA_DEVICE.bramTiles) * 100}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                    <span className="type-code font-mono text-muted-foreground shrink-0">
                       {b.bram}/{FPGA_DEVICE.bramTiles}
                     </span>
                   </div>
                 )}
-                <p className="text-[11px] text-muted-foreground">{b.note}</p>
+                <p className="type-small text-muted-foreground">{b.note}</p>
               </div>
             )
           })}
@@ -168,7 +168,7 @@ export const FpgaLimitsLab: React.FC = () => {
             <div className="h-3 bg-muted/40 rounded-sm overflow-hidden relative">
               <div className="h-full bg-destructive/60" style={{ width: '100%' }} />
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Doesn’t fit. One lane cost {FPGA_LANE_COST.earlyLaneLuts} LUT at first and{' '}
               {FPGA_LANE_COST.redesignedLaneLuts} after a redesign — yet the Keccak round itself is
               only {FPGA_LANE_COST.keccakRoundLuts}. Most of each lane is plumbing: buffers,
@@ -225,7 +225,7 @@ export const FpgaLimitsLab: React.FC = () => {
           />
           <div className="space-y-1.5 pt-2">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-24 shrink-0">clock period</span>
+              <span className="type-small text-muted-foreground w-24 shrink-0">clock period</span>
               <div className="h-4 flex-1 bg-muted/40 rounded-sm overflow-hidden">
                 <div
                   className="h-full bg-primary/60"
@@ -234,7 +234,7 @@ export const FpgaLimitsLab: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-24 shrink-0">critical path</span>
+              <span className="type-small text-muted-foreground w-24 shrink-0">critical path</span>
               <div className="h-4 flex-1 bg-muted/40 rounded-sm overflow-hidden relative">
                 <div
                   className="h-full bg-warning/60"
@@ -297,7 +297,7 @@ export const FpgaLimitsLab: React.FC = () => {
               ))}
             </tbody>
           </table>
-          <p className="text-[11px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             {FPGA_TIMING.note} Two more limits: the clock generator only offers certain frequencies
             (asking for 150 MHz gave 142.857 MHz), and the throughput you get is lanes × clock ÷
             cycles per operation — so doubling lanes only helps if the clock does not fall and the
@@ -361,7 +361,7 @@ export const FpgaLimitsLab: React.FC = () => {
               </div>
             </div>
           ))}
-          <p className="text-[11px] text-muted-foreground">{FPGA_MLDSA.note}</p>
+          <p className="type-small text-muted-foreground">{FPGA_MLDSA.note}</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-md border border-border bg-card/40 p-3">
@@ -373,7 +373,7 @@ export const FpgaLimitsLab: React.FC = () => {
                 <li key={s}>{s}</li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               The fabric could sign ~2.5× faster than we can feed it. The limit is on the ARM side —
               Amdahl’s law: speeding up part of a job can never beat the part you left alone.
             </p>
@@ -383,7 +383,7 @@ export const FpgaLimitsLab: React.FC = () => {
               An earlier try — offload only the NTT step (per rejection attempt):
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-2 type-small">
                 <span className="w-12 shrink-0">CPU</span>
                 <div
                   className="h-3 bg-muted-foreground/40 rounded-sm"
@@ -391,7 +391,7 @@ export const FpgaLimitsLab: React.FC = () => {
                 />
                 <span className="font-mono">{FPGA_MLDSA.nttOnly.cpuPerAttemptMs} ms</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-2 type-small">
                 <span className="w-12 shrink-0">FPGA</span>
                 <div className="flex">
                   <div
@@ -407,12 +407,12 @@ export const FpgaLimitsLab: React.FC = () => {
                 </div>
                 <span className="font-mono">{FPGA_MLDSA.nttOnly.fpgaPerAttemptMs} ms</span>
               </div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 green = fabric compute ({FPGA_MLDSA.nttOnly.fpgaCoreMs} ms) · amber = conversion,
                 DMA and cache sync ({FPGA_MLDSA.nttOnly.hostOverheadMs} ms)
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               {FPGA_MLDSA.nttOnly.note} Result: {FPGA_MLDSA.nttOnly.fpgaSignPerSec} sign/s with the
               FPGA vs {FPGA_MLDSA.nttOnly.armOnlySignPerSec} on ARM alone — slower.
             </p>
@@ -455,14 +455,14 @@ export const FpgaLimitsLab: React.FC = () => {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] text-muted-foreground w-44 shrink-0 text-right">
+                  <span className="type-small text-muted-foreground w-44 shrink-0 text-right">
                     {c.group} · {c.memory} · {c.kind}
                   </span>
                 </div>
               </div>
             )
           })}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Bars are to scale against the whole chip ({FPGA_DEVICE.luts.toLocaleString()} LUTs).
             “Routed” = the real placed-and-wired cost; “HLS estimate” = the synthesis tool’s
             estimate before placement. Blue: building block · green: whole operation · amber:
@@ -490,7 +490,7 @@ export const FpgaLimitsLab: React.FC = () => {
             >
               <div className="text-sm font-bold text-foreground">{o.title}</div>
               <p className="text-xs text-foreground/85 leading-relaxed">{o.plain}</p>
-              <p className="text-[11px] text-primary leading-relaxed">Ours: {o.ours}</p>
+              <p className="type-small text-primary leading-relaxed">Ours: {o.ours}</p>
             </div>
           ))}
         </div>
@@ -603,7 +603,7 @@ export const FpgaLimitsLab: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{m.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                  className={`type-small px-1.5 py-0.5 rounded font-bold ${
                     m.status === 'tested'
                       ? 'bg-success/15 text-status-success'
                       : 'bg-muted text-muted-foreground'
@@ -613,16 +613,14 @@ export const FpgaLimitsLab: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-foreground/85 leading-relaxed">{m.plain}</p>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">{m.ours}</p>
+              <p className="type-small text-muted-foreground leading-relaxed">{m.ours}</p>
             </div>
           ))}
         </div>
         <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
-          <div className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
-            Published, not measured by us
-          </div>
+          <div className="type-eyebrow text-muted-foreground">Published, not measured by us</div>
           <p className="text-xs text-foreground/85 leading-relaxed">{CITED_FACTS.dfx}</p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Source:{' '}
             {(['kriaDfx', 'kriaAppsFw'] as const).map((k, i) => (
               <React.Fragment key={k}>
@@ -673,12 +671,10 @@ export const FpgaLimitsLab: React.FC = () => {
             </table>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1.5">
-            <div className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
-              Published, not measured by us
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Published, not measured by us</div>
             <p className="text-xs text-foreground/85">{MULTI_ACCEL_FACTS.principle}</p>
             <p className="text-xs text-foreground/85">{MULTI_ACCEL_FACTS.security}</p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Sources:{' '}
               {(['zynqSecureBit', 'zhaoSuh'] as const).map((k, i) => (
                 <React.Fragment key={k}>

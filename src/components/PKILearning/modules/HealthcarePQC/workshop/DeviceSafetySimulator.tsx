@@ -138,25 +138,19 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
         {/* Communication */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Communication
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Communication</span>
           <p className="text-sm text-foreground">{device.protocolLabel}</p>
         </div>
 
         {/* Current Crypto */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Current Crypto
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Current Crypto</span>
           <p className="text-sm text-foreground">{device.currentCrypto}</p>
         </div>
 
         {/* Firmware Update */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Firmware Updates
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Firmware Updates</span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${FIRMWARE_UPDATE_STYLES[device.firmwareUpdateMethod]}`}
           >
@@ -169,9 +163,7 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
       <div className="mt-4 pt-4 border-t border-border">
         <div className="flex items-center gap-2 mb-3">
           <Cpu size={14} className="text-primary" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Hardware Specifications
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Hardware Specifications</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/30 rounded-lg p-3 text-center">
@@ -250,16 +242,12 @@ const AttackScenarioCard: React.FC<{
       {isExpanded && (
         <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
           <div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Attack Description
-            </span>
+            <span className="type-eyebrow text-muted-foreground">Attack Description</span>
             <p className="text-sm text-foreground mt-1">{scenario.attackDescription}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Quantum Mechanism
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Quantum Mechanism</span>
               <p className="text-sm text-foreground mt-1">
                 {scenario.quantumMechanism === 'Shor'
                   ? "Shor's algorithm — breaks public-key cryptography (RSA, ECDH, ECDSA) in polynomial time"
@@ -267,18 +255,14 @@ const AttackScenarioCard: React.FC<{
               </p>
             </div>
             <div>
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Current Defense
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Current Defense</span>
               <p className="text-sm text-foreground mt-1">{scenario.currentDefense}</p>
             </div>
           </div>
 
           {/* Visual severity bar */}
           <div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Severity
-            </span>
+            <span className="type-eyebrow text-muted-foreground">Severity</span>
             <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${

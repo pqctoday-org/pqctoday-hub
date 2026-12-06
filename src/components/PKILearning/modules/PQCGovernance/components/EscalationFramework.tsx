@@ -168,9 +168,7 @@ export const EscalationFramework: React.FC = () => {
                   <div className="px-4 pb-4 pt-2 border-t border-border space-y-4">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                          Trigger Examples
-                        </p>
+                        <p className="type-eyebrow text-muted-foreground mb-2">Trigger Examples</p>
                         <ul className="space-y-1">
                           {tier.triggerExamples.map((ex, i) => (
                             <li
@@ -188,17 +186,13 @@ export const EscalationFramework: React.FC = () => {
                       </div>
                       <div className="space-y-3">
                         <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                            Resolution SLA
-                          </p>
+                          <p className="type-eyebrow text-muted-foreground mb-1">Resolution SLA</p>
                           <p className="text-sm font-medium text-foreground">
                             {tier.resolutionTimelineDays} calendar days
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                            Escalates To
-                          </p>
+                          <p className="type-eyebrow text-muted-foreground mb-1">Escalates To</p>
                           <p className="text-sm font-medium text-foreground">
                             {tier.escalatesTo ?? 'Board of Directors (final)'}
                           </p>
@@ -294,7 +288,7 @@ export const EscalationFramework: React.FC = () => {
                           {criterion.label}
                         </span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${
+                          className={`type-small px-1.5 py-0.5 rounded border font-bold uppercase ${
                             criterion.weight === 'high'
                               ? 'bg-status-error/10 text-status-error border-status-error/30'
                               : criterion.weight === 'medium'

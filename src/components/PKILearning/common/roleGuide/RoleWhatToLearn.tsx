@@ -128,7 +128,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-medium text-foreground">{skill.skill}</span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${TARGET_COLORS[skill.targetLevel] || 'text-muted-foreground'}`}
+                            className={`type-small px-1.5 py-0.5 rounded font-medium ${TARGET_COLORS[skill.targetLevel] || 'text-muted-foreground'}`}
                           >
                             Target: {LEVEL_LABELS[skill.targetLevel]}
                           </span>
@@ -163,7 +163,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
                           <Link
                             key={mod.id}
                             to={`/learn/${mod.id}`}
-                            className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                            className="inline-flex items-center gap-1 type-small text-primary hover:underline"
                           >
                             <ArrowRight size={10} />
                             {mod.label}
@@ -200,7 +200,7 @@ export const RoleWhatToLearn: React.FC<Props> = ({ data }) => {
                   <Link
                     key={mod.id}
                     to={`/learn/${mod.id}`}
-                    className="px-2 py-1 text-[11px] rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    className="px-2 py-1 type-small rounded bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                   >
                     {mod.label}
                   </Link>

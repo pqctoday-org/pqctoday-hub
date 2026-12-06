@@ -186,7 +186,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
 
         {/* The current layer */}
         <div className="glass-panel min-w-0 space-y-4 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             Layer {layerIndex + 1} — {layer.title}
           </p>
           <h3 className="type-block-title">{layer.question}</h3>

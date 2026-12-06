@@ -191,14 +191,14 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                         <td className="py-2 px-2 font-bold text-foreground">{v.vendor}</td>
                         <td className="py-2 px-2 text-center">
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${status.className}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold ${status.className}`}
                           >
                             {status.label}
                           </span>
                         </td>
                         <td className="py-2 px-2 text-center">
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${kemStatus.className}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold ${kemStatus.className}`}
                           >
                             {kemStatus.label}
                           </span>
@@ -243,7 +243,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{challenge.title}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                       challenge.severity === 'critical'
                         ? 'bg-destructive/10 text-status-error border-destructive/30'
                         : challenge.severity === 'high'
@@ -256,8 +256,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 </div>
                 <p className="text-xs text-muted-foreground mb-2">{challenge.description}</p>
                 <div className="bg-background/80 rounded px-3 py-2 border border-border">
-                  <div className="text-[10px] font-bold text-primary mb-1">Mitigation</div>
-                  <p className="text-[10px] text-muted-foreground">{challenge.mitigation}</p>
+                  <div className="type-small font-bold text-primary mb-1">Mitigation</div>
+                  <p className="type-small text-muted-foreground">{challenge.mitigation}</p>
                 </div>
               </div>
             ))}
@@ -284,7 +284,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{rule.name}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                       rule.falsePositiveRisk === 'high'
                         ? 'bg-destructive/10 text-status-error border-destructive/30'
                         : rule.falsePositiveRisk === 'medium'
@@ -294,7 +294,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   >
                     FP: {rule.falsePositiveRisk}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {rule.detectionCoverage}% coverage
                   </span>
                 </div>
@@ -340,11 +340,11 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
                   <div>
                     <div className="text-sm font-bold text-foreground">{vendor.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{vendor.product}</div>
+                    <div className="type-small text-muted-foreground">{vendor.product}</div>
                   </div>
                   <div className="flex gap-1 flex-wrap">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                         vendor.pqcReadiness === 'ga'
                           ? 'bg-success/10 text-status-success border-success/30'
                           : vendor.pqcReadiness === 'beta'
@@ -360,7 +360,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                             ? 'None today'
                             : 'Roadmap'}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
+                    <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
                       {vendor.roadmapYear ?? 'Not stated'}
                     </span>
                   </div>
@@ -445,7 +445,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div key={item.component} className={`rounded-lg p-3 border ${item.bg}`}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-foreground">{item.component}</span>
-                    <span className={`text-[10px] font-bold ${item.colorClass}`}>
+                    <span className={`type-small font-bold ${item.colorClass}`}>
                       Priority: {item.priority}
                     </span>
                   </div>

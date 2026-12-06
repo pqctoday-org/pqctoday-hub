@@ -140,9 +140,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
   return (
     <div className={`glass-panel p-4 border-l-4 ${base} ${borderExtra} space-y-1`}>
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-          {ACTOR_LABELS[step.actor]}
-        </span>
+        <span className="type-eyebrow text-muted-foreground">{ACTOR_LABELS[step.actor]}</span>
         {step.isCompromised && <AlertTriangle className="w-3.5 h-3.5 text-status-error" />}
         {step.isBlocked && <CheckCircle2 className="w-3.5 h-3.5 text-status-success" />}
       </div>

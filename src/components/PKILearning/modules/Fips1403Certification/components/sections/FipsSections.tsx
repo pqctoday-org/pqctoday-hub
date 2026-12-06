@@ -126,7 +126,7 @@ const CertLink = ({ cert }: { cert: string }) => (
 )
 
 const AsOf = () => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 type-small font-medium text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
   </span>
 )
@@ -377,7 +377,7 @@ export const FipsWhatItIs = () => (
       {CERT_ANATOMY.map((f) => (
         <div key={f.field} className="rounded-lg border border-border bg-muted/30 p-3">
           <dt className="text-xs font-semibold text-foreground">{f.field}</dt>
-          <dd className="mt-1 font-mono text-[11px] text-foreground/90">{f.value}</dd>
+          <dd className="mt-1 font-mono type-code text-foreground/90">{f.value}</dd>
           <dd className="mt-1 text-xs text-muted-foreground">{f.means}</dd>
         </div>
       ))}

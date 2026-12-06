@@ -481,7 +481,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 }`}
               >
                 <span>{label}</span>
-                <span className="text-[9px] font-normal opacity-60">{sub}</span>
+                <span className="type-small font-normal opacity-60">{sub}</span>
               </Button>
             ))}
           </div>
@@ -532,7 +532,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               >
                 <span>{h}</span>
                 <span
-                  className={`text-[9px] font-normal ${
+                  className={`type-small font-normal ${
                     XMSS_PARAM_SET_APPROVAL[h].approved ? 'opacity-60' : 'text-warning'
                   }`}
                 >
@@ -568,11 +568,11 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   >
                     H{h}
                     {isProductionOnly && (
-                      <span className="ml-1 text-[9px] text-muted-foreground">prod</span>
+                      <span className="ml-1 type-small text-muted-foreground">prod</span>
                     )}
                   </Button>
                   {isProductionOnly && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg text-[10px] text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
                       H{h}: 2^{h} signatures — keygen takes minutes. Production deployments only.
                     </div>
                   )}
@@ -583,7 +583,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
         </div>
 
         {/* Computed summary bar */}
-        <div className="mt-1 pt-3 border-t border-border flex flex-wrap gap-3 text-[10px] font-mono">
+        <div className="mt-1 pt-3 border-t border-border flex flex-wrap gap-3 type-code font-mono">
           <span className="text-secondary font-bold">{selected.name}</span>
           <span className="text-muted-foreground">·</span>
           <span className="text-foreground">{formatSignatureCount(maxSigs)} signatures max</span>
@@ -654,9 +654,9 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               },
             ].map((tile) => (
               <div key={tile.label} className="bg-background rounded p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground mb-1">{tile.label}</div>
+                <div className="type-small text-muted-foreground mb-1">{tile.label}</div>
                 <div className="text-xs font-bold text-foreground mb-1">{tile.value}</div>
-                <div className="text-[10px] text-foreground/70 leading-relaxed">{tile.body}</div>
+                <div className="type-small text-foreground/70 leading-relaxed">{tile.body}</div>
               </div>
             ))}
           </div>
@@ -680,7 +680,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               <div className="space-y-2 overflow-x-auto">
                 {/* Root */}
                 <div className="flex justify-center">
-                  <div className="px-3 py-1.5 rounded bg-secondary/20 text-foreground text-[10px] font-bold border border-secondary/30">
+                  <div className="px-3 py-1.5 rounded bg-secondary/20 text-foreground type-small font-bold border border-secondary/30">
                     Root (PK)
                   </div>
                 </div>
@@ -695,13 +695,13 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                       {Array.from({ length: maxDisplay }, (__, i) => (
                         <div
                           key={i}
-                          className="px-1.5 py-1 rounded bg-muted text-muted-foreground text-[9px] font-medium border border-border"
+                          className="px-1.5 py-1 rounded bg-muted text-muted-foreground type-small font-medium border border-border"
                         >
                           L{level + 1}:{i}
                         </div>
                       ))}
                       {truncated && (
-                        <div className="px-1.5 py-1 text-muted-foreground text-[9px]">
+                        <div className="px-1.5 py-1 text-muted-foreground type-small">
                           ...+{nodesAtLevel - maxDisplay}
                         </div>
                       )}
@@ -714,7 +714,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   {Array.from({ length: Math.min(totalLeaves, 8) }, (_, i) => (
                     <div
                       key={i}
-                      className={`px-1.5 py-1 rounded text-[9px] font-bold border ${
+                      className={`px-1.5 py-1 rounded type-small font-bold border ${
                         i === 0
                           ? 'bg-success/10 text-success border-success/30'
                           : 'bg-muted/50 text-muted-foreground border-border'
@@ -724,7 +724,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                     </div>
                   ))}
                   {totalLeaves > 8 && (
-                    <div className="px-1.5 py-1 text-muted-foreground text-[9px]">
+                    <div className="px-1.5 py-1 text-muted-foreground type-small">
                       ...+{totalLeaves - 8}
                     </div>
                   )}
@@ -734,7 +734,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
               {xmssHeight > 5 && (
                 <div className="mt-3 flex items-start gap-2 bg-secondary/5 rounded p-2 border border-secondary/10">
                   <Info size={12} className="text-secondary shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     Full tree has {xmssHeight} levels with {formatSignatureCount(maxSigs)} leaf
                     nodes.
                   </p>
@@ -778,7 +778,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 continues while WASM blocks the JS main thread */}
             {keygenPhase !== 'idle' && !isMulti && (
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px]">
+                <div className="flex items-center justify-between type-small">
                   <span className={keygenPhase === 'done' ? 'text-success' : 'text-secondary'}>
                     {keygenPhase === 'done'
                       ? `✓ ${formatSignatureCount(maxSigs)} one-time signatures ready`
@@ -973,7 +973,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                 style={{ width: `${Math.min(100, (sigCounter / maxSigs) * 100)}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10px] text-muted-foreground">
+            <div className="flex justify-between type-small text-muted-foreground">
               <span>Used: {sigCounter}</span>
               <span>
                 Remaining: {isExhausted ? 'NONE' : formatSignatureCount(maxSigs - sigCounter)}
@@ -1087,7 +1087,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                         <div
                           role="button"
                           tabIndex={0}
-                          className={`flex items-center gap-2 text-[10px] font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 type-code font-mono px-2 py-1.5 rounded cursor-pointer transition-colors ${
                             isInspecting
                               ? 'bg-secondary/10 border border-secondary/30 text-foreground'
                               : 'bg-background/50 text-muted-foreground hover:bg-muted/60'
@@ -1121,7 +1121,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                           </span>
                         </div>
                         {isInspecting && (
-                          <div className="mt-1 mb-1 p-3 bg-background border border-secondary/20 rounded text-[9px] font-mono space-y-2">
+                          <div className="mt-1 mb-1 p-3 bg-background border border-secondary/20 rounded type-code font-mono space-y-2">
                             <div className="flex gap-3 flex-wrap">
                               <span>
                                 <span className="text-muted-foreground">Size:</span>{' '}
@@ -1172,7 +1172,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                                       className={`px-1.5 py-0.5 rounded border text-center ${s.color}`}
                                     >
                                       <div className="font-bold">{s.label}</div>
-                                      <div className="text-[8px] opacity-70">{s.bytes} B</div>
+                                      <div className="type-small opacity-70">{s.bytes} B</div>
                                     </div>
                                   ))}
                                 </div>
@@ -1189,7 +1189,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                                     e.stopPropagation()
                                     handleCopySig(entry)
                                   }}
-                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors text-[8px]"
+                                  className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors type-small"
                                 >
                                   {copiedKey === entryKey ? (
                                     <>

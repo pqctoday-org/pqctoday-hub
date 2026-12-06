@@ -307,7 +307,7 @@ export const SigstoreFlow: React.FC = () => {
           </div>
 
           {showLogEntry && (
-            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground">
+            <div className="mt-3 bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground">
               <div className="text-muted-foreground mb-2">
                 # rekor-cli get --uuid {logEntry.uuid.slice(0, 16)}...
               </div>
@@ -397,7 +397,7 @@ export const SigstoreFlow: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           The primary impact is on Rekor log storage (each entry grows ~18x). For individual
           developers, the difference is negligible &mdash; signing and verification remain
           sub-second.

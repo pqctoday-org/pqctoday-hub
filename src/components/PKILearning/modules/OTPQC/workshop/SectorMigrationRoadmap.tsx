@@ -143,7 +143,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
               onChange={(e) => set('siteCount', Math.max(1, Number(e.target.value) || 1))}
               className="rounded-lg bg-muted border border-border text-foreground px-3 py-2 text-sm w-full"
             />
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               Site rollout: {siteRolloutMonths(inputs)} months
             </p>
           </div>
@@ -162,7 +162,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
               onChange={(e) => set('planningYear', Number(e.target.value))}
               className="w-full accent-primary"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               An assumption you choose, not a prediction.
             </p>
           </div>
@@ -193,7 +193,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
                 >
                   <div className="w-[120px] sm:w-[190px] shrink-0 text-right pr-2">
                     <p className="text-xs font-bold text-foreground truncate">{p.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="type-small text-muted-foreground">
                       {p.durationMonths} mo · ends {p.finishYear}
                     </p>
                   </div>
@@ -231,7 +231,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
             )
           })}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Red line = end of your CRQC planning year. Tap a phase for details.
         </p>
       </div>
@@ -242,19 +242,19 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Total duration</p>
+            <p className="type-small text-muted-foreground">Total duration</p>
             <p className="type-stat">{summary.totalMonths} months</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Programme ends</p>
+            <p className="type-small text-muted-foreground">Programme ends</p>
             <p className="type-stat">{summary.finishYear}</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signing roots done</p>
+            <p className="type-small text-muted-foreground">Signing roots done</p>
             <p className="type-stat">{summary.signingRootsFinish}</p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Phases after planning year</p>
+            <p className="type-small text-muted-foreground">Phases after planning year</p>
             <p className={`type-stat ${summary.lateCount ? 'text-status-error' : ''}`}>
               {summary.lateCount}
             </p>

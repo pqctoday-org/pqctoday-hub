@@ -287,16 +287,16 @@ export const AttestationFlowDesigner: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <h4 className="type-block-title">{selectedAttType.name}</h4>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold capitalize ${RISK_COLOR[selectedAttType.forgeryUrgency]} border-current/30`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold capitalize ${RISK_COLOR[selectedAttType.forgeryUrgency]} border-current/30`}
                   >
                     {selectedAttType.forgeryUrgency} migration urgency
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {selectedAttType.tpmNative ? 'TPM-native' : 'Software / external'}
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 mb-2">{selectedAttType.description}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 type-small">
                   <div>
                     <span className="text-muted-foreground">Current crypto: </span>
                     <span className="text-foreground">{selectedAttType.currentCrypto}</span>
@@ -328,14 +328,14 @@ export const AttestationFlowDesigner: React.FC = () => {
                   )}
                   <div className={`rounded-lg border p-3 ${FLOW_STATUS_COLOR[step.pqcStatus]}`}>
                     <div className="flex items-start gap-3">
-                      <span className="text-[10px] font-bold w-5 shrink-0 mt-0.5 text-center">
+                      <span className="type-small font-bold w-5 shrink-0 mt-0.5 text-center">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                           <span className="text-xs font-bold text-foreground">{step.actor}</span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border capitalize font-medium ${FLOW_STATUS_COLOR[step.pqcStatus]}`}
+                            className={`type-small px-1.5 py-0.5 rounded border capitalize font-medium ${FLOW_STATUS_COLOR[step.pqcStatus]}`}
                           >
                             {step.pqcStatus === 'quantum-safe'
                               ? 'Quantum-safe'
@@ -347,7 +347,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-xs text-foreground/80">{step.action}</p>
-                        <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+                        <div className="type-code text-muted-foreground mt-0.5 font-mono">
                           {step.crypto}
                         </div>
                       </div>
@@ -362,7 +362,7 @@ export const AttestationFlowDesigner: React.FC = () => {
               {Object.entries(FLOW_STATUS_COLOR).map(([key, cls]) => (
                 <div
                   key={key}
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[10px] font-medium ${cls}`}
+                  className={`flex items-center gap-1.5 px-2 py-1 rounded border type-small font-medium ${cls}`}
                 >
                   <span className="capitalize">
                     {key === 'quantum-safe'
@@ -401,7 +401,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                       Forgery exposure: about {selectedFlow.fieldLifeYears} years in service (module
                       estimate)
                     </div>
-                    <p className="text-[10px] text-foreground/80">
+                    <p className="type-small text-foreground/80">
                       A signature protects no secret, so this is a forgery risk, not harvest now,
                       decrypt later. Once a CRQC exists, whoever holds the public key could derive
                       the private key and produce attestation evidence the verifier accepts. The
@@ -410,7 +410,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                       lifetime.
                     </p>
                     {selectedType === 'remote-tls' && (
-                      <p className="text-[10px] text-foreground/80 mt-1">
+                      <p className="type-small text-foreground/80 mt-1">
                         The TLS key exchange in this flow is different: a recorded session can be
                         decrypted later, so that leg is a true harvest-now-decrypt-later exposure.
                       </p>
@@ -464,7 +464,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                             aria-label="TPM native"
                           />
                         ) : (
-                          <span className="text-muted-foreground text-[10px]">No</span>
+                          <span className="text-muted-foreground type-small">No</span>
                         )}
                       </td>
                     </tr>

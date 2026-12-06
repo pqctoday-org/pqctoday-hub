@@ -95,14 +95,14 @@ export const KeyPolicyReview: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-semibold text-foreground">{meta.label}</span>
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-muted text-foreground">
+                    <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-foreground">
                       {String(currentValue)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">{meta.meaning}</p>
+                  <p className="type-small text-muted-foreground mt-1">{meta.meaning}</p>
                   {checked ? (
                     <p
-                      className={`text-[11px] font-medium mt-1 ${
+                      className={`type-small font-medium mt-1 ${
                         isSafe ? 'text-status-success' : 'text-status-error'
                       }`}
                     >
@@ -111,7 +111,7 @@ export const KeyPolicyReview: React.FC = () => {
                         : 'Risky setting: must be flagged and remediated'}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-primary mt-1">
+                    <p className="type-small text-primary mt-1">
                       {isFlagged ? 'Flagged as risky (click to unflag)' : 'Click to flag if risky'}
                     </p>
                   )}

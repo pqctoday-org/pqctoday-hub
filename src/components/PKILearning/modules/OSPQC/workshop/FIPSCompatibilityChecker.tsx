@@ -275,14 +275,14 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     <td className="py-2 px-2 font-medium text-foreground">{p.os}</td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
                       >
                         {fipsLabel.label}
                       </span>
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                       >
                         {mlKemBadge.icon}
                         {mlKemBadge.label}
@@ -290,7 +290,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                       >
                         {mlDsaBadge.icon}
                         {mlDsaBadge.label}
@@ -348,12 +348,12 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                   >
                     {mlKemBadge.icon} ML-KEM
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                   >
                     {mlDsaBadge.icon} ML-DSA
                   </span>
@@ -369,19 +369,19 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                 <div className="px-4 pb-4 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="bg-muted/30 rounded p-3 border border-border">
-                      <div className="text-[10px] font-bold text-muted-foreground mb-1">
+                      <div className="type-small font-bold text-muted-foreground mb-1">
                         FIPS Certification
                       </div>
                       <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
                     </div>
                     <div className="bg-primary/5 rounded p-3 border border-primary/20">
-                      <div className="text-[10px] font-bold text-primary mb-1">PQC FIPS Target</div>
+                      <div className="type-small font-bold text-primary mb-1">PQC FIPS Target</div>
                       <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
                     </div>
                   </div>
 
                   <div className="bg-muted/30 rounded p-3 border border-border">
-                    <div className="text-[10px] font-bold text-muted-foreground mb-2">
+                    <div className="type-small font-bold text-muted-foreground mb-2">
                       Hybrid FIPS + PQC Strategy
                     </div>
                     <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
@@ -389,7 +389,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
 
                   <p className="text-xs text-muted-foreground">{platform.notes}</p>
 
-                  <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                  <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
                     {platform.commands}
                   </pre>
                 </div>

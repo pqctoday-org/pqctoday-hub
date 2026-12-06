@@ -154,7 +154,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
-    <p className="text-[10px] text-muted-foreground border-t border-border pt-1">
+    <p className="type-small text-muted-foreground border-t border-border pt-1">
       <strong>Limit:</strong> {result.sampleLimit}
     </p>
   </div>

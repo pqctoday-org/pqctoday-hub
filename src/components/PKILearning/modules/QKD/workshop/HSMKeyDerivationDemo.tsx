@@ -683,7 +683,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               <code className="text-xs font-mono text-foreground">
                 K(i) = PRF(KI, [i]₂ ‖ Label ‖ 0x00 ‖ Context ‖ [L]₂)
               </code>
-              <p className="text-[11px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 SP 800-108 Rev. 1 defines three PRF-based KDF modes: <strong>Counter Mode</strong>{' '}
                 (§4.1, demonstrated here), <strong>Feedback Mode</strong> (§4.2, chaining{' '}
                 <code>K(i−1)</code> with an optional IV), and{' '}

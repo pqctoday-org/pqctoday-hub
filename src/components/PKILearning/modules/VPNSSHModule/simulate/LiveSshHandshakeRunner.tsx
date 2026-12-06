@@ -55,25 +55,25 @@ function CompareCell({
   const matches = live !== null && live === spec
   return (
     <div className="rounded border border-border/60 bg-muted/20 p-2.5 space-y-0.5">
-      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className="type-eyebrow text-muted-foreground">{label}</p>
       {spec !== undefined && (
         <p className="text-sm font-mono text-foreground">
           {spec.toLocaleString()} {unit}
-          <span className="text-[10px] text-muted-foreground"> spec</span>
+          <span className="type-small text-muted-foreground"> spec</span>
         </p>
       )}
       {live !== null &&
         (spec === undefined ? (
           <p className="text-sm font-mono text-foreground">
             {live.toLocaleString()} {unit}
-            <span className="text-[10px] text-muted-foreground"> sample</span>
+            <span className="type-small text-muted-foreground"> sample</span>
           </p>
         ) : (
           <p
             className={`text-xs font-mono ${matches ? 'text-status-success' : 'text-status-warning'}`}
           >
             {matches ? '✓' : '≠'} {live.toLocaleString()} {unit}
-            <span className="text-[10px]"> sample</span>
+            <span className="type-small"> sample</span>
           </p>
         ))}
     </div>
@@ -183,7 +183,7 @@ function RunnerInner({ algorithm }: Props) {
           <ShieldCheck className="w-4 h-4 text-primary" />
           <div>
             <h3 className="type-block-title">Modeled SSH operation sample</h3>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="type-small text-muted-foreground mt-0.5">
               Same softhsmv3-driven engine the{' '}
               <Link
                 to="/playground/pqc-ssh-sim"
@@ -247,7 +247,7 @@ function RunnerInner({ algorithm }: Props) {
 
       <SshOperationChecks checks={result?.operation_checks} />
       {result && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] text-muted-foreground">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 type-small text-muted-foreground">
           <div className="rounded border border-border/40 bg-muted/30 p-2">
             <p>keygen: {result.keygen_ms.toFixed(1)} ms</p>
           </div>
@@ -263,7 +263,7 @@ function RunnerInner({ algorithm }: Props) {
         </div>
       )}
 
-      <p className="text-[10px] text-muted-foreground italic">
+      <p className="type-small text-muted-foreground italic">
         Spec sizes from{' '}
         <span className="font-mono text-foreground break-all">
           src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts

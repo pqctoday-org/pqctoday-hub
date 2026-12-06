@@ -600,7 +600,7 @@ export const QuizModule: React.FC = () => {
       body = (
         // px-4 pb-4 pt-4: the same 16 px side gutter the quiz and its results screen use.
         <div className="flex flex-col gap-3 px-4 pb-4 pt-4" data-testid="quiz-length-choice">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             {mobilePoolSize} questions across {mobileTopicCount}{' '}
             {mobileTopicCount === 1 ? 'topic' : 'topics'}.
             {allRoles && ` From all roles, for this quiz only. ${OTHER_ROLES_SCORE_NOTE}`}
@@ -641,8 +641,8 @@ export const QuizModule: React.FC = () => {
     } else {
       body = (
         <div className="mx-4 mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center">
-          <p className="text-[12.5px] font-semibold text-foreground">Nothing to quiz here yet</p>
-          <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small font-semibold text-foreground">Nothing to quiz here yet</p>
+          <p className="type-small leading-relaxed text-muted-foreground">
             Open a checkpoint from a phase in Learn to take its quiz.
           </p>
         </div>

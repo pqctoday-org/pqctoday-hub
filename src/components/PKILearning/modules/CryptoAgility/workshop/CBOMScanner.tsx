@@ -15,19 +15,19 @@ const statusBadge = (status: CBOMEntry['quantumStatus']) => {
   switch (status) {
     case 'vulnerable':
       return (
-        <span className="text-[10px] px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold">
+        <span className="type-small px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold">
           VULNERABLE
         </span>
       )
     case 'safe':
       return (
-        <span className="text-[10px] px-2 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+        <span className="type-small px-2 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
           SAFE
         </span>
       )
     case 'weakened':
       return (
-        <span className="text-[10px] px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+        <span className="type-small px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
           WEAKENED
         </span>
       )
@@ -57,7 +57,7 @@ const EntryCard: React.FC<{ entry: CBOMEntry; pqcToolCount?: number }> = ({
           {statusBadge(entry.quantumStatus)}
         </div>
         <p className="text-xs text-muted-foreground mb-1">{entry.usage}</p>
-        <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-4 type-small text-muted-foreground">
           <span>Location: {entry.location}</span>
           <span>Key: {entry.keySize} bits</span>
         </div>
@@ -67,12 +67,12 @@ const EntryCard: React.FC<{ entry: CBOMEntry; pqcToolCount?: number }> = ({
       <div className="mt-2 p-2 bg-muted/50 rounded border border-border">
         <div className="flex items-start gap-1">
           <Shield size={10} className="text-primary shrink-0 mt-0.5" />
-          <p className="text-[10px] text-primary">{entry.recommendation}</p>
+          <p className="type-small text-primary">{entry.recommendation}</p>
         </div>
         {(pqcToolCount ?? 0) > 0 && (
           <Link
             to={migrateLayerHref(entry.infrastructureLayer)}
-            className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-primary hover:underline"
+            className="mt-1.5 flex items-center gap-1 type-small font-medium text-primary hover:underline"
           >
             <ArrowRight size={10} />
             Browse {pqcToolCount} PQC-capable tools in {entry.infrastructureLayer}
@@ -148,7 +148,7 @@ export const CBOMScanner: React.FC = () => {
             {Math.round(((stats.vulnerable + stats.weakened) / stats.total) * 100)}%
           </div>
           <div className="text-xs text-muted-foreground">At Risk</div>
-          <div className="mt-1 text-[10px] text-muted-foreground">
+          <div className="mt-1 type-small text-muted-foreground">
             {stats.vulnerable + stats.weakened} of {stats.total}: vulnerable or weakened
           </div>
         </div>
@@ -183,12 +183,12 @@ export const CBOMScanner: React.FC = () => {
                   className={isActive ? 'text-primary' : 'text-muted-foreground'}
                 />
                 <span
-                  className={`text-[10px] font-semibold leading-tight ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
+                  className={`type-small font-semibold leading-tight ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
                   {layer.id}
                 </span>
                 <span
-                  className={`text-[10px] font-bold ${
+                  className={`type-small font-bold ${
                     vulnerableCount > 0
                       ? 'text-destructive'
                       : weakenedCount > 0
@@ -206,7 +206,7 @@ export const CBOMScanner: React.FC = () => {
                         ? 'Marked safe'
                         : 'No entries'}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {layerEntries.length} asset{layerEntries.length !== 1 ? 's' : ''}
                 </span>
               </Button>
@@ -310,7 +310,7 @@ export const CBOMScanner: React.FC = () => {
             name, identifier, parameters and security-reference basis when reviewing output from a
             production inventory tool.
           </p>
-          <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono">
+          <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-64 overflow-y-auto font-mono">
             {JSON.stringify(CBOM_CYCLONEDX_SAMPLE, null, 2)}
           </pre>
         </div>
@@ -341,10 +341,8 @@ export const CBOMScanner: React.FC = () => {
               <div key={layer.id}>
                 <div className="flex items-center gap-2 mb-2 pb-1.5 border-b border-border">
                   <IconComponent size={14} className="text-muted-foreground" />
-                  <span className="text-xs font-bold text-foreground uppercase tracking-wide">
-                    {layer.label}
-                  </span>
-                  <span className="ml-auto text-[10px] text-muted-foreground">
+                  <span className="type-eyebrow text-foreground">{layer.label}</span>
+                  <span className="ml-auto type-small text-muted-foreground">
                     <span className="font-medium">
                       {vulnCount} vulnerable, {weakenedCount} weakened, {safeCount} marked safe
                     </span>
@@ -354,7 +352,7 @@ export const CBOMScanner: React.FC = () => {
                   {(pqcCountsByLayer.get(layer.id) ?? 0) > 0 && (
                     <Link
                       to={migrateLayerHref(layer.id)}
-                      className="ml-2 text-[10px] font-medium text-primary hover:underline flex items-center gap-0.5 shrink-0"
+                      className="ml-2 type-small font-medium text-primary hover:underline flex items-center gap-0.5 shrink-0"
                     >
                       {pqcCountsByLayer.get(layer.id)} tools
                       <ArrowRight size={9} />

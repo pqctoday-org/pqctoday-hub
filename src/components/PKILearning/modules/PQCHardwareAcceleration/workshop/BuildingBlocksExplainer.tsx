@@ -564,15 +564,11 @@ export const BuildingBlocksExplainer: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="rounded-md border border-border bg-card/40 p-3">
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-                Used by
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Used by</div>
               <p className="text-xs text-foreground/85 leading-snug">{block.usedBy}</p>
             </div>
             <div className="rounded-md border border-border bg-card/40 p-3">
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-                Accelerated by
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Accelerated by</div>
               <p className="text-xs text-foreground/85 leading-snug">{block.acceleratedBy}</p>
             </div>
           </div>

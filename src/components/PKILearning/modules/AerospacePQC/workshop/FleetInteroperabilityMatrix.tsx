@@ -173,7 +173,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                       return (
                         <td key={colAc.id} className="text-center py-2 px-3">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${INTEROP_COLORS[status]}`}
+                            className={`inline-block px-2 py-0.5 rounded type-small font-bold ${INTEROP_COLORS[status]}`}
                           >
                             {PLANNING_LABELS[status]}
                           </span>
@@ -260,7 +260,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="font-bold text-foreground">{ac.name}</span>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border ${GENERATION_COLORS[ac.generation]}`}
+                  className={`px-2 py-0.5 rounded type-small font-bold border ${GENERATION_COLORS[ac.generation]}`}
                 >
                   {ac.generation}
                 </span>

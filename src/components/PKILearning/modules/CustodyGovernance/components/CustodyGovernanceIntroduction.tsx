@@ -63,7 +63,7 @@ const TakeawaysTable: React.FC<{ rows: readonly ControlRow[] }> = ({ rows }) => 
             <tr key={ctrl.id} className="align-top">
               <td className="p-2.5 font-medium text-foreground">
                 <div>{ctrl.label}</div>
-                <div className="text-[11px] text-muted-foreground">{ctrl.moduleLink}</div>
+                <div className="type-small text-muted-foreground">{ctrl.moduleLink}</div>
               </td>
               <td className="p-2.5 text-muted-foreground">
                 {euCell.notStated ? (
@@ -209,7 +209,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                       </div>
                     </div>
                     <div className="pt-2 border-t border-border/60 space-y-2">
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="type-small text-muted-foreground">
                         Cross-reference: {q.crossRef}
                       </p>
                       {q.sourceClaimId ? <ClaimLine id={q.sourceClaimId} chip={q.number} /> : null}

@@ -256,7 +256,7 @@ const TimelineVisualization: React.FC<{
             style={{ left: `${yearToPercent(crqcArrivalYear)}%` }}
             title={`CRQC Arrival: ${crqcArrivalYear}`}
           >
-            <div className="absolute -top-1 -left-2 px-1 py-0.5 text-[10px] font-bold text-status-error bg-background rounded border border-status-error/50 whitespace-nowrap">
+            <div className="absolute -top-1 -left-2 px-1 py-0.5 type-small font-bold text-status-error bg-background rounded border border-status-error/50 whitespace-nowrap">
               CRQC {crqcArrivalYear}
             </div>
           </div>
@@ -268,7 +268,7 @@ const TimelineVisualization: React.FC<{
         {yearMarkers.map((year) => (
           <div
             key={year}
-            className="absolute text-[10px] text-muted-foreground -translate-x-1/2"
+            className="absolute type-small text-muted-foreground -translate-x-1/2"
             style={{ left: `${yearToPercent(year)}%` }}
           >
             {year}
@@ -406,19 +406,17 @@ const RegulatoryTimeline: React.FC<{
                   <span className="text-xs font-mono font-bold text-primary">
                     {m.year} {m.quarter}
                   </span>
-                  <span
-                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${style.classes}`}
-                  >
+                  <span className={`type-small font-medium px-1.5 py-0.5 rounded ${style.classes}`}>
                     {style.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{m.authority}</span>
+                  <span className="type-small text-muted-foreground">{m.authority}</span>
                   {m.confidence === 'projected' && (
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
+                    <span className="type-small font-medium px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
                       Projected
                     </span>
                   )}
                   {m.confidence === 'in-development' && (
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
+                    <span className="type-small font-medium px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
                       In Development
                     </span>
                   )}
@@ -429,7 +427,7 @@ const RegulatoryTimeline: React.FC<{
                   {m.affectedSystems.map((sys, i) => (
                     <span
                       key={i}
-                      className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
+                      className="type-small px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
                     >
                       {sys}
                     </span>
@@ -480,7 +478,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
         {tier.typicalVendors.map((v, i) => (
           <span
             key={i}
-            className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
+            className="type-small px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
           >
             {v}
           </span>
@@ -492,10 +490,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
       <span className="text-xs text-muted-foreground">Key Types</span>
       <div className="flex flex-wrap gap-1 mt-1">
         {tier.keyTypes.map((k, i) => (
-          <span
-            key={i}
-            className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
-          >
+          <span key={i} className="type-small px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
             {k}
           </span>
         ))}

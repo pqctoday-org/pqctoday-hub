@@ -100,7 +100,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 quantum-vulnerable public-key key establishment whose confidentiality must outlast
                 the quantum threat horizon.
               </p>
-              <div className="text-[11px] text-muted-foreground/80 border-t border-border pt-2">
+              <div className="type-small text-muted-foreground/80 border-t border-border pt-2">
                 <strong>Drives urgency on:</strong> long-lived secrets (trade secrets, M&amp;A,
                 health records, attorney-client) and internet-exposed key exchange.
                 <br />
@@ -124,7 +124,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <strong>longest lead times</strong> (PKI, toolchains, HSMs), so it must start in
                 parallel — not after HNDL.
               </p>
-              <div className="text-[11px] text-muted-foreground/80 border-t border-border pt-2">
+              <div className="type-small text-muted-foreground/80 border-t border-border pt-2">
                 <strong>Drives urgency on:</strong> PKI roots (20+ yr), code- &amp; firmware-signing
                 keys, OT safety certificates, long-validity document signatures.
                 <br />
@@ -329,7 +329,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             ].map((c, i) => (
               <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
-                <p className="text-[11px] text-muted-foreground">{c.d}</p>
+                <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
             ))}
           </div>
@@ -355,7 +355,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             <div className="text-xs font-bold text-foreground mb-2">
               The one published anchor — and how to build your own
             </div>
-            <ul className="text-[11px] text-muted-foreground space-y-1">
+            <ul className="type-small text-muted-foreground space-y-1">
               <li>
                 &bull; The major PQC migration cost figure published by an accountable body is the
                 U.S. federal civilian estimate: <strong>$7.1B for 2025–2035</strong> (OMB, Report to
@@ -375,7 +375,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 across six model families so you can see the spread rather than a single number.
               </li>
             </ul>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Present gross program cost and net <em>incremental</em> cost separately — much of the
               spend is modernization you needed anyway. And state which method produced each figure;
               a board can challenge a method, but it cannot challenge a number from nowhere.
@@ -431,7 +431,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             ].map((c, i) => (
               <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
-                <p className="text-[11px] text-muted-foreground">{c.d}</p>
+                <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
             ))}
           </div>
@@ -457,7 +457,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             <div className="text-xs font-bold text-foreground mb-2">
               Timeline &amp; urgency anchors (one published planning scenario)
             </div>
-            <ul className="text-[11px] text-muted-foreground space-y-1">
+            <ul className="type-small text-muted-foreground space-y-1">
               <li>
                 &bull; Full migration runs <strong>5–7 years (small)</strong>,{' '}
                 <strong>8–12 (medium)</strong>, and <strong>12–15+ (large enterprises)</strong> —
@@ -517,7 +517,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             ].map((b, i) => (
               <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-primary mb-0.5">{b.t}</div>
-                <p className="text-[11px] text-muted-foreground">{b.d}</p>
+                <p className="type-small text-muted-foreground">{b.d}</p>
               </div>
             ))}
           </div>

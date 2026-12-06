@@ -141,7 +141,7 @@ export function SbomGenerationPicker() {
           {scenario.tools.map((t) => (
             <div key={t.name} className="rounded border border-border p-2">
               <span className="text-xs font-medium text-foreground">{t.name}</span>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                 {t.outputNote}{' '}
                 <a
                   href={t.sourceUrl}
@@ -180,7 +180,7 @@ export function SbomGenerationPicker() {
           ecosystem, lock file, and configuration. Inspect generated SBOMs and add or attest to
           missing metadata in the appropriate part of your build process.
         </p>
-        <p className="text-[11px] text-muted-foreground/80">
+        <p className="type-small text-muted-foreground/80">
           Tool references were rechecked on 18 November 2026. Their documentation changes; review
           the linked source and your installed version before using this workflow in production.
         </p>

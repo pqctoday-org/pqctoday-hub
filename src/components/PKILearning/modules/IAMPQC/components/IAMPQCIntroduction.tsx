@@ -94,14 +94,14 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               <div key={risk.tokenType} className={`rounded-lg p-3 border ${riskColor}`}>
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{risk.tokenType}</span>
-                  <span className={`text-[10px] font-bold ${riskLabelColor} uppercase`}>
+                  <span className={`type-small font-bold ${riskLabelColor} uppercase`}>
                     {risk.quantumRisk} risk
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     Lifetime: {risk.typicalLifetime}
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground">{risk.rationale}</p>
+                <p className="type-small text-muted-foreground">{risk.rationale}</p>
               </div>
             )
           })}
@@ -188,9 +188,9 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             return (
               <div key={alg} className="bg-muted/50 rounded-lg p-3 border border-primary/20">
                 <div className="text-xs font-bold text-primary mb-1 font-mono">{alg}</div>
-                <div className="text-[10px] text-muted-foreground mb-1">{info.level}</div>
-                <div className="text-[10px] text-foreground/80">{info.use}</div>
-                <div className="text-[10px] text-muted-foreground mt-1">
+                <div className="type-small text-muted-foreground mb-1">{info.level}</div>
+                <div className="type-small text-foreground/80">{info.use}</div>
+                <div className="type-small text-muted-foreground mt-1">
                   Signature:{' '}
                   {SIGNATURE_SIZE_DATA[
                     alg as keyof typeof SIGNATURE_SIZE_DATA
@@ -208,25 +208,25 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             <div key={protocol.id} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-xs font-bold text-foreground">{protocol.name}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {protocol.tokenType}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="bg-status-error/5 rounded p-2 border border-status-error/20">
-                  <div className="text-[9px] font-bold text-status-error mb-0.5">Classical</div>
-                  <code className="text-[10px] text-muted-foreground font-mono">
+                  <div className="type-small font-bold text-status-error mb-0.5">Classical</div>
+                  <code className="type-code text-muted-foreground font-mono">
                     {protocol.signingAlgorithm}
                   </code>
                 </div>
                 <div className="bg-primary/5 rounded p-2 border border-primary/20">
-                  <div className="text-[9px] font-bold text-primary mb-0.5">PQC Replacement</div>
-                  <code className="text-[10px] text-muted-foreground font-mono">
+                  <div className="type-small font-bold text-primary mb-0.5">PQC Replacement</div>
+                  <code className="type-code text-muted-foreground font-mono">
                     {protocol.pqcReplacement}
                   </code>
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">{protocol.notes}</p>
+              <p className="type-small text-muted-foreground mt-2">{protocol.notes}</p>
             </div>
           ))}
         </div>
@@ -262,7 +262,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               <div key={service.id} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{service.name}</span>
-                  <span className={`text-[10px] font-bold ${hndlColor}`}>
+                  <span className={`type-small font-bold ${hndlColor}`}>
                     Quantum Risk Score: {service.quantumScore}/10 ({hndlLabel})
                   </span>
                 </div>
@@ -270,14 +270,14 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                   {service.protocols.map((p) => (
                     <span
                       key={p}
-                      className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                      className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                     >
                       {p}
                     </span>
                   ))}
                 </div>
-                <p className="text-[10px] text-muted-foreground mb-2">{service.migrationPath}</p>
-                <div className="text-[10px] text-primary/80">{service.vendorTimeline}</div>
+                <p className="type-small text-muted-foreground mb-2">{service.migrationPath}</p>
+                <div className="type-small text-primary/80">{service.vendorTimeline}</div>
               </div>
             )
           })}
@@ -335,9 +335,9 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-sm font-bold text-foreground">{vendor.vendor}</span>
-                      <span className="text-[10px] text-muted-foreground">{vendor.product}</span>
+                      <span className="type-small text-muted-foreground">{vendor.product}</span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                       >
                         {status.label}
                       </span>
@@ -372,8 +372,8 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               },
             ].map((criterion) => (
               <div key={criterion.item} className="bg-background rounded p-2 border border-border">
-                <div className="text-[10px] font-bold text-foreground mb-0.5">{criterion.item}</div>
-                <p className="text-[10px] text-muted-foreground">{criterion.detail}</p>
+                <div className="type-small font-bold text-foreground mb-0.5">{criterion.item}</div>
+                <p className="type-small text-muted-foreground">{criterion.detail}</p>
               </div>
             ))}
           </div>
@@ -404,10 +404,10 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               <div key={layer.id} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{layer.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                  <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                     {layer.pillar} Pillar
                   </span>
-                  <span className={`text-[10px] font-medium ${complexityColor}`}>
+                  <span className={`type-small font-medium ${complexityColor}`}>
                     {layer.migrationComplexity.charAt(0).toUpperCase() +
                       layer.migrationComplexity.slice(1)}{' '}
                     complexity
@@ -416,14 +416,14 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                 <p className="text-xs text-muted-foreground mb-2">{layer.description}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="bg-status-error/5 rounded p-2 border border-status-error/20">
-                    <div className="text-[9px] font-bold text-status-error mb-0.5">Current</div>
-                    <code className="text-[10px] text-muted-foreground font-mono">
+                    <div className="type-small font-bold text-status-error mb-0.5">Current</div>
+                    <code className="type-code text-muted-foreground font-mono">
                       {layer.currentCrypto}
                     </code>
                   </div>
                   <div className="bg-primary/5 rounded p-2 border border-primary/20">
-                    <div className="text-[9px] font-bold text-primary mb-0.5">PQC Approach</div>
-                    <p className="text-[10px] text-muted-foreground">{layer.pqcApproach}</p>
+                    <div className="type-small font-bold text-primary mb-0.5">PQC Approach</div>
+                    <p className="type-small text-muted-foreground">{layer.pqcApproach}</p>
                   </div>
                 </div>
               </div>
@@ -434,23 +434,23 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="text-sm font-bold text-foreground mb-2">Architecture Flow</div>
           <div className="space-y-2 text-center">
-            <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+            <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
               PQC-Signed Identity Assertion (ML-DSA-65 JWT / SAML)
             </div>
             <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-secondary/10 text-secondary text-[10px] font-bold">
+            <div className="p-2 rounded bg-secondary/10 text-secondary type-small font-bold">
               Hybrid TLS Channel (ML-KEM-768 + X25519)
             </div>
             <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-muted text-foreground text-[10px] font-bold">
+            <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
               PQC Device Attestation (ML-DSA-44 Certificate)
             </div>
             <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-warning/10 text-warning text-[10px] font-bold">
+            <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
               Policy Enforcement Point (HMAC-256 or ML-DSA authorization tokens)
             </div>
             <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-status-success/10 text-status-success text-[10px] font-bold">
+            <div className="p-2 rounded bg-status-success/10 text-status-success type-small font-bold">
               SLH-DSA Signed Audit Log (tamper-evident, non-repudiable)
             </div>
           </div>

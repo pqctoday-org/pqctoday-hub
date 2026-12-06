@@ -483,7 +483,7 @@ export const Pkcs11Simulator: React.FC = () => {
                   {completedSteps.has(idx) ? (
                     <CheckCircle size={10} className="text-success shrink-0" />
                   ) : (
-                    <span className="text-[10px] font-bold">{op.step}.</span>
+                    <span className="type-small font-bold">{op.step}.</span>
                   )}
                   <span className="font-medium truncate">
                     {op.name.split(' ').slice(0, 3).join(' ')}
@@ -585,7 +585,7 @@ export const Pkcs11Simulator: React.FC = () => {
                 {stepOutput ?? currentOp.output}
               </pre>
               {stepOutput && (
-                <p className="text-[10px] text-status-success mt-2 font-semibold">
+                <p className="type-small text-status-success mt-2 font-semibold">
                   Real output from SoftHSM3 WASM — PKCS#11 v3.2 · FIPS 203/204/205
                 </p>
               )}
@@ -698,7 +698,7 @@ export const Pkcs11Simulator: React.FC = () => {
                       <td className="p-2 text-xs text-muted-foreground">{vendor.product}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                          className={`type-code px-1.5 py-0.5 rounded font-mono ${
                             vendor.type === 'on-prem'
                               ? 'bg-primary/10 text-primary'
                               : 'bg-secondary/10 text-secondary'
@@ -709,7 +709,7 @@ export const Pkcs11Simulator: React.FC = () => {
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
                         >
                           {statusInfo.label}
                         </span>

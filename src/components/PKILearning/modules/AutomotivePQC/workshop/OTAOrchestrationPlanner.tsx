@@ -168,7 +168,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
           className="w-full accent-[hsl(var(--primary))] h-2 rounded-lg appearance-none bg-muted cursor-pointer"
           aria-label="Fleet size"
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+        <div className="flex justify-between type-small text-muted-foreground mt-1">
           <span>1,000</span>
           <span>10,000</span>
           <span>100,000</span>
@@ -203,7 +203,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                   {isPQC && <Shield size={10} className="text-status-success shrink-0" />}
                   <span className="text-xs font-bold text-foreground">{overhead.algorithm}</span>
                 </div>
-                <div className="text-[10px] text-muted-foreground space-y-0.5">
+                <div className="type-small text-muted-foreground space-y-0.5">
                   <div>
                     Sig:{' '}
                     <span className="font-mono text-foreground">
@@ -252,7 +252,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-foreground">{ecu.ecuName}</span>
                   <span
-                    className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}
+                    className={`type-small font-bold rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}
                   >
                     {ASIL_LABELS[ecu.asilLevel]}
                   </span>
@@ -269,7 +269,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span>Strategy</span>
-                    <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium bg-muted text-foreground border border-border">
+                    <span className="inline-flex items-center rounded px-1.5 py-0.5 type-small font-medium bg-muted text-foreground border border-border">
                       {UPDATE_STRATEGY_LABELS[ecu.updateStrategy]}
                     </span>
                   </div>
@@ -309,7 +309,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 </div>
 
                 {isOnCriticalPath && (
-                  <div className="mt-2 flex items-center gap-1 text-[10px] font-bold text-status-error">
+                  <div className="mt-2 flex items-center gap-1 type-small font-bold text-status-error">
                     <AlertTriangle size={10} />
                     Critical Path
                   </div>
@@ -339,7 +339,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
               <React.Fragment key={depth}>
                 <div className="flex flex-col items-center gap-2 min-w-[120px]">
                   {/* Column header */}
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
+                  <div className="type-eyebrow text-muted-foreground">
                     {depth === 0 ? 'Root' : `Depth ${depth}`}
                   </div>
 
@@ -358,16 +358,16 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                         <div className="text-xs font-bold text-foreground">{ecu.ecuName}</div>
                         <div className="flex items-center justify-center gap-2 mt-1">
                           <span
-                            className={`text-[9px] font-bold rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
+                            className={`type-small font-bold rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
                           >
                             {ecu.asilLevel}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             {ecu.updateTimeMinutes}m
                           </span>
                         </div>
                         {ecu.dependencies.length > 0 && (
-                          <div className="text-[9px] text-muted-foreground mt-1">
+                          <div className="type-small text-muted-foreground mt-1">
                             needs: {ecu.dependencies.join(', ')}
                           </div>
                         )}
@@ -377,7 +377,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
 
                   {/* Parallel indicator */}
                   {layer.length > 1 && (
-                    <div className="text-[9px] text-status-success font-medium flex items-center gap-1">
+                    <div className="type-small text-status-success font-medium flex items-center gap-1">
                       <CheckCircle2 size={10} />
                       Parallel
                     </div>
@@ -398,7 +398,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
 
         {/* Critical path callout */}
         <div className="mt-4 pt-3 border-t border-border">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">
+          <div className="type-eyebrow text-muted-foreground mb-2">
             Critical Path (longest sequential chain)
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -408,7 +408,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 <React.Fragment key={ecuId}>
                   <span className="inline-flex items-center gap-1 text-xs font-medium rounded px-2 py-1 border border-status-error/30 bg-status-error/10 text-foreground">
                     {ecu?.ecuName ?? ecuId}
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       ({ecu?.updateTimeMinutes}m)
                     </span>
                   </span>
@@ -428,15 +428,15 @@ export const OTAOrchestrationPlanner: React.FC = () => {
         <div className="flex flex-wrap items-center gap-4 mt-3">
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded border border-status-error/50 bg-status-error/10" />
-            <span className="text-[10px] text-muted-foreground">Critical Path</span>
+            <span className="type-small text-muted-foreground">Critical Path</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 rounded border border-border bg-muted/20" />
-            <span className="text-[10px] text-muted-foreground">Parallel Update</span>
+            <span className="type-small text-muted-foreground">Parallel Update</span>
           </div>
           <div className="flex items-center gap-1.5">
             <CheckCircle2 size={10} className="text-status-success" />
-            <span className="text-[10px] text-muted-foreground">Can run simultaneously</span>
+            <span className="type-small text-muted-foreground">Can run simultaneously</span>
           </div>
         </div>
       </div>
@@ -446,7 +446,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
         <div className="flex items-center gap-2 mb-3">
           <Wifi size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Campaign Metrics</span>
-          <span className="ml-auto text-[10px] text-muted-foreground">
+          <span className="ml-auto type-small text-muted-foreground">
             {selectedOverhead.algorithm} &middot; {formatNumber(fleetSize)} vehicles
           </span>
         </div>
@@ -454,24 +454,20 @@ export const OTAOrchestrationPlanner: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Total firmware */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Total Firmware
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Total Firmware</div>
             <div className="type-stat mt-1">{metrics.totalFirmwareSizeMB}</div>
-            <div className="text-[10px] text-muted-foreground">MB</div>
+            <div className="type-small text-muted-foreground">MB</div>
           </div>
 
           {/* Signature overhead */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Sig Overhead
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Sig Overhead</div>
             <div className="type-stat mt-1">
               {metrics.signatureOverheadMB < 1
                 ? `${(metrics.signatureOverheadMB * 1024).toFixed(1)} KiB`
                 : `${metrics.signatureOverheadMB.toFixed(2)} MiB`}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {((metrics.signatureOverheadMB / metrics.totalFirmwareSizeMB) * 100).toFixed(3)}% of
               firmware
             </div>
@@ -479,35 +475,29 @@ export const OTAOrchestrationPlanner: React.FC = () => {
 
           {/* Bandwidth per vehicle */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Per Vehicle
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Per Vehicle</div>
             <div className="type-stat mt-1">
               {(metrics.totalFirmwareSizeMB + metrics.signatureOverheadMB).toFixed(1)}
             </div>
-            <div className="text-[10px] text-muted-foreground">MB</div>
+            <div className="type-small text-muted-foreground">MB</div>
           </div>
 
           {/* Total fleet bandwidth */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Fleet Bandwidth
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Fleet Bandwidth</div>
             <div className="type-stat mt-1">
               {metrics.totalBandwidthGB >= 1024
                 ? `${(metrics.totalBandwidthGB / 1024).toFixed(1)}`
                 : metrics.totalBandwidthGB.toFixed(1)}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {metrics.totalBandwidthGB >= 1024 ? 'TB' : 'GB'}
             </div>
           </div>
 
           {/* Campaign duration */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              CDN Duration
-            </div>
+            <div className="type-eyebrow text-muted-foreground">CDN Duration</div>
             <div className="type-stat mt-1">
               {metrics.maxDurationHours < 1
                 ? `${(metrics.maxDurationHours * 60).toFixed(1)} min`
@@ -515,8 +505,8 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                   ? `${metrics.maxDurationHours.toFixed(1)} hr`
                   : `${(metrics.maxDurationHours / 24).toFixed(1)} days`}
             </div>
-            <div className="text-[10px] text-muted-foreground">@ 10 Gbps CDN, 60% util</div>
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <div className="type-small text-muted-foreground">@ 10 Gbps CDN, 60% util</div>
+            <p className="type-small text-muted-foreground mt-1">
               Illustrative ideal transfer estimate; excludes rollout scheduling, retries and
               production bottlenecks.
             </p>
@@ -524,17 +514,15 @@ export const OTAOrchestrationPlanner: React.FC = () => {
 
           {/* Critical path time */}
           <div className="bg-muted/30 rounded-lg p-3 border border-border text-center">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-              Critical Path
-            </div>
+            <div className="type-eyebrow text-muted-foreground">Critical Path</div>
             <div className="type-stat text-status-error mt-1">{metrics.criticalPathMinutes}</div>
-            <div className="text-[10px] text-muted-foreground">minutes (sequential)</div>
+            <div className="type-small text-muted-foreground">minutes (sequential)</div>
           </div>
         </div>
 
         {/* Algorithm comparison bar */}
         <div className="mt-4 pt-3 border-t border-border">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">
+          <div className="type-eyebrow text-muted-foreground mb-2">
             Signature Overhead Comparison (per ECU package)
           </div>
           <p className="text-xs text-muted-foreground mb-3">{PACKAGE_ASSUMPTIONS}</p>
@@ -547,7 +535,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                 <div key={overhead.algorithm} className="flex items-center gap-2">
                   <div className="w-24 shrink-0 text-right">
                     <span
-                      className={`text-[10px] font-medium ${
+                      className={`type-small font-medium ${
                         isSelected ? 'text-primary font-bold' : 'text-foreground'
                       }`}
                     >
@@ -561,7 +549,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                       }`}
                       style={{ width: `${widthPct}%` }}
                     />
-                    <span className="absolute inset-0 flex items-center justify-center text-[9px] font-mono text-foreground">
+                    <span className="absolute inset-0 flex items-center justify-center type-code font-mono text-foreground">
                       {overhead.totalOverheadKB.toFixed(2)} KiB
                     </span>
                   </div>

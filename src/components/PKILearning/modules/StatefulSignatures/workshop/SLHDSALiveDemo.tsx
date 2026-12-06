@@ -717,7 +717,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                       ariaLabel="Pre-hash mode"
                     />
                     {preHash && !PREHASH_OPTIONS_BASE.find((o) => o.id === preHash)?.fips205Slh && (
-                      <p className="text-[10px] text-status-warning mt-1 leading-relaxed">
+                      <p className="type-small text-status-warning mt-1 leading-relaxed">
                         ⚠ FIPS 205 section 10.2.2 lists OIDs for SHA-256, SHA-512, SHAKE128 and
                         SHAKE256 and allows other approved hash functions or XOFs. Section 10.2 says
                         the digest needs at least 8n bits of classical security strength against
@@ -730,7 +730,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                       selectedParam.nistLevel !== 1 && (
                         <p
                           data-testid="prehash-category-warning"
-                          className="text-[10px] text-status-warning mt-1 leading-relaxed"
+                          className="type-small text-status-warning mt-1 leading-relaxed"
                         >
                           ⚠ FIPS 205 section 10.2.2: SHA-256 and SHAKE128 are only appropriate for
                           use with SLH-DSA parameter sets that are claimed to be in security
@@ -780,7 +780,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
                   </span>
                 </div>
               </div>
-              <div className="mt-2 text-[10px] text-muted-foreground">
+              <div className="mt-2 type-small text-muted-foreground">
                 <strong>{selectedParam.category === 's' ? 'Small (s)' : 'Fast (f)'}:</strong>
                 {selectedParam.category === 's'
                   ? ' Optimized for smaller signatures — slower signing.'
@@ -912,7 +912,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
             onStartOver={keyHandles ? resetResults : undefined}
           />
           {signature && preHash !== signedPreHash && (
-            <p className="text-[10px] text-status-warning">
+            <p className="type-small text-status-warning">
               Verify will use {signedPreHash || 'Pure'} (signed with), not {preHash || 'Pure'}{' '}
               (currently selected)
             </p>
@@ -1046,7 +1046,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
           centerValues
           testId="slh-dsa-comparison"
         />
-        <p className="mt-3 text-[10px] text-muted-foreground leading-relaxed">
+        <p className="mt-3 type-small text-muted-foreground leading-relaxed">
           The size rows compare named parameter sets of a similar size class, not equal security: SP
           800-208 assigns no NIST security category to LMS. LMS sizes follow the RFC 8554 layouts
           (public key 4 + 4 + 16 + m bytes; signature 12 + n(p + 1) + m·h bytes) with the SP 800-208

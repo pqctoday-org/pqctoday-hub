@@ -182,7 +182,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="type-stat text-destructive">9,884 B</div>
             <div className="text-xs text-muted-foreground">
               ML-DSA-44 keys + signatures per handshake
-              <span className="block text-[10px] mt-0.5">
+              <span className="block type-small mt-0.5">
                 (7,260 B across the three ML-DSA-44 signatures alone; 9,927 B across three ML-DSA-65
                 signatures alone, before keys, SCTs and metadata)
               </span>
@@ -289,7 +289,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <div className="text-center text-success">
             Cert 1&nbsp;&nbsp;Cert 2&nbsp;&nbsp;&nbsp;&nbsp;Cert 3&nbsp;&nbsp;Cert 4
           </div>
-          <div className="text-center text-muted-foreground mt-2 text-[10px]">
+          <div className="text-center text-muted-foreground mt-2 type-small">
             To prove Cert 3 belongs to the batch, provide: H(Cert 4) + H(0,1) &rarr; recompute up to
             root
           </div>
@@ -623,7 +623,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                   ))}
                 </tbody>
               </table>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 Same scenario in every row: a leaf-plus-intermediate chain, the root already in the
                 client&apos;s trust store. Traditional: 3 sigs (7,260 B: leaf cert, intermediate
                 cert, CertificateVerify) + 2 keys (2,624 B) + 2 SCTs (238 B) + metadata (400 B).

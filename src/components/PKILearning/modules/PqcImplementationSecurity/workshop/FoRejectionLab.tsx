@@ -89,7 +89,7 @@ export const FoRejectionLab: React.FC = () => {
 
       {/* Scenario Selector */}
       <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow text-muted-foreground">
           Select Ciphertext &amp; Implementation Scenario
         </span>
         <div
@@ -137,15 +137,15 @@ export const FoRejectionLab: React.FC = () => {
         <p className="text-xs text-foreground/85 leading-relaxed">{meta.summary}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-current/20 text-xs">
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">Returned Key</span>
+            <span className="block type-small text-muted-foreground">Returned Key</span>
             <span className="font-mono font-semibold">{meta.outcomeKey}</span>
           </div>
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">API Status</span>
+            <span className="block type-small text-muted-foreground">API Status</span>
             <span className="font-mono font-semibold">{meta.apiStatus}</span>
           </div>
           <div className="rounded bg-background/60 p-2.5 text-foreground">
-            <span className="block text-[11px] text-muted-foreground">Timing / Trace Profile</span>
+            <span className="block type-small text-muted-foreground">Timing / Trace Profile</span>
             <span className="font-semibold">{meta.timingProfile}</span>
           </div>
         </div>

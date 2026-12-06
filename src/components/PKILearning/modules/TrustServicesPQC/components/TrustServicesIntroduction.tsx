@@ -80,13 +80,11 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         <p className="text-muted-foreground">{TIMESTAMP_FACTS.whyItMatters}</p>
         <dl className="space-y-2 text-sm">
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Protocol</dt>
+            <dt className="type-eyebrow text-muted-foreground">Protocol</dt>
             <dd className="mt-0.5 text-foreground">{TIMESTAMP_FACTS.protocol}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              European profile
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">European profile</dt>
             <dd className="mt-0.5 text-foreground">{TIMESTAMP_FACTS.profile}</dd>
           </div>
         </dl>
@@ -181,13 +179,13 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             <h4 className="type-block-title">{p.family}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="p-3 rounded-lg bg-background border border-border">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow text-muted-foreground">
                   {p.older.label} · {p.older.date}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">{p.older.algorithms}</p>
               </div>
               <div className="p-3 rounded-lg bg-primary/10 border border-primary/30">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow text-muted-foreground">
                   {p.newer.label} · {p.newer.date}
                 </p>
                 <p className="mt-1 text-sm text-foreground">{p.newer.algorithms}</p>

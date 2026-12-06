@@ -44,7 +44,7 @@ const StatCard: React.FC<{ label: string; value: string; note: string }> = ({
   <div className="bg-muted/50 rounded-lg p-3 border border-border">
     <div className="type-stat text-primary">{value}</div>
     <div className="text-xs font-bold text-foreground mt-1">{label}</div>
-    <p className="text-[11px] text-muted-foreground mt-1">{note}</p>
+    <p className="type-small text-muted-foreground mt-1">{note}</p>
   </div>
 )
 
@@ -240,10 +240,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             ].map(({ name, detail, pillar }) => (
               <div key={name} className="bg-muted/40 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-foreground mb-1">{name}</div>
-                <p className="text-[11px] text-muted-foreground">{detail}</p>
-                <div className="mt-1 text-[10px] text-primary font-medium">
-                  CPM pillar: {pillar}
-                </div>
+                <p className="type-small text-muted-foreground">{detail}</p>
+                <div className="mt-1 type-small text-primary font-medium">CPM pillar: {pillar}</div>
               </div>
             ))}
           </div>
@@ -344,7 +342,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <tr>
                   <td className="p-2 border-b border-border">
                     <strong>Crypto-Agility</strong>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       (
                       <Link to="/learn/crypto-agility" className="underline">
                         LM-007
@@ -360,7 +358,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <tr className="bg-primary/5">
                   <td className="p-2 border-b border-border">
                     <strong>Cryptographic Posture Management (CPM)</strong>
-                    <div className="text-[10px] text-muted-foreground">(this module)</div>
+                    <div className="type-small text-muted-foreground">(this module)</div>
                   </td>
                   <td className="p-2 border-b border-border">
                     Program: inventory · governance · lifecycle · observability · assurance
@@ -372,7 +370,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <tr>
                   <td className="p-2">
                     <strong>Cryptographic Center of Excellence (CryptoCOE)</strong>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       (touched in{' '}
                       <Link to="/learn/pqc-governance" className="underline">
                         LM-037
@@ -460,14 +458,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">1. Inventory</div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Unified CBOM across the four asset classes. Continuously refreshed, not
                 point-in-time.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-secondary mb-1">2. Governance</div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Policy, standards, exception handling, ownership. Detailed in{' '}
                 <Link to="/learn/pqc-governance" className="underline">
                   LM-037
@@ -477,21 +475,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-accent mb-1">3. Lifecycle (CLM)</div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Provisioning → rotation → retirement. 47-day public TLS cert automation
                 (ACME/EST/CMP), shadow-cert discovery, root rotation, revocation propagation.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-status-info mb-1">4. Observability</div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Posture metrics, SIEM drift alerts, coverage trends. Feeds both loops of the
                 iterative process.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-status-warning mb-1">5. Assurance (FIPS)</div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Audit, attestation, CMVP validation tracking for libraries &amp; HSMs, CAVP
                 algorithm re-validation, IG-delta compliance.
               </p>
@@ -764,14 +762,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-sm font-bold text-status-success">Outage avoidance</div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 an illustrative assumption of ~$11M per cert-expiry event &times; 86% annual
                 incidence (this module&apos;s assumption, not a sourced figure).
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-sm font-bold text-status-success">CLM automation</div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 A DigiCert-commissioned Forrester composite model reported 312% ROI and $10.1M NPV
                 over three years; these are modeled total-programme results, not measured CLM labour
                 savings.
@@ -779,19 +777,19 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-sm font-bold text-status-success">FIPS assurance</div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Avoided re-validation cost, preserved eligibility for federal/regulated contracts.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-sm font-bold text-status-success">Library CVE response</div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Faster detect → patch → attest cycles reduce exposure windows.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-sm font-bold text-status-success">Time-to-market / M&amp;A</div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Unified crypto policy accelerates product launches and acquisition integration.
               </p>
             </div>
@@ -920,7 +918,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               R = Responsible · A = Accountable · C = Consulted · I = Informed
             </p>
           </div>
@@ -958,7 +956,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               ].map(([domain, detail]) => (
                 <div key={domain} className="text-xs">
                   <div className="font-bold text-foreground">{domain}</div>
-                  <p className="text-[11px] text-muted-foreground">{detail}</p>
+                  <p className="type-small text-muted-foreground">{detail}</p>
                 </div>
               ))}
             </div>

@@ -110,13 +110,13 @@ export const AgenticCommerceSimulator: React.FC = () => {
                     {step.order}
                   </span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
                   >
                     {COMMERCE_ACTOR_LABELS[step.fromActor as CommerceActor]}
                   </span>
                   <ArrowRight size={12} className="text-muted-foreground shrink-0" />
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
                   >
                     {COMMERCE_ACTOR_LABELS[step.toActor as CommerceActor]}
                   </span>
@@ -140,7 +140,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
                     {step.cryptoUsed.map((c, i) => (
                       <span
                         key={i}
-                        className="text-[10px] px-2 py-0.5 rounded border font-mono bg-muted text-muted-foreground border-border"
+                        className="type-code px-2 py-0.5 rounded border font-mono bg-muted text-muted-foreground border-border"
                       >
                         {c}
                       </span>

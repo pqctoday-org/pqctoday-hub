@@ -168,12 +168,12 @@ export const CloudEstateMapper: React.FC = () => {
                 <p className="text-xs text-muted-foreground mt-1">{surface.serviceExample}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
+                    className={`type-small font-medium px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
                   >
                     {OWNER_LABELS[surface.owner]}
                   </span>
                   <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border uppercase ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
+                    className={`type-small font-medium px-2 py-0.5 rounded border uppercase ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
                   >
                     HNDL: {surface.hndlUrgency}
                   </span>

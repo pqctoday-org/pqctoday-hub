@@ -102,13 +102,13 @@ export function SbomFormatExplorer() {
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX component entry
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(cycloneDX(component), null, 2)}
           </pre>
         </div>
         <div className="glass-panel p-3">
           <div className="mb-2 text-xs font-semibold text-status-info">SPDX package entry</div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(component), null, 2)}
           </pre>
         </div>
@@ -125,7 +125,7 @@ export function SbomFormatExplorer() {
               <span className="text-foreground w-40 shrink-0 flex items-center gap-1.5">
                 {m.element}
                 {m.addedIn2026 && (
-                  <span className="rounded bg-status-info/15 px-1 py-0.5 text-[9px] font-semibold text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 py-0.5 type-small font-semibold text-status-info">
                     2026
                   </span>
                 )}

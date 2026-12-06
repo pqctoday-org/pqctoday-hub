@@ -379,14 +379,14 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
                                 }}
                               />
                             </div>
-                            <div className="text-[10px] text-muted-foreground mt-1">
+                            <div className="type-small text-muted-foreground mt-1">
                               Total: {formatBytes(algo.publicKeyBytes + algo.privateKeyBytes)}
                             </div>
                           </div>
 
                           {result.pemOutput && (
                             <Expander compact title="PEM">
-                              <pre className="text-[10px] bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono">
+                              <pre className="type-code bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono">
                                 {result.pemOutput.trim()}
                               </pre>
                             </Expander>

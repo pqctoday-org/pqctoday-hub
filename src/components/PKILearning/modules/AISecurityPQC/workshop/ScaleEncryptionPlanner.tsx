@@ -299,7 +299,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                     {phase.durationMonths} months
                   </span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${EFFORT_COLORS[phase.effortLevel]}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${EFFORT_COLORS[phase.effortLevel]}`}
                   >
                     {phase.effortLevel}
                   </span>
@@ -315,7 +315,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                   {phase.pqcAlgorithms.map((alg) => (
                     <span
                       key={alg}
-                      className="text-[10px] px-2 py-0.5 rounded border font-mono bg-status-success/20 text-status-success border-status-success/50"
+                      className="type-code px-2 py-0.5 rounded border font-mono bg-status-success/20 text-status-success border-status-success/50"
                     >
                       {alg}
                     </span>
@@ -347,12 +347,12 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                   <h5 className="type-block-title">{tech.name}</h5>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
                     >
                       {tech.maturity}
                     </span>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${
                         tech.quantumSafe
                           ? 'bg-status-success/20 text-status-success border-status-success/50'
                           : 'bg-status-warning/20 text-status-warning border-status-warning/50'

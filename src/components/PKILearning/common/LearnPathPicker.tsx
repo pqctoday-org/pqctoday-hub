@@ -122,8 +122,7 @@ export const LearnPathPicker = ({ manifest, className, compact = false }: LearnP
   )
 }
 
-const badge =
-  'inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide'
+const badge = 'type-chip inline-flex shrink-0 items-center rounded border px-1.5 py-0.5'
 
 /** "Optional reference" label for sections/steps/items marked `optional`. */
 export const OptionalReferenceBadge = ({ className }: { className?: string }) => (

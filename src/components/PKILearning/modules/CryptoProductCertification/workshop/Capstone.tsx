@@ -323,7 +323,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                   })}
                 </div>
                 {s.boundaries[l.id].length > 0 && errors.length > 0 ? (
-                  <p className="mt-2 text-[11px] text-status-error">
+                  <p className="mt-2 type-small text-status-error">
                     {errors.map((e) => `${componentLabel(e.component)}: ${e.text}`).join(' ')}
                   </p>
                 ) : null}
@@ -866,7 +866,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             <Download size={14} className="mr-1.5" aria-hidden="true" /> .json
           </Button>
           <pre
-            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 text-[11px] text-foreground"
+            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 type-small text-foreground"
             data-testid="capstone-preview"
           >
             {markdown}

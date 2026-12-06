@@ -300,10 +300,10 @@ export const PQCJWTSigning: React.FC = () => {
             }`}
           >
             {alg.jose}
-            <span className="ml-1 text-[10px]">L{alg.nistLevel}</span>
+            <span className="ml-1 type-small">L{alg.nistLevel}</span>
             {alg.primitiveOnly && (
               <span
-                className="ml-1 text-[10px] text-warning"
+                className="ml-1 type-small text-warning"
                 title="Not a registered JOSE algorithm"
               >
                 primitive only
@@ -384,23 +384,23 @@ export const PQCJWTSigning: React.FC = () => {
         {keypair && (
           <div className="space-y-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-primary mb-1">
+              <div className="type-small font-bold text-primary mb-1">
                 Public Key ({keypair.publicKey.length.toLocaleString()} B)
               </div>
-              <code className="text-[10px] font-mono text-foreground/70 break-all">
+              <code className="type-code font-mono text-foreground/70 break-all">
                 {bytesToHex(keypair.publicKey).substring(0, 192)}
                 {keypair.publicKey.length > 96 && '…'}
               </code>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-secondary mb-1">
+              <div className="type-small font-bold text-secondary mb-1">
                 Private Key{' '}
                 {keypair.hsmHandles
                   ? `(handle ${keypair.hsmHandles.privHandle} — sealed in SoftHSM3)`
                   : `(${keypair.secretKey.length.toLocaleString()} B, in-browser)`}
               </div>
               {!keypair.hsmHandles && (
-                <code className="text-[10px] font-mono text-foreground/70 break-all">
+                <code className="type-code font-mono text-foreground/70 break-all">
                   {bytesToHex(keypair.secretKey).substring(0, 192)}…
                 </code>
               )}
@@ -408,20 +408,20 @@ export const PQCJWTSigning: React.FC = () => {
             {toAkpJwk(keypair) !== null && (
               <div className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="text-[10px] font-bold text-accent">
+                  <div className="type-small font-bold text-accent">
                     AKP JWK (RFC 9964 §3 — kty=&quot;AKP&quot;)
                   </div>
                   <Button
                     variant="ghost"
                     onClick={() => setShowJwk((s) => !s)}
-                    className="px-2 py-0.5 text-[10px] rounded border border-border hover:border-primary/30"
+                    className="px-2 py-0.5 type-small rounded border border-border hover:border-primary/30"
                   >
                     {showJwk ? 'Hide JWK' : 'View as JWK'}
                   </Button>
                 </div>
                 {showJwk && (
                   <>
-                    <pre className="text-[10px] font-mono text-foreground/80 bg-background rounded p-2 border border-border overflow-x-auto whitespace-pre-wrap break-all">
+                    <pre className="type-code font-mono text-foreground/80 bg-background rounded p-2 border border-border overflow-x-auto whitespace-pre-wrap break-all">
                       {JSON.stringify(
                         toAkpJwk(keypair, {
                           includePrivate: !keypair.hsmHandles,
@@ -431,7 +431,7 @@ export const PQCJWTSigning: React.FC = () => {
                         2
                       )}
                     </pre>
-                    <p className="text-[10px] text-muted-foreground mt-1">
+                    <p className="type-small text-muted-foreground mt-1">
                       Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
                       seed (not the expanded secret key).
                       {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
@@ -442,7 +442,7 @@ export const PQCJWTSigning: React.FC = () => {
             )}
           </div>
         )}
-        <p className="mt-3 text-[10px] text-muted-foreground">
+        <p className="mt-3 type-small text-muted-foreground">
           <strong>Scope note:</strong> RFC 9964 §7.2 explicitly excludes HashML-DSA (FIPS 204 §5.4)
           from JOSE/COSE — this workshop only exposes the pure-mode variants accordingly.
         </p>
@@ -463,7 +463,7 @@ export const PQCJWTSigning: React.FC = () => {
           spellCheck={false}
         />
         {!isPayloadValid && (
-          <p className="text-[10px] text-status-error mt-1">
+          <p className="type-small text-status-error mt-1">
             Invalid JSON. Fix the payload to sign.
           </p>
         )}
@@ -505,7 +505,7 @@ export const PQCJWTSigning: React.FC = () => {
             <div className="flex items-center gap-2">
               <CheckCircle size={16} className="text-success" />
               <h3 className="type-block-title">Signed JWT</h3>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+              <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
                 signed via {backend === 'noble' ? 'noble' : 'SoftHSM3'}
               </span>
             </div>
@@ -650,7 +650,7 @@ export const PQCJWTSigning: React.FC = () => {
               </div>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             {selectedAlg} signature is {signedJwt.signature.length.toLocaleString()} B vs{' '}
             {ES256_SIG_BYTES} B for ES256 — a{' '}
             {Math.round(signedJwt.signature.length / ES256_SIG_BYTES)}× increase.

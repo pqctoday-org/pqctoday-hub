@@ -108,7 +108,7 @@ export const PersonaPathPhase = ({
             <div key={id} className="relative">
               {isCommonGround && (
                 <span
-                  className="absolute top-2 right-2 z-10 text-[9px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 pointer-events-none"
+                  className="type-chip absolute top-2 right-2 z-10 font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 pointer-events-none"
                   aria-label="Common Ground module"
                 >
                   Common Ground
@@ -129,7 +129,7 @@ export const PersonaPathPhase = ({
                     logEvent('Learning', 'Path Playground Link Click', `${id} → ${playgroundTool}`)
                     navigate(`/playground/${playgroundTool}`)
                   }}
-                  className="absolute bottom-2 right-2 z-10 text-[10px] gap-1 h-7 px-2"
+                  className="absolute bottom-2 right-2 z-10 type-small gap-1 h-7 px-2"
                 >
                   <FlaskConical size={11} aria-hidden="true" />
                   Try in playground

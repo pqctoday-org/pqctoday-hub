@@ -30,7 +30,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{c.title}</span>
-              <span className="text-[10px] opacity-80 mt-0.5">{c.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{c.summary}</span>
             </Button>
           ))}
         </div>

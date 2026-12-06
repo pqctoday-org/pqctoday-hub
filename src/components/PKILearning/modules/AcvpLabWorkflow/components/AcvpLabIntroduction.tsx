@@ -353,7 +353,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               </span>
               <div>
                 <p className="font-semibold text-foreground">
-                  {s.step} <code className="ml-1 text-[11px] text-muted-foreground">{s.call}</code>
+                  {s.step} <code className="ml-1 type-small text-muted-foreground">{s.call}</code>
                 </p>
                 <p className="text-xs text-muted-foreground">{s.note}</p>
               </div>
@@ -864,7 +864,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             <>
               <span className="font-semibold text-foreground">{EVIDENCE_CLASSES[id].label}</span>
               <br />
-              <code className="text-[10px] text-muted-foreground">{id}</code>
+              <code className="type-small text-muted-foreground">{id}</code>
             </>,
             EVIDENCE_CLASSES[id].meaning,
             <>“{EVIDENCE_CLASSES[id].permittedClaim}”</>,
@@ -881,7 +881,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <li key={rung} className="flex items-center gap-2 text-xs">
                 <span
                   className={
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold ' +
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded type-small font-bold ' +
                     (i + 1 <= HUB_REACHABLE_MAX_RUNG
                       ? 'bg-primary/15 text-primary'
                       : 'bg-muted text-muted-foreground')

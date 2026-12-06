@@ -42,7 +42,7 @@ function RiskScore({ score }: { score: number }) {
     <div className="text-center">
       <div className={`type-stat ${color}`}>{score}</div>
       <div className={`text-xs font-bold ${color}`}>{label}</div>
-      <div className="text-[10px] text-muted-foreground mt-1">Transition Risk Score</div>
+      <div className="type-small text-muted-foreground mt-1">Transition Risk Score</div>
     </div>
   )
 }
@@ -63,7 +63,7 @@ function ArchitectureDiagram({ configs }: { configs: Record<string, ComponentCon
       </div>
 
       {/* User → Identity → Device → Policy → App → Data */}
-      <div className="flex flex-col items-center gap-2 text-[10px]">
+      <div className="flex flex-col items-center gap-2 type-small">
         {/* External User */}
         <div className="bg-muted border border-border rounded-lg px-4 py-2 font-bold text-muted-foreground">
           External User
@@ -80,7 +80,7 @@ function ArchitectureDiagram({ configs }: { configs: Record<string, ComponentCon
                 className={`flex-1 max-w-[140px] rounded-lg p-2 border text-center transition-all ${style.bg} ${style.border}`}
               >
                 <div className={`font-bold ${style.colorClass} mb-0.5`}>{comp.name}</div>
-                <div className="text-muted-foreground text-[9px]">
+                <div className="text-muted-foreground type-small">
                   {APPROACH_LABELS[configs[comp.id]?.approach ?? 'classical'].label}
                 </div>
               </div>
@@ -98,7 +98,7 @@ function ArchitectureDiagram({ configs }: { configs: Record<string, ComponentCon
               className={`w-full max-w-xs rounded-lg p-2 border text-center transition-all ${style.bg} ${style.border}`}
             >
               <div className={`font-bold ${style.colorClass}`}>{comp.name}</div>
-              <div className="text-muted-foreground text-[9px]">
+              <div className="text-muted-foreground type-small">
                 {APPROACH_LABELS[configs[comp.id]?.approach ?? 'classical'].label}
               </div>
             </div>
@@ -116,7 +116,7 @@ function ArchitectureDiagram({ configs }: { configs: Record<string, ComponentCon
                 className={`flex-1 max-w-[140px] rounded-lg p-2 border text-center transition-all ${style.bg} ${style.border}`}
               >
                 <div className={`font-bold ${style.colorClass} mb-0.5`}>{comp.name}</div>
-                <div className="text-muted-foreground text-[9px]">
+                <div className="text-muted-foreground type-small">
                   {APPROACH_LABELS[configs[comp.id]?.approach ?? 'classical'].label}
                 </div>
               </div>
@@ -202,7 +202,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
             {readinessScore}%
           </div>
           <div className="text-xs font-bold text-foreground mt-1">PQC Readiness</div>
-          <div className="text-[10px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             {Object.values(configs).filter((c) => c.approach !== 'classical').length} of{' '}
             {ZTNA_COMPONENTS.length} components protected
           </div>
@@ -214,7 +214,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
                 <AlertTriangle size={12} /> Weakest Link
               </div>
               <div className="text-sm font-bold text-foreground">{weakestLink.name}</div>
-              <div className="text-[10px] text-muted-foreground mt-1">
+              <div className="type-small text-muted-foreground mt-1">
                 Still using classical crypto — upgrade to hybrid minimum.
               </div>
             </>
@@ -242,10 +242,10 @@ export const ZTNAPQCDesigner: React.FC = () => {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <div className="text-sm font-bold text-foreground">{comp.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{comp.description}</div>
+                    <div className="type-small text-muted-foreground">{comp.description}</div>
                   </div>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${
                       comp.migrationComplexity === 'high'
                         ? 'bg-destructive/10 text-status-error border-destructive/30'
                         : comp.migrationComplexity === 'medium'
@@ -263,7 +263,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
                       variant="ghost"
                       key={approach}
                       onClick={() => setApproach(comp.id, approach)}
-                      className={`flex-1 py-1.5 text-[10px] font-medium rounded border transition-colors ${
+                      className={`flex-1 py-1.5 type-small font-medium rounded border transition-colors ${
                         currentApproach === approach
                           ? approach === 'classical'
                             ? 'bg-destructive/20 text-status-error border-destructive/50'
@@ -286,7 +286,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
                 {currentApproach !== 'classical' && (
                   <div className="mt-2 flex items-start gap-1">
                     <Info size={10} className="text-primary shrink-0 mt-0.5" />
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="type-small text-muted-foreground">
                       <strong className="text-foreground">Algorithm:</strong> {comp.keyAlgorithm}
                     </p>
                   </div>

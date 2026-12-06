@@ -346,7 +346,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                   />
                   <label
                     htmlFor="drbg-nonce"
-                    className="text-[10px] uppercase font-bold text-muted-foreground mt-2 block"
+                    className="type-small uppercase font-bold text-muted-foreground mt-2 block"
                   >
                     Custom nonce (hex, optional)
                   </label>
@@ -371,7 +371,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 <div>
                   <label
                     htmlFor="drbg-perso"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
+                    className="type-small uppercase font-bold text-muted-foreground"
                   >
                     Personalization (String)
                   </label>
@@ -413,7 +413,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 <div className="col-span-1">
                   <label
                     htmlFor="drbg-bytes"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
+                    className="type-small uppercase font-bold text-muted-foreground"
                   >
                     Bytes
                   </label>
@@ -431,7 +431,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 <div className="col-span-2">
                   <label
                     htmlFor="drbg-addl"
-                    className="text-[10px] uppercase font-bold text-muted-foreground"
+                    className="type-small uppercase font-bold text-muted-foreground"
                   >
                     Additional Input (Opt.)
                   </label>
@@ -455,7 +455,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
               {isReseedRequired && (
                 <div className="flex items-start gap-2 rounded-md bg-status-warning/10 border border-status-warning/30 p-2">
                   <AlertTriangle size={14} className="text-status-warning mt-0.5 shrink-0" />
-                  <p className="text-[10px] text-status-warning leading-relaxed">
+                  <p className="type-small text-status-warning leading-relaxed">
                     <strong>Reseed required.</strong> reseed_counter ({reseedCounter}) is greater
                     than this demo&rsquo;s reseed_interval of {DEMO_RESEED_INTERVAL}, so Generate
                     refuses (&sect;10.1.2.5 step 1). SP 800-90A Rev. 1 Table 2 sets the HMAC_DRBG
@@ -562,14 +562,14 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
             {historyLog.length > 0 && (
               <div className="mt-4 border-t border-border/50 pt-3">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground mb-2 block">
+                <span className="type-small uppercase font-bold text-muted-foreground mb-2 block">
                   Action Log
                 </span>
                 <div className="space-y-1">
                   {historyLog.map((log, i) => (
                     <div
                       key={i}
-                      className={`text-[10px] ${i === 0 ? 'text-foreground font-medium' : 'text-muted-foreground opacity-60'}`}
+                      className={`type-small ${i === 0 ? 'text-foreground font-medium' : 'text-muted-foreground opacity-60'}`}
                     >
                       • {log}
                     </div>

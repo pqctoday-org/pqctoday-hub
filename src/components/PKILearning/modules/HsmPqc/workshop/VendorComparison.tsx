@@ -168,7 +168,7 @@ export const VendorComparison: React.FC = () => {
                 <span className="flex flex-wrap items-center gap-2">
                   {/* Type Badge */}
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
+                    className={`type-code px-1.5 py-0.5 rounded font-mono ${
                       vendor.type === 'on-prem'
                         ? 'bg-primary/10 text-primary'
                         : 'bg-secondary/10 text-secondary'
@@ -188,12 +188,12 @@ export const VendorComparison: React.FC = () => {
                   </span>
                   {/* Status Badge */}
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${statusInfo.className}`}
                   >
                     {statusInfo.label}
                   </span>
                   {/* FIPS Level */}
-                  <span className="text-[10px] text-muted-foreground">{vendor.fips140Level}</span>
+                  <span className="type-small text-muted-foreground">{vendor.fips140Level}</span>
                 </span>
               }
               open={isExpanded}
@@ -235,7 +235,7 @@ export const VendorComparison: React.FC = () => {
                       {vendor.supportedPQCAlgorithms.map((alg) => (
                         <span
                           key={alg}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                          className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                         >
                           {alg}
                         </span>

@@ -250,7 +250,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
                   </div>
                 ))}
               </dl>
-              <p className="mt-2 text-[11px] italic text-muted-foreground">{d.note}</p>
+              <p className="mt-2 type-small italic text-muted-foreground">{d.note}</p>
             </div>
           ))}
         </div>

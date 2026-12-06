@@ -308,7 +308,7 @@ const Step3Timeline: React.FC = () => {
                 <div className="glass-panel-row p-4 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{m.year}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    <span className="type-small font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                       {m.phase}
                     </span>
                   </div>
@@ -571,7 +571,7 @@ export const PQC101Module: React.FC = () => {
                   >
                     {read ? '✓' : idx + 1}
                   </div>
-                  <span className="text-[10px] md:text-xs font-medium max-w-[80px] text-center leading-tight">
+                  <span className="type-small md:text-xs font-medium max-w-[80px] text-center leading-tight">
                     {step.title}
                   </span>
                 </Button>

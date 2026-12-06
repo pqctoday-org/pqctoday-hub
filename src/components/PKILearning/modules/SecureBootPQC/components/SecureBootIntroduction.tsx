@@ -79,7 +79,7 @@ const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
 }) => (
   <blockquote className="border-l-2 border-primary/30 pl-3 text-xs text-foreground/80">
     &ldquo;{children}&rdquo;{' '}
-    <cite className="text-[10px] not-italic text-muted-foreground">({source})</cite>
+    <cite className="type-small not-italic text-muted-foreground">({source})</cite>
   </blockquote>
 )
 
@@ -195,26 +195,26 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <span key="name" className="font-mono font-bold text-foreground">
                 {kt.name}
               </span>,
-              <span key="owner" className="text-[10px] text-muted-foreground">
+              <span key="owner" className="type-small text-muted-foreground">
                 {kt.owner}
               </span>,
               <span
                 key="current"
-                className={`text-[10px] ${
+                className={`type-small ${
                   kt.quantumVulnerable ? 'text-status-error' : 'text-muted-foreground'
                 }`}
               >
                 {kt.currentAlgorithm}
               </span>,
-              <span key="pqc" className="text-[10px] text-primary">
+              <span key="pqc" className="type-small text-primary">
                 {kt.pqcAlgorithm}
               </span>,
-              <span key="cnsa" className="text-[10px] text-muted-foreground">
+              <span key="cnsa" className="type-small text-muted-foreground">
                 {kt.cnsaAlgorithm}
               </span>,
               <span
                 key="priority"
-                className={`text-[10px] px-1.5 py-0.5 rounded capitalize font-bold ${
+                className={`type-small px-1.5 py-0.5 rounded capitalize font-bold ${
                   kt.migrationPriority === 'critical'
                     ? 'text-status-error'
                     : kt.migrationPriority === 'high'
@@ -247,7 +247,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <div key={stage.id} className="flex items-start gap-3">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                       stage.forgeryUrgency === 'critical' || stage.forgeryUrgency === 'high'
                         ? 'bg-status-error/20 text-status-error'
                         : stage.forgeryUrgency === 'medium'
@@ -262,11 +262,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 <div className="flex-1 pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-medium text-foreground">{stage.name}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       {stage.currentAlgorithm}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{stage.pqcStatus}</p>
+                  <p className="type-small text-muted-foreground">{stage.pqcStatus}</p>
                 </div>
               </div>
             ))}
@@ -382,7 +382,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             The last column uses two different measures. PQC rows show the NIST security category
             from FIPS 204 and FIPS 205. Classical rows show the comparable security strength in bits
             from NIST SP 800-57 Part 1 Rev. 5, Table 2 (RSA-2048: 112, P-256: 128, P-384: 192;
@@ -1004,20 +1004,20 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <div key={vendor.id} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
+                  <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
                     {vendor.vendor}
                   </span>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                   >
                     {status.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     Source dated {formatVendorDate(vendor.statementDate)}
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 mb-2">{vendor.notes}</p>
-                <div className="text-[10px] text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
+                <div className="type-small text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
               </div>
             )
           })}
@@ -1130,7 +1130,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               >
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground mb-0.5">{p.phase}</div>
-                  <p className="text-[10px] text-muted-foreground">{p.description}</p>
+                  <p className="type-small text-muted-foreground">{p.description}</p>
                 </div>
               </div>
             ))}

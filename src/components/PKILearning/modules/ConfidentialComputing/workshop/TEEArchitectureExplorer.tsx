@@ -259,23 +259,23 @@ export const TEEArchitectureExplorer: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Scope Badge */}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                       {SCOPE_LABELS[tee.scope]}
                     </span>
                     {/* Maturity Badge */}
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${MATURITY_COLORS[tee.maturityLevel]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${MATURITY_COLORS[tee.maturityLevel]}`}
                     >
                       {MATURITY_LABELS[tee.maturityLevel]}
                     </span>
                     {/* PQC Readiness Badge */}
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
                     >
                       PQC: {PQC_READINESS_LABELS[tee.pqcReadiness]}
                     </span>
                     {/* Memory Encryption */}
-                    <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                    <span className="type-small text-muted-foreground hidden sm:inline">
                       {tee.memoryEncryption.split(',')[0]}
                     </span>
                   </div>
@@ -337,7 +337,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
                             {tee.cloudProviders.map((cp) => (
                               <span
                                 key={cp}
-                                className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                                className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
                               >
                                 {cp}
                               </span>

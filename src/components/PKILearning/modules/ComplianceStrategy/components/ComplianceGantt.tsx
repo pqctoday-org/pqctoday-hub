@@ -171,7 +171,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                 <div className="relative flex items-center justify-center">
                   <Flag className="w-4 h-4" style={{ color: colors.start, fill: colors.start }} />
                   <span
-                    className="absolute left-full ml-1 text-[10px] font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
+                    className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
                     style={{ color: colors.start }}
                   >
                     {phaseData.phase}
@@ -184,7 +184,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                 </div>
               ) : isFirst && !isMilestone ? (
                 <div className="relative flex items-center">
-                  <span className="absolute left-2 text-[10px] font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
+                  <span className="absolute left-2 type-small font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
                     {phaseData.phase}
                   </span>
                   {phaseData.status && (
@@ -227,7 +227,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             >
               <Flag className="w-4 h-4" style={{ color: catColors.color, fill: catColors.color }} />
               <span
-                className="absolute left-full ml-1 text-[10px] font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md max-w-[80px] truncate"
+                className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md max-w-[80px] truncate"
                 style={{ color: catColors.color }}
                 title={yearMilestones.map((m) => m.label).join(', ')}
               >

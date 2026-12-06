@@ -67,19 +67,17 @@ export function CurveLookup() {
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-lg font-bold text-foreground">{match.curve.name}</span>
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {match.category.name}
-                </span>
+                <span className="type-eyebrow text-muted-foreground">{match.category.name}</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
-                  <div className="text-[11px] font-bold text-primary mb-0.5">OID</div>
+                  <div className="type-small font-bold text-primary mb-0.5">OID</div>
                   <p className="font-mono text-xs text-muted-foreground">
                     {match.curve.oid ?? 'Not assigned'}
                   </p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
-                  <div className="text-[11px] font-bold text-primary mb-0.5">Form</div>
+                  <div className="type-small font-bold text-primary mb-0.5">Form</div>
                   <p className="text-xs text-muted-foreground">{match.curve.form ?? 'Unknown'}</p>
                 </div>
               </div>

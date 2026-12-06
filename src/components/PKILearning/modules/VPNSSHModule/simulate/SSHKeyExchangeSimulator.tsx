@@ -109,7 +109,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
             >
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex items-center justify-center w-6 h-6 rounded-full border text-[10px] font-bold shrink-0 ${
+                  className={`flex items-center justify-center w-6 h-6 rounded-full border type-small font-bold shrink-0 ${
                     isCurrent
                       ? 'border-primary text-primary bg-primary/10'
                       : isActive
@@ -128,7 +128,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     )}
                     <span className="text-xs font-bold text-foreground">{step.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
+                      className={`type-small px-1.5 py-0.5 rounded border font-medium ${
                         step.direction === 'client'
                           ? 'bg-primary/10 text-primary border-primary/30'
                           : 'bg-secondary/10 text-secondary border-secondary/30'
@@ -138,7 +138,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                     </span>
                   </div>
                   {isCurrent && (
-                    <p className="text-[10px] text-muted-foreground mt-1">{step.description}</p>
+                    <p className="type-small text-muted-foreground mt-1">{step.description}</p>
                   )}
                 </div>
               </div>
@@ -187,21 +187,21 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.publicKeyBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">Public Key (B)</div>
+              <div className="type-small text-muted-foreground">Public Key (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.ciphertextOrShareBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 {kexConfig?.pqcComponent ? 'Ciphertext' : 'Share'} (B)
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.sharedSecretBytes}</div>
-              <div className="text-[10px] text-muted-foreground">Shared Secret (B)</div>
+              <div className="type-small text-muted-foreground">Shared Secret (B)</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.totalHandshakeBytes.toLocaleString()}</div>
-              <div className="text-[10px] text-muted-foreground">Total Handshake (B)</div>
+              <div className="type-small text-muted-foreground">Total Handshake (B)</div>
             </div>
           </div>
 

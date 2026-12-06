@@ -138,7 +138,7 @@ export const GridProtocolMapper: React.FC = () => {
                     </span>
                   </Button>
                   <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
+                    className={`type-small font-semibold px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
                   >
                     HNDL: {zone.hndlRisk}
                   </span>
@@ -148,7 +148,7 @@ export const GridProtocolMapper: React.FC = () => {
                   {zone.protocols.slice(0, 3).map((proto) => (
                     <span
                       key={proto}
-                      className="text-[11px] px-2 py-0.5 rounded bg-muted text-muted-foreground"
+                      className="type-small px-2 py-0.5 rounded bg-muted text-muted-foreground"
                     >
                       {proto}
                     </span>

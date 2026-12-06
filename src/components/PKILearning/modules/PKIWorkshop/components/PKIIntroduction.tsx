@@ -347,7 +347,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           </div>
         </div>
 
-        <p className="text-[10px] text-muted-foreground italic mb-4">
+        <p className="type-small text-muted-foreground italic mb-4">
           Assumptions: ML-DSA-44 everywhere (FIPS 204: 1,312 B public key, 2,420 B signature); the
           server sends a leaf and one intermediate, not the root, whose key is already in the
           client&apos;s trust store; no Certificate Transparency SCTs; certificate names, extensions

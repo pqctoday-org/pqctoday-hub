@@ -55,7 +55,7 @@ export const TraceLearning: React.FC = () => {
               onChange={(e) => setJitter(Number(e.target.value))}
               className="w-full accent-primary"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Simulates desynchronisation across traces.
             </p>
           </div>
@@ -78,7 +78,7 @@ export const TraceLearning: React.FC = () => {
                 </Button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Higher order suppresses single-sample signal.
             </p>
           </div>
@@ -97,7 +97,7 @@ export const TraceLearning: React.FC = () => {
               onChange={(e) => setTraceCount(Number(e.target.value))}
               className="w-full accent-primary"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Physical or co-located trace capture still required.
             </p>
           </div>
@@ -129,7 +129,7 @@ export const TraceLearning: React.FC = () => {
                 )
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Primary bars: synthetic Class A; Secondary bars: synthetic Class B (jitter-shifted).
             </p>
           </div>

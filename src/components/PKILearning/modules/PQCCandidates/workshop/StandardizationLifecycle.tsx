@@ -92,7 +92,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
           <div className={`rounded-md border ${family.borderClass} ${family.bgClass} p-3`}>
             <div className="flex items-baseline justify-between gap-3 flex-wrap">
               <h3 className={`type-block-title ${family.colorClass}`}>{candidate.name}</h3>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
+              <span className="type-eyebrow text-muted-foreground font-mono">
                 {family.label} · {candidate.hardness}
               </span>
             </div>
@@ -124,7 +124,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               }`}
             >
               <div
-                className={`text-[10px] uppercase tracking-wider font-bold ${
+                className={`type-eyebrow ${
                   idx === roundIdx
                     ? 'text-primary'
                     : idx < roundIdx
@@ -167,7 +167,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                         className="rounded border border-status-error/30 bg-card/50 p-2"
                       >
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             {evt.date}
                           </span>
                           <span className="text-xs font-semibold text-status-error">
@@ -187,7 +187,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
           {eventsInRound.length > 0 && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+              <div className="type-eyebrow text-muted-foreground mb-2">
                 All events in this round
               </div>
               <div className="space-y-2">

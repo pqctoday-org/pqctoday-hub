@@ -219,7 +219,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
               </h4>
               {result.mlDsaCertText ? (
                 <>
-                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                     {result.mlDsaCertText}
                   </pre>
                   <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -242,7 +242,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
                 <FileText size={14} className="text-secondary" /> ECDSA-P256 subject — sample ML-DSA
                 issuer
               </h4>
-              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                 {result.ecdsaCertText}
               </pre>
               <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -261,13 +261,13 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Private key</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaKeyPem}
                 </pre>
               </div>
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Certificate</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaCertPem}
                 </pre>
               </div>

@@ -57,13 +57,13 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
           <thead>
             <tr>
               {/* Region header column */}
-              <th className="text-left py-2 pr-3 w-28 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <th className="type-eyebrow text-left py-2 pr-3 w-28 text-muted-foreground">
                 Region
               </th>
               {ORG_TYPES.map((type) => (
                 <th
                   key={type}
-                  className={`text-center py-2 px-2 text-xs font-semibold uppercase tracking-wide ${orgTypeBadgeClass(type)}`}
+                  className={`type-eyebrow text-center py-2 px-2 ${orgTypeBadgeClass(type)}`}
                 >
                   {ORG_TYPE_LABELS[type]}
                 </th>
@@ -113,7 +113,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
         <div className="bg-muted/30 rounded-xl border border-border p-4 sm:p-6 space-y-3">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+              <div className="type-eyebrow text-muted-foreground mb-1">
                 {REGION_LABELS[selection.region]} — {ORG_TYPE_LABELS[selection.orgType]}
               </div>
               <h3 className="type-block-title">Organizations</h3>

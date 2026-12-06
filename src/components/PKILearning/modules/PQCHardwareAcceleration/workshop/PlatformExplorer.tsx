@@ -89,7 +89,7 @@ export const PlatformExplorer: React.FC = () => {
                 {pl.cryptoFeatures.map((f) => (
                   <span
                     key={f}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-status-success border border-success/30"
+                    className="type-small px-1.5 py-0.5 rounded bg-success/10 text-status-success border border-success/30"
                   >
                     {f}
                   </span>
@@ -97,13 +97,13 @@ export const PlatformExplorer: React.FC = () => {
                 {pl.missing.map((f) => (
                   <span
                     key={f}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30 line-through"
+                    className="type-small px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30 line-through"
                   >
                     {f}
                   </span>
                 ))}
               </div>
-              <div className="text-[10px] text-muted-foreground italic">{pl.featureSource}</div>
+              <div className="type-small text-muted-foreground italic">{pl.featureSource}</div>
             </div>
           )
         })}
@@ -175,7 +175,7 @@ export const PlatformExplorer: React.FC = () => {
                     <span className="font-bold text-foreground">
                       {PLATFORMS[p].label}
                       {p === 'kv260' && KV260_FPGA_ROWS.includes(algo) && (
-                        <span className="ml-1.5 text-[9px] px-1 rounded bg-success/15 text-status-success">
+                        <span className="ml-1.5 type-small px-1 rounded bg-success/15 text-status-success">
                           FPGA
                         </span>
                       )}
@@ -200,13 +200,13 @@ export const PlatformExplorer: React.FC = () => {
                 </div>
               )
             })}
-            <div className="flex justify-between text-[10px] text-muted-foreground pt-1">
+            <div className="flex justify-between type-small text-muted-foreground pt-1">
               <span>0.1/s</span>
               <span>10/s</span>
               <span>1,000/s</span>
               <span>100,000/s</span>
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Logarithmic scale — each step is 100×.
             </p>
           </div>
@@ -241,7 +241,7 @@ export const PlatformExplorer: React.FC = () => {
             </table>
           </div>
         )}
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {BENCH_0927_NOTE}
         </p>
       </div>
@@ -291,7 +291,7 @@ export const PlatformExplorer: React.FC = () => {
                           >
                             {x.toFixed(1)}×
                             {fpga && (
-                              <span className="ml-1 text-[9px] px-1 rounded bg-success/15 text-status-success">
+                              <span className="ml-1 type-small px-1 rounded bg-success/15 text-status-success">
                                 FPGA
                               </span>
                             )}
@@ -324,7 +324,7 @@ export const PlatformExplorer: React.FC = () => {
             differences of a few tens of percent between runs.
           </li>
         </ul>
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {BENCH_0926_NOTE}
         </p>
       </div>
@@ -399,7 +399,7 @@ export const PlatformExplorer: React.FC = () => {
             why they show no change.
           </li>
         </ul>
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {M4_AB_0927.note} hsm 476f97d1,
           full optimisation, 4 workers, background 83–92% CPU idle.
         </p>

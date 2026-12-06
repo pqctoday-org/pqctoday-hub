@@ -140,7 +140,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               {/* Certificate */}
               <div className="bg-muted/50 rounded border border-border p-2">
                 <div className="flex items-center justify-between mb-1">
-                  <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                  <div className="type-small text-muted-foreground uppercase font-bold">
                     Certificate (Public Key)
                   </div>
                   {config.certificates.certPem && (
@@ -152,7 +152,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Identity Certificate`,
                         })
                       }
-                      className="text-[10px] flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
+                      className="type-small flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
                       title="View Certificate Details"
                     >
                       <Eye size={12} />
@@ -160,7 +160,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                     </Button>
                   )}
                 </div>
-                <div className="font-mono text-[10px] text-foreground break-all px-1">
+                <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.certPem ? (
                     config.certificates.certPem.split('\n').slice(1, 2)[0] + '...'
                   ) : (
@@ -171,10 +171,10 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
               {/* Private Key */}
               <div className="bg-muted/50 rounded border border-border p-2">
-                <div className="text-[10px] text-muted-foreground uppercase font-bold mb-1">
+                <div className="type-small text-muted-foreground uppercase font-bold mb-1">
                   Private Key
                 </div>
-                <div className="font-mono text-[10px] text-foreground break-all px-1">
+                <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.keyPem ? (
                     'Present (Hidden)'
                   ) : (
@@ -187,7 +187,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               {config.certificates.caPem && (
                 <div className="bg-muted/50 rounded border border-border p-2 mt-2">
                   <div className="flex items-center justify-between mb-1">
-                    <div className="text-[10px] text-muted-foreground uppercase font-bold">
+                    <div className="type-small text-muted-foreground uppercase font-bold">
                       Root CA (Trust Anchor)
                     </div>
                     <Button
@@ -198,14 +198,14 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Root CA`,
                         })
                       }
-                      className="text-[10px] flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
+                      className="type-small flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
                       title="View Root CA Details"
                     >
                       <Eye size={12} />
                       Inspect
                     </Button>
                   </div>
-                  <div className="font-mono text-[10px] text-foreground break-all px-1">
+                  <div className="font-mono type-code text-foreground break-all px-1">
                     {config.certificates.caPem.includes('ML-DSA')
                       ? 'ML-DSA Root CA'
                       : 'RSA Root CA'}
@@ -233,7 +233,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                   >
                     <div className="flex justify-between items-center mb-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[10px] font-bold text-warning truncate">
+                        <span className="type-small font-bold text-warning truncate">
                           {s.label}
                         </span>
                         <div title={SECRET_DESCRIPTIONS[s.label] || 'TLS 1.3 Session Secret'}>
@@ -245,7 +245,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                       </div>
                       <CopyButton text={s.secret} />
                     </div>
-                    <div className="font-mono text-[10px] text-foreground break-all bg-background/50 p-1.5 rounded border border-border select-all">
+                    <div className="font-mono type-code text-foreground break-all bg-background/50 p-1.5 rounded border border-border select-all">
                       {s.secret}
                     </div>
                   </div>
@@ -277,7 +277,7 @@ const CopyButton = ({ text }: { text: string }) => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
       }}
-      className="text-[9px] hover:text-foreground text-muted-foreground transition-colors uppercase font-bold tracking-wider"
+      className="type-eyebrow hover:text-foreground text-muted-foreground transition-colors"
     >
       {copied ? 'Copied' : 'Copy'}
     </Button>

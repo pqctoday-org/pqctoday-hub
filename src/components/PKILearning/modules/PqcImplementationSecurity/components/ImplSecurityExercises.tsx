@@ -162,7 +162,7 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                 <div className="space-y-1.5 flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${ex.roleBadgeColor}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full type-small font-semibold border ${ex.roleBadgeColor}`}
                     >
                       {ex.role}
                     </span>

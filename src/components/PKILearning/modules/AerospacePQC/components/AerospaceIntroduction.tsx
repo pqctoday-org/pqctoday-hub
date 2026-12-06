@@ -543,7 +543,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 avionics firmware. Requires State Department license for every foreign transfer
                 &mdash; even to NATO allies.
               </p>
-              <span className="text-[10px] px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30 font-bold">
+              <span className="type-small px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30 font-bold">
                 Per-Destination License
               </span>
             </div>
@@ -554,7 +554,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 CFR 740.17) covers most civil deployments, but requires BIS classification ruling
                 for novel algorithms.
               </p>
-              <span className="text-[10px] px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30 font-bold">
+              <span className="type-small px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30 font-bold">
                 License Exception Available
               </span>
             </div>

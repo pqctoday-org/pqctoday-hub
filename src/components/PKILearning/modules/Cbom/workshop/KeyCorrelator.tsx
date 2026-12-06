@@ -133,7 +133,7 @@ export function KeyCorrelator() {
                 {group.map((g, i) => (
                   <span
                     key={i}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                    className="rounded bg-muted/50 px-1.5 py-0.5 type-small text-muted-foreground"
                   >
                     {g.system}
                   </span>

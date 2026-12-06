@@ -284,12 +284,10 @@ export const AttestationWorkshop: React.FC = () => {
             >
               {/* Step Header */}
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono text-muted-foreground">
-                  Step {step.order}
-                </span>
+                <span className="type-code font-mono text-muted-foreground">Step {step.order}</span>
                 {/* Actor Badge */}
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${ACTOR_COLORS[step.actor]}`}
+                  className={`type-small px-2 py-0.5 rounded border font-bold ${ACTOR_COLORS[step.actor]}`}
                 >
                   {ACTOR_LABELS[step.actor]}
                 </span>
@@ -303,12 +301,12 @@ export const AttestationWorkshop: React.FC = () => {
 
               {/* Crypto Used */}
               <div className="mb-2">
-                <span className="text-[10px] font-bold text-muted-foreground">Crypto:</span>
+                <span className="type-small font-bold text-muted-foreground">Crypto:</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {step.cryptoUsed.map((algo) => (
                     <span
                       key={algo}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono"
+                      className="type-code px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono"
                     >
                       {algo}
                     </span>
@@ -321,12 +319,12 @@ export const AttestationWorkshop: React.FC = () => {
                 <div className="bg-status-error/10 border border-status-error/30 rounded p-2 mt-2">
                   <div className="flex items-center gap-1 mb-1">
                     <ShieldAlert size={12} className="text-status-error" />
-                    <span className="text-[10px] font-bold text-status-error">
+                    <span className="type-small font-bold text-status-error">
                       Quantum Vulnerable
                     </span>
                   </div>
                   {step.pqcReplacement && (
-                    <span className="text-[10px] text-foreground">
+                    <span className="type-small text-foreground">
                       PQC Replacement:{' '}
                       <span className="font-mono font-bold text-primary">
                         {step.pqcReplacement}
@@ -337,7 +335,7 @@ export const AttestationWorkshop: React.FC = () => {
               )}
 
               {/* Data Exchanged */}
-              <div className="mt-2 text-[10px]">
+              <div className="mt-2 type-small">
                 <span className="text-muted-foreground">Data:</span>{' '}
                 <span className="font-mono text-foreground">{step.dataExchanged}</span>
               </div>
@@ -393,7 +391,7 @@ export const AttestationWorkshop: React.FC = () => {
                   Step {step.order}: {step.label}
                 </span>
                 {step.pqcReplacement && (
-                  <span className="font-mono text-primary text-[10px]">{step.pqcReplacement}</span>
+                  <span className="font-mono text-primary type-code">{step.pqcReplacement}</span>
                 )}
               </div>
             ))}

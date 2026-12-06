@@ -1467,7 +1467,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         {/* Profile Selector */}
         <div className="bg-muted/50 p-4 rounded-lg border border-border">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground uppercase tracking-wider font-bold">
+            <div className="type-eyebrow flex items-center gap-2 text-muted-foreground">
               <Shield size={14} />
               Select Protection Scheme
             </div>
@@ -1557,7 +1557,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         {/* Profile C Mode Selector */}
         {profile === 'C' && (
           <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20">
-            <div className="flex items-center gap-2 mb-1 text-sm text-tertiary uppercase tracking-wider font-bold">
+            <div className="type-eyebrow flex items-center gap-2 mb-1 text-tertiary">
               <Shield size={14} />
               PQC Mode Configuration
             </div>
@@ -1611,7 +1611,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
 
         <div className="bg-muted/50 p-4 rounded-lg border border-border mt-4">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+            <span className="type-eyebrow text-foreground flex items-center gap-2">
               <Shield size={14} /> Perspective
             </span>
             <p className="text-xs text-muted-foreground mb-1">

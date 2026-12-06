@@ -177,7 +177,7 @@ export const ExportControlClassifier: React.FC = () => {
                   <td className="py-2 px-3 text-muted-foreground">{dest.alliance}</td>
                   <td className="text-center py-2 px-3">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
+                      className={`px-2 py-0.5 rounded type-small font-bold border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
                     >
                       {dest.licenseEase}
                     </span>

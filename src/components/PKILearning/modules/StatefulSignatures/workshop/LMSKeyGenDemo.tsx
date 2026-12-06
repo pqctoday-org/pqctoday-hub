@@ -246,18 +246,18 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                 >
                   {param.name}
                   {isProductionOnly && (
-                    <span className="ml-1 text-[9px] text-muted-foreground">prod</span>
+                    <span className="ml-1 type-small text-muted-foreground">prod</span>
                   )}
                   {/* Which document defines this set. RFC 8554 is the original
                       LMS/HSS; RFC 9858 added the 192-bit and SHAKE256 families
                       in 2025. SP 800-208 approves both but assigns numeric
                       identifiers to neither — those come from IANA. */}
-                  <span className="ml-1.5 text-[9px] font-normal text-muted-foreground">
+                  <span className="ml-1.5 type-small font-normal text-muted-foreground">
                     {param.provenance}
                   </span>
                 </Button>
                 {isProductionOnly && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg text-[10px] text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-44 p-2 rounded-lg border border-border bg-background shadow-lg type-small text-muted-foreground leading-relaxed text-center pointer-events-none invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-opacity z-50">
                     H{param.treeHeight}: 2^{param.treeHeight} signatures — keygen takes minutes.
                     Production deployments only.
                   </div>
@@ -281,13 +281,13 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
             {/* Top Tree (always rendered) */}
             <div className="space-y-2">
               {selected.variant === 'multi-tree' && (
-                <div className="text-center font-bold text-[10px] text-primary mb-2 border-b border-primary/20 pb-1">
+                <div className="text-center font-bold type-small text-primary mb-2 border-b border-primary/20 pb-1">
                   Top Tree (Layer 1) - Root is the Public Key
                 </div>
               )}
 
               <div className="flex justify-center">
-                <div className="px-3 py-1.5 rounded bg-primary/20 text-primary text-[10px] font-bold border border-primary/30">
+                <div className="px-3 py-1.5 rounded bg-primary/20 text-primary type-small font-bold border border-primary/30">
                   {selected.variant === 'multi-tree' ? 'HSS Root (PK)' : 'Root (PK)'}
                 </div>
               </div>
@@ -300,13 +300,13 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                     {Array.from({ length: max }, (__, i) => (
                       <div
                         key={i}
-                        className="px-1.5 py-1 rounded bg-muted text-muted-foreground text-[9px] font-medium border border-border"
+                        className="px-1.5 py-1 rounded bg-muted text-muted-foreground type-small font-medium border border-border"
                       >
                         L{level + 1}:{i}
                       </div>
                     ))}
                     {nodes > max && (
-                      <div className="px-1.5 py-1 text-muted-foreground text-[9px]">
+                      <div className="px-1.5 py-1 text-muted-foreground type-small">
                         ...+{nodes - max}
                       </div>
                     )}
@@ -318,13 +318,13 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                 {Array.from({ length: Math.min(totalLeaves, 8) }, (_, i) => (
                   <div
                     key={i}
-                    className={`px-1.5 py-1 rounded text-[9px] font-bold border ${i === 0 ? 'bg-success/10 text-success border-success/30' : 'bg-muted/50 text-muted-foreground border-border'}`}
+                    className={`px-1.5 py-1 rounded type-small font-bold border ${i === 0 ? 'bg-success/10 text-success border-success/30' : 'bg-muted/50 text-muted-foreground border-border'}`}
                   >
                     {selected.variant === 'multi-tree' ? 'OTS (Signs Root 0)' : 'OTS-0'}
                   </div>
                 ))}
                 {totalLeaves > 8 && (
-                  <div className="px-1.5 py-1 text-muted-foreground text-[9px]">
+                  <div className="px-1.5 py-1 text-muted-foreground type-small">
                     ...+{totalLeaves - 8}
                   </div>
                 )}
@@ -335,7 +335,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
             {selected.variant === 'multi-tree' && (
               <>
                 <div className="flex justify-center mb-[-0.5rem] mt-4">
-                  <div className="text-[9px] text-muted-foreground bg-background px-2 py-0.5 rounded border border-border z-10">
+                  <div className="type-small text-muted-foreground bg-background px-2 py-0.5 rounded border border-border z-10">
                     Each Top OTS signs a new Sub-Tree Root
                   </div>
                 </div>
@@ -348,34 +348,34 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                       className={`flex flex-col items-center p-2 rounded border border-dashed ${i === 0 ? 'bg-success/5 border-success/40' : 'bg-muted/30 border-border opacity-50'}`}
                     >
                       <div
-                        className={`text-[8px] font-bold ${i === 0 ? 'text-success' : 'text-muted-foreground'} mb-1`}
+                        className={`type-small font-bold ${i === 0 ? 'text-success' : 'text-muted-foreground'} mb-1`}
                       >
                         {i === 0 ? 'Active' : 'Pending...'}
                       </div>
                       <div
-                        className={`w-8 h-8 rounded shrink-0 flex items-center justify-center text-[10px] ${i === 0 ? 'bg-success/20 text-success' : 'bg-muted text-muted-foreground'}`}
+                        className={`w-8 h-8 rounded shrink-0 flex items-center justify-center type-small ${i === 0 ? 'bg-success/20 text-success' : 'bg-muted text-muted-foreground'}`}
                       >
                         T{i}
                       </div>
-                      <div className="text-[8px] text-muted-foreground mt-1">
+                      <div className="type-small text-muted-foreground mt-1">
                         Leaves: {(selected.maxSignatures / totalLeaves).toLocaleString()}
                       </div>
                     </div>
                   ))}
                   {totalLeaves > 4 && (
-                    <div className="text-[10px] text-muted-foreground px-2">
+                    <div className="type-small text-muted-foreground px-2">
                       ... {totalLeaves - 4} more sub-trees
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-2 pt-2 bg-success/5 rounded-lg border border-success/20 p-2 relative">
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-success/10 text-success text-[9px] font-bold px-2 py-0.5 rounded border border-success/30">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-success/10 text-success type-small font-bold px-2 py-0.5 rounded border border-success/30">
                     Zooming into Sub-Tree T0
                   </div>
 
                   <div className="flex justify-center mt-3">
-                    <div className="px-3 py-1.5 rounded bg-success/20 text-success text-[10px] font-bold border border-success/30">
+                    <div className="px-3 py-1.5 rounded bg-success/20 text-success type-small font-bold border border-success/30">
                       Sub-Tree Root 0
                     </div>
                   </div>
@@ -388,13 +388,13 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                         {Array.from({ length: max }, (__, i) => (
                           <div
                             key={i}
-                            className="px-1.5 py-1 rounded bg-success/10 text-success/80 text-[9px] font-medium border border-success/20"
+                            className="px-1.5 py-1 rounded bg-success/10 text-success/80 type-small font-medium border border-success/20"
                           >
                             L{level + 1}:{i}
                           </div>
                         ))}
                         {nodes > max && (
-                          <div className="px-1.5 py-1 text-success/60 text-[9px]">
+                          <div className="px-1.5 py-1 text-success/60 type-small">
                             ...+{nodes - max}
                           </div>
                         )}
@@ -406,13 +406,13 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                     {Array.from({ length: Math.min(totalLeaves, 8) }, (_, i) => (
                       <div
                         key={i}
-                        className={`px-1.5 py-1 rounded text-[9px] font-bold border ${i === 0 ? 'bg-primary/10 text-primary border-primary/30' : 'bg-success/5 text-success/60 border-success/20'}`}
+                        className={`px-1.5 py-1 rounded type-small font-bold border ${i === 0 ? 'bg-primary/10 text-primary border-primary/30' : 'bg-success/5 text-success/60 border-success/20'}`}
                       >
                         Actual OTS-{i}
                       </div>
                     ))}
                     {totalLeaves > 8 && (
-                      <div className="px-1.5 py-1 text-success/60 text-[9px]">
+                      <div className="px-1.5 py-1 text-success/60 type-small">
                         ...+{totalLeaves - 8}
                       </div>
                     )}
@@ -423,7 +423,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
           </div>
 
           <div className="mt-6 pt-4 border-t border-border">
-            <p className="text-[10px] text-status-warning mb-3 leading-relaxed">
+            <p className="type-small text-status-warning mb-3 leading-relaxed">
               <span className="font-bold">Stateful scheme:</span> each signature consumes one OTS
               key. Once all 2^H signatures are used, this key is permanently exhausted and cannot
               sign again.
@@ -484,7 +484,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                     <span className="font-bold text-foreground">{row.value}</span>
                   </div>
                   {row.helper && (
-                    <div className="text-[10px] text-foreground bg-primary/5 p-1 rounded">
+                    <div className="type-small text-foreground bg-primary/5 p-1 rounded">
                       {row.helper}
                     </div>
                   )}
@@ -533,7 +533,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                 <span className="text-xs font-bold text-muted-foreground">
                   Pre-Signature Breakdown (Hex)
                 </span>
-                <pre className="text-[10px] font-mono bg-muted/60 text-muted-foreground p-3 rounded border border-border/50 break-all whitespace-pre-wrap">
+                <pre className="type-code font-mono bg-muted/60 text-muted-foreground p-3 rounded border border-border/50 break-all whitespace-pre-wrap">
                   {toHex(new TextEncoder().encode(messageToSign))}
                 </pre>
               </div>
@@ -548,7 +548,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                   <span className="text-xs font-bold text-foreground">
                     Signature Payload ({signatureHex.length / 2} B)
                   </span>
-                  <pre className="text-[10px] font-mono bg-muted/60 text-muted-foreground p-3 rounded border border-border break-all whitespace-pre-wrap h-32 overflow-y-auto">
+                  <pre className="type-code font-mono bg-muted/60 text-muted-foreground p-3 rounded border border-border break-all whitespace-pre-wrap h-32 overflow-y-auto">
                     {signatureHex}
                   </pre>
                 </div>

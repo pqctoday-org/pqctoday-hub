@@ -299,7 +299,7 @@ export const HybridJWT: React.FC = () => {
             <ShieldCheck size={16} className="text-primary" />
             <h4 className="type-block-title">Signing backend</h4>
             {selectedApproach === 'composite' && (
-              <span className="text-[10px] text-muted-foreground ml-1">(nested outer only)</span>
+              <span className="type-small text-muted-foreground ml-1">(nested outer only)</span>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -362,7 +362,7 @@ export const HybridJWT: React.FC = () => {
             >
               Step 1
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested' ? 'ES256 Inner Sign' : 'Generate composite key'}
             </div>
           </div>
@@ -377,7 +377,7 @@ export const HybridJWT: React.FC = () => {
             >
               Step 2
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested'
                 ? 'ML-DSA-65 Outer Sign'
                 : 'Sign M\u2032 with ML-DSA-65 + Ed25519'}
@@ -394,7 +394,7 @@ export const HybridJWT: React.FC = () => {
             >
               Step 3
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested' ? 'Assemble nested token' : 'Concatenate signatures'}
             </div>
           </div>
@@ -424,7 +424,7 @@ export const HybridJWT: React.FC = () => {
         )}
         {verifyValid !== null && <Verdict word={verifyValid ? 'Valid' : 'Invalid'} />}
         {verifyValid !== null && result?.approach === 'nested' && nestedVerify && (
-          <span className="flex items-center text-[10px] text-muted-foreground">
+          <span className="flex items-center type-small text-muted-foreground">
             outer ML-DSA-65: {nestedVerify.outer ? 'valid' : 'invalid'} · inner ES256:{' '}
             {nestedVerify.inner === null ? 'not checked' : nestedVerify.inner ? 'valid' : 'invalid'}
           </span>
@@ -444,12 +444,12 @@ export const HybridJWT: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-warning" />
               <h4 className="type-block-title">Inner JWT (ES256, WebCrypto)</h4>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+              <span className="type-small px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
                 Classical signature
               </span>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-              <code className="text-[10px] font-mono text-foreground/70 break-all">
+              <code className="type-code font-mono text-foreground/70 break-all">
                 {result.innerJwt.substring(0, 200)}
                 {result.innerJwt.length > 200 && '...'}
               </code>
@@ -469,12 +469,12 @@ export const HybridJWT: React.FC = () => {
                   : '@noble/post-quantum'}
                 )
               </h4>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+              <span className="type-small px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
                 PQC signature
               </span>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-              <code className="text-[10px] font-mono text-foreground/70 break-all">
+              <code className="type-code font-mono text-foreground/70 break-all">
                 {result.outerJwt.token.substring(0, 200)}
                 {result.outerJwt.token.length > 200 && '...'}
               </code>
@@ -492,12 +492,12 @@ export const HybridJWT: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={16} className="text-success" />
             <h4 className="type-block-title">Composite JWT (ML-DSA-65-Ed25519)</h4>
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+            <span className="type-small px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
               draft-ietf-jose-pq-composite-sigs-06 · experimental
             </span>
           </div>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-            <code className="text-[10px] font-mono text-foreground/70 break-all">
+            <code className="type-code font-mono text-foreground/70 break-all">
               <span className="text-primary">{result.jwt.headerB64}</span>
               <span className="text-muted-foreground font-bold">.</span>
               <span className="text-success">{result.jwt.payloadB64}</span>

@@ -132,12 +132,12 @@ export const PipelineCryptoInventory: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{stage.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[stage.hndlExposure]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[stage.hndlExposure]}`}
                     >
                       HNDL: {HNDL_LABELS[stage.hndlExposure]}
                     </span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[stage.migrationPriority]}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[stage.migrationPriority]}`}
                     >
                       {stage.migrationPriority.toUpperCase()}
                     </span>
@@ -165,7 +165,7 @@ export const PipelineCryptoInventory: React.FC = () => {
                     {stage.tools.map((tool) => (
                       <span
                         key={tool}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground"
+                        className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground"
                       >
                         {tool}
                       </span>
@@ -191,17 +191,17 @@ export const PipelineCryptoInventory: React.FC = () => {
                                 {asset.name}
                               </span>
                               {asset.quantumVulnerable && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold">
+                                <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold">
                                   QUANTUM-VULNERABLE
                                 </span>
                               )}
                               <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[asset.hndlRisk]}`}
+                                className={`type-small px-1.5 py-0.5 rounded border font-bold ${HNDL_COLORS[asset.hndlRisk]}`}
                               >
                                 HNDL: {HNDL_LABELS[asset.hndlRisk]}
                               </span>
                             </div>
-                            <div className="flex flex-wrap gap-3 text-[10px] text-muted-foreground">
+                            <div className="flex flex-wrap gap-3 type-small text-muted-foreground">
                               <span>
                                 Algorithm:{' '}
                                 <span className="font-mono text-foreground">

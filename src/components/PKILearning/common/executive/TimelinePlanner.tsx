@@ -181,9 +181,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
             <div id="deadline-picker" className="mt-3 max-h-56 overflow-y-auto space-y-3 pr-1">
               {Array.from(deadlinesBySource.entries()).map(([source, items]) => (
                 <div key={source}>
-                  <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
-                    {source}
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-1">{source}</div>
                   <div className="space-y-0.5">
                     {items.map((d) => {
                       const key = deadlineKey(d)
@@ -248,7 +246,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
                         title={`${d.label} (${d.source})`}
                       >
                         <div className="w-1.5 h-4 bg-status-error/60 rounded-sm shrink-0" />
-                        <span className="text-[10px] text-status-error font-medium whitespace-nowrap">
+                        <span className="type-small text-status-error font-medium whitespace-nowrap">
                           {d.label}
                         </span>
                       </div>
@@ -275,7 +273,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
                       title={`${m.label} — ${m.category || ''}`}
                     >
                       <div className="w-3 h-3 rounded-full bg-primary border-2 border-background shadow-sm shrink-0" />
-                      <span className="text-[10px] text-primary font-medium whitespace-nowrap">
+                      <span className="type-small text-primary font-medium whitespace-nowrap">
                         {m.label}
                       </span>
                     </div>

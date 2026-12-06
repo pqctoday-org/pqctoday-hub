@@ -222,7 +222,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
           {groupedByHierarchy.map(({ hierarchy, keys }) => (
             <div key={hierarchy}>
               <div
-                className={`text-[10px] font-bold uppercase px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
+                className={`type-small font-bold uppercase px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
               >
                 {hierarchy} hierarchy
               </div>
@@ -253,17 +253,17 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                             <span className="text-sm font-medium text-foreground">
                               {tpmKey.name}
                             </span>
-                            <code className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
+                            <code className="type-code px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
                               {tpmKey.abbreviation}
                             </code>
                             <span
-                              className={`text-[10px] flex items-center gap-1 ${statusConf.color}`}
+                              className={`type-small flex items-center gap-1 ${statusConf.color}`}
                             >
                               <StatusIcon size={12} className={statusConf.color} />
                               {statusConf.label}
                             </span>
                           </div>
-                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                          <div className="type-small text-muted-foreground mt-0.5">
                             {tpmKey.currentAlgorithm} — {tpmKey.keySize}
                           </div>
                         </div>
@@ -280,14 +280,14 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div className="bg-background rounded p-2 border border-border">
-                              <div className="text-[10px] font-bold text-muted-foreground mb-1">
+                              <div className="type-small font-bold text-muted-foreground mb-1">
                                 Used For
                               </div>
                               <ul className="space-y-0.5">
                                 {tpmKey.usedFor.map((use) => (
                                   <li
                                     key={use}
-                                    className="text-[10px] text-foreground/80 flex gap-1"
+                                    className="type-small text-foreground/80 flex gap-1"
                                   >
                                     <span className="text-primary shrink-0">•</span> {use}
                                   </li>
@@ -303,14 +303,14 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                                     : 'bg-muted/50 border-border'
                               }`}
                             >
-                              <div className={`text-[10px] font-bold mb-1 ${statusConf.color}`}>
+                              <div className={`type-small font-bold mb-1 ${statusConf.color}`}>
                                 PQC Migration Note
                               </div>
-                              <p className="text-[10px] text-foreground/80">{tpmKey.pqcNote}</p>
+                              <p className="type-small text-foreground/80">{tpmKey.pqcNote}</p>
                             </div>
                           </div>
 
-                          <div className="text-[10px] text-muted-foreground">
+                          <div className="type-small text-muted-foreground">
                             <span className="font-bold">Standards ref:</span> {tpmKey.standardsRef}
                           </div>
                         </div>
@@ -399,7 +399,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                     <span className="text-xs font-bold text-primary shrink-0 w-16">
                       {item.year}
                     </span>
-                    <p className="text-[10px] text-foreground/80">{item.event}</p>
+                    <p className="type-small text-foreground/80">{item.event}</p>
                   </div>
                 ))}
               </div>
