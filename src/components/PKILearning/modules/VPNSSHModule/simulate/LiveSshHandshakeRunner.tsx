@@ -54,7 +54,7 @@ function CompareCell({
 }) {
   const matches = live !== null && live === spec
   return (
-    <div className="rounded border border-border/60 bg-muted/20 p-2.5 space-y-0.5">
+    <div className="rounded bg-muted/20 p-2.5 space-y-0.5">
       <p className="type-eyebrow text-muted-foreground">{label}</p>
       {spec !== undefined && (
         <p className="text-sm font-mono text-foreground">
