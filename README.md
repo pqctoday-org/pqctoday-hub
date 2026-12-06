@@ -115,7 +115,7 @@ Release **4.232.0** · source-data snapshot through **2026-12-06**. These figure
 - **Core references:** 128 algorithm records, 198 timeline events and 1,699 active Library records.
 - **Educational catalogues:** 970 active products, 189 active compliance references, 75 active threat records and 362 active community profiles.
 - **Main glossary:** 653 terms.
-- **Assistant corpus:** 20,320 chunks across 47 source collections; 99.97% carry a Hub deep link.
+- **Assistant corpus:** 20,302 chunks across 47 source collections; 99.97% carry a Hub deep link.
 
 Edit the source registries, not this table, then run `npm run gen:readme-facts`.
 <!-- END GENERATED README FACTS -->
