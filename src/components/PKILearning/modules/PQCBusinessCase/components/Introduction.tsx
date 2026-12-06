@@ -45,7 +45,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             organizational investment. A well-constructed business case translates technical risk
             into financial language that executives and boards understand.
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+          <div className="space-y-1.5">
             <p className="text-sm text-foreground/90">
               Delay tends to compound cost: more data exposed to harvest-now-decrypt-later
               collection, more legacy cryptography to unwind, and less time before published
@@ -85,7 +85,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             code-signing shops — out of the argument.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-primary/10 text-primary">
                   <KeyRound size={16} />
@@ -108,7 +108,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 data-at-rest).
               </div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-warning/10 text-status-warning">
                   <FileSignature size={16} />
@@ -160,7 +160,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             executives use to evaluate technology investments:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">
                 Total Cost of Ownership (TCO)
               </div>
@@ -169,14 +169,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 downtime, and ongoing operational changes over the full lifecycle.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">Risk-Adjusted ROI</div>
               <p className="text-xs text-muted-foreground">
                 Return on investment weighted by the probability and magnitude of quantum-enabled
                 breaches, regulatory fines, and competitive disadvantage from inaction.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">Board Communication</div>
               <p className="text-xs text-muted-foreground">
                 Translating technical quantum risk into business language: revenue impact, market
@@ -203,7 +203,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             alongside the cost of <em>not</em> migrating:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-primary/10 text-primary">
                   <Calculator size={16} />
@@ -218,7 +218,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Testing and validation effort</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-error/10 text-status-error">
                   <ShieldAlert size={16} />
@@ -235,7 +235,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Reputational damage and customer loss</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-warning/10 text-status-warning">
                   <Scale size={16} />
@@ -257,7 +257,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Audit and remediation costs</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-success/10 text-success">
                   <TrendingUp size={16} />
@@ -327,7 +327,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'QRPM, PMO tooling, SteerCo facilitation, training, compliance tracking, board reporting.',
               },
             ].map((c, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
                 <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
@@ -351,7 +351,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-foreground mb-2">
               The one published anchor — and how to build your own
             </div>
@@ -429,7 +429,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'The benefit side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
               },
             ].map((c, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
                 <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
@@ -453,7 +453,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-foreground mb-2">
               Timeline &amp; urgency anchors (one published planning scenario)
             </div>
@@ -515,7 +515,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'PQC and crypto-agility work is frontier engineering — a serious program is a recruiting and retention asset in a scarce-skills market.',
               },
             ].map((b, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-primary mb-0.5">{b.t}</div>
                 <p className="type-small text-muted-foreground">{b.d}</p>
               </div>

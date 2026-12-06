@@ -56,7 +56,7 @@ function ArchitectureDiagram({ configs }: { configs: Record<string, ComponentCon
   }
 
   return (
-    <div className="bg-muted/50 rounded-lg p-4 border border-border">
+    <div>
       <div className="text-xs font-bold text-foreground mb-4 flex items-center gap-2">
         <Network size={14} className="text-primary" />
         ZTNA Architecture — PQC Migration State
@@ -263,7 +263,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
                       variant="ghost"
                       key={approach}
                       onClick={() => setApproach(comp.id, approach)}
-                      className={`flex-1 py-1.5 type-small font-medium rounded border transition-colors ${
+                      className={`max-md:min-h-touch flex-1 py-1.5 type-small font-medium rounded border transition-colors ${
                         currentApproach === approach
                           ? approach === 'classical'
                             ? 'bg-destructive/20 text-status-error border-destructive/50'

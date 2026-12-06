@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { Bell, Shield, AlertTriangle, CheckCircle, Info, Activity } from 'lucide-react'
+import { Bell, Shield, AlertTriangle, CheckCircle, Activity } from 'lucide-react'
 import { IDS_RULE_CATEGORIES } from '../data/networkConstants'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 type IDSRule = (typeof IDS_RULE_CATEGORIES)[number] & { enabled: boolean }
 
@@ -21,7 +22,6 @@ const RISK_BG: Record<string, string> = {
 export const IDSSignatureUpdater: React.FC = () => {
   const [rules, setRules] = useState<IDSRule[]>(IDS_RULE_CATEGORIES.map((r) => ({ ...r })))
   const [fpRate, setFpRate] = useState(5) // false positive rate slider 0-20%
-  const [expandedId, setExpandedId] = useState<string | null>('hybrid-kem-detection')
 
   const toggleRule = (id: string) => {
     setRules((prev) => prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)))
@@ -149,7 +149,7 @@ export const IDSSignatureUpdater: React.FC = () => {
           step={1}
           value={fpRate}
           onChange={(e) => setFpRate(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
           aria-label="Base false positive rate"
         />
         <div className="flex justify-between type-small text-muted-foreground mt-1">
@@ -171,100 +171,92 @@ export const IDSSignatureUpdater: React.FC = () => {
         <Button variant="outline" onClick={enableAll}>
           Enable All
         </Button>
-        <Button variant="ghost" onClick={disableAll}>
+        <Button className="max-md:min-h-touch" variant="ghost" onClick={disableAll}>
           Disable All
         </Button>
       </div>
 
       {/* Rule List */}
-      <div className="space-y-3">
-        {rules.map((rule) => (
-          <div key={rule.id} className="glass-panel overflow-hidden">
-            <div className="p-4">
-              <div className="flex items-start gap-3">
-                {/* Toggle */}
-                <Button
-                  variant="ghost"
-                  onClick={() => toggleRule(rule.id)}
-                  className={`shrink-0 w-10 h-6 rounded-full transition-colors relative ${
-                    rule.enabled ? 'bg-primary' : 'bg-muted border border-border'
-                  }`}
-                  aria-label={`${rule.enabled ? 'Disable' : 'Enable'} ${rule.name}`}
+      <AccordionGroup
+        title="Detection rules"
+        hideTitle
+        mountClosed={false}
+        defaultOpenId="hybrid-kem-detection"
+        items={rules.map((rule) => ({
+          id: rule.id,
+          actions: (
+            <Button
+              variant="ghost"
+              onClick={() => toggleRule(rule.id)}
+              className={`shrink-0 w-10 h-6 rounded-full transition-colors relative before:absolute before:content-[''] max-md:before:-inset-x-0.5 max-md:before:-inset-y-2.5 ${
+                rule.enabled ? 'bg-primary' : 'bg-muted border border-border'
+              }`}
+              aria-label={`${rule.enabled ? 'Disable' : 'Enable'} ${rule.name}`}
+            >
+              <div
+                className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${
+                  rule.enabled ? 'left-5' : 'left-1'
+                }`}
+              />
+            </Button>
+          ),
+          title: (
+            <span className="block min-w-0">
+              <span className="mb-1 flex flex-wrap items-center gap-2">
+                <span
+                  className={`text-sm font-bold ${rule.enabled ? 'text-foreground' : 'text-muted-foreground'}`}
                 >
-                  <div
-                    className={`absolute top-1 w-4 h-4 rounded-full bg-background transition-all ${
-                      rule.enabled ? 'left-5' : 'left-1'
-                    }`}
-                  />
-                </Button>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span
-                      className={`text-sm font-bold ${rule.enabled ? 'text-foreground' : 'text-muted-foreground'}`}
-                    >
-                      {rule.name}
-                    </span>
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${RISK_BG[rule.falsePositiveRisk]}`}
-                    >
-                      <span className={RISK_COLORS[rule.falsePositiveRisk]}>
-                        FP: {rule.falsePositiveRisk}
-                      </span>
-                    </span>
-                    <span className="type-small text-muted-foreground">
-                      Coverage: {rule.detectionCoverage}%
-                    </span>
-                    {rule.enabled ? (
-                      <CheckCircle size={12} className="text-status-success" />
-                    ) : (
-                      <Shield size={12} className="text-muted-foreground" />
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">{rule.description}</p>
-                </div>
-
-                <Button
-                  variant="ghost"
-                  onClick={() => setExpandedId(expandedId === rule.id ? null : rule.id)}
-                  className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
-                  aria-label="Toggle rule details"
+                  {rule.name}
+                </span>
+                <span
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${RISK_BG[rule.falsePositiveRisk]}`}
                 >
-                  <Info size={14} />
-                </Button>
-              </div>
-            </div>
-
-            {/* Expanded details */}
-            {expandedId === rule.id && (
-              <div className="border-t border-border bg-muted/30 p-4">
-                <div className="text-xs font-bold text-foreground mb-2">Example Patterns</div>
-                <div className="space-y-1 mb-3">
-                  {rule.examplePatterns.map((pattern, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-2 bg-background rounded px-3 py-2 border border-border"
-                    >
-                      <span className="text-muted-foreground shrink-0">•</span>
-                      <code className="type-code text-foreground font-mono">{pattern}</code>
-                    </div>
-                  ))}
-                </div>
-                {rule.falsePositiveRisk === 'high' && (
-                  <div className="flex items-start gap-2 bg-destructive/5 rounded-lg p-3 border border-destructive/30">
-                    <AlertTriangle size={12} className="text-status-error shrink-0 mt-0.5" />
-                    <p className="type-small text-muted-foreground">
-                      <strong className="text-status-error">High false positive risk:</strong> This
-                      rule requires environment-specific tuning and baselining before production
-                      deployment. Consider deploying in alert-only mode for 30 days first.
-                    </p>
-                  </div>
+                  <span className={RISK_COLORS[rule.falsePositiveRisk]}>
+                    FP: {rule.falsePositiveRisk}
+                  </span>
+                </span>
+                <span className="type-small text-muted-foreground">
+                  Coverage: {rule.detectionCoverage}%
+                </span>
+                {rule.enabled ? (
+                  <CheckCircle size={12} className="text-status-success" />
+                ) : (
+                  <Shield size={12} className="text-muted-foreground" />
                 )}
+              </span>
+              <span className="block text-xs font-normal text-muted-foreground">
+                {rule.description}
+              </span>
+            </span>
+          ),
+          content: (
+            <div>
+              <div className="text-xs font-bold text-foreground mb-2">Example Patterns</div>
+              <div className="space-y-1 mb-3">
+                {rule.examplePatterns.map((pattern, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 bg-background rounded px-3 py-2 border border-border"
+                  >
+                    <span className="text-muted-foreground shrink-0">•</span>
+                    <code className="type-code text-foreground font-mono">{pattern}</code>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
-        ))}
-      </div>
+              {rule.falsePositiveRisk === 'high' && (
+                <div className="flex items-start gap-2 bg-destructive/5 rounded-lg p-3 border border-destructive/30">
+                  <AlertTriangle size={12} className="text-status-error shrink-0 mt-0.5" />
+                  <p className="type-small text-muted-foreground">
+                    <strong className="text-status-error">High false positive risk:</strong> This
+                    rule requires environment-specific tuning and baselining before production
+                    deployment. Consider deploying in alert-only mode for 30 days first.
+                  </p>
+                </div>
+              )}
+            </div>
+          ),
+        }))}
+      />
     </div>
   )
 }

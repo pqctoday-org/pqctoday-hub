@@ -129,7 +129,7 @@ export const ActivePQCScanner: React.FC = () => {
             variant="ghost"
             key={p}
             onClick={() => setFilterProto(p)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors ${
+            className={`max-md:min-h-touch text-xs px-3 py-1 rounded-full border transition-colors ${
               filterProto === p
                 ? 'bg-primary text-primary-foreground border-primary font-semibold'
                 : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'
@@ -143,7 +143,7 @@ export const ActivePQCScanner: React.FC = () => {
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Select all
             </Button>
@@ -163,7 +163,7 @@ export const ActivePQCScanner: React.FC = () => {
             <Button
               variant="ghost"
               onClick={resetScan}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Reset
             </Button>
@@ -180,7 +180,7 @@ export const ActivePQCScanner: React.FC = () => {
               size="tile"
               key={t.id}
               onClick={() => toggleTarget(t.id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 selected.has(t.id)
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'

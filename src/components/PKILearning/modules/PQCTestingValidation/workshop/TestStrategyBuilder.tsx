@@ -159,7 +159,7 @@ export const TestStrategyBuilder: React.FC = () => {
               size="tile"
               key={p.id}
               onClick={() => setPhase(p.id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 phase === p.id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -181,7 +181,7 @@ export const TestStrategyBuilder: React.FC = () => {
               variant="ghost"
               key={e.id}
               onClick={() => setEnvironment(e.id)}
-              className={`text-left p-3 rounded-lg border transition-all flex items-center gap-3 ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all flex items-center gap-3 ${
                 environment === e.id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -205,7 +205,7 @@ export const TestStrategyBuilder: React.FC = () => {
               variant="ghost"
               key={d.id}
               onClick={() => setDeadline(d.id)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+              className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 deadline === d.id
                   ? `${URGENCY_COLORS[d.urgency]} font-semibold`
                   : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'

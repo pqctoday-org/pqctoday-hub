@@ -220,7 +220,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     type="button"
                     onClick={() => setChoice(e.id, 'suppress')}
                     aria-pressed={choice === 'suppress'}
-                    className={`flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                    className={`max-md:min-h-touch flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                       choice === 'suppress'
                         ? 'bg-primary/20 text-primary border-primary/40'
                         : 'bg-background text-muted-foreground border-border'
@@ -233,7 +233,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     type="button"
                     onClick={() => setChoice(e.id, 'escalate')}
                     aria-pressed={choice === 'escalate'}
-                    className={`flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                    className={`max-md:min-h-touch flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                       choice === 'escalate'
                         ? 'bg-status-error/20 text-status-error border-status-error/40'
                         : 'bg-background text-muted-foreground border-border'

@@ -517,7 +517,7 @@ export const BuildingBlocksExplainer: React.FC = () => {
                 variant="ghost"
                 size="tile"
                 onClick={() => setIdx(i)}
-                className={`rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
+                className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
                   i === idx
                     ? 'border-primary/40 bg-primary/10'
                     : 'border-border bg-card/40 hover:bg-card'
@@ -563,11 +563,11 @@ export const BuildingBlocksExplainer: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-md border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="type-eyebrow text-muted-foreground mb-1">Used by</div>
               <p className="text-xs text-foreground/85 leading-snug">{block.usedBy}</p>
             </div>
-            <div className="rounded-md border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="type-eyebrow text-muted-foreground mb-1">Accelerated by</div>
               <p className="text-xs text-foreground/85 leading-snug">{block.acceleratedBy}</p>
             </div>
@@ -579,7 +579,7 @@ export const BuildingBlocksExplainer: React.FC = () => {
             variant="ghost"
             onClick={() => setIdx(Math.max(0, idx - 1))}
             disabled={idx === 0}
-            className="gap-2"
+            className="gap-2 max-md:min-h-touch"
           >
             <ChevronLeft size={14} /> Previous
           </Button>

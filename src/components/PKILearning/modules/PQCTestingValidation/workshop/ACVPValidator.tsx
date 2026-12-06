@@ -279,7 +279,7 @@ export const ACVPValidator: React.FC = () => {
                   setSelectedAlg(key)
                   if (status === 'done') reset()
                 }}
-                className={`text-left p-3 rounded-lg border transition-all ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                   selectedAlg === key
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'

@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import {
   ShieldX,
-  ChevronDown,
-  ChevronUp,
   Container,
   FileCode,
   Shield,
@@ -19,6 +17,7 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
@@ -39,26 +38,19 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   defaultOpen = false,
   children,
 }) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
   return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
+    <section className="glass-panel px-6 py-2">
+      <Expander
+        defaultOpen={defaultOpen}
+        title={
+          <span className="flex items-center gap-3">
+            <span className="p-2 rounded-lg bg-primary/10">{icon}</span>
+            <span className="type-section-title">{title}</span>
+          </span>
+        }
       >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="type-section-title">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
+        <div className="space-y-4 pt-2">{children}</div>
+      </Expander>
     </section>
   )
 }
@@ -192,10 +184,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 risk: 'high',
               },
             ].map((s) => (
-              <div
-                key={s.stage}
-                className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border"
-              >
+              <div key={s.stage} className="flex items-start gap-3">
                 <div
                   className={`type-small px-1.5 py-1 rounded border font-bold shrink-0 mt-0.5 ${
                     s.risk === 'high'
@@ -362,10 +351,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 fix: 'Rotate to an ML-DSA-44 client certificate from an ML-DSA-capable issuer (for example Vault PKI or EJBCA).',
               },
             ].map((item) => (
-              <div
-                key={item.tool}
-                className="p-3 rounded-lg bg-muted/30 border border-border space-y-1"
-              >
+              <div key={item.tool} className="space-y-1">
                 <div className="text-sm font-bold text-foreground">{item.tool}</div>
                 <div className="text-xs text-status-error">{item.problem}</div>
                 <div className="text-xs text-status-success">
@@ -476,10 +462,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   'Verify the exporter version, field mappings and collection coverage before evaluating a known group against policy. Missing group data is Unknown, not evidence of non-PQC negotiation.',
               },
             ].map((item) => (
-              <div
-                key={item.tool}
-                className="p-3 rounded-lg bg-muted/30 border border-border space-y-1.5"
-              >
+              <div key={item.tool} className="space-y-1.5">
                 <div className="font-bold text-foreground">{item.tool}</div>
                 <div className="text-muted-foreground">{item.signal}</div>
                 {item.conceptual && (
@@ -540,10 +523,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               { phase: 4, title: 'Source Control & CI Identity', weeks: '4w', priority: 'high' },
               { phase: 5, title: 'Policy Enforcement Cut-Over', weeks: '2w', priority: 'medium' },
             ].map((p) => (
-              <div
-                key={p.phase}
-                className="flex items-center gap-3 p-2 rounded bg-muted/30 border border-border text-xs"
-              >
+              <div key={p.phase} className="flex items-center gap-3 text-xs">
                 <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary shrink-0">
                   {p.phase}
                 </div>

@@ -52,7 +52,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
               variant="ghost"
               size="tile"
               onClick={() => setIdx(i)}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
                 i === idx
                   ? `${m.borderClass} ${m.bgClass}`
                   : 'border-border bg-card/40 hover:bg-card'
@@ -151,7 +151,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
           variant="ghost"
           onClick={() => setIdx(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous model
         </Button>

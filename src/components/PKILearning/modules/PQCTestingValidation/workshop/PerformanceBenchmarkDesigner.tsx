@@ -122,7 +122,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
               size="tile"
               key={id}
               onClick={() => setNetworkProfile(id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 networkProfile === id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -144,7 +144,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
               variant="ghost"
               key={m.key}
               onClick={() => setSelectedMetric(m.key)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+              className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 selectedMetric === m.key
                   ? 'bg-primary text-primary-foreground border-primary font-semibold'
                   : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'
@@ -233,7 +233,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setShowInsight(!showInsight)}
-          className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
+          className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
         >
           <Info size={14} />
           {showInsight ? 'Hide' : 'Show'} key insights for this profile
@@ -328,7 +328,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 variant="ghost"
                 key={id}
                 onClick={() => setEnvScenario(id)}
-                className={`text-left p-3 rounded-lg border transition-all h-auto ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all h-auto ${
                   envScenario === id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'
@@ -365,7 +365,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 size="tile"
                 key={id}
                 onClick={() => setTrafficPattern(id)}
-                className={`text-left p-3 rounded-lg border transition-all h-auto ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all h-auto ${
                   trafficPattern === id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'

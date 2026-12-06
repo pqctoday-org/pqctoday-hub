@@ -940,7 +940,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                 is not calibration.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="space-y-1.5">
                   <div className="text-xs text-muted-foreground mb-1">
                     Per-product model (your count)
                   </div>
@@ -950,7 +950,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                     {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products
                   </div>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="space-y-1.5">
                   <div className="text-xs text-muted-foreground mb-1">
                     Assessment-derived estimate
                   </div>
@@ -1022,7 +1022,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               )}
             </>
           ) : crossCheckWaitsForCount ? (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-2">
+            <div className="flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground" data-testid="roi-cross-check-waiting">
                 {!countUsable
@@ -1033,7 +1033,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           ) : (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-2">
+            <div className="flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
                 Run the{' '}

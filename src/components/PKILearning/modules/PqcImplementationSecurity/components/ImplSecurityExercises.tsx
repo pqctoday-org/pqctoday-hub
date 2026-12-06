@@ -199,7 +199,7 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                   open={isOpen}
                   onOpenChange={() => toggleChecklist(ex.id)}
                 >
-                  <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
+                  <div className="mt-3 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/85">
                       {ex.checklist.map((item) => (
                         <li key={item}>{item}</li>

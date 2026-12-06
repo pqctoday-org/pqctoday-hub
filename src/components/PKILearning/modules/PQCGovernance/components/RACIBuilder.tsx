@@ -240,7 +240,7 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
           setCellParam(cellKey(activity, role))
         }}
         aria-label={`${activity} \u2014 ${role}: ${value || 'empty'}. Click to cycle.`}
-        className={`w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
+        className={`max-md:min-h-touch w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
       >
         {value || '\u2014'}
       </Button>

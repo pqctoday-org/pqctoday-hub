@@ -161,7 +161,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             the work there costs less than it saves.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (lattice)
               </div>
@@ -172,7 +172,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 Already fast: milliseconds on a small core.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (hash-based)
               </div>
@@ -182,7 +182,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 for the compact “s” parameter sets.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">RSA / ECC (classical)</div>
               <p className="text-xs text-muted-foreground mt-1">
                 Big-integer multiplication with <strong>Montgomery</strong> reduction. Still in
@@ -368,7 +368,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               </li>
             </ul>
           </Ours>
-          <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Laptop size={16} /> Two Apple generations: M4 Pro and M5 Max
             </div>
@@ -607,7 +607,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         <SectionHeader icon={Scale} title="ML-DSA vs SLH-DSA: Different Bottlenecks" />
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-foreground">ML-DSA — vectorise it</div>
               <p className="text-xs text-muted-foreground">
                 256 coefficients all get the same treatment, which is exactly what SIMD does best,
@@ -615,7 +615,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 and SHAKE sampling all bounce between stages.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-foreground">SLH-DSA — accelerate the hash</div>
               <p className="text-xs text-muted-foreground">
                 Millions of small, independent hash calls. Hash instructions help directly (if the
@@ -867,7 +867,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     {PRIMITIVES.map((pr) => (
                       <td key={pr.id} className="py-1.5 px-1 text-center">
                         {a.hotspot === pr.id ? (
-                          <span className="font-bold text-status-warning" title="dominant cost">
+                          <span
+                            className="font-bold text-status-warning"
+                            role="img"
+                            aria-label="dominant cost"
+                          >
                             ●
                           </span>
                         ) : a.uses.includes(pr.id) ? (
@@ -901,10 +905,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {AGILITY_STRATEGIES.map((st) => (
-              <div
-                key={st.title}
-                className="rounded-md border border-border bg-card/40 p-3 space-y-1"
-              >
+              <div key={st.title} className="space-y-1">
                 <div className="text-sm font-bold text-foreground">{st.title}</div>
                 <p className="text-xs text-foreground/85 leading-relaxed">{st.plain}</p>
                 <p className="type-small text-primary leading-relaxed">

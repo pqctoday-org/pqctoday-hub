@@ -93,7 +93,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
               variant="ghost"
               key={t.id}
               onClick={() => setSelectedTarget(t.id)}
-              className={`h-auto whitespace-normal text-left justify-start items-start p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch h-auto whitespace-normal text-left justify-start items-start p-3 rounded-lg border transition-all ${
                 selectedTarget === t.id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -138,7 +138,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
           step="0.5"
           value={threshold}
           onChange={(e) => setThreshold(parseFloat(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>Strict (2.0)</span>

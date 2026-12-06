@@ -66,7 +66,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">KyberSlash Division Timing (t / q)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Dividing secret-dependent intermediate values by <code>q = 3329</code> in{' '}
@@ -76,7 +76,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               reductions and enforce disassembly gates in CI.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">ML-DSA Rejection-Sampling Branches</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               In FIPS 204 signing, the retry count is public, but early-exit loops checking{' '}
@@ -86,7 +86,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               aggregate a single failure mask.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">Secret-Dependent Memory Indexing</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Lookup tables indexed by secret noise or message bits expose cache-line access
@@ -97,7 +97,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-1.5 text-xs text-muted-foreground">
+        <div className="space-y-1.5 text-xs text-muted-foreground">
           <p className="font-semibold text-foreground">
             What to Look for in Production Verification Tooling
           </p>
@@ -135,7 +135,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">How FIPS 203 ML-KEM.Decaps Protects Secret Keys</h3>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
               <li>
@@ -158,7 +158,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               </li>
             </ul>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">Why Explicit Errors Create Key-Recovery Oracles</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Returning <code>ERR_INVALID_CIPHERTEXT</code>, skipping <code>J(z || c)</code> on
@@ -198,7 +198,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">Linear vs. Non-Linear Masking Costs</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               The Number Theoretic Transform (<code>NTT</code>) is linear over <code>Z_q</code>, so
@@ -210,7 +210,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               from an approved DRBG.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">Fault Injection on FIPS 204 &amp; FIPS 205</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Passive masking does not prevent active faults. Glitching an ML-DSA rejection check or
@@ -245,7 +245,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">TVLA (Welch’s t-Test, |t| &gt; 4.5)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Test Vector Leakage Assessment compares fixed vs. random input trace sets; exceeding{' '}
@@ -255,7 +255,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               higher-order, multivariate, or single-trace template attacks.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">FIPS 140-3 Non-Invasive Mitigation</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Following the September 2026 transition of FIPS 140-2 to Historical status, new
@@ -265,7 +265,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               scope and Security Policy coverage of PQC primitives.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="space-y-2">
             <h3 className="type-block-title">EUCC AVA_VAN.4 &amp; AVA_VAN.5</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Under the EU Cybersecurity Certification Scheme (EUCC, Commission Implementing

@@ -155,7 +155,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
               if (onSetWorkshopConfig) onSetWorkshopConfig(scenario.config)
               onNavigateToWorkshop()
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
           >
             <Play size={14} />
             Open Step {scenario.config.step + 1}

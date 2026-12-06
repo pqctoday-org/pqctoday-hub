@@ -85,7 +85,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                 key={n}
                 onClick={() => handleQubitChange(n)}
                 disabled={!isIdle}
-                className={`px-3 py-1.5 text-sm rounded border transition-colors ${
+                className={`max-md:min-h-touch px-3 py-1.5 text-sm rounded border transition-colors ${
                   numQubits === n
                     ? 'bg-primary text-primary-foreground border-primary font-bold'
                     : 'bg-muted border-border text-foreground hover:border-primary/50 disabled:opacity-50'
@@ -102,7 +102,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
             variant="ghost"
             onClick={handleEveToggle}
             disabled={!isIdle}
-            className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded border transition-colors ${
+            className={`max-md:min-h-touch flex items-center gap-2 px-3 py-1.5 text-sm rounded border transition-colors ${
               eveEnabled
                 ? 'bg-destructive/10 text-status-error border-destructive/30 font-bold'
                 : 'bg-muted border-border text-muted-foreground hover:border-primary/50 disabled:opacity-50'
@@ -125,7 +125,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                 disabled={!isIdle}
                 value={eveRate}
                 onChange={handleEveRateChange}
-                className="w-24 sm:w-32 accent-destructive disabled:opacity-50"
+                className="w-24 sm:w-32 accent-destructive disabled:opacity-50 max-md:min-h-touch"
                 aria-label="Eavesdropper interception rate"
                 aria-valuenow={eveRate}
               />
@@ -215,7 +215,6 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                       ? 'border-primary/50 bg-primary/10'
                       : 'border-accent/50 bg-accent/10'
                   }`}
-                  title={`Bit: ${q.bitValue}, Basis: ${q.basis}`}
                 >
                   {state.phase !== 'idle' ? q.polarization : '?'}
                 </div>
@@ -400,7 +399,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="px-6 py-3 rounded-lg border border-border hover:bg-muted transition-colors flex items-center gap-2 text-foreground"
+            className="px-6 py-3 rounded-lg border border-border hover:bg-muted transition-colors flex items-center gap-2 text-foreground max-md:min-h-touch"
             aria-label="Reset simulation"
           >
             <RotateCcw size={16} /> Reset

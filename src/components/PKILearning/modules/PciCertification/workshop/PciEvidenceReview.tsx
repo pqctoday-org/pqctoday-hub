@@ -239,7 +239,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {EVIDENCE_DOCS.map((d) => (
-            <div key={d.id} className="rounded-lg border border-border bg-muted/30 p-3">
+            <div key={d.id} className="space-y-1.5">
               <p className="mb-2 text-xs font-bold text-foreground">{d.title}</p>
               <dl className="space-y-1 text-xs">
                 {d.fields.map(([k, v]) => (
@@ -288,6 +288,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
                   <div className="flex flex-wrap gap-2">
                     {EVIDENCE_DOCS.map((d) => (
                       <Button
+                        className="max-md:min-h-touch"
                         key={d.id}
                         size="sm"
                         variant={a.doc === d.id ? 'secondary' : 'ghost'}

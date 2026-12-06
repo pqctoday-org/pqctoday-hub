@@ -119,7 +119,7 @@ export const PlatformExplorer: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setAlgo(r.algorithm)}
-              className={`border text-xs ${
+              className={`max-md:min-h-touch border text-xs ${
                 algo === r.algorithm
                   ? 'border-primary/50 bg-primary/10 text-primary'
                   : 'border-border'
@@ -140,7 +140,7 @@ export const PlatformExplorer: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setView('chart')}
-              className={view === 'chart' ? 'bg-muted' : ''}
+              className={`max-md:min-h-touch ${view === 'chart' ? 'bg-muted' : ''}`}
               aria-pressed={view === 'chart'}
             >
               <BarChart3 size={14} className="mr-1" /> Chart
@@ -149,7 +149,7 @@ export const PlatformExplorer: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setView('table')}
-              className={view === 'table' ? 'bg-muted' : ''}
+              className={`max-md:min-h-touch ${view === 'table' ? 'bg-muted' : ''}`}
               aria-pressed={view === 'table'}
             >
               <Table2 size={14} className="mr-1" /> Table
@@ -166,11 +166,7 @@ export const PlatformExplorer: React.FC = () => {
             {PLATFORM_ORDER.map((p) => {
               const v = row.ops[p] // eslint-disable-line security/detect-object-injection
               return (
-                <div
-                  key={p}
-                  className="space-y-1"
-                  title={`${PLATFORMS[p].label}: ${fmt(v)} signatures/s (${completionInterval(v)} completion interval)`}
-                >
+                <div key={p} className="space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="font-bold text-foreground">
                       {PLATFORMS[p].label}

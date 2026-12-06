@@ -245,7 +245,7 @@ export const MLDSASignVerify = () => {
 
         <div aria-live="polite" className="space-y-2">
           {signed ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1 text-sm">
+            <div className="space-y-1 text-sm">
               <p className="text-xs text-muted-foreground">Signing returned</p>
               <p className="text-foreground">
                 Signature: {signed.signature.length} B (

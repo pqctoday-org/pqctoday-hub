@@ -450,17 +450,17 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           the same KDF applies to:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-muted-foreground">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">KEM Shared Secrets</span>
             ML-KEM encapsulation produces a 32 B random secret. SP 800-108 derives encryption, MAC,
             and IV keys with domain separation (label + context).
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">Pre-Shared Keys (PSK)</span>
             Protocol-specific PSK processing must follow the agreed profile. A generic KBKDF call is
             not a replacement for a TLS or IKE key schedule.
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">Password-Based (PBKDF2)</span>
             CKM_PKCS5_PBKD2 derives key material from passwords. Often chained with SP 800-108 for
             key hierarchy (master → KEK → DEK).
@@ -493,7 +493,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               </div>
             </div>
           </div>
-          <div className="bg-muted/50 border border-border rounded-lg p-3">
+          <div className="space-y-1.5">
             <div className="font-bold text-foreground mb-1.5">HKDF (RFC 5869)</div>
             <div className="text-muted-foreground space-y-1">
               <div>
@@ -575,7 +575,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           <h3 className="type-block-title flex items-center gap-2">
             <Key size={15} className="text-primary" /> Step 1: Local Key-Delivery Illustration
           </h3>
-          <div className="bg-background rounded p-3 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs text-muted-foreground mb-2">
               Reference flow — not executed (ETSI GS QKD 014 §§5.1, 5.3–5.4)
             </div>
@@ -600,7 +600,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           <h3 className="type-block-title flex items-center gap-2">
             <Lock size={15} className="text-primary" /> Step 2: Import into HSM (PKCS#11)
           </h3>
-          <div className="bg-background rounded p-3 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs text-muted-foreground mb-2">
               Locally Generated Sample Key Container
             </div>
@@ -609,11 +609,11 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </pre>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-background rounded p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs text-muted-foreground mb-1">key_ID (UUID)</div>
               <code className="text-xs font-mono text-foreground break-all">{state.keyId}</code>
             </div>
-            <div className="bg-background rounded p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs text-muted-foreground mb-1">QKD Secret (32 B)</div>
               <code className="text-xs font-mono text-primary break-all">{state.qkdSecret}</code>
             </div>
@@ -669,7 +669,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               <div>Context: 16 session-ID bytes, displayed in hex</div>
               <div>L: 256 bits, encoded as a 32-bit big-endian integer</div>
             </div>
-            <div className="mt-3 bg-muted/40 rounded p-3 border border-border">
+            <div className="mt-3 space-y-1.5">
               <div className="text-xs font-bold text-muted-foreground mb-1">
                 SP 800-108 Rev. 1 Counter-Mode formula (§4.1)
               </div>
@@ -785,7 +785,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </div>
           </div>
 
-          <div className="bg-muted/30 rounded p-3 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-muted-foreground mb-1">Key rotation</div>
             <p className="text-xs text-muted-foreground">
               QKD continuously generates fresh key material. The HSM can be programmed to rotate

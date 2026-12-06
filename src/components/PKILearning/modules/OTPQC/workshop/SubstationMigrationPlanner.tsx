@@ -80,7 +80,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
-        className="w-full accent-primary"
+        className="w-full accent-primary max-md:min-h-touch"
       />
       <div className="flex justify-between type-small text-muted-foreground mt-0.5">
         <span>{min}</span>
@@ -283,19 +283,19 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
           <h3 className="type-block-title">Migration summary</h3>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="type-small text-muted-foreground mb-1">Zones</div>
             <div className="type-stat">{results.length}</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="type-small text-muted-foreground mb-1">Total effort</div>
             <div className="type-stat">{totalEffort}h</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="type-small text-muted-foreground mb-1">Zones needing a site visit</div>
             <div className="type-stat text-status-warning">{truckRolls}</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="type-small text-muted-foreground mb-1">First zone</div>
             <div className="text-sm font-bold text-foreground">{results[0]?.zone.name}</div>
           </div>

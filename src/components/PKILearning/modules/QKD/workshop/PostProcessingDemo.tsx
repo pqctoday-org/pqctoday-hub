@@ -289,7 +289,7 @@ export function PostProcessingDemo() {
                   aria-label="Alice retained bits"
                   value={alice}
                   onChange={(event) => changeBits('alice', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
               <label className="min-w-0 text-sm">
@@ -298,7 +298,7 @@ export function PostProcessingDemo() {
                   aria-label="Bob retained bits"
                   value={bob}
                   onChange={(event) => changeBits('bob', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
             </div>
@@ -351,7 +351,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={entropy}
                   onChange={(event) => changeAssumption('entropy', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <label className="block text-sm">
@@ -361,7 +361,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={reserve}
                   onChange={(event) => changeAssumption('reserve', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <Button onClick={extract} disabled={busy}>

@@ -19,7 +19,7 @@ export function OsTlsPolicyEvidence() {
       </p>
       <fieldset className="space-y-2 text-sm">
         <legend className="mb-2 font-semibold">Change the sample configuration</legend>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={hostHybrid}
@@ -27,7 +27,7 @@ export function OsTlsPolicyEvidence() {
           />
           Require the hybrid group in the host OpenSSL config
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={appHybrid}
@@ -37,7 +37,7 @@ export function OsTlsPolicyEvidence() {
         </label>
       </fieldset>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        <div className="space-y-1 rounded-md border border-border p-3">
+        <div className="space-y-1">
           <dt className="font-semibold">Host OpenSSL client</dt>
           <dd>
             OpenSSL 3.6.3 used <code>system_default</code> without a per-client group override.
@@ -46,7 +46,7 @@ export function OsTlsPolicyEvidence() {
             Observed group <code>{hostGroup}</code>
           </dd>
         </div>
-        <div className="space-y-1 rounded-md border border-border p-3">
+        <div className="space-y-1">
           <dt className="font-semibold">Bundled Go client</dt>
           <dd>
             Go 1.26.5 used the application&apos;s <code>tls.Config.CurvePreferences</code> and the

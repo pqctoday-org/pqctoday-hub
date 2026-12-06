@@ -54,7 +54,7 @@ export const FutureRoundsForecaster: React.FC = () => {
         </h3>
         <div className="space-y-2">
           {PHASES.map((p) => (
-            <div key={p.id} className="rounded-md border border-border bg-card/50 p-3">
+            <div key={p.id}>
               <div className="text-sm font-semibold text-foreground mb-1">{p.label}</div>
               <p className="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
             </div>
@@ -108,10 +108,7 @@ export const FutureRoundsForecaster: React.FC = () => {
         </p>
         <div className="space-y-2">
           {KEM_HISTORY.map((entry) => (
-            <div
-              key={entry.name}
-              className="rounded-md border border-border bg-card/40 p-3 flex items-start gap-3 flex-wrap"
-            >
+            <div key={entry.name} className="flex items-start gap-3 flex-wrap">
               <div className="flex-1 min-w-[200px]">
                 <div className="text-sm font-semibold text-foreground">
                   {entry.name}{' '}

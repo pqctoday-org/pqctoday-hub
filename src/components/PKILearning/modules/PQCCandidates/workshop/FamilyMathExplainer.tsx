@@ -29,7 +29,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
               size="tile"
               onClick={() => setIdx(i)}
               aria-pressed={i === idx}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 i === idx
                   ? `${f.borderClass} ${f.bgClass}`
                   : 'border-border bg-card/40 hover:bg-card'
@@ -55,7 +55,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
 
         <LaymanPanel family={family} />
 
-        <div className="rounded-lg border border-border bg-card/40 p-4 overflow-hidden">
+        <div className="overflow-hidden">
           {family.id === 'mpcith' && <MpcithVisual />}
           {family.id === 'multivariate' && <MultivariateVisual />}
           {family.id === 'isogeny' && <IsogenyVisual />}
@@ -63,15 +63,15 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="rounded-md border border-border bg-card/40 p-3">
+          <div>
             <div className="type-eyebrow text-muted-foreground mb-1">Hardness</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.hardness}</p>
           </div>
-          <div className="rounded-md border border-border bg-card/40 p-3">
+          <div>
             <div className="type-eyebrow text-muted-foreground mb-1">Why kept</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.whyKept}</p>
           </div>
-          <div className="rounded-md border border-border bg-card/40 p-3">
+          <div>
             <div className="type-eyebrow text-muted-foreground mb-1">Open concerns</div>
             <p className="text-xs text-foreground/85 leading-snug">{family.openConcerns}</p>
           </div>
@@ -83,7 +83,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
           variant="ghost"
           onClick={() => setIdx(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous family
         </Button>

@@ -372,7 +372,7 @@ export const SystemTLSConfigurator: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setShowAfter((prev) => !prev)}
-          className="h-auto whitespace-normal flex items-center justify-between w-full text-left"
+          className="h-auto whitespace-normal flex items-center justify-between w-full text-left max-md:min-h-touch"
         >
           <span className="text-sm font-bold text-foreground">
             {showAfter ? 'After: PQC Configuration' : 'Before: Current Configuration'}

@@ -119,7 +119,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setShowSlsa((prev) => !prev)}
-          className="ml-auto text-xs text-primary underline underline-offset-2 hover:opacity-80"
+          className="ml-auto text-xs text-primary underline underline-offset-2 hover:opacity-80 max-md:min-h-touch"
         >
           {showSlsa ? 'Hide' : 'Show'} SLSA Level Reference
         </Button>
@@ -135,7 +135,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
                 variant="ghost"
                 key={level}
                 onClick={() => setSelectedSlsaLevel(level)}
-                className={`px-3 py-1.5 rounded text-xs font-bold border transition-colors ${
+                className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-bold border transition-colors ${
                   selectedSlsaLevel === level
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-muted border-border text-muted-foreground hover:text-foreground'

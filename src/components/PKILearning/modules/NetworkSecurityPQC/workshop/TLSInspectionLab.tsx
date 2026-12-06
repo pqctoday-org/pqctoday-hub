@@ -82,7 +82,7 @@ type InspectionMode = 'passthrough' | 'inspect'
 
 function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorithm: TLSAlgorithm }) {
   return (
-    <div className="bg-muted/50 rounded-lg p-4 border border-border">
+    <div>
       <div className="text-xs font-bold text-foreground mb-3">TLS Traffic Flow</div>
       <div className="flex items-center gap-1 flex-wrap justify-center type-small">
         <div className="bg-primary/10 border border-primary/30 rounded px-2 py-1 text-primary font-bold">
@@ -174,7 +174,7 @@ export const TLSInspectionLab: React.FC = () => {
                   variant="ghost"
                   key={algo.id}
                   onClick={() => setSelectedAlgoId(algo.id)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
+                  className={`max-md:min-h-touch w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
                     selectedAlgoId === algo.id
                       ? 'bg-primary/10 border-primary/40 text-primary font-bold'
                       : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
@@ -202,7 +202,7 @@ export const TLSInspectionLab: React.FC = () => {
                 <Button
                   variant={inspectionMode === 'passthrough' ? 'outline' : 'ghost'}
                   onClick={() => setInspectionMode('passthrough')}
-                  className="flex-1 flex items-center gap-2"
+                  className="flex-1 flex items-center gap-2 max-md:min-h-touch"
                 >
                   <EyeOff size={14} />
                   Pass-Through
@@ -210,7 +210,7 @@ export const TLSInspectionLab: React.FC = () => {
                 <Button
                   variant={inspectionMode === 'inspect' ? 'outline' : 'ghost'}
                   onClick={() => setInspectionMode('inspect')}
-                  className="flex-1 flex items-center gap-2"
+                  className="flex-1 flex items-center gap-2 max-md:min-h-touch"
                 >
                   <Eye size={14} />
                   Full Inspect
@@ -229,7 +229,7 @@ export const TLSInspectionLab: React.FC = () => {
                 step={100}
                 value={connectionCount}
                 onChange={(e) => setConnectionCount(Number(e.target.value))}
-                className="w-full accent-primary"
+                className="w-full accent-primary max-md:min-h-touch"
                 aria-label="Concurrent connections"
               />
               <div className="flex justify-between type-small text-muted-foreground mt-1">

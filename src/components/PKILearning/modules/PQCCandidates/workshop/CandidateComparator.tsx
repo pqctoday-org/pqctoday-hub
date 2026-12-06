@@ -154,7 +154,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
             </div>
           </div>
         </div>
-        <div className="rounded-md border border-border bg-card/40 p-3 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Trophy size={16} className="text-status-success shrink-0" />
           <span className="text-xs text-foreground">
             <strong>Winner for "{useCase.label}":</strong> {winner.name} —{' '}
@@ -286,7 +286,7 @@ const SortHeader: React.FC<{
     <Button
       variant="ghost"
       onClick={onClick}
-      className={`type-eyebrow inline-flex items-center gap-1 px-0 py-0 h-auto ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+      className={`max-md:min-h-touch type-eyebrow inline-flex items-center gap-1 px-0 py-0 h-auto ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
     >
       {label}
       {active && (dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}

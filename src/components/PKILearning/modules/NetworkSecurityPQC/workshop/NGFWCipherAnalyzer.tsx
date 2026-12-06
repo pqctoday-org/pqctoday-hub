@@ -180,7 +180,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
                     setSelectedMode(mode)
                     setPqcEnabled(mode !== 'classical')
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
+                  className={`max-md:min-h-touch px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
                     selectedMode === mode
                       ? mode === 'classical'
                         ? 'bg-destructive/20 text-status-error border-destructive/50'
@@ -207,8 +207,8 @@ export const NGFWCipherAnalyzer: React.FC = () => {
             </Button>
           </div>
         </div>
-        <div className="mt-4 rounded-lg border border-border bg-muted/30 p-3 space-y-2">
-          <label className="flex items-start gap-2 text-sm text-foreground">
+        <div className="mt-4 space-y-2">
+          <label className="flex items-start gap-2 text-sm text-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={assumeSelectedAlgorithmOffload && canAssumeSelectedAlgorithmOffload}
@@ -257,15 +257,15 @@ export const NGFWCipherAnalyzer: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="type-small text-muted-foreground mb-1">Key Exchange</div>
               <div className="text-xs font-bold text-foreground">{primarySuite.keyExchange}</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="type-small text-muted-foreground mb-1">Authentication</div>
               <div className="text-xs font-bold text-foreground">{primarySuite.authentication}</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="type-small text-muted-foreground mb-1">Cert Size</div>
               <div className={`text-xs font-bold ${MODE_LABELS[selectedMode].colorClass}`}>
                 {primarySuite.certSizeKB} KB

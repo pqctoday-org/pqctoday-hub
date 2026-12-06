@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Shield, CheckCircle, AlertTriangle, Clock, ChevronDown, ChevronUp } from 'lucide-react'
+import { Shield, CheckCircle, AlertTriangle, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 interface FIPSPlatform {
   id: string
@@ -229,7 +229,6 @@ const FIPS_STATUS_BADGE: Record<FIPSPlatform['fipsStatus'], { label: string; cla
 
 export const FIPSCompatibilityChecker: React.FC = () => {
   const [selectedPlatform, setSelectedPlatform] = useState('All')
-  const [expandedId, setExpandedId] = useState<string | null>('rhel-fips')
 
   const platforms =
     selectedPlatform === 'All'
@@ -321,24 +320,26 @@ export const FIPSCompatibilityChecker: React.FC = () => {
       />
 
       {/* Platform detail cards */}
-      <div className="space-y-3">
-        {platforms.map((platform) => {
-          const isExpanded = expandedId === platform.id
+      <AccordionGroup
+        title="Platforms"
+        hideTitle
+        mountClosed={false}
+        defaultOpenId="rhel-fips"
+        items={platforms.map((platform) => {
           const mlKemBadge = INCLUSION_BADGE[platform.mlKemInFips]
           const mlDsaBadge = INCLUSION_BADGE[platform.mlDsaInFips]
-          return (
-            <div key={platform.id} className="glass-panel overflow-hidden">
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedId(isExpanded ? null : platform.id)}
-                className="h-auto whitespace-normal flex items-center gap-3 w-full p-4 text-left"
-              >
+          return {
+            id: platform.id,
+            title: (
+              <span className="flex items-center gap-3">
                 <Shield size={18} className="text-primary shrink-0" />
-                <div className="flex-1">
+                <span className="flex-1">
                   <div className="text-sm font-bold text-foreground">{platform.os}</div>
-                  <div className="text-xs text-muted-foreground">{platform.fipsModule}</div>
-                </div>
-                <div className="flex items-center gap-2">
+                  <div className="text-xs font-normal text-muted-foreground">
+                    {platform.fipsModule}
+                  </div>
+                </span>
+                <span className="flex items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                   >
@@ -349,47 +350,41 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                   >
                     {mlDsaBadge.icon} ML-DSA
                   </span>
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {isExpanded && (
-                <div className="px-4 pb-4 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-muted/30 rounded p-3 border border-border">
-                      <div className="type-small font-bold text-muted-foreground mb-1">
-                        FIPS Certification
-                      </div>
-                      <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="type-small font-bold text-muted-foreground mb-1">
+                      FIPS Certification
                     </div>
-                    <div className="bg-primary/5 rounded p-3 border border-primary/20">
-                      <div className="type-small font-bold text-primary mb-1">PQC FIPS Target</div>
-                      <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
-                    </div>
+                    <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
                   </div>
-
-                  <div className="bg-muted/30 rounded p-3 border border-border">
-                    <div className="type-small font-bold text-muted-foreground mb-2">
-                      Hybrid FIPS + PQC Strategy
-                    </div>
-                    <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                  <div>
+                    <div className="type-small font-bold text-primary mb-1">PQC FIPS Target</div>
+                    <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
                   </div>
-
-                  <p className="text-xs text-muted-foreground">{platform.notes}</p>
-
-                  <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
-                    {platform.commands}
-                  </pre>
                 </div>
-              )}
-            </div>
-          )
+
+                <div>
+                  <div className="type-small font-bold text-muted-foreground mb-2">
+                    Hybrid FIPS + PQC Strategy
+                  </div>
+                  <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                </div>
+
+                <p className="text-xs text-muted-foreground">{platform.notes}</p>
+
+                <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                  {platform.commands}
+                </pre>
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Migration path recommendation */}
       <div className="glass-panel p-4 border-primary/20">

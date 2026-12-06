@@ -463,7 +463,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> shared secret, combining them via HKDF
           so that security holds even if one source is compromised.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="space-y-1.5">
           <div className="text-sm font-bold text-foreground mb-3">
             Hybrid Key Derivation Pipeline
           </div>
@@ -472,12 +472,12 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <div className="font-bold text-primary">Quantum Channel</div>
               <div>QKD Secret (BB84)</div>
             </div>
-            <div className="text-lg text-muted-foreground">+</div>
+            <div className="type-block-title text-muted-foreground">+</div>
             <div className="bg-primary/10 border border-primary/30 rounded px-3 py-2 text-center">
               <div className="font-bold text-primary">Classical Channel</div>
               <div>ML-KEM-768 Secret</div>
             </div>
-            <div className="text-lg text-muted-foreground">&rarr;</div>
+            <div className="type-block-title text-muted-foreground">&rarr;</div>
             <div className="bg-success/10 border border-success/30 rounded px-3 py-2 text-center">
               <div className="font-bold text-success">HKDF-Extract</div>
               <div>Hybrid Secret Key</div>
@@ -559,15 +559,15 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="EuroQCI">EuroQCI</InlineTooltip> initiative.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center space-y-1.5">
             <div className="type-stat">15+</div>
             <div className="text-xs text-muted-foreground">Major Deployments Worldwide</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center space-y-1.5">
             <div className="type-stat">27</div>
             <div className="text-xs text-muted-foreground">EU States in EuroQCI</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center space-y-1.5">
             <div className="type-stat">2,000 km</div>
             <div className="text-xs text-muted-foreground">Longest QKD Backbone (China)</div>
           </div>

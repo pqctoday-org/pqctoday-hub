@@ -76,7 +76,7 @@ export const CommonPlatformResults: React.FC = () => {
               size="sm"
               variant="ghost"
               onClick={() => selectCategory(item)}
-              className={`border text-xs ${category === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
+              className={`max-md:min-h-touch border text-xs ${category === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
             >
               {item === 'all'
                 ? 'All'
@@ -93,7 +93,7 @@ export const CommonPlatformResults: React.FC = () => {
               size="sm"
               variant="ghost"
               onClick={() => setOperationIndex(index)}
-              className={`border text-xs ${operation.id === item.id ? 'border-secondary/50 bg-secondary/10 text-secondary' : 'border-border'}`}
+              className={`max-md:min-h-touch border text-xs ${operation.id === item.id ? 'border-secondary/50 bg-secondary/10 text-secondary' : 'border-border'}`}
             >
               {item.label}
             </Button>
@@ -115,14 +115,14 @@ export const CommonPlatformResults: React.FC = () => {
             variant="ghost"
             aria-pressed={profile === item}
             onClick={() => setProfile(item)}
-            className={`border text-xs ${profile === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
+            className={`max-md:min-h-touch border text-xs ${profile === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
           >
             {label}
           </Button>
         ))}
       </div>
 
-      <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+      <div className="space-y-1">
         <div className="text-sm font-bold text-foreground">{operation.label}</div>
         <div className="text-xs text-muted-foreground">{operation.explanation}</div>
       </div>
@@ -190,7 +190,7 @@ export const CommonPlatformResults: React.FC = () => {
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+      <div className="space-y-2">
         <div className="text-sm font-bold text-foreground flex items-center gap-2">
           <Activity size={15} className="text-primary" /> AI X1 Pro — AMD64 instruction-set results
         </div>

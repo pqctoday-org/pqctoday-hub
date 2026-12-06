@@ -159,7 +159,7 @@ export const FoRejectionLab: React.FC = () => {
                 size="sm"
                 aria-pressed={activeStepNumber === st.stepNumber}
                 onClick={() => setActiveStepNumber(st.stepNumber)}
-                className="h-7 px-2.5 text-xs"
+                className="h-7 px-2.5 text-xs max-md:min-h-touch"
               >
                 Stage {st.stepNumber}
               </Button>
@@ -167,7 +167,7 @@ export const FoRejectionLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2.5 text-xs">
+        <div className="space-y-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-foreground text-sm">
               Stage {currentStep.stepNumber}: {currentStep.stage}

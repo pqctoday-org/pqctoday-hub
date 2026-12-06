@@ -489,7 +489,6 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
                 key={t.threatId}
                 to={`/threats?id=${encodeURIComponent(t.threatId)}`}
                 className="type-small px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
-                title={t.description}
               >
                 {t.threatId}
               </Link>
@@ -726,7 +725,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={checkboxId}
-                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer"
+                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer max-md:min-h-touch"
                     >
                       <input
                         id={checkboxId}

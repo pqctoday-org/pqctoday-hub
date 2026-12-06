@@ -135,7 +135,7 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                 open={isOpen}
                 onOpenChange={() => toggleRubric(exercise.id)}
               >
-                <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
+                <div className="space-y-2">
                   <div className="text-xs font-semibold text-foreground">
                     Executive Decision Checklist
                   </div>

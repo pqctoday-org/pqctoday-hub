@@ -108,7 +108,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={10}
               value={inputs.signaturesPerYear}
               onChange={(e) => set('signaturesPerYear', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block">
@@ -122,7 +122,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={1}
               value={inputs.statePartitions}
               onChange={(e) => set('statePartitions', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block sm:col-span-2">
@@ -136,7 +136,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={1}
               value={inputs.serviceYears}
               onChange={(e) => set('serviceYears', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
         </div>
@@ -162,18 +162,18 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         </div>
         <p className="text-xs text-muted-foreground">{result.scheme.note}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <p className="type-small text-muted-foreground">Signature</p>
             <p className="type-stat">{result.scheme.signatureBytes.toLocaleString()} B</p>
             <p className="type-small text-muted-foreground">
               +{result.extraBytesVsEcdsa.toLocaleString()} B vs ECDSA P-256
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <p className="type-small text-muted-foreground">Public key in bootloader</p>
             <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <p className="type-small text-muted-foreground">Signatures per HSM</p>
             <p className="type-stat">
               {Number.isFinite(result.perPartitionCapacity)
@@ -181,7 +181,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
                 : 'unlimited'}
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <p className="type-small text-muted-foreground">Key lasts</p>
             <p
               className={`type-stat ${

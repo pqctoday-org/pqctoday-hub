@@ -503,7 +503,7 @@ const IKEv2Panel: React.FC = () => {
       <div className="bg-muted/30 rounded p-3 border border-border space-y-2">
         <div className="text-xs font-bold text-muted-foreground">PPK policy (RFC 8784 §2)</div>
         <div className="flex flex-wrap gap-4 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 max-md:min-h-touch">
             <input
               type="radio"
               name="ppk-policy"
@@ -512,7 +512,7 @@ const IKEv2Panel: React.FC = () => {
             />
             Optional: allow fallback to plain IKEv2 (default)
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 max-md:min-h-touch">
             <input
               type="radio"
               name="ppk-policy"

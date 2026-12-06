@@ -181,7 +181,7 @@ export const KriCascadeBuilder: React.FC = () => {
                         type="button"
                         onClick={() => toggleStatus(k.id)}
                         aria-label={`${k.name} status: ${statusLabel(statusOf[k.id])}. Click to cycle.`}
-                        className={`text-xs font-bold rounded border px-2 py-1 min-h-[32px] min-w-[88px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${statusColor(statusOf[k.id])}`}
+                        className={`max-md:min-h-touch text-xs font-bold rounded border px-2 py-1 min-h-[32px] min-w-[88px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${statusColor(statusOf[k.id])}`}
                       >
                         {statusLabel(statusOf[k.id])}
                       </Button>
@@ -198,7 +198,7 @@ export const KriCascadeBuilder: React.FC = () => {
                             onClick={() => setLevel(k.id, target)}
                             aria-pressed={levelOf[k.id] === target}
                             aria-label={`Move ${k.name} to ${KRI_LEVELS[target].label}`}
-                            className={`type-chip rounded border px-2 py-1 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                            className={`max-md:min-h-touch type-chip rounded border px-2 py-1 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                               levelOf[k.id] === target
                                 ? 'bg-primary/20 text-primary border-primary/40'
                                 : 'bg-background text-muted-foreground border-border'

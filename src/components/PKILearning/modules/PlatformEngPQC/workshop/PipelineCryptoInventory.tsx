@@ -123,7 +123,7 @@ export const PipelineCryptoInventory: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => toggleStage(stage.id)}
-                className="w-full text-left p-4 flex items-center gap-3"
+                className="w-full text-left p-4 flex items-center gap-3 max-md:min-h-touch"
               >
                 <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-xs font-bold text-primary shrink-0">
                   {idx + 1}
@@ -183,7 +183,7 @@ export const PipelineCryptoInventory: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => toggleAsset(asset.id)}
-                          className="w-full text-left p-3 flex items-center gap-3"
+                          className="w-full text-left p-3 flex items-center gap-3 max-md:min-h-touch"
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2 mb-1">

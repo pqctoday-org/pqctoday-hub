@@ -20,6 +20,7 @@ import {
 } from '../data/networkProviderData'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 function StatusIcon({ status }: { status: PQCStatusKey | 'not-supported' | 'not-stated' }) {
   if (status === 'not-stated')
@@ -204,7 +205,7 @@ export const VendorMigrationMatrix: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
-                          className="text-muted-foreground hover:text-primary transition-colors"
+                          className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
                           aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${vendor.vendor} details`}
                         >
                           {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -315,22 +316,21 @@ export const VendorMigrationMatrix: React.FC = () => {
                   <span className="text-muted-foreground">HW Offload</span>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
-                className="text-xs text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
+              <Expander
+                compact
+                title={isExpanded ? 'Hide details' : 'Show details'}
+                open={isExpanded}
+                onOpenChange={(o) => setExpandedId(o ? vendor.id : null)}
               >
-                {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                {isExpanded ? 'Hide details' : 'Show details'}
-              </Button>
-              {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-border space-y-2">
-                  <p className="type-small text-muted-foreground">{vendor.notes}</p>
-                  <p className="type-small text-muted-foreground">
-                    <strong>Cert size limit:</strong> {vendor.certSizeLimit}
-                  </p>
-                </div>
-              )}
+                {isExpanded && (
+                  <div className="space-y-2">
+                    <p className="type-small text-muted-foreground">{vendor.notes}</p>
+                    <p className="type-small text-muted-foreground">
+                      <strong>Cert size limit:</strong> {vendor.certSizeLimit}
+                    </p>
+                  </div>
+                )}
+              </Expander>
             </div>
           )
         })}

@@ -170,21 +170,21 @@ export const MaskingCostExplorer: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
+          <div className="space-y-1">
             <span className="type-eyebrow text-muted-foreground">Illustrative Cycle Cost</span>
             <p className="type-stat">{pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}</p>
             <p className="type-small text-muted-foreground">
               Fault defense add-on: {faultMeta.cycleOverhead}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
+          <div className="space-y-1">
             <span className="type-eyebrow text-muted-foreground">Illustrative RAM / Stack</span>
             <p className="type-stat">{pickByOrder(targetProfile.ramMultiplier, maskingOrder)}</p>
             <p className="type-small text-muted-foreground">
               Scales with share storage &amp; masked state buffers
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
+          <div className="space-y-1">
             <span className="type-eyebrow text-muted-foreground">Fresh Randomness (DRBG)</span>
             <p className="text-xs font-semibold text-foreground leading-snug pt-0.5">
               {pickByOrder(targetProfile.prngDemand, maskingOrder)}
@@ -192,7 +192,7 @@ export const MaskingCostExplorer: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/20 p-3.5 text-xs space-y-1.5">
+        <div className="text-xs space-y-1.5">
           <p className="text-foreground">
             <strong>Primary Bottleneck: </strong>
             <span className="text-muted-foreground">{targetProfile.bottleneck}</span>
@@ -202,7 +202,7 @@ export const MaskingCostExplorer: React.FC = () => {
 
         {/* Security Coverage vs. Residual Risk */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
+          <div className="space-y-1.5">
             <h4 className="type-block-title flex items-center gap-1.5">
               <Layers size={14} className="text-primary shrink-0" />
               Masking Protection &amp; Physical Caveat
@@ -214,7 +214,7 @@ export const MaskingCostExplorer: React.FC = () => {
               <strong className="text-foreground">Caveat:</strong> {orderMeta.caveat}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
+          <div className="space-y-1.5">
             <h4 className="type-block-title flex items-center gap-1.5">
               {faultDefense === 'none' ? (
                 <ShieldAlert size={14} className="text-status-error shrink-0" />

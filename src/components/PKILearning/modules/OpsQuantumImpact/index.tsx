@@ -170,7 +170,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
         </p>
         <div className="space-y-4">
           {OPS_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div key={idx} className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h3 className="type-block-title">{exercise.title}</h3>
                 <Button
@@ -184,7 +184,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
                 </Button>
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
+              <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-foreground">
                   Operational decision checklist
                 </p>

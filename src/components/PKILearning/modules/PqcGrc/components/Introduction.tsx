@@ -64,7 +64,7 @@ const Step1WhyAndCascade: React.FC = () => (
           likelihood / High impact, review annually&quot; is risk <em>acknowledgment</em>, not risk{' '}
           <em>management</em>.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <p className="text-sm text-foreground/90">
             The fix is not a separate quantum-risk framework. It is adapting the existing ERM
             framework so quantum risk receives the same structured treatment — risk-appetite
@@ -94,10 +94,7 @@ const Step1WhyAndCascade: React.FC = () => (
             const meta = KRI_LEVELS[level]
             const kris = KRIS.filter((k) => k.level === level)
             return (
-              <div
-                key={level}
-                className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col"
-              >
+              <div key={level} className="flex flex-col">
                 <div className={`text-sm font-bold ${LEVEL_ACCENT[level]}`}>{meta.label}</div>
                 <div className="type-small text-muted-foreground mb-2">
                   {meta.audience} &mdash; {meta.cadence}
@@ -138,7 +135,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           legacy system and deferring it must be escalated, because no instrument defines which
           choice aligns with the board&apos;s intent. The statement operates at two levels.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <div className="text-xs font-bold text-primary mb-1">
             Strategic level (board language)
           </div>
@@ -150,7 +147,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         <IllustrativeTemplate />
         <div className="space-y-2">
           {RISK_TOLERANCES.map((t) => (
-            <div key={t.id} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={t.id} className="space-y-1.5">
               <div className="text-sm font-medium text-foreground">{t.dimension}</div>
               <p className="text-xs text-muted-foreground mt-0.5">{t.statement}</p>
               {t.target && <p className="type-small text-primary/80 mt-1">{t.target}</p>}
@@ -184,7 +181,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           listing each development&apos;s jurisdiction, effective date, migration-plan implications,
           and required action.
         </p>
-        <div className="rounded-lg border border-primary/20 bg-muted/50 p-4">
+        <div className="space-y-1.5">
           <h3 className="type-block-title">
             U.S. federal example — NIST IR 8547 (final, October 2026)
           </h3>
@@ -211,7 +208,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {REG_CLASSIFICATIONS.map((c) => (
-            <div key={c.status} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={c.status} className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">{c.label}</div>
               <p className="type-small text-muted-foreground">{c.definition}</p>
               <p className="type-small text-foreground/70 mt-1 border-t border-border pt-1">
@@ -256,7 +253,7 @@ const Step3HandoffAndVendors: React.FC = () => (
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-status-warning/30">
+        <div className="space-y-1.5 rounded-lg border border-status-warning/30 p-4">
           <p className="text-xs text-foreground/90">
             <strong>The exception register as a suppression list.</strong> The SOC must ingest the
             exception and deferral register as a <em>dynamic suppression list</em>. Without it,
@@ -283,10 +280,7 @@ const Step3HandoffAndVendors: React.FC = () => (
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {VENDOR_TIERS.map((v) => (
-            <div
-              key={v.tier}
-              className="bg-muted/50 rounded-lg p-3 border border-border flex flex-col"
-            >
+            <div key={v.tier} className="flex flex-col">
               <div className="text-sm font-bold text-foreground">
                 Tier {v.tier}: {v.name}
               </div>
@@ -334,13 +328,13 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {AUDIT_TIMELINE.map((m) => (
-            <div key={m.when} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={m.when} className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">{m.when}</div>
               <p className="type-small text-muted-foreground">{m.focus}</p>
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <p className="text-xs text-foreground/90">
             <strong>Insurance.</strong> Ask your broker whether your insurer&apos;s renewal
             questionnaire covers cryptographic inventories, migration plans or crypto-agility, and
@@ -372,7 +366,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {CRISIS_COMMS_TEMPLATES.map((t) => (
-            <div key={t.id} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={t.id} className="space-y-1.5">
               <div className="text-sm font-medium text-foreground">{t.audience}</div>
               <p className="type-small text-muted-foreground mt-0.5">{t.purpose}</p>
             </div>

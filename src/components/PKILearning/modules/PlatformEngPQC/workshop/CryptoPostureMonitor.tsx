@@ -360,10 +360,10 @@ const CapacityTab: React.FC = () => {
               step={10}
               value={certCount}
               onChange={(e) => setCertCount(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div>
                 <div className="text-muted-foreground">etcd (Classical)</div>
                 <div className="font-bold text-foreground">
                   {etcdClassical === null ? 'Not assessed' : `${etcdClassical.toFixed(2)} MiB`}
@@ -390,10 +390,10 @@ const CapacityTab: React.FC = () => {
               step={100}
               value={signsPerDay}
               onChange={(e) => setSignsPerDay(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div>
                 <div className="text-muted-foreground">Sample Traffic Volume (Classical)</div>
                 <div className="font-bold text-foreground">
                   {trafficClassicalKiB === null
@@ -424,7 +424,7 @@ const CapacityTab: React.FC = () => {
               const classicalWidth = pairMax > 0 ? (m.baselinePerUnit / pairMax) * 100 : 0
               const pqcWidth = pairMax > 0 ? (m.pqcPerUnit / pairMax) * 100 : 0
               return (
-                <div key={m.id} className="bg-muted/30 rounded-lg p-3 border border-border">
+                <div key={m.id} className="pb-2 border-b border-border last:border-b-0">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-medium text-foreground">{m.label}</span>
                     <span className="text-xs font-bold text-status-warning">
@@ -506,7 +506,7 @@ const ACMETab: React.FC = () => {
               variant="ghost"
               key={step.id}
               onClick={() => setSelectedStep((prev) => (prev === step.id ? null : step.id))}
-              className={`flex h-auto min-h-[88px] min-w-[140px] max-w-[180px] whitespace-normal flex-col items-center gap-1 px-3 py-2 rounded-lg border transition-colors text-center ${
+              className={`max-md:min-h-touch flex h-auto min-h-[88px] min-w-[140px] max-w-[180px] whitespace-normal flex-col items-center gap-1 px-3 py-2 rounded-lg border transition-colors text-center ${
                 selectedStep === step.id
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-muted/30 hover:border-primary/50'
@@ -621,7 +621,7 @@ export const CryptoPostureMonitor: React.FC = () => {
             variant="ghost"
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+            className={`max-md:min-h-touch flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               activeTab === tab.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted border-border text-muted-foreground hover:text-foreground hover:border-primary/30'

@@ -104,7 +104,7 @@ export const TvlaEvidenceScope: React.FC = () => {
                       size="sm"
                       aria-pressed={current === opt.value}
                       onClick={() => setAnswer(item.id, opt.value)}
-                      className="h-8 px-3 text-xs"
+                      className="h-8 px-3 text-xs max-md:min-h-touch"
                     >
                       {opt.label}
                     </Button>
@@ -128,7 +128,7 @@ export const TvlaEvidenceScope: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+              <div className="text-xs space-y-1.5">
                 <strong className="text-foreground">Evidence to Request / Verify: </strong>
                 <span className="text-muted-foreground">{item.evidenceRequest}</span>
               </div>

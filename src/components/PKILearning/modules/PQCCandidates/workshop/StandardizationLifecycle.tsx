@@ -115,7 +115,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               key={r.id}
               variant="ghost"
               onClick={() => setRoundIdx(idx)}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 idx === roundIdx
                   ? 'border-primary bg-primary/10'
                   : idx < roundIdx
@@ -162,10 +162,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                   </div>
                   <div className="space-y-2 mt-2">
                     {affectingEvents.map((evt) => (
-                      <div
-                        key={evt.id}
-                        className="rounded border border-status-error/30 bg-card/50 p-2"
-                      >
+                      <div key={evt.id} className="rounded border border-status-error/30 p-2">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="type-code font-mono text-muted-foreground">
                             {evt.date}
@@ -215,7 +212,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
           )}
 
           {eventsInRound.length === 0 && (
-            <div className="rounded-lg border border-border bg-card/40 p-3 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Info size={16} className="text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
                 No public events catalogued in this round window yet.
@@ -236,7 +233,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
           variant="ghost"
           onClick={() => setRoundIdx(Math.max(0, roundIdx - 1))}
           disabled={roundIdx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous round
         </Button>

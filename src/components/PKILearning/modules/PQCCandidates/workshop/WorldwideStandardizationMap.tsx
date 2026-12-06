@@ -74,7 +74,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
                 key={body.id}
                 variant="ghost"
                 onClick={() => setSelected(body)}
-                className={`w-full text-left rounded-md border p-3 transition-colors h-auto block ${
+                className={`max-md:min-h-touch w-full text-left rounded-md border p-3 transition-colors h-auto block ${
                   isSelected
                     ? 'border-primary bg-primary/5'
                     : 'border-border bg-card/40 hover:bg-card'
@@ -147,13 +147,13 @@ const NationalFinalists: React.FC<{ trackId: 'kpqc' | 'cacr' }> = ({ trackId }) 
   const finalists = NATIONAL_CANDIDATES.filter((c) => c.track === trackId)
   if (finalists.length === 0) return null
   return (
-    <div className="rounded-md border border-border bg-card/40 p-3">
+    <div>
       <div className="type-eyebrow text-muted-foreground mb-2">
         {trackId === 'kpqc' ? 'KpqC' : 'CACR'} finalists
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {finalists.map((c) => (
-          <div key={c.id} className="rounded border border-border/60 bg-background/60 p-2">
+          <div key={c.id}>
             <div className="text-xs font-semibold text-foreground">
               {c.name}{' '}
               <span className="type-small text-muted-foreground font-normal">({c.kind})</span>

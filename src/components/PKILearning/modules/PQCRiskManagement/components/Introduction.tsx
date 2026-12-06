@@ -75,21 +75,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Identify</div>
               <p className="text-xs text-muted-foreground">
                 Discover every cryptographic asset in your organization and map quantum
                 vulnerability exposure.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Quantify</div>
               <p className="text-xs text-muted-foreground">
                 Assign likelihood and impact scores to each risk, calculate composite risk levels,
                 and estimate exposure windows.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Prioritize</div>
               <p className="text-xs text-muted-foreground">
                 Rank risks by severity, align with compliance deadlines, and allocate migration
@@ -114,7 +114,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Understanding these is essential for building an effective risk register.
           </p>
           <div className="space-y-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Clock size={16} className="text-primary" />
                 <div className="text-sm font-bold text-foreground">CRQC Timeline</div>
@@ -135,7 +135,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 about.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Target size={16} className="text-status-warning" />
                 <div className="text-sm font-bold text-foreground">
@@ -152,7 +152,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 decrypted.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <BarChart3 size={16} className="text-status-error" />
                 <div className="text-sm font-bold text-foreground">Risk Quantification</div>
@@ -337,7 +337,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             today.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Regulatory Pressure</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -365,7 +365,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Business Impact</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>

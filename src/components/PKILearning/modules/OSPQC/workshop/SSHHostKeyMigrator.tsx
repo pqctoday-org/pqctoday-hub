@@ -247,7 +247,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => setCurrentStep(idx)}
-                className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold shrink-0 transition-colors ${
+                className={`max-md:min-h-touch max-md:min-w-touch flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold shrink-0 transition-colors ${
                   completedSteps.has(s.id)
                     ? 'border-status-success bg-status-success/10 text-status-success'
                     : idx === currentStep
@@ -285,7 +285,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
             {step.command}
           </pre>
 
-          <div className="bg-muted/30 rounded p-3 border border-border mb-4">
+          <div className="mb-4">
             <div className="type-small font-bold text-muted-foreground mb-1">Expected Output:</div>
             <pre className="type-code font-mono text-foreground/80 whitespace-pre overflow-x-auto">
               {step.output}
