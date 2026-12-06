@@ -196,6 +196,57 @@
   --mobile-nav-height: calc(55px + max(4px, env(safe-area-inset-bottom)));
 }
 
+/* Faded status colours: bg-status-error/10, border-status-success/30, hover:bg-status-info/5 and
+   the like. The four status names map to the base tokens (error → destructive, success → success,
+   warning → warning, info → info), mixed to the given opacity the same way bg-destructive/10 is.
+   They are functional utilities that need the /N part, so no plain bg-status-error or
+   text-status-error utility is generated: those stay the component classes further down, with
+   their own tint, border and legible text, and the [data-embed] overrides still apply. The
+   tones are `inline reference`, so no new custom property is written to :root. */
+@theme inline reference {
+  --status-tone-error: var(--color-destructive);
+  --status-tone-success: var(--color-success);
+  --status-tone-warning: var(--color-warning);
+  --status-tone-info: var(--color-info);
+}
+
+@utility bg-status-* {
+  background-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  background-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  background-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+@utility border-status-* {
+  border-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  border-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  border-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+@utility text-status-* {
+  color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+@utility fill-status-* {
+  fill: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  fill: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  fill: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+@utility decoration-status-* {
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  text-decoration-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+@utility ring-status-* {
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  --tw-ring-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+
 /* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
    is on the page, the sheet sits above it instead of under it, so none of its rows are hidden. */
 @media (max-width: 767px) {
