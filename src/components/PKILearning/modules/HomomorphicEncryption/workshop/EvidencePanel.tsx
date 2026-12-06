@@ -50,7 +50,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({ open, onClose, rec
 
       {model.keyNumbers.length > 0 && (
         <div>
-          <h3 className="type-eyebrow mb-1">Key numbers</h3>
+          <h4 className="type-eyebrow mb-1">Key numbers</h4>
           <table className="w-full text-xs border border-border rounded-lg overflow-hidden">
             <tbody>
               {model.keyNumbers.map((k) => (

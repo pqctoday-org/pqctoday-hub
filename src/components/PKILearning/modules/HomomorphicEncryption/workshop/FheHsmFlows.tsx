@@ -442,7 +442,8 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
           index={step}
           overlay={overlay}
           pqcFixed={pqcFixed}
-          onDetails={() => setDetailOpen(true)}
+          detailsOpen={detailOpen}
+          onDetails={() => setDetailOpen((o) => !o)}
         />
 
         <FheStepDetailModal
@@ -582,8 +583,9 @@ const StepCaption: React.FC<{
   index: number
   overlay: boolean
   pqcFixed: boolean
+  detailsOpen: boolean
   onDetails: () => void
-}> = ({ flow, step, cost, index, overlay, pqcFixed, onDetails }) => {
+}> = ({ flow, step, cost, index, overlay, pqcFixed, detailsOpen, onDetails }) => {
   const link = step.link ? LINK_LABELS[step.link] : null
   const wire = step.link ? LINK_SIZES[step.link] : null
   const exposed = overlay && link?.threat && !pqcFixed
@@ -598,6 +600,7 @@ const StepCaption: React.FC<{
         <Button
           variant="outline"
           size="sm"
+          aria-expanded={detailsOpen}
           onClick={onDetails}
           className="ml-auto gap-1 text-xs h-7"
         >
@@ -779,7 +782,7 @@ export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow
             aria-expanded={openId === v.record.id}
             onClick={(e) => {
               opener.current = e.currentTarget
-              setOpenId(v.record.id)
+              setOpenId(openId === v.record.id ? null : v.record.id)
             }}
             title={`Show the results · ${v.record.producer ?? v.record.library.name} · ${v.record.library.name} ${v.record.library.version} · ${v.record.status} ${v.record.measuredAt}`}
             className="h-auto min-h-0 rounded border border-success/40 bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-status-success hover:bg-success/20 hover:underline text-left whitespace-normal"
