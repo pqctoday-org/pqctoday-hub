@@ -159,7 +159,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
       {/* Bar chart comparison */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-foreground">
+        <h3 className="type-block-title">
           {metric.label} — {NETWORK_PROFILE_LABELS[networkProfile].label}
         </h3>
 
@@ -393,7 +393,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
         {/* TLS KPI table */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             HTTP + TLS arithmetic illustration — {ENVIRONMENT_SCENARIOS[envScenario].label}
             {trafficPattern !== 'steady-state' && ` × ${TRAFFIC_PATTERNS[trafficPattern].label}`}
           </h3>
@@ -466,7 +466,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
         {/* VPN KPI table */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             IKEv2 IPSec VPN arithmetic illustration — {ENVIRONMENT_SCENARIOS[envScenario].label}
           </h3>
           <div className="space-y-2">

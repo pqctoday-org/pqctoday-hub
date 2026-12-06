@@ -149,7 +149,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
 
       {/* Stage leakage bars */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">
+        <h3 className="type-block-title">
           Illustrative t-test scores — {target.algorithm} ({target.implementation})
         </h3>
 

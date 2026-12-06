@@ -149,7 +149,7 @@ export const PassiveDiscoveryLab: React.FC = () => {
 
       {/* Observations */}
       <div className="space-y-4">
-        <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Info size={14} className="text-primary" />
           Captured flows — classify each:
         </h3>
