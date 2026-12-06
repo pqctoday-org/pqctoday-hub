@@ -93,7 +93,7 @@ export const IdentityProxySimulator: React.FC = () => {
       </div>
 
       {simulationState === 'success' && (
-        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3">
           <ShieldCheck className="text-success shrink-0 mt-0.5" />
           <div>
             <h4 className="font-bold text-success">Authentication Successful!</h4>
@@ -107,7 +107,7 @@ export const IdentityProxySimulator: React.FC = () => {
       )}
 
       {simulationState === 'failed' && (
-        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-0.5" />
           <div>
             <h4 className="font-bold text-destructive">Authentication Failed</h4>
