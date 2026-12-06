@@ -112,7 +112,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
           ).map((item) => (
             <label
               key={item.key}
-              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
             >
               <input
                 type="checkbox"

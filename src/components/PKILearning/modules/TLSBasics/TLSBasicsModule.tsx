@@ -360,7 +360,7 @@ export const TLSBasicsModule: React.FC = () => {
             setResults(null)
             clearSession()
           }}
-          className="btn btn-secondary flex items-center gap-2 px-4 py-3"
+          className="btn btn-secondary flex items-center gap-2 px-4 py-3 max-md:min-h-touch"
         >
           Reset
         </Button>
@@ -369,7 +369,7 @@ export const TLSBasicsModule: React.FC = () => {
         variant="ghost"
         onClick={triggerSimulation}
         disabled={isSimulating}
-        className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg"
+        className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg max-md:min-h-touch"
       >
         {isSimulating ? (
           <span className="loading loading-spinner loading-sm" />
@@ -579,7 +579,7 @@ export const TLSBasicsModule: React.FC = () => {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-sm text-primary"
+              className="h-7 px-2 text-sm text-primary max-md:min-h-touch"
               onClick={() => api.goToWorkshop(DOWNGRADE_STEP_INDEX)}
             >
               Open the downgrade attack scenario

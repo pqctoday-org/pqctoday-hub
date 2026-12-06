@@ -40,14 +40,14 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
       {/* Algorithm selector */}
       <div>
-        <span className="text-sm font-bold text-foreground mb-2 block">Signature Algorithm</span>
+        <span className="type-block-title text-foreground mb-2 block">Signature Algorithm</span>
         <div className="flex flex-wrap gap-2">
           {ALGORITHM_SIZES.map((a) => (
             <Button
               variant="ghost"
               key={a.shortName}
               onClick={() => setSelectedAlgo(a.shortName)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              className={`max-md:min-h-touch px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                 selectedAlgo === a.shortName
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -113,7 +113,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
             </div>
             <div className="bg-muted rounded-full h-4 overflow-hidden">
               <div
-                className="h-full bg-destructive/60 rounded-full transition-all duration-500"
+                className="h-full bg-destructive/60 rounded-full"
                 style={{ width: `${(breakdown.traditionalTotal / maxBytes) * 100}%` }}
               />
             </div>
@@ -125,7 +125,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
             </div>
             <div className="bg-muted rounded-full h-4 overflow-hidden">
               <div
-                className="h-full bg-success/60 rounded-full transition-all duration-500"
+                className="h-full bg-success/60 rounded-full"
                 style={{ width: `${(breakdown.mtcTotal / maxBytes) * 100}%` }}
               />
             </div>

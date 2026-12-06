@@ -110,7 +110,7 @@ export const TLSServerPanel: React.FC = () => {
           />
           TLS Server{' '}
           {isConnected && (
-            <span className="text-xs font-normal text-success bg-success/10 px-2 py-0.5 rounded ml-2">
+            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
               Active
             </span>
           )}
@@ -184,8 +184,7 @@ export const TLSServerPanel: React.FC = () => {
                             <Button
                               variant="ghost"
                               onClick={() => navigator.clipboard.writeText(display)}
-                              className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                              title="Copy"
+                              className="text-muted-foreground hover:text-foreground flex-shrink-0 max-md:min-h-touch max-md:min-w-touch"
                               aria-label="Copy to clipboard"
                             >
                               <Copy size={12} />
@@ -223,7 +222,7 @@ export const TLSServerPanel: React.FC = () => {
                         title: 'Server Identity Certificate',
                       })
                     }
-                    className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-tertiary transition-colors"
+                    className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-tertiary transition-colors max-md:min-h-touch max-md:min-w-touch"
                     title="Inspect Identity Certificate"
                     aria-label="Inspect certificate"
                   >
@@ -242,14 +241,14 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
+                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                       >
                         <Import size={10} /> Import
                       </Button>
                     </div>
                     <textarea
                       id="server-cert-pem"
-                      className="w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
+                      className="max-md:min-h-touch w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
                       placeholder="-----BEGIN CERTIFICATE-----..."
                       value={serverConfig.certificates.certPem || ''}
                       onChange={(e) =>
@@ -267,14 +266,14 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
+                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                       >
                         <Import size={10} /> Import
                       </Button>
                     </div>
                     <textarea
                       id="server-key-pem"
-                      className="w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
+                      className="max-md:min-h-touch w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
                       placeholder="-----BEGIN PRIVATE KEY-----..."
                       value={serverConfig.certificates.keyPem || ''}
                       onChange={(e) =>
@@ -316,7 +315,7 @@ export const TLSServerPanel: React.FC = () => {
                               title: 'Trusted Root CA (mTLS)',
                             })
                           }
-                          className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
+                          className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                           title="Inspect Root CA"
                           aria-label="Inspect root CA certificate"
                         >
@@ -326,7 +325,7 @@ export const TLSServerPanel: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold"
+                        className="type-small text-tertiary hover:text-tertiary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                       >
                         <Import size={10} /> Import from Studio
                       </Button>
@@ -335,7 +334,7 @@ export const TLSServerPanel: React.FC = () => {
                   <textarea
                     id="server-ca-pem"
                     aria-label="Server trusted sample CA"
-                    className="w-full h-16 bg-card border border-border rounded p-2 text-xs font-mono"
+                    className="max-md:min-h-touch w-full h-16 bg-card border border-border rounded p-2 text-xs font-mono"
                     placeholder="-----BEGIN CERTIFICATE-----... (CA that signed client certs)"
                     value={serverConfig.certificates.caPem || ''}
                     onChange={(e) =>
@@ -456,7 +455,7 @@ export const TLSServerPanel: React.FC = () => {
                   onClick={() => {
                     navigator.clipboard.writeText(serverConfig.rawConfig || '')
                   }}
-                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-tertiary hover:text-tertiary/80 transition-colors"
+                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-tertiary hover:text-tertiary/80 transition-colors max-md:min-h-touch"
                   title="Copy Config"
                 >
                   <Copy size={10} />
@@ -466,7 +465,7 @@ export const TLSServerPanel: React.FC = () => {
             </div>
             <textarea
               id="server-raw-config"
-              className="flex-grow w-full bg-muted border border-border rounded-lg p-4 font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-tertiary"
+              className="max-md:min-h-touch flex-grow w-full bg-muted border border-border rounded-lg p-4 font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-tertiary"
               value={serverConfig.rawConfig || '# OpenSSL Server Config\n[default]\n...'}
               onChange={(e) => setServerConfig({ rawConfig: e.target.value })}
               spellCheck={false}

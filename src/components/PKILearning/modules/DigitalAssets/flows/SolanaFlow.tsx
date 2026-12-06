@@ -9,7 +9,7 @@ import { ed25519 } from '@noble/curves/ed25519.js'
 import { useStepWizard } from '../hooks/useStepWizard'
 import { DIGITAL_ASSETS_CONSTANTS } from '../constants'
 import { SolanaFlowDiagram } from '../components/CryptoFlowDiagram'
-import { InfoTooltip } from '../components/InfoTooltip'
+import { CryptoTerm, CryptoTermsNote } from '../components/CryptoTerm'
 import { useKeyGeneration } from '../hooks/useKeyGeneration'
 import { useArtifactManagement } from '../hooks/useArtifactManagement'
 import { hsm_generateEdDSAKeyPair, hsm_eddsaSign, hsm_eddsaVerify } from '@/wasm/softhsm/classical'
@@ -81,13 +81,13 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
         title: '1. Generate Source Keypair',
         description: (
           <>
-            Generate an Ed25519 <InfoTooltip term="ed25519" /> private key for the sender. Solana
+            Generate an Ed25519 <CryptoTerm term="ed25519" /> private key for the sender. Solana
             uses Ed25519 for high-performance, deterministic signatures with strong security
             guarantees.
             <br />
             <br />
             <strong>Why Ed25519?</strong> Unlike Bitcoin's secp256k1 (ECDSA), Ed25519 uses EdDSA{' '}
-            <InfoTooltip term="eddsa" /> which is faster, more secure against side-channel attacks,
+            <CryptoTerm term="eddsa" /> which is faster, more secure against side-channel attacks,
             and derives its nonce from the key and message (RFC 8032), so a weak RNG at signing
             cannot repeat a nonce, though implementations still need side-channel defences. ECDSA
             needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979;
@@ -99,11 +99,11 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
             <code className="text-xs font-mono bg-muted px-1 rounded">C_GenerateKeyPair</code>. Real
             Solana wallets (Phantom, Solflare, etc.) use a different flow:
             <br />
-            1. User enters or generates a 12/24-word BIP-39 <InfoTooltip term="bip39" /> mnemonic
+            1. User enters or generates a 12/24-word BIP-39 <CryptoTerm term="bip39" /> mnemonic
             <br />
             2. PBKDF2-HMAC-SHA512 derives a 64 B root seed from the mnemonic + optional passphrase
             <br />
-            3. <InfoTooltip term="slip0010" /> derives the Ed25519 child key via path{' '}
+            3. <CryptoTerm term="slip0010" /> derives the Ed25519 child key via path{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">m/44'/501'/0'/0'</code> using
             HMAC-SHA512 (hardened derivation only — standard BIP-32 does not support Ed25519)
             <br />
@@ -115,6 +115,7 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
               <strong className="text-foreground">HD Wallet</strong> from the chain selector in this
               workshop.
             </span>
+            <CryptoTermsNote terms={['ed25519', 'eddsa', 'bip39', 'slip0010']} />
           </>
         ),
         code: `// SoftHSMv3 WebAssembly API
@@ -173,7 +174,7 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         title: '3. Generate Source Address',
         description: (
           <>
-            The Solana address is simply the Base58 <InfoTooltip term="base58" /> encoding of the 32
+            The Solana address is simply the Base58 <CryptoTerm term="base58" /> encoding of the 32
             B public key. Unlike Bitcoin (which hashes the public key) or Ethereum (which hashes and
             takes last 20 B), Solana uses the raw public key directly.
             <br />
@@ -185,7 +186,7 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
             <br />
             <strong>Wallet vs PDA:</strong> This address is a <em>wallet address</em> — an on-curve
             Ed25519 public key with a corresponding private key. Solana also has{' '}
-            <InfoTooltip term="pda" /> (Program-Derived Addresses) which are <em>off-curve</em> and
+            <CryptoTerm term="pda" /> (Program-Derived Addresses) which are <em>off-curve</em> and
             have no private key; they are controlled exclusively by programs, not users.
             <br />
             <br />
@@ -196,10 +197,11 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
             Unlike Bitcoin and Ethereum, which hash addresses and only expose the public key when
             spending, Solana exposes the raw Ed25519 public key as the address itself — it is
             visible on-chain from the moment the account is created. This makes every Solana wallet
-            a permanent target for <InfoTooltip term="hnfl" /> (Harvest Now, Forge Later) attacks. A
-            sufficiently powerful quantum computer running <InfoTooltip term="shors" /> could
-            recover the private key from the on-chain public key and forge signatures — even for
-            accounts that have never signed a transaction.
+            a permanent target for <CryptoTerm term="hnfl" /> (Harvest Now, Forge Later) attacks. A
+            sufficiently powerful quantum computer running <CryptoTerm term="shors" /> could recover
+            the private key from the on-chain public key and forge signatures — even for accounts
+            that have never signed a transaction.
+            <CryptoTermsNote terms={['base58', 'pda', 'hnfl', 'shors']} />
           </>
         ),
         code: `// JavaScript Execution\nconst pubKeyBytes = ...; // 32 bytes\nconst address = base58.encode(pubKeyBytes);\n// Wallet address: on-curve Ed25519 pubkey (has private key)\n// PDA: off-curve, no private key — program-controlled`,
@@ -211,7 +213,7 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
         title: '4. Generate Recipient Keypair',
         description: (
           <>
-            Generate an Ed25519 <InfoTooltip term="ed25519" /> keypair for the recipient to receive
+            Generate an Ed25519 <CryptoTerm term="ed25519" /> keypair for the recipient to receive
             funds. This follows the same process as step 1.
             <br />
             <br />
@@ -224,6 +226,7 @@ const pubKeyBytes = spki.slice(-32) // 32 bytes (Ed25519 raw public key)`,
             <br />
             <strong>Key Security:</strong> In production, the recipient would generate their own
             keys on their own device. Never share private keys!
+            <CryptoTermsNote terms={['ed25519']} />
           </>
         ),
         code: `// SoftHSMv3 WebAssembly API
@@ -242,13 +245,14 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         description: (
           <>
             Derive the recipient's address from their public key using Base58{' '}
-            <InfoTooltip term="base58" /> encoding.
+            <CryptoTerm term="base58" /> encoding.
             <br />
             <br />
             <strong>Address Verification:</strong> Always verify the recipient address before
             sending funds. Solana addresses are case-sensitive and{' '}
             <strong>43–44 characters long</strong> (32 B of Ed25519 public key Base58-encoded —
             never as short as 32 characters).
+            <CryptoTermsNote terms={['base58']} />
           </>
         ),
         code: `// JavaScript Execution\nconst recipientAddress = base58.encode(recipientPubKeyBytes);`,
@@ -260,8 +264,8 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         title: '6. Format Transaction',
         description: (
           <>
-            Define the transaction details including <InfoTooltip term="recentBlockhash" /> recent
-            blockhash and <InfoTooltip term="instruction" /> instructions. Verify the recipient
+            Define the transaction details including <CryptoTerm term="recentBlockhash" /> recent
+            blockhash and <CryptoTerm term="instruction" /> instructions. Verify the recipient
             address carefully!
             <br />
             <br />
@@ -270,7 +274,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             a program to call, accounts to use, and data to pass.
             <br />
             <br />
-            <strong>Lamports:</strong> The amount is specified in <InfoTooltip term="lamports" /> (1
+            <strong>Lamports:</strong> The amount is specified in <CryptoTerm term="lamports" /> (1
             SOL = 1 billion lamports). This transaction sends 0.5 SOL (500,000,000 lamports =
             0x1DCD6500 little-endian → bytes{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">00 65 cd 1d 00 00 00 00</code>
@@ -278,7 +282,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <br />
             <strong>
-              Fee Payer <InfoTooltip term="feepayer" />:
+              Fee Payer <CryptoTerm term="feepayer" />:
             </strong>{' '}
             The source account (index 0 in account keys) is both the signer and the fee payer.
             Solana deducts the base fee (~5,000 lamports) from the fee payer before executing
@@ -288,6 +292,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <strong>Address Verification:</strong> The recipient address below is decoded back to
             raw bytes and compared against the generated public key. A mismatch means the funds
             would go to a different account — always verify!
+            <CryptoTermsNote terms={['recentBlockhash', 'instruction', 'lamports', 'feepayer']} />
           </>
         ),
         code: `const transaction = {\n  recentBlockhash: "Gh9...",\n  instructions: [\n    {\n      programIdIndex: 2,\n      accounts: [0, 1],\n      data: "020000000065cd1d00000000" // Transfer instruction (type 2) + 0.5 SOL in lamports\n    }\n  ]\n};`,
@@ -408,7 +413,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
         description: (
           <>
             Sign the serialized message using the source private key with{' '}
-            <InfoTooltip term="eddsa" /> (EdDSA). EdDSA derives the nonce from the key and message
+            <CryptoTerm term="eddsa" /> (EdDSA). EdDSA derives the nonce from the key and message
             (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still
             need side-channel defences. ECDSA needs a unique, unpredictable nonce per signature
             (random, or derived per RFC 6979; reuse leaks the key).
@@ -448,6 +453,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <code className="text-xs font-mono bg-muted px-1 rounded">S = (r + k·s) mod ℓ</code>
             <br />
             6. Signature = R (32 B) ‖ S (32 B) = <strong>64 B total</strong>
+            <CryptoTermsNote terms={['eddsa']} />
           </>
         ),
         code: `// SoftHSMv3 Signing (CKM_EDDSA)
@@ -487,14 +493,15 @@ const signature = hsm_eddsaSign(
             protection against signature malleability attacks.
             <br />
             <br />
-            <strong>Quantum Threat:</strong> <InfoTooltip term="shors" /> can break Ed25519 on a
+            <strong>Quantum Threat:</strong> <CryptoTerm term="shors" /> can break Ed25519 on a
             sufficiently powerful quantum computer (CRQC). All Solana wallet public keys are visible
             on-chain from account creation, making them permanent targets for{' '}
-            <InfoTooltip term="hnfl" /> attacks — adversaries harvest public keys today and forge
-            signatures after <InfoTooltip term="qday" />. Post-quantum signature standards — ML-DSA
+            <CryptoTerm term="hnfl" /> attacks — adversaries harvest public keys today and forge
+            signatures after <CryptoTerm term="qday" />. Post-quantum signature standards — ML-DSA
             (FIPS 204) and SLH-DSA (FIPS 205), with FN-DSA (Falcon, draft FIPS 206) in progress —
             provide quantum-resistant alternatives to Ed25519; any Ed25519-based blockchain will
             require a coordinated protocol migration.
+            <CryptoTermsNote terms={['shors', 'hnfl', 'qday']} />
           </>
         ),
         code: `// SoftHSMv3 Verification (CKM_EDDSA)

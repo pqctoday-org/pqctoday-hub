@@ -56,7 +56,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
                 variant="ghost"
                 aria-pressed={active}
                 onClick={() => handleSelectAsset(asset.id)}
-                className={`h-auto flex-col items-start text-left rounded-lg border p-3 transition-colors whitespace-normal ${
+                className={`max-md:min-h-touch h-auto flex-col items-start text-left rounded-lg border p-3 transition-colors whitespace-normal ${
                   active
                     ? 'border-primary bg-primary/10 hover:bg-primary/15'
                     : 'border-border bg-muted/20 hover:border-primary/40'
@@ -88,7 +88,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={2028}
             value={deployYear}
             onChange={(e) => setDeployYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -108,7 +108,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={25}
             value={lifespanYears}
             onChange={(e) => setLifespanYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -127,7 +127,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={20}
             value={confidentialityYears}
             onChange={(e) => setConfidentialityYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -146,7 +146,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={12}
             value={migrationLeadYears}
             onChange={(e) => setMigrationLeadYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -167,7 +167,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={2042}
             value={crqcHorizonYear}
             onChange={(e) => setCrqcHorizonYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
       </div>
@@ -181,7 +181,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             : 'border-status-success/50 bg-status-success/10 text-status-success'
         }`}
       >
-        <div className="flex items-center gap-2 font-bold text-sm">
+        <div className="flex items-center gap-2 type-block-title">
           {needsInterimMitigation ? (
             <AlertTriangle size={17} className="shrink-0" />
           ) : (

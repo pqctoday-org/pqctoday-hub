@@ -76,7 +76,7 @@ export const SubstationMtuBudget: React.FC = () => {
                   variant="ghost"
                   aria-pressed={active}
                   onClick={() => setSelectedLinkId(profile.id)}
-                  className={`w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
+                  className={`max-md:min-h-touch w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
                     active
                       ? 'border-primary bg-primary/10 hover:bg-primary/15'
                       : 'border-border bg-muted/20 hover:border-primary/40'
@@ -108,7 +108,7 @@ export const SubstationMtuBudget: React.FC = () => {
                   variant="ghost"
                   aria-pressed={active}
                   onClick={() => setSelectedMechId(m.id)}
-                  className={`w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
+                  className={`max-md:min-h-touch w-full h-auto flex-col items-stretch text-left rounded-lg border p-3 transition-colors ${
                     active
                       ? 'border-primary bg-primary/10 hover:bg-primary/15'
                       : 'border-border bg-muted/20 hover:border-primary/40'
@@ -143,7 +143,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(64)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Small (64 B)
             </Button>
@@ -151,7 +151,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(180)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Typical GOOSE (180 B)
             </Button>
@@ -159,7 +159,7 @@ export const SubstationMtuBudget: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setAppPayloadBytes(512)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Telemetry Block (512 B)
             </Button>
@@ -173,13 +173,13 @@ export const SubstationMtuBudget: React.FC = () => {
           step={16}
           value={appPayloadBytes}
           onChange={(e) => setAppPayloadBytes(Number(e.target.value))}
-          className="w-full accent-primary"
+          className="w-full accent-primary max-md:min-h-touch"
         />
       </div>
 
       {/* Verdict & Computed Breakdown */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
-        <div className="flex items-center gap-2 font-bold text-sm">
+        <div className="flex items-center gap-2 type-block-title">
           {verdict.icon}
           <span>{verdict.status}</span>
         </div>

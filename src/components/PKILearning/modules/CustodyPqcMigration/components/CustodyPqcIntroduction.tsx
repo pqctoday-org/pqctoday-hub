@@ -56,7 +56,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Button
             variant="ghost"
             onClick={() => onNavigateToWorkshop(0)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1"
+            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W5 Limits Check <ArrowRight size={12} aria-hidden="true" />
           </Button>
@@ -253,7 +253,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Button
             variant="ghost"
             onClick={() => onNavigateToWorkshop(2)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1"
+            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W8 Shamir &amp; Envelope Demo <ArrowRight size={12} aria-hidden="true" />
           </Button>
@@ -303,7 +303,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Button
             variant="ghost"
             onClick={() => onNavigateToWorkshop(3)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1"
+            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W13 HW Claim Reader <ArrowRight size={12} aria-hidden="true" />
           </Button>
@@ -351,7 +351,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Button
             variant="ghost"
             onClick={() => onNavigateToWorkshop(1)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1"
+            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Test Account Types in W7 <ArrowRight size={12} aria-hidden="true" />
           </Button>
@@ -406,7 +406,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Button
             variant="ghost"
             onClick={() => onNavigateToWorkshop(1)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1"
+            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W7 Migration Planner <ArrowRight size={12} aria-hidden="true" />
           </Button>

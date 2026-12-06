@@ -574,7 +574,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                 key={kind}
                 variant="outline"
                 size="sm"
-                className="text-xs h-7"
+                className="max-md:min-h-touch text-xs h-7"
                 onClick={() => addRow(kind)}
               >
                 <Plus size={12} className="mr-1" />
@@ -667,7 +667,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                      className="max-md:min-h-touch max-md:min-w-touch h-7 w-7 p-0 text-destructive hover:text-destructive"
                       onClick={() => removeRow(c.id)}
                       aria-label="Remove component"
                     >

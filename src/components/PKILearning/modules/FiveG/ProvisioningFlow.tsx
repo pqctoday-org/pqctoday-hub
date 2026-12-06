@@ -170,7 +170,7 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
           }}
           rows={9}
           spellCheck={false}
-          className="w-full min-w-0 rounded border border-border bg-background p-3 font-mono text-xs break-all"
+          className="w-full min-w-0 rounded border border-border bg-background p-3 font-mono text-xs break-all max-md:min-h-touch"
         />
         <p className="text-xs text-muted-foreground">
           Edit the ciphertext or tag to test rejection, then restore the valid envelope and retry.

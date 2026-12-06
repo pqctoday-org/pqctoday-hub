@@ -80,7 +80,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   perTxCapUsd: Math.max(50, Number(e.target.value) || 50),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -101,7 +101,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   dailyCapUsd: Math.max(100, Number(e.target.value) || 100),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -122,7 +122,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   humanApprovalAboveUsd: Math.max(50, Number(e.target.value) || 50),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -143,12 +143,12 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   credentialTtlMinutes: Math.max(5, Number(e.target.value) || 5),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
           <div className="flex items-end">
-            <label className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer w-full">
+            <label className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer w-full max-md:min-h-touch">
               <input
                 type="checkbox"
                 checked={config.allowlistEnforcedInSigner}

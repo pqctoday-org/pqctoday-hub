@@ -156,28 +156,28 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
             <Button
               variant="ghost"
               onClick={() => setChecked(true)}
-              className="btn btn-primary px-3 py-1.5 text-xs"
+              className="btn btn-primary px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Validate Plan
             </Button>
             <Button
               variant="ghost"
               onClick={applyRecommended}
-              className="btn btn-secondary px-3 py-1.5 text-xs"
+              className="btn btn-secondary px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Load Reference Mapping
             </Button>
             <Button
               variant="ghost"
               onClick={() => generateExport('csv')}
-              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1"
+              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1 max-md:min-h-touch"
             >
               <Download size={12} aria-hidden="true" /> CSV
             </Button>
             <Button
               variant="ghost"
               onClick={() => generateExport('md')}
-              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1"
+              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1 max-md:min-h-touch"
             >
               <Download size={12} aria-hidden="true" /> Markdown
             </Button>
@@ -221,11 +221,11 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                             key={plane}
                             variant="ghost"
                             onClick={() => updateRow(comp.id, { plane })}
-                            className={`h-auto px-2 py-0.5 type-small rounded border ${
+                            className={`h-auto px-2 py-0.5 type-chip rounded border ${
                               row.plane === plane
-                                ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
+                                ? 'bg-primary/15 text-primary border-primary/50'
                                 : 'bg-background text-muted-foreground border-border'
-                            }`}
+                            } max-md:min-h-touch`}
                           >
                             {plane}
                           </Button>
@@ -243,11 +243,11 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                             key={phase}
                             variant="ghost"
                             onClick={() => updateRow(comp.id, { phase })}
-                            className={`h-auto px-1.5 py-0.5 type-small rounded border ${
+                            className={`h-auto px-1.5 py-0.5 type-chip rounded border ${
                               row.phase === phase
-                                ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
+                                ? 'bg-primary/15 text-primary border-primary/50'
                                 : 'bg-background text-muted-foreground border-border'
-                            }`}
+                            } max-md:min-h-touch`}
                           >
                             {phase}
                           </Button>
@@ -255,7 +255,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                       </div>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer max-md:min-h-touch">
                         <input
                           type="checkbox"
                           checked={row.hndl}
@@ -317,7 +317,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               <Button
                 variant="ghost"
                 onClick={() => setExportPreview('')}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch"
               >
                 Clear
               </Button>
@@ -344,7 +344,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                 accountType === acct.id
                   ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                   : 'bg-muted/40 text-foreground border-border hover:bg-muted/70'
-              }`}
+              } max-md:min-h-touch`}
             >
               {acct.label}
             </Button>
@@ -412,7 +412,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               max={20}
               value={assumedCrqcYears}
               onChange={(e) => setAssumedCrqcYears(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs">
@@ -425,7 +425,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               max={25}
               value={recoveryWindowYears}
               onChange={(e) => setRecoveryWindowYears(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </label>
         </div>

@@ -465,7 +465,7 @@ export const ManagementToolsAudit: React.FC = () => {
                           variant={lvl === l ? 'gradient' : 'outline'}
                           aria-pressed={lvl === l}
                           onClick={() => setLevel(tool.id, l)}
-                          className="flex-1 py-0.5 type-small font-bold h-7 min-w-0"
+                          className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
                         >
                           {LEVEL_LABELS[l]}
                         </Button>
@@ -528,7 +528,7 @@ export const ManagementToolsAudit: React.FC = () => {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="mt-2 min-h-touch max-w-full whitespace-normal text-left"
+                      className="max-md:min-h-touch mt-2 min-h-touch max-w-full whitespace-normal text-left"
                       onClick={() => updateCounts(tool.id, { active: !counts.active })}
                     >
                       {counts.active ? 'Use estimate slider' : 'Enter inventory counts'}

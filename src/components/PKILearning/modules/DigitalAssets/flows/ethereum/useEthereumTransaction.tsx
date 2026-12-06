@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Step } from '../../components/StepWizard'
-import { InfoTooltip } from '../../components/InfoTooltip'
+import { CryptoTerm, CryptoTermsNote } from '../../components/CryptoTerm'
 import { useArtifactManagement } from '../../hooks/useArtifactManagement'
 import { keccak_256 } from '@noble/hashes/sha3.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
@@ -24,19 +24,20 @@ export function useEthereumTransaction({
       description: (
         <>
           Define the transaction details including nonce
-          <InfoTooltip term="nonce" />, gas <InfoTooltip term="gas" /> parameters, and value in wei{' '}
-          <InfoTooltip term="wei" />
+          <CryptoTerm term="nonce" />, gas <CryptoTerm term="gas" /> parameters, and value in wei{' '}
+          <CryptoTerm term="wei" />
           .Verify the recipient address carefully!
           <br /> <br />
           <strong> Transaction Fields: </strong>
           <br />• Nonce: Transaction counter(prevents replay attacks)
           <br />• Gas Price: Cost per gas unit in wei(often measured in gwei{' '}
-          <InfoTooltip term="gwei" />)
+          <CryptoTerm term="gwei" />)
           <br />• Gas Limit: Max computation allowed(21000 for simple transfers)
           <br />• To: Recipient's Ethereum address (destination for the transfer)
           <br />• Value: Amount to send in wei(1 ETH = 10 ^ 18 wei)
           <br />• Data: Contract call data(empty for simple transfers)
           <br />• Chain ID: Network identifier (1 = mainnet)
+          <CryptoTermsNote terms={['nonce', 'gas', 'wei', 'gwei']} />
         </>
       ),
       code: `const transaction = {\n  nonce: 0,\n  gasPrice: "20000000000", // 20 Gwei\n  gasLimit: 21000,\n  to: "${state.editableRecipientAddress || state.recipientAddress || '...'}",\n  value: "100000000000000000", // 0.1 ETH\n  data: "",\n  chainId: 1\n};`,
@@ -49,10 +50,10 @@ export function useEthereumTransaction({
       description: (
         <>
           This step encodes a teaching object as UTF-8 JSON, saves those exact bytes, hashes them
-          with Keccak-256 <InfoTooltip term="keccak256" /> and uses that sample digest for signing.
-          It does not emit an Ethereum transaction. The legacy EIP-155 RLP{' '}
-          <InfoTooltip term="rlp" /> structure below is related-format guidance, not this artifact;
-          an EIP-1559 type-2 transaction has its own encoding and fields.
+          with Keccak-256 <CryptoTerm term="keccak256" /> and uses that sample digest for signing.
+          It does not emit an Ethereum transaction. The legacy EIP-155 RLP <CryptoTerm term="rlp" />{' '}
+          structure below is related-format guidance, not this artifact; an EIP-1559 type-2
+          transaction has its own encoding and fields.
           <br />
           Related reading:{' '}
           <a
@@ -73,6 +74,7 @@ export function useEthereumTransaction({
             EIP-1559
           </a>
           .
+          <CryptoTermsNote terms={['keccak256', 'rlp']} />
         </>
       ),
       code: `// Illustrative summary of the JSON teaching payload, not an Ethereum wire encoding

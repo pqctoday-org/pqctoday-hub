@@ -87,7 +87,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                 max={255}
                 value={candidateGuessByte}
                 onChange={(e) => setCandidateGuessByte(Number(e.target.value))}
-                className="w-full"
+                className="w-full max-md:min-h-touch"
               />
             </label>
             <p className="text-xs text-muted-foreground">
@@ -141,7 +141,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                     selectedPair === pair
                       ? 'bg-primary/15 text-primary border-primary/50'
                       : 'bg-background/60 text-foreground border-border'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   Shares {pair}
                 </Button>
@@ -183,7 +183,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               envelopeMode === 'rsa-ecdh'
                 ? 'bg-status-error/15 text-status-error border-status-error/50 font-semibold'
                 : 'bg-muted/40 text-foreground border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             Classical RSA-OAEP / ECIES Envelope
           </Button>
@@ -194,7 +194,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               envelopeMode === 'hybrid-kem-dem'
                 ? 'bg-status-success/15 text-status-success border-status-success/50 font-semibold'
                 : 'bg-muted/40 text-foreground border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             Hybrid KEM-DEM Envelope (ML-KEM + X25519 + HKDF + AEAD)
           </Button>
@@ -225,7 +225,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
           </div>
         )}
 
-        <label className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border cursor-pointer">
+        <label className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border cursor-pointer max-md:min-h-touch">
           <input
             type="checkbox"
             checked={bindCeremonyMetadata}

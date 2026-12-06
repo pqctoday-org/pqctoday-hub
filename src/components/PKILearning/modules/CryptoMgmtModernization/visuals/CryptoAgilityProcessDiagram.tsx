@@ -30,7 +30,7 @@ function ZoneButton({
       // whitespace-normal + items-start override Button base
       // (`whitespace-nowrap items-center justify-center`), preventing
       // descriptive text from overflowing into the adjacent grid cell.
-      className={`h-auto p-3 rounded-lg border-2 transition-all w-full text-left whitespace-normal items-start justify-start min-w-0 ${s.border} ${active ? s.activeBg : s.bg} ${active ? 'ring-2 ring-primary/30' : ''}`}
+      className={`max-md:min-h-touch h-auto p-3 rounded-lg border-2 transition-all w-full text-left whitespace-normal items-start justify-start min-w-0 ${s.border} ${active ? s.activeBg : s.bg} ${active ? 'ring-2 ring-primary/30' : ''}`}
     >
       {children}
     </Button>

@@ -419,7 +419,11 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       </Button>
                     </div>
                   ) : (
-                    <Button variant="ghost" onClick={handleStart} className="w-full">
+                    <Button
+                      variant="ghost"
+                      onClick={handleStart}
+                      className="w-full max-md:min-h-touch"
+                    >
                       Login with Wallet
                     </Button>
                   )}
@@ -458,15 +462,15 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                               />
                               <label
                                 htmlFor={`claim-${c.source}-${c.key}`}
-                                className="text-xs font-mono cursor-pointer"
+                                className="text-xs font-mono cursor-pointer inline-flex items-center max-md:min-h-touch"
                               >
                                 {c.key}
                               </label>
-                              <span className="type-small px-1 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span className="type-chip px-1 py-0.5 rounded bg-muted text-muted-foreground">
                                 {c.source === 'pid' ? 'PID' : 'diploma'}
                               </span>
                               {asked && (
-                                <span className="type-small px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
+                                <span className="type-chip px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
                                   requested
                                 </span>
                               )}
@@ -497,7 +501,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     variant="ghost"
                     onClick={handleDisclosure}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     {loading && <Loader2 className="animate-spin mr-2" />} Consent & Share
                   </Button>
@@ -519,7 +523,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     The holder signed for {BANK_AUDIENCE}. Try the same presentation with another
                     recipient to see how the audience check works.
                   </p>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
                     <input
                       type="checkbox"
                       checked={verifyOtherAudience}
@@ -531,7 +535,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     variant="ghost"
                     onClick={handleVerification}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     Check Verification Result
                   </Button>
@@ -616,7 +620,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                   activeLogTab === 'protocol'
                     ? 'text-tertiary bg-muted/50 border-b-2 border-tertiary'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 Protocol log
               </Button>
@@ -627,7 +631,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                   activeLogTab === 'openssl'
                     ? 'text-success bg-muted/50 border-b-2 border-success'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 OpenSSL log
               </Button>

@@ -44,7 +44,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">eIDAS 1.0 (2014)</div>
+            <div className="type-block-title text-primary mb-1">eIDAS 1.0 (2014)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>National eID notification voluntary</li>
               <li>5 qualified trust services</li>
@@ -53,7 +53,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">eIDAS 2.0 (2024)</div>
+            <div className="type-block-title text-success mb-1">eIDAS 2.0 (2024)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>EUDI Wallet mandatory for all states</li>
               <li>Attribute attestations (EAA, QEAA)</li>
@@ -62,7 +62,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-warning mb-1">Key Deadlines</div>
+            <div className="type-block-title text-warning mb-1">Key Deadlines</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>20 May 2024: Regulation entered into force</li>
               <li>Nov 2024: Five implementing regulations adopted (published 4 Dec)</li>
@@ -87,7 +87,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-primary mb-2">mso_mdoc (ISO 18013-5)</div>
+            <div className="type-block-title text-primary mb-2">mso_mdoc (ISO 18013-5)</div>
             <ul className="text-xs text-muted-foreground space-y-1.5">
               <li>
                 <span className="font-medium text-foreground">Encoding:</span> CBOR (binary)
@@ -111,7 +111,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-sm font-bold text-success mb-2">
+            <div className="type-block-title text-success mb-2">
               dc+sd-jwt (<InlineTooltip term="SD-JWT">SD-JWT</InlineTooltip> RFC 9901)
             </div>
             <ul className="text-xs text-muted-foreground space-y-1.5">
@@ -201,7 +201,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">Selective Disclosure</div>
+            <div className="type-block-title text-primary mb-1">Selective Disclosure</div>
             <p className="text-xs text-muted-foreground">
               The holder reveals only chosen attributes; SD-JWT conceals the value of claims that
               are not revealed. Disclosed claims can still identify or link the holder (a tax number
@@ -209,7 +209,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">Unlinkability</div>
+            <div className="type-block-title text-success mb-1">Unlinkability</div>
             <p className="text-xs text-muted-foreground">
               A goal with limits, not an automatic property. Presenting one credential to several
               verifiers lets colluding verifiers recognise it. Batch issuance (a separate
@@ -220,7 +220,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-warning mb-1">Data Minimization</div>
+            <div className="type-block-title text-warning mb-1">Data Minimization</div>
             <p className="text-xs text-muted-foreground">
               The wallet can show what is requested; the relying party decides what to request and
               must keep to its registered purpose. In a production wallet, look for a stated purpose
@@ -341,7 +341,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         <Button
           variant="ghost"
           onClick={() => onNavigateTo('wallet')}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-primary/20 border border-primary text-primary rounded-full hover:bg-primary/30 transition-colors font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-primary/20 border border-primary text-primary rounded-full hover:bg-primary/30 transition-colors font-medium max-md:min-h-touch"
         >
           Start the Simulation <ArrowRight size={16} />
         </Button>

@@ -125,7 +125,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.independentGuardianChannels}
@@ -139,7 +139,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             <span>Guardians verified on independent out-of-band channels</span>
           </label>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.rehearsedSchedule}

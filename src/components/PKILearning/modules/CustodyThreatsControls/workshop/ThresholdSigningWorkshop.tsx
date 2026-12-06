@@ -302,7 +302,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               key={p.partyId}
               className="p-3 rounded-lg bg-muted/30 border border-border space-y-2"
             >
-              <p className="text-xs font-bold text-foreground">{p.label}</p>
+              <p className="type-block-title text-foreground">{p.label}</p>
               <label
                 htmlFor={`frost-cap-${p.partyId}`}
                 className="block text-xs text-muted-foreground"
@@ -316,7 +316,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 max={200}
                 value={p.maxAmountEth}
                 onChange={(e) => updateCap(idx, Math.max(5, Number(e.target.value) || 5))}
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground max-md:min-h-touch"
               />
             </div>
           ))}
@@ -340,7 +340,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 setTxAmountEth(Math.max(1, Number(e.target.value) || 1))
                 setRunResult(null)
               }}
-              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground"
+              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
           <Button size="sm" onClick={handleSignFrost}>

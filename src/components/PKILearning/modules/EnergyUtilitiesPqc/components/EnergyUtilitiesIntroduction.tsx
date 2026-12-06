@@ -255,7 +255,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
         </div>
 
         <div className="rounded-lg border border-status-warning/40 bg-status-warning/10 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <div className="flex items-center gap-2 type-block-title text-foreground">
             <AlertTriangle size={16} className="text-status-warning shrink-0" />
             <span>Core Governance Rule: Unknown Never Means Low Exposure</span>
           </div>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useCallback, useRef, useEffect } from 'react'
+import React, { useState, useCallback } from 'react'
+import { AccordionGroup } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   Globe,
@@ -7,8 +8,6 @@ import {
   Wallet,
   Shield,
   Radio,
-  ChevronDown,
-  ChevronUp,
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
@@ -165,30 +164,17 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
   const [exploredLayers, setExploredLayers] = useState<Set<string>>(new Set())
   const [txFlowStep, setTxFlowStep] = useState(0)
   const [visitedTxSteps, setVisitedTxSteps] = useState(() => new Set([0]))
-  const layerRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
-  const toggleLayer = useCallback((layerId: string) => {
-    setExpandedLayer((prev) => (prev === layerId ? null : layerId))
-    setExploredLayers((prev) => {
-      const next = new Set(prev)
-      next.add(layerId)
-      return next
-    })
-  }, [])
-
-  // Scroll expanded layer into view
-  useEffect(() => {
-    if (expandedLayer && layerRefs.current[expandedLayer]) {
-      // Small delay to let the DOM update
-      const timeout = setTimeout(() => {
-        layerRefs.current[expandedLayer]?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-        })
-      }, 100)
-      return () => clearTimeout(timeout)
+  const handleLayerChange = useCallback((layerId: string | null) => {
+    setExpandedLayer(layerId)
+    if (layerId) {
+      setExploredLayers((prev) => {
+        const next = new Set(prev)
+        next.add(layerId)
+        return next
+      })
     }
-  }, [expandedLayer])
+  }, [])
 
   const handleTxStepChange = useCallback((step: number) => {
     setTxFlowStep(step)
@@ -245,88 +231,57 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
       </div>
 
       {/* Architecture Stack */}
-      <div className="space-y-2">
-        {ARCHITECTURE_LAYERS.map((layer, idx) => {
+      <AccordionGroup
+        title="Architecture layers"
+        mountClosed={false}
+        openId={expandedLayer}
+        onOpenChange={handleLayerChange}
+        items={ARCHITECTURE_LAYERS.map((layer) => {
           const Icon = LAYER_ICONS[layer.id] ?? Shield
           const worstThreat = getWorstThreatLevel(layer)
-          const threatConfig = THREAT_LEVEL_CONFIG[worstThreat]
-          const isExpanded = expandedLayer === layer.id
           const isExplored = exploredLayers.has(layer.id)
           const isHighlightedByTxFlow = currentTxStep?.activeLayerId === layer.id
 
-          return (
-            <div
-              key={layer.id}
-              ref={(el) => {
-                layerRefs.current[layer.id] = el
-              }}
-            >
-              {/* Connector line between layers */}
-              {idx > 0 && (
-                <div className="flex justify-center -my-1">
-                  <div className="w-0.5 h-3 bg-border" />
-                </div>
-              )}
-
-              <div
-                className={`glass-panel overflow-hidden border-l-4 transition-all ${threatConfig.borderClass} ${
-                  isHighlightedByTxFlow
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-                    : ''
-                }`}
-              >
-                {/* Layer header */}
-                <Button
-                  variant="ghost"
-                  onClick={() => toggleLayer(layer.id)}
-                  className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors"
+          return {
+            id: layer.id,
+            title: (
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    isExplored
+                      ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)] text-status-success'
+                      : 'border-border bg-background text-muted-foreground'
+                  }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        isExplored
-                          ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)] text-status-success'
-                          : 'border-border bg-background text-muted-foreground'
-                      }`}
-                    >
-                      <Icon size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="type-block-title">{layer.name}</h3>
-                        <span className="text-xs text-muted-foreground font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
-                          {layer.depthLabel}
-                        </span>
-                        <ThreatBadge level={worstThreat} />
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{layer.description}</p>
-                    </div>
+                  <Icon size={18} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="type-block-title">{layer.name}</span>
+                    <span className="type-chip font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
+                      {layer.depthLabel}
+                    </span>
+                    <ThreatBadge level={worstThreat} />
+                    {isHighlightedByTxFlow && (
+                      <span className="type-chip px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary">
+                        Active in walkthrough
+                      </span>
+                    )}
                   </div>
-                  <div className="shrink-0 ml-2 text-muted-foreground">
-                    {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                  </div>
-                </Button>
-
-                {/* Expanded content */}
-                {isExpanded && (
-                  <div className="px-4 pb-4">
-                    <div className="border-t border-border pt-4 mb-4">
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {layer.description}
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {layer.subComponents.map((sc) => (
-                        <SubComponentCard key={sc.id} component={sc} />
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  <p className="type-small text-muted-foreground mt-0.5">{layer.description}</p>
+                </div>
               </div>
-            </div>
-          )
+            ),
+            content: (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {layer.subComponents.map((sc) => (
+                  <SubComponentCard key={sc.id} component={sc} />
+                ))}
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Transaction Flow Walkthrough */}
       <div className="space-y-4">
@@ -359,12 +314,12 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                         : visitedTxSteps.has(idx)
                           ? 'text-status-success'
                           : 'text-muted-foreground'
-                    }`}
+                    } max-md:min-h-touch`}
                   >
                     <div
                       className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
                         idx === txFlowStep
-                          ? 'border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
+                          ? 'border-primary bg-primary/10'
                           : visitedTxSteps.has(idx)
                             ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)]'
                             : 'border-border bg-background'
@@ -443,7 +398,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             variant="ghost"
             onClick={() => handleTxStepChange(Math.max(0, txFlowStep - 1))}
             disabled={txFlowStep === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed max-md:min-h-touch"
           >
             <ChevronLeft size={16} />
             Previous

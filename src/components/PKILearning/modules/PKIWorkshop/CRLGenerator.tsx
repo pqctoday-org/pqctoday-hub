@@ -341,7 +341,7 @@ authorityKeyIdentifier = keyid:always
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
           <h3 className="type-block-title flex items-center gap-3">
-            <span className="text-primary font-mono text-xl">01</span>
+            <span className="text-primary font-mono type-stat">01</span>
             <span className="text-muted-foreground">|</span>
             Revoke a certificate
           </h3>
@@ -384,7 +384,7 @@ authorityKeyIdentifier = keyid:always
             variant="ghost"
             onClick={handleAddToRevocationList}
             disabled={isExtractingSerial || !selectedCertToRevoke}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-status-warning/20 text-status-warning border border-status-warning/40 font-medium rounded hover:bg-status-warning/30 transition-colors disabled:opacity-50 text-sm"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-status-warning/20 text-status-warning border border-status-warning/40 font-medium rounded hover:bg-status-warning/30 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
           >
             {isExtractingSerial ? (
               <Loader2 className="animate-spin" size={16} />
@@ -421,8 +421,8 @@ authorityKeyIdentifier = keyid:always
                     <Button
                       variant="ghost"
                       onClick={() => handleRemoveEntry(entry.certId)}
-                      className="text-muted-foreground hover:text-status-error transition-colors ml-3"
-                      title="Remove from revocation list"
+                      className="text-muted-foreground hover:text-status-error transition-colors ml-3 max-md:min-h-touch max-md:min-w-touch"
+                      aria-label="Remove from revocation list"
                     >
                       <Trash2 size={14} />
                     </Button>
@@ -438,7 +438,7 @@ authorityKeyIdentifier = keyid:always
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
           <h3 className="type-block-title flex items-center gap-3">
-            <span className="text-primary font-mono text-xl">02</span>
+            <span className="text-primary font-mono type-stat">02</span>
             <span className="text-muted-foreground">|</span>
             GENERATE REVOCATION LIST (CRL)
           </h3>
@@ -472,7 +472,7 @@ authorityKeyIdentifier = keyid:always
                 variant="ghost"
                 size="sm"
                 aria-label="Dismiss hint"
-                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground"
+                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => setErrorHint(null)}
               >
                 <X size={12} />

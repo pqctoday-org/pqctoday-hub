@@ -1426,7 +1426,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
       <ConfigureCard isFirstVisit={isFirstVisit} summary={configureSummary}>
         <div className="bg-muted/50 p-4 rounded-lg border border-border">
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-foreground">
+            <span className="type-block-title text-foreground">
               Subscriber Permanent Identifier (SUPI)
             </span>
             <span className="text-xs text-muted-foreground">
@@ -1474,7 +1474,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
             <Button
               variant="ghost"
               onClick={() => setGsmaModalOpen(true)}
-              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors"
+              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors max-md:min-h-touch"
             >
               Reference Vectors
             </Button>
@@ -1488,7 +1488,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('A')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'A'
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground'
@@ -1512,7 +1512,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('B')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'B'
                   ? 'border-secondary bg-secondary/10 text-secondary'
                   : 'border-border text-muted-foreground'
@@ -1536,7 +1536,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('C')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'C'
                   ? 'border-tertiary bg-tertiary/10 text-tertiary'
                   : 'border-border text-muted-foreground'
@@ -1577,7 +1577,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'hybrid'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'hybrid'
                     ? 'border-highlight-border bg-highlight text-foreground'
@@ -1595,7 +1595,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'pure'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'pure'
                     ? 'border-highlight-border bg-highlight text-foreground'

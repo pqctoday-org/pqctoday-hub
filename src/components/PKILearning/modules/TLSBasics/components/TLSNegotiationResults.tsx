@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { clsx } from 'clsx'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Lock, FileText, Check, Copy, Activity } from 'lucide-react'
 import { AsnConvert } from '@peculiar/asn1-schema'
 import { Certificate } from '@peculiar/asn1-x509'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { type SimulationResult, useTLSStore } from '@/store/tls-learning.store'
 import { CryptoLogDisplay } from './CryptoLogDisplay'
 import type { TraceEvent } from './CryptoLogDisplay'
@@ -449,7 +447,6 @@ const LogColumn = ({
   theme: 'blue' | 'purple'
 }) => {
   const [view, setView] = useState<'protocol' | 'wire' | 'crypto'>('protocol')
-  const reduced = usePrefersReducedMotion()
 
   // Filter events for this side (include shared connection/system events)
   const myEvents = events.filter(
@@ -511,7 +508,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('protocol')}
           className={clsx(
-            'type-eyebrow flex-1 px-4 py-3 transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'protocol'
               ? bgColor + ' text-foreground'
@@ -524,7 +521,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('wire')}
           className={clsx(
-            'type-eyebrow flex-1 px-4 py-3 transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'wire'
               ? bgColor + ' text-foreground'
@@ -537,7 +534,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('crypto')}
           className={clsx(
-            'type-eyebrow flex-1 px-4 py-3 transition-colors flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors flex items-center justify-center gap-2',
             view === 'crypto'
               ? bgColor + ' text-foreground'
               : 'text-muted-foreground hover:text-foreground'
@@ -552,8 +549,8 @@ const LogColumn = ({
             e.stopPropagation()
             handleCopy()
           }}
-          className="px-3 py-3 hover:bg-muted/50 border-l transition-colors text-muted-foreground hover:text-foreground flex items-center justify-center"
-          title="Copy Log"
+          className="px-3 py-3 hover:bg-muted/50 border-l transition-colors text-muted-foreground hover:text-foreground flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
+          aria-label="Copy log"
         >
           {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
         </Button>
@@ -575,21 +572,15 @@ const LogColumn = ({
                 No protocol events.
               </div>
             )}
-            <AnimatePresence>
+            <>
               {protocolEvents.map((e, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduced ? 0 : i * 0.05 }}
-                  className="text-xs font-mono"
-                >
+                <div key={i} className="text-xs font-mono">
                   <span className="text-muted-foreground opacity-50 mr-2">
                     {e.timestamp || '00:00:00'}
                   </span>
                   <span
                     className={clsx(
-                      'uppercase font-bold mr-2',
+                      'type-eyebrow mr-2',
                       e.event === 'error'
                         ? 'text-destructive'
                         : e.event === 'handshake_done'
@@ -600,9 +591,9 @@ const LogColumn = ({
                     [{e.event}]
                   </span>
                   <span className="text-foreground/80 break-words">{e.details}</span>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
+            </>
           </div>
         ) : view === 'wire' ? (
           <CryptoLogDisplay events={wireEvents} title="Raw Wire Data" />

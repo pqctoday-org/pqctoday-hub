@@ -368,7 +368,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <Button
               variant="ghost"
               onClick={() => onNavigateToWorkshop(0)}
-              className="btn btn-primary flex items-center gap-2"
+              className="btn btn-primary flex items-center gap-2 max-md:min-h-touch"
             >
               Open W11 Regulation &amp; Assurance Control Mapper{' '}
               <ArrowRight size={14} aria-hidden="true" />

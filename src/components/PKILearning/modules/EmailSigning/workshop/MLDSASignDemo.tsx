@@ -320,22 +320,13 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             </div>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             } ${composite ? 'cursor-not-allowed opacity-90' : ''}`}
-            title={
-              composite
-                ? 'This exercise uses pkcs11-provider for Composite ML-DSA.'
-                : providerReady
-                  ? useHsm
-                    ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
-                    : 'Click to route the signing key through softhsmv3 (HSM)'
-                  : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands, then re-init in Step 4 above'
-            }
           >
             <input
               type="checkbox"
@@ -347,6 +338,15 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             <Lock size={12} />
             Use HSM key
           </label>
+          <span className="type-small text-muted-foreground">
+            {composite
+              ? 'This exercise uses pkcs11-provider for Composite ML-DSA.'
+              : providerReady
+                ? useHsm
+                  ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
+                  : 'Click to route the signing key through softhsmv3 (HSM)'
+                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands, then re-init in Step 4 above'}
+          </span>
           {composite && (
             <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 type-small font-medium text-accent">
               Composite ML-DSA · live
@@ -366,7 +366,13 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} disabled={busy} variant="ghost" size="sm">
+            <Button
+              className="max-md:min-h-touch"
+              onClick={reset}
+              disabled={busy}
+              variant="ghost"
+              size="sm"
+            >
               Clear
             </Button>
           )}
@@ -511,7 +517,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                     a.click()
                     URL.revokeObjectURL(url)
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+                  className="max-md:min-h-touch inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
                   aria-label="Download signed.p7m"
                 >
                   <Lock size={13} className="text-muted-foreground" />

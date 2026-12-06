@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { clsx } from 'clsx'
-import { Key, Shield, Lock, HelpCircle, Eye } from 'lucide-react'
+import { Key, Shield, Lock, Eye } from 'lucide-react'
 import type { TraceEvent } from './CryptoLogDisplay'
 import type { TLSConfig } from '@/store/tls-learning.store'
 import { Button } from '@/components/ui/button'
@@ -55,7 +55,7 @@ const KeyExchangeBadge: React.FC<{ algorithm: string }> = ({ algorithm }) => {
   return (
     <div className="flex items-center gap-2">
       {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
-      <span className={clsx('text-xs px-2 py-0.5 rounded border font-bold', colors[type])}>
+      <span className={clsx('type-chip px-2 py-0.5 rounded border', colors[type])}>
         {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
         {labels[type]}
       </span>
@@ -150,8 +150,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Identity Certificate`,
                         })
                       }
-                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
-                      title="View Certificate Details"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors max-md:min-h-touch"
                     >
                       <Eye size={12} />
                       Inspect
@@ -192,8 +191,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Root CA`,
                         })
                       }
-                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
-                      title="View Root CA Details"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors max-md:min-h-touch"
                     >
                       <Eye size={12} />
                       Inspect
@@ -230,15 +228,12 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                         <span className="type-small font-bold text-warning truncate">
                           {s.label}
                         </span>
-                        <div title={SECRET_DESCRIPTIONS[s.label] || 'TLS 1.3 Session Secret'}>
-                          <HelpCircle
-                            size={10}
-                            className="text-muted-foreground hover:text-foreground cursor-help"
-                          />
-                        </div>
                       </div>
                       <CopyButton text={s.secret} />
                     </div>
+                    <p className="type-small text-muted-foreground mb-1">
+                      {SECRET_DESCRIPTIONS[s.label] || 'TLS 1.3 Session Secret'}
+                    </p>
                     <div className="font-mono type-code text-foreground break-all bg-background/50 p-1.5 rounded border border-border select-all">
                       {s.secret}
                     </div>
@@ -271,7 +266,7 @@ const CopyButton = ({ text }: { text: string }) => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
       }}
-      className="type-eyebrow hover:text-foreground text-muted-foreground transition-colors"
+      className="type-eyebrow hover:text-foreground text-muted-foreground transition-colors max-md:min-h-touch"
     >
       {copied ? 'Copied' : 'Copy'}
     </Button>

@@ -118,7 +118,7 @@ export const GridProtocolMapper: React.FC = () => {
                     size="sm"
                     onClick={() => setSelectedZoneId(zone.id)}
                     aria-pressed={isSelected}
-                    className="h-auto p-0 text-left flex-1 min-w-0 justify-start flex-col items-start hover:bg-transparent"
+                    className="h-auto p-0 text-left flex-1 min-w-0 justify-start flex-col items-start hover:bg-transparent max-md:min-h-touch"
                   >
                     <span className="text-sm font-bold text-foreground block">{zone.zoneName}</span>
                     <span className="text-xs text-muted-foreground font-normal block mt-0.5">
@@ -126,7 +126,7 @@ export const GridProtocolMapper: React.FC = () => {
                     </span>
                   </Button>
                   <span
-                    className={`type-small font-semibold px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
+                    className={`type-chip px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
                   >
                     HNDL: {zone.hndlRisk}
                   </span>
@@ -136,7 +136,7 @@ export const GridProtocolMapper: React.FC = () => {
                   {zone.protocols.slice(0, 3).map((proto) => (
                     <span
                       key={proto}
-                      className="type-small px-2 py-0.5 rounded bg-muted text-muted-foreground"
+                      className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground"
                     >
                       {proto}
                     </span>
@@ -148,7 +148,7 @@ export const GridProtocolMapper: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => setSelectedZoneId(zone.id)}
-                    className="h-auto p-0 text-xs font-medium text-primary hover:bg-transparent hover:underline"
+                    className="h-auto p-0 text-xs font-medium text-primary hover:bg-transparent hover:underline max-md:min-h-touch"
                   >
                     Inspect migration pattern
                   </Button>
@@ -158,7 +158,7 @@ export const GridProtocolMapper: React.FC = () => {
                     aria-pressed={isInScope}
                     aria-label={`${isInScope ? 'Remove' : 'Include'} ${zone.zoneName} in estate scope`}
                     onClick={() => toggleInScope(zone.id)}
-                    className="h-7 px-2.5 text-xs"
+                    className="h-7 px-2.5 text-xs max-md:min-h-touch"
                   >
                     {isInScope ? 'In Scope' : 'Excluded'}
                   </Button>

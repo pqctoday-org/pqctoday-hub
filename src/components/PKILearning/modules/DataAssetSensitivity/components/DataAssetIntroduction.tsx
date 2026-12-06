@@ -579,7 +579,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="flex items-center gap-2"
+            className="max-md:min-h-touch flex items-center gap-2"
           >
             Start Workshop <ArrowRight size={16} />
           </Button>

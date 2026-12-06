@@ -165,7 +165,7 @@ export const TreeKEMVisualizer: React.FC = () => {
             <Button variant="outline" size="sm" onClick={updateMember}>
               <RefreshCw size={14} className="mr-1" /> Update
             </Button>
-            <Button variant="ghost" size="sm" onClick={reset}>
+            <Button variant="ghost" size="sm" onClick={reset} className="max-md:min-h-touch">
               <RotateCcw size={14} className="mr-1" /> Reset
             </Button>
           </div>

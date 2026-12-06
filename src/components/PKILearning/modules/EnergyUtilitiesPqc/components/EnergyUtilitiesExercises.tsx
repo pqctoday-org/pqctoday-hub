@@ -157,7 +157,7 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
                   <div className="p-2 rounded-lg bg-primary/10 shrink-0 mt-0.5">{ex.icon}</div>
                   <div className="space-y-1 min-w-0">
                     <span
-                      className={`inline-block text-xs font-semibold px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
+                      className={`inline-block type-chip px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
                     >
                       {ex.role}
                     </span>

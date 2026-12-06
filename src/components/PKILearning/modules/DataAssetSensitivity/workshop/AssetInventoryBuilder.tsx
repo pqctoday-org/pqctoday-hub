@@ -51,11 +51,6 @@ function HndlIndicator({ riskYear }: { riskYear: number | null }) {
   return (
     <span
       className={`text-xs font-mono ${isAtRisk ? 'text-status-error font-bold' : 'text-muted-foreground'}`}
-      title={
-        isAtRisk
-          ? 'Threshold year already reached: data captured now that must stay confidential for this long would still be sensitive when a CRQC arrives'
-          : 'Threshold year: data captured from this year on, and kept confidential for this long, would still be sensitive when a CRQC arrives'
-      }
     >
       {isAtRisk ? (
         <span className="flex items-center gap-1">
@@ -148,7 +143,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => onCrqcYearChange(ESTIMATED_CRQC_YEAR)}
-                className="text-xs text-muted-foreground hover:text-foreground underline"
+                className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground underline"
               >
                 Reset to {ESTIMATED_CRQC_YEAR}
               </Button>
@@ -161,7 +156,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             step={1}
             value={crqcYear}
             onChange={(e) => onCrqcYearChange(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
             aria-label="Assumed CRQC arrival year"
           />
           <div className="flex justify-between type-small text-muted-foreground">
@@ -332,7 +327,11 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="type-block-title">Asset Inventory ({assets.length})</h3>
-          <Button onClick={handleReset} variant="ghost" className="text-xs text-muted-foreground">
+          <Button
+            onClick={handleReset}
+            variant="ghost"
+            className="max-md:min-h-touch text-xs text-muted-foreground"
+          >
             Reset to examples
           </Button>
         </div>
@@ -406,7 +405,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => handleRemove(asset.id)}
-                          className="p-1 h-auto text-muted-foreground hover:text-status-error"
+                          className="max-md:min-h-touch max-md:min-w-touch p-1 h-auto text-muted-foreground hover:text-status-error"
                           aria-label={`Remove ${asset.name}`}
                         >
                           <Trash2 size={14} />

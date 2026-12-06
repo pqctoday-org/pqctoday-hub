@@ -383,7 +383,7 @@ export const NetworkComparator: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => toggleSelected(net.id)}
-                      className="shrink-0"
+                      className="max-md:min-h-touch max-md:min-w-touch shrink-0"
                       aria-label={isChecked ? `Deselect ${net.name}` : `Select ${net.name}`}
                     >
                       {isChecked ? (
@@ -562,7 +562,12 @@ export const NetworkComparator: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="type-section-title">Side-by-Side Comparison</h3>
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+            <Button
+              className="max-md:min-h-touch"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(new Set())}
+            >
               <X size={14} className="mr-1" /> Clear
             </Button>
           </div>

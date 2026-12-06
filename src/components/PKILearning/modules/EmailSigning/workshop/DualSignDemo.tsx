@@ -311,18 +311,13 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             </div>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             }`}
-            title={
-              providerReady
-                ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
-                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'
-            }
           >
             <input
               type="checkbox"
@@ -334,6 +329,11 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             <ShieldCheck size={12} />
             Use HSM keys
           </label>
+          <span className="type-small text-muted-foreground">
+            {providerReady
+              ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
+              : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'}
+          </span>
           <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
             {busy ? (
               <>
@@ -348,7 +348,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} variant="ghost" size="sm">
+            <Button className="max-md:min-h-touch" onClick={reset} variant="ghost" size="sm">
               Clear
             </Button>
           )}

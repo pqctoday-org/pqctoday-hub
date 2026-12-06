@@ -20,7 +20,6 @@ interface WalletComponentProps {
 }
 
 export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddCredential }) => {
-  const [inspectId, setInspectId] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -44,7 +43,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
           </h2>
           <p className="text-muted-foreground">Managed by: {wallet.owner.legalName}</p>
         </div>
-        <Button variant="ghost" onClick={onAddCredential} className="gap-2">
+        <Button variant="ghost" onClick={onAddCredential} className="gap-2 max-md:min-h-touch">
           <Plus className="w-4 h-4" /> Add Credential
         </Button>
       </div>
@@ -96,7 +95,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
               <CardContent className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
                 <FileText className="w-12 h-12 mb-2 opacity-50" />
                 <p>No credentials installed yet.</p>
-                <Button variant="link" onClick={onAddCredential}>
+                <Button className="max-md:min-h-touch" variant="link" onClick={onAddCredential}>
                   Get your first ID
                 </Button>
               </CardContent>
@@ -151,16 +150,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                             Encoded time fields are unavailable: {inspection.error}
                           </p>
                         )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="mt-4 text-xs h-8 w-full"
-                          onClick={() => setInspectId(inspectId === cred.id ? null : cred.id)}
-                        >
-                          {inspectId === cred.id ? 'Hide inspection' : 'Inspect encoded sample'}
-                        </Button>
-
-                        {inspectId === cred.id && (
+                        <Expander compact title="Inspect encoded sample" className="mt-4">
                           <div className="mt-2 text-left">
                             {inspection.ok ? (
                               <>
@@ -202,7 +192,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
                               </pre>
                             </Expander>
                           </div>
-                        )}
+                        </Expander>
                       </div>
                     </CardContent>
                   </Card>

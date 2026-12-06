@@ -178,7 +178,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                             key={lvl}
                             variant={scores[p.id][ac] === lvl ? 'gradient' : 'outline'}
                             onClick={() => setScore(p.id, ac, lvl)}
-                            className="flex-1 py-0.5 type-small font-bold h-7 min-w-0"
+                            className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
                           >
                             {lvl}
                           </Button>

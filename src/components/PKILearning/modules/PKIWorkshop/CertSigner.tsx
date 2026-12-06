@@ -544,7 +544,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">01</span>
+              <span className="text-primary font-mono type-stat">01</span>
               <span className="text-muted-foreground">|</span>
               Receive & validate
             </h3>
@@ -582,7 +582,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">02</span>
+              <span className="text-primary font-mono type-stat">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
             </h3>
@@ -600,8 +600,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-                    title="View profile documentation"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info

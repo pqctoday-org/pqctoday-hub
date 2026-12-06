@@ -224,7 +224,7 @@ export function AcmePqcWalkthrough() {
                   ['HTTP-01 key authorization', ACME_SAMPLE_ACCOUNT_CHALLENGE.keyAuthorization],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <p className="text-xs font-semibold mb-1">{label}</p>
+                    <p className="type-block-title mb-1">{label}</p>
                     <pre
                       aria-label={label}
                       className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto max-h-32 overflow-y-auto"
@@ -369,7 +369,7 @@ export function AcmePqcWalkthrough() {
         <div className="glass-panel p-4 h-fit">
           <div className="flex items-center gap-2 mb-3">
             <BookOpen size={14} className="text-primary" aria-hidden="true" />
-            <p className="text-xs font-semibold text-foreground">About This Step</p>
+            <p className="type-block-title text-foreground">About This Step</p>
           </div>
           <ul className="space-y-2">
             {currentStep.sidebarLines.map((line, i) => (

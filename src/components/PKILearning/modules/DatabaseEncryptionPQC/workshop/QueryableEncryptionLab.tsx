@@ -112,10 +112,7 @@ const SUPPORTED_STATES: CellState[] = ['yes', 'conditional']
 const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
   if (!entry || entry.state === 'unknown')
     return (
-      <span
-        className="text-muted-foreground text-xs font-bold mx-auto block text-center"
-        title={entry?.note}
-      >
+      <span className="text-muted-foreground text-xs font-bold mx-auto block text-center">
         Unknown
       </span>
     )
@@ -130,10 +127,7 @@ const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
     )
   if (entry.state === 'conditional')
     return (
-      <span
-        className="text-status-warning text-xs font-bold mx-auto block text-center"
-        title={entry.note}
-      >
+      <span className="text-status-warning text-xs font-bold mx-auto block text-center">
         {entry.label}
       </span>
     )
@@ -161,7 +155,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             variant="ghost"
             key={s.id}
             onClick={() => setActiveTab(s.id)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+            className={`max-md:min-h-touch px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
               activeTab === s.id
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground'

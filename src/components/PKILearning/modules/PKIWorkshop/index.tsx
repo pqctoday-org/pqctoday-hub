@@ -110,7 +110,7 @@ const ArtifactSummaryStrip: React.FC = () => {
             <div key={g.label} className="p-3">
               <div className="flex items-center gap-1.5 mb-2">
                 <g.Icon size={12} className={g.colorClass} />
-                <span className="text-xs font-semibold text-foreground">{g.label}</span>
+                <span className="type-block-title text-foreground">{g.label}</span>
                 <span className="text-xs text-muted-foreground ml-auto">{g.items.length}</span>
               </div>
               {g.items.length === 0 ? (
@@ -118,12 +118,8 @@ const ArtifactSummaryStrip: React.FC = () => {
               ) : (
                 <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
                   {g.items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center gap-1.5 min-w-0"
-                      title={item.name}
-                    >
-                      <span className="text-xs font-mono text-foreground/80 truncate">
+                    <div key={item.id} className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-xs font-mono text-foreground/80 break-words">
                         {item.name}
                       </span>
                       {item.detail && (

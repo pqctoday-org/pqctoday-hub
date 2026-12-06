@@ -161,6 +161,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
             <Send size={14} className="mr-1.5" aria-hidden="true" /> Submit package
           </Button>
           <Button
+            className="max-md:min-h-touch"
             variant="ghost"
             size="sm"
             onClick={() => {

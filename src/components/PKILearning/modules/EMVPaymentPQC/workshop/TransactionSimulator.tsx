@@ -108,9 +108,9 @@ function AuthorizationEvidencePractice() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           Local card authentication
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
+          {/* eslint-disable-next-line no-restricted-syntax -- Native <select className="max-md:min-h-touch"> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={card}
             onChange={(event) => setCard(event.target.value)}
           >
@@ -121,9 +121,9 @@ function AuthorizationEvidencePractice() {
         </label>
         <label className="block text-sm">
           Issuer response
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
+          {/* eslint-disable-next-line no-restricted-syntax -- Native <select className="max-md:min-h-touch"> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={issuer}
             onChange={(event) => setIssuer(event.target.value)}
           >
@@ -293,7 +293,7 @@ export const TransactionSimulator: React.FC = () => {
             <Play size={14} className="mr-1" /> Play
           </Button>
         )}
-        <Button variant="ghost" size="sm" onClick={handleReset}>
+        <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleReset}>
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
 
@@ -305,7 +305,7 @@ export const TransactionSimulator: React.FC = () => {
               key={opt.label}
               variant={speedIndex === i ? 'secondary' : 'ghost'}
               size="sm"
-              className="px-2 py-1 text-xs"
+              className="px-2 py-1 text-xs max-md:min-h-touch"
               onClick={() => setSpeedIndex(i)}
             >
               {opt.label}
@@ -322,7 +322,7 @@ export const TransactionSimulator: React.FC = () => {
             aria-checked={quantumExposure}
             aria-label="Quantum exposure"
             onClick={() => setQuantumExposure((p) => !p)}
-            className={`relative w-10 h-5 rounded-full transition-colors ${
+            className={`max-md:min-h-touch max-md:min-w-touch relative w-10 h-5 rounded-full transition-colors ${
               quantumExposure ? 'bg-status-error' : 'bg-muted'
             }`}
           >
@@ -356,8 +356,8 @@ export const TransactionSimulator: React.FC = () => {
                 tabIndex={0}
                 aria-label={`Step ${step.order}: ${step.label}`}
                 aria-current={isActive ? 'step' : undefined}
-                className={`glass-panel p-4 transition-all duration-300 cursor-pointer ${
-                  isActive ? 'ring-2 ring-primary shadow-glow' : ''
+                className={`glass-panel p-4 max-md:min-h-touch transition-all duration-300 cursor-pointer ${
+                  isActive ? 'ring-2 ring-primary' : ''
                 } ${isPast ? 'opacity-60' : ''} ${dimmed ? 'opacity-30' : ''} ${
                   quantumExposure && step.quantumVulnerable
                     ? 'border-l-4 border-l-status-error'

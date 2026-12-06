@@ -50,7 +50,10 @@ vi.mock('../../components/StepWizard', () => ({
     </div>
   ),
 }))
-vi.mock('../../components/InfoTooltip', () => ({ InfoTooltip: () => null }))
+vi.mock('../../components/CryptoTerm', () => ({
+  CryptoTerm: () => null,
+  CryptoTermsNote: () => null,
+}))
 vi.mock('../../components/CryptoFlowDiagram', () => ({ EthereumFlowDiagram: () => null }))
 
 // Public fictional fixture: exact raw bytes, separate from the mocked PEM reads.
