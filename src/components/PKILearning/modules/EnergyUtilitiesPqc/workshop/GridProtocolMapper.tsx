@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Info, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_ARCHITECTURE_ZONES, type GridDomainId } from '../data/energyGridData'
@@ -53,29 +54,30 @@ export const GridProtocolMapper: React.FC = () => {
       </div>
 
       {/* Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">In-Scope Utility Zones</p>
-          <p className="text-2xl font-bold text-foreground mt-1">{inScopeZones.length} / 4</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Toggle zones below to model your utility footprint
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">High HNDL Exposure Zones</p>
-          <p className="text-2xl font-bold text-status-error mt-1">{highHndlCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Long-lived topology &amp; metering backhaul priorities
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">Critical Integrity Zones</p>
-          <p className="text-2xl font-bold text-primary mt-1">{inScopeZones.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Protection, telecontrol &amp; firmware authenticity
-          </p>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary"
+        columns={3}
+        tiles={[
+          {
+            id: 'zones',
+            label: 'In-Scope Utility Zones',
+            value: `${inScopeZones.length} / 4`,
+            hint: 'Toggle zones below to model your utility footprint',
+          },
+          {
+            id: 'hndl',
+            label: 'High HNDL Exposure Zones',
+            value: String(highHndlCount),
+            hint: 'Long-lived topology & metering backhaul priorities',
+          },
+          {
+            id: 'integrity',
+            label: 'Critical Integrity Zones',
+            value: String(inScopeZones.length),
+            hint: 'Protection, telecontrol & firmware authenticity',
+          },
+        ]}
+      />
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
