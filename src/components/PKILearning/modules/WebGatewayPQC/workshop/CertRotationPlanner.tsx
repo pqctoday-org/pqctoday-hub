@@ -221,23 +221,19 @@ export const CertRotationPlanner: React.FC = () => {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.totalCerts.toLocaleString()}
-          </div>
+          <div className="type-stat">{plan.totalCerts.toLocaleString()}</div>
           <div className="text-xs text-muted-foreground">Total Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{plan.dailyRenewalRate}</div>
+          <div className="type-stat">{plan.dailyRenewalRate}</div>
           <div className="text-xs text-muted-foreground">Daily Renewals</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{plan.rolloutDays}d</div>
+          <div className="type-stat text-status-warning">{plan.rolloutDays}d</div>
           <div className="text-xs text-muted-foreground">Sample Rollout Duration</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.leafSizeMultiplier.toFixed(1)}&times;
-          </div>
+          <div className="type-stat">{plan.leafSizeMultiplier.toFixed(1)}&times;</div>
           <div className="text-xs text-muted-foreground">Assumed leaf size ratio</div>
         </div>
       </div>

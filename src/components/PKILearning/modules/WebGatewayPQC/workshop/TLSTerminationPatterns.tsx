@@ -93,11 +93,11 @@ const PatternFlow: React.FC<{
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-foreground">{formatBytes(overhead)}</div>
+          <div className="type-stat">{formatBytes(overhead)}</div>
           <div className="text-xs text-muted-foreground">Handshake bytes</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-foreground">{pattern.certsRequired}</div>
+          <div className="type-stat">{pattern.certsRequired}</div>
           <div className="text-xs text-muted-foreground">Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
