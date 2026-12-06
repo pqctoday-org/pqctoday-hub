@@ -104,12 +104,12 @@ const FipsEntropyCertificates = ({
                   <span className="font-mono">{id}</span>
                 </RecordLink>
               ) : (
-                <span
-                  className="font-mono text-foreground"
-                  title="Not in this snapshot's list of NIST entropy source validations"
-                >
-                  {id}
-                </span>
+                <>
+                  <span className="font-mono text-foreground">{id}</span>
+                  <Expander compact title="Why?">
+                    Not in this snapshot's list of NIST entropy source validations
+                  </Expander>
+                </>
               )}
               {esv ? (
                 <span className="text-muted-foreground">

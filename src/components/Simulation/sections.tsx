@@ -5,10 +5,10 @@
  * columns, the "next move" decision card, and the End-Quarter report modal.
  * No store access — everything arrives via props.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Workbench } from '@/components/grammar'
+import { Workbench, Expander } from '@/components/grammar'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { MATURITY_LEVEL_NAMES } from '@/data/phaseMaturity'
 import { mulberry32 } from '@/simulation/rng'
@@ -146,14 +146,17 @@ export function ResCol({ title, items }: { title: string; items: ResItem[] }) {
           }`
           if (!resolvable)
             return (
-              <div
-                key={r.id + r.to}
-                aria-disabled="true"
-                title="This resource has moved — it'll return when the link is updated."
-                className={`${cls} cursor-not-allowed border-warning/40 bg-warning/5 opacity-60`}
-              >
-                {inner}
-              </div>
+              <Fragment key={r.id + r.to}>
+                <div
+                  aria-disabled="true"
+                  className={`${cls} cursor-not-allowed border-warning/40 bg-warning/5 opacity-60`}
+                >
+                  {inner}
+                </div>
+                <Expander compact title="Why?">
+                  This resource has moved — it'll return when the link is updated.
+                </Expander>
+              </Fragment>
             )
           // embed in-sim (keeps the sim header) when onOpen is set; else navigate
           return r.onOpen ? (
@@ -396,15 +399,17 @@ export function DecisionSection({
         </Link>
       ) : (
         // WS-06: target no longer resolves — show a notice, never a dead link.
-        <div
-          className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2"
-          title="This resource has moved — it'll return when the link is updated."
-        >
-          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">
-            {step.label}
-          </span>
-          <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
-        </div>
+        <>
+          <div className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2">
+            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">
+              {step.label}
+            </span>
+            <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
+          </div>
+          <Expander compact title="Why?">
+            This resource has moved — it'll return when the link is updated.
+          </Expander>
+        </>
       )}
       {step.kind === 'measure' && renderMeasure ? null : renderCompletion?.(step)}
     </>

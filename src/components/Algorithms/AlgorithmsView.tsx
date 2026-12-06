@@ -24,7 +24,7 @@ import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { algorithmTabs } from './algorithmTabs'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { AlgorithmInfoModal } from './AlgorithmInfoModal'
+import { AlgorithmInfoSection } from './AlgorithmInfoSection'
 import { AlgorithmEntryDoors, personaEntryIntents, useEntryDismissed } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
 import { AlgorithmViewer } from './AlgorithmViewer'
@@ -742,7 +742,21 @@ export function AlgorithmsView({
   const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
     file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
 
-  const infoModal = <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
+  const infoModal = (
+    <AlgorithmInfoSection
+      open={infoOpen}
+      onOpenChange={(next) => {
+        setInfoOpen(next)
+        // The info control opens the section under the list: bring it into view.
+        if (next)
+          requestAnimationFrame(() =>
+            document
+              .getElementById('algorithm-about-data')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          )
+      }}
+    />
+  )
   const withModal = (node: ReactNode) => (
     <>
       {node}

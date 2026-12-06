@@ -343,19 +343,20 @@ export const InfraModernizationPlanner: React.FC<{
           onClear={() => setState(initialInfrastructureState())}
         />
       )}
-      {!hideHeader && (
-        <header className="flex items-start gap-3">
-          <Server size={24} className="text-primary shrink-0 mt-0.5" />
-          <div>
-            <h2 className="type-section-title">Infrastructure Modernization Planner</h2>
-            <p className="text-sm text-muted-foreground">
-              Phase 6 — Infrastructure Modernization &amp; Performance. Consolidate the PKI
-              modernization plan, HSM/KMS upgrade schedule, network compatibility report, and
-              capacity plan into one deliverable (activities 6.1–6.5).
-            </p>
-          </div>
-        </header>
-      )}
+
+      <header className="flex items-start gap-3">
+        <Server size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
+        <div>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
+            Infrastructure Modernization Planner
+          </h2>
+          <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
+            Phase 6 — Infrastructure Modernization &amp; Performance. Consolidate the PKI
+            modernization plan, HSM/KMS upgrade schedule, network compatibility report, and capacity
+            plan into one deliverable (activities 6.1–6.5).
+          </p>
+        </div>
+      </header>
 
       <StatTiles
         title="Progress"

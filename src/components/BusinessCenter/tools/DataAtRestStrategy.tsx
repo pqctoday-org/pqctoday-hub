@@ -293,23 +293,22 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
           },
         ]}
       />
-      {!hideHeader && (
-        <header className="flex items-start gap-3">
-          <Database size={24} className="text-primary shrink-0 mt-0.5" />
-          <div>
-            <h2 className="type-section-title">Data-at-Rest Strategy</h2>
-            <p className="text-sm text-muted-foreground">
-              Phase 5 — Activity 5.6. Decide a per-data-store strategy: re-wrap the existing AES-256
-              data key (DEK) under a new wrapping key, re-encrypt with a fresh AES-256 DEK,
-              crypto-shred, delete, or accept &amp; monitor. With ML-KEM the wrapping key is
-              derived: ML-KEM shared secret → approved KDF as required → symmetric KEK →
-              authenticated DEK wrap. Bulk data stays AES-256, which{' '}
-              <StandardRef cite="NIST IR 8547" /> (final October 2026) places in security category
-              5; PQC changes how the key is protected, not the data cipher.
-            </p>
-          </div>
-        </header>
-      )}
+
+      <header className="flex items-start gap-3">
+        <Database size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
+        <div>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Data-at-Rest Strategy</h2>
+          <p className="text-sm text-muted-foreground">
+            Phase 5 — Activity 5.6. Decide a per-data-store strategy: re-wrap the existing AES-256
+            data key (DEK) under a new wrapping key, re-encrypt with a fresh AES-256 DEK,
+            crypto-shred, delete, or accept &amp; monitor. With ML-KEM the wrapping key is derived:
+            ML-KEM shared secret → approved KDF as required → symmetric KEK → authenticated DEK
+            wrap. Bulk data stays AES-256, which <StandardRef cite="NIST IR 8547" /> (final October
+            2026) places in security category 5; PQC changes how the key is protected, not the data
+            cipher.
+          </p>
+        </div>
+      </header>
 
       <section className="glass-panel p-4 space-y-3">
         <h3 className="type-block-title">

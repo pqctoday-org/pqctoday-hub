@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { motion, AnimatePresence } from 'framer-motion'
 import clsx from 'clsx'
 import { MessageSquare, ChevronDown, Users, FilePen } from 'lucide-react'
@@ -96,16 +97,20 @@ export function CommunitySection() {
           <MessageSquare size={13} aria-hidden="true" />
           Source on GitHub
         </a>
-        <a
-          href={DATA_SUGGESTION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors"
-          title="Propose a new record or a correction, with a source. No coding required."
-        >
-          <FilePen size={13} aria-hidden="true" />
-          Suggest a data change
-        </a>
+        <>
+          <a
+            href={DATA_SUGGESTION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors"
+          >
+            <FilePen size={13} aria-hidden="true" />
+            Suggest a data change
+          </a>
+          <Expander compact title="What this means">
+            Propose a new record or a correction, with a source. No coding required.
+          </Expander>
+        </>
       </div>
 
       <Button

@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The revision panel covers its parent overlay's Share, so when the caller
-// passes the entity's canonical link it carries its own Share for it.
+// The history viewer covers its parent's Share, so Copy link copies the entity link it is given.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import type { RevisionEntry } from '@/hooks/useRevisions'
 import { RevisionDrilldownPanel } from './RevisionDrilldownPanel'
 
-vi.mock('@/embed/platform', () => ({ isNativeApp: () => false }))
-vi.mock('react-hot-toast', () => ({ default: { success: vi.fn() } }))
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 
 const revisions: RevisionEntry[] = []
 
-describe('RevisionDrilldownPanel — Share', () => {
+describe('RevisionDrilldownPanel: Copy link', () => {
   beforeEach(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
@@ -20,7 +18,7 @@ describe('RevisionDrilldownPanel — Share', () => {
     })
   })
 
-  it('shares the entity link it is given, without closing', async () => {
+  it('copies the entity link it is given, without closing', async () => {
     const onClose = vi.fn()
     render(
       <RevisionDrilldownPanel
@@ -32,12 +30,7 @@ describe('RevisionDrilldownPanel — Share', () => {
         sharePath="/library?ref=FIPS%20203"
       />
     )
-    const dialog = screen.getByRole('dialog', { name: 'Revision history for FIPS 203' })
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Share FIPS 203/ }))
-    const copy = within(screen.getByRole('menu')).getByRole('button', { name: /Copy link/ })
-    fireEvent.pointerDown(copy)
-    fireEvent.mouseDown(copy)
-    fireEvent.click(copy)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     await vi.waitFor(() =>
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         `${window.location.origin}/library?ref=FIPS%20203`
@@ -46,7 +39,7 @@ describe('RevisionDrilldownPanel — Share', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('has no Share when no link is given', () => {
+  it('copies the current address when no link is given', async () => {
     render(
       <RevisionDrilldownPanel
         domain="module"
@@ -56,7 +49,9 @@ describe('RevisionDrilldownPanel — Share', () => {
         onClose={() => undefined}
       />
     )
-    expect(screen.queryByRole('button', { name: /^Share / })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Close panel' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    await vi.waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(window.location.href)
+    )
   })
 })

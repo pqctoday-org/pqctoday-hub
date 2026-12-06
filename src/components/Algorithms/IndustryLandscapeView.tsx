@@ -35,6 +35,7 @@ import {
   type FacetOption,
   type ShapeSection,
   type StatTile,
+  Expander,
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -432,12 +433,15 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-      <span
-        className="text-[11px] uppercase tracking-wide text-muted-foreground"
-        title="Certification the cited standard names for the hardware protecting these keys — context from that source, not a compliance determination."
-      >
-        HSM certification
-      </span>
+      <>
+        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          HSM certification
+        </span>
+        <Expander compact title="What this means">
+          Certification the cited standard names for the hardware protecting these keys — context
+          from that source, not a compliance determination.
+        </Expander>
+      </>
       {badges.map((b, i) => (
         <span key={b.key} className="flex items-center gap-1.5">
           {i > 0 && (
@@ -449,12 +453,15 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
         </span>
       ))}
       {anyOf && (
-        <span
-          className="text-[10px] text-muted-foreground"
-          title="The cited standard lists these certifications as alternatives, not cumulative requirements. Context only — not a compliance determination."
-        >
-          (alternatives in the cited standard)
-        </span>
+        <>
+          <span className="text-[10px] text-muted-foreground">
+            (alternatives in the cited standard)
+          </span>
+          <Expander compact title="What this means">
+            The cited standard lists these certifications as alternatives, not cumulative
+            requirements. Context only — not a compliance determination.
+          </Expander>
+        </>
       )}
     </div>
   )
@@ -646,7 +653,7 @@ function UseCaseCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <Icon size={18} className="shrink-0 text-primary" />
-          <h4 className="font-medium text-foreground">{uc.useCaseLabel}</h4>
+          <h4 className="type-block-title">{uc.useCaseLabel}</h4>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
@@ -771,7 +778,7 @@ function UseCaseCard({
         {/* WS8a: hub-only routing. The cited document when the Library holds
             it, otherwise the sector's threats evidence — these citations ARE
             threats-corpus rows. Never an outbound link. */}
-        <span className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
+        <div className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
           {sourceHref ? (
             <Link
               to={sourceHref}
@@ -802,14 +809,18 @@ function UseCaseCard({
               the standards table's evidence badge: never let a governance
               citation read as if it were the technical spec. */}
           {uc.sourceCitationType === 'driver' && (
-            <span
-              className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground"
-              title="This document does not itself specify a cryptographic mechanism — it is cited as the regulatory/institutional driver. The mechanism claim above is proven by a different document."
-            >
-              driver, not spec
-            </span>
+            <>
+              <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+                driver, not spec
+              </span>
+              <Expander compact title="What this means">
+                This document does not itself specify a cryptographic mechanism — it is cited as the
+                regulatory/institutional driver. The mechanism claim above is proven by a different
+                document.
+              </Expander>
+            </>
           )}
-        </span>
+        </div>
         {uc.migrateProductRefs.length > 0 && (
           <Link
             to={
@@ -1977,9 +1988,12 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
               {market ? (
                 <MarketSizeBadge m={market} />
               ) : (
-                <span title="No official-statistics market size on record for this category">
-                  No official market-size figure
-                </span>
+                <>
+                  <span>No official market-size figure</span>
+                  <Expander compact title="Why?">
+                    No official-statistics market size on record for this category
+                  </Expander>
+                </>
               )}
               <CyberOpportunityBadge industry={selectedIndustry} />
               {selectedThreatsHref && (

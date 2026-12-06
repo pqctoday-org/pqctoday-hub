@@ -8,6 +8,7 @@
  * calls fold into one expandable row so the crypto calls stand out.
  */
 import { useState } from 'react'
+import { Expander } from '@/components/grammar'
 import {
   ChevronDown,
   ChevronRight,
@@ -325,10 +326,7 @@ const SupportGroupRow = ({
         )}
         <span className="shrink-0 italic font-sans">{entries.length} supporting calls</span>
         {probeMisses > 0 && (
-          <span
-            className="shrink-0 font-sans text-status-warning"
-            title="Attributes the object doesn't have or won't reveal (CKR_ATTRIBUTE_TYPE_INVALID / CKR_ATTRIBUTE_SENSITIVE) — expected answers to an attribute probe"
-          >
+          <span className="shrink-0 font-sans text-status-warning">
             {probeMisses} attribute{probeMisses === 1 ? '' : 's'} not available
           </span>
         )}
@@ -336,6 +334,13 @@ const SupportGroupRow = ({
           {summary}
         </span>
       </div>
+      {/* Outside the row: the row is a button, and a toggle inside it would also open the row. */}
+      {probeMisses > 0 && (
+        <Expander compact title="What this means" className="px-1">
+          Attributes the object doesn't have or won't reveal (CKR_ATTRIBUTE_TYPE_INVALID /
+          CKR_ATTRIBUTE_SENSITIVE) — expected answers to an attribute probe
+        </Expander>
+      )}
       {expanded && (
         <div className="ml-1.5 pl-1 border-l border-border/40">
           {entries.map((e) => (

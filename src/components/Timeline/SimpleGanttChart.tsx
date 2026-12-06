@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo, useCallback, useRef, useEffect, Fragment } from 'react'
+import { Expander } from '@/components/grammar'
 import { useSearchParams } from 'react-router'
 import {
   ArrowUpDown,
@@ -1036,12 +1037,15 @@ export const SimpleGanttChart = ({
                                 </span>
                               </div>
                               {countryLastVerified && (
-                                <div
-                                  className="text-[9px] text-muted-foreground font-mono mt-0.5"
-                                  title="Most recent date this country's source documents were re-fetched or re-checked. Not a per-claim review date."
-                                >
-                                  Sources checked {countryLastVerified}
-                                </div>
+                                <>
+                                  <div className="text-[9px] text-muted-foreground font-mono mt-0.5">
+                                    Sources checked {countryLastVerified}
+                                  </div>
+                                  <Expander compact title="What this means">
+                                    Most recent date this country's source documents were re-fetched
+                                    or re-checked. Not a per-claim review date.
+                                  </Expander>
+                                </>
                               )}
                               <div className="flex items-center gap-0.5 -ml-1 mt-0.5">
                                 {onToggleMyCountry && (

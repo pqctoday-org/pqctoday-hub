@@ -8,6 +8,7 @@
  * TimelineDocumentDetailPopover so the two say the same thing.
  */
 import { useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
 import { BookOpen, ShieldCheck } from 'lucide-react'
 import type { TimelineEvent } from '@/types/timeline'
@@ -160,12 +161,15 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
 
       {compliance.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span
-            className="text-muted-foreground uppercase tracking-wider font-medium"
-            title="Compliance frameworks that cite this record's issuing body. They cite the body, not necessarily this record."
-          >
-            Cited by frameworks
-          </span>
+          <>
+            <span className="text-muted-foreground uppercase tracking-wider font-medium">
+              Cited by frameworks
+            </span>
+            <Expander compact title="What this means">
+              Compliance frameworks that cite this record's issuing body. They cite the body, not
+              necessarily this record.
+            </Expander>
+          </>
           {shownCompliance.map((id) => (
             <Link
               key={id}
