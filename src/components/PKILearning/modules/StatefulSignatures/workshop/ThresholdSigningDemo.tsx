@@ -191,7 +191,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     >
                       −
                     </Button>
-                    <div className="flex-1 text-center text-lg font-bold text-foreground">{n}</div>
+                    <div className="type-stat flex-1 text-center">{n}</div>
                     <Button
                       variant="outline"
                       onClick={() => setN(Math.min(5, n + 1))}
@@ -217,7 +217,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     >
                       −
                     </Button>
-                    <div className="flex-1 text-center text-lg font-bold text-foreground">{t}</div>
+                    <div className="type-stat flex-1 text-center">{t}</div>
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.min(n, t + 1))}

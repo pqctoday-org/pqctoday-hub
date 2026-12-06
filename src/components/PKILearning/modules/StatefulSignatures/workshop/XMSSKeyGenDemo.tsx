@@ -957,7 +957,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between mb-3">
               <h4 className="type-eyebrow">Signature Counter</h4>
-              <span className="text-2xl font-bold font-mono text-secondary">
+              <span className="type-stat">
                 {sigCounter} / {formatSignatureCount(maxSigs)}
               </span>
             </div>
