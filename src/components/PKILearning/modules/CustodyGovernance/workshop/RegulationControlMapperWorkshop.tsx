@@ -75,7 +75,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="glass-panel p-5 space-y-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <h2 className="type-section-title flex items-center gap-2">
               <Scale size={18} className="text-primary" aria-hidden="true" />
               W11 · Regulation &amp; Assurance Control Mapper
             </h2>
@@ -97,7 +97,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       {/* Step 1: Custody Design Preset & Jurisdiction Selector */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             1. Choose a Built-in Custody Design Preset (Standalone from Module A1 W4)
           </h3>
           <div className="space-y-2">
@@ -135,7 +135,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
         </div>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             2. Select Jurisdictions / Baselines to Compare Side by Side
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -164,7 +164,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
           </div>
 
           <div className="pt-2 border-t border-border space-y-2">
-            <h4 className="text-xs font-semibold text-foreground">Display &amp; Gate Filters</h4>
+            <h4 className="type-eyebrow">Display &amp; Gate Filters</h4>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -215,7 +215,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Building2 size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             3. Applicability Gates (Evaluate Before Reading Any Control Cell)
           </h3>
         </div>
@@ -258,9 +258,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       {/* Step 3: Side-by-side Control Matrix */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            4. Side-by-Side Control Map ({activePreset.name})
-          </h3>
+          <h3 className="type-block-title">4. Side-by-Side Control Map ({activePreset.name})</h3>
           <span className="text-xs text-muted-foreground">
             {visibleControls.length} controls shown · Side-by-side comparison (not cumulative)
           </span>
@@ -396,7 +394,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
         <div className="glass-panel p-4 border-status-warning/40 bg-status-warning/5 space-y-3">
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="type-block-title">
               Context Band Only (Excluded from Control Cells by Instrument-Type Gate): US Federal
               Accounting &amp; Permissibility Texts
             </h3>
