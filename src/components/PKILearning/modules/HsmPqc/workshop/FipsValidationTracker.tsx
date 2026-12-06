@@ -284,14 +284,14 @@ export const FipsValidationTracker: React.FC = () => {
                 </span>
               }
               open={isExpanded}
-              onOpenChange={() => setExpandedVendor(isExpanded ? null : vendorId)}
+              onOpenChange={(nextOpen) => setExpandedVendor(nextOpen ? vendorId : null)}
             >
               <div className="space-y-3">
                 {validations.map((v, idx) => (
                   <div key={idx} className="bg-muted/50 rounded-lg p-4 border border-border">
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div>
-                        <h5 className="type-block-title">{v.vendorName}</h5>
+                        <h4 className="type-block-title">{v.vendorName}</h4>
                         <div className="flex items-center gap-2 mt-1">
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded border font-bold ${CERT_TYPE_COLORS[v.certType]}`}
@@ -430,7 +430,7 @@ export const FipsValidationTracker: React.FC = () => {
 
       {/* References */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h4 className="type-eyebrow mb-2">Reference Databases</h4>
+        <h4 className="type-block-title mb-2">Reference Databases</h4>
         <div className="space-y-1 text-xs text-muted-foreground">
           <p>
             <strong>NIST CMVP</strong> &mdash; Cryptographic Module Validation Program —{' '}

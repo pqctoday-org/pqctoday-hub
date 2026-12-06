@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo } from 'react'
 import { ArrowUpDown, Server, Cloud, Filter, Shield } from 'lucide-react'
 import { ClosedSection } from '@/components/grammar'
 import {
@@ -60,10 +60,6 @@ export const VendorComparison: React.FC = () => {
     ).length
     return { total, listedAvailable }
   }, [filteredVendors])
-
-  const toggleExpand = useCallback((vendorId: string) => {
-    setExpandedVendor((prev) => (prev === vendorId ? null : vendorId))
-  }, [])
 
   return (
     <div className="space-y-6">
@@ -201,7 +197,7 @@ export const VendorComparison: React.FC = () => {
                 </span>
               }
               open={isExpanded}
-              onOpenChange={() => toggleExpand(vendor.id)}
+              onOpenChange={(nextOpen) => setExpandedVendor(nextOpen ? vendor.id : null)}
             >
               <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">

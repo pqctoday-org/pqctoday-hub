@@ -301,7 +301,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Current Capabilities */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="type-eyebrow mb-2">Current Configuration</h5>
+            <h5 className="type-block-title mb-2">Current Configuration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
                 <span className="text-muted-foreground">Vendor:</span>{' '}
@@ -379,7 +379,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Estimated Total Time */}
           <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-            <h5 className="type-eyebrow mb-1">Illustrative Upgrade Timing ({hsmCount} HSMs)</h5>
+            <h5 className="type-block-title mb-1">Illustrative Upgrade Timing ({hsmCount} HSMs)</h5>
             <p className="text-lg font-bold text-primary">{estimateTotalTime}</p>
             <p className="text-xs text-muted-foreground mt-1">
               This arithmetic assumes one-at-a-time upgrades; it does not establish that other
@@ -406,7 +406,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Backup Size Calculation */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="type-eyebrow mb-2">Backup Size Estimate</h5>
+            <h5 className="type-block-title mb-2">Backup Size Estimate</h5>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-muted-foreground">HSMs:</span>{' '}
@@ -427,7 +427,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Dual-Partition Strategy */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="type-eyebrow mb-2">Illustrative parallel-service scenario</h5>
+            <h5 className="type-block-title mb-2">Illustrative parallel-service scenario</h5>
             <p className="text-xs text-muted-foreground mb-3">
               The diagram illustrates parallel workloads; two logical partitions alone do not
               establish independent firmware or restart isolation. This sample does not test
@@ -472,7 +472,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Migration Duration Estimate */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="type-eyebrow mb-2">Illustrative Migration Duration</h5>
+            <h5 className="type-block-title mb-2">Illustrative Migration Duration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-muted-foreground">Firmware Upgrade:</span>{' '}
@@ -611,7 +611,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* CAVP Algorithm Testing */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="type-eyebrow mb-2">Algorithm Test-Planning Topics</h5>
+            <h5 className="type-block-title mb-2">Algorithm Test-Planning Topics</h5>
             <p className="text-xs text-muted-foreground mb-2">
               The catalogue algorithm entries below are reference notes, not the selected case
               requirements. Investigate the applicable testing and certificate scope for the

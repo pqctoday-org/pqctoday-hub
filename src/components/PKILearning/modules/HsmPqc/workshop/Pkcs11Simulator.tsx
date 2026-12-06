@@ -452,7 +452,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
       {/* Operation Flow Diagram — 4x2 grid */}
       <div className="glass-panel p-4">
-        <h4 className="type-eyebrow mb-3">Operation Flow</h4>
+        <h4 className="type-block-title mb-3">Operation Flow</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {operations.map((op, idx) => {
             // A step can only be reached once every prior step has been run —
