@@ -139,7 +139,7 @@ export const MLDSASignVerify = () => {
             <PenLine size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">ML-DSA sign and verify</h3>
+            <h3 className="type-block-title">ML-DSA sign and verify</h3>
             <p className="text-sm text-muted-foreground">
               Generate a key pair, sign a message, then verify it with the same or a changed message
               or context string.
@@ -178,7 +178,7 @@ export const MLDSASignVerify = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Sign</h3>
+        <h3 className="type-block-title">Sign</h3>
 
         <div className="space-y-1">
           <label htmlFor="pqca-message" className="text-xs text-muted-foreground">
@@ -274,7 +274,7 @@ export const MLDSASignVerify = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Verify</h3>
+        <h3 className="type-block-title">Verify</h3>
         <p className="text-sm text-muted-foreground">
           Change one character of the message, or change the context string, and verify again.
         </p>
