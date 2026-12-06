@@ -524,7 +524,7 @@ export function StatefulSignaturesDemo() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
-                    <h3 className="type-block-title flex items-center gap-2 mb-1">
+                    <h3 className="type-block-title text-status-info flex items-center gap-2 mb-1">
                       <Info className="h-4 w-4" /> Strict PKCS#11 v3.2 Compliance
                     </h3>
                     <p className="text-xs">
@@ -534,7 +534,7 @@ export function StatefulSignaturesDemo() {
                     </p>
                   </div>
                   <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">
-                    <h3 className="type-block-title flex items-center gap-2 mb-1">
+                    <h3 className="type-block-title text-status-error flex items-center gap-2 mb-1">
                       <Info className="h-4 w-4" /> State Exhaustion Handling
                     </h3>
                     <p className="text-xs">

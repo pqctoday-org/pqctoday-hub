@@ -93,7 +93,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4">
-        <h3 className="type-block-title mb-2">Guided Exercises</h3>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise guides you through a realistic scenario using the interactive workshop
           steps. Work through them in order for the best learning progression, or jump to the

@@ -927,7 +927,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       />
 
       <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
-        <h2 className="type-section-title">CRQC scenario range</h2>
+        <h2 className="type-block-title">CRQC scenario range</h2>
         <p className="mt-1 text-muted-foreground">
           Across the GRI expert-survey slow and fast bands, the incremental NPV ranges from{' '}
           <strong className="text-foreground">{fmt(scenarioLow)}</strong> to{' '}

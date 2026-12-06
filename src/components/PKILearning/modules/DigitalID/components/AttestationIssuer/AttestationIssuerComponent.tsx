@@ -315,7 +315,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'PID_CHECK' &&
                 (!pidCredential ? (
                   <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                    <h4 className="type-block-title flex items-center gap-2">
+                    <h4 className="type-block-title text-warning flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Identity Required
                     </h4>
                     <p className="text-sm mt-1">

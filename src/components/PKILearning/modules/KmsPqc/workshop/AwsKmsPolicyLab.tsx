@@ -198,7 +198,9 @@ export const AwsKmsPolicyLab: React.FC = () => {
               <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg flex gap-3 text-status-error">
                 <ShieldAlert size={28} className="shrink-0" />
                 <div className="w-full">
-                  <h4 className="type-block-title mb-1">Incomplete sample check</h4>
+                  <h4 className="type-block-title text-status-error mb-1">
+                    Incomplete sample check
+                  </h4>
                   <p className="text-sm opacity-90">
                     {validation.errorMessage ?? 'The policy does not meet the task yet.'}
                   </p>
