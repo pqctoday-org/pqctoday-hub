@@ -1984,7 +1984,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {isLive && (
             <section aria-label="Sample rollback policy" className="glass-panel p-3 space-y-2">
-              <h4 className="text-sm font-semibold">Sample rollback policy</h4>
+              <h4 className="type-block-title">Sample rollback policy</h4>
               {fileBytes ? (
                 <p className="text-xs text-muted-foreground">
                   The uploaded-file exercise signs a content fingerprint. This sample has no
@@ -2277,7 +2277,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     <div className="flex flex-col h-full relative">
       {/* Header */}
       <div className="mb-4 space-y-1">
-        <h2 className="text-lg font-bold text-foreground">Firmware Signing Migrator</h2>
+        <h2 className="type-section-title">Firmware Signing Migrator</h2>
         <p className="text-sm text-muted-foreground">
           Sign firmware with both a classical algorithm and a post-quantum algorithm side-by-side.
           Compare keys, signatures, and CMS output. All PKCS#11 operations execute in SoftHSM3 WASM.

@@ -61,9 +61,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
       >
         <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
+        <h2 className="type-section-title min-w-0 flex-1 break-words">{title}</h2>
         <ChevronRight
           size={18}
           className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
@@ -416,7 +414,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
         {/* What the lab tests: verifier vs signer. Every quotation is verbatim from the named document. */}
         <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-          <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+          <h3 className="type-block-title">What the lab tests</h3>
           <p className="text-xs text-muted-foreground">
             Firmware signing has two sides, and they are tested differently. The{' '}
             <strong>verifier</strong> is the code on the device that checks a signature. The{' '}
@@ -432,9 +430,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <LabTestsSummary />
 
           <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
-              1. The verifier: algorithm tests (CAVP)
-            </h4>
+            <h4 className="type-block-title">1. The verifier: algorithm tests (CAVP)</h4>
             <p className="text-xs text-muted-foreground">
               NIST&apos;s ACVP specification drafts include signature verification for ML-DSA
               (ML-DSA / sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT
@@ -471,9 +467,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </div>
 
           <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
-              2. The signer: SP 800-208 and the CNSA 2.0 FAQ
-            </h4>
+            <h4 className="type-block-title">2. The signer: SP 800-208 and the CNSA 2.0 FAQ</h4>
             <p className="text-xs text-muted-foreground">
               NIST SP 800-208 sets this rule for key generation and signing with its stateful
               hash-based schemes (LMS and XMSS, and their multi-tree forms HSS and XMSS^MT):
@@ -567,7 +561,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </div>
 
           <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
+            <h4 className="type-block-title">
               3. Module self-tests and module type (FIPS 140-3 IG)
             </h4>
             <p className="text-xs text-muted-foreground">
@@ -639,7 +633,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </div>
 
           <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
+            <h4 className="type-block-title">
               4. What a certificate for the signing module does and does not cover
             </h4>
             <p className="text-xs text-muted-foreground">
@@ -733,13 +727,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
         {/* Two integrity checks beside the signature: a sibling of "What the lab tests", not a fifth part of it, because no lab tests SP 800-193. */}
         <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             Two integrity checks beside the signature: SP 800-193 and the FIPS 140-3 integrity test
           </h3>
 
-          <h4 className="text-xs font-bold text-foreground">
-            NIST SP 800-193: a guideline for platform designers
-          </h4>
+          <h4 className="type-block-title">NIST SP 800-193: a guideline for platform designers</h4>
           <p className="text-xs text-muted-foreground">
             NIST SP 800-193, Platform Firmware Resiliency Guidelines (May 2018), is aimed at
             developers and engineers who implement firmware-level security.
@@ -766,9 +758,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             which FIPS 186-5 has since superseded, and does not mention post-quantum schemes.
           </p>
 
-          <h4 className="text-xs font-bold text-foreground">
-            The FIPS 140-3 software/firmware integrity test
-          </h4>
+          <h4 className="type-block-title">The FIPS 140-3 software/firmware integrity test</h4>
           <p className="text-xs text-muted-foreground">
             FIPS 140-3 takes its technical requirements and test methods from ISO/IEC 19790:2012 and
             ISO/IEC 24759:2017. The CMVP records changes in the SP 800-140 series and answers lab
@@ -804,7 +794,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             the integrity technique&apos;s self-test uses RSA; it gives no PQC example.
           </p>
 
-          <h4 className="text-xs font-bold text-foreground">How the two differ</h4>
+          <h4 className="type-block-title">How the two differ</h4>
           <p className="text-xs text-muted-foreground">
             SP 800-193 is a design guideline for platforms and names no validation program. The
             integrity test is a requirement on a cryptographic module, tested by an accredited

@@ -185,7 +185,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
+        <h3 className="type-block-title mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Explore TPM 2.0 key hierarchies and understand the path to post-quantum attestation. TPM
           2.0 Library v185 adds ML-DSA and ML-KEM — see how each key type changes, and learn the
@@ -216,7 +216,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
 
       {/* Key Hierarchy Visualization */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">TPM Key Hierarchy</h4>
+        <h4 className="type-block-title mb-4">TPM Key Hierarchy</h4>
 
         <div className="space-y-4">
           {groupedByHierarchy.map(({ hierarchy, keys }) => (
@@ -332,7 +332,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
           className="h-auto whitespace-normal flex items-center gap-2 w-full text-left"
         >
           <Shield size={18} className="text-primary shrink-0" aria-hidden="true" />
-          <h4 className="text-sm font-bold text-foreground flex-1">
+          <h4 className="type-block-title flex-1">
             Hybrid Approach: RSA TPM + ML-DSA Software Key
           </h4>
           {showHybrid ? (
