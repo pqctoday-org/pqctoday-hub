@@ -276,16 +276,6 @@ export const VendorComparison: React.FC = () => {
           </div>
         )}
       </div>
-
-      {/* Educational Disclaimer */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> PQC support status, algorithm coverage, and FIPS validation data
-          are based on publicly available vendor documentation and press releases. Status reflects
-          current capabilities as of the module&apos;s last update. Always verify directly with
-          vendors for procurement decisions.
-        </p>
-      </div>
     </div>
   )
 }
