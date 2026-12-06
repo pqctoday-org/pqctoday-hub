@@ -1353,6 +1353,7 @@ export function LibraryViewRedesign({
       hideTitle={false}
       aside="standards and documents"
       info="Purpose views are pqctoday browsing aids derived from catalog metadata and categories; they are not classifications assigned by the publishers."
+      phoneLayout="two-column-actions"
       status={shownStatus?.glance}
       onRetry={() => setShownStatus(undefined)}
       tiles={tiles}

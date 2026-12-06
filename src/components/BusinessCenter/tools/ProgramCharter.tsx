@@ -303,7 +303,7 @@ function sampleCharter(base: CharterState): CharterState {
   }
 }
 
-export const ProgramCharter: React.FC = () => {
+export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<CharterState>('program-charter')
   const [state, setState] = useState<CharterState>(() => {
@@ -345,16 +345,18 @@ export const ProgramCharter: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={() => setState(sampleCharter(blankCharter()))} />
-      <header className="flex items-start gap-3">
-        <ScrollText size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="text-lg font-semibold font-display text-heading">Program Charter</h2>
-          <p className="text-sm text-muted-foreground">
-            Phase 0 — Executive Mandate. Record sponsor sign-off, the SteerCo, the QRPM appointment,
-            governance cadence, and the multi-year budget commitment.
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <ScrollText size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="text-lg font-semibold font-display text-heading">Program Charter</h2>
+            <p className="text-sm text-muted-foreground">
+              Phase 0 — Executive Mandate. Record sponsor sign-off, the SteerCo, the QRPM appointment,
+              governance cadence, and the multi-year budget commitment.
+            </p>
+          </div>
+        </header>
+      )}
 
       <section className="glass-panel rounded-2xl p-3">
         <div className="flex items-start gap-2 text-xs text-foreground/80">

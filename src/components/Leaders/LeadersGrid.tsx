@@ -1031,6 +1031,7 @@ export const LeadersGrid = ({
       title="At a glance"
       hideTitle={false}
       aside="people in the directory"
+      phoneLayout="two-column-actions"
       tiles={tiles}
     />
   )
