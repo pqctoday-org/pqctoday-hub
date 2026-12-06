@@ -560,15 +560,15 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">15+</div>
+            <div className="type-stat">15+</div>
             <div className="text-xs text-muted-foreground">Major Deployments Worldwide</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">27</div>
+            <div className="type-stat">27</div>
             <div className="text-xs text-muted-foreground">EU States in EuroQCI</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">2,000 km</div>
+            <div className="type-stat">2,000 km</div>
             <div className="text-xs text-muted-foreground">Longest QKD Backbone (China)</div>
           </div>
         </div>
