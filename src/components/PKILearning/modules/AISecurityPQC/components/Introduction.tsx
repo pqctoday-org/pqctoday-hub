@@ -119,9 +119,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-error">
-          <h4 className="font-bold text-foreground">
+          <h3 className="type-block-title">
             One Illustrative Collapse Scenario (fictional numbers)
-          </h4>
+          </h3>
           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-foreground/70">
             <span className="px-2 py-1 rounded bg-status-success/20 text-status-success">
               Gen 0: 100% Human Data
