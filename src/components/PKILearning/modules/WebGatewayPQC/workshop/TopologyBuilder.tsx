@@ -262,11 +262,11 @@ export const TopologyBuilder: React.FC = () => {
           <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 text-center">
+            <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div className="type-stat">{analysis.totalSegments}</div>
               <div className="text-xs text-muted-foreground">Total Segments</div>
             </div>
-            <div className="p-3 text-center">
+            <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
                 className={`type-stat ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
               >
@@ -274,11 +274,11 @@ export const TopologyBuilder: React.FC = () => {
               </div>
               <div className="text-xs text-muted-foreground">Vulnerable</div>
             </div>
-            <div className="p-3 text-center">
+            <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div className="type-stat">{analysis.certsNeeded}</div>
               <div className="text-xs text-muted-foreground">Certs Needed</div>
             </div>
-            <div className="p-3 text-center">
+            <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
                 className={`type-small font-semibold ${
                   analysis.hndlExposure === 'high'

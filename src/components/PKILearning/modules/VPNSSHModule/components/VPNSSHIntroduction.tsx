@@ -100,7 +100,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               &mdash; draft-ietf-ipsecme-ikev2-mlkem-09, Appendix A
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
             <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Classical DH</div>
               <p className="text-xs text-muted-foreground">
@@ -188,7 +188,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </tbody>
             </table>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The CNSA 2.0 squeeze</div>
               <p className="text-xs text-muted-foreground">
@@ -317,7 +317,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             </strong>{' '}
             &mdash; algorithms cannot be negotiated.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The Challenge</div>
               <p className="text-xs text-muted-foreground">
@@ -439,7 +439,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             against active attackers. Both IKEv2 and SSH uniquely require multiple layers of
             authentication that must be migrated.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">IKEv2 (IKE_AUTH)</div>
               <p className="text-xs text-muted-foreground">
@@ -461,7 +461,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </p>
             </div>
           </div>
-          <div className="p-4">
+          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <h3 className="type-block-title mb-1">Control Plane vs. Data Plane</h3>
             <p className="text-xs text-muted-foreground">
               The migration to PQC only applies to the <strong>Control Plane</strong> (key exchange

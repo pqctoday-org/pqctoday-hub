@@ -717,54 +717,56 @@ const Step4AppPagesGuide: React.FC = () => (
             The Full Standards → Certification → Compliance Pipeline
           </h2>
         </div>
-        <div className="divide-y divide-border text-sm text-foreground/80">
+        <div className="space-y-3 text-sm text-foreground/80">
           <p>
             Here is how NIST IR 8547, CMVP, and CNSA 2.0 work together in a single procurement
             scenario:
           </p>
-          {[
-            {
-              n: 1,
-              title: 'NIST publishes FIPS 203',
-              body: 'Standards body',
-              desc: 'Defines the ML-KEM algorithm specification, parameters (ML-KEM-512/768/1024), and security levels.',
-            },
-            {
-              n: 2,
-              title: 'CAVP algorithm validation (via ACVP)',
-              body: 'NIST CAVP (algorithm testing)',
-              desc: 'An accredited lab tests the ML-KEM implementation through NIST’s ACVTS: ACVP delivers FIPS 203 test vector sets, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
-            },
-            {
-              n: 3,
-              title: 'CMVP lab validates module',
-              body: 'Certification body',
-              desc: 'An NVLAP-accredited lab tests the HSM against FIPS 140-3; CMVP (NIST/CSE) reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.',
-            },
-            {
-              n: 4,
-              title: 'CNSA 2.0 mandate activates',
-              body: 'Regulatory agency (NSA)',
-              desc: "NSA CNSA 2.0 requires National Security Systems to use ML-KEM-1024 (from FIPS 203) for key establishment. NSA's CNSA 2.0 FAQ (v2.2, October 2026) quotes CNSSP 15 as requiring CNSA 2.0 algorithms in all new NSS acquisitions by 1 January 2027, says that by 31 December 2030 NSS equipment and services that cannot support CNSA 2.0 must be phased out unless otherwise granted an exception, and that by 31 December 2031 CNSA 2.0 algorithms are mandated for use, unless otherwise noted.",
-            },
-            {
-              n: 5,
-              title: 'Agency procurement requires CMVP certificate',
-              body: 'Procurement',
-              desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
-            },
-          ].map((step) => (
-            <div key={step.n} className="flex gap-3 py-3">
-              <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
-                {step.n}
+          <div className="divide-y divide-border">
+            {[
+              {
+                n: 1,
+                title: 'NIST publishes FIPS 203',
+                body: 'Standards body',
+                desc: 'Defines the ML-KEM algorithm specification, parameters (ML-KEM-512/768/1024), and security levels.',
+              },
+              {
+                n: 2,
+                title: 'CAVP algorithm validation (via ACVP)',
+                body: 'NIST CAVP (algorithm testing)',
+                desc: 'An accredited lab tests the ML-KEM implementation through NIST’s ACVTS: ACVP delivers FIPS 203 test vector sets, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
+              },
+              {
+                n: 3,
+                title: 'CMVP lab validates module',
+                body: 'Certification body',
+                desc: 'An NVLAP-accredited lab tests the HSM against FIPS 140-3; CMVP (NIST/CSE) reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.',
+              },
+              {
+                n: 4,
+                title: 'CNSA 2.0 mandate activates',
+                body: 'Regulatory agency (NSA)',
+                desc: "NSA CNSA 2.0 requires National Security Systems to use ML-KEM-1024 (from FIPS 203) for key establishment. NSA's CNSA 2.0 FAQ (v2.2, October 2026) quotes CNSSP 15 as requiring CNSA 2.0 algorithms in all new NSS acquisitions by 1 January 2027, says that by 31 December 2030 NSS equipment and services that cannot support CNSA 2.0 must be phased out unless otherwise granted an exception, and that by 31 December 2031 CNSA 2.0 algorithms are mandated for use, unless otherwise noted.",
+              },
+              {
+                n: 5,
+                title: 'Agency procurement requires CMVP certificate',
+                body: 'Procurement',
+                desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
+              },
+            ].map((step) => (
+              <div key={step.n} className="flex gap-3 py-3">
+                <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  {step.n}
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-foreground">{step.title}</div>
+                  <div className="text-xs text-primary mb-1">{step.body}</div>
+                  <p className="text-xs text-muted-foreground">{step.desc}</p>
+                </div>
               </div>
-              <div>
-                <div className="text-sm font-semibold text-foreground">{step.title}</div>
-                <div className="text-xs text-primary mb-1">{step.body}</div>
-                <p className="text-xs text-muted-foreground">{step.desc}</p>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
           <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
             <p className="text-xs text-muted-foreground">
               <AlertTriangle size={12} className="inline text-status-warning mr-1" />
@@ -850,45 +852,47 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <h2 className="type-section-title">Reading the Standards Landscape</h2>
         </div>
-        <div className="divide-y divide-border text-sm text-foreground/80">
+        <div className="space-y-3 text-sm text-foreground/80">
           <p>A quick reference for interpreting standard citations:</p>
-          {[
-            {
-              when: 'You see "FIPS 203"',
-              meaning:
-                'NIST published it (US standards body); CMVP certifies implementations; CNSA 2.0 mandates ML-KEM-1024 from it for NSS.',
-            },
-            {
-              when: 'You see "RFC 9629"',
-              meaning:
-                'IETF LAMPS WG published it (global SDO); defines how a KEM algorithm, including a quantum-secure one, is used to encrypt and decrypt CMS content.',
-            },
-            {
-              when: 'You see "ETSI TS 103 744"',
-              meaning:
-                'ETSI TC CYBER published it (EU SDO); a normative specification for hybrid key establishment that combines a traditional exchange such as ECDH with ML-KEM (FIPS 203). It covers key establishment only.',
-            },
-            {
-              when: 'You see "BSI TR-02102-1"',
-              meaning:
-                'BSI published it (German governmental); a technical guideline of recommendations, not a binding requirement. Reviewed annually.',
-            },
-            {
-              when: 'You see "CNSA 2.0"',
-              meaning:
-                'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203) and ML-DSA (FIPS 204); SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
-            },
-            {
-              when: 'You see "EUCC"',
-              meaning:
-                'The EU Common Criteria-based certification scheme, set up by Commission Implementing Regulation (EU) 2024/482; certificates are issued by accredited certification bodies, supervised by national cybersecurity certification authorities; ENISA supports the scheme and publishes the certificates and supporting documents; the Regulation applies in all EU Member States.',
-            },
-          ].map((item) => (
-            <div key={item.when} className="py-3">
-              <div className="font-semibold text-xs text-primary mb-1">{item.when}</div>
-              <p className="text-xs text-muted-foreground">{item.meaning}</p>
-            </div>
-          ))}
+          <div className="divide-y divide-border">
+            {[
+              {
+                when: 'You see "FIPS 203"',
+                meaning:
+                  'NIST published it (US standards body); CMVP certifies implementations; CNSA 2.0 mandates ML-KEM-1024 from it for NSS.',
+              },
+              {
+                when: 'You see "RFC 9629"',
+                meaning:
+                  'IETF LAMPS WG published it (global SDO); defines how a KEM algorithm, including a quantum-secure one, is used to encrypt and decrypt CMS content.',
+              },
+              {
+                when: 'You see "ETSI TS 103 744"',
+                meaning:
+                  'ETSI TC CYBER published it (EU SDO); a normative specification for hybrid key establishment that combines a traditional exchange such as ECDH with ML-KEM (FIPS 203). It covers key establishment only.',
+              },
+              {
+                when: 'You see "BSI TR-02102-1"',
+                meaning:
+                  'BSI published it (German governmental); a technical guideline of recommendations, not a binding requirement. Reviewed annually.',
+              },
+              {
+                when: 'You see "CNSA 2.0"',
+                meaning:
+                  'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203) and ML-DSA (FIPS 204); SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
+              },
+              {
+                when: 'You see "EUCC"',
+                meaning:
+                  'The EU Common Criteria-based certification scheme, set up by Commission Implementing Regulation (EU) 2024/482; certificates are issued by accredited certification bodies, supervised by national cybersecurity certification authorities; ENISA supports the scheme and publishes the certificates and supporting documents; the Regulation applies in all EU Member States.',
+              },
+            ].map((item) => (
+              <div key={item.when} className="py-3">
+                <div className="font-semibold text-xs text-primary mb-1">{item.when}</div>
+                <p className="text-xs text-muted-foreground">{item.meaning}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </ReaderSubsection>

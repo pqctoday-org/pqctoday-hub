@@ -264,7 +264,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <li>&bull; Quantum-safe: No (Shor&apos;s algorithm)</li>
             </ul>
           </div>
-          <div className="p-4">
+          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <div className="text-xs font-bold text-primary mb-2">ML-DSA-65 (Target)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>&bull; Raw public key: 1,952 B</li>
@@ -275,7 +275,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* Size comparison table */}
-        <div className="p-4">
+        <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="text-sm font-bold text-foreground mb-3">Algorithm Size Reference</div>
           <KeyEncodingSizingExercise />
           <p className="text-xs text-muted-foreground mb-2">
@@ -876,7 +876,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             Both are roots of trust that record measurements and sign reports about them, but they
             sit in different places and measure different things.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
             <div className="p-3 text-xs text-muted-foreground space-y-1">
               <div className="text-sm font-bold text-foreground">TPM 2.0 (host root of trust)</div>
               <p>
@@ -955,7 +955,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           organizations with CNSA 2.0 or EU NIS2 compliance requirements.
         </p>
 
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {FIRMWARE_VENDORS.map((vendor) => {
             const status = VENDOR_STATUS_LABELS[vendor.pqcStatus]
             return (
@@ -1021,7 +1021,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           signing pipeline.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
           {[
             {
               title: 'Build-Time Code Signing',

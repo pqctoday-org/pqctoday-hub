@@ -149,7 +149,7 @@ function DetectionPlannerStep() {
                 key={uc.id}
                 onClick={() => cycle(uc.id)}
                 aria-label={`${uc.title}: currently ${COVERAGE_LABEL[state]}. Activate to advance state.`}
-                className="glass-panel-row p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors max-md:min-h-touch text-left"
+                className="glass-panel-row w-full p-4 flex flex-col sm:flex-row sm:items-start gap-3 cursor-pointer border border-border hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors max-md:min-h-touch text-left"
               >
                 <span className="block flex-1 space-y-1">
                   <span className="flex items-center gap-2">

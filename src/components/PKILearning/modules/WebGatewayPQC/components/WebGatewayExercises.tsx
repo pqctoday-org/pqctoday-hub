@@ -128,7 +128,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
               </ol>
             </div>
 
-            <div className="p-3">
+            <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
               <p className="text-xs text-muted-foreground">
                 <strong className="text-foreground">
                   {scenario.productionCheck.split(':')[0]}:
