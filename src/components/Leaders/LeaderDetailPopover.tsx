@@ -78,7 +78,7 @@ export const LeaderDetailPopover = ({ isOpen, onClose, leader }: LeaderDetailPop
     <FocusLock returnFocus>
       <div
         ref={popoverRef}
-        className="w-[95vw] sm:w-[75vw] md:w-[50vw] max-w-[700px] max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
+        className="w-[95vw] sm:w-[75vw] md:w-[50vw] max-w-[700px] max-h-[85vh] overflow-hidden flex flex-col bg-popover text-popover-foreground glass-panel rounded-2xl"
         style={{ zIndex: 9999, ...positionStyle }}
         role="dialog"
         aria-modal="true"
@@ -121,10 +121,7 @@ export const LeaderDetailPopover = ({ isOpen, onClose, leader }: LeaderDetailPop
                 </span>
                 <StatusBadge status={leader.status} size="sm" />
               </div>
-              <h3
-                id="leader-popover-title"
-                className="text-lg font-bold leading-tight font-display text-heading"
-              >
+              <h3 id="leader-popover-title" className="type-block-title">
                 {leader.name}
               </h3>
             </div>

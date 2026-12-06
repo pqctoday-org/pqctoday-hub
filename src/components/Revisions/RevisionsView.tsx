@@ -311,7 +311,7 @@ export function RevisionsView() {
         notice,
         lensFor,
         isPhone,
-        className: cn('animate-fade-in', phoneGutter),
+        className: phoneGutter,
       }}
       roleNarrows
       pills={

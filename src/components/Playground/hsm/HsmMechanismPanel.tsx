@@ -249,7 +249,7 @@ export const HsmMechanismPanel = () => {
           <div>
             <div className="flex items-center gap-2">
               <ShieldCheck size={16} className="text-accent" />
-              <h3 className="font-semibold text-foreground text-sm">Mechanism Discovery</h3>
+              <h3 className="type-block-title">Mechanism Discovery</h3>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 font-mono">
               C_GetMechanismList · C_GetMechanismInfo

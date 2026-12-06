@@ -198,7 +198,7 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
   return (
     <div className="border border-border rounded-lg p-5 bg-muted/30 hover:border-primary/50 transition-colors space-y-4">
       <div className="flex items-start justify-between">
-        <h5 className="font-semibold text-foreground text-lg">{config.name}</h5>
+        <h5 className="type-block-title">{config.name}</h5>
         <span
           className="text-xs px-2 py-1 rounded bg-primary/20 text-primary border border-primary/30"
           title={config.strengthNote}
@@ -421,7 +421,7 @@ const SLHDSATile: React.FC<{
       data-deeplink-id="kat-slhdsa"
     >
       <div className="flex items-start justify-between flex-wrap gap-3">
-        <h5 className="font-semibold text-foreground text-lg">SLH-DSA (Stateless Hash-Based)</h5>
+        <h5 className="type-block-title">SLH-DSA (Stateless Hash-Based)</h5>
         <span className="text-xs px-2 py-1 rounded bg-primary/20 text-primary border border-primary/30">
           Level {level}
         </span>
@@ -578,7 +578,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Key Encapsulation — ML-KEM */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Lock className="text-primary" size={20} />
           Key Encapsulation (ML-KEM)
           <span className="text-sm font-normal text-muted-foreground">FIPS 203</span>
@@ -592,7 +592,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Digital Signatures — ML-DSA + SLH-DSA */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Shield className="text-primary" size={20} />
           Digital Signatures (ML-DSA, SLH-DSA)
           <span className="text-sm font-normal text-muted-foreground">FIPS 204, FIPS 205</span>
@@ -607,7 +607,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* AES Symmetric */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <KeyRound className="text-primary" size={20} />
           AES Symmetric
           <span className="text-sm font-normal text-muted-foreground">
@@ -623,7 +623,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* HMAC / Hash */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Hash className="text-primary" size={20} />
           HMAC / Hash
           <span className="text-sm font-normal text-muted-foreground">FIPS 198-1, FIPS 180-4</span>
@@ -637,7 +637,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Classical Signatures */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <PenTool className="text-primary" size={20} />
           Classical Signatures
           <span className="text-sm font-normal text-muted-foreground">FIPS 186-5, RFC 8032</span>
@@ -651,7 +651,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Key Derivation */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Waypoints className="text-primary" size={20} />
           Key Derivation
           <span className="text-sm font-normal text-muted-foreground">RFC 8018, RFC 5869</span>
@@ -673,9 +673,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
         >
           <Terminal className="text-primary shrink-0" size={20} />
           <div className="flex-1 min-w-0 basis-40 text-left">
-            <h4 className="text-lg font-bold break-words font-display text-heading">
-              PKCS#11 Diagnostics
-            </h4>
+            <h4 className="type-block-title break-words">PKCS#11 Diagnostics</h4>
             <p className="text-xs text-muted-foreground mt-0.5">
               Activity log and key inspector for all KAT operations
             </p>

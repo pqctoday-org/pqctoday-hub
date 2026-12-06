@@ -262,7 +262,7 @@ const HsmKeyInspectorBody = ({
       >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-sm flex items-center gap-2 font-display text-heading">
+            <h3 className="type-block-title flex items-center gap-2">
               <KeyIcon size={14} className="text-primary" />
               {title}
             </h3>

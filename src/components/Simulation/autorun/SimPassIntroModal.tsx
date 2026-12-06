@@ -70,7 +70,7 @@ export function SimPassIntroModal({
           <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
             Maturity climb · {pass.level} of 4
           </div>
-          <h2 id="sim-pass-intro-heading" className="mt-1 text-lg font-extrabold text-foreground">
+          <h2 id="sim-pass-intro-heading" className="type-section-title mt-1">
             {pass.name}
           </h2>
         </div>

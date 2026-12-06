@@ -120,7 +120,7 @@ export const BookmarksPanel = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
         <Bookmark size={32} className="text-muted-foreground mb-3" />
-        <h3 className="text-sm font-semibold text-foreground mb-1">No bookmarks yet</h3>
+        <h3 className="type-block-title mb-1">No bookmarks yet</h3>
         <p className="text-xs text-muted-foreground max-w-xs">
           Bookmark items across Library, Migrate, Learn, Timeline, Threats, and Playground to save
           them here for quick access.
@@ -166,7 +166,7 @@ export const BookmarksPanel = () => {
         {/* Library bookmarks */}
         {libraryBookmarks.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <Library size={14} />
               Library ({libraryBookmarks.length})
             </h3>
@@ -202,7 +202,7 @@ export const BookmarksPanel = () => {
         {/* Migrate bookmarks */}
         {myProducts.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <Package size={14} />
               Migrate ({myProducts.length})
             </h3>
@@ -241,7 +241,7 @@ export const BookmarksPanel = () => {
         {/* Learn bookmarks */}
         {myLearnModules.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <GraduationCap size={14} />
               Learn ({myLearnModules.length})
             </h3>
@@ -280,7 +280,7 @@ export const BookmarksPanel = () => {
         {/* Timeline bookmarks */}
         {myTimelineCountries.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <Globe size={14} />
               Timeline ({myTimelineCountries.length})
             </h3>
@@ -316,7 +316,7 @@ export const BookmarksPanel = () => {
         {/* Threats bookmarks */}
         {myThreats.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <ShieldAlert size={14} />
               Threats ({myThreats.length})
             </h3>
@@ -352,7 +352,7 @@ export const BookmarksPanel = () => {
         {/* Playground bookmarks */}
         {myPlaygroundTools.length > 0 && (
           <section>
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow flex items-center gap-2 text-muted-foreground mb-2">
               <Wrench size={14} />
               Playground ({myPlaygroundTools.length})
             </h3>

@@ -69,9 +69,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
             <FlaskConical size={20} className="text-primary mt-0.5 shrink-0" />
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-base font-bold text-foreground">
-                  SoftHSMv3 WASM — Test Methodology
-                </h2>
+                <h2 className="type-section-title">SoftHSMv3 WASM — Test Methodology</h2>
               </div>
               <p className="text-xs text-muted-foreground">
                 PKCS#11 v3.2 emulation exercised through several evidence layers, each labelled

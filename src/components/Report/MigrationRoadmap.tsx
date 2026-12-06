@@ -11,7 +11,7 @@ import {
 import { SectionExpandContext } from '@/contexts/sectionExpandContext'
 import type { TimelineMilestone } from '../../hooks/assessmentTypes'
 import { Button } from '../ui/button'
-import { SectionInfoTip } from './sections/reportContentShared'
+import { useSectionInfo } from './sections/reportContentShared'
 
 interface MigrationRoadmapProps {
   actions: RecommendedAction[]
@@ -189,6 +189,8 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
   }, [actions, deadlineYear])
 
   const currentYear = new Date().getFullYear()
+  // Opening the explanation opens the roadmap too: the panel sits in its body.
+  const info = useSectionInfo('migrationRoadmap', { open, reveal: () => setOpen(true) })
 
   return (
     <div className="glass-panel p-6 print:border print:border-border print:break-inside-auto">
@@ -214,9 +216,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
             />
           </div>
         </Button>
-        <div className="shrink-0 flex items-center">
-          <SectionInfoTip sectionId="migrationRoadmap" />
-        </div>
+        <div className="shrink-0 flex items-center">{info.tip}</div>
       </div>
       {/* Print-only static title */}
       <div className="hidden print:flex items-center justify-between">
@@ -227,6 +227,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
         {deadlineBadge}
       </div>
       <div className={clsx('mt-4', !open && 'hidden print:block')}>
+        {info.panel}
         {milestoneGroups.length > 0 && (
           <div
             className="mb-4 rounded-2xl border border-border bg-muted/20 p-3"

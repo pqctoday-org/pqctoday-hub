@@ -159,10 +159,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
         <div className="glass-panel p-6 w-full max-w-lg pointer-events-auto">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h2
-                id="persona-switch-title"
-                className="text-base font-semibold font-display text-heading"
-              >
+              <h2 id="persona-switch-title" className="type-section-title">
                 Switch your role
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">

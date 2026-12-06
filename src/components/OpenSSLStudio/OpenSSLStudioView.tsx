@@ -265,7 +265,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
 
   return (
     <GlossaryProvider data={OPENSSL_GLOSSARY_DATA}>
-      <div className={clsx('h-full flex flex-col animate-fade-in', phoneGutter)}>
+      <div className={clsx('h-full flex flex-col', phoneGutter)}>
         {!embedded && (
           <PageHeader
             title="OpenSSL Studio"

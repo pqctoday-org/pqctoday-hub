@@ -68,10 +68,7 @@ export function SimScenarioIntroCard({
           <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
             The scenario · why this clock
           </div>
-          <h2
-            id="sim-scenario-intro-heading"
-            className="mt-1 text-lg font-extrabold text-foreground"
-          >
+          <h2 id="sim-scenario-intro-heading" className="type-section-title mt-1">
             {scenario.title}
           </h2>
         </div>

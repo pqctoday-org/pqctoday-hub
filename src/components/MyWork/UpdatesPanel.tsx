@@ -136,7 +136,7 @@ export function UpdatesPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id={`${uid}-h`} className="text-xl font-extrabold text-heading">
+          <h2 id={`${uid}-h`} className="type-section-title">
             Updates
             {unseenCount > 0 && (
               <span

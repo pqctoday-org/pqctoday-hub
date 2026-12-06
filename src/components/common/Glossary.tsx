@@ -286,7 +286,7 @@ export const Glossary: React.FC<{
               {/* Header */}
               <div className="p-4 border-b border-border shrink-0">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-xl font-bold text-gradient flex items-center gap-2">
+                  <h2 className="type-section-title flex items-center gap-2">
                     <BookOpenText size={22} />
                     PQC Glossary
                   </h2>

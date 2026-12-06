@@ -153,9 +153,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         {!hideHeading && (
-          <h3 className="text-xl font-bold font-display text-heading">
-            Which compliance frameworks apply to you?
-          </h3>
+          <h3 className="type-block-title">Which compliance frameworks apply to you?</h3>
         )}
         <Button
           variant="ghost"
@@ -360,7 +358,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
               />
               {semanticContext.loading && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles size={10} className="animate-pulse text-primary/60" />
+                  <Sparkles size={10} className="text-primary/60" />
                   Loading semantic search…
                 </p>
               )}

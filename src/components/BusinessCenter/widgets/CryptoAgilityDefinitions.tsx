@@ -92,9 +92,7 @@ export function CryptoAgilityDefinitions() {
           className="bg-card border border-border rounded-2xl space-y-2 p-3"
           aria-label="Hub teaching synthesis"
         >
-          <h3 className="text-xs font-semibold font-display text-heading">
-            {CSWP39_RELATED_TEACHING_SYNTHESIS.title}
-          </h3>
+          <h3 className="type-block-title">{CSWP39_RELATED_TEACHING_SYNTHESIS.title}</h3>
           <p className="text-sm text-foreground leading-relaxed">
             {CSWP39_RELATED_TEACHING_SYNTHESIS.text}
           </p>

@@ -413,10 +413,7 @@ export const WhatsNewModal = () => {
                     <Sparkles size={18} className="text-primary" />
                   </div>
                   <div>
-                    <h2
-                      id="whats-new-modal-title"
-                      className="font-bold text-base font-display text-heading"
-                    >
+                    <h2 id="whats-new-modal-title" className="type-section-title">
                       What's New
                     </h2>
                     <span className="text-xs font-mono text-primary font-semibold">v{version}</span>

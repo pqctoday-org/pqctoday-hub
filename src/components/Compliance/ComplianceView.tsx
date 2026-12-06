@@ -18,7 +18,6 @@ import { useComplianceRefresh } from './services'
 import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
 import type { StableTab } from '@/data/complianceStableTabs'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
@@ -988,7 +987,7 @@ export const ComplianceView = ({
     tabs,
     lensFor,
     isPhone,
-    className: cn('animate-fade-in', phoneGutter),
+    className: phoneGutter,
     viewer: frameworkViewer,
     // On a phone the list shape shows the role the Role pill orders by among the filters in force.
     role:

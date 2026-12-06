@@ -169,11 +169,7 @@ export function NavigateDetailPanel({
         </RoleButton>
       </div>
 
-      <h2
-        ref={titleRef}
-        tabIndex={listView ? -1 : undefined}
-        className="mt-2 text-lg font-semibold text-foreground"
-      >
+      <h2 ref={titleRef} tabIndex={listView ? -1 : undefined} className="type-section-title mt-2">
         {node.label}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{node.description}</p>

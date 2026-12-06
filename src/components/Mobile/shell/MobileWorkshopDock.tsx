@@ -207,7 +207,7 @@ export function MobileWorkshopDock() {
         />
 
         <div className="mt-3">
-          <h2 className="text-[15px] font-extrabold text-foreground">{currentStep.title}</h2>
+          <h2 className="type-section-title">{currentStep.title}</h2>
           <p className="mt-0.5 text-[10.5px] text-muted-foreground">
             ~{currentStep.estMinutes} min
           </p>

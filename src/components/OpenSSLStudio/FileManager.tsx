@@ -213,7 +213,7 @@ export const FileManager = () => {
 
       {/* Editor Overlay */}
       {editingFile && (
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 flex flex-col animate-fade-in">
+        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 flex flex-col">
           <div className="flex items-center justify-between p-3 border-b border-border bg-muted">
             <span className="text-sm font-bold text-foreground flex items-center gap-2">
               <Edit2 size={14} /> {editingFile.name}

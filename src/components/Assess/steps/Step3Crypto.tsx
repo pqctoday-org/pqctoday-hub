@@ -75,7 +75,7 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
+          <h3 className="type-block-title">
             {stepContent.title ?? 'What cryptography do you use today?'}
           </h3>
           <p className="text-sm text-muted-foreground">

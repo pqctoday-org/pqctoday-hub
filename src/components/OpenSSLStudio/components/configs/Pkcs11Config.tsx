@@ -206,7 +206,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
   const subj = `/C=${country}/O=${org}/CN=${commonName}`
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-4">
       <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
         2. Configuration
       </span>

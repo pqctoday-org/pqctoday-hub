@@ -393,7 +393,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // that result is already fully computed.
   if (!sharedView && !result && reportComputing) {
     return (
-      <div className={cn('animate-fade-in', phoneGutter)}>
+      <div className={phoneGutter}>
         <div className="max-w-xl mx-auto py-12">
           <div className="text-center mb-6">
             <div className="inline-flex items-center justify-center p-4 rounded-full bg-muted mb-4">
@@ -403,9 +403,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
                 heading (PageHeader owns that) — matters when simEmbed
                 (WP5.7) since this branch renders regardless of simEmbed and
                 an embedded pane must stay headless. */}
-            <h2 className="text-xl font-bold mb-2 font-display text-heading">
-              Generating your report…
-            </h2>
+            <h2 className="type-section-title mb-2">Generating your report…</h2>
             <p className="text-sm text-muted-foreground">
               Running the 10-stage scoring pipeline. This takes 0.5–2 seconds on most machines.
             </p>
@@ -429,7 +427,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
     // Inside the simulation the pane stays headless: the block alone, under an H2.
     if (simEmbed)
       return (
-        <div className={cn('animate-fade-in', phoneGutter)}>
+        <div className={phoneGutter}>
           <BlockFrame
             title="No Report Yet"
             hideTitle={false}
@@ -442,7 +440,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       )
     return (
       <ListPage
-        className={cn('animate-fade-in', phoneGutter)}
+        className={phoneGutter}
         header={
           <PageHeader
             title="PQC Assessment Report"
@@ -615,7 +613,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   )
 
   // Headless inside the simulation: the contents rail and the sections only.
-  if (simEmbed) return <div className={cn('animate-fade-in', phoneGutter)}>{fullReport}</div>
+  if (simEmbed) return <div className={phoneGutter}>{fullReport}</div>
 
   const sections: ShapeSection[] = [
     {
@@ -652,7 +650,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
 
   return (
     <ListPage
-      className={cn('animate-fade-in', phoneGutter)}
+      className={phoneGutter}
       header={
         <>
           {!sharedView && <OwnReportProgressTracker />}

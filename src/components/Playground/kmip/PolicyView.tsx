@@ -512,7 +512,7 @@ export function PolicyView({
         data-tour="policy-library"
         className={cn('rounded-xl border border-border bg-card p-3', visualActive && 'hidden')}
       >
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Library size={15} className="text-primary" /> Policy library
           <span className="ml-auto text-[10px] font-mono text-muted-foreground">
             {POLICY_PRESETS.length}
@@ -618,9 +618,7 @@ export function PolicyView({
         <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h3 className="text-base font-bold text-foreground">
-                {activePreset?.label ?? 'Built-in permissive'}
-              </h3>
+              <h3 className="type-block-title">{activePreset?.label ?? 'Built-in permissive'}</h3>
               <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
                 {activeModel?.description ??
                   activePreset?.blurb ??
@@ -753,7 +751,7 @@ export function PolicyView({
           <>
             {activeModel && (
               <section className="rounded-xl border border-border bg-card p-4">
-                <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <h4 className="type-block-title flex items-center gap-2">
                   <Grid3x3 size={14} className="text-primary" /> Algorithm disposition
                 </h4>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -884,7 +882,7 @@ export function PolicyView({
 
             <section className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h4 className="text-xs font-semibold text-foreground">What this policy enforces</h4>
+                <h4 className="type-block-title">What this policy enforces</h4>
                 {activeModel && <PolicyRulesLegend rules={activeModel.rules} />}
               </div>
               <div className="mt-3">
@@ -916,7 +914,7 @@ export function PolicyView({
         {/* ── Compare: two policies, one per-algorithm verdict diff ───────── */}
         {detailTab === 'compare' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <GitCompare size={14} className="text-primary" /> Compare two policies
             </h4>
             <p className="mt-1 text-[11px] text-muted-foreground">
@@ -1013,7 +1011,7 @@ export function PolicyView({
         {/* ── Timeline ──────────────────────────────────────────────────── */}
         {detailTab === 'timeline' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <CalendarClock size={14} className="text-status-warning" /> Timeline — time-bounded
               rules
             </h4>
@@ -1048,7 +1046,7 @@ export function PolicyView({
 
         {detailTab === 'yaml' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <Code2 size={14} className="text-primary" /> Policy source (YAML)
             </h4>
             {policyYaml ? (

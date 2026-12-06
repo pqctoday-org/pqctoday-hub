@@ -308,9 +308,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
         <header className="flex items-start gap-3">
           <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-lg font-semibold font-display text-heading">
-              Refresh-Cycle Alignment
-            </h2>
+            <h2 className="type-section-title">Refresh-Cycle Alignment</h2>
             <p className="text-sm text-muted-foreground">
               Phase 4 — Roadmap &amp; Governance (Activity 4.3)
               {cswp39Ref && (
@@ -354,7 +352,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
       )}
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Planning horizon</h3>
+        <h3 className="type-block-title">Planning horizon</h3>
         <div className="block">
           <label htmlFor="refresh-horizon" className="text-xs font-medium text-muted-foreground">
             Planning horizon (years) — end:{' '}
@@ -392,7 +390,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Refresh programs · {rowCount} program{rowCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">

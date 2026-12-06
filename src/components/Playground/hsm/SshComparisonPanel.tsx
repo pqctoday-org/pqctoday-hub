@@ -119,7 +119,7 @@ function LegCard({
         <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
         <div className="flex items-center gap-2 mb-3">
           <Icon className={`w-4 h-4 ${accent.text}`} />
-          <h4 className={`text-sm font-bold ${accent.text}`}>{title}</h4>
+          <h4 className={`type-block-title ${accent.text}`}>{title}</h4>
         </div>
         <p className="text-xs text-muted-foreground italic">
           Not executed — click the matching run button above.
@@ -134,7 +134,7 @@ function LegCard({
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-status-error to-status-warning" />
         <div className="flex items-center gap-2 mb-3">
           <XCircle className="w-4 h-4 text-status-error" />
-          <h4 className="text-sm font-bold text-status-error">{title}</h4>
+          <h4 className="type-block-title text-status-error">{title}</h4>
         </div>
         <p className="text-xs text-status-error font-mono">{result.error}</p>
         <SshOperationChecks checks={result.operation_checks} />
@@ -147,7 +147,7 @@ function LegCard({
       <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
       <div className="flex items-center gap-2 mb-4">
         <Icon className={`w-4 h-4 ${accent.text}`} />
-        <h4 className={`text-sm font-bold ${accent.text}`}>{title}</h4>
+        <h4 className={`type-block-title ${accent.text}`}>{title}</h4>
         <div className="ml-auto flex flex-wrap gap-1">
           {realResult ? (
             <>
@@ -287,9 +287,7 @@ export function SshComparisonPanel({ classical, pqc }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Terminal className="w-4 h-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold text-foreground">
-          SSH sample operations and handshake telemetry
-        </h3>
+        <h3 className="type-block-title">SSH sample operations and handshake telemetry</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <LegCard

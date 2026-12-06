@@ -209,7 +209,7 @@ export const WorkshopPanel: React.FC = () => {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <GraduationCap size={18} className="text-primary" />
-          <h2 className="text-base font-semibold text-foreground">{headerTitle}</h2>
+          <h2 className="type-section-title">{headerTitle}</h2>
         </div>
         <p className="text-xs text-muted-foreground">{headerSubtitle}</p>
       </div>
@@ -273,7 +273,7 @@ export const WorkshopPanel: React.FC = () => {
 
       {activeFlow && activeFlow.whatToExpect && activeFlow.whatToExpect.length > 0 && (
         <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-          <h3 className="text-sm font-medium text-foreground">What to expect</h3>
+          <h3 className="type-block-title">What to expect</h3>
           <ul className="text-sm text-muted-foreground space-y-1.5 list-disc list-inside marker:text-primary">
             {activeFlow.whatToExpect.map((bullet, i) => (
               <li key={i}>{bullet}</li>
@@ -283,7 +283,7 @@ export const WorkshopPanel: React.FC = () => {
       )}
 
       <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-        <h3 className="text-sm font-medium text-foreground">Pre-flight checklist</h3>
+        <h3 className="type-block-title">Pre-flight checklist</h3>
         <WorkshopPrereqList
           pickedRegion={pickedRegion}
           onPickRegion={setPickedRegion}
@@ -673,7 +673,7 @@ const FlowAgenda: React.FC<FlowAgendaProps> = ({ flow, region }) => {
 
   return (
     <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-      <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+      <h3 className="type-block-title flex items-center gap-1.5">
         <Clock size={14} className="text-muted-foreground" /> Agenda · {scopedMinutes} min
       </h3>
       <div className="space-y-1.5">
@@ -925,7 +925,7 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
   }
   return (
     <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-      <h3 className="text-sm font-medium text-foreground">All workshops</h3>
+      <h3 className="type-block-title">All workshops</h3>
       <ul className="space-y-1.5">
         {manifest.flows.map((entry) => {
           const isActive = entry.id === activeId

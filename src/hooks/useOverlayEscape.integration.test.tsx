@@ -114,7 +114,7 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('FrameworkConceptGraphModal over the framework record viewer', () => {
+  it('FrameworkConceptGraphModal inside the framework record viewer', () => {
     const fw = complianceFrameworks.find((f) => {
       const id = conceptIdForFramework(f)
       return id !== undefined && hasGraphEdges(id)
@@ -136,13 +136,11 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open concept graph' }))
-    const graph = screen.getByRole('dialog')
-    expect(within(graph).queryByRole('button', { name: 'Open concept graph' })).toBeNull()
-    expect(document.body.style.overflow).toBe('hidden')
-
-    esc()
-    expect(graph).not.toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    // The graph opens inside the record viewer, not over it: it is not an overlay, so Esc closes the viewer.
+    expect(
+      screen.getByRole('button', { name: /Concept Graph \(IR 8477 xwalk\)/ })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.body.style.overflow).toBe('')
 
     esc()

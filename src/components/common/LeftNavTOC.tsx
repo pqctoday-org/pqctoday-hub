@@ -64,11 +64,7 @@ export const LeftNavTOC: React.FC<LeftNavTOCProps> = ({
       className={`flex flex-col gap-3 ${className ?? ''}`}
       data-workshop-target={`${targetPrefix}-rail`}
     >
-      {title && (
-        <h3 className="uppercase px-2 text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-          {title}
-        </h3>
-      )}
+      {title && <h3 className="type-eyebrow px-2">{title}</h3>}
 
       {totalItems === 0 ? (
         <p className="text-xs text-muted-foreground px-2 py-1">{emptyMessage}</p>

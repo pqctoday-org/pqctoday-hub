@@ -168,7 +168,7 @@ export const GanttDetailPopover = ({
         <FocusLock returnFocus>
           <div
             ref={popoverRef}
-            className="w-[90vw] max-w-[36rem] bg-popover text-popover-foreground animate-in zoom-in-95 duration-200 glass-panel rounded-2xl"
+            className="w-[90vw] max-w-[36rem] bg-popover text-popover-foreground glass-panel rounded-2xl"
             style={isEmbedded ? { zIndex: 9999, ...positionStyle } : undefined}
             role="dialog"
             aria-modal="true"
@@ -185,10 +185,7 @@ export const GanttDetailPopover = ({
                   >
                     {phase.phase}
                   </div>
-                  <h3
-                    id="gantt-phase-popover-title"
-                    className="text-xs font-bold leading-tight font-display text-heading"
-                  >
+                  <h3 id="gantt-phase-popover-title" className="type-block-title">
                     {shown.title}
                   </h3>
                   <StatusBadge status={shownStatus} size="sm" />

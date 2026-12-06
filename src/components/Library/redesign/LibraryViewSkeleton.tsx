@@ -22,7 +22,7 @@ export function LibraryViewSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading the PQC Library"
-      className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}
+      className={cn('flex flex-col gap-2 pb-24', phoneGutter)}
     >
       <header className="flex flex-col gap-2">
         <p className="type-eyebrow text-heading -mb-1">Library</p>

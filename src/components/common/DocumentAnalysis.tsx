@@ -120,9 +120,7 @@ function DimensionLeaders({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        Leaders in PQC Today
-      </h5>
+      <h5 className="type-eyebrow mb-1">Leaders in PQC Today</h5>
       <div className="flex flex-wrap gap-2 mt-1">
         {leaders.map((leader) => (
           <Button
@@ -155,9 +153,7 @@ function DimensionLeaders({
 function DimensionText({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <p className="text-sm text-foreground leading-relaxed">{value}</p>
     </div>
   )
@@ -174,9 +170,7 @@ function DimensionTags({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <div className="flex flex-wrap gap-1">
         {items.map((item) => (
           <span
@@ -197,9 +191,7 @@ function DimensionTags({
 function DimensionBullets({ label, items }: { label: string; items: string[] }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <ul className="space-y-1 pl-4">
         {items.map((item, i) => (
           <li key={i} className="text-sm text-foreground leading-relaxed list-disc">
@@ -222,9 +214,7 @@ function DimensionLinks({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <div className="flex flex-wrap gap-1">
         {items.map((item) => {
           const route = resolveFeatureRoute(item)
@@ -272,9 +262,7 @@ function DimensionSection({
 }) {
   return (
     <div className={clsx(!isFirst && 'border-t border-border/30 pt-3')}>
-      <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
-        {title}
-      </h4>
+      <h4 className="type-eyebrow text-muted-foreground mb-2">{title}</h4>
       <div className="space-y-3">{children}</div>
     </div>
   )
@@ -465,9 +453,7 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
 
               {enrichment.regionsAndBodies && (
                 <div>
-                  <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                    Regions & Bodies
-                  </h5>
+                  <h5 className="type-eyebrow mb-1">Regions & Bodies</h5>
                   <div className="space-y-1.5">
                     {enrichment.regionsAndBodies.regions.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1">

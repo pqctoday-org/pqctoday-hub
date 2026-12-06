@@ -212,7 +212,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
 
   return (
     <div className="rounded-xl border border-primary/30 bg-card p-4" data-testid="quick-run">
-      <h4 className="flex items-center gap-2 text-sm font-semibold text-primary">
+      <h4 className="type-block-title flex items-center gap-2">
         <Zap size={15} /> Quick run: three steps, about five minutes
       </h4>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">

@@ -391,7 +391,7 @@ export const AcvpSuiteWorkbench = () => {
         data-testid="acvp-suite-workbench"
       >
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-foreground">Compact validation runner</h3>
+          <h3 className="type-block-title">Compact validation runner</h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
             Choose focused algorithm families, run them against the same WASM PKCS#11 engine as the
             desktop workbench, then expand a result for evidence and technical details.
@@ -502,7 +502,7 @@ export const AcvpSuiteWorkbench = () => {
 
         {results.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-sm font-semibold text-foreground">Results</h4>
+            <h4 className="type-block-title">Results</h4>
             {CATEGORIES.filter((cat) => results.some((r) => r.category === cat.id)).map((cat) => {
               const groupResults = results.filter((r) => r.category === cat.id)
               const groupFailed = groupResults.filter((r) => r.status === 'fail').length
@@ -699,7 +699,7 @@ export const AcvpSuiteWorkbench = () => {
     <div className="space-y-3 flex flex-col min-h-0 flex-1">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="text-base font-bold">Cryptographic Validation Workbench</h3>
+          <h3 className="type-block-title">Cryptographic Validation Workbench</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Replays sampled test cases across the WASM PKCS#11 FFI. Evidence is mixed: selected
             public{' '}

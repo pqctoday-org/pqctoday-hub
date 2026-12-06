@@ -44,9 +44,7 @@ const Step8DataRetention = ({ hideHeading = false, hideHints = false }: Embedded
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            How long must your data stay confidential?
-          </h3>
+          <h3 className="type-block-title">How long must your data stay confidential?</h3>
           <p className="text-sm text-muted-foreground">
             Select all categories that apply — <InlineTooltip term="HNDL">HNDL</InlineTooltip> risk
             is assessed against the longest period.

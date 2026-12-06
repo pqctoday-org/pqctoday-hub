@@ -420,9 +420,7 @@ export const EmbedLayout = () => {
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground p-8">
         <div className="max-w-md text-center space-y-3">
           <div className="text-4xl">🔒</div>
-          <h1 className="text-lg font-semibold text-foreground">
-            Unauthorized host for embedding mode
-          </h1>
+          <h1 className="type-section-title">Unauthorized host for embedding mode</h1>
           <p className="text-sm text-muted-foreground">
             You may use{' '}
             <a

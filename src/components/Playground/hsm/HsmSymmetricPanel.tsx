@@ -1117,7 +1117,7 @@ const RngPanel = () => {
             Seed
           </Button>
         </div>
-        {seedResult && <p className="text-xs text-status-success animate-fade-in">{seedResult}</p>}
+        {seedResult && <p className="text-xs text-status-success">{seedResult}</p>}
         <p className="text-xs text-muted-foreground font-mono">
           C_SeedRandom(hSession, pSeed, seedLen) → CKR_OK
         </p>
@@ -1351,7 +1351,7 @@ export const HsmSymmetricPanel = ({
         {/* Header */}
         <div className="flex items-center gap-2">
           <Lock size={18} className="text-primary" />
-          <h3 className="font-semibold text-base">HSM Symmetric Crypto — AES &amp; HMAC</h3>
+          <h3 className="type-block-title">HSM Symmetric Crypto — AES &amp; HMAC</h3>
         </div>
 
         {/* Mode selector */}

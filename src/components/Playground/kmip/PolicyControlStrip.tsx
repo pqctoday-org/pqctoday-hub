@@ -94,7 +94,7 @@ export function PolicyControlStrip({
       {/* Header */}
       <div className="flex items-center gap-2 flex-wrap">
         <Diamond size={15} className="text-status-warning shrink-0" fill="currentColor" />
-        <h3 className="text-sm font-bold text-status-warning">Plane 1 · Active Policy</h3>
+        <h3 className="type-block-title text-status-warning">Plane 1 · Active Policy</h3>
         <span className="text-[11.5px] text-muted-foreground">
           — the one decision that drives every operation below. Flip it; nothing else changes.
         </span>

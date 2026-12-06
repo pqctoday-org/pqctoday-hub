@@ -98,7 +98,7 @@ export const ValidationGantt: React.FC<Props> = ({
     >
       <header className="flex items-center gap-2 flex-wrap">
         <CalendarDays size={16} className="text-primary" />
-        <h3 className="text-base font-semibold font-display text-heading">Deadline timeline</h3>
+        <h3 className="type-block-title">Deadline timeline</h3>
         <span className="text-xs text-muted-foreground">
           {omitted.length > 0
             ? `Showing ${rows.length} of ${datedTotal} frameworks with a concrete year`

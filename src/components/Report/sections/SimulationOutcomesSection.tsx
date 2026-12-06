@@ -121,7 +121,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           <section aria-labelledby="sim-outcomes-readiness">
             <h4
               id="sim-outcomes-readiness"
-              className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+              className="type-block-title mb-2 flex items-center gap-1.5"
             >
               <ShieldCheck size={14} className="text-primary" aria-hidden="true" />
               Readiness &amp; compliance at commit
@@ -154,7 +154,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           <section aria-labelledby="sim-outcomes-phases">
             <h4
               id="sim-outcomes-phases"
-              className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+              className="type-block-title mb-2 flex items-center gap-1.5"
             >
               <ListChecks size={14} className="text-primary" aria-hidden="true" />
               Phase maturity
@@ -166,7 +166,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             <section aria-labelledby="sim-outcomes-objectives">
               <h4
                 id="sim-outcomes-objectives"
-                className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+                className="type-block-title mb-2 flex items-center gap-1.5"
               >
                 <ListChecks size={14} className="text-primary" aria-hidden="true" />
                 Transformation objectives, with dates
@@ -179,7 +179,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             <section aria-labelledby="sim-outcomes-grade">
               <h4
                 id="sim-outcomes-grade"
-                className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+                className="type-block-title mb-2 flex items-center gap-1.5"
               >
                 <Award size={14} className="text-primary" aria-hidden="true" />
                 Run grade
@@ -204,7 +204,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             >
               <h4
                 id="sim-outcomes-closure"
-                className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-success-legible"
+                className="type-block-title mb-1 flex items-center gap-1.5 text-success-legible"
               >
                 <Lock size={14} aria-hidden="true" />
                 Closure record

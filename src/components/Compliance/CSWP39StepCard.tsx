@@ -37,7 +37,7 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-base font-bold font-display text-heading">{step.title}</h3>
+            <h3 className="type-block-title">{step.title}</h3>
             <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-0.5 rounded bg-muted/60">
               CSWP.39 {step.sectionRef}
             </span>

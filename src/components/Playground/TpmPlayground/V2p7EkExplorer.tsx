@@ -105,7 +105,7 @@ export function V2p7EkExplorer({ isWasmReady, v2p7Status }: Props) {
       <div className="glass-panel p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold mb-2">V2.7 EK Template Explorer</h2>
+            <h2 className="type-section-title mb-2">V2.7 EK Template Explorer</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               For each of six sample PQC EK templates, the playground issues a{' '}
               <code>TPM2_ReadPublic</code> against its persistent handle, unmarshals the returned{' '}

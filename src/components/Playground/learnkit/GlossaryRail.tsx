@@ -216,7 +216,7 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
   return (
     <aside className="sticky top-0 max-h-[calc(100vh-2rem)] w-[300px] shrink-0 overflow-y-auto rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">Glossary</h3>
+        <h3 className="type-eyebrow">Glossary</h3>
         <Button
           variant="ghost"
           size="sm"

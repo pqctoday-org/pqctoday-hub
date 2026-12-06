@@ -263,7 +263,7 @@ export function SshSimulationPanel() {
           <Terminal className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <h2 className="text-lg font-bold text-gradient">PQC SSH Simulator</h2>
+          <h2 className="type-section-title">PQC SSH Simulator</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             Compare a genuine OpenSSH classical baseline with the selected PQC sample. Supported
             combinations run real OpenSSH; other combinations show modeled token operations and

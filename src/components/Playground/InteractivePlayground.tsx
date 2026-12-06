@@ -113,7 +113,7 @@ export const InteractivePlayground = () => {
 
       {/* Last log entry strip */}
       {lastLogEntry && (
-        <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-mono bg-muted px-3 py-1.5 rounded-lg border border-border animate-fade-in mb-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 md:gap-4 text-xs font-mono bg-muted px-3 py-1.5 rounded-lg border border-border mb-4 shrink-0">
           <span className="text-muted-foreground">{lastLogEntry.operation}</span>
           <span className="text-foreground/50">|</span>
           <span className="text-accent max-w-[200px] truncate" title={lastLogEntry.result}>

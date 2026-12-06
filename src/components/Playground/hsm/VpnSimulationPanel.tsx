@@ -19,7 +19,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSyncedToolParam } from '../toolFrame/toolAddress'
-import { RoleButton, verbLabel } from '@/components/grammar'
+import { ClosedSection, RoleButton, verbLabel } from '@/components/grammar'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -76,7 +77,6 @@ import { useHsmContext } from './HsmContext'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Button } from '@/components/ui/button'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { derCat, derTLV, derBitString, encodeRsaPublicKeyDER } from '../derCodec'
 import { canonicalPositiveInteger } from '@/utils/derInteger'
@@ -511,7 +511,7 @@ const PayloadCard: React.FC<{
     className={`rounded-lg p-2 border text-xs transition-all duration-300 ${
       highlighted
         ? isFragmented
-          ? 'bg-destructive/10 border-destructive/40 shadow-[0_0_8px_hsl(var(--destructive)/0.15)] animate-pulse'
+          ? 'bg-destructive/10 border-destructive/40 shadow-[0_0_8px_hsl(var(--destructive)/0.15)]'
           : 'bg-primary/10 border-primary/40 shadow-[0_0_8px_hsl(var(--primary)/0.15)]'
         : 'bg-muted/50 border-border'
     }`}
@@ -762,6 +762,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [certGenLoading, setCertGenLoading] = useState(false)
   const [savedSessionBanner, setSavedSessionBanner] = useState<string | null>(null)
   const [sessionHistoryOpen, setSessionHistoryOpen] = useState(false)
+  useScrollToWhenOpen(sessionHistoryOpen, 'vpn-session-history')
   const [sessionHistory, setSessionHistory] = useState<
     Array<{
       id: string
@@ -781,8 +782,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     pubBytes: number
   }> | null>(null)
   const [showCertInspector, setShowCertInspector] = useState(false)
-  const certInspectorRef = useFocusTrap(showCertInspector, () => setShowCertInspector(false))
-  const sessionHistoryRef = useFocusTrap(sessionHistoryOpen, () => setSessionHistoryOpen(false))
+  useScrollToWhenOpen(showCertInspector, 'vpn-cert-inspector')
   const [certInspectorText, setCertInspectorText] = useState<string | null>(null)
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -3533,7 +3533,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="form" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3662,7 +3662,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="config" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3899,7 +3899,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </p>
       )}
       {hasCrashed && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive animate-in fade-in slide-in-from-top-4">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
@@ -3916,7 +3916,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       )}
 
       {sabError && (
-        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error animate-in fade-in slide-in-from-top-4 my-4">
+        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error my-4">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
@@ -4062,7 +4062,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     allowFragmentation &&
                     canFragment(step.label) &&
                     step.message.payloads.reduce((a, p) => a + p.sizeBytes, 0) > mtu && (
-                      <div className="flex gap-1 animate-pulse">
+                      <div className="flex gap-1">
                         <span className="w-1.5 h-1.5 bg-warning rounded-full"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-75"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-150"></span>
@@ -4591,7 +4591,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       </div>
 
       <div className="pt-4 border-t border-border space-y-3">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ArrowRight size={16} /> Message sequence
         </h2>
         <p className="text-[10px] text-muted-foreground -mt-2">
@@ -4633,7 +4633,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="pt-4 border-t border-border">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Cpu size={16} /> Tunnel Statistics
           </h2>
           <SaveToOperationsPack
@@ -4735,7 +4735,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <ShieldAlert size={16} /> ML-KEM Shared Secret Verification
           </h3>
           {(() => {
@@ -4809,7 +4809,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && selectedMode !== 'classical' && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <KeyRound size={16} /> SKEYSEED Key Derivation
           </h3>
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
@@ -4861,13 +4861,13 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <div className="pt-6 mt-6 border-t border-border">
         <div className="bg-card border rounded-lg overflow-hidden shadow-sm">
           <div className="bg-muted/30 px-4 py-2 border-b flex items-center justify-between">
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Cpu size={16} /> PKCS#11 Cryptographic Diagnostic Boundary
             </h3>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               {rpcMode && ssState !== 'UNINITIALIZED' ? (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   Full WASM Proxy Active
                 </>
               ) : (
@@ -5204,7 +5204,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <VpnComparisonPanel selectedMode={selectedMode} />
 
       <div className="pt-4 border-t border-border">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <BookOpen size={16} /> Related Standards
         </h2>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -5267,196 +5267,144 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </div>
       </div>
 
-      {/* Certificate Inspection Modal */}
+      {/* Certificate inspection: opens in the page, under the panel */}
       {showCertInspector && (
-        <div
-          role="presentation"
-          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
-          onClick={(e) => e.target === e.currentTarget && setShowCertInspector(false)}
+        <ClosedSection
+          id="vpn-cert-inspector"
+          title="Certificate Inspector — generated sample certificate"
+          open={showCertInspector}
+          onOpenChange={setShowCertInspector}
+          className="mt-4"
         >
-          <div
-            ref={certInspectorRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Certificate Inspector"
-            className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm flex items-center gap-2">
-                <ShieldAlert size={16} className="text-status-warning" />
-                Certificate Inspector — generated sample certificate
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowCertInspector(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors text-lg font-bold"
-              >
-                ×
-              </Button>
-            </div>
-            <div className="overflow-y-auto flex-1 p-4">
-              {certInspectorText ? (
-                <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
-                  {certInspectorText}
-                </pre>
-              ) : (
-                <p className="text-muted-foreground text-sm">Loading certificate details…</p>
-              )}
-            </div>
-            <div className="px-4 py-3 border-t border-border flex justify-end">
-              <Button
-                variant="ghost"
-                onClick={() => setShowCertInspector(false)}
-                className="px-3 py-1.5 bg-muted rounded text-sm font-medium hover:bg-muted/80 transition-colors"
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
+          {certInspectorText ? (
+            <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
+              {certInspectorText}
+            </pre>
+          ) : (
+            <p className="text-muted-foreground text-sm">Loading certificate details…</p>
+          )}
+        </ClosedSection>
       )}
 
       {sessionHistoryOpen && (
-        <div
-          role="presentation"
-          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
-          onClick={(e) => e.target === e.currentTarget && setSessionHistoryOpen(false)}
+        <ClosedSection
+          id="vpn-session-history"
+          title="VPN Session History"
+          count={sessionHistory.length}
+          open={sessionHistoryOpen}
+          onOpenChange={setSessionHistoryOpen}
+          className="mt-4"
         >
-          <div
-            ref={sessionHistoryRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="VPN Session History"
-            className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm">VPN Session History</h3>
-              <Button
-                variant="ghost"
-                onClick={() => setSessionHistoryOpen(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors text-lg font-bold"
+          <div className="space-y-2">
+            {sessionHistory.length === 0 && (
+              <p className="text-xs text-muted-foreground italic">
+                No saved sessions yet. Click &quot;Save session&quot; above to capture the current
+                configuration.
+              </p>
+            )}
+            {sessionHistory.map((row) => (
+              <div
+                key={row.id}
+                className="flex items-center justify-between gap-3 p-2 border border-border rounded-lg bg-muted/30"
               >
-                ×
-              </Button>
-            </div>
-            <div className="overflow-y-auto flex-1 p-4 space-y-2">
-              {sessionHistory.length === 0 && (
-                <p className="text-xs text-muted-foreground italic">
-                  No saved sessions yet. Click &quot;Save session&quot; above to capture the current
-                  configuration.
-                </p>
-              )}
-              {sessionHistory.map((row) => (
-                <div
-                  key={row.id}
-                  className="flex items-center justify-between gap-3 p-2 border border-border rounded-lg bg-muted/30"
-                >
-                  <div className="text-[11px] leading-tight">
-                    <div className="font-bold text-foreground">
-                      {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {formatDateTime(row.createdAt)} · id <code>{row.id.slice(-8)}</code>
-                    </div>
+                <div className="text-[11px] leading-tight">
+                  <div className="font-bold text-foreground">
+                    {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
                   </div>
-                  <div className="flex gap-1">
-                    <Button
-                      variant="outline"
-                      className="text-[10px] px-2 py-1 h-auto"
-                      onClick={async () => {
-                        const { listSessions } = await import('./vpn/sessionStore')
-                        const all = await listSessions()
-                        const rec = all.find((s) => s.id === row.id)
-                        if (!rec) return
-                        setSelectedMode(rec.mode)
-                        setAuthMode(rec.authMode)
-                        setKemSize(rec.initiatorKemSize ?? 768)
-                        setResponderKemSize(rec.responderKemSize ?? null)
-                        setMtu(rec.mtu)
-                        setAllowFragmentation(rec.allowFragmentation)
-                        setActiveInitConfig(rec.strongswanConfInit)
-                        setActiveRespConfig(rec.strongswanConfResp)
-                        setActiveInitIpsec(rec.ipsecConfInit)
-                        setActiveRespIpsec(rec.ipsecConfResp)
-                        setClientPsk(rec.clientPsk)
-                        setServerPsk(rec.serverPsk)
-                        if (rec.initiatorCertPem && rec.responderCertPem) {
-                          setCertData({
-                            initCert: rec.initiatorCertPem,
-                            respCert: rec.responderCertPem,
-                            initCkaId: rec.initiatorCkaId,
-                            respCkaId: rec.responderCkaId,
-                          })
-                        }
-                        if (rec.clientVariant.startsWith('ML-DSA-')) {
-                          setClientAlg('ML-DSA')
-                          setClientSize(rec.clientVariant.replace('ML-DSA-', ''))
-                        } else {
-                          setClientAlg('RSA')
-                          setClientClassAlg(rec.clientVariant)
-                        }
-                        if (rec.serverVariant.startsWith('ML-DSA-')) {
-                          setServerAlg('ML-DSA')
-                          setServerSize(rec.serverVariant.replace('ML-DSA-', ''))
-                        } else {
-                          setServerAlg('RSA')
-                          setServerClassAlg(rec.serverVariant)
-                        }
-                        setSessionHistoryOpen(false)
-                        setSavedSessionBanner(`Loaded session ${row.id.slice(-8)}`)
-                        setTimeout(() => setSavedSessionBanner(null), 4000)
-                      }}
-                    >
-                      Load
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="text-[10px] px-2 py-1 h-auto text-status-error"
-                      onClick={async () => {
-                        const { deleteSession, listSessions } = await import('./vpn/sessionStore')
-                        await deleteSession(row.id)
-                        const all = await listSessions()
-                        setSessionHistory(
-                          all.map((r) => ({
-                            id: r.id,
-                            createdAt: r.createdAt,
-                            mode: r.mode,
-                            authMode: r.authMode,
-                            clientVariant: r.clientVariant,
-                            serverVariant: r.serverVariant,
-                          }))
-                        )
-                      }}
-                    >
-                      Delete
-                    </Button>
+                  <div className="text-muted-foreground">
+                    {formatDateTime(row.createdAt)} · id <code>{row.id.slice(-8)}</code>
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="px-4 py-3 border-t border-border flex justify-between">
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  if (!confirm('Delete all saved VPN sessions?')) return
-                  const { clearSessions } = await import('./vpn/sessionStore')
-                  await clearSessions()
-                  setSessionHistory([])
-                }}
-                className="px-3 py-1.5 text-xs text-status-error hover:bg-status-error/10 transition-colors"
-              >
-                Clear all
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setSessionHistoryOpen(false)}
-                className="px-3 py-1.5 bg-muted rounded text-sm font-medium hover:bg-muted/80 transition-colors"
-              >
-                Close
-              </Button>
-            </div>
+                <div className="flex gap-1">
+                  <Button
+                    variant="outline"
+                    className="text-[10px] px-2 py-1 h-auto"
+                    onClick={async () => {
+                      const { listSessions } = await import('./vpn/sessionStore')
+                      const all = await listSessions()
+                      const rec = all.find((s) => s.id === row.id)
+                      if (!rec) return
+                      setSelectedMode(rec.mode)
+                      setAuthMode(rec.authMode)
+                      setKemSize(rec.initiatorKemSize ?? 768)
+                      setResponderKemSize(rec.responderKemSize ?? null)
+                      setMtu(rec.mtu)
+                      setAllowFragmentation(rec.allowFragmentation)
+                      setActiveInitConfig(rec.strongswanConfInit)
+                      setActiveRespConfig(rec.strongswanConfResp)
+                      setActiveInitIpsec(rec.ipsecConfInit)
+                      setActiveRespIpsec(rec.ipsecConfResp)
+                      setClientPsk(rec.clientPsk)
+                      setServerPsk(rec.serverPsk)
+                      if (rec.initiatorCertPem && rec.responderCertPem) {
+                        setCertData({
+                          initCert: rec.initiatorCertPem,
+                          respCert: rec.responderCertPem,
+                          initCkaId: rec.initiatorCkaId,
+                          respCkaId: rec.responderCkaId,
+                        })
+                      }
+                      if (rec.clientVariant.startsWith('ML-DSA-')) {
+                        setClientAlg('ML-DSA')
+                        setClientSize(rec.clientVariant.replace('ML-DSA-', ''))
+                      } else {
+                        setClientAlg('RSA')
+                        setClientClassAlg(rec.clientVariant)
+                      }
+                      if (rec.serverVariant.startsWith('ML-DSA-')) {
+                        setServerAlg('ML-DSA')
+                        setServerSize(rec.serverVariant.replace('ML-DSA-', ''))
+                      } else {
+                        setServerAlg('RSA')
+                        setServerClassAlg(rec.serverVariant)
+                      }
+                      setSessionHistoryOpen(false)
+                      setSavedSessionBanner(`Loaded session ${row.id.slice(-8)}`)
+                      setTimeout(() => setSavedSessionBanner(null), 4000)
+                    }}
+                  >
+                    Load
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="text-[10px] px-2 py-1 h-auto text-status-error"
+                    onClick={async () => {
+                      const { deleteSession, listSessions } = await import('./vpn/sessionStore')
+                      await deleteSession(row.id)
+                      const all = await listSessions()
+                      setSessionHistory(
+                        all.map((r) => ({
+                          id: r.id,
+                          createdAt: r.createdAt,
+                          mode: r.mode,
+                          authMode: r.authMode,
+                          clientVariant: r.clientVariant,
+                          serverVariant: r.serverVariant,
+                        }))
+                      )
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+          <div className="flex justify-start">
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                if (!confirm('Delete all saved VPN sessions?')) return
+                const { clearSessions } = await import('./vpn/sessionStore')
+                await clearSessions()
+                setSessionHistory([])
+              }}
+              className="px-3 py-1.5 text-xs text-status-error hover:bg-status-error/10 transition-colors"
+            >
+              Clear all
+            </Button>
+          </div>
+        </ClosedSection>
       )}
     </div>
   )

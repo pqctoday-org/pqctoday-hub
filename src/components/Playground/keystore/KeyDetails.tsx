@@ -165,7 +165,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
           <KeyIcon size={20} />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-foreground">{selectedKey.name}</h3>
+          <h3 className="type-block-title">{selectedKey.name}</h3>
           <div className="flex gap-4 text-xs text-muted-foreground font-mono mt-1">
             <span>ID: {selectedKey.id}</span>
             <span>•</span>

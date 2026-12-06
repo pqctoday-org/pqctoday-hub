@@ -82,9 +82,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
         <div className="flex items-start gap-3">
           <Boxes size={20} className="text-muted-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold font-display text-heading">
-              No infrastructure components selected yet
-            </h4>
+            <h4 className="type-block-title">No infrastructure components selected yet</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Pick the products in your stack on the Migrate page using the &ldquo;My
               Products&rdquo; control on each card. They&rsquo;ll appear here grouped by

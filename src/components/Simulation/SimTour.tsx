@@ -107,7 +107,7 @@ export function SimTour({ onClose }: { onClose: () => void }) {
         <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-primary">
           Guide · {idx + 1}/{steps.length}
         </div>
-        <h2 className="mt-1 text-[18px] font-extrabold text-foreground">{step.title}</h2>
+        <h2 className="type-section-title mt-1">{step.title}</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{step.body}</p>
         <div className="mt-5 flex items-center justify-between">
           <Button

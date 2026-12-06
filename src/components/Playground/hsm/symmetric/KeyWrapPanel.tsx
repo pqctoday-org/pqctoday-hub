@@ -253,7 +253,7 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
     <div className="relative z-10 w-full max-w-3xl bg-card border border-border rounded-lg shadow-xl my-4 sm:my-8">
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">
+          <h2 className="type-section-title">
             Key Wrapping — NIST References &amp; Cloud HSM Compatibility
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -271,7 +271,7 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
           <div key={m.name} className="space-y-3">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-foreground">{m.name}</h3>
+                <h3 className="type-block-title">{m.name}</h3>
                 <div className="flex flex-wrap gap-2 mt-1">
                   <code className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-primary font-mono">
                     {m.pkcs11Constant}

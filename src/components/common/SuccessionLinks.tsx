@@ -81,9 +81,7 @@ function Group({
 }) {
   return (
     <section aria-label={heading}>
-      <h3 className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-        {heading}
-      </h3>
+      <h3 className="type-eyebrow mb-1 text-muted-foreground">{heading}</h3>
       <p className="mb-1.5 text-[12px] text-muted-foreground">{intro}</p>
       <ul className="space-y-1.5">
         {docs.map((doc) => (

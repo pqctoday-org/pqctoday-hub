@@ -284,10 +284,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
                 </Button>
               </span>
             </div>
-            <h2
-              id="scorecard-heading"
-              className="text-lg font-bold mb-1.5 font-display text-heading"
-            >
+            <h2 id="scorecard-heading" className="type-section-title mb-1.5">
               Earn your first belt
             </h2>
             <p className="text-sm text-muted-foreground mb-4 max-w-md">

@@ -95,7 +95,7 @@ export function RecordViewer({
           <Chip>{row.kind}</Chip>
           {row.status && <Chip className="bg-highlight text-heading">{row.status}</Chip>}
         </div>
-        <h2 className="text-base font-bold text-heading">{row.title}</h2>
+        <h2 className="type-section-title">{row.title}</h2>
         <p className="text-xs text-muted-foreground">{from.join(' · ')}</p>
         {/* A glossary term that already has its "Open the lesson" button shows its home lesson only when that is another lesson. */}
         <HomeLessonLink

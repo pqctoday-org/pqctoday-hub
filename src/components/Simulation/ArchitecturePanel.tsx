@@ -136,7 +136,7 @@ export function ArchitecturePanel({
   return (
     <div className="rounded-lg border border-border bg-card/40 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">Your architecture ({size})</h2>
+        <h2 className="type-section-title">Your architecture ({size})</h2>
         <span className="text-xs text-muted-foreground">
           {credited}/{vulnerable.length} links planned · {done} eligible choices · {unlocked}/
           {migratable.length} unlocked via P5

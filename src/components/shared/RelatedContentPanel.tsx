@@ -26,10 +26,7 @@ export function RelatedContentPanel({ id, entries, className }: RelatedContentPa
     >
       <div className="mb-3 flex items-center gap-2">
         <Network size={18} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2
-          id={`related-content-${id}`}
-          className="font-display text-sm font-semibold text-heading"
-        >
+        <h2 id={`related-content-${id}`} className="type-section-title">
           Related content
         </h2>
       </div>

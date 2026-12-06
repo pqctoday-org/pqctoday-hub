@@ -148,11 +148,11 @@ export const TokenSetupPanel = () => {
 
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h3 className="font-semibold text-sm flex items-center gap-2 font-display text-heading">
+      <h3 className="type-block-title flex items-center gap-2">
         <Shield size={14} className="text-primary" /> Token Setup
         {sessionOpen && (
           <span className="ml-1 text-xs font-normal text-status-success flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-status-success inline-block animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-status-success inline-block" />
             Browser engine — PKCS#11 v3.2
           </span>
         )}

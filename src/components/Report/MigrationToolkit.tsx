@@ -11,7 +11,7 @@ import {
 import { useAssessmentStore } from '../../store/useAssessmentStore'
 import { softwareData } from '../../data/migrateData'
 import { Button } from '../ui/button'
-import { SectionInfoTip } from './sections/reportContentShared'
+import { useSectionInfo } from './sections/reportContentShared'
 import clsx from 'clsx'
 import { migrateLayerHref } from '@/utils/migrateLinks'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
@@ -146,12 +146,16 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
     assessmentSubCategories,
   ])
 
+  const info = useSectionInfo('migrationToolkit')
   const titleRow = (
-    <div className="flex items-center gap-2 font-semibold text-foreground">
-      <Package className="text-primary" size={20} />
-      Your Migration Toolkit
-      <SectionInfoTip sectionId="migrationToolkit" />
-    </div>
+    <>
+      <div className="flex items-center gap-2 font-semibold text-foreground">
+        <Package className="text-primary" size={20} />
+        Your Migration Toolkit
+        {info.tip}
+      </div>
+      {info.panel}
+    </>
   )
 
   // Selected mode: all bookmarked products are hidden
@@ -290,9 +294,7 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
               <tbody key={layer}>
                 <tr>
                   <td colSpan={5} className="pt-4 pb-1">
-                    <h4 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-                      {layer}
-                    </h4>
+                    <h4 className="type-eyebrow">{layer}</h4>
                   </td>
                 </tr>
                 {items.slice(0, 5).map((item) => {

@@ -76,7 +76,7 @@ export function SimPhaseIntroModal({
           <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
             Up next · what to expect
           </div>
-          <h2 id="sim-phase-intro-heading" className="mt-1 text-lg font-extrabold text-foreground">
+          <h2 id="sim-phase-intro-heading" className="type-section-title mt-1">
             {intro.name}
           </h2>
         </div>
