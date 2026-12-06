@@ -29,7 +29,7 @@ export function EntityProfileCard({ profile, className }: EntityProfileCardProps
       <div className="space-y-1">
         <Eyebrow as="p">{COPY.atAGlance}</Eyebrow>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold leading-snug text-heading">{profile.label}</h3>
+          <h3 className="type-card-title text-heading">{profile.label}</h3>
           {profile.time_span?.trim() && (
             <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {profile.time_span}
