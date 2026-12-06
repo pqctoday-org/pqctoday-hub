@@ -116,7 +116,7 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
               <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                 {REGION_LABELS[selection.region]} — {ORG_TYPE_LABELS[selection.orgType]}
               </div>
-              <h3 className="text-lg font-bold text-foreground">Organizations</h3>
+              <h3 className="type-block-title">Organizations</h3>
             </div>
           </div>
 
