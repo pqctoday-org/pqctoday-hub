@@ -15,7 +15,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Shield size={16} className="text-primary" aria-hidden="true" />
           Interactive Boundary Map: Where Parsing, Policy &amp; Signing Sit
         </h3>
@@ -203,7 +203,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-foreground">
+        <h3 className="type-block-title">
           §5b Variant Inspector: Where the Share Executes &amp; What Attacker Access Yields
         </h3>
       </div>
