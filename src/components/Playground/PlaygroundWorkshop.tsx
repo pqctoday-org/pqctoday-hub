@@ -1316,6 +1316,7 @@ export const PlaygroundWorkshop = () => {
         title="By difficulty"
         hideTitle={false}
         aside={`from ${GRID_TOOL_COUNT} playground tools`}
+        phoneLayout="two-column-actions"
         tiles={[
           door('beginner', 'beginner'),
           door('intermediate', 'intermediate'),

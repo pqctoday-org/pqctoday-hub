@@ -190,7 +190,9 @@ const ALIGN_BADGE: Record<RefreshAlignment, { label: string; cls: string }> = {
   unknown: { label: 'Timing unknown', cls: 'border-border bg-muted text-muted-foreground' },
 }
 
-export const RefreshCycleAlignment: React.FC = () => {
+export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<SavedRefreshInputs>('refresh-cycle-alignment')
   const cswp39Ref = getCswp39RefForArtifactType('refresh-cycle-alignment')
@@ -302,52 +304,54 @@ export const RefreshCycleAlignment: React.FC = () => {
           },
         ]}
       />
-      <header className="flex items-start gap-3">
-        <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Refresh-Cycle Alignment
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Phase 4 — Roadmap &amp; Governance (Activity 4.3)
-            {cswp39Ref && (
-              <>
-                {' '}
-                <Cswp39SectionBadge
-                  sectionRef={cswp39Ref.sectionRef}
-                  subSection={cswp39Ref.subSection}
-                />
-              </>
-            )}
-            . Map PQC migration tasks onto your already-funded infrastructure refresh programs so
-            you can explore timing opportunities. Confirm task scope, capacity and funding
-            separately.
-          </p>
-          {/* The strategy had no citation at all, though the standard states it
-              directly. Cycle LENGTHS are deliberately not asserted anywhere in
-              this tool — every refresh year below is user-entered, because we
-              have no citable source for typical cycle lengths and inventing
-              plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
-          <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-            NIST CSWP 39-upd1 §5 names this directly, listing among a crypto-agility strategic
-            plan&apos;s key activities the &ldquo;time, cost, and ease to migrate and mitigate in
-            accordance with technology refresh cycles.&rdquo;{' '}
-            <a
-              href="https://doi.org/10.6028/NIST.CSWP.39-upd1"
-              target="_blank"
-              rel="noopener noreferrer"
-              // `underline`, not `hover:underline`: this link sits inside a
-              // paragraph, so colour alone is not a sufficient affordance
-              // (axe link-in-text-block / WCAG 1.4.1).
-              className="text-primary underline"
-            >
-              Read §5
-            </a>
-            . Refresh intervals themselves are yours to enter — they vary too much by asset class
-            and vendor for this tool to assert a norm.
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="text-lg font-semibold font-display text-heading">
+              Refresh-Cycle Alignment
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Phase 4 — Roadmap &amp; Governance (Activity 4.3)
+              {cswp39Ref && (
+                <>
+                  {' '}
+                  <Cswp39SectionBadge
+                    sectionRef={cswp39Ref.sectionRef}
+                    subSection={cswp39Ref.subSection}
+                  />
+                </>
+              )}
+              . Map PQC migration tasks onto your already-funded infrastructure refresh programs so
+              you can explore timing opportunities. Confirm task scope, capacity and funding
+              separately.
+            </p>
+            {/* The strategy had no citation at all, though the standard states it
+                directly. Cycle LENGTHS are deliberately not asserted anywhere in
+                this tool — every refresh year below is user-entered, because we
+                have no citable source for typical cycle lengths and inventing
+                plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
+            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+              NIST CSWP 39-upd1 §5 names this directly, listing among a crypto-agility strategic
+              plan&apos;s key activities the &ldquo;time, cost, and ease to migrate and mitigate in
+              accordance with technology refresh cycles.&rdquo;{' '}
+              <a
+                href="https://doi.org/10.6028/NIST.CSWP.39-upd1"
+                target="_blank"
+                rel="noopener noreferrer"
+                // `underline`, not `hover:underline`: this link sits inside a
+                // paragraph, so colour alone is not a sufficient affordance
+                // (axe link-in-text-block / WCAG 1.4.1).
+                className="text-primary underline"
+              >
+                Read §5
+              </a>
+              . Refresh intervals themselves are yours to enter — they vary too much by asset class
+              and vendor for this tool to assert a norm.
+            </p>
+          </div>
+        </header>
+      )}
 
       <section className="glass-panel p-4 space-y-3">
         <h3 className="text-sm font-semibold font-display text-heading">Planning horizon</h3>

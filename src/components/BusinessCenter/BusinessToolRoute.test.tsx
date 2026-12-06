@@ -103,4 +103,13 @@ describe('BusinessToolRoute — provenance and resources', () => {
     expect(screen.getByText('Next step')).toBeInTheDocument()
     expect(screen.getByText(/CSWP\.39 §5 in the Library/)).toBeInTheDocument()
   })
+
+  it('suppresses the duplicate inner heading when a tool renders inside BusinessToolRoute', async () => {
+    renderTool('program-charter')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Program Charter' })
+    ).toBeInTheDocument()
+    await screen.findByText(/Gate G0:/i, {}, { timeout: 5000 })
+    expect(screen.queryByRole('heading', { level: 2, name: 'Program Charter' })).toBeNull()
+  })
 })

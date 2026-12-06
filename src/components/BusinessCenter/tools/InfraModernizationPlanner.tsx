@@ -274,9 +274,10 @@ function initialInfrastructureState(): InfraModernizationState {
 }
 
 export const InfraModernizationPlanner: React.FC<{
+  hideHeader?: boolean
   initialModelInput?: string
   initialChoices?: Record<string, string>
-}> = ({ initialModelInput, initialChoices }) => {
+}> = ({ hideHeader = false, initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
   const savedInputs = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
@@ -342,19 +343,21 @@ export const InfraModernizationPlanner: React.FC<{
           onClear={() => setState(initialInfrastructureState())}
         />
       )}
-      <header className="flex items-start gap-3">
-        <Server size={24} className="text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Infrastructure Modernization Planner
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Phase 6 — Infrastructure Modernization &amp; Performance. Consolidate the PKI
-            modernization plan, HSM/KMS upgrade schedule, network compatibility report, and capacity
-            plan into one deliverable (activities 6.1–6.5).
-          </p>
-        </div>
-      </header>
+      {!hideHeader && (
+        <header className="flex items-start gap-3">
+          <Server size={24} className="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h2 className="text-lg font-semibold font-display text-heading">
+              Infrastructure Modernization Planner
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Phase 6 — Infrastructure Modernization &amp; Performance. Consolidate the PKI
+              modernization plan, HSM/KMS upgrade schedule, network compatibility report, and capacity
+              plan into one deliverable (activities 6.1–6.5).
+            </p>
+          </div>
+        </header>
+      )}
 
       <StatTiles
         title="Progress"
