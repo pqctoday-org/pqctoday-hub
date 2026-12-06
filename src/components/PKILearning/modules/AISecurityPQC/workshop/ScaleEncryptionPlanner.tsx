@@ -86,7 +86,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Scale Encryption Planner</h3>
+        <h3 className="type-section-title mb-1">Scale Encryption Planner</h3>
         <p className="text-sm text-muted-foreground">
           Explore illustrative key counts, operation volumes and retention-window comparisons from
           sample inputs. These estimates do not establish production capacity or security.
@@ -95,7 +95,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Presets */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">Quick Presets</h4>
+        <h4 className="type-eyebrow mb-2">Quick Presets</h4>
         <div className="flex flex-wrap gap-2">
           {PLANNER_PRESETS.map((ref) => (
             <Button key={ref.id} variant="outline" size="sm" onClick={() => loadPreset(ref.id)}>
@@ -116,7 +116,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Input parameters */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Calculator size={16} className="text-primary" />
           Infrastructure Parameters
         </h4>
@@ -208,7 +208,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Results */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Illustrative Sizing Estimates
         </h4>
@@ -308,7 +308,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Migration phases */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Phased Migration Roadmap</h4>
+        <h4 className="type-block-title mb-3">Phased Migration Roadmap</h4>
         <p className="text-sm text-muted-foreground mb-3" aria-label="Migration schedule basis">
           Hub-authored sequential schedule:{' '}
           {MIGRATION_PHASE_TEMPLATES.map((phase) => phase.durationMonths).join(' + ')}
@@ -323,7 +323,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           {MIGRATION_PHASE_TEMPLATES.map((phase) => (
             <div key={phase.phase} className="glass-panel p-4">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="text-sm font-bold text-foreground">
+                <h5 className="type-block-title">
                   Phase {phase.phase}: {phase.name}
                 </h5>
                 <div className="flex items-center gap-2">

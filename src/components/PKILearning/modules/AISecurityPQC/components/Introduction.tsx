@@ -55,7 +55,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Touchpoints</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Touchpoints</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -137,7 +137,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </div>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Defenses</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Defenses</h3>
         <ul className="list-disc list-inside space-y-2 text-sm text-foreground/80">
           <li>
             <strong>
@@ -189,7 +189,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           protection.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Three Layers of Protection</h3>
+        <h3 className="type-block-title mt-4">Three Layers of Protection</h3>
         <div className="space-y-3">
           {[
             {
@@ -231,7 +231,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Model Signing & Attestation</h3>
+        <h3 className="type-block-title mt-4">Model Signing & Attestation</h3>
         <p className="text-sm text-foreground/70">
           Just as{' '}
           <Link to="/learn/code-signing" className="text-primary hover:underline">
@@ -268,9 +268,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           authority securely? How do agents trust each other?
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Machine Identity vs Human Identity
-        </h3>
+        <h3 className="type-block-title mt-4">Machine Identity vs Human Identity</h3>
         <p className="text-sm text-foreground/70">
           AI agents need cryptographic credentials — certificates, tokens, keys — that are{' '}
           <strong>not tied to a human session</strong>. Unlike a user who logs in once, an agent may
@@ -278,7 +276,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           verifiable identity.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Delegation Chains</h3>
+        <h3 className="type-block-title mt-4">Delegation Chains</h3>
         <div className="glass-panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium">
@@ -305,7 +303,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Agentic Commerce</h3>
+        <h3 className="type-block-title mt-4">Agentic Commerce</h3>
         <p className="text-sm text-foreground/70">
           When agents transact on behalf of users — purchasing goods, negotiating contracts,
           managing subscriptions — a signature alone is not enough. One sample architecture, not a
@@ -361,9 +359,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           than fixed rules.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Privacy-Preserving Machine Learning
-        </h3>
+        <h3 className="type-block-title mt-4">Privacy-Preserving Machine Learning</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -399,7 +395,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Key Management at Scale</h3>
+        <h3 className="type-block-title mt-4">Key Management at Scale</h3>
         <p className="text-sm text-foreground/70">
           One common design is a hierarchical KMS with envelope encryption: root keys wrap
           intermediate keys, which wrap data encryption keys (DEKs), and{' '}

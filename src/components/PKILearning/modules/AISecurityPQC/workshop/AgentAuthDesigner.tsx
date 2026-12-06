@@ -40,7 +40,7 @@ export const AgentAuthDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Agent Auth Designer</h3>
+        <h3 className="type-section-title mb-1">Agent Auth Designer</h3>
         <p className="text-sm text-muted-foreground">
           Design authentication architectures for AI agents. Explore delegation chains and compare
           classical vs PQC credential sizes at each hop.
@@ -49,7 +49,7 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Agent type */}
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <UserCheck size={16} className="text-primary" />
           Agent Type
         </h4>
@@ -91,7 +91,7 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Delegation chain */}
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground">Delegation Chain</h4>
+        <h4 className="type-block-title">Delegation Chain</h4>
         <FilterDropdown
           items={CHAIN_ITEMS}
           selectedId={selectedChain}
@@ -151,7 +151,7 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Chain analysis */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Chain Analysis</h4>
+        <h4 className="type-block-title mb-3">Chain Analysis</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
           <div>
             <p className="text-2xl font-bold text-foreground">{chainStats.depth}</p>

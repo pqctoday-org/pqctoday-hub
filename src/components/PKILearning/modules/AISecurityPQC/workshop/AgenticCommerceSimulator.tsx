@@ -39,7 +39,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Agentic Commerce Simulator</h3>
+        <h3 className="type-section-title mb-1">Agentic Commerce Simulator</h3>
         <p className="text-sm text-muted-foreground">
           Step through agent-to-agent transaction flows. Toggle the quantum overlay to identify
           vulnerable cryptographic operations and compare authored latency scenarios.
@@ -171,7 +171,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
 
       {/* Latency analysis */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <ShoppingCart size={16} className="text-primary" />
           Latency Analysis
         </h4>

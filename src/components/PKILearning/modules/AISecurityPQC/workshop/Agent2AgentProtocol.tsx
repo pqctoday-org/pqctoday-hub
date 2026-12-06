@@ -152,7 +152,7 @@ export const Agent2AgentProtocol: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Agent-to-Agent Protocol</h3>
+        <h3 className="type-section-title mb-1">Agent-to-Agent Protocol</h3>
         <p className="text-sm text-muted-foreground">
           Explore a hypothetical agent-to-agent configuration. Bandwidth and latency are
           illustrative model estimates, not measured protocol results. No handshake, authentication,
@@ -162,7 +162,7 @@ export const Agent2AgentProtocol: React.FC = () => {
 
       {/* Protocol config */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Network size={16} className="text-primary" />
           Protocol Configuration
         </h4>
@@ -227,9 +227,7 @@ export const Agent2AgentProtocol: React.FC = () => {
 
       {/* Readiness matrix */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Illustrative configuration estimates
-        </h4>
+        <h4 className="type-block-title mb-3">Illustrative configuration estimates</h4>
         <div className="glass-panel overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -297,7 +295,7 @@ export const Agent2AgentProtocol: React.FC = () => {
       </p>
 
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground">Selected security properties</h4>
+        <h4 className="type-block-title">Selected security properties</h4>
         <dl className="space-y-3 text-sm">
           <div>
             <dt className="font-medium">Message signing constituent</dt>
@@ -333,9 +331,7 @@ export const Agent2AgentProtocol: React.FC = () => {
 
       {/* Throughput analysis */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Illustrative bandwidth at assumed message rates
-        </h4>
+        <h4 className="type-block-title mb-3">Illustrative bandwidth at assumed message rates</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {THROUGHPUT_LEVELS.map((rate) => {
             const classicalBW = (rate * CLASSICAL_METRICS.perMessageOverheadBytes) / 1024

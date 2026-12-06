@@ -111,7 +111,7 @@ export const ModelWeightVault: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Model Weight Vault</h3>
+        <h3 className="type-section-title mb-1">Model Weight Vault</h3>
         <p className="text-sm text-muted-foreground">
           Compare sample model-weight protection profiles and their illustrative overhead. The
           file-size screen compares selected values with a fictional profile limit. The manifest
@@ -122,7 +122,7 @@ export const ModelWeightVault: React.FC = () => {
 
       {/* Model Size */}
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Lock size={16} className="text-primary" />
           Model Profile
         </h4>
@@ -151,7 +151,7 @@ export const ModelWeightVault: React.FC = () => {
       </div>
 
       <section className="glass-panel p-4 space-y-3" aria-labelledby="training-compute-heading">
-        <h4 id="training-compute-heading" className="text-sm font-bold text-foreground">
+        <h4 id="training-compute-heading" className="type-block-title">
           Training compute example
         </h4>
         <p className="text-sm text-muted-foreground">
@@ -214,7 +214,7 @@ export const ModelWeightVault: React.FC = () => {
 
       {/* Crypto Config */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground">Cryptographic Configuration</h4>
+        <h4 className="type-block-title">Cryptographic Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <p className="text-xs text-muted-foreground mb-1">Key Wrapping</p>
@@ -254,7 +254,7 @@ export const ModelWeightVault: React.FC = () => {
 
       {/* Comparison Table */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Illustrative Overhead Comparison</h4>
+        <h4 className="type-block-title mb-3">Illustrative Overhead Comparison</h4>
         <p className="text-sm text-muted-foreground mb-3">
           Time cells are Hub-authored inputs in milliseconds, not measured performance. Change =
           (selected − classical) ÷ classical × 100; a negative value means less time in this
@@ -334,7 +334,7 @@ export const ModelWeightVault: React.FC = () => {
 
       {/* Deployment details */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">{deployProfile.name}</h4>
+        <h4 className="type-block-title mb-2">{deployProfile.name}</h4>
         <p className="text-xs text-muted-foreground mb-1">
           Selected fictional profile assumptions:
         </p>
@@ -405,7 +405,7 @@ export const ModelWeightVault: React.FC = () => {
         aria-label="Sample selection manifest"
         className="glass-panel p-4 border-primary/30"
       >
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Lock size={16} className="text-primary" />
           Sample Selection Manifest
         </h4>

@@ -75,7 +75,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Data Authenticity Verifier</h3>
+        <h3 className="type-section-title mb-1">Data Authenticity Verifier</h3>
         <p className="text-sm text-muted-foreground">
           Plan verification capabilities, then evaluate supplied fictional tool observations.
           Cryptographic provenance protects signed records; detector and similarity results need
@@ -111,7 +111,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Verification layers */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <FileCheck size={16} className="text-primary" />
           Verification Layers
         </h4>
@@ -169,7 +169,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Model collapse table */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           Model Collapse Across Generations
         </h4>
@@ -219,7 +219,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Signing overhead */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Manifest Signing Overhead</h4>
+        <h4 className="type-block-title mb-3">Manifest Signing Overhead</h4>
         <div className="glass-panel p-4 space-y-3">
           <FilterDropdown
             items={SIGNING_ITEMS}
