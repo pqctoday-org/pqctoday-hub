@@ -212,7 +212,7 @@ export const LearnRedesignView = () => {
   useEffect(() => {
     if (isEmbed) return
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
-    setPageActions({ title: 'Learn', dataSource: `${TOTAL_MODULE_COUNT} modules` })
+    setPageActions({ title: 'Learn' })
     return () => clearPageActions()
   }, [isEmbed])
 

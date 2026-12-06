@@ -46,7 +46,7 @@ import {
   RENDER_ORDER_QUICK,
   type AssessStepKey,
 } from './assessFlowModel'
-import { formatDataSourceLine, formatDateTime } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
 import { TRACK_INFO } from './assessFlowModel'
 
 // Legacy-order step labels (the meaning of store.currentStep). Used by the
@@ -384,9 +384,7 @@ export const AssessViewRedesign: React.FC<{
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'PQC Risk Assessment',
-      dataSource: metadata
-        ? formatDataSourceLine(metadata.filename, metadata.lastUpdate)
-        : undefined,
+      dataSource: metadata ? { name: metadata.filename, updated: metadata.lastUpdate } : undefined,
       endorseUrl: buildEndorsementUrl({
         category: 'pqc-tool-endorsement',
         title: 'Endorse: PQC Risk Assessment',

@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { motion } from 'framer-motion'
 import { Link } from 'react-router'
-import { FileText, Sparkles, ChevronRight } from 'lucide-react'
-import { getCurrentVersion, useVersionStore } from '@/store/useVersionStore'
-import { Button } from '@/components/ui/button'
+import { FileText, ChevronRight } from 'lucide-react'
+import { getCurrentVersion } from '@/store/useVersionStore'
 
 declare const __BUILD_TIMESTAMP__: string
 
 export function ReleaseNotesSection() {
   const version = getCurrentVersion()
-  const requestShowWhatsNew = useVersionStore((s) => s.requestShowWhatsNew)
 
   return (
     <motion.div
@@ -33,14 +31,6 @@ export function ReleaseNotesSection() {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto w-full sm:w-auto">
-          <Button
-            variant="ghost"
-            onClick={requestShowWhatsNew}
-            className="flex flex-1 sm:flex-none justify-center items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-lg border border-border text-foreground font-semibold text-xs md:text-sm hover:bg-muted/40 transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
-            What&apos;s New
-          </Button>
           <Link
             to="/changelog"
             className="flex flex-1 sm:flex-none justify-center items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-full text-primary-foreground font-bold text-xs md:text-sm transition-all duration-200 bg-primary border-2 border-ink hover:bg-primary/90"

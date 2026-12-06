@@ -18,16 +18,16 @@
  * test against currently, so that one case uses synthetic parsed content.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { ALL_CHANGELOG_VERSIONS, parseChangelog } from '../../utils/changelogParser'
+import { ALL_CHANGELOG_VERSIONS, parseChangelog } from '@/utils/changelogParser'
 
 const mockCurrentVersion = vi.hoisted(() => ({ value: '0.0.0' }))
 
-vi.mock('../../store/useVersionStore', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../store/useVersionStore')>()
+vi.mock('@/store/useVersionStore', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/store/useVersionStore')>()
   return { ...actual, getCurrentVersion: () => mockCurrentVersion.value }
 })
 
-const { getUnseenChangelogSections } = await import('./WhatsNewModal')
+const { getUnseenChangelogSections } = await import('./unseenChangelog')
 
 describe('getUnseenChangelogSections — never surfaces a section ahead of the running app version', () => {
   const topVersion = ALL_CHANGELOG_VERSIONS[0].version
@@ -77,18 +77,18 @@ describe('getUnseenChangelogSections — the literal "Unreleased" marker stays e
 ### Added
 - **Older feature**: shipped earlier
 `)
-    vi.doMock('../../utils/changelogParser', async (importOriginal) => {
-      const actual = await importOriginal<typeof import('../../utils/changelogParser')>()
+    vi.doMock('@/utils/changelogParser', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/utils/changelogParser')>()
       return { ...actual, ALL_CHANGELOG_VERSIONS: synthetic }
     })
     vi.resetModules()
     mockCurrentVersion.value = '1.0.0'
-    const mod = await import('./WhatsNewModal')
+    const mod = await import('./unseenChangelog')
     const sections = mod.getUnseenChangelogSections('1.0.0', null)
     const titles = sections.flatMap((s) => s.entries.map((e) => e.title))
     expect(titles).toContain('Draft feature')
 
-    vi.doUnmock('../../utils/changelogParser')
+    vi.doUnmock('@/utils/changelogParser')
     vi.resetModules()
   })
 })

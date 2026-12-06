@@ -101,6 +101,14 @@ describe('fixed lines', () => {
     expect(screen.getByText('Pinned note.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Dismiss notice' })).toBeNull()
   })
+  it('notice line calls onDismiss once after the reader dismisses it, and not before', () => {
+    const onDismiss = vi.fn()
+    render(<NoticeLine text="Release note." dismissKey="release-key-1" onDismiss={onDismiss} />)
+    expect(onDismiss).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Release note.')).toBeNull()
+  })
   it('notice line dismissal is per page, keyless notices are not dismissible, focus goes to main', () => {
     window.history.pushState({}, '', '/business/tools/program-charter')
     const main = document.createElement('div')

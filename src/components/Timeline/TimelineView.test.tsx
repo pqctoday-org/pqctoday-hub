@@ -135,7 +135,9 @@ describe('TimelineView', () => {
     renderAt()
     const actions = usePageActionsStore.getState().current
     expect(actions?.title).toBe('Global Migration Timeline')
-    expect(actions?.dataSource).toMatch(/timeline/i)
+    // The timeline file and its date: the layout draws them as the Data source line.
+    expect(actions?.dataSource?.name).toMatch(/timeline/i)
+    expect(actions?.dataSource?.inPage).toBeFalsy()
   })
 
   it('runs the semantic search over the timeline collection with the typed query', () => {

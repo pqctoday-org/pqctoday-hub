@@ -1,6 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ReactNode } from 'react'
 import { create } from 'zustand'
+import { formatDataSourceLine, type DateInput } from '@/lib/format'
+
+/** A page's data file: the Data source line's own inputs. */
+export interface PageDataSource {
+  name: string
+  updated: DateInput | null | undefined
+  /** The page draws its own Data source line(s) (one per tab): the layout draws none, and Info
+   *  goes to the page's first visible one. The name still labels Info and the Sources drawer. */
+  inPage?: boolean
+}
+
+/** The page's data source as one line of text ("<name> · updated 22 Nov 2026"), for labels. */
+export function pageDataSourceText(ds: PageDataSource | undefined): string | undefined {
+  return ds ? formatDataSourceLine(ds.name, ds.updated) : undefined
+}
 
 /**
  * Transient, per-page action registration for the global top bar's
@@ -26,7 +41,12 @@ export interface PageActions {
    * See ReportView.tsx's registration for the canonical example.
    */
   url?: string
-  dataSource?: string
+  /**
+   * The data file the page is built from. The layout shows it as the grammar's Data source line at
+   * the bottom of the main block, and the top bar's Info scrolls to that line (`inPage`: to the
+   * page's own line instead).
+   */
+  dataSource?: PageDataSource
   dataSourceLoading?: boolean
   onExport?: () => void
   endorseUrl?: string

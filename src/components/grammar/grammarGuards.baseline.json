@@ -51,8 +51,7 @@
     "components/common/Glossary.tsx": 1,
     "components/common/PageActionStrip.tsx": 1,
     "components/ui/InlineTooltip.tsx": 1,
-    "components/ui/LinkToUsButton.tsx": 1,
-    "components/ui/WhatsNewModal.tsx": 1
+    "components/ui/LinkToUsButton.tsx": 1
   },
   "textGradientHeadings": {},
   "nestedGlassPanels": {
