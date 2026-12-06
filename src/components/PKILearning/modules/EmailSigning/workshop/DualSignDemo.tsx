@@ -253,7 +253,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <Combine size={18} className="text-primary" />
           PQ + classical dual signature (multi-SignerInfo)
           <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning">

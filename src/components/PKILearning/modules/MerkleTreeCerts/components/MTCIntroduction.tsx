@@ -537,7 +537,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           className="w-full p-6 flex items-center justify-between text-left"
           aria-expanded={showSignatureless}
         >
-          <h2 className="text-xl font-bold text-gradient flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Layers size={20} /> Deep Dive: Landmark-relative Certificates
           </h2>
           <ChevronDown
@@ -587,7 +587,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </div>
 
             <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-              <h4 className="text-sm font-bold text-foreground mb-3">
+              <h4 className="type-block-title mb-3">
                 ML-DSA-44 Authentication Component Comparison
               </h4>
               <table className="w-full text-xs">

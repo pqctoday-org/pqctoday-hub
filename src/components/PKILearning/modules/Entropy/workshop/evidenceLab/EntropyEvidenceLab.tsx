@@ -718,7 +718,7 @@ export const EntropyEvidenceLab: FC = () => {
 
       {manifest && (
         <section aria-labelledby="evl-screen-title" className="space-y-4">
-          <h4 id="evl-screen-title" className="text-base font-semibold text-foreground">
+          <h4 id="evl-screen-title" className="type-block-title">
             {screen + 1}. {s.title}
             {labCase && screen > 0 && (
               <span className="block text-xs font-normal text-muted-foreground">

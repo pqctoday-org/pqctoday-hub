@@ -318,7 +318,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <Lock size={18} className="text-primary" />
           ML-KEM CMS encrypt + decrypt (end-to-end)
         </h2>

@@ -269,7 +269,7 @@ export const SizeComparison: React.FC = () => {
 
         {/* Landmark MTC */}
         <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-          <h4 className="text-sm font-bold text-primary mb-3">
+          <h4 className="type-block-title mb-3">
             Landmark MTC{' '}
             <span className="text-[10px] font-normal text-success">(no cosignatures)</span>
           </h4>

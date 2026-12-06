@@ -376,7 +376,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             {PRIVACY_TECH_PROFILES.map((tech) => (
               <div key={tech.id} className="glass-panel p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h5 className="text-sm font-bold text-foreground">{tech.name}</h5>
+                  <h5 className="type-block-title">{tech.name}</h5>
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}

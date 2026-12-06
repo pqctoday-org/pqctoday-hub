@@ -114,7 +114,7 @@ const KeyDerivationTree: React.FC<KeyDerivationTreeProps> = ({ leaves }) => {
 
   return (
     <div className="glass-panel border border-border rounded-xl p-4 mb-4">
-      <h3 className="text-sm font-semibold text-foreground mb-3">BIP44 Derivation Tree</h3>
+      <h3 className="type-block-title mb-3">BIP44 Derivation Tree</h3>
       <pre className="font-mono text-xs leading-relaxed text-muted-foreground overflow-x-auto">
         <span className="text-foreground font-semibold">m</span>
         {' (master — HMAC-SHA512 of seed)\n'}

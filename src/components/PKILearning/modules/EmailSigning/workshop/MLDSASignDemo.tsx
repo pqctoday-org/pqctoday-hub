@@ -291,7 +291,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <PenLine size={18} className="text-primary" />
           ML-DSA CMS sign + verify (end-to-end)
         </h2>
@@ -582,7 +582,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
           aria-labelledby="received-cms-heading"
           className="space-y-3 rounded-md border border-border p-4"
         >
-          <h3 id="received-cms-heading" className="text-sm font-semibold">
+          <h3 id="received-cms-heading" className="type-block-title">
             Verify a received CMS message
           </h3>
           <p className="text-xs text-muted-foreground">

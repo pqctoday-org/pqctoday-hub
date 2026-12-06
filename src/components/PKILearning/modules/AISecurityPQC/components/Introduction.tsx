@@ -468,7 +468,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* CTA */}
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20 text-center">
-        <h3 className="text-lg font-bold text-foreground mb-2">Ready for the Workshop?</h3>
+        <h3 className="type-block-title mb-2">Ready for the Workshop?</h3>
         <p className="text-sm text-muted-foreground mb-4">
           Explore 7 interactive tools: audit AI pipelines, verify data authenticity, configure model
           protection, design agent authentication, simulate agentic commerce, build agent-to-agent

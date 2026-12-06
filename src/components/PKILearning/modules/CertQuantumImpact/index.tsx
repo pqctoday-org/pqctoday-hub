@@ -69,7 +69,7 @@ export function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Certification Evidence Scope</h3>
+        <h3 className="type-block-title">Certification Evidence Scope</h3>
         <p className="text-sm text-muted-foreground">
           Answer every question with Yes, No, or Unknown. This educational checklist surfaces
           applicable validation drivers and missing evidence; it is not a formal CSTL/ITSEF audit or

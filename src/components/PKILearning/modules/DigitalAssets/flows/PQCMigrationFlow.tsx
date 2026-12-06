@@ -847,7 +847,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
       {currentPart < 4 ? (
         <div className="glass-panel p-6 min-h-[400px] md:min-h-[600px]">
           <div className="mb-6 border-b border-border pb-4">
-            <h2 className="text-2xl font-bold text-foreground">{PARTS[currentPart].title}</h2>
+            <h2 className="type-section-title">{PARTS[currentPart].title}</h2>
           </div>
           {currentPart === 0 && <VulnerabilityLandscape />}
           {currentPart === 1 && <BitcoinP2QRH />}

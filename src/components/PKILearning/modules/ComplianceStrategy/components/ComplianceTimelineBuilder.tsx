@@ -780,7 +780,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Add Milestone Form */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-3">Add Migration Milestone</h4>
+        <h4 className="type-block-title mb-3">Add Migration Milestone</h4>
         <label className="block text-sm mb-3">
           Sample scenario as-of year
           <input
@@ -1036,7 +1036,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
               ) : (
                 <ChevronRight size={16} className="text-muted-foreground" />
               )}
-              <h3 className="text-lg font-semibold text-foreground">Obligation Review</h3>
+              <h3 className="type-block-title">Obligation Review</h3>
               <span className="text-xs text-muted-foreground">
                 ({gapAnalysis.length} deadline{gapAnalysis.length !== 1 ? 's' : ''})
               </span>
