@@ -157,7 +157,7 @@ export function CertCapacityCalculator() {
         }
       />
       <div className="glass-panel p-4 space-y-2 text-sm">
-        <h3 className="font-semibold">How to read these estimates</h3>
+        <h3 className="type-block-title">How to read these estimates</h3>
         <p>
           Certificate = raw public key + public-key encoding allowance + issuer signature + template
           overhead.

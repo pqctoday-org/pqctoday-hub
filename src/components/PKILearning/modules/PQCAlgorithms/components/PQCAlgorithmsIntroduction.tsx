@@ -46,7 +46,7 @@ const PANEL_LABEL = {
 
 const BlockBody: React.FC<{ block: OutlineBlock }> = ({ block }) => (
   <div className="space-y-2">
-    <h3 className="font-semibold text-foreground">{block.heading}</h3>
+    <h3 className="type-block-title">{block.heading}</h3>
     {block.bridge ? <p className="text-sm text-muted-foreground">{block.bridge}</p> : null}
     {block.claims.map((id) => (
       <ClaimLine key={id} id={id} />

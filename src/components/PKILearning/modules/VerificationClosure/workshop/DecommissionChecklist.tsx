@@ -79,7 +79,7 @@ export function DecommissionChecklist() {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4">
-        <h3 className="mb-1 font-semibold text-foreground">Decommissioning observation exercise</h3>
+        <h3 className="type-block-title mb-1">Decommissioning observation exercise</h3>
         <p className="text-sm text-muted-foreground">
           Explore the retirement stages for {ASSETS.length} fictional assets, ordered by their
           sample risk scores. Mark sample dependents migrated before selecting <em>Remove</em>.

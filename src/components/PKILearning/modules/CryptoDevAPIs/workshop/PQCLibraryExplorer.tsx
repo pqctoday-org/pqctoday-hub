@@ -129,7 +129,7 @@ const LibCard: React.FC<LibCardProps> = ({
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-foreground">{lib.name}</h3>
+            <h3 className="type-block-title">{lib.name}</h3>
             <span
               className={`text-xs px-2 py-0.5 rounded-full border ${FIPS_COLORS[lib.fipsStatus]}`}
             >
@@ -430,7 +430,7 @@ export const PQCLibraryExplorer: React.FC = () => {
 
       {compareMode && compareLibs.length >= 2 && (
         <div className="glass-panel p-4">
-          <h3 className="font-bold text-foreground mb-4">Library Comparison</h3>
+          <h3 className="type-block-title mb-4">Library Comparison</h3>
           <CompareTable libs={compareLibs} />
         </div>
       )}

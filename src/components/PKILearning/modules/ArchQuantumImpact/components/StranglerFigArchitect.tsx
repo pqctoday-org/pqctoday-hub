@@ -42,7 +42,7 @@ export const StranglerFigArchitect: React.FC = () => {
           {/* External Traffic */}
           <div className="flex flex-col items-center justify-center border-r border-border/50">
             <Share2 size={48} className="text-muted-foreground mb-4" />
-            <h3 className="font-bold">Client Traffic</h3>
+            <h3 className="type-block-title">Client Traffic</h3>
             <p className="text-xs text-muted-foreground text-center px-4 mt-2">
               Incoming application requests.
             </p>
@@ -53,7 +53,7 @@ export const StranglerFigArchitect: React.FC = () => {
             {migrationStep > 0 && (
               <div className="flex flex-col items-center p-4 bg-primary/10 border border-primary/30 rounded-lg w-full">
                 <Shield size={32} className="text-primary mb-2" />
-                <h3 className="font-bold text-primary">PQC API Gateway</h3>
+                <h3 className="type-block-title">PQC API Gateway</h3>
                 <p className="text-xs text-center mt-2">
                   Intercepts all traffic. Routes legacy calls to the monolith, and new PQC calls to
                   microservices.
@@ -86,7 +86,7 @@ export const StranglerFigArchitect: React.FC = () => {
               <div className="p-4 bg-success/10 border border-success/30 rounded-lg flex items-center gap-4">
                 <Server size={32} className="text-success" />
                 <div>
-                  <h3 className="font-bold text-success">PQC Microservice</h3>
+                  <h3 className="type-block-title text-success">PQC Microservice</h3>
                   <p className="text-xs mt-1">ML-DSA / ML-KEM Enabled.</p>
                 </div>
               </div>

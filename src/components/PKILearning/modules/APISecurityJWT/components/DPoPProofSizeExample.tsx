@@ -75,7 +75,7 @@ export function DPoPProofSizeExample() {
       aria-label="Full DPoP proof measurement"
       className="min-w-0 space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4"
     >
-      <h3 className="font-semibold">Worked full DPoP proof — ML-DSA-65</h3>
+      <h3 className="type-block-title">Worked full DPoP proof — ML-DSA-65</h3>
       <p className="text-sm">
         Generate a real signed proof with the module&apos;s existing RFC 9964 public AKP JWK. Two
         independent sample keys represent the authorization server and the client. The ordinary

@@ -99,7 +99,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
         {scenarios.map((scenario) => (
           <div key={scenario.id} className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-3 flex-wrap">
-              <h3 className="font-semibold text-foreground">{scenario.title}</h3>
+              <h3 className="type-block-title">{scenario.title}</h3>
               <span
                 className={`text-[11px] font-medium px-2 py-0.5 rounded border ${scenario.badgeColor}`}
               >

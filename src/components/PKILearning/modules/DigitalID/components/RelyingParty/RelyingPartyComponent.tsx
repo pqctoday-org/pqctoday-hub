@@ -407,7 +407,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       entered cold, straight from the step rail. */}
                   {!availableKey ? (
                     <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                      <h4 className="font-bold flex items-center gap-2">
+                      <h4 className="type-block-title text-warning flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4" /> Identity Required
                       </h4>
                       <p className="text-sm mt-1">
@@ -542,7 +542,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                 <div className="space-y-4">
                   <div className="bg-status-warning/5 p-4 rounded border border-status-warning/30 text-center">
                     <AlertTriangle className="w-12 h-12 text-status-warning mx-auto mb-2" />
-                    <h3 className="font-bold text-status-warning">Account Opening Refused</h3>
+                    <h3 className="type-block-title text-status-warning">
+                      Account Opening Refused
+                    </h3>
                     <p className="text-sm text-muted-foreground mt-1">
                       A sample proof check failed or required information was missing. Read the
                       recorded reason above before trying again. Withheld attributes are not
@@ -569,7 +571,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                 <div className="space-y-4">
                   <div className="bg-success/5 p-4 rounded border border-success/30 text-center">
                     <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                    <h3 className="font-bold text-success">Sample account opening accepted</h3>
+                    <h3 className="type-block-title text-success">
+                      Sample account opening accepted
+                    </h3>
                     <p className="text-sm text-success mb-4">
                       Sample proof checks passed. Identity approval, issuer trust, status checks and
                       the account decision remain simulated.

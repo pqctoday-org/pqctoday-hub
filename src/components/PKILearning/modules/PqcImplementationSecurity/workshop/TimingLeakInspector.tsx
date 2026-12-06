@@ -150,14 +150,14 @@ export const TimingLeakInspector: React.FC = () => {
         {/* Leak Mechanism & Remediation */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <AlertTriangle size={14} className="text-status-warning shrink-0" />
               Why This Leaks Secret Key Material
             </h4>
             <p className="text-muted-foreground leading-relaxed">{active.leakMechanism}</p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <Wrench size={14} className="text-primary shrink-0" />
               Constant-Time Remediation Rule
             </h4>
@@ -167,7 +167,7 @@ export const TimingLeakInspector: React.FC = () => {
 
         {/* Verification Tooling & Limitation */}
         <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2 text-xs">
-          <h4 className="font-semibold text-foreground">
+          <h4 className="type-block-title">
             Production Verification Tooling (Run on Shipping Binaries)
           </h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">

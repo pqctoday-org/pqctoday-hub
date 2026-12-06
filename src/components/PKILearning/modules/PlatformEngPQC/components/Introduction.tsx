@@ -617,7 +617,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to audit your platform crypto?</h3>
+            <h3 className="type-block-title">Ready to audit your platform crypto?</h3>
             <p className="text-sm text-muted-foreground">
               Inventory your CI/CD pipeline crypto assets, migrate container signing to ML-DSA, and
               enforce PQC policy across your Kubernetes cluster in the interactive workshop.

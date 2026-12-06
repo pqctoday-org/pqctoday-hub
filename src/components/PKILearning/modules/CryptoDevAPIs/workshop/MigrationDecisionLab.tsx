@@ -192,7 +192,7 @@ export const MigrationDecisionLab: React.FC = () => {
             <div className="glass-panel p-4 border-l-4 border-status-success">
               <div className="flex items-center gap-2 mb-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <h3 className="font-bold text-foreground">Recommended Migration Path</h3>
+                <h3 className="type-block-title">Recommended Migration Path</h3>
               </div>
               <div className="font-semibold text-foreground">
                 {nativeCandidate
@@ -281,7 +281,7 @@ export const MigrationDecisionLab: React.FC = () => {
             <div className="glass-panel p-4">
               <div className="flex items-center gap-2 mb-4">
                 <GitBranch size={18} className="text-primary" />
-                <h3 className="font-bold text-foreground">{currentQuestion.question}</h3>
+                <h3 className="type-block-title">{currentQuestion.question}</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {currentQuestion.options.map((opt) => (
@@ -346,7 +346,7 @@ export const MigrationDecisionLab: React.FC = () => {
           {/* Selected path detail */}
           {selectedPath && (
             <div className="glass-panel p-4 space-y-4">
-              <h3 className="font-bold text-foreground">{selectedPath.title} — Migration Steps</h3>
+              <h3 className="type-block-title">{selectedPath.title} — Migration Steps</h3>
               {customReference && (
                 <p className="text-sm text-muted-foreground">
                   Library reference — not a before/after of your custom source
@@ -458,7 +458,7 @@ export const MigrationDecisionLab: React.FC = () => {
           </p>
           {INTEROP_PATTERNS.map((p) => (
             <div key={p.id} className="glass-panel p-4">
-              <h3 className="font-bold text-foreground mb-1">{p.title}</h3>
+              <h3 className="type-block-title mb-1">{p.title}</h3>
               <div className="flex flex-wrap gap-1 mb-2">
                 {p.apis.map((api) => (
                   <span

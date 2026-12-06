@@ -91,7 +91,7 @@ export const SuiteComparator = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h4 className="font-semibold">{row.purpose}</h4>
+        <h4 className="type-block-title">{row.purpose}</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">CNSA 1.0</p>

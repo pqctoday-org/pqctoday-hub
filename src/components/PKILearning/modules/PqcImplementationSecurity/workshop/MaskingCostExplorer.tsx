@@ -223,7 +223,7 @@ export const MaskingCostExplorer: React.FC = () => {
         {/* Security Coverage vs. Residual Risk */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <Layers size={14} className="text-primary shrink-0" />
               Masking Protection &amp; Physical Caveat
             </h4>
@@ -235,7 +235,7 @@ export const MaskingCostExplorer: React.FC = () => {
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               {faultDefense === 'none' ? (
                 <ShieldAlert size={14} className="text-status-error shrink-0" />
               ) : (

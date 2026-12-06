@@ -32,7 +32,7 @@ const Step1WhyPQC: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="glass-panel-row p-5">
-          <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+          <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Shield className="text-primary" size={18} />
             What&apos;s at risk?
           </h4>
@@ -49,7 +49,7 @@ const Step1WhyPQC: React.FC = () => {
         </div>
         <div className="flex flex-col gap-4">
           <div className="glass-panel-row p-5 border-l-4 border-l-secondary">
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+            <h4 className="type-block-title mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: HNDL
             </h4>
@@ -74,7 +74,7 @@ const Step1WhyPQC: React.FC = () => {
           </div>
 
           <div className="glass-panel-row p-5">
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+            <h4 className="type-block-title mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: signatures and the quantum threat (HNFL)
             </h4>
@@ -156,7 +156,7 @@ const Step2WhatsChanging: React.FC = () => {
       <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.algorithms.intro}</p>
 
       <div className="glass-panel-row p-5">
-        <h4 className="font-semibold text-foreground mb-4">The Transition at a Glance</h4>
+        <h4 className="type-block-title mb-4">The Transition at a Glance</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -201,11 +201,11 @@ const Step2WhatsChanging: React.FC = () => {
 
       <ChoosePqcOperation />
 
-      <h4 className="font-semibold text-foreground">Three Families of PQC</h4>
+      <h4 className="type-block-title">Three Families of PQC</h4>
       <div className="space-y-3">
         {families.map((f) => (
           <div key={f.name} className={`glass-panel-row p-4 border-l-4 ${f.color}`}>
-            <h5 className="font-semibold text-foreground mb-1">{f.name}</h5>
+            <h5 className="type-block-title mb-1">{f.name}</h5>
             <p className="text-sm text-muted-foreground mb-2">{f.description}</p>
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
               <span>
@@ -321,7 +321,7 @@ const Step3Timeline: React.FC = () => {
       </div>
 
       <div className="glass-panel-row p-5 space-y-3">
-        <h4 className="font-semibold text-foreground">Outside the United States</h4>
+        <h4 className="type-block-title">Outside the United States</h4>
         <p className="text-sm text-muted-foreground">{LESSON_TEXT.timeline.outsideUsIntro}</p>
         <ul className="space-y-2 text-sm text-muted-foreground">
           {LESSON_TEXT.timeline.outsideUs.map((entry) => (
@@ -409,7 +409,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
         {sectors.map((s) => (
           <div key={s.name} className="glass-panel-row p-4">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="font-semibold text-foreground">{s.name}</h4>
+              <h4 className="type-block-title">{s.name}</h4>
               <span className={`text-xs font-bold ${s.color}`}>{s.urgency}</span>
             </div>
             <p className="text-sm text-muted-foreground">{s.reason}</p>

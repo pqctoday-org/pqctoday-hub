@@ -220,7 +220,7 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
           aria-label="Accepted in-memory sample record"
           className="rounded border border-success/40 p-3 space-y-2"
         >
-          <h3 className="font-semibold">Accepted in-memory sample record</h3>
+          <h3 className="type-block-title">Accepted in-memory sample record</h3>
           <pre className="text-xs whitespace-pre-wrap break-all">
             {JSON.stringify(accepted.record, null, 2)}
           </pre>

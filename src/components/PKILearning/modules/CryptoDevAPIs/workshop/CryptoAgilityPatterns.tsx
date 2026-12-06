@@ -37,7 +37,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
       <div className="glass-panel p-4 border-l-4 border-primary">
         <div className="flex items-center gap-2 mb-2">
           <Shuffle size={18} className="text-primary" />
-          <h3 className="font-bold text-foreground">Crypto Agility Patterns</h3>
+          <h3 className="type-block-title">Crypto Agility Patterns</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Five software design patterns for building algorithm-agile systems that keep algorithm
@@ -157,7 +157,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
 
       {/* Summary table */}
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-3">Pattern Selection Guide</h3>
+        <h3 className="type-block-title mb-3">Pattern Selection Guide</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>

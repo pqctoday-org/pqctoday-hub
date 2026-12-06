@@ -33,7 +33,7 @@ export const TeamAllocationEditor: React.FC<{
   return (
     <section aria-label="Staffing allocation" className="space-y-4">
       <div className="glass-panel p-4 space-y-2">
-        <h3 className="font-semibold">Fictional staffing allocation</h3>
+        <h3 className="type-block-title">Fictional staffing allocation</h3>
         {assessment.status === 'ready' ? (
           <div aria-live="polite">
             <p>

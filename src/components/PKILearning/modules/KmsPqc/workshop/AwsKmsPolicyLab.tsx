@@ -185,7 +185,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
               <div className="bg-success/10 border border-success/30 p-4 rounded-lg flex gap-3 text-foreground">
                 <ShieldCheck size={28} className="shrink-0 text-success" />
                 <div>
-                  <h4 className="font-bold text-md mb-1">Sample constraints satisfied</h4>
+                  <h4 className="type-block-title mb-1">Sample constraints satisfied</h4>
                   <p className="text-sm opacity-90">
                     All CreateKey Allow paths in this supported sample fragment require the selected
                     ML-DSA signing-key conditions. This does not establish effective account
@@ -198,7 +198,9 @@ export const AwsKmsPolicyLab: React.FC = () => {
               <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg flex gap-3 text-status-error">
                 <ShieldAlert size={28} className="shrink-0" />
                 <div className="w-full">
-                  <h4 className="font-bold text-md mb-1">Incomplete sample check</h4>
+                  <h4 className="type-block-title text-status-error mb-1">
+                    Incomplete sample check
+                  </h4>
                   <p className="text-sm opacity-90">
                     {validation.errorMessage ?? 'The policy does not meet the task yet.'}
                   </p>
@@ -210,7 +212,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
       </div>
 
       <section aria-labelledby={id} className="glass-panel space-y-3 p-4 text-sm">
-        <h3 id={id} className="font-semibold">
+        <h3 id={id} className="type-block-title">
           Try a sample CreateKey request
         </h3>
         <p className="text-muted-foreground">
@@ -256,7 +258,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
       </section>
 
       <div className="glass-panel p-5 space-y-2 text-sm text-muted-foreground">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Info size={16} /> What a policy cannot do: require post-quantum TLS
         </h3>
         <p>

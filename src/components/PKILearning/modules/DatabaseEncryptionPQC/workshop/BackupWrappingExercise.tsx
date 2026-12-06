@@ -135,7 +135,7 @@ export function BackupWrappingExercise() {
 
   return (
     <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h3 id={id} className="font-semibold text-foreground">
+      <h3 id={id} className="type-block-title">
         Rotate a wrapping key and restore a backup
       </h3>
       <p className="text-sm text-muted-foreground">

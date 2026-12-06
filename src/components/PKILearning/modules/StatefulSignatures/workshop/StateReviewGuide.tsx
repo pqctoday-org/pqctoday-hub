@@ -4,7 +4,7 @@ export const StateReviewGuide = () => (
     aria-label="Reviewing state protection"
     className="rounded-lg border border-border p-4 space-y-3 text-sm"
   >
-    <h3 className="font-bold">How does an engineer check that a leaf cannot be reused?</h3>
+    <h3 className="type-block-title">How does an engineer check that a leaf cannot be reused?</h3>
     <p>
       A leaf represents a one-time signing key. After using leaf 42, the signer must remember not to
       use it again—even after a crash. Skipping a leaf wastes capacity; reusing it breaks the

@@ -19,7 +19,7 @@ export function GpuFitExample() {
       aria-label="Measured GPU workload comparison"
       className="rounded-lg border border-border p-4 space-y-3"
     >
-      <h4 className="font-semibold">Test the workload, not a universal GPU verdict</h4>
+      <h4 className="type-block-title">Test the workload, not a universal GPU verdict</h4>
       <p className="text-sm">{GPU_BATCH.note}</p>
       <FilterDropdown
         label="Measured key-generation batch"
@@ -67,9 +67,9 @@ export function KernelFitExamples() {
       aria-label="Kernel support, decomposition and representation"
       className="rounded-lg border border-border p-4 space-y-3 text-sm"
     >
-      <h4 className="font-semibold">Three different reasons an offload can fail</h4>
+      <h4 className="type-block-title">Three different reasons an offload can fail</h4>
       <div>
-        <h5 className="font-semibold">1. Unsupported software path</h5>
+        <h5 className="type-block-title">1. Unsupported software path</h5>
         <p>
           NXP documents a TensorFlow Lite Micro model-allocation failure when an example’s operator
           resolver omits a required operator. That is a missing registration in that software
@@ -87,7 +87,7 @@ export function KernelFitExamples() {
         </a>
       </div>
       <div>
-        <h5 className="font-semibold">2. A correct partition can still be inefficient</h5>
+        <h5 className="type-block-title">2. A correct partition can still be inefficient</h5>
         <p>
           Splitting a wide product into nine byte-pair products also adds reconstruction and data
           movement; extra operations do not establish a speed-up or a slowdown without the selected
@@ -98,7 +98,7 @@ export function KernelFitExamples() {
         </p>
       </div>
       <div>
-        <h5 className="font-semibold">
+        <h5 className="type-block-title">
           3. A restricted representation can be impossible; decomposition can preserve it
         </h5>
         <p>

@@ -579,7 +579,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           </div>
 
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 mt-2">
-            <h4 className="font-bold text-foreground mb-2">Cross-Module References</h4>
+            <h4 className="type-block-title mb-2">Cross-Module References</h4>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>
                 •{' '}

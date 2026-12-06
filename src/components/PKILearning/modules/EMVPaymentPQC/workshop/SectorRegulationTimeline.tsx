@@ -60,7 +60,7 @@ export const SectorRegulationTimeline = () => {
         {shown.map((b) => (
           <li key={b.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="font-semibold">{b.label}</h4>
+              <h4 className="type-block-title">{b.label}</h4>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {b.jurisdiction}
               </span>
@@ -77,7 +77,7 @@ export const SectorRegulationTimeline = () => {
       </ol>
 
       <section className="glass-panel p-6">
-        <h4 className="font-semibold">Published since, not yet in this catalogue</h4>
+        <h4 className="type-block-title">Published since, not yet in this catalogue</h4>
         <p className="mt-1 text-sm text-muted-foreground">
           EPC 342-08 v16.0.1 (June 2026) points at these. They are named here rather than
           summarised, because this module cites nothing it has not read.

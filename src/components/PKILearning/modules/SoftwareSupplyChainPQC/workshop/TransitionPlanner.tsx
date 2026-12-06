@@ -103,7 +103,7 @@ export const TransitionPlanner = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3" aria-live="polite">
-        <h4 className="font-semibold text-foreground">Raw sizes for this choice</h4>
+        <h4 className="type-block-title">Raw sizes for this choice</h4>
         <p className="text-sm text-muted-foreground">{o.summary}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -140,9 +140,7 @@ export const TransitionPlanner = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold text-foreground">
-          What the documents say about these choices
-        </h4>
+        <h4 className="type-block-title">What the documents say about these choices</h4>
         {[...v.claims, ...o.claims, ...a.claims]
           .filter((id, i, all) => all.indexOf(id) === i)
           .map((id) => (

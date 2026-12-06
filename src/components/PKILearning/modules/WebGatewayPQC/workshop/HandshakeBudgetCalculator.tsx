@@ -67,7 +67,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </div>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Certificate alternatives</h3>
+        <h3 className="type-block-title">Certificate alternatives</h3>
         <p className="text-xs text-muted-foreground" data-testid="handshake-mitigations-note">
           {HANDSHAKE_MITIGATIONS_NOTE}
         </p>
@@ -172,7 +172,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </a>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Transport and connection reuse</h3>
+        <h3 className="type-block-title">Transport and connection reuse</h3>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -192,7 +192,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </p>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Resumption and MTC: different comparison boundaries</h3>
+        <h3 className="type-block-title">Resumption and MTC: different comparison boundaries</h3>
         <p className="text-sm">
           The selected capture has {result.authenticationComponentBytes.toLocaleString()} B of
           Certificate plus CertificateVerify. Removing just those leaves{' '}

@@ -30,7 +30,7 @@ function ArchiveRenewalPractice() {
   return (
     <section className="glass-panel space-y-4 p-4 sm:p-6" aria-labelledby="archive-renewal">
       <div className="space-y-2">
-        <h4 id="archive-renewal" className="font-semibold">
+        <h4 id="archive-renewal" className="type-block-title">
           Choose an archive renewal plan
         </h4>
         <p className="text-sm text-muted-foreground">
@@ -217,7 +217,7 @@ export const SignatureLongevityCalculator = () => {
       <ArchiveRenewalPractice />
 
       <section className="space-y-3">
-        <h4 className="font-semibold">Stages inside a {horizon}-year window</h4>
+        <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
         <p className="text-xs text-muted-foreground">
           The stage windows are this module&apos;s illustrative ranges, not dates for your algorithm
           or your certificates.
@@ -225,7 +225,7 @@ export const SignatureLongevityCalculator = () => {
         {inScope.map((s) => (
           <div key={s.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h5 className="font-medium">{s.label}</h5>
+              <h5 className="type-block-title">{s.label}</h5>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {s.horizon}
               </span>

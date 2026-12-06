@@ -97,9 +97,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
         requirements. A PQC-name match is not compliance; an unknown name is not N/A or safe.
       </aside>
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="font-semibold text-foreground">
-          Illustrative CRQC assumed year: {crqcYear}
-        </h3>
+        <h3 className="type-block-title">Illustrative CRQC assumed year: {crqcYear}</h3>
         <input
           type="range"
           min={2028}

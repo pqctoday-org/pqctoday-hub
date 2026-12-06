@@ -491,7 +491,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           server operator would like.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
-          <h4 className="font-semibold text-foreground">Where the research is</h4>
+          <h4 className="type-block-title">Where the research is</h4>
           <p className="mt-1 text-sm text-muted-foreground">
             This is one of the better-served areas in the literature, which is why the section can
             be grounded rather than speculative.

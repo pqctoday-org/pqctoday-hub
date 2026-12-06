@@ -160,7 +160,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
           <div className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h4 className="font-semibold text-foreground">{phaseStep.label}</h4>
+                <h4 className="type-block-title">{phaseStep.label}</h4>
                 <span className="text-xs text-muted-foreground">Actor: {phaseStep.actor}</span>
               </div>
               {phaseStep.quantumVulnerable ? (
@@ -234,7 +234,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
           <div className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h4 className="font-semibold text-foreground">{authSpec.fullName}</h4>
+                <h4 className="type-block-title">{authSpec.fullName}</h4>
                 <span className="text-xs text-muted-foreground">
                   {authSpec.algorithm} &middot; {authSpec.prevalence}
                 </span>
@@ -356,7 +356,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
         {/* Description + FIPS status */}
         <div className="glass-panel p-4">
-          <h4 className="font-semibold text-foreground mb-1">{chainComparison.label}</h4>
+          <h4 className="type-block-title mb-1">{chainComparison.label}</h4>
           <p className="text-sm text-muted-foreground mb-2">{chainComparison.description}</p>
           <span className="text-xs text-muted-foreground">
             FIPS Status: {chainComparison.fipsStatus}
@@ -469,7 +469,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
         {/* Measured and reported card-side findings */}
         <div className="glass-panel p-4 space-y-3">
-          <h4 className="font-semibold text-foreground">What has been measured on real cards</h4>
+          <h4 className="type-block-title">What has been measured on real cards</h4>
           <p className="text-xs text-muted-foreground">
             The Card and Terminal columns above are size-based judgements, not measured limits. The
             card-side findings below come from other people&rsquo;s work and are reported with their

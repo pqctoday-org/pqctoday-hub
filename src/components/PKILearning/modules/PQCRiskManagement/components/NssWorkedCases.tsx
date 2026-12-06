@@ -52,7 +52,7 @@ function WorkedCase({ example }: { example: (typeof NSS_WORKED_CASES)[number] })
   const result = evaluateNssRequirement(example.id, selection)
   return (
     <section aria-label={example.title} className="glass-panel min-w-0 p-4 space-y-3">
-      <h4 className="font-semibold">{example.title}</h4>
+      <h4 className="type-block-title">{example.title}</h4>
       <p className="text-sm">
         Declared scope: US national security system (NSS). Operation: {example.initial.operation}.
         Selected requirement: {example.requirement}.
@@ -111,7 +111,7 @@ function WorkedCase({ example }: { example: (typeof NSS_WORKED_CASES)[number] })
 export function NssWorkedCases() {
   return (
     <section aria-label="Named NSS algorithm worked cases" className="space-y-3">
-      <h3 className="font-semibold">Two fictional US NSS worked cases</h3>
+      <h3 className="type-block-title">Two fictional US NSS worked cases</h3>
       <p className="text-sm text-muted-foreground">
         Compare explicit algorithm requirements by operation, parameter set and composition. Change
         a parameter to see a mismatch or remove it to see the missing input. These two cases are not

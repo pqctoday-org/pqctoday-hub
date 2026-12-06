@@ -74,7 +74,7 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
           return (
             <div key={item.title} className={`glass-panel p-6 border-l-4 ${borderClass} space-y-3`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-semibold text-foreground">{item.title}</h4>
+                <h4 className="type-block-title">{item.title}</h4>
                 <div className="flex items-center gap-2 text-xs">
                   <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
                     {item.industry}

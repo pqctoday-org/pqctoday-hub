@@ -122,7 +122,7 @@ const CloudKeyExchange: React.FC = () => (
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">AWS KMS</h4>
+      <h4 className="type-block-title">AWS KMS</h4>
       <p className="text-sm text-muted-foreground">
         AWS KMS offers ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) and ML-KEM
         key-establishment keys (ML_KEM_512, ML_KEM_768, ML_KEM_1024). AWS added ML-KEM keys to AWS
@@ -193,7 +193,7 @@ const CloudKeyExchange: React.FC = () => (
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">Google Cloud KMS</h4>
+      <h4 className="type-block-title">Google Cloud KMS</h4>
       <p className="text-sm text-muted-foreground">
         Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.
         The quantum-safe HPKE methods are a separate set of import methods in Preview. The RSA
@@ -230,7 +230,7 @@ const CloudKeyExchange: React.FC = () => (
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">Azure Key Vault and Managed HSM</h4>
+      <h4 className="type-block-title">Azure Key Vault and Managed HSM</h4>
       <p className="text-sm text-muted-foreground">
         Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key
         exchange key of 2048, 3072 or 4096 bits. Azure Managed HSM BYOK uses an RSA-HSM key exchange
@@ -945,7 +945,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             },
           ].map((m) => (
             <div key={m.model} className="p-4 rounded-lg bg-muted/50 border border-border">
-              <h4 className="font-semibold text-foreground">{m.model}</h4>
+              <h4 className="type-block-title">{m.model}</h4>
               <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
                 Root of trust
               </p>
@@ -959,7 +959,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           className="p-4 rounded-lg bg-muted/50 border border-border space-y-2"
           data-testid="key-release-attested"
         >
-          <h4 className="font-semibold text-foreground">Key release to an attested workload</h4>
+          <h4 className="type-block-title">Key release to an attested workload</h4>
           <p className="text-sm text-muted-foreground">
             A key service can also decide when a key is used: only after the workload shows what it
             is running. Two documented examples. Azure Key Vault Secure Key Release (Managed HSM and

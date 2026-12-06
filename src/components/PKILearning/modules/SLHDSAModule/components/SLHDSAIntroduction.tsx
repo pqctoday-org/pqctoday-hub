@@ -83,9 +83,7 @@ const Step1Overview: React.FC = () => (
         recommendation to add an LMS/XMSS-style per-signature counter to SLH-DSA.
       </p>
       <div className="rounded-lg border border-border p-4 space-y-2 text-xs text-muted-foreground">
-        <h3 className="font-semibold text-foreground">
-          Practical example: organizational controls
-        </h3>
+        <h3 className="type-block-title">Practical example: organizational controls</h3>
         <ul className="list-disc pl-5 space-y-1">
           <li>Set a maximum signing-key lifetime and rotate keys on schedule.</li>
           <li>Record where each key is deployed, including copies and backups.</li>
@@ -187,7 +185,7 @@ const Step2Internals: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center shrink-0">
           1
         </span>
-        <h3 className="font-bold text-foreground">WOTS+ — Winternitz One-Time Signature (§5)</h3>
+        <h3 className="type-block-title">WOTS+ — Winternitz One-Time Signature (§5)</h3>
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">
         WOTS+ signs a single <em>n</em>-byte hash value by representing it as a sequence of base-
@@ -225,7 +223,7 @@ const Step2Internals: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center shrink-0">
           2
         </span>
-        <h3 className="font-bold text-foreground">FORS — Forest of Random Subsets (§8)</h3>
+        <h3 className="type-block-title">FORS — Forest of Random Subsets (§8)</h3>
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">
         FORS is a <em>few-time</em> signature scheme. It holds <em>k</em> binary trees each of
@@ -258,7 +256,7 @@ const Step2Internals: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center shrink-0">
           3
         </span>
-        <h3 className="font-bold text-foreground">HT — Hypertree (§7)</h3>
+        <h3 className="type-block-title">HT — Hypertree (§7)</h3>
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">
         The hypertree is a <em>d</em>-layer stack of XMSS trees, each of height <em>h/d</em>. Each
@@ -299,7 +297,7 @@ const Step2Internals: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 space-y-3">
-      <h3 className="font-bold text-foreground">What&apos;s Inside a Signature?</h3>
+      <h3 className="type-block-title">What&apos;s Inside a Signature?</h3>
       <p className="text-xs text-muted-foreground leading-relaxed">
         A SHA2-128s signature (7,856 B) contains: randomness R (16 B) + FORS signature (k × (a+1) ×
         n B) + HT signature (d × WOTS+_sig + auth_path per layer). The dominant cost is the FORS
@@ -439,7 +437,7 @@ const Step3Parameters: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 space-y-4">
-      <h3 className="font-bold text-foreground">SHA-2 vs SHAKE — Which to Choose?</h3>
+      <h3 className="type-block-title">SHA-2 vs SHAKE — Which to Choose?</h3>
       <div className="grid sm:grid-cols-2 gap-4 text-sm">
         <div className="bg-muted/40 rounded-lg p-4 space-y-2">
           <div className="font-semibold text-foreground">SHA-2 variants (SHA2-*)</div>
@@ -464,7 +462,7 @@ const Step3Parameters: React.FC = () => (
     </section>
 
     <section className="glass-panel p-6 space-y-3">
-      <h3 className="font-bold text-foreground">Choosing -s vs -f for Your Use Case</h3>
+      <h3 className="type-block-title">Choosing -s vs -f for Your Use Case</h3>
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
         {[
           {
@@ -592,7 +590,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <strong>Hedged:</strong> signing adds fresh randomness, so repeating the operation
           normally produces a different signature. Both signatures should still verify.
         </p>
-        <h3 className="font-semibold text-foreground">What should you learn from the test?</h3>
+        <h3 className="type-block-title">What should you learn from the test?</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
           Sign the same inputs twice and compare the results. Identical signatures are expected in
           deterministic mode; different signatures are normally expected in hedged mode.
@@ -799,7 +797,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 
     <ReaderSubsection subsectionId="advanced-5">
       <section className="glass-panel p-6 space-y-3">
-        <h3 className="font-bold text-foreground">Further Reading</h3>
+        <h3 className="type-block-title">Further Reading</h3>
         <div className="space-y-2">
           {[
             {

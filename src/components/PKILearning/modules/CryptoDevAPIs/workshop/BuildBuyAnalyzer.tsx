@@ -77,7 +77,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
     <div className="space-y-6">
       {/* Strategy Cards */}
       <div>
-        <h3 className="font-bold text-foreground mb-3">Sourcing Strategies</h3>
+        <h3 className="type-block-title mb-3">Sourcing Strategies</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {SOURCING_STRATEGIES.map((s) => {
             const colors = STRATEGY_COLORS[s.id]
@@ -169,9 +169,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
       </div>
 
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold text-foreground">
-          Fictional candidate assumptions and worked costs
-        </h3>
+        <h3 className="type-block-title">Fictional candidate assumptions and worked costs</h3>
         <p className="text-sm text-muted-foreground">
           These editable facts describe fictional candidates, not properties inferred from a
           sourcing category or proof about a real product. A selected mandatory requirement must be
@@ -284,7 +282,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
 
       {/* Scoring Wizard */}
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-4">Decision Wizard</h3>
+        <h3 className="type-block-title mb-4">Decision Wizard</h3>
         <div className="space-y-4">
           {WIZARD_QUESTIONS.map((q) => (
             <div key={q.id} className="border border-border rounded-lg p-3">
@@ -425,7 +423,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
 
       {/* Case Studies */}
       <div>
-        <h3 className="font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <BookOpen size={18} className="text-primary" /> Named examples and fictional scenarios
         </h3>
         <p className="text-xs text-muted-foreground mb-3">

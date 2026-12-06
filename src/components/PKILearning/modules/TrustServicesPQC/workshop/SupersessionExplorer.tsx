@@ -55,7 +55,7 @@ export const SupersessionExplorer = () => {
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="glass-panel p-5 border border-border opacity-80">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Superseded</p>
-          <h4 className="mt-1 font-semibold">{pair.older.label}</h4>
+          <h4 className="type-block-title mt-1">{pair.older.label}</h4>
           <p className="text-xs text-muted-foreground">{pair.older.date}</p>
           <p className="mt-3 text-sm text-muted-foreground">{pair.older.algorithms}</p>
           <p className="mt-3 inline-flex items-center gap-1 text-xs text-status-warning">
@@ -65,7 +65,7 @@ export const SupersessionExplorer = () => {
 
         <section className="glass-panel p-5 border border-primary/30 bg-primary/5">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Current</p>
-          <h4 className="mt-1 font-semibold">{pair.newer.label}</h4>
+          <h4 className="type-block-title mt-1">{pair.newer.label}</h4>
           <p className="text-xs text-muted-foreground">{pair.newer.date}</p>
           <p className="mt-3 text-sm text-foreground">{pair.newer.algorithms}</p>
           {pair.newer.libraryRef && (

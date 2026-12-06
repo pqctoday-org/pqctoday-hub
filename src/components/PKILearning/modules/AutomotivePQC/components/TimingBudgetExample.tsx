@@ -13,7 +13,7 @@ export function TimingBudgetExample() {
   const total = valid ? primitive.verificationTimeMs + other : null
   return (
     <section className="glass-panel p-4 space-y-3" aria-label="Worked verification budget">
-      <h3 className="font-bold">Worked verification budget</h3>
+      <h3 className="type-block-title">Worked verification budget</h3>
       <p>{AUTOMOTIVE_TIMING_BASIS}</p>
       <p>
         ML-DSA-44 verification input: {primitive.verificationTimeMs} ms. Existing braking example
