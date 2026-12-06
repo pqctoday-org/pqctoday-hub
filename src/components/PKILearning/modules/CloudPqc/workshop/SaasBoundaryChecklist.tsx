@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, ShieldAlert, ClipboardCheck, Info } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ShieldAlert, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useModuleStore } from '@/store/useModuleStore'
 import { SAAS_CHECKLIST_ITEMS } from '../data/cloudPqcData'
@@ -54,15 +54,6 @@ export const SaasBoundaryChecklist: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Evidence-Scoping Checklist:</strong> Practice triaging a fictional
-          SaaS vendor and multi-account cloud estate. Every item starts as <strong>Unknown</strong>{' '}
-          — unanswered fields are never treated as low exposure.
-        </span>
-      </div>
-
       {/* Verdict Banner */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">

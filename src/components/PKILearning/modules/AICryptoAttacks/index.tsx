@@ -18,6 +18,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Inspect a Hub-made sample repository with EXAMPLE_FAKE_ placeholders, run pattern rules, see which leaks evade simple regexes, and apply defensive remediations.',
     icon: Search,
+    frame: {
+      shows:
+        'Why simple pattern rules catch a token in a config file and a Bearer header in an application log but miss secrets in git history, a crash dump and a CI configuration, and which control closes each gap.',
+      limits:
+        'The repository is a small made-up sample with EXAMPLE_FAKE_ placeholders, and the "scan" is a fixed flag per file, not a run of a real secret scanner. Applying a control only marks it done in the page.',
+      withYourTools:
+        'Run your secret scanner over one repository with its full git history, and note which hits come only from old commits, logs or build output rather than the current files.',
+    },
   },
   {
     id: 'key-policy-review',
@@ -25,6 +33,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Audit PKCS #11 v3.2 templates and cloud Managed HSM policies for wrap-export and IAM-separation gaps without generating API call sequences or exporting keys.',
     icon: KeyRound,
+    frame: {
+      shows:
+        'How to read PKCS #11 v3.2 key attributes and cloud Managed HSM policies for settings that let a compromised session export, wrap or change a key, using four sample templates.',
+      limits:
+        'It checks static policy attributes and IAM separation only. It makes no PKCS #11 calls, never exports a key, and treats AI-automated API search as hypothesised, unlike classical model checking such as Tookan.',
+      withYourTools:
+        "Dump the attributes of one production key with your HSM's PKCS #11 tool (for example pkcs11-tool --list-objects --login) and check sensitive, extractable and wrap-with-trusted against the template you expect.",
+    },
   },
   {
     id: 'trace-learning',
@@ -32,6 +48,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Vary synthetic clock jitter, masking order, and trace count on in-page generated waves to see why physical access and attack-based evaluation matter.',
     icon: Activity,
+    frame: {
+      shows:
+        'How clock jitter, masking order and trace count move a fixed-window template score and a shift-tolerant score on made-up waveforms, while real trace capture still needs physical or co-located access.',
+      limits:
+        'Every curve is generated in the page from synthetic Gaussian pulses and pseudorandom noise. There is no real device trace, no ChipWhisperer or STM32 setting and no trained model, so the percentages are illustrative only.',
+      withYourTools:
+        'Ask your device vendor or lab for its side-channel evaluation report, and check which masking order, trace counts and attack types it covers.',
+    },
   },
   {
     id: 'claim-sorter',
@@ -39,6 +63,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Classify 17 statements about AI and cryptography into demonstrated, reported, or hypothesised and full, reduced, conceptual or synthesis scope, revealing the primary source and rubric.',
     icon: ListChecks,
+    frame: {
+      shows:
+        'How to rate 17 statements about AI and cryptography by evidence maturity (demonstrated, reported, hypothesised) and by target scope (full, reduced, conceptual, synthesis), then check each against its primary source.',
+      limits:
+        "The expected answers follow this lesson's own rubric as of 5 December 2026. Newer papers can change a rating, and a correct answer here is not a judgement on the underlying research.",
+      withYourTools:
+        'Take one vendor or press claim about AI breaking cryptography, find the primary paper, and write down whether it attacks the full parameter set or a reduced variant.',
+    },
   },
   {
     id: 'defence-planner',
@@ -46,6 +78,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Select controls per layer for a wallet backend, cloud KMS app, or embedded firmware signer and inspect residual risk boundaries.',
     icon: Shield,
+    frame: {
+      shows:
+        'How layered controls reduce the AI-era risks of three sample systems (a wallet signing backend, a cloud KMS service and an embedded firmware signer) and which residual risks each choice leaves.',
+      limits:
+        'The systems, the priority controls and the residual-risk text are a fixed teaching sample. The coverage count shows which priority controls you selected, not how well they work in your environment.',
+      withYourTools:
+        'List the controls you already run for one of your systems against the layers shown, and write down the residual risk you would accept for each gap.',
+    },
   },
 ]
 

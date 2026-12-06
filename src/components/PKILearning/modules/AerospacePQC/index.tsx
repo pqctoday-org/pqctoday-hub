@@ -19,6 +19,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Evaluate PQC signature and key exchange overhead against avionics communication protocol message limits — ACARS, CPDLC, ADS-B, ARINC 429/664, MIL-STD-1553, and Link 16.',
     icon: Radio,
+    frame: {
+      shows:
+        'How many message blocks an ML-DSA-65, ML-DSA-44 or LMS signature, or an ML-KEM-768 ciphertext, would need on each of seven avionics links: ACARS, CPDLC, ADS-B, ARINC 429, ARINC 664 (AFDX), MIL-STD-1553 and Link 16.',
+      limits:
+        'Payload limits and the fits, marginal or infeasible verdicts are fixed teaching figures per protocol, and the block counts are lower bounds from signature bytes alone, without message content or framing. It does not model channel occupancy or any real avionics stack.',
+      withYourTools:
+        'Take one data link you operate, find its maximum message size in the protocol specification or ICD, and divide a 3,309 byte ML-DSA-65 signature by it.',
+    },
   },
   {
     id: 'satellite-link-budget',
@@ -26,6 +34,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Configure satellite mission profiles across LEO, MEO, GEO, and HEO orbits. Calculate PQC bandwidth overhead, handshake latency, and SEU-adjusted key refresh intervals.',
     icon: Satellite,
+    frame: {
+      shows:
+        'For one orbit, data rate and solar-activity setting, how a classical X25519 handshake compares with an ML-KEM-768 one in bytes and latency, with a key-refresh bound driven by radiation upsets and live checks on real ML-DSA-87 and ML-KEM-768 code.',
+      limits:
+        'The handshake is a simplified three-round model, not a specific protocol, and orbit and radiation figures are sample values. The refresh interval is an illustrative upper bound from a linear upset model, not a flight key-rotation rule. Real ML-DSA-87 and ML-KEM-768 code runs only in the live check panel, not in the link model.',
+      withYourTools:
+        "Put your link's round-trip time and data rate into the handshake sums, then ask your radiation-hardened processor vendor whether its parts have a documented ML-KEM implementation.",
+    },
   },
   {
     id: 'certification-impact-analyzer',
@@ -33,6 +49,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Estimate DO-178C recertification cost, timeline, and MC/DC test case explosion for adding PQC to avionics systems at each Design Assurance Level.',
     icon: ShieldCheck,
+    frame: {
+      shows:
+        "For each of several avionics systems, the sample cost and schedule ranges for recertifying with PQC by retrofit (STC) versus a clean-sheet design, and a point estimate of added test cases at the system's design assurance level.",
+      limits:
+        'Costs and durations are authored planning ranges, MC/DC growth percentages are fixed sample figures, and the added test cases assume a fixed 15,000-line library. They are not quotes or authority guidance, and real figures depend on the system, the authority and the library.',
+      withYourTools:
+        'Ask your certification or DER contact for the change-impact analysis of one real PQC library addition, and compare their test-case estimate with this sample.',
+    },
   },
   {
     id: 'fleet-interoperability-matrix',
@@ -40,6 +64,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a mixed-generation fleet and visualize PQC data link interoperability — native, gateway-mediated, or legacy unprotected.',
     icon: Plane,
+    frame: {
+      shows:
+        'A mixed-generation fleet of real aircraft types, their declared upgrade category (native, retrofit or gateway-only), and a pair-by-pair matrix of which links could be protected end to end.',
+      limits:
+        'Upgrade categories, fleet sizes and the adoption slider are sample planning assumptions, and the pair labels are not tested interoperability. A real link depends on both endpoints, the protocol and fallback behaviour.',
+      withYourTools:
+        'List your own fleet by airframe and avionics bus, mark which units can take new software, and write down which pairs would talk to each other if only half were upgraded.',
+    },
   },
   {
     id: 'export-control-classifier',
@@ -47,6 +79,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Classify PQC-equipped aerospace products under ITAR, EAR, and Wassenaar regimes for different export destinations.',
     icon: Scale,
+    frame: {
+      shows:
+        'How a hypothetical PQC-equipped aerospace product could be classified under ITAR or EAR, and how the likely licence outcome changes across destinations such as the AUKUS partners, India or an embargoed country.',
+      limits:
+        'Every product is hypothetical and every classification is a candidate, not a determination. The destination rules are a simplified summary of cited regulations, not legal advice. A real product needs its own jurisdiction and classification determination.',
+      withYourTools:
+        'Ask your export compliance office for the written classification of one of your products with and without its PQC firmware, and compare it with this sample.',
+    },
   },
   {
     id: 'mission-crypto-lifecycle',
@@ -54,6 +94,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a multi-decade crypto lifecycle plan from design through decommission for aircraft, satellites, and UAVs.',
     icon: Rocket,
+    frame: {
+      shows:
+        "For one platform class, a design-to-decommission crypto timeline that sets the mission's years of operation against an assumed CRQC year and shows how many years overlap.",
+      limits:
+        'The CRQC year, the three-year design lead and the service lives are example figures, not forecasts or deadlines. It compares dates only and does not assess the cryptography a platform actually carries.',
+      withYourTools:
+        'Write down the launch or delivery year, service life and confidentiality lifetime of one of your platforms, then pick your own CRQC assumption and check which of its key types outlive it.',
+    },
   },
 ]
 
