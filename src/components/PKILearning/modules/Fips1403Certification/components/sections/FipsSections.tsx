@@ -434,7 +434,7 @@ export const FipsRequirementAreas = () => (
       which is paid. The tables themselves are public, so we read four of them.
     </p>
 
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-xs">
         <caption className="mb-2 text-left text-xs text-muted-foreground">
           Security Levels tables (Table 1) of four published Security Policies, read{' '}
@@ -1293,7 +1293,7 @@ const VerifiedCertTable = ({ hub }: { hub: HubState }) => {
     hub.kind === 'ready' ? (hub.details.get(cert) ?? null) : null
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-xs">
           <caption className="mb-2 text-left text-xs text-muted-foreground">
             PQC approvals verified on each certificate page, {FIPS_AS_OF_LABEL}. Level, status,
