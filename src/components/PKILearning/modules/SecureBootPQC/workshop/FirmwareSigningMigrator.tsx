@@ -1502,7 +1502,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               >
                 {isProcessing ? (
                   <>
-                    <Key size={14} className="animate-pulse mr-1.5" />
+                    <Key size={14} className=" mr-1.5" />
                     Generating…
                   </>
                 ) : (
@@ -1636,7 +1636,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 >
                   {isProcessing ? (
                     <>
-                      <FileCode size={14} className="animate-pulse mr-1.5" />
+                      <FileCode size={14} className=" mr-1.5" />
                       Signing…
                     </>
                   ) : (
@@ -1898,7 +1898,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               >
                 {isProcessing ? (
                   <>
-                    <CheckCircle size={14} className="animate-pulse mr-1.5" />
+                    <CheckCircle size={14} className=" mr-1.5" />
                     Verifying…
                   </>
                 ) : (
