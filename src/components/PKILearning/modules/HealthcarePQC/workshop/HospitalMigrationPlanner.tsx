@@ -267,7 +267,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
               return (
                 <div
                   key={layer.id}
-                  className={`glass-panel p-4 border-l-4 ${
+                  className={`glass-panel-row p-4 border-l-4 ${
                     priorityLevel === 'critical'
                       ? 'border-l-destructive'
                       : priorityLevel === 'high'
