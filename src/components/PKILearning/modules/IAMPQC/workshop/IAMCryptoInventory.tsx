@@ -102,7 +102,7 @@ export const IAMCryptoInventory: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">IAM Crypto Inventory</h3>
+        <h3 className="type-section-title mb-2">IAM Crypto Inventory</h3>
         <p className="text-sm text-muted-foreground">
           Review the cryptographic exposure of each IAM component. Sort by quantum risk or migration
           priority to identify where to focus your PQC migration effort.
@@ -113,7 +113,7 @@ export const IAMCryptoInventory: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-4">
           <Shield size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Risk Summary — 8 IAM Components</h4>
+          <h4 className="type-block-title">Risk Summary — 8 IAM Components</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(['critical', 'high', 'medium', 'low'] as HNDLRisk[]).map((risk) => {
@@ -259,7 +259,7 @@ export const IAMCryptoInventory: React.FC = () => {
       <div className="glass-panel p-5 border-status-error/20">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-error" aria-hidden="true" />
-          <h4 className="text-sm font-bold text-foreground">Immediate Migration Actions</h4>
+          <h4 className="type-block-title">Immediate Migration Actions</h4>
         </div>
         <div className="space-y-2">
           {IAM_COMPONENTS.filter((c) => c.migrationPriority === 'immediate').map((c) => (

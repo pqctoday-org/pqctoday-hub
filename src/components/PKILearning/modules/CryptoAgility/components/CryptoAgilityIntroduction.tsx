@@ -25,7 +25,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Repeat size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What is Crypto Agility?</h2>
+          <h2 className="type-section-title">What is Crypto Agility?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -83,7 +83,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Architecture Patterns</h2>
+          <h2 className="type-section-title">Architecture Patterns</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -175,7 +175,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CBOM: Cryptographic Bill of Materials</h2>
+          <h2 className="type-section-title">CBOM: Cryptographic Bill of Materials</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -216,7 +216,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Route size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">7-Phase Migration Framework</h2>
+          <h2 className="type-section-title">7-Phase Migration Framework</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -256,7 +256,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Industry Case Studies</h2>
+          <h2 className="type-section-title">Industry Case Studies</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

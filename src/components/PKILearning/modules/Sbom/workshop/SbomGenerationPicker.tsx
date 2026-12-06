@@ -163,7 +163,7 @@ export function SbomGenerationPicker() {
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <AlertTriangle size={14} className="text-status-warning shrink-0" />
-          <h4 className="text-sm font-semibold text-foreground">
+          <h4 className="type-block-title">
             Inspect each generator’s output against your requirements
           </h4>
         </div>

@@ -251,7 +251,7 @@ export const JWEEncryption: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
+        <h3 className="type-section-title mb-2">
           JWE Encryption with HPKE{' '}
           <span className="text-[10px] align-middle px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
             experimental · {HPKE_JWE_SPEC.suites}
@@ -293,7 +293,7 @@ export const JWEEncryption: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <Key size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">HPKE suite (&quot;alg&quot;)</h4>
+            <h4 className="type-block-title">HPKE suite (&quot;alg&quot;)</h4>
           </div>
           <div className="flex flex-wrap gap-2">
             {HPKE_JWE_ALGS.map((a) => (
@@ -320,7 +320,7 @@ export const JWEEncryption: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">KEM backend</h4>
+            <h4 className="type-block-title">KEM backend</h4>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -372,9 +372,7 @@ export const JWEEncryption: React.FC = () => {
 
       {/* JWE Format Explainer */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          JWE Compact Serialization (5 parts)
-        </h4>
+        <h4 className="type-block-title mb-3">JWE Compact Serialization (5 parts)</h4>
         <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
           <div className="flex flex-wrap gap-1 items-center text-xs font-mono">
             <span className="px-2 py-1 rounded bg-primary/10 text-primary">Header</span>
@@ -427,7 +425,7 @@ export const JWEEncryption: React.FC = () => {
 
       {/* Pipeline */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Encryption Pipeline</h4>
+        <h4 className="type-block-title mb-3">Encryption Pipeline</h4>
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
           {steps.map((step, idx) => (
             <React.Fragment key={step.id}>
@@ -497,7 +495,7 @@ export const JWEEncryption: React.FC = () => {
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-3">
             <Key size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">Recipient Key</h4>
+            <h4 className="type-block-title">Recipient Key</h4>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-[10px] font-bold text-primary mb-1">
@@ -520,7 +518,7 @@ export const JWEEncryption: React.FC = () => {
       {/* JWE Parts Display */}
       {result && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">JWE Token Parts</h4>
+          <h4 className="type-block-title mb-3">JWE Token Parts</h4>
           <div className="space-y-3">
             {[
               {
@@ -584,7 +582,7 @@ export const JWEEncryption: React.FC = () => {
         <div className="glass-panel p-4 border-success/20">
           <div className="flex items-center gap-2 mb-3">
             <Unlock size={16} className="text-success" />
-            <h4 className="text-sm font-bold text-foreground">Decrypted Payload</h4>
+            <h4 className="type-block-title">Decrypted Payload</h4>
             <Verdict word="Valid" detail="GCM tag verified" />
           </div>
           <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
@@ -612,9 +610,7 @@ export const JWEEncryption: React.FC = () => {
 
       {/* Published example */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">
-          Check against the draft&apos;s published example
-        </h4>
+        <h4 className="type-block-title mb-2">Check against the draft&apos;s published example</h4>
         <p className="text-xs text-muted-foreground mb-3">
           {HPKE_JWE_SPEC.suites} Appendix A publishes, for each algorithm, a private key and a JWE
           made by the draft authors with a different ML-KEM implementation. Decrypting it here shows

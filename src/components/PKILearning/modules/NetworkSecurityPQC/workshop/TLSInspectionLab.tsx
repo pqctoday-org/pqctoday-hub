@@ -155,7 +155,7 @@ export const TLSInspectionLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TLS Inspection Lab</h3>
+        <h3 className="type-section-title mb-2">TLS Inspection Lab</h3>
         <p className="text-sm text-muted-foreground">
           Simulate TLS intercept proxy behavior with PQC certificates. Toggle between pass-through
           and full inspection modes to see performance and compatibility impact.
@@ -164,7 +164,7 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Controls */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Lab Configuration</h4>
+        <h4 className="type-block-title mb-4">Lab Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-xs text-muted-foreground mb-2">Certificate Algorithm</div>
@@ -245,7 +245,7 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Metrics */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Size Metrics</h4>
+        <h4 className="type-block-title mb-4">Size Metrics</h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div
@@ -312,9 +312,7 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Inspection Feasibility Matrix */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Inspection Feasibility by Algorithm
-        </h4>
+        <h4 className="type-block-title mb-3">Inspection Feasibility by Algorithm</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>

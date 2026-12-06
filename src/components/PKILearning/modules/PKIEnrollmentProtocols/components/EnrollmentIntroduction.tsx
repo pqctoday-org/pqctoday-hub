@@ -16,7 +16,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <section id="enrollment-overview" data-section-id="enrollment-overview">
-        <h2 className="text-2xl font-bold text-foreground">PKI Enrollment Protocols</h2>
+        <h2 className="type-section-title">PKI Enrollment Protocols</h2>
         <p className="mt-3 text-muted-foreground">
           When an end-entity needs an X.509 certificate, it doesn't just hand a self-signed key to
           the CA — the request is wrapped in a structured <strong>enrollment protocol</strong>
@@ -30,9 +30,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div id="est-protocol" data-section-id="est-protocol" className="glass-panel p-4 space-y-2">
-          <h3 className="text-lg font-semibold text-foreground">
-            EST — RFC 7030 (&amp; SCEP / ACME)
-          </h3>
+          <h3 className="type-block-title">EST — RFC 7030 (&amp; SCEP / ACME)</h3>
           <p className="text-sm text-muted-foreground">
             <em>Enrollment over Secure Transport</em> — HTTPS-based, designed to be simple. Client
             POSTs a base64-encoded PKCS#10 CSR to{' '}
@@ -62,7 +60,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
         </div>
 
         <div id="cmp-protocol" data-section-id="cmp-protocol" className="glass-panel p-4 space-y-2">
-          <h3 className="text-lg font-semibold text-foreground">CMPv3 — RFC 9810 &amp; RFC 9483</h3>
+          <h3 className="type-block-title">CMPv3 — RFC 9810 &amp; RFC 9483</h3>
           <p className="text-sm text-muted-foreground">
             <em>Certificate Management Protocol</em> — richer state machine supporting initial
             request (<code>ir</code>), cert request (<code>cr</code>), key update (<code>kur</code>
@@ -110,7 +108,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       </section>
 
       <section id="pqc-enrollment" data-section-id="pqc-enrollment" className="space-y-3">
-        <h3 className="text-xl font-semibold text-foreground">Why this matters for PQC</h3>
+        <h3 className="type-block-title">Why this matters for PQC</h3>
         <p className="text-muted-foreground text-sm">
           PQC migration introduces three distinct enrollment mechanics across signing, KEM, and
           hybrid certificates:
@@ -151,7 +149,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       </section>
 
       <ReaderSection sectionId="workshop-tools" kind="end" bare className="space-y-2">
-        <h3 className="text-xl font-semibold text-foreground">Workshop tools</h3>
+        <h3 className="type-block-title">Workshop tools</h3>
         <p className="text-sm text-muted-foreground">
           The Workshop tab drives real cryptographic operations in your browser using OpenSSL 3.6
           WASM and our softHSM v3 (PKCS#11 v3.2). You'll:
@@ -173,7 +171,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       </ReaderSection>
 
       <ReaderSection sectionId="further-reading" kind="end" bare className="space-y-2">
-        <h3 className="text-xl font-semibold text-foreground">Further reading</h3>
+        <h3 className="type-block-title">Further reading</h3>
         <div className="flex flex-wrap gap-2">
           <a
             href="https://datatracker.ietf.org/doc/html/rfc7030"

@@ -106,7 +106,7 @@ export const TimingLeakInspector: React.FC = () => {
                 {active.standardRef}
               </span>
             </div>
-            <h3 className="text-base font-bold text-foreground">{active.title}</h3>
+            <h3 className="type-block-title">{active.title}</h3>
           </div>
 
           <Button

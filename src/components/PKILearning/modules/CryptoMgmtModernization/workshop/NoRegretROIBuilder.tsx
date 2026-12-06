@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useId, useMemo, useState } from 'react'
-import { ChevronDown, ExternalLink, Database, RotateCcw } from 'lucide-react'
+import { ExternalLink, Database, RotateCcw } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { CbomExportItem } from '../data/workshopTypes'
 import { roiCashflows } from './roiCashflows'
 
@@ -38,42 +39,30 @@ const MathModel: React.FC<{
   defaultOpen?: boolean
 }> = ({ formula, explanation, source, children, defaultOpen = false }) => {
   const [open, setOpen] = useState(defaultOpen)
-  const contentId = useId()
   return (
     <div className="mt-2">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls={contentId}
-        className="h-auto p-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground"
-      >
-        <ChevronDown
-          size={12}
-          className={clsx('transition-transform duration-200', open && 'rotate-180')}
-        />
-        {open ? 'Hide math' : 'Show math'}
-      </Button>
-      {open && (
-        <div id={contentId} className="mt-2 space-y-3">
-          <div className="bg-background/60 rounded p-2 border border-border font-mono text-[11px] text-foreground whitespace-pre-wrap">
-            {formula}
+      <Expander compact title={open ? 'Hide math' : 'Show math'} open={open} onOpenChange={setOpen}>
+        {open && (
+          <div className="mt-2 space-y-3">
+            <div className="bg-background/60 rounded p-2 border border-border font-mono text-[11px] text-foreground whitespace-pre-wrap">
+              {formula}
+            </div>
+            <div className="space-y-2">{children}</div>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{explanation}</p>
+            {source && (
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+              >
+                <ExternalLink size={11} />
+                {source.label}
+              </a>
+            )}
           </div>
-          <div className="space-y-2">{children}</div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">{explanation}</p>
-          {source && (
-            <a
-              href={source.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
-            >
-              <ExternalLink size={11} />
-              {source.label}
-            </a>
-          )}
-        </div>
-      )}
+        )}
+      </Expander>
     </div>
   )
 }

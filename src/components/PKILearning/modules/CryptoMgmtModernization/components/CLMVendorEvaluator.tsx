@@ -20,7 +20,7 @@ export const CLMVendorEvaluator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">CLM Vendor Evaluator</h2>
+        <h2 className="type-section-title">CLM Vendor Evaluator</h2>
         <p className="text-muted-foreground mt-2">
           Practice scoring Certificate Lifecycle Management (CLM) platforms on their readiness to
           support PQC certificate orchestration, Hybrid X.509 issuance, and HSM integration. The
@@ -43,7 +43,7 @@ export const CLMVendorEvaluator: React.FC = () => {
       </div>
 
       {vendor && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Criterion 1 */}
           <div
             className={`p-6 rounded-xl border ${vendor.api ? 'bg-success/10 border-success/30' : 'bg-destructive/10 border-destructive/30'}`}

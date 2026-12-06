@@ -181,7 +181,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             <div className="glass-panel p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Search size={18} className="text-primary" />
-                <h3 className="text-base font-bold text-foreground">{scheme.name}</h3>
+                <h3 className="type-block-title">{scheme.name}</h3>
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
                   {scheme.vendor}
                 </span>

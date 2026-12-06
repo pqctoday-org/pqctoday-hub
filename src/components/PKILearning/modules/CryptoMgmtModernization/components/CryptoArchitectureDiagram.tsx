@@ -465,7 +465,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       <div className="flex items-start gap-3">
         <Network size={24} className="text-primary mt-1 shrink-0" />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Crypto Architecture Diagram</h2>
+          <h2 className="type-section-title">Crypto Architecture Diagram</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Capture every cryptographic component (apps, libraries, HSMs, protocols, key stores,
             CAs) and the dependencies between them. The artifact stores both the structured table
@@ -567,7 +567,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">Components</h3>
+          <h3 className="type-block-title">Components</h3>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(KIND_LABELS) as ComponentKind[]).map((kind) => (
               <Button
@@ -684,7 +684,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-foreground">Diagram preview</h3>
+        <h3 className="type-block-title">Diagram preview</h3>
         <div className="rounded-md border border-border bg-muted/20 p-4">
           <MermaidDiagram source={mermaidSource} id="crypto-architecture-live" />
         </div>

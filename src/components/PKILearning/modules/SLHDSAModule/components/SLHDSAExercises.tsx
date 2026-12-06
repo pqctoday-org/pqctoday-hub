@@ -88,7 +88,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">SLH-DSA Exercises</h2>
+        <h2 className="type-section-title mb-2">SLH-DSA Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Hands-on scenarios to build intuition for FIPS 205 parameter tradeoffs, context strings,
           deterministic mode, and the Pure vs HashSLH-DSA distinction.

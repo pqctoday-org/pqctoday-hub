@@ -84,9 +84,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">
-          Architecture Crypto Exposure Checklist
-        </h3>
+        <h2 className="type-section-title">Architecture Crypto Exposure Checklist</h2>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your architecture. Your score reflects how much
           rework PQC migration will require across your systems.
@@ -155,7 +153,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Architecture Exercises</h2>
+        <h2 className="type-section-title mb-2">Architecture Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these architecture-focused scenarios. Each
           exercise links directly to the most relevant workshop step and highlights what to verify
@@ -163,9 +161,9 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
         </p>
         <div className="space-y-4">
           {ARCH_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+                <h3 className="type-block-title">{exercise.title}</h3>
                 <Button
                   variant="outline"
                   size="sm"

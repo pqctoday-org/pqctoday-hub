@@ -118,7 +118,7 @@ export const JWTInspector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Interactive JWT Decoder</h3>
+        <h3 className="type-section-title mb-2">Interactive JWT Decoder</h3>
         <p className="text-sm text-muted-foreground">
           Paste a JWT or select a sample token. The decoder splits the three parts and analyzes the
           algorithm for quantum safety.
@@ -175,7 +175,7 @@ export const JWTInspector: React.FC = () => {
       {/* Color-coded Token Display */}
       {parts && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Token Structure</h4>
+          <h4 className="type-block-title mb-3">Token Structure</h4>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
             <code className="text-xs break-all">
               <span className="text-primary">{parts.header}</span>
@@ -210,7 +210,7 @@ export const JWTInspector: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Header</h4>
+              <h4 className="type-block-title">Decoded Header</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.header, null, 2)}
@@ -219,7 +219,7 @@ export const JWTInspector: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Payload</h4>
+              <h4 className="type-block-title">Decoded Payload</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.payload, null, 2)}
@@ -231,7 +231,7 @@ export const JWTInspector: React.FC = () => {
       {/* Algorithm Analysis */}
       {decoded && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Algorithm Analysis</h4>
+          <h4 className="type-block-title mb-3">Algorithm Analysis</h4>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">

@@ -111,7 +111,7 @@ export const VendorReadinessScorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">IAM Vendor PQC Status</h3>
+        <h3 className="type-section-title mb-2">IAM Vendor PQC Status</h3>
         <p className="text-sm text-muted-foreground">
           Review IAM vendor PQC readiness across token signing, MFA/attestation, and API security.
           Select a vendor to see published status and roadmap details.

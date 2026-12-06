@@ -28,7 +28,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
     <div className="space-y-6 w-full">
       {/* Section 1: What is PKI? */}
       <section className="glass-panel p-6" data-section-id="fundamentals">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is PKI?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -45,7 +45,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 1b: CA hierarchies and trust models */}
       <section className="glass-panel p-6" data-section-id="ca-hierarchy">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <GitBranch size={20} /> CA Hierarchies
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -81,7 +81,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 2: Certificate Lifecycle */}
       <section className="glass-panel p-6" data-section-id="lifecycle">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <RefreshCw size={20} /> The Certificate Lifecycle
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -97,7 +97,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 3: X.509 Certificate Structure */}
       <section className="glass-panel p-6" data-section-id="cert-structure">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <FileText size={20} /> X.509 Certificate Structure
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -157,7 +157,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 4: Digital Signatures in PKI */}
       <section data-section-id="digital-signatures-in-pki" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <PenTool size={20} /> Digital Signatures in PKI
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -194,7 +194,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         data-section-id="classical-vs-pqc-algorithms"
         className="glass-panel p-6 scroll-mt-20"
       >
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> Classical vs PQC Algorithms in PKI
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -240,7 +240,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 6: PQC Migration for PKI */}
       <section className="glass-panel p-6" data-section-id="pqc-pki">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> PQC Migration for PKI
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -278,7 +278,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 7: Merkle Tree Certificates */}
       <section data-section-id="merkle-tree-certificates" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TreePine size={20} /> Merkle Tree Certificates: Solving PQC Certificate Bloat
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">

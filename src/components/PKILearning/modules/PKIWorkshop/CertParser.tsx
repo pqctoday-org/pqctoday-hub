@@ -690,7 +690,7 @@ S8Y=
       />
       {/* Artifact Selection */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Search className="text-primary" size={20} />
           Inspect Generated Artifacts
         </h3>
@@ -772,7 +772,7 @@ S8Y=
         {/* Input Section */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-foreground">Input Content (PEM)</h3>
+            <h3 className="type-block-title">Input Content (PEM)</h3>
           </div>
 
           <textarea
@@ -868,7 +868,7 @@ S8Y=
               onClick={handleVerifyCsr}
               disabled={isMeasuringChain || isVerifyingCsr}
               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify the CSR's self-signature to confirm the requester holds the private key"
+              title="Verify the CSR's self-signature (proves key possession)"
             >
               {isVerifyingCsr ? (
                 <Loader2 className="animate-spin" size={16} />
@@ -1004,7 +1004,7 @@ S8Y=
               onClick={handleVerifyCrl}
               disabled={isMeasuringChain || verificationBusy}
               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Run the configured check with the explicitly selected sample issuer and CRL"
+              title="Check revocation with the selected sample issuer and CRL"
             >
               {isVerifyingCrl ? (
                 <Loader2 className="animate-spin" size={16} />
@@ -1080,7 +1080,7 @@ S8Y=
         {/* Output Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Parsed Output</h3>
+            <h3 className="type-block-title">Parsed Output</h3>
             {parsedOutput && (
               <div className="flex gap-2">
                 <Button

@@ -29,9 +29,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Traditional Chain vs Merkle Tree Certificates
-        </h3>
+        <h3 className="type-block-title mb-2">Traditional Chain vs Merkle Tree Certificates</h3>
         <p className="text-sm text-muted-foreground">
           Compare the TLS handshake authentication size between a traditional leaf-plus-intermediate
           X.509 chain and a standalone Merkle Tree Certificate (MTC). Both include the server&apos;s
@@ -65,7 +63,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Traditional chain */}
         <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
-          <h4 className="text-sm font-bold text-destructive mb-3">Traditional X.509 Chain</h4>
+          <h4 className="type-block-title text-destructive mb-3">Traditional X.509 Chain</h4>
           <div className="space-y-2">
             {breakdown.traditional.map((item, i) => (
               <div key={i} className="flex justify-between items-center text-xs">
@@ -84,7 +82,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
         {/* MTC approach */}
         <div className="bg-success/5 rounded-lg p-4 border border-success/20">
-          <h4 className="text-sm font-bold text-success mb-3">Merkle Tree Certificate</h4>
+          <h4 className="type-block-title text-success mb-3">Merkle Tree Certificate</h4>
           <div className="space-y-2">
             {breakdown.mtc.map((item, i) => (
               <div key={i} className="flex justify-between items-center text-xs">
@@ -104,7 +102,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
       {/* Visual bar comparison */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h4 className="text-sm font-bold text-foreground mb-3">Handshake Size Comparison</h4>
+        <h4 className="type-block-title mb-3">Handshake Size Comparison</h4>
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-xs mb-1">
@@ -159,7 +157,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
       {/* All-algorithm summary table */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-        <h4 className="text-sm font-bold text-foreground mb-3">All Algorithms Comparison</h4>
+        <h4 className="type-block-title mb-3">All Algorithms Comparison</h4>
         <table className="w-full text-xs">
           <thead>
             <tr className="text-muted-foreground border-b border-border">

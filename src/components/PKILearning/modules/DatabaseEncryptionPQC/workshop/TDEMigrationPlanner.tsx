@@ -150,7 +150,7 @@ export const TDEMigrationPlanner: React.FC = () => {
                     Downtime: {step.downtime}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-foreground">{step.title}</h3>
+                <h3 className="type-block-title">{step.title}</h3>
               </div>
               {completedSteps.has(currentStep) && (
                 <CheckCircle size={20} className="text-status-success shrink-0 mt-1" />
@@ -243,7 +243,7 @@ export const TDEMigrationPlanner: React.FC = () => {
         <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center gap-2 mb-4">
             <CheckCircle size={20} className="text-status-success" />
-            <h3 className="text-lg font-bold text-foreground">TDE Migration Plan Generated</h3>
+            <h3 className="type-block-title">TDE Migration Plan Generated</h3>
           </div>
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">

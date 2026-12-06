@@ -598,7 +598,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
       {/* Summary */}
       {riskEntries.length > 0 && (
         <div className="glass-panel p-6">
-          <h2 className="text-base font-semibold text-foreground mb-3">Risk Summary</h2>
+          <h2 className="type-section-title mb-3">Risk Summary</h2>
           <StatTiles
             title="Risks by level"
             tiles={(Object.keys(RISK_LEVELS) as (keyof typeof RISK_LEVELS)[]).map((label) => ({

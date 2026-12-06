@@ -139,7 +139,7 @@ export const MLKEMRoundTrip = () => {
             <Lock size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">ML-KEM round trip</h3>
+            <h3 className="type-block-title">ML-KEM round trip</h3>
             <p className="text-sm text-muted-foreground">
               Generate a key pair, encapsulate, decapsulate, then change the ciphertext.
             </p>
@@ -222,7 +222,7 @@ export const MLKEMRoundTrip = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Change the ciphertext</h3>
+        <h3 className="type-block-title">Change the ciphertext</h3>
         <p className="text-sm text-muted-foreground">
           Change one byte of the ciphertext and decapsulate again.
         </p>

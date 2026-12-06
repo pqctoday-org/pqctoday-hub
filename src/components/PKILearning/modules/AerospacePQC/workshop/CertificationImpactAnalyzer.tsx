@@ -50,7 +50,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       {/* System Overview */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             {system.acronym}: {system.name}
           </h3>
           <span
@@ -88,7 +88,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Retrofit */}
         <div className="glass-panel p-4 space-y-3 border-l-4 border-status-warning">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <DollarSign size={16} className="text-status-warning" />
             Retrofit (STC)
           </h3>
@@ -121,7 +121,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
 
         {/* Clean Sheet */}
         <div className="glass-panel p-4 space-y-3 border-l-4 border-status-success">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-status-success" />
             Clean-Sheet (New TC)
           </h3>
@@ -160,7 +160,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
 
       {/* Code Impact */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Code Impact Assessment</h3>
+        <h3 className="type-block-title">Code Impact Assessment</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
             <div className="text-lg font-bold text-foreground">
@@ -198,7 +198,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
 
       {/* Certification Authorities */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Certification Authority Guidance</h3>
+        <h3 className="type-block-title">Certification Authority Guidance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {CERTIFICATION_AUTHORITIES.map((auth) => (
             <div key={auth.id} className="bg-muted/50 rounded-lg p-3 text-xs">

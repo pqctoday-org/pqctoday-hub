@@ -352,7 +352,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm mb-4">
           Run these scenarios in order to compare classical, PQC, and hybrid TLS configurations.
           Each exercise pre-configures the simulator — click &quot;Load &amp; Run&quot; to apply the
@@ -360,7 +360,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           runs.
         </p>
         {/* E4: Algorithm trade-off reference table */}
-        <Expander title="Algorithm trade-off reference (security level × size × speed)" compact>
+        <Expander title="Algorithm trade-off reference (level × size × speed)" compact>
           <div className="mt-3 space-y-3">
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="bg-muted px-3 py-1.5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
@@ -498,7 +498,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >

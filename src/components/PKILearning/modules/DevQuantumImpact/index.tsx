@@ -61,7 +61,7 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Developer PQC Exposure Checklist</h3>
+        <h3 className="type-block-title">Developer PQC Exposure Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your current work. Your score reflects how much of
           your codebase is directly at risk from the quantum transition.
@@ -130,14 +130,14 @@ function ExercisesTab() {
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Developer Exercises</h2>
+        <h2 className="type-section-title mb-2">Developer Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these developer-focused scenarios.
         </p>
         <div className="space-y-4">
           {DEV_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+            <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="bg-muted/50 rounded-lg p-3 border border-border">
                 <p className="text-xs text-muted-foreground italic">

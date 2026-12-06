@@ -79,7 +79,7 @@ export const VendorMigrationMatrix: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Vendor Migration Matrix</h3>
+        <h3 className="type-section-title mb-2">Vendor Migration Matrix</h3>
         <p className="text-sm text-muted-foreground">
           Compare PQC migration readiness across major NGFW vendors. Filter by feature to identify
           which platforms support your requirements today.

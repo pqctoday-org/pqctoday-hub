@@ -46,7 +46,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
       />
 
       <section hidden={step !== 0} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Step 1 — Generate end-entity key</h2>
+        <h2 className="type-section-title">Step 1 — Generate end-entity key</h2>
         <KeyGenStep
           onKeyReady={(algorithm, key) => {
             setEeKeyAlgorithm(algorithm)
@@ -56,21 +56,17 @@ export const PKIEnrollmentPlayground: React.FC = () => {
       </section>
 
       <section hidden={step !== 1} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
-          Step 2 — CMP Initial Request (ML-DSA signed)
-        </h2>
+        <h2 className="type-section-title">Step 2 — CMP Initial Request (ML-DSA signed)</h2>
         <CmpInitialReq eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
       </section>
 
       <section hidden={step !== 2} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
-          Step 3 — EST simpleenroll (RFC 7030)
-        </h2>
+        <h2 className="type-section-title">Step 3 — EST simpleenroll (RFC 7030)</h2>
         <EstSimpleEnroll eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
       </section>
 
       <section hidden={step !== 3} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
+        <h2 className="type-section-title">
           Step 4 — CMP KEM Key Update (RFC 9810 / RFC 9883 encrCert POP)
         </h2>
         <CmpKemKeyUpdate />

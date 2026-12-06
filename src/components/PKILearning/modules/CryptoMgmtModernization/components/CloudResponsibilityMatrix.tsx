@@ -1100,9 +1100,7 @@ export const CloudResponsibilityMatrix: React.FC = () => {
       <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
         <Cloud size={20} className="text-status-info mt-0.5 shrink-0" />
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Cloud Shared-Responsibility Crypto Matrix
-          </h2>
+          <h2 className="type-section-title">Cloud Shared-Responsibility Crypto Matrix</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Architect + compliance-lead tool from NIST CSWP 39 Section 6.4 - Crypto Agility in the
             Cloud. Builds a per-asset-class shared-responsibility matrix across IaaS / PaaS / SaaS /

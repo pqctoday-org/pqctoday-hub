@@ -56,7 +56,7 @@ const CardsView: React.FC = () => (
         data-testid={`trust-card-${card.id}`}
       >
         <header className="space-y-1">
-          <h3 id={`thc-${card.id}`} className="text-lg font-semibold text-foreground">
+          <h3 id={`thc-${card.id}`} className="type-block-title">
             {card.name}
           </h3>
           <p className="text-xs text-muted-foreground">{card.tagline}</p>
@@ -84,7 +84,7 @@ const CardsView: React.FC = () => (
             className="rounded-lg border border-border bg-muted/30 p-3 space-y-2"
             aria-label={card.ancestorBox.title}
           >
-            <h4 className="text-xs font-semibold text-foreground">{card.ancestorBox.title}</h4>
+            <h4 className="type-eyebrow">{card.ancestorBox.title}</h4>
             <p className="text-[11px] text-muted-foreground">
               A separate product, not evidence about Tessera.
             </p>
@@ -132,7 +132,7 @@ const GridView: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {GRID_FINDINGS.map((f) => (
           <div key={f.heading} className="glass-panel p-4 space-y-1">
-            <h3 className="text-sm font-semibold text-foreground">{f.heading}</h3>
+            <h3 className="type-block-title">{f.heading}</h3>
             <p className="text-sm text-foreground/90">{f.text}</p>
             <SourceList ids={f.sources} />
           </div>
@@ -298,7 +298,7 @@ const PickView: React.FC = () => {
   return (
     <div className="space-y-4" data-testid="trust-pick">
       <div className="glass-panel p-5 space-y-2">
-        <h3 className="text-lg font-semibold text-foreground">Pick the right one</h3>
+        <h3 className="type-block-title">Pick the right one</h3>
         <p className="text-sm text-muted-foreground">
           Read the scenario, choose one or two of the eight kinds, then check your answer. The
           answer says why, and why the others fit less well, with its sources.
@@ -310,7 +310,7 @@ const PickView: React.FC = () => {
 
       <div className="glass-panel p-5 space-y-4">
         <div className="space-y-1">
-          <h4 className="text-base font-semibold text-foreground">{scenario.title}</h4>
+          <h4 className="type-block-title">{scenario.title}</h4>
           <p className="text-sm text-foreground/90">{scenario.prompt}</p>
           <p className="text-[11px] text-muted-foreground">
             {scenario.origin === 'landscape'
@@ -375,9 +375,7 @@ const PickView: React.FC = () => {
             </div>
             {scenario.lessWell.length > 0 && (
               <div className="space-y-2">
-                <h5 className="text-xs font-semibold uppercase tracking-wide text-primary">
-                  Why the others fit less well
-                </h5>
+                <h5 className="type-eyebrow">Why the others fit less well</h5>
                 <ul className="space-y-2">
                   {scenario.lessWell.map((l) => (
                     <li key={l.category} className="text-sm text-foreground/90">
@@ -425,7 +423,7 @@ const CombineView: React.FC = () => {
   return (
     <div className="space-y-4" data-testid="trust-combine">
       <div className="glass-panel p-5 space-y-2">
-        <h3 className="text-lg font-semibold text-foreground">How they combine</h3>
+        <h3 className="type-block-title">How they combine</h3>
         <p className="text-sm text-muted-foreground">
           Four documented flows, each from its own sources. Read the steps, then reveal what the
           case teaches. Combinations are named per product: nothing here claims that any cloud HSM
@@ -450,7 +448,7 @@ const CombineView: React.FC = () => {
 
       <div className="glass-panel p-5 space-y-4">
         <div className="space-y-1">
-          <h4 className="text-base font-semibold text-foreground">{active.title}</h4>
+          <h4 className="type-block-title">{active.title}</h4>
           <p className="text-xs text-muted-foreground">
             Parts: {active.parts.map((p) => CATEGORY_NAMES[p]).join(' + ')}
           </p>
@@ -493,7 +491,7 @@ export const TrustHardwareSelector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-3xl mx-auto space-y-2">
-        <h2 className="text-2xl font-bold text-foreground">Trust Hardware Selector</h2>
+        <h2 className="type-section-title">Trust Hardware Selector</h2>
         <p className="text-muted-foreground">
           Eight kinds of hardware are used to root trust and protect keys: TPM 2.0, Caliptra,
           Tessera, hardware HSMs, cloud HSMs, confidential computing, DPUs you buy, and the

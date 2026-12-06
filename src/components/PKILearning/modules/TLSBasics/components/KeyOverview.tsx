@@ -113,12 +113,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
         <div
           className={clsx('p-3 border-b flex items-center justify-between', borderColor, bgColor)}
         >
-          <h3
-            className={clsx(
-              'font-bold uppercase tracking-wider text-sm flex items-center gap-2',
-              textColor
-            )}
-          >
+          <h3 className={clsx('type-eyebrow flex items-center gap-2', textColor)}>
             <Key size={16} /> {title}
           </h3>
         </div>
@@ -127,7 +122,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
           {/* Key Exchange Info */}
           {keyExchangeAlgorithm && (
             <div>
-              <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+              <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
                 <Eye size={12} /> Key Exchange (Ephemeral)
               </h4>
               <div className="bg-muted/50 rounded border border-border p-2">
@@ -138,7 +133,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
           {/* Static Keys Section */}
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+            <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
               <Shield size={12} /> Static Keys & Identity
             </h4>
             <div className="space-y-2">
@@ -222,7 +217,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
           {/* Dynamic Keys Section */}
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+            <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
               <Lock size={12} /> Derived Session Secrets (HKDF)
             </h4>
             {filteredSecrets.length === 0 ? (

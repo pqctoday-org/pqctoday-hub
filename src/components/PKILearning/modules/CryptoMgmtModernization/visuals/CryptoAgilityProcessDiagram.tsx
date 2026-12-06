@@ -48,7 +48,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
     <div className="glass-panel p-4 sm:p-6 space-y-4 mb-6">
       <div className="flex items-center gap-2 mb-1">
         <Info size={16} className="text-primary shrink-0" />
-        <h3 className="text-lg font-bold text-gradient">CSWP.39 Crypto Agility Strategic Plan</h3>
+        <h3 className="type-section-title">CSWP.39 Crypto Agility Strategic Plan</h3>
       </div>
       <p className="text-xs text-muted-foreground">
         Interactive reproduction of NIST CSWP.39 Fig. 3. Click any zone to see what belongs there,
@@ -206,7 +206,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
 
       {/* Detail panel */}
       {detail && (
-        <div className="glass-panel p-4 border border-primary/20 space-y-3 animate-fade-in">
+        <div className="rounded-xl bg-card p-4 border border-primary/20 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-primary" />
             <span className="font-bold text-foreground">{detail.title}</span>

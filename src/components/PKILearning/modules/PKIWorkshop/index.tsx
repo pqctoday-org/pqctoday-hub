@@ -14,7 +14,6 @@ import {
   GitBranch,
   Globe,
   BarChart2,
-  ChevronDown,
 } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { PKIIntroduction } from './components/PKIIntroduction'
@@ -30,7 +29,7 @@ import { MTCComparison } from './MTCComparison'
 import { AcmePqcWalkthrough } from './AcmePqcWalkthrough'
 import { CertCapacityCalculator } from './CertCapacityCalculator'
 import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import manifest from './manifest'
 import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
@@ -87,36 +86,27 @@ const ArtifactSummaryStrip: React.FC = () => {
 
   return (
     <div className="mb-4 rounded-lg border border-border bg-muted/30 overflow-hidden">
-      {/* Summary bar — always visible */}
-      <Button
-        variant="ghost"
-        onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-2 hover:bg-muted/50 transition-colors text-left h-auto rounded-none"
-        aria-expanded={expanded}
+      <Expander
+        title={
+          <div className="flex items-center gap-1 flex-wrap">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide mr-2">
+              Session Artifacts
+            </span>
+            {groups.map((g) => (
+              <div
+                key={g.label}
+                className={`flex items-center gap-1 rounded-full px-2 py-0.5 ${g.bgClass}`}
+              >
+                <g.Icon size={11} className={g.colorClass} />
+                <span className={`text-xs font-bold ${g.colorClass}`}>{g.items.length}</span>
+                <span className="text-xs text-muted-foreground">{g.label}</span>
+              </div>
+            ))}
+          </div>
+        }
+        open={expanded}
+        onOpenChange={setExpanded}
       >
-        <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide mr-2">
-            Session Artifacts
-          </span>
-          {groups.map((g) => (
-            <div
-              key={g.label}
-              className={`flex items-center gap-1 rounded-full px-2 py-0.5 ${g.bgClass}`}
-            >
-              <g.Icon size={11} className={g.colorClass} />
-              <span className={`text-xs font-bold ${g.colorClass}`}>{g.items.length}</span>
-              <span className="text-xs text-muted-foreground">{g.label}</span>
-            </div>
-          ))}
-        </div>
-        <ChevronDown
-          size={14}
-          className={`text-muted-foreground transition-transform shrink-0 ml-2 ${expanded ? 'rotate-180' : ''}`}
-        />
-      </Button>
-
-      {/* Expanded grouped panel */}
-      {expanded && (
         <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border border-t border-border">
           {groups.map((g) => (
             <div key={g.label} className="p-3">
@@ -150,7 +140,7 @@ const ArtifactSummaryStrip: React.FC = () => {
             </div>
           ))}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -262,7 +252,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
         {/* Content Area */}
         <div
           key={workshopRevision}
-          className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in"
+          className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]"
         >
           <WorkshopStepHeader
             moduleId={MODULE_ID}

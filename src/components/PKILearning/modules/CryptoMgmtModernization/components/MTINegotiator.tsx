@@ -872,9 +872,7 @@ export const MTINegotiator: React.FC = () => {
       <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
         <Scale size={20} className="text-status-info mt-0.5 shrink-0" />
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Mandatory-to-Implement (MTI) Negotiator
-          </h2>
+          <h2 className="type-section-title">Mandatory-to-Implement (MTI) Negotiator</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Protocol-designer + architect decision tool from NIST CSWP 39 Section 3.1.1 -
             Mandatory-to-Implement Algorithms. Picks a balanced MTI per cryptographic role

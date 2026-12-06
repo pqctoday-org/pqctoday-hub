@@ -24,7 +24,7 @@ export const IdentityProxySimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">Identity Proxy Simulator</h2>
+        <h2 className="type-section-title">Identity Proxy Simulator</h2>
         <p className="text-muted-foreground mt-2">
           Migrating a central Identity Provider (IdP) to PQC can break legacy downstream Service
           Providers (SPs) that do not understand ML-DSA signatures. Use an Identity Proxy to
@@ -93,7 +93,7 @@ export const IdentityProxySimulator: React.FC = () => {
       </div>
 
       {simulationState === 'success' && (
-        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3">
           <ShieldCheck className="text-success shrink-0 mt-0.5" />
           <div>
             <h4 className="font-bold text-success">Authentication Successful!</h4>
@@ -107,7 +107,7 @@ export const IdentityProxySimulator: React.FC = () => {
       )}
 
       {simulationState === 'failed' && (
-        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-0.5" />
           <div>
             <h4 className="font-bold text-destructive">Authentication Failed</h4>

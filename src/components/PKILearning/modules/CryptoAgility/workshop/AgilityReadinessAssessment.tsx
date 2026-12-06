@@ -310,7 +310,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
           <section key={dim.id} className="glass-panel p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-foreground">{dim.label}</h3>
+                <h3 className="type-block-title">{dim.label}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">{dim.description}</p>
               </div>
               <div className="sm:w-48 shrink-0">
@@ -359,7 +359,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
         <section className={`glass-panel p-5 space-y-4 border ${overallMaturity.bg}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-foreground">Overall Readiness</h3>
+              <h3 className="type-block-title">Overall Readiness</h3>
               <div className={`text-sm font-semibold mt-1 ${overallMaturity.color}`}>
                 {overallMaturity.label}
                 {!isComplete && (

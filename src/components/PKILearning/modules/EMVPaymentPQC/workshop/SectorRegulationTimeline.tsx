@@ -40,7 +40,7 @@ export const SectorRegulationTimeline = () => {
             <Scale size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Sector Regulation Timeline</h3>
+            <h3 className="type-section-title">Sector Regulation Timeline</h3>
             <p className="text-sm text-muted-foreground">
               Who publishes financial-sector PQC direction, and which of it binds you.
             </p>

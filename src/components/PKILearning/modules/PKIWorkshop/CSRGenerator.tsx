@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import { AlertTriangle, FileSignature, Loader2, Info, X, CheckCircle2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { Expander } from '@/components/grammar'
 import remarkGfm from 'remark-gfm'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -14,7 +15,6 @@ import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
 import { AttributeSemantics, ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { serializeProfileExtensions, ProfileSemanticsError } from '../../common/profileSemantics'
 import { useCertProfile } from '@/hooks/useCertProfile'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { X509Attribute } from '../../common/types'
 
 // Import profile documentation
@@ -184,7 +184,6 @@ export const CSRGenerator: React.FC<CSRGeneratorProps> = ({ onComplete }) => {
     }
   }, [profileLog, setProfileLog])
   const [showProfileInfo, setShowProfileInfo] = useState(false)
-  const profileModalRef = useFocusTrap(showProfileInfo, () => setShowProfileInfo(false))
   const [profileDocContent, setProfileDocContent] = useState<string>('')
   const [isKeyGenerating, setIsKeyGenerating] = useState(false)
   const [generatedKeyInfo, setGeneratedKeyInfo] = useState<{
@@ -564,7 +563,7 @@ distinguished_name = dn
         {/* Step 1: Key Configuration */}
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">01</span>
               <span className="text-muted-foreground">|</span>
               Key configuration
@@ -664,7 +663,7 @@ distinguished_name = dn
         {/* Step 2: Profile Selection */}
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
+            <h3 className="type-block-title flex items-center gap-3">
               <span className="text-primary font-mono text-xl">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
@@ -691,6 +690,13 @@ distinguished_name = dn
                   </Button>
                 )}
               </div>
+              {showProfileInfo && (
+                <Expander title="Profile Documentation" open onOpenChange={setShowProfileInfo}>
+                  <div className="text-sm max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
+                  </div>
+                </Expander>
+              )}
               <FilterDropdown
                 items={availableProfiles.map((profile) => ({
                   id: profile,
@@ -733,7 +739,7 @@ distinguished_name = dn
       {/* Row 2: Step 3 (Attributes) */}
       <div className="bg-card/80 border border-border rounded-2xl p-5">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
@@ -822,7 +828,7 @@ distinguished_name = dn
         {/* Step 4: Generate */}
         <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
@@ -864,7 +870,7 @@ distinguished_name = dn
 
         {/* Output Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+          <h3 className="type-block-title">Console Output</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
             <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
               {output}
@@ -880,47 +886,6 @@ distinguished_name = dn
           </div>
         </div>
       </div>
-
-      {/* Profile Info Modal */}
-      {showProfileInfo && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="profile-doc-title"
-          className="fixed inset-0 embed-backdrop bg-background/80 flex items-start justify-center z-50 pt-8"
-          onClick={() => setShowProfileInfo(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-        >
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-          <div
-            ref={profileModalRef}
-            role="document"
-            tabIndex={-1}
-            className="glass-panel p-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-          >
-            <div className="flex items-center justify-between mb-3 flex-shrink-0">
-              <h3 id="profile-doc-title" className="text-lg font-bold flex items-center gap-2">
-                <Info className="text-primary" size={20} />
-                Profile Documentation
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowProfileInfo(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title="Close"
-              >
-                <X size={20} />
-              </Button>
-            </div>
-            <div className="text-sm max-w-none flex-1 overflow-y-auto">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

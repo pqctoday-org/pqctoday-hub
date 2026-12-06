@@ -55,7 +55,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Plane size={16} className="text-status-success" /> Ground Segment
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Plane size={16} className="text-status-warning" /> Airborne Segment
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -81,7 +81,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Satellite size={16} className="text-status-error" /> Space Segment
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -96,9 +96,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  HNDL: Satellite Command &amp; Telemetry
-                </h3>
+                <h3 className="type-block-title mb-1">HNDL: Satellite Command &amp; Telemetry</h3>
                 <p className="text-xs text-muted-foreground">
                   Adversaries can intercept encrypted satellite command uplinks and telemetry
                   downlinks today. With a future <InlineTooltip term="CRQC">CRQC</InlineTooltip>,
@@ -270,7 +268,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   What a Bit Flip Does Depends on the Field and the Protection
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -289,12 +287,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">Signer and Verifier Fault Models</h3>
+          <h3 className="type-block-title">Signer and Verifier Fault Models</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                Verifier &mdash; Public Key and Code
-              </h3>
+              <h4 className="type-block-title mb-2">Verifier &mdash; Public Key and Code</h4>
               <p className="text-xs text-muted-foreground">
                 A verifier holds <strong>public data</strong> and code, whatever the algorithm. A
                 corrupted public key or trust anchor would be expected to make valid signatures
@@ -304,9 +300,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                Signer &mdash; Private Key and State
-              </h3>
+              <h4 className="type-block-title mb-2">Signer &mdash; Private Key and State</h4>
               <p className="text-xs text-muted-foreground">
                 A signer holds long-lived secret material: an ML-DSA private key is
                 2,560&ndash;4,896 B (FIPS 204), and an LMS/XMSS signer also keeps a state counter
@@ -320,9 +314,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">
-            Worked Example: Measured Verification Cost
-          </h3>
+          <h3 className="type-block-title">Worked Example: Measured Verification Cost</h3>
           <p className="text-xs text-muted-foreground">
             Compare implementations of the same operation before selecting a processor. The
             published pqm4 measurements below use ML-DSA-44 verification on a NUCLEO-L4R5ZI
@@ -545,7 +537,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">Military Crypto (ITAR)</h3>
+              <h3 className="type-block-title mb-2">Military Crypto (ITAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 USML Category XI: PQC-enhanced COMSEC modules, crypto key loaders, and military
                 avionics firmware. Requires State Department license for every foreign transfer
@@ -556,7 +548,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </span>
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">Civil Crypto (EAR)</h3>
+              <h3 className="type-block-title mb-2">Civil Crypto (EAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 ECCN 5A002/5D002: PQC libraries in commercial avionics. License Exception ENC (15
                 CFR 740.17) covers most civil deployments, but requires BIS classification ruling
@@ -670,7 +662,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Pre-Launch Key Loading</h3>
+              <h3 className="type-block-title mb-2">Pre-Launch Key Loading</h3>
               <p className="text-xs text-muted-foreground">
                 PQC key pairs generated in ground HSMs and loaded into satellite crypto modules
                 during integration. Multiple backup key sets provisioned for failover. Hash-based
@@ -679,7 +671,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Over-the-Air Key Update</h3>
+              <h3 className="type-block-title mb-2">Over-the-Air Key Update</h3>
               <p className="text-xs text-muted-foreground">
                 Software-defined radios allow limited crypto firmware updates. But updating the key
                 exchange algorithm (RSA &rarr; ML-KEM) on orbit risks bricking the satellite if the

@@ -382,7 +382,7 @@ export const TransactionSimulator: React.FC = () => {
                   <div className="flex-1 space-y-2 min-w-0">
                     {/* Label row */}
                     <div className="flex items-center flex-wrap gap-2">
-                      <h4 className="font-semibold text-foreground text-sm">{step.label}</h4>
+                      <h4 className="type-block-title">{step.label}</h4>
                       {step.quantumVulnerable ? (
                         <span className="flex items-center gap-1 text-xs text-status-error">
                           <ShieldAlert size={13} /> PQC review
@@ -442,7 +442,7 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Latency bar */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <AlertTriangle size={14} className="text-status-warning" />
           Latency Contribution
         </h3>

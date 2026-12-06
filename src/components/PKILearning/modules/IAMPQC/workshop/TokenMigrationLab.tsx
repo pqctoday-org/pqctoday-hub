@@ -469,7 +469,7 @@ export const TokenMigrationLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gradient mb-2">Token Signing Migration Lab</h2>
+        <h2 className="type-section-title mb-2">Token Signing Migration Lab</h2>
         <p className="text-sm text-muted-foreground">
           Compare JWT signing algorithms side-by-side. Toggle between classical RS256/ES256 and
           quantum-safe ML-DSA variants to observe signature size impact and header changes.
@@ -661,7 +661,7 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">Size Impact Analysis</h3>
+          <h3 className="type-block-title">Size Impact Analysis</h3>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -769,9 +769,7 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <Info size={16} className="text-accent" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">
-            Alternative: CBOR Token Encoding (CWT / COSE)
-          </h3>
+          <h3 className="type-block-title">Alternative: CBOR Token Encoding (CWT / COSE)</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           JWT uses text-based JSON encoding. For constrained environments (IoT, mobile credentials,
@@ -826,9 +824,7 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">
-            Verification Flow — Relying Party Perspective
-          </h3>
+          <h3 className="type-block-title">Verification Flow — Relying Party Perspective</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           After the IdP signs a JWT, the relying party must verify it. The verification chain: fetch

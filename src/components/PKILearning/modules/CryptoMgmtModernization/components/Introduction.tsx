@@ -58,7 +58,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <AlarmClock size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Modernize Crypto Management Now</h2>
+          <h2 className="type-section-title">Why Modernize Crypto Management Now</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -142,9 +142,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-info/10">
             <Repeat size={24} className="text-status-info" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            NIST CSWP.39 — The Crypto Agility Strategic Plan
-          </h2>
+          <h2 className="type-section-title">NIST CSWP.39 — The Crypto Agility Strategic Plan</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -199,7 +197,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <Network size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Management Tools Layer</h2>
+          <h2 className="type-section-title">The Management Tools Layer</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -258,7 +256,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-accent/10">
             <TrendingUp size={24} className="text-accent" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CSWP.39 Crypto Agility Maturity Tiers</h2>
+          <h2 className="type-section-title">CSWP.39 Crypto Agility Maturity Tiers</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -325,7 +323,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CPM vs Crypto-Agility vs CryptoCOE</h2>
+          <h2 className="type-section-title">CPM vs Crypto-Agility vs CryptoCOE</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -403,7 +401,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-accent/10">
             <Boxes size={24} className="text-accent" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Four Asset Classes, One Inventory</h2>
+          <h2 className="type-section-title">Four Asset Classes, One Inventory</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -456,7 +454,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-tertiary/10">
             <Columns3 size={24} className="text-tertiary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Five Pillars of CPM</h2>
+          <h2 className="type-section-title">The Five Pillars of CPM</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -681,7 +679,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-info/15">
             <Repeat size={24} className="text-status-info" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Dual-Loop Iterative Process</h2>
+          <h2 className="type-section-title">The Dual-Loop Iterative Process</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>CPM is never &ldquo;done.&rdquo; It runs two nested loops at different cadences.</p>
@@ -756,7 +754,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-success/15">
             <TrendingUp size={24} className="text-status-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The No-Regret ROI</h2>
+          <h2 className="type-section-title">The No-Regret ROI</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -842,7 +840,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <Users size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Program Office Model — Who Runs CPM</h2>
+          <h2 className="type-section-title">Program Office Model — Who Runs CPM</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -976,7 +974,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-accent/10">
             <FlaskConical size={24} className="text-accent" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Pre-Deployment Lab Blueprint</h2>
+          <h2 className="type-section-title">Pre-Deployment Lab Blueprint</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -1125,7 +1123,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <Columns3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC Maturity Models — Cross-Walk</h2>
+          <h2 className="type-section-title">PQC Maturity Models — Cross-Walk</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -1217,7 +1215,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <BookOpen size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Further Reading &amp; Case Studies</h2>
+          <h2 className="type-section-title">Further Reading &amp; Case Studies</h2>
         </div>
         <div className="space-y-3">
           <a
@@ -1262,7 +1260,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldCheck size={20} className="text-primary" />
           </div>
-          <h3 className="text-base font-bold text-foreground">Where this module sits</h3>
+          <h2 className="type-section-title">Where this module sits</h2>
         </div>
         <p className="text-xs text-muted-foreground">
           Pair CMM with{' '}

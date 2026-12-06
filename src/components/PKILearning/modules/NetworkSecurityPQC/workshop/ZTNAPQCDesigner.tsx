@@ -183,7 +183,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">ZTNA PQC Designer</h3>
+        <h3 className="type-section-title mb-2">ZTNA PQC Designer</h3>
         <p className="text-sm text-muted-foreground">
           Design your Zero Trust Network Access architecture for PQC transition. Select the
           migration approach for each ZTNA component and see the overall risk profile.
@@ -304,7 +304,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <Shield size={14} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Migration Guidance</h4>
+              <h4 className="type-block-title">Migration Guidance</h4>
             </div>
             <div className="space-y-2 text-xs text-muted-foreground">
               {riskScore > 60 && (

@@ -104,12 +104,9 @@ export const TLSServerPanel: React.FC = () => {
       )}
     >
       <div className="bg-muted/30 p-4 flex items-center justify-between">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <span
-            className={clsx(
-              'w-3 h-3 rounded-full',
-              isConnected ? 'bg-success animate-pulse' : 'bg-tertiary'
-            )}
+            className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-tertiary')}
           />
           TLS Server{' '}
           {isConnected && (
@@ -134,7 +131,7 @@ export const TLSServerPanel: React.FC = () => {
           <div className="space-y-6">
             {/* Messages Section */}
             <div className="bg-tertiary/10 rounded-lg p-4 border border-tertiary/20 space-y-4">
-              <h3 className="text-xs uppercase tracking-wider text-tertiary font-semibold flex items-center gap-2">
+              <h3 className="type-eyebrow text-tertiary flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-tertiary"></span>
                 Application Data (Messaging)
               </h3>

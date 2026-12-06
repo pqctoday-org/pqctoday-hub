@@ -331,7 +331,7 @@ function ProvisioningStepCard({
   return (
     <article
       aria-label={step.label}
-      className={`rounded-lg p-3 border transition-all animate-in fade-in slide-in-from-left-2 duration-300 ${
+      className={`rounded-lg p-3 border transition-all ${
         step.quantumVulnerable
           ? 'border-status-error/40 bg-status-error/5'
           : 'border-border bg-muted/20'

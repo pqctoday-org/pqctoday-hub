@@ -246,7 +246,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
 
       {/* Summary Panel */}
       <div className="glass-panel p-6 border-primary/20">
-        <h3 className="text-lg font-bold text-foreground mb-4">Risk Summary</h3>
+        <h3 className="type-block-title mb-4">Risk Summary</h3>
 
         {selectedIds.size === 0 ? (
           <p className="text-muted-foreground text-sm">

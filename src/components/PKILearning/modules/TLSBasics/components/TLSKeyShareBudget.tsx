@@ -20,7 +20,7 @@ export function TLSKeyShareBudget() {
 
   return (
     <section aria-labelledby="tls-share-fit" className="glass-panel mt-4 space-y-3 p-4">
-      <h3 id="tls-share-fit" className="text-sm font-bold">
+      <h3 id="tls-share-fit" className="type-block-title">
         Check the TLS key-share field capacity
       </h3>
       <p className="text-sm text-muted-foreground">

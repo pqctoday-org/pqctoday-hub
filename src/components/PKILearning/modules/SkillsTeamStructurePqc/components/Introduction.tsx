@@ -43,7 +43,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Users size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Skills Challenge</h2>
+          <h2 className="type-section-title">The Skills Challenge</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -97,7 +97,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <UserCog size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Core Roles &amp; FTE Allocation</h2>
+          <h2 className="type-section-title">Core Roles &amp; FTE Allocation</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -217,7 +217,7 @@ const Step2SizingAndSourcing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Layers size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Team Sizing</h2>
+        <h2 className="type-section-title">Team Sizing</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -275,7 +275,7 @@ const Step2SizingAndSourcing: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Handshake size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Build, Borrow, or Buy</h2>
+        <h2 className="type-section-title">Build, Borrow, or Buy</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -330,7 +330,7 @@ const Step3TrainingAndChampions: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <GraduationCap size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Training Approach: Four Levels</h2>
+        <h2 className="type-section-title">Training Approach: Four Levels</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -371,7 +371,7 @@ const Step3TrainingAndChampions: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Award size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The Crypto Champion Program</h2>
+        <h2 className="type-section-title">The Crypto Champion Program</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

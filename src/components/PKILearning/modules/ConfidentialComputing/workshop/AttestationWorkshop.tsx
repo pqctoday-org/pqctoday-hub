@@ -161,7 +161,7 @@ export const AttestationWorkshop: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attestation Flow Simulator</h3>
+        <h3 className="type-section-title mb-2">Attestation Flow Simulator</h3>
         <p className="text-sm text-muted-foreground">
           Step through the stages of real attestation protocols to understand how TEEs prove their
           identity to relying parties. The stepper only displays each flow; the AMD SEV-SNP
@@ -185,7 +185,7 @@ export const AttestationWorkshop: React.FC = () => {
 
       {/* Certificate Chain Info */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Flow Configuration</h4>
+        <h4 className="type-eyebrow mb-3">Flow Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <span className="text-muted-foreground">Root of Trust:</span>
@@ -296,7 +296,7 @@ export const AttestationWorkshop: React.FC = () => {
               </div>
 
               {/* Step Label */}
-              <h5 className="text-sm font-bold text-foreground mb-2">{step.label}</h5>
+              <h5 className="type-block-title mb-2">{step.label}</h5>
 
               {/* Description */}
               <p className="text-xs text-muted-foreground mb-3">{step.description}</p>
@@ -350,7 +350,7 @@ export const AttestationWorkshop: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-warning" />
-          <h4 className="text-sm font-bold text-foreground">Quantum Vulnerability Summary</h4>
+          <h4 className="type-block-title">Quantum Vulnerability Summary</h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>

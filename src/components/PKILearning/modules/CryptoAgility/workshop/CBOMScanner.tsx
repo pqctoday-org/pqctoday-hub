@@ -116,7 +116,7 @@ export const CBOMScanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">CBOM Scanner</h3>
+        <h3 className="type-section-title mb-2">CBOM Scanner</h3>
         <p className="text-sm text-muted-foreground">
           A Cryptographic Bill of Materials (CBOM) catalogs every cryptographic asset in your
           organization. This sample scan maps assets across the{' '}
@@ -156,9 +156,7 @@ export const CBOMScanner: React.FC = () => {
 
       {/* Infrastructure Layer Coverage */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Sample Infrastructure Layer Coverage
-        </h4>
+        <h4 className="type-block-title mb-3">Sample Infrastructure Layer Coverage</h4>
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           {LAYERS.map((layer) => {
             const layerEntries = SAMPLE_CBOM.filter((e) => e.infrastructureLayer === layer.id)
@@ -301,7 +299,7 @@ export const CBOMScanner: React.FC = () => {
       {/* CycloneDX JSON view */}
       {showJson && (
         <div className="glass-panel p-4">
-          <h4 className="text-xs font-bold text-secondary mb-2">CycloneDX 1.7 CBOM Format</h4>
+          <h4 className="type-eyebrow text-secondary mb-2">CycloneDX 1.7 CBOM Format</h4>
           <p className="text-xs text-muted-foreground mb-3">
             In this sample, AES-256 entries use the NIST category 5 key-search reference; SHA-256
             uses the category 2 collision reference and 128-bit classical collision strength. ECDH

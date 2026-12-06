@@ -76,7 +76,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <FileSignature size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Signing plan</h3>
+          <h3 className="type-block-title">Signing plan</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -144,7 +144,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
 
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground">{result.scheme.label}</h3>
+          <h3 className="type-block-title">{result.scheme.label}</h3>
           <span className="text-[10px] rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
             {result.scheme.validation === 'acvp-kat'
               ? 'ML-DSA reference signature checks available below'
@@ -214,7 +214,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-2">All schemes at a glance</h3>
+        <h3 className="type-block-title mb-2">All schemes at a glance</h3>
         <div
           className="overflow-x-auto"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
@@ -256,9 +256,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">
-            What runs, and what is only modelled
-          </h3>
+          <h3 className="type-block-title">What runs, and what is only modelled</h3>
         </div>
         <p className="text-xs text-muted-foreground">
           Run the checks below to verify fixed ML-DSA reference signatures and the RFC 8554 Appendix

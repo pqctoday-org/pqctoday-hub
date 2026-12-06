@@ -38,7 +38,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Smartphone className="w-6 h-6 text-status-info" />
             EUDI Wallet
           </h2>

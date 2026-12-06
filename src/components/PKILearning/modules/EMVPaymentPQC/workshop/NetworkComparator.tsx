@@ -468,12 +468,12 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Initiatives */}
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Official Stance</h4>
+                <h4 className="type-eyebrow text-secondary">Official Stance</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcStance}</p>
               </div>
 
               <div>
-                <h4 className="text-xs font-medium text-secondary mb-1">Public Evidence</h4>
+                <h4 className="type-eyebrow text-secondary mb-1">Public Evidence</h4>
                 <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                   {net.pqcInitiatives.map((init, i) => (
                     <li key={i}>{init}</li>
@@ -482,7 +482,7 @@ export const NetworkComparator: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Public / Tentative Plan</h4>
+                <h4 className="type-eyebrow text-secondary">Public / Tentative Plan</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcTimeline}</p>
                 <p className="text-[11px] text-muted-foreground italic">{net.evidenceBasis}</p>
               </div>
@@ -561,7 +561,7 @@ export const NetworkComparator: React.FC = () => {
       {compareMode && comparedNetworks.length >= 2 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Side-by-Side Comparison</h3>
+            <h3 className="type-section-title">Side-by-Side Comparison</h3>
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
               <X size={14} className="mr-1" /> Clear
             </Button>
@@ -637,9 +637,7 @@ export const NetworkComparator: React.FC = () => {
 
           {/* Radar chart overlay */}
           <div className="glass-panel p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-3 text-center">
-              Illustrative Score Overlay
-            </h3>
+            <h3 className="type-block-title mb-3 text-center">Illustrative Score Overlay</h3>
             <p className="text-xs text-muted-foreground mb-3 text-center">{RADAR_SCORES_NOTICE}</p>
             <p className="text-xs text-muted-foreground mb-3 text-center">
               Axes that are not scored are left out of the chart.{' '}

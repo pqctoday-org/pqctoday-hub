@@ -85,7 +85,7 @@ export const JWTAttackLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attack Lab: Validating a JWT</h3>
+        <h3 className="type-section-title mb-2">Attack Lab: Validating a JWT</h3>
         <p className="text-sm text-muted-foreground">
           A post-quantum signature only helps if the API checks it, and checks the right things.
           Each attack below is aimed at an API that accepts {LAB_ALG} access tokens from{' '}
@@ -168,7 +168,7 @@ export const JWTAttackLab: React.FC = () => {
           >
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Strict validator</h4>
+              <h4 className="type-block-title">Strict validator</h4>
               <Verdict
                 className="ml-auto"
                 word={
@@ -208,7 +208,7 @@ export const JWTAttackLab: React.FC = () => {
           >
             <div className="flex items-center gap-2 mb-3">
               <ShieldAlert size={16} className="text-warning" />
-              <h4 className="text-sm font-bold text-foreground">Naive verifier</h4>
+              <h4 className="type-block-title">Naive verifier</h4>
               <Verdict
                 className="ml-auto"
                 word={

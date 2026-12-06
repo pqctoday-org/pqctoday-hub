@@ -259,7 +259,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <Rocket size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">{platform.label}</h3>
+          <h3 className="type-block-title">{platform.label}</h3>
         </div>
         <p className="text-xs text-muted-foreground">{platform.description}</p>
         {segmentCadence && (
@@ -271,7 +271,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Lifecycle Timeline */}
       <div className="glass-panel p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Crypto Lifecycle Timeline
         </h3>
 
@@ -332,7 +332,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Phase Details */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Phase Details</h3>
+        <h3 className="type-block-title">Phase Details</h3>
         <div className="space-y-3">
           {phases.map((phase) => (
             <div key={phase.name} className={`rounded-lg p-3 border ${phase.color}`}>
@@ -350,7 +350,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Readiness Assessment */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" /> Illustrative Mission Timing
         </h3>
 

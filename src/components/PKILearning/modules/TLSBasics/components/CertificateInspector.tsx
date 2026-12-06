@@ -360,7 +360,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                   <Search size={20} className="text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold">{title}</h3>
+                  <h3 className="type-block-title">{title}</h3>
                   <p className="text-xs text-muted-foreground">OpenSSL Certificate Inspector</p>
                 </div>
               </div>

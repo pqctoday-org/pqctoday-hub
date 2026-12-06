@@ -29,7 +29,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
     <div className="space-y-6 w-full">
       {/* What is eIDAS 2.0? */}
       <section data-section-id="eidas" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <BookOpen size={20} /> What is eIDAS 2.0?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -75,7 +75,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
 
       {/* Credential Formats */}
       <section data-section-id="credential-formats" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <FileText size={20} /> Credential Formats: mdoc vs SD-JWT
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -137,7 +137,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
 
       {/* Trust Framework */}
       <section data-section-id="trust-framework" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Trust Framework
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -184,7 +184,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
 
       {/* Privacy & Data Minimization */}
       <section data-section-id="privacy" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> Privacy by Design
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -240,7 +240,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
 
       {/* PQC Readiness */}
       <section data-section-id="pqc-readiness" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <AlertTriangle size={20} /> Post-Quantum Readiness
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -287,7 +287,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
 
       {/* Large-Scale Pilots */}
       <section data-section-id="large-scale-pilots" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Globe size={20} /> Large-Scale Pilots
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
