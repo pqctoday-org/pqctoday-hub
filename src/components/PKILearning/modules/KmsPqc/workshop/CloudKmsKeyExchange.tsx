@@ -262,7 +262,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <SetupSheet count={isHpke ? 4 : 2} current={`${provider.name} · ${flow.tabLabel}`}>
-        <div className="glass-panel space-y-4 p-4">
+        <div className="glass-panel-row space-y-4 p-4">
           <CloudKmsRadioGroup
             legend="Provider"
             value={providerId}
