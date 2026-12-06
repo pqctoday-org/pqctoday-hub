@@ -8,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
  *   - primary:   filled teal, at most one per area
  *   - secondary: outline, the default
  *   - quiet:     text only, for low-emphasis actions
- * Each is a pill with a 2 px ink outline, 44 px high (36 px in dense tables), and its label wraps.
+ * Each is a pill with a 2 px ink outline, 44 px high (36 px in dense tables from 768 px; 44 px on a phone), and its label wraps.
  */
 export type ButtonRole = 'primary' | 'secondary' | 'quiet'
 
@@ -22,7 +22,7 @@ export const ROLE_VARIANT = {
 export interface RoleButtonProps extends Omit<ButtonProps, 'variant' | 'size'> {
   /** Defaults to secondary. */
   emphasis?: ButtonRole
-  /** 36 px instead of 44 px, for dense tables. */
+  /** 36 px instead of 44 px from 768 px, for dense tables; 44 px on a phone. */
   dense?: boolean
 }
 

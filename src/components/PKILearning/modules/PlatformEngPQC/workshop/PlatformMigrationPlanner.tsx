@@ -11,6 +11,7 @@ import {
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import { PRIORITY_COLORS } from '../data/platformEngConstants'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 // ── Migration phase data ──────────────────────────────────────────────────────
 
@@ -265,8 +266,6 @@ export const PlatformMigrationPlanner: React.FC = () => {
     })
   }
 
-  const toggleExpand = (id: string) => setExpandedPhase((prev) => (prev === id ? null : id))
-
   const progress = useMemo(
     () => Math.round((completedPhases.size / MIGRATION_PHASES.length) * 100),
     [completedPhases]
@@ -315,151 +314,131 @@ export const PlatformMigrationPlanner: React.FC = () => {
       </div>
 
       {/* Phase cards */}
-      <div className="space-y-2">
-        {MIGRATION_PHASES.map((phase) => {
+      <AccordionGroup
+        title="Migration phases"
+        hideTitle
+        mountClosed={false}
+        openId={expandedPhase}
+        onOpenChange={setExpandedPhase}
+        items={MIGRATION_PHASES.map((phase) => {
           const isComplete = completedPhases.has(phase.id)
-          const isExpanded = expandedPhase === phase.id
           const depsComplete = phase.dependencies.every((dep) => completedPhases.has(dep))
           const isLocked = !depsComplete && !isComplete
 
-          return (
-            <div
-              key={phase.id}
-              className={`glass-panel overflow-hidden ${isLocked ? 'opacity-60' : ''}`}
-            >
-              <div className="p-4 flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => !isLocked && togglePhaseComplete(phase.id)}
-                  disabled={isLocked}
-                  aria-label={`Mark ${phase.title} ${isComplete ? 'not complete' : 'complete'}`}
-                  aria-pressed={isComplete}
-                  className="shrink-0"
-                >
-                  {isComplete ? (
-                    <CheckCircle size={20} className="text-status-success" aria-hidden="true" />
-                  ) : (
-                    <Circle
-                      size={20}
-                      className={isLocked ? 'text-muted-foreground' : 'text-primary'}
-                      aria-hidden="true"
-                    />
-                  )}
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  onClick={() => !isLocked && toggleExpand(phase.id)}
-                  className="flex-1 min-w-0 text-left"
-                  disabled={isLocked}
-                >
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-xs font-bold text-muted-foreground">
-                      Phase {phase.phase}
-                    </span>
-                    <span className="text-sm font-bold text-foreground">{phase.title}</span>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
-                    >
-                      {phase.crqcUrgency.toUpperCase()}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      ~{phase.durationWeeks}w
-                    </span>
-                    {isLocked && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
-                        Locked
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">{phase.description}</p>
-                </Button>
-
-                {!isLocked && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => toggleExpand(phase.id)}
-                    aria-label={isExpanded ? `Collapse ${phase.title}` : `Expand ${phase.title}`}
-                    aria-expanded={isExpanded}
-                    className="shrink-0"
+          return {
+            id: phase.id,
+            disabled: isLocked,
+            actions: (
+              <Button
+                variant="ghost"
+                onClick={() => !isLocked && togglePhaseComplete(phase.id)}
+                disabled={isLocked}
+                aria-label={`Mark ${phase.title} ${isComplete ? 'not complete' : 'complete'}`}
+                aria-pressed={isComplete}
+                className="shrink-0"
+              >
+                {isComplete ? (
+                  <CheckCircle size={20} className="text-status-success" aria-hidden="true" />
+                ) : (
+                  <Circle
+                    size={20}
+                    className={isLocked ? 'text-muted-foreground' : 'text-primary'}
+                    aria-hidden="true"
+                  />
+                )}
+              </Button>
+            ),
+            title: (
+              <span className="block">
+                <span className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-muted-foreground">
+                    Phase {phase.phase}
+                  </span>
+                  <span className="text-sm font-bold text-foreground">{phase.title}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_COLORS[phase.crqcUrgency]}`}
                   >
-                    {isExpanded ? (
-                      <ChevronUp size={16} className="text-muted-foreground" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown size={16} className="text-muted-foreground" aria-hidden="true" />
-                    )}
-                  </Button>
+                    {phase.crqcUrgency.toUpperCase()}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">~{phase.durationWeeks}w</span>
+                  {isLocked && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                      Locked
+                    </span>
+                  )}
+                </span>
+                <span className="block truncate text-xs font-normal text-muted-foreground">
+                  {phase.description}
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="space-y-4">
+                {/* Affected pipeline stages */}
+                <div>
+                  <span className="text-xs font-bold text-muted-foreground">
+                    Affected Pipeline Stages
+                  </span>
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {phase.stageIds.map((sid) => (
+                      <span
+                        key={sid}
+                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
+                      >
+                        {stageLabel(sid)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Action checklist */}
+                <div>
+                  <span className="text-xs font-bold text-muted-foreground">Actions</span>
+                  <ul className="mt-2 space-y-1.5">
+                    {phase.actions.map((action, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs">
+                        <ArrowRight size={12} className="text-primary shrink-0 mt-0.5" />
+                        <span className="text-foreground">{action}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Rollback note */}
+                <div className="bg-status-warning/10 rounded-lg p-3 border border-status-warning/20">
+                  <div className="flex items-center gap-1 mb-1">
+                    <AlertTriangle size={12} className="text-status-warning" />
+                    <span className="text-xs font-bold text-foreground">Rollback Strategy</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{phase.rollbackNote}</p>
+                </div>
+
+                {/* Dependencies */}
+                {phase.dependencies.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span className="font-medium">Requires:</span>
+                    {phase.dependencies.map((dep) => {
+                      const depPhase = MIGRATION_PHASES.find((p) => p.id === dep)
+                      return (
+                        <span
+                          key={dep}
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${
+                            completedPhases.has(dep)
+                              ? 'bg-status-success/10 text-status-success border-status-success/30'
+                              : 'bg-status-error/10 text-status-error border-status-error/30'
+                          }`}
+                        >
+                          Phase {depPhase?.phase}: {depPhase?.title}
+                        </span>
+                      )
+                    })}
+                  </div>
                 )}
               </div>
-
-              {isExpanded && !isLocked && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
-                  {/* Affected pipeline stages */}
-                  <div>
-                    <span className="text-xs font-bold text-muted-foreground">
-                      Affected Pipeline Stages
-                    </span>
-                    <div className="flex flex-wrap gap-1.5 mt-1.5">
-                      {phase.stageIds.map((sid) => (
-                        <span
-                          key={sid}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium"
-                        >
-                          {stageLabel(sid)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action checklist */}
-                  <div>
-                    <span className="text-xs font-bold text-muted-foreground">Actions</span>
-                    <ul className="mt-2 space-y-1.5">
-                      {phase.actions.map((action, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs">
-                          <ArrowRight size={12} className="text-primary shrink-0 mt-0.5" />
-                          <span className="text-foreground">{action}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Rollback note */}
-                  <div className="bg-status-warning/10 rounded-lg p-3 border border-status-warning/20">
-                    <div className="flex items-center gap-1 mb-1">
-                      <AlertTriangle size={12} className="text-status-warning" />
-                      <span className="text-xs font-bold text-foreground">Rollback Strategy</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{phase.rollbackNote}</p>
-                  </div>
-
-                  {/* Dependencies */}
-                  {phase.dependencies.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span className="font-medium">Requires:</span>
-                      {phase.dependencies.map((dep) => {
-                        const depPhase = MIGRATION_PHASES.find((p) => p.id === dep)
-                        return (
-                          <span
-                            key={dep}
-                            className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${
-                              completedPhases.has(dep)
-                                ? 'bg-status-success/10 text-status-success border-status-success/30'
-                                : 'bg-status-error/10 text-status-error border-status-error/30'
-                            }`}
-                          >
-                            Phase {depPhase?.phase}: {depPhase?.title}
-                          </span>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Rollback Decision Tree */}
       <div className="glass-panel overflow-hidden">

@@ -100,5 +100,7 @@ describe('Button grammar roles', () => {
     expect(p.className).toContain('min-h-touch')
     expect(q.className).toContain('underline')
     expect(q.className).toContain('min-h-[36px]')
+    // A dense button is 44 px on a phone, quiet ones included (36 px from 768 px).
+    expect(q.className).toContain('max-md:min-h-touch')
   })
 })
