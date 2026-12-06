@@ -28,7 +28,7 @@ export function MLSReinitializationCheck() {
 
   return (
     <section aria-labelledby={id} className="glass-panel min-w-0 space-y-3 rounded-xl p-4">
-      <h2 id={id} className="font-bold text-foreground">
+      <h2 id={id} className="type-section-title">
         Check a proposed group reinitialization
       </h2>
       <p className="text-sm text-muted-foreground">

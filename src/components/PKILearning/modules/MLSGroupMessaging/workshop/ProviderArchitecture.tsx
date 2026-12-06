@@ -12,10 +12,10 @@ export const ProviderArchitecture: React.FC = () => {
             <Cpu size={20} />
           </div>
           <div>
-            <h3 className="text-lg font-semibold">
+            <h2 className="type-section-title">
               How <code className="text-primary">openmls_pqctoday_crypto</code> wires OpenMLS to the
               HSM
-            </h3>
+            </h2>
             <p className="text-sm text-muted-foreground mt-1">
               OpenMLS expects a single <code>OpenMlsProvider</code> trait combining crypto,
               randomness, and storage. Our provider routes each crypto trait method through PKCS#11
@@ -86,7 +86,7 @@ export const ProviderArchitecture: React.FC = () => {
             <Lock size={20} />
           </div>
           <div>
-            <h3 className="text-lg font-semibold">Signature key custody</h3>
+            <h2 className="type-section-title">Signature key custody</h2>
             <p className="text-sm text-muted-foreground mt-1">
               When OpenMLS calls <code>signature_key_gen()</code>, our provider runs{' '}
               <code>C_GenerateKeyPair</code> with <code>CKA_SENSITIVE=TRUE</code> and{' '}
@@ -125,7 +125,7 @@ export const ProviderArchitecture: React.FC = () => {
       </div>
 
       <div className="glass-panel p-6">
-        <h3 className="text-lg font-semibold">Authoritative references</h3>
+        <h2 className="type-section-title">Authoritative references</h2>
         <p className="text-sm text-muted-foreground mt-1">
           The library entries that anchor this module&apos;s claims:
         </p>
