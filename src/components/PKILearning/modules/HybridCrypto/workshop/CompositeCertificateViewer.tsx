@@ -305,15 +305,11 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                       {/* Timing */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-foreground">
-                            {result.keyGenMs.toFixed(0)}
-                          </div>
+                          <div className="type-stat">{result.keyGenMs.toFixed(0)}</div>
                           <div className="text-[10px] text-muted-foreground">Key Gen (ms)</div>
                         </div>
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-primary">
-                            {result.timingMs.toFixed(0)}
-                          </div>
+                          <div className="type-stat">{result.timingMs.toFixed(0)}</div>
                           <div className="text-[10px] text-muted-foreground">Cert Gen (ms)</div>
                         </div>
                       </div>
