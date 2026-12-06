@@ -339,6 +339,59 @@ export function boldHeadingTextFindings(file: string): Finding[] {
   return out
 }
 
+/**
+ * An h2 to h6 with no `type-*` class: every visible heading takes its size from a grammar type
+ * style. h1 is excluded (page titles use page-title or type-hero); a screen-reader-only heading
+ * (`sr-only`) has no size to set; a className the scanner cannot read (a constant, a spread) is
+ * not reported; a heading sized by a `style` fontSize is already counted by headingSizeFindings. CardTitle is a component that draws its own style, so it is not read here.
+ */
+export function headingWithoutTypeStyleFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const opening = ts.isJsxElement(node)
+      ? node.openingElement
+      : ts.isJsxSelfClosingElement(node)
+        ? node
+        : null
+    if (opening && /^h[2-6]$/.test(opening.tagName.getText(sf))) {
+      let cls = ''
+      let skip = false
+      for (const attr of opening.attributes.properties) {
+        if (ts.isJsxSpreadAttribute(attr)) skip = true
+        else if (ts.isJsxAttribute(attr)) {
+          const name = attr.name.getText(sf)
+          const init = attr.initializer
+          if (name === 'style' && /fontSize/.test(init?.getText(sf) ?? '')) skip = true
+          if (name === 'className') {
+            const readable =
+              !init ||
+              ts.isStringLiteral(init) ||
+              (ts.isJsxExpression(init) &&
+                !!init.expression &&
+                !ts.isIdentifier(init.expression) &&
+                !ts.isPropertyAccessExpression(init.expression))
+            if (readable) cls = init?.getText(sf) ?? ''
+            else skip = true
+          }
+        }
+      }
+      if (!skip && !/\bsr-only\b/.test(cls) && !/(?<![\w-])type-[a-z]/.test(cls)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        out.push({
+          file: rel(file),
+          line: line + 1,
+          text: `<${opening.tagName.getText(sf)}> without a type-* class`,
+        })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
 // --- (b) one record viewer -------------------------------------------------------------------
 
 const VIEWER_NAME = /(RecordViewer|RecordDrawer|RecordDetailDrawer|RecordDetailPanel)$/

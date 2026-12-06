@@ -278,7 +278,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
             <p className="text-[10px] font-bold uppercase text-muted-foreground">
               Illustrative compound score
             </p>
-            <p className="text-4xl font-bold font-mono">{result.compound}</p>
+            <p className="type-hero-stat text-inherit">{result.compound}</p>
             <p className="text-[10px] font-bold uppercase mt-1">{result.riskLevel}</p>
           </div>
         </div>

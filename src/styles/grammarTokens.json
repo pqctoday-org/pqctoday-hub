@@ -159,7 +159,18 @@
       "lineHeight": 1.15,
       "phone": 19,
       "md": 26,
-      "note": "A standalone number a reader scans (count, score, result): the StatTiles value look. A status class may set another colour."
+      "note": "A standalone number a reader scans (count, score, result): the StatTiles value look, with equal-width digits. A status class may set another colour.",
+      "tabular": true
+    },
+    "hero-stat": {
+      "font": "display",
+      "color": "heading",
+      "weight": 700,
+      "lineHeight": 1.1,
+      "phone": 30,
+      "md": 48,
+      "tabular": true,
+      "note": "The one big result number of a page or panel (quiz result score, safety score), with equal-width digits. A status class may set another colour."
     },
     "button": {
       "font": "sans",

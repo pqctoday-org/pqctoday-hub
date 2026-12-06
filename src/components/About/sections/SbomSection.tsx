@@ -86,7 +86,7 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
       transition={{ delay: 0.33 }}
       className="glass-panel p-4 md:p-6"
     >
-      <h2>
+      <h2 className="type-section-title">
         <Button
           variant="ghost"
           onClick={() => setIsSbomOpen(!isSbomOpen)}
