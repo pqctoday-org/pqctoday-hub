@@ -148,7 +148,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TEE Architecture Explorer</h3>
+        <h3 className="type-section-title mb-2">TEE Architecture Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Compare 7 trusted execution environment architectures by isolation scope, deployment
           model, and post-quantum readiness. Click a card to expand details, or enable compare mode
@@ -398,7 +398,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
       {compareMode && comparedTEEs.length >= 2 && (
         <div className="glass-panel overflow-hidden">
           <div className="p-4 border-b border-border">
-            <h4 className="text-sm font-bold text-foreground">Side-by-Side Comparison</h4>
+            <h4 className="type-block-title">Side-by-Side Comparison</h4>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

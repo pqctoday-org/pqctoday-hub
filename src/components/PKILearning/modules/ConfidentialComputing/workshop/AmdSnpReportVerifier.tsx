@@ -191,7 +191,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
   return (
     <div className="glass-panel p-4 space-y-4" data-testid="amd-snp-verifier">
       <div>
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" aria-hidden />
           Verify a real AMD SEV-SNP attestation report
         </h4>
@@ -298,7 +298,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
       )}
 
       <div className="border-t border-border pt-4 space-y-3" data-testid="amd-binding-section">
-        <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h5 className="type-block-title flex items-center gap-2">
           <FlaskConical size={14} className="text-status-warning" aria-hidden />
           Channel binding to a post-quantum key (SIMULATED)
         </h5>

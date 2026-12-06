@@ -101,7 +101,7 @@ export const EncryptionMechanisms: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Memory Encryption Mechanisms</h3>
+        <h3 className="type-section-title mb-2">Memory Encryption Mechanisms</h3>
         <p className="text-sm text-muted-foreground">
           Compare hardware memory encryption engines across TEE vendors. Understand how Grover's
           algorithm impacts AES key strength and explore sealing key derivation chains.
@@ -224,7 +224,7 @@ export const EncryptionMechanisms: React.FC = () => {
 
       {/* Grover Impact Calculator */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           Grover Impact Calculator (idealized illustration)
         </h4>
@@ -308,7 +308,7 @@ export const EncryptionMechanisms: React.FC = () => {
       {/* Encryption Scope Comparison Table */}
       <div className="glass-panel overflow-hidden">
         <div className="p-4 border-b border-border">
-          <h4 className="text-sm font-bold text-foreground">Encryption Scope Comparison</h4>
+          <h4 className="type-block-title">Encryption Scope Comparison</h4>
           <p className="text-xs text-muted-foreground mt-1">
             What each memory encryption engine protects at the hardware level.
           </p>
@@ -388,7 +388,7 @@ export const EncryptionMechanisms: React.FC = () => {
 
       {/* Sealing Key Derivation Section */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Lock size={16} className="text-primary" />
           Sealing Key Derivation Chains
         </h4>
