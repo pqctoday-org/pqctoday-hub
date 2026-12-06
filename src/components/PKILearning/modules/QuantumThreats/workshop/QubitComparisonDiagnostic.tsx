@@ -77,7 +77,11 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
         noContainer
       />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3" role="group" aria-label="Recorded physical qubits">
+        <div
+          className="rounded-lg border border-border p-3"
+          role="group"
+          aria-label="Recorded physical qubits"
+        >
           <h5 className="type-block-title">Hardware physical count</h5>
           <p className="font-bold text-primary">
             {machine.physicalQubits.toLocaleString('en-US')} physical qubits
@@ -86,7 +90,11 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
             {machine.vendor} {machine.name} · {machine.year} · {machine.qubitType}
           </p>
         </div>
-        <div className="p-3" role="group" aria-label="Recorded experimental logical qubits">
+        <div
+          className="rounded-lg border border-border p-3"
+          role="group"
+          aria-label="Recorded experimental logical qubits"
+        >
           <h5 className="type-block-title">Experimental logical count</h5>
           <p className="font-bold text-foreground">
             {hasLogical
@@ -99,7 +107,11 @@ export function QubitComparisonDiagnostic({ algorithm }: { algorithm: AlgorithmS
               : 'No reported logical count is not zero error-correction overhead or a zero-qubit attack requirement.'}
           </p>
         </div>
-        <div className="p-3" role="group" aria-label="Algorithm model logical qubits">
+        <div
+          className="rounded-lg border border-border p-3"
+          role="group"
+          aria-label="Algorithm model logical qubits"
+        >
           <h5 className="type-block-title">Algorithm logical-count model</h5>
           <p className="font-bold text-foreground">
             {hasRequirement

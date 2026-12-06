@@ -423,7 +423,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             release notes before committing to a date.
           </p>
 
-          <div className="p-4">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">
               Production PQC Support ({productionVendors.length} vendors)
             </div>
@@ -459,7 +459,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             </div>
           </div>
 
-          <div className="p-4">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">
               Planned / Roadmap ({plannedVendors.length} vendors)
             </div>

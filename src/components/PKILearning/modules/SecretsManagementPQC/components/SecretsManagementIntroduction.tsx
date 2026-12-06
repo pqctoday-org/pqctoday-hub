@@ -343,14 +343,20 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           <div className="text-sm font-bold text-foreground mb-3">Dynamic Secret Flow (Vault)</div>
           <div className="space-y-2 text-center">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 text-primary type-small font-bold">Application Pod (K8s)</div>
-              <div className="p-2 text-primary type-small font-bold">Vault Agent Sidecar</div>
-              <div className="p-2 text-secondary type-small font-bold">HashiCorp Vault Server</div>
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
+                Application Pod (K8s)
+              </div>
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
+                Vault Agent Sidecar
+              </div>
+              <div className="p-2 rounded bg-secondary/10 text-secondary type-small font-bold">
+                HashiCorp Vault Server
+              </div>
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Vault Agent authenticates via K8s SA JWT &darr;
             </div>
-            <div className="p-2 text-foreground type-small font-bold">
+            <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
               Vault Issues Scoped Token (TTL = 24h) — Auth via ML-DSA K8s JWT (planned)
             </div>
             <div className="text-muted-foreground text-xs">
@@ -362,7 +368,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             <div className="text-muted-foreground text-xs">
               &darr; Credentials written to /vault/secrets/ tmpfs &darr;
             </div>
-            <div className="p-2 text-primary type-small font-bold">
+            <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
               Application Reads Credentials from tmpfs (never stored in env vars)
             </div>
             <div className="text-muted-foreground text-xs">

@@ -371,7 +371,7 @@ const Step2LmsXmss: React.FC = () => (
             hash construction (for multi-target attack resistance) and a different OTS scheme
             (WOTS+). <strong>XMSS^MT</strong> is the multi-tree variant, analogous to HSS.
           </p>
-          <div className="p-4">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">LMS vs XMSS Comparison</div>
             <div
               className="overflow-x-auto"
@@ -520,7 +520,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
               </ul>
             </div>
           </div>
-          <div className="p-4">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">
               Stateful (LMS/XMSS) vs Stateless (
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> / SPHINCS+)
