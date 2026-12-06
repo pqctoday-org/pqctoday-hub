@@ -838,7 +838,11 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
 
       {/* ── Scenario outputs ─────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div role="region" aria-label="Scenario A results">
+        <div
+          role="region"
+          aria-label="Scenario A results"
+          className="bg-muted/40 rounded-lg p-4 border border-border"
+        >
           <div className="font-bold text-foreground mb-2">
             Scenario A — quantum never arrives ({horizonYears} y horizon)
           </div>
@@ -890,7 +894,11 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
           </p>
         </div>
 
-        <div role="region" aria-label="Scenario B results">
+        <div
+          role="region"
+          aria-label="Scenario B results"
+          className="bg-muted/40 rounded-lg p-4 border border-border"
+        >
           <div className="font-bold text-foreground mb-2">
             Scenario B — assumed P(CRQC within {horizonYears} y) = {fmtPct(pCrqc, 0)}
           </div>

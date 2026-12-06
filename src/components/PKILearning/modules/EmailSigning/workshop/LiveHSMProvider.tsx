@@ -278,7 +278,7 @@ export function LiveHSMProvider() {
 function StatusBanner({ status }: { status: InitStatus }) {
   if (status.kind === 'idle' || status.kind === 'loading') {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
         <RefreshCw size={16} className="animate-spin" />
         Loading openssl.wasm and registering pkcs11-provider…
       </div>

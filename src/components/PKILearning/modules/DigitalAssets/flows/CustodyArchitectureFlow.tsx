@@ -258,10 +258,10 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             id: layer.id,
             dataAttrs: { 'data-layer': layer.id },
             title: (
-              <div
+              <span
                 className={`flex min-w-0 items-center gap-3 border-l-4 pl-3 ${threatConfig.borderClass}`}
               >
-                <div
+                <span
                   className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
                     isExplored
                       ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)] text-status-success'
@@ -269,9 +269,9 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                   }`}
                 >
                   <Icon size={18} />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
+                </span>
+                <span className="block min-w-0">
+                  <span className="flex items-center gap-2 flex-wrap">
                     <span className="type-block-title">{layer.name}</span>
                     <span className="type-chip font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
                       {layer.depthLabel}
@@ -282,10 +282,12 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                         Active in walkthrough
                       </span>
                     )}
-                  </div>
-                  <p className="type-small text-muted-foreground mt-0.5">{layer.description}</p>
-                </div>
-              </div>
+                  </span>
+                  <span className="block type-small text-muted-foreground mt-0.5">
+                    {layer.description}
+                  </span>
+                </span>
+              </span>
             ),
             content: (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -335,7 +335,7 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
                     {asset.complianceFlags.map((f) => (
                       <span
                         key={f}
-                        className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
+                        className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
                       >
                         {f}
                       </span>

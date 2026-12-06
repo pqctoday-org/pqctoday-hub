@@ -225,7 +225,10 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
 
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {LOOP_STAGES.map((stage) => (
-          <div key={stage} className="p-2 min-h-[200px]">
+          <div
+            key={stage}
+            className="bg-muted/30 rounded-lg p-2 border border-border min-h-[200px]"
+          >
             <div className="type-eyebrow text-primary mb-2">{LOOP_STAGE_LABELS[stage]}</div>
             <div className="space-y-2">
               {stageBuckets[stage].map((a) => (

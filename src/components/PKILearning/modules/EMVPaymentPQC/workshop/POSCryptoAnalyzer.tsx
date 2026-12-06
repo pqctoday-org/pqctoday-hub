@@ -156,7 +156,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
             {selectedProfile.cryptoChips.map((chip) => (
               <span
                 key={chip}
-                className="type-small bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
+                className="type-chip bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
               >
                 {chip}
               </span>
