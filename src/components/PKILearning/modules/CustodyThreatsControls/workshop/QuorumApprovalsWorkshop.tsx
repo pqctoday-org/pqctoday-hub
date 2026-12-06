@@ -179,13 +179,6 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">Simulation Scope Disclaimer:</strong> Browser SoftHSMv3
-        (WASM) is an educational emulator, not a FIPS 140-3 validated module. Quorum nonce/expiry
-        policy checks run in page JavaScript; this control-plane demo uses ML-DSA-65 approvals
-        gating a classical secp256k1 chain signature (not chain-level PQC migration).
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[

@@ -117,15 +117,6 @@ export const SMIMECertViewer: React.FC = () => {
           </div>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Key takeaway:</strong> Inspect the applicable certificate profile, message
-          attributes and peer capabilities with your production tools. A capabilities advertisement
-          alone does not establish usable algorithm support or successful interoperability.
-        </p>
-      </div>
     </div>
   )
 }

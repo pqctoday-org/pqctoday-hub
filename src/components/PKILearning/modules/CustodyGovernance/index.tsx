@@ -17,6 +17,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare custody design presets side by side across jurisdictions with applicability gates, a separate US federal context band, and market-practice insurer and auditor columns.',
     icon: Scale,
+    frame: {
+      shows:
+        'How one custody design is read against the regulatory, insurer and auditor expectations of each selected jurisdiction side by side, and which key-management controls the design does and does not map to.',
+      limits:
+        'It is a study aid, not legal advice or a compliance verdict: a control with no match reads "no mapped control found", never non-compliant, and a mapped control does not prove compliance or Rule G1 authority separation. The presets and texts are a fixed set as of 2026-11-21, and the insurer and auditor columns are market practice, not mandates. Pair the map with questions Q1 to Q6 in Section 6 of the lesson.',
+      withYourTools:
+        "Take your own custody design, pick the jurisdiction that governs you, and check each mapped control against the regulator's published text and the scope boundaries of your auditor's assurance report.",
+    },
   },
 ]
 

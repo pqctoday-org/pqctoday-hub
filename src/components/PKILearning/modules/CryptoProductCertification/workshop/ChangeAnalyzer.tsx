@@ -33,12 +33,6 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
           <FictionalBadge />. For each, predict what kind of review it needs, then compare with the
           evidence each scheme would look at.
         </p>
-        <Callout tone="warning">
-          <p>
-            This is not a certification determination. It classifies likely affected evidence and
-            the questions to ask; the lab proposes a route and the authority decides.
-          </p>
-        </Callout>
       </div>
 
       <section className="glass-panel space-y-3 p-5" aria-label="Changes">

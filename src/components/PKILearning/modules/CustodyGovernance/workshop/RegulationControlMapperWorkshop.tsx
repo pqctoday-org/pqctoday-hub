@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { Scale, ShieldAlert, CheckCircle2, AlertTriangle, Info, Building2 } from 'lucide-react'
+import { Scale, ShieldAlert, CheckCircle2, AlertTriangle, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getStandard } from '@/data/standardsRegistry'
 import { SOURCE_CLAIMS } from '../data/sourceClaims'
@@ -80,11 +80,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               W11 · Regulation &amp; Assurance Control Mapper
             </h2>
             <p className="text-xs text-muted-foreground">
-              Educational decision mapper — <strong>not legal advice</strong> and{' '}
-              <strong>no compliance verdict</strong>. Selected jurisdictions are compared{' '}
-              <strong>side by side</strong>, never stacked as cumulative obligations. Where a design
-              preset has no matching control, the tool reports{' '}
-              <code>no mapped control found (reviewer analysis)</code> — never
+              Selected jurisdictions are compared <strong>side by side</strong>, never stacked as
+              cumulative obligations. Where a design preset has no matching control, the tool
+              reports <code>no mapped control found (reviewer analysis)</code> — never
               &ldquo;non-compliant&rdquo;.
             </p>
           </div>
@@ -432,15 +430,6 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
           </div>
         </div>
       ) : null}
-
-      <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground flex items-start gap-2">
-        <Info size={14} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>
-          <strong>Reminder:</strong> Mapping a control in W11 does not certify compliance or prove
-          Rule G1 authority separation. Pair this map with Q1–Q6 in Section 6 and verify assurance
-          report scope boundaries before relying on any vendor attestation.
-        </span>
-      </div>
     </div>
   )
 }

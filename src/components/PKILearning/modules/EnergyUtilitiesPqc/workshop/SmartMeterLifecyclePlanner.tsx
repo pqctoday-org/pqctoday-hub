@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Clock, AlertTriangle, CheckCircle2, Shield, Info } from 'lucide-react'
+import { Clock, AlertTriangle, CheckCircle2, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FIELD_ASSET_PROFILES } from '../data/energyGridData'
 
@@ -40,16 +40,6 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Mosca &amp; Field-Lifecycle Planner:</strong> Model 15–25 year utility
-          asset lifespans to decide when hardware replacement cycles are too slow and interim
-          gateway/symmetric-key compensating controls must bridge the gap. CRQC arrival is uncertain
-          — test multiple planning horizons.
-        </span>
-      </div>
-
       {/* Asset Selector */}
       <div className="glass-panel p-5 space-y-3">
         <h3 className="type-block-title">1. Choose Field Asset Class</h3>

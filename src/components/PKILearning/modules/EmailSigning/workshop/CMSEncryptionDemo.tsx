@@ -420,22 +420,6 @@ export const CMSEncryptionDemo: React.FC = () => {
           </table>
         </div>
       </div>
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Key insight:</strong> RFC 9629 introduces{' '}
-          <code className="text-foreground/70">KEMRecipientInfo</code> as a new CHOICE in the CMS
-          RecipientInfo structure. This is a non-breaking extension &mdash; existing CMS
-          implementations simply skip recipient infos they don&apos;t understand. Modern S/MIME uses{' '}
-          <code className="text-foreground/70">AuthEnvelopedData</code> (RFC 5083) with AEAD ciphers
-          like AES-GCM, rather than plain <code className="text-foreground/70">EnvelopedData</code>{' '}
-          which only provides confidentiality. Senders can include both{' '}
-          <code className="text-foreground/70">KeyTransRecipientInfo</code> (RSA) and{' '}
-          <code className="text-foreground/70">KEMRecipientInfo</code> (ML-KEM) for the same
-          recipient during the transition period.
-        </p>
-      </div>
     </div>
   )
 }

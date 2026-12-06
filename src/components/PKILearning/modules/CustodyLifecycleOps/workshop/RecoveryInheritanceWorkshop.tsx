@@ -54,11 +54,6 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
           <LifeBuoy size={16} className="text-primary" aria-hidden="true" />
           W10: Configure Holder Profile, Recovery Mechanism &amp; Heir Path
         </h3>
-        <p className="text-xs text-muted-foreground">
-          Classical disruption events only (post-quantum horizon planning is in Module B, optional
-          further reading). Inheritance options teach technical patterns only, not legal or estate
-          advice.
-        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {HOLDERS.map((h) => (

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Cpu, AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
+import { Cpu, AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_LINK_PROFILES, GRID_CRYPTO_MECHANISMS } from '../data/energyGridData'
 
@@ -63,17 +63,6 @@ export const SubstationMtuBudget: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational MTU &amp; Latency Budget Lab:</strong> Compare exact FIPS 203/204 wire
-          sizes (ML-KEM-768 ciphertext 1,088 B / pk 1,184 B; ML-DSA-44 sig 2,420 B; ML-DSA-65 sig
-          3,309 B) against ECDSA P-256 (64 B), RSA-2048 (256 B), and symmetric HMAC-SHA-256 (32 B).
-          Timing figures are illustrative engineering estimates — verify on vendor HIL testbeds in
-          production.
-        </span>
-      </div>
-
       {/* Selectors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-5 space-y-3">

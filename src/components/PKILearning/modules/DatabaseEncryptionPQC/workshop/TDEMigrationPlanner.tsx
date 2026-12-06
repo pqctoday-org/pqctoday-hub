@@ -271,15 +271,6 @@ export const TDEMigrationPlanner: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <div className="text-xs font-bold text-primary mb-2">Key Migration Insight</div>
-            <p className="text-xs text-muted-foreground">
-              Keep AES-256 for data encryption when it meets your policy. Inventory the public-key
-              protectors and evaluate a KEM-based replacement where the engine and key manager
-              support it. Measure downtime and test active data, backups, and replicas before
-              retiring a protector.
-            </p>
-          </div>
           <Button
             variant="ghost"
             onClick={() => {

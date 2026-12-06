@@ -270,13 +270,6 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
           options={PATH_IDS.map((id) => ({ id, label: PATH_LABEL[id] }))}
           onChange={(path) => update({ path })}
         />
-        <Callout tone="info">
-          <p>
-            Practitioner orientation — not laboratory training. The checks below are limited
-            heuristics for this fictional product and its versions. Compare your reasoning with the
-            cited references; the automated checks do not grade every answer for correctness.
-          </p>
-        </Callout>
         {focus ? (
           <Callout tone="success">
             <p>

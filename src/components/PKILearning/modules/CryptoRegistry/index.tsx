@@ -14,12 +14,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Algorithm Name Normalizer',
     description: 'Resolve an HSM, JWT, or scanner identifier to its canonical family.',
     icon: Search,
+    frame: {
+      shows:
+        "How one mechanism's many names, such as CKM_ECDSA_SHA256 from PKCS#11, ES256 from JOSE or id-ml-dsa-65, resolve to a family in the bundled CycloneDX v1.7 cryptography registry with its standards references.",
+      limits:
+        'It is a name and alias lookup over a bundled copy of the registry, not a parser of real tool output, so unusual spellings can miss and a bare RSA2048 finds nothing. The deployment policy is fictional, and a family match is not deployment approval.',
+      withYourTools:
+        'List the mechanisms of an HSM with pkcs11-tool --module <your PKCS#11 library> --list-mechanisms, then enter a few of the names here and see which resolve.',
+    },
   },
   {
     id: 'curve-lookup',
     title: 'Step 2: Curve Identifier Lookup',
     description: 'Resolve a curve name, alias, or OID to its canonical registry entry.',
     icon: Waypoints,
+    frame: {
+      shows:
+        'How a curve name, alias or OID, such as P-256, secp256r1, prime256v1 or 1.2.840.10045.3.1.7, resolves to one canonical curve with its standards category and algebraic form.',
+      limits:
+        'It searches only the bundled registry copy, so a curve missing from it or a misspelled name returns no match, and the OID is the safest input because NIST, SECG and X9.62 name curves differently. It identifies a curve and says nothing about whether the curve suits your deployment.',
+      withYourTools:
+        "Run openssl ecparam -list_curves, or read a certificate's curve with openssl x509 -in cert.pem -noout -text, then look up the name or OID it reports.",
+    },
   },
 ]
 

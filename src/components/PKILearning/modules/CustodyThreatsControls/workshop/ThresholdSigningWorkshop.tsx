@@ -117,14 +117,6 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">On-Screen Scope Disclaimer:</strong> The RFC 9591
-        secp256k1_FROST threshold protocol runs in page JavaScript, and the browser SoftHSMv3
-        emulator is not a FIPS 140-3 validated module. HSM ML-DSA-65 keys authenticate each
-        party&rsquo;s Round 1 commitment and policy approval (teaching quorum control, not chain
-        migration).
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[
