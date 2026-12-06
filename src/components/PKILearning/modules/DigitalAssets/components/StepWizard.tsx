@@ -315,7 +315,7 @@ export const StepWizard: React.FC<StepWizardProps> = ({
             ) : (
               <div className="h-full flex flex-col items-center justify-center gap-1 text-sm">
                 <EmptyState thing="output" reason="not-recorded" />
-                <p className="type-small" data-first-verb>
+                <p className="type-code" data-first-verb>
                   <span className="type-eyebrow">{verbLabel('next')}</span>{' '}
                   {step.actionLabel ?? verbLabel('runStep')}
                 </p>

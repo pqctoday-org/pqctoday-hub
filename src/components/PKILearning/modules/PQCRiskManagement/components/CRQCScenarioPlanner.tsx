@@ -573,7 +573,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
         {/* Context from assessment */}
         {(industry || country || migrationDeadlineYear) && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg border border-border">
+          <div className="mt-4 border-t border-border pt-3">
             <p className="text-xs font-medium text-muted-foreground mb-1">From your assessment:</p>
             <div className="flex flex-wrap gap-2 text-xs">
               {industry && (

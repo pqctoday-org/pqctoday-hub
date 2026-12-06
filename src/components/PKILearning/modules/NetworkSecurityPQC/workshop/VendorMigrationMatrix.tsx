@@ -199,7 +199,7 @@ export const VendorMigrationMatrix: React.FC = () => {
                           onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
                           className="text-xs text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
                           aria-expanded={isExpanded}
-                          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${vendor.vendor} details`}
+                          aria-label={`${isExpanded ? 'Hide' : 'Show'} ${vendor.vendor} details`}
                         >
                           {isExpanded ? 'Hide' : 'Show'}
                         </Button>
