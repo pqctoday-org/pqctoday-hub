@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { KeyRound, Send, RefreshCw, Layers, Inbox, FileSearch } from 'lucide-react'
 
 export const MODULE_ID = 'pki-enrollment-protocols'
 
-export interface WorkshopStep {
-  id: string
-  title: string
-  description: string
-  icon: typeof KeyRound
-}
+export type WorkshopStep = WorkshopPart
 
-export const WORKSHOP_STEPS: WorkshopStep[] = [
+export const WORKSHOP_STEPS: WorkshopPart[] = [
   {
     id: 'keygen',
     title: 'Step 1: Generate End-Entity Key',

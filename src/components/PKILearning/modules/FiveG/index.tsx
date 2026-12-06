@@ -9,7 +9,8 @@ import { FiveGIntroduction } from './components/FiveGIntroduction'
 import { FiveGExercises } from './components/FiveGExercises'
 import type { SimulationConfig } from './components/FiveGExercises'
 import { useModuleStore } from '@/store/useModuleStore'
-import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { LearningFrame } from '@/components/grammar'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import { LessonStepBarHost } from '../../common/lessonStepBar'
@@ -18,7 +19,7 @@ import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 
 const MODULE_ID = '5g-security'
 
-const PARTS = [
+const PARTS: WorkshopPart[] = [
   {
     id: 'suci',
     title: 'Part 1: SUCI Deconcealment',
@@ -134,6 +135,15 @@ export const FiveGModule: React.FC = () => {
         )}
         {currentPart === 1 && <AuthFlow onBack={() => setCurrentPart(0)} />}
         {currentPart === 2 && <ProvisioningFlow onBack={() => setCurrentPart(1)} />}
+        {PARTS[currentPart].frame ? (
+          <LearningFrame
+            key={`frame-${PARTS[currentPart].id}`}
+            className="mt-6"
+            shows={PARTS[currentPart].frame.shows}
+            limits={PARTS[currentPart].frame.limits}
+            withYourTools={PARTS[currentPart].frame.withYourTools}
+          />
+        ) : null}
       </div>
 
       {/* Part Navigation */}

@@ -319,7 +319,16 @@ export function handMadeDisclosureFindings(file: string): Finding[] {
 
 /** A Learn workshop step without its learning frame (R-Frame): an object in a `WorkshopPart[]` list with no `frame`. */
 export function workshopStepWithoutFrameFindings(file: string): Finding[] {
-  const sf = parseTsx(file)
+  // Step lists also live in plain .ts files (a lesson's constants), so read both.
+  const sf = /\.tsx?$/.test(file)
+    ? ts.createSourceFile(
+        file,
+        fs.readFileSync(file, 'utf8'),
+        ts.ScriptTarget.Latest,
+        true,
+        file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+      )
+    : null
   if (!sf) return []
   const out: Finding[] = []
   const visit = (node: ts.Node) => {
@@ -343,6 +352,18 @@ export function workshopStepWithoutFrameFindings(file: string): Finding[] {
           })
         }
       }
+    }
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.getText(sf) === 'workshopPartsFromManifest' &&
+      node.arguments.length < 4
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({
+        file: rel(file),
+        line: line + 1,
+        text: 'workshopPartsFromManifest(...) without its frames record',
+      })
     }
     ts.forEachChild(node, visit)
   }

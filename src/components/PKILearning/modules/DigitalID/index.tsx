@@ -11,7 +11,8 @@ import { AttestationIssuerComponent } from './components/AttestationIssuer/Attes
 import { QESProviderComponent } from './components/QESProvider/QESProviderComponent'
 import { RelyingPartyComponent } from './components/RelyingParty/RelyingPartyComponent'
 import { OverviewComponent } from './components/Overview/OverviewComponent'
-import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { LearningFrame } from '@/components/grammar'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import type { WalletInstance, CryptoKey, VerifiableCredential } from './types'
@@ -37,7 +38,7 @@ const INITIAL_WALLET: WalletInstance = {
 }
 
 // Metadata for workshop step navigation
-const WORKSHOP_STEPS = [
+const WORKSHOP_STEPS: WorkshopPart[] = [
   {
     id: 'wallet',
     title: 'Step 1: EUDI Wallet',
@@ -213,6 +214,15 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           onStepClick={setCurrentStep}
         />
         {currentStepComponent}
+        {WORKSHOP_STEPS[currentStep].frame ? (
+          <LearningFrame
+            key={`frame-${WORKSHOP_STEPS[currentStep].id}`}
+            className="mt-6"
+            shows={WORKSHOP_STEPS[currentStep].frame.shows}
+            limits={WORKSHOP_STEPS[currentStep].frame.limits}
+            withYourTools={WORKSHOP_STEPS[currentStep].frame.withYourTools}
+          />
+        ) : null}
       </div>
 
       {/* Navigation */}

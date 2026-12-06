@@ -28,8 +28,8 @@ import { CRLGenerator } from './CRLGenerator'
 import { MTCComparison } from './MTCComparison'
 import { AcmePqcWalkthrough } from './AcmePqcWalkthrough'
 import { CertCapacityCalculator } from './CertCapacityCalculator'
-import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
-import { Expander } from '@/components/grammar'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { Expander, LearningFrame } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import manifest from './manifest'
 import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
@@ -147,7 +147,7 @@ const ArtifactSummaryStrip: React.FC = () => {
 
 const MODULE_ID = 'pki-workshop'
 
-const ALL_PARTS = [
+const ALL_PARTS: WorkshopPart[] = [
   {
     id: 'csr',
     title: 'Step 1: Generate CSR',
@@ -276,6 +276,15 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           {currentStep === 5 && <MTCComparison onComplete={() => recordStep(5)} />}
           {currentStep === 6 && <AcmePqcWalkthrough />}
           {currentStep === 7 && <CertCapacityCalculator />}
+          {parts[currentStep].frame ? (
+            <LearningFrame
+              key={`frame-${parts[currentStep].id}`}
+              className="mt-6"
+              shows={parts[currentStep].frame.shows}
+              limits={parts[currentStep].frame.limits}
+              withYourTools={parts[currentStep].frame.withYourTools}
+            />
+          ) : null}
         </div>
 
         {/* Part Navigation */}
