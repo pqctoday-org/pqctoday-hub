@@ -130,9 +130,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
         ))}
       </div>
       <section className="glass-panel p-4 space-y-2">
-        <h4 className="text-sm font-semibold text-foreground">
-          Reference years — applicability not assessed
-        </h4>
+        <h4 className="type-block-title">Reference years — applicability not assessed</h4>
         <p className="text-xs text-muted-foreground">
           These imported reference years are not applied as requirements here. Confirm the source
           edition, system scope, operation and required parameters before using a date in a plan.
@@ -145,7 +143,7 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
         ))}
       </section>
       <section className="space-y-2">
-        <h4 className="text-sm font-semibold text-foreground">Sample algorithm-name review</h4>
+        <h4 className="type-block-title">Sample algorithm-name review</h4>
         {rows.map(({ entry, category }) => (
           <div key={entry.id} className="glass-panel overflow-hidden">
             <Button

@@ -507,7 +507,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-3 mb-4">
           <Clock size={20} className="text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">
+          <h2 className="type-section-title">
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> Planning Year (Scenario)
           </h2>
         </div>
@@ -656,9 +656,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <ShieldAlert size={18} className="text-status-error" />
-            <h2 className="text-base font-semibold text-foreground">
-              Algorithms modeled as vulnerable for {crqcYear}
-            </h2>
+            <h2 className="type-section-title">Algorithms modeled as vulnerable for {crqcYear}</h2>
           </div>
           <div
             className="space-y-2 max-h-[300px] overflow-y-auto"
@@ -691,9 +689,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <Calendar size={18} className="text-status-warning" />
-            <h2 className="text-base font-semibold text-foreground">
-              Policy and guidance reference dates
-            </h2>
+            <h2 className="type-section-title">Policy and guidance reference dates</h2>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Each date applies only to systems in its own scope, and each is shown with its source
@@ -776,9 +772,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <ShieldAlert size={18} className="text-primary" />
-          <h2 className="text-base font-semibold text-foreground">
-            HNDL retention/date-overlap illustration
-          </h2>
+          <h2 className="type-section-title">HNDL retention/date-overlap illustration</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           This table compares a retention horizon with an assumed CRQC year. It is only a

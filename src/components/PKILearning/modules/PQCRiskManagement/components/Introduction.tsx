@@ -49,7 +49,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why PQC Risk Management?</h2>
+          <h2 className="type-section-title">Why PQC Risk Management?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -106,7 +106,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <AlertTriangle size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Key Concepts</h2>
+          <h2 className="type-section-title">Key Concepts</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -179,7 +179,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-error/10">
             <AlertTriangle size={24} className="text-status-error" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             Weight by Quantum Vulnerability, Not Classical Strength
           </h2>
         </div>
@@ -268,7 +268,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardList size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Risk Management Process</h2>
+          <h2 className="type-section-title">The Risk Management Process</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -326,7 +326,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <BarChart3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Executive Perspective</h2>
+          <h2 className="type-section-title">Executive Perspective</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

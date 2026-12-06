@@ -901,7 +901,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Grid3X3 size={18} className="text-primary" />
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="type-block-title">
             {viewMode === 'inherent' ? 'Baseline' : 'Projected Sample'} Risk Heatmap
           </h3>
           <span className="text-xs text-muted-foreground ml-2">
@@ -954,7 +954,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       {/* 4. Cell Detail Panel with Treatment Selectors */}
       {selectedCell && (
         <div className="glass-panel p-6">
-          <h3 className="text-base font-semibold text-foreground mb-1">
+          <h3 className="type-block-title mb-1">
             Cell Details &mdash; Likelihood: {5 - selectedCell.row}, Impact: {selectedCell.col + 1}
             {selectedScore !== null && (
               <span
@@ -1017,7 +1017,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
       {/* 5. Treatment Summary Cards */}
       <div className="glass-panel p-6">
-        <h3 className="text-base font-semibold text-foreground mb-1">Treatment Summary</h3>
+        <h3 className="type-block-title mb-1">Treatment Summary</h3>
         <p className="text-xs text-muted-foreground mb-4">
           Planned strategy choices, one per register entry. A choice is a proposal for discussion;
           it does not implement the treatment or change the score.
@@ -1081,7 +1081,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-2">
           <ArrowUp size={18} className="text-primary" />
-          <h3 className="text-base font-semibold text-foreground">Migration Priority Order</h3>
+          <h3 className="type-block-title">Migration Priority Order</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           Reorder to set your migration sequence. Consider compliance deadlines, implementation
