@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback } from 'react'
-import { ChevronDown, ChevronUp, Cpu, CheckSquare, Square, AlertTriangle } from 'lucide-react'
+import { Cpu, CheckSquare, Square, AlertTriangle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { TEE_ARCHITECTURES } from '../data/teeArchitectureData'
 import {
   SCOPE_LABELS,
@@ -92,10 +93,6 @@ export const TEEArchitectureExplorer: React.FC = () => {
     ).length
     return { total, mature, pqcReady }
   }, [filtered])
-
-  const toggleExpand = useCallback((id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id))
-  }, [])
 
   const toggleCompareSelection = useCallback((id: string) => {
     setSelectedForCompare((prev) => {
@@ -223,6 +220,39 @@ export const TEEArchitectureExplorer: React.FC = () => {
           const isExpanded = expandedId === tee.id
           const isSelectedForCompare = selectedForCompare.has(tee.id)
 
+          const rowInfo = (
+            <>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm font-bold text-foreground">{tee.name}</span>
+                  <span className="text-xs text-muted-foreground">{tee.vendor}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Scope Badge */}
+                  <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                    {SCOPE_LABELS[tee.scope]}
+                  </span>
+                  {/* Maturity Badge */}
+                  <span
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${MATURITY_COLORS[tee.maturityLevel]}`}
+                  >
+                    {MATURITY_LABELS[tee.maturityLevel]}
+                  </span>
+                  {/* PQC Readiness Badge */}
+                  <span
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
+                  >
+                    PQC: {PQC_READINESS_LABELS[tee.pqcReadiness]}
+                  </span>
+                  {/* Memory Encryption */}
+                  <span className="type-small text-muted-foreground hidden sm:inline">
+                    {tee.memoryEncryption.split(',')[0]}
+                  </span>
+                </div>
+              </div>
+            </>
+          )
+
           return (
             <div
               key={tee.id}
@@ -230,19 +260,12 @@ export const TEEArchitectureExplorer: React.FC = () => {
                 isSelectedForCompare ? 'ring-2 ring-primary' : ''
               }`}
             >
-              {/* Collapsed Row */}
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  if (compareMode) {
-                    toggleCompareSelection(tee.id)
-                  } else {
-                    toggleExpand(tee.id)
-                  }
-                }}
-                className="w-full text-left p-4 flex items-center gap-3"
-              >
-                {compareMode && (
+              {compareMode ? (
+                <Button
+                  variant="ghost"
+                  onClick={() => toggleCompareSelection(tee.id)}
+                  className="w-full text-left p-4 flex items-center gap-3"
+                >
                   <span className="shrink-0">
                     {isSelectedForCompare ? (
                       <CheckSquare size={18} className="text-primary" />
@@ -250,135 +273,114 @@ export const TEEArchitectureExplorer: React.FC = () => {
                       <Square size={18} className="text-muted-foreground" />
                     )}
                   </span>
-                )}
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-bold text-foreground">{tee.name}</span>
-                    <span className="text-xs text-muted-foreground">{tee.vendor}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {/* Scope Badge */}
-                    <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                      {SCOPE_LABELS[tee.scope]}
+                  {rowInfo}
+                </Button>
+              ) : (
+                <Expander
+                  title={
+                    <span className="flex min-w-0 flex-1 items-center gap-3 font-normal">
+                      {rowInfo}
                     </span>
-                    {/* Maturity Badge */}
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${MATURITY_COLORS[tee.maturityLevel]}`}
-                    >
-                      {MATURITY_LABELS[tee.maturityLevel]}
-                    </span>
-                    {/* PQC Readiness Badge */}
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
-                    >
-                      PQC: {PQC_READINESS_LABELS[tee.pqcReadiness]}
-                    </span>
-                    {/* Memory Encryption */}
-                    <span className="type-small text-muted-foreground hidden sm:inline">
-                      {tee.memoryEncryption.split(',')[0]}
-                    </span>
-                  </div>
-                </div>
+                  }
+                  open={isExpanded}
+                  onOpenChange={(next) => setExpandedId(next ? tee.id : null)}
+                >
+                  {isExpanded && (
+                    <>
+                      <div className="px-4 pb-4 border-t border-border pt-4">
+                        <p className="text-xs text-muted-foreground mb-4">{tee.description}</p>
 
-                {!compareMode && (
-                  <span className="shrink-0">
-                    {isExpanded ? (
-                      <ChevronUp size={16} className="text-muted-foreground" />
-                    ) : (
-                      <ChevronDown size={16} className="text-muted-foreground" />
-                    )}
-                  </span>
-                )}
-              </Button>
-
-              {/* Expanded Details */}
-              {isExpanded && !compareMode && (
-                <div className="px-4 pb-4 border-t border-border pt-4">
-                  <p className="text-xs text-muted-foreground mb-4">{tee.description}</p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-muted-foreground">Isolation Mechanism:</span>{' '}
-                        <span className="text-foreground">{tee.isolationMechanism}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Attestation Root:</span>{' '}
-                        <span className="font-mono text-foreground">{tee.attestationRoot}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Max Enclave Size:</span>{' '}
-                        <span className="text-foreground">{tee.maxEnclaveSize}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Key Management:</span>{' '}
-                        <span className="text-foreground">{tee.keyManagement}</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div>
-                        <span className="text-muted-foreground font-bold">
-                          Side-Channel Protections:
-                        </span>
-                        <ul className="mt-1 space-y-0.5">
-                          {tee.sideChannelProtection.map((p) => (
-                            <li key={p} className="text-muted-foreground">
-                              &bull; {p}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      {tee.cloudProviders.length > 0 && (
-                        <div>
-                          <span className="text-muted-foreground font-bold">Cloud Providers:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {tee.cloudProviders.map((cp) => (
-                              <span
-                                key={cp}
-                                className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
-                              >
-                                {cp}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                          <div className="space-y-2">
+                            <div>
+                              <span className="text-muted-foreground">Isolation Mechanism:</span>{' '}
+                              <span className="text-foreground">{tee.isolationMechanism}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Attestation Root:</span>{' '}
+                              <span className="font-mono text-foreground">
+                                {tee.attestationRoot}
                               </span>
-                            ))}
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Max Enclave Size:</span>{' '}
+                              <span className="text-foreground">{tee.maxEnclaveSize}</span>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Key Management:</span>{' '}
+                              <span className="text-foreground">{tee.keyManagement}</span>
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <div>
+                              <span className="text-muted-foreground font-bold">
+                                Side-Channel Protections:
+                              </span>
+                              <ul className="mt-1 space-y-0.5">
+                                {tee.sideChannelProtection.map((p) => (
+                                  <li key={p} className="text-muted-foreground">
+                                    &bull; {p}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                            {tee.cloudProviders.length > 0 && (
+                              <div>
+                                <span className="text-muted-foreground font-bold">
+                                  Cloud Providers:
+                                </span>
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {tee.cloudProviders.map((cp) => (
+                                    <span
+                                      key={cp}
+                                      className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                                    >
+                                      {cp}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <span className="text-muted-foreground font-bold">Strengths:</span>
+                            <ul className="mt-1 space-y-0.5">
+                              {tee.strengths.map((s) => (
+                                <li key={s} className="text-status-success">
+                                  &bull; {s}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div>
+                            <span className="text-muted-foreground font-bold">Limitations:</span>
+                            <ul className="mt-1 space-y-0.5">
+                              {tee.limitations.map((l) => (
+                                <li key={l} className="text-status-warning">
+                                  &bull; {l}
+                                </li>
+                              ))}
+                            </ul>
                           </div>
                         </div>
-                      )}
-                    </div>
 
-                    <div>
-                      <span className="text-muted-foreground font-bold">Strengths:</span>
-                      <ul className="mt-1 space-y-0.5">
-                        {tee.strengths.map((s) => (
-                          <li key={s} className="text-status-success">
-                            &bull; {s}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <span className="text-muted-foreground font-bold">Limitations:</span>
-                      <ul className="mt-1 space-y-0.5">
-                        {tee.limitations.map((l) => (
-                          <li key={l} className="text-status-warning">
-                            &bull; {l}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* PQC Notes */}
-                  <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
-                    <div className="flex items-center gap-1 mb-1">
-                      <AlertTriangle size={12} className="text-status-warning" />
-                      <span className="text-xs font-bold text-foreground">PQC Migration Notes</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{tee.pqcNotes}</p>
-                  </div>
-                </div>
+                        {/* PQC Notes */}
+                        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
+                          <div className="flex items-center gap-1 mb-1">
+                            <AlertTriangle size={12} className="text-status-warning" />
+                            <span className="text-xs font-bold text-foreground">
+                              PQC Migration Notes
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{tee.pqcNotes}</p>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </Expander>
               )}
             </div>
           )

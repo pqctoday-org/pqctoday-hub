@@ -9,8 +9,6 @@ import {
   Server,
   Clock,
   Radio,
-  ChevronDown,
-  ChevronRight,
   Info,
   Cpu,
   MapPin,
@@ -32,6 +30,7 @@ import type {
   AutomotiveComplianceMilestone,
 } from '../data/lifecycleComplianceData'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -511,90 +510,87 @@ const LifecyclePhaseDetail: React.FC<{
   onToggle: () => void
 }> = ({ phase, isExpanded, onToggle }) => (
   <div className="glass-panel overflow-hidden">
-    <Button
-      variant="ghost"
-      onClick={onToggle}
-      className="w-full h-auto whitespace-normal flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors"
+    <Expander
+      title={
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+            {phase.id === 'production' ? (
+              <Cpu size={14} className="text-primary" />
+            ) : phase.id === 'road-life' ? (
+              <Calendar size={14} className="text-primary" />
+            ) : (
+              <Clock size={14} className="text-primary" />
+            )}
+          </div>
+          <div>
+            <span className="type-block-title">{LIFECYCLE_PHASE_LABELS[phase.id]}</span>
+            <p className="text-xs text-muted-foreground">
+              ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
+            </p>
+          </div>
+        </div>
+      }
+      open={isExpanded}
+      onOpenChange={() => onToggle()}
     >
-      <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
-          {phase.id === 'production' ? (
-            <Cpu size={14} className="text-primary" />
-          ) : phase.id === 'road-life' ? (
-            <Calendar size={14} className="text-primary" />
-          ) : (
-            <Clock size={14} className="text-primary" />
-          )}
-        </div>
-        <div>
-          <span className="type-block-title">{LIFECYCLE_PHASE_LABELS[phase.id]}</span>
-          <p className="text-xs text-muted-foreground">
-            ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
-          </p>
-        </div>
-      </div>
-      {isExpanded ? (
-        <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-      ) : (
-        <ChevronRight size={16} className="text-muted-foreground shrink-0" />
+      {isExpanded && (
+        <>
+          <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
+            <p className="text-xs text-muted-foreground">{phase.description}</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Crypto Actions */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <ShieldCheck size={12} className="text-primary" />
+                  Crypto Actions
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.cryptoActions.map((action, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-primary/60" />
+                      {action}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* HSM Role */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <Server size={12} className="text-status-info" />
+                  HSM Role
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.hsmRole.map((role, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-info/60" />
+                      {role}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* PQC Requirements */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <AlertTriangle size={12} className="text-status-warning" />
+                  PQC Requirements
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.pqcRequirements.map((req, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-warning/60" />
+                      {req}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </>
       )}
-    </Button>
-
-    {isExpanded && (
-      <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
-        <p className="text-xs text-muted-foreground">{phase.description}</p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Crypto Actions */}
-          <div>
-            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
-              <ShieldCheck size={12} className="text-primary" />
-              Crypto Actions
-            </h5>
-            <ul className="space-y-1.5">
-              {phase.cryptoActions.map((action, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-primary/60" />
-                  {action}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* HSM Role */}
-          <div>
-            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
-              <Server size={12} className="text-status-info" />
-              HSM Role
-            </h5>
-            <ul className="space-y-1.5">
-              {phase.hsmRole.map((role, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-info/60" />
-                  {role}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* PQC Requirements */}
-          <div>
-            <h5 className="type-eyebrow mb-2 flex items-center gap-1">
-              <AlertTriangle size={12} className="text-status-warning" />
-              PQC Requirements
-            </h5>
-            <ul className="space-y-1.5">
-              {phase.pqcRequirements.map((req, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-warning/60" />
-                  {req}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    )}
+    </Expander>
   </div>
 )
 

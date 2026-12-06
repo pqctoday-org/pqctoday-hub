@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { CheckCircle2, AlertCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { CheckCircle2, AlertCircle, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface AssessmentQuestion {
   id: string
@@ -332,21 +333,22 @@ export const AgilityReadinessAssessment: React.FC = () => {
                         onSelect={() => setAnswer(q.id, v)}
                       />
                     ))}
-                    <Button
-                      variant="ghost"
-                      onClick={() => toggleHint(q.id)}
-                      className="flex items-center gap-1 h-auto px-2 py-1 text-xs text-muted-foreground hover:text-primary transition-colors ml-auto"
-                    >
-                      {expandedHints[q.id] ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                      Guidance
-                    </Button>
                   </div>
 
-                  {expandedHints[q.id] && (
-                    <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
-                      {q.hint}
-                    </div>
-                  )}
+                  <Expander
+                    compact
+                    title="Guidance"
+                    open={!!expandedHints[q.id]}
+                    onOpenChange={() => toggleHint(q.id)}
+                  >
+                    {expandedHints[q.id] && (
+                      <>
+                        <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
+                          {q.hint}
+                        </div>
+                      </>
+                    )}
+                  </Expander>
                 </div>
               ))}
             </div>

@@ -21,7 +21,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react'
-import { ClosedSection } from '@/components/grammar'
+import { AccordionGroup, ClosedSection } from '@/components/grammar'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -1030,30 +1030,17 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             </p>
 
             <>
-              <div className="space-y-2">
-                {gapAnalysis.map((item, idx) => (
-                  <div key={item.key}>
-                    <div
-                      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg border transition-colors ${
-                        expandedGapKey === item.key ? 'rounded-b-none' : ''
-                      } ${
-                        item.status === 'at-risk'
-                          ? 'border-status-error/30 bg-status-error/5'
-                          : item.status === 'completed'
-                            ? 'border-status-success/30 bg-status-success/5'
-                            : 'border-border bg-muted/30'
-                      }`}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        className="flex h-auto min-h-touch min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
-                        aria-expanded={expandedGapKey === item.key}
-                        aria-controls={`${gapId}-record-${idx}`}
-                        onClick={() =>
-                          setExpandedGapKey(expandedGapKey === item.key ? null : item.key)
-                        }
-                      >
+              <AccordionGroup
+                hideTitle
+                title="Obligation review"
+                mountClosed={false}
+                openId={expandedGapKey}
+                onOpenChange={setExpandedGapKey}
+                items={gapAnalysis.map((item) => ({
+                  id: item.key,
+                  title: (
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
+                      <span className="flex min-w-0 items-center gap-3">
                         {item.status === 'unknown' && (
                           <Info size={16} className="text-muted-foreground shrink-0" />
                         )}
@@ -1070,10 +1057,12 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                           <span className="block text-sm font-medium text-foreground">
                             {item.framework}
                           </span>
-                          <span className="block text-xs text-muted-foreground">{item.gap}</span>
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            {item.gap}
+                          </span>
                         </span>
-                      </Button>
-                      <div className="flex flex-wrap items-center gap-3">
+                      </span>
+                      <span className="flex flex-wrap items-center gap-3">
                         <span className="text-sm font-mono text-primary">{item.deadlineYear}</span>
                         <span
                           className={`type-chip px-2 py-0.5 rounded ${
@@ -1088,40 +1077,37 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         >
                           {item.alignmentLabel}
                         </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-touch w-touch p-0"
-                          onClick={() => togglePinned(item.key)}
-                          aria-pressed={pinnedDeadlines.has(item.key)}
-                          aria-label={
-                            pinnedDeadlines.has(item.key)
-                              ? `Remove ${item.framework} from timeline`
-                              : `Add ${item.framework} to timeline`
-                          }
-                          title={
-                            pinnedDeadlines.has(item.key)
-                              ? 'Remove from timeline'
-                              : 'Add to timeline'
-                          }
-                        >
-                          {pinnedDeadlines.has(item.key) ? (
-                            <ToggleRight size={16} className="text-primary" />
-                          ) : (
-                            <ToggleLeft size={16} className="text-muted-foreground" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div id={`${gapId}-record-${idx}`} hidden={expandedGapKey !== item.key}>
-                      {expandedGapKey === item.key && item.detail && (
-                        <GapDetailPanel detail={item.detail} framework={item.framework} />
+                      </span>
+                    </span>
+                  ),
+                  actions: (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-touch w-touch p-0"
+                      onClick={() => togglePinned(item.key)}
+                      aria-pressed={pinnedDeadlines.has(item.key)}
+                      aria-label={
+                        pinnedDeadlines.has(item.key)
+                          ? `Remove ${item.framework} from timeline`
+                          : `Add ${item.framework} to timeline`
+                      }
+                      title={
+                        pinnedDeadlines.has(item.key) ? 'Remove from timeline' : 'Add to timeline'
+                      }
+                    >
+                      {pinnedDeadlines.has(item.key) ? (
+                        <ToggleRight size={16} className="text-primary" />
+                      ) : (
+                        <ToggleLeft size={16} className="text-muted-foreground" />
                       )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    </Button>
+                  ),
+                  content: item.detail ? (
+                    <GapDetailPanel detail={item.detail} framework={item.framework} />
+                  ) : null,
+                }))}
+              />
 
               {milestones.length === 0 && (
                 <div className="glass-panel p-4 text-center">
