@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useState } from 'react'
-import { ChevronDown, ChevronRight, Settings2, Play } from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { Settings2, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 const STORAGE_KEY = 'suci.configureCard.expanded'
@@ -62,28 +63,14 @@ export const ConfigureCard: React.FC<ConfigureCardProps> = ({
               Start with defaults
             </Button>
           )}
-          <Button
-            variant="ghost"
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
-            className="h-8 gap-1 text-xs text-muted-foreground hover:text-primary"
-          >
-            {expanded ? (
-              <>
-                <ChevronDown size={14} />
-                Hide
-              </>
-            ) : (
-              <>
-                <ChevronRight size={14} />
-                Customize…
-              </>
-            )}
-          </Button>
         </div>
       </div>
 
-      {expanded && <div className="border-t border-border p-4 space-y-4">{children}</div>}
+      <div className="border-t border-border px-4">
+        <Expander compact title="Customize…" open={expanded} onOpenChange={setExpanded}>
+          <div className="pb-4 space-y-4">{children}</div>
+        </Expander>
+      </div>
     </div>
   )
 }
