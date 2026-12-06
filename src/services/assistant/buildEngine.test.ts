@@ -17,11 +17,7 @@ const text = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-text.json'), 'utf8')
 ) as KnowledgeTextFile
 
-const makeRow = (
-  tag: string,
-  link: string,
-  over: Partial<AssistantRow> = {}
-): AssistantRow => ({
+const makeRow = (tag: string, link: string, over: Partial<AssistantRow> = {}): AssistantRow => ({
   kind: 'Tool',
   tag,
   title: `Title of ${tag}`,
@@ -121,7 +117,11 @@ describe('buildEngineInput record-id keying for shared routes', () => {
     })
     const miniCore: KnowledgeCore = {
       schema: 'knowledge-core/1',
-      meta: { counts: { records: 4, links: 0, aliases: 0, by_kind: {} }, inputs: [], input_patterns: [] },
+      meta: {
+        counts: { records: 4, links: 0, aliases: 0, by_kind: {} },
+        inputs: [],
+        input_patterns: [],
+      },
       records: [
         rec('PAGE:playground', 'page', 'Playground', '/playground'),
         rec('PG:pkcs11', 'playground', 'PKCS#11 Lab', '/playground'),
@@ -145,15 +145,15 @@ describe('buildEngineInput record-id keying for shared routes', () => {
     }
     const out = buildEngineInput(miniCore, miniText)
     expect(out.catalogue.resources).toHaveLength(5)
-    expect(out.catalogue.resources.map((r) => [r.record_ids[0], r.link, r.passages.length])).toEqual(
-      [
-        ['PAGE:playground', '/playground', 1],
-        ['PG:pkcs11', '/playground#rec=PG%3Apkcs11', 1],
-        ['PG:kmip3', '/playground#rec=PG%3Akmip3', 1],
-        ['transition:dh-2048', '/algorithms?transition=dh', 1],
-        ['transition:dh-3072', '/algorithms?transition=dh#rec=transition%3Adh-3072', 1],
-      ]
-    )
+    expect(
+      out.catalogue.resources.map((r) => [r.record_ids[0], r.link, r.passages.length])
+    ).toEqual([
+      ['PAGE:playground', '/playground', 1],
+      ['PG:pkcs11', '/playground#rec=PG%3Apkcs11', 1],
+      ['PG:kmip3', '/playground#rec=PG%3Akmip3', 1],
+      ['transition:dh-2048', '/algorithms?transition=dh', 1],
+      ['transition:dh-3072', '/algorithms?transition=dh#rec=transition%3Adh-3072', 1],
+    ])
     expect(out.catalogue.passages.map((p) => p.link)).toEqual([
       '/playground',
       '/playground#rec=PG%3Apkcs11',
@@ -174,17 +174,18 @@ describe('deduplicateGroupsByLink at card assembly', () => {
           makeRow('PG:pkcs11', '/playground#rec=PG%3Apkcs11'),
           makeRow('PG:kmip3', '/playground'),
         ],
-        more: [
-          makeRow('PT-033', '/playground?tab=tls'),
-          makeRow('BT:roi', '/business/tools'),
-        ],
+        more: [makeRow('PT-033', '/playground?tab=tls'), makeRow('BT:roi', '/business/tools')],
       },
       {
         name: 'Data pages',
         rows: [
-          makeRow('transition:dh-1900-2999-bit-key-agreement', '/algorithms?transition=key-agreement-dh', {
-            group: 'Data pages',
-          }),
+          makeRow(
+            'transition:dh-1900-2999-bit-key-agreement',
+            '/algorithms?transition=key-agreement-dh',
+            {
+              group: 'Data pages',
+            }
+          ),
           makeRow(
             'transition:dh-2048-bit-key-agreement',
             '/algorithms?transition=key-agreement-dh#rec=transition%3Adh-2048-bit-key-agreement',

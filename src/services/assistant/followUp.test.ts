@@ -91,12 +91,15 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       },
     ]
 
-    it.each(dialogues)('$name', ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
-      const res = resolveFollowUp(turn2, turn1)
-      expect(res.effectiveQuestion).toBe(expectedEffective)
-      expect(res.carriedSubject).toBe(expectedCarried)
-      expect(res.rootSubject).toBe(expectedRoot)
-    })
+    it.each(dialogues)(
+      '$name',
+      ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
+        const res = resolveFollowUp(turn2, turn1)
+        expect(res.effectiveQuestion).toBe(expectedEffective)
+        expect(res.carriedSubject).toBe(expectedCarried)
+        expect(res.rootSubject).toBe(expectedRoot)
+      }
+    )
   })
 
   describe('2-turn geography pivot dialogues', () => {
@@ -159,12 +162,15 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       },
     ]
 
-    it.each(dialogues)('$name', ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
-      const res = resolveFollowUp(turn2, turn1)
-      expect(res.effectiveQuestion).toBe(expectedEffective)
-      expect(res.carriedSubject).toBe(expectedCarried)
-      expect(res.rootSubject).toBe(expectedRoot)
-    })
+    it.each(dialogues)(
+      '$name',
+      ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
+        const res = resolveFollowUp(turn2, turn1)
+        expect(res.effectiveQuestion).toBe(expectedEffective)
+        expect(res.carriedSubject).toBe(expectedCarried)
+        expect(res.rootSubject).toBe(expectedRoot)
+      }
+    )
   })
 
   describe('2-turn role pivot dialogues', () => {
@@ -211,12 +217,15 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       },
     ]
 
-    it.each(dialogues)('$name', ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
-      const res = resolveFollowUp(turn2, turn1)
-      expect(res.effectiveQuestion).toBe(expectedEffective)
-      expect(res.carriedSubject).toBe(expectedCarried)
-      expect(res.rootSubject).toBe(expectedRoot)
-    })
+    it.each(dialogues)(
+      '$name',
+      ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
+        const res = resolveFollowUp(turn2, turn1)
+        expect(res.effectiveQuestion).toBe(expectedEffective)
+        expect(res.carriedSubject).toBe(expectedCarried)
+        expect(res.rootSubject).toBe(expectedRoot)
+      }
+    )
   })
 
   describe('2-turn comparison & protocol modifier dialogues (vs. / versus / with)', () => {
@@ -255,12 +264,15 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       },
     ]
 
-    it.each(dialogues)('$name', ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
-      const res = resolveFollowUp(turn2, turn1)
-      expect(res.effectiveQuestion).toBe(expectedEffective)
-      expect(res.carriedSubject).toBe(expectedCarried)
-      expect(res.rootSubject).toBe(expectedRoot)
-    })
+    it.each(dialogues)(
+      '$name',
+      ({ turn1, turn2, expectedEffective, expectedCarried, expectedRoot }) => {
+        const res = resolveFollowUp(turn2, turn1)
+        expect(res.effectiveQuestion).toBe(expectedEffective)
+        expect(res.carriedSubject).toBe(expectedCarried)
+        expect(res.rootSubject).toBe(expectedRoot)
+      }
+    )
   })
 
   describe('3-turn chained dialogues preserving rootSubject without stale modifier buildup', () => {
@@ -404,8 +416,12 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
     })
 
     it('never carries over when prior question is blank or punctuation-only', () => {
-      expect(resolveFollowUp('for banks?', { question: '   ', state: 'resources' }).carriedSubject).toBeNull()
-      expect(resolveFollowUp('for banks?', { question: '???', state: 'resources' }).carriedSubject).toBeNull()
+      expect(
+        resolveFollowUp('for banks?', { question: '   ', state: 'resources' }).carriedSubject
+      ).toBeNull()
+      expect(
+        resolveFollowUp('for banks?', { question: '???', state: 'resources' }).carriedSubject
+      ).toBeNull()
     })
 
     it('falls back to prior.question when prior.rootSubject is whitespace-only', () => {

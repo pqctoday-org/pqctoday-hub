@@ -137,9 +137,17 @@ describe('Hub 4.230/4.232 Gate 1: browser-path parity', () => {
         route: '/business/tools',
         question: 'How do I build a PQC risk register?',
       },
-      { tag: 'PAGE:playground', route: '/playground', question: 'How does ML-KEM key generation work?' },
+      {
+        tag: 'PAGE:playground',
+        route: '/playground',
+        question: 'How does ML-KEM key generation work?',
+      },
       { tag: 'PAGE:timeline', route: '/timeline', question: 'When is the CNSA 2.0 deadline?' },
-      { tag: 'PAGE:migrate', route: '/migrate', question: 'How should a bank start its PQC migration?' },
+      {
+        tag: 'PAGE:migrate',
+        route: '/migrate',
+        question: 'How should a bank start its PQC migration?',
+      },
       { tag: 'PAGE:threats', route: '/threats', question: 'What is harvest now decrypt later?' },
     ]
     for (const { tag, route, question } of samplePages) {
@@ -175,9 +183,9 @@ describe('Hub 4.230/4.232 Gate 1: browser-path parity', () => {
     // Always block empty, whitespace-only, or truncated values
     expect(directValueFits('When is the CNSA 2.0 deadline?', '', 'deadline')).toBe(false)
     expect(directValueFits('When is the CNSA 2.0 deadline?', '   ', 'deadline')).toBe(false)
-    expect(directValueFits('What is ML-KEM?', 'Module-Lattice-Based Key-Encapsulation…', null)).toBe(
-      false
-    )
+    expect(
+      directValueFits('What is ML-KEM?', 'Module-Lattice-Based Key-Encapsulation…', null)
+    ).toBe(false)
   })
 
   it('runs multi-turn resolveFollowUp + real answer() end-to-end carryover and standalone reset', async () => {

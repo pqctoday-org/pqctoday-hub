@@ -16,7 +16,9 @@ export interface EntityProfileCardProps {
  * Uses semantic theme tokens only so light and dark modes stay consistent.
  */
 export function EntityProfileCard({ profile, className }: EntityProfileCardProps) {
-  const visibleFacts = profile.facts.filter((fact) => fact.text.trim().length > 0).slice(0, MAX_FACTS)
+  const visibleFacts = profile.facts
+    .filter((fact) => fact.text.trim().length > 0)
+    .slice(0, MAX_FACTS)
   const sourceCount = new Set(
     visibleFacts.map((fact) => fact.source_id.trim()).filter((id) => id.length > 0)
   ).size

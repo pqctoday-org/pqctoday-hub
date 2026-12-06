@@ -15,11 +15,18 @@ const SAMPLE_DOC: KnowledgeProfilesDoc = {
       id: 'CMP:CNSA-2',
       type: 'compliance',
       label: 'CNSA 2.0',
-      summary: 'NSA post-quantum algorithm suite and migration milestones for national security systems.',
+      summary:
+        'NSA post-quantum algorithm suite and migration milestones for national security systems.',
       time_span: '2025–2035',
       facts: [
-        { text: 'Requires ML-KEM-1024 and ML-DSA-87 for NSS deployments.', source_id: 'CMP:CNSA-2' },
-        { text: 'Software and firmware signing transitions begin in 2025.', source_id: 'LIB:CNSA-2-FAQ' },
+        {
+          text: 'Requires ML-KEM-1024 and ML-DSA-87 for NSS deployments.',
+          source_id: 'CMP:CNSA-2',
+        },
+        {
+          text: 'Software and firmware signing transitions begin in 2025.',
+          source_id: 'LIB:CNSA-2-FAQ',
+        },
       ],
     },
   },
