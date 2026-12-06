@@ -106,9 +106,9 @@ for (const [name, viewport] of [
       await panel.getByRole('button', { name: 'Back to your answer' }).click()
       const again = drawerOf(page)
       await expect(again).toBeVisible()
-      await expect(again.getByRole('region', { name: 'ML-KEM' })).toBeVisible()
       // The record is open as it was: "Back to your answer" on a wide screen, "Close" on the phone card.
-      const record = again.getByRole('region', { name: 'ML-KEM' })
+      // Exact: the answer's "At a glance: ML-KEM" profile is a region too.
+      const record = again.getByRole('region', { name: 'ML-KEM', exact: true })
       await expect(record).toBeVisible()
       await record
         .getByRole('button', { name: isPhone(page) ? 'Close' : 'Back to your answer', exact: true })

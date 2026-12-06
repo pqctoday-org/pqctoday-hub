@@ -8,19 +8,20 @@ import {
   drawerOf,
   isPhone,
   openDrawer,
+  openTab,
   seedHub,
 } from './fixtures/assistantDrawer'
 
 /**
- * The response card: one card per question, a bar of resource types as icons with counts ("Top 5" first,
- * then the Hub's left menu order), and one resource at a time with Previous and Next. Also the width of the
+ * The response card: one card per question, a bar of resource types as icons with counts (Learn first, then
+ * Tools, References and Data pages), opening on the Learn tab, and one resource at a time with Previous and Next. Also the width of the
  * docked drawer (520 px, 400 px below 1,280 px, resizable from 400 to 640 px) and the sheet below 1,024 px.
  */
 
 const FACT = 'When is the CNSA 2.0 deadline?'
 const CONCEPT = 'What is ML-KEM?'
 
-/** The tab labels in the Hub's left menu order; the best-matching category leads first. */
+/** The tab labels in the Hub's left menu order, the order of tabs inside one group. */
 const MENU_ORDER = [
   'Learn',
   'Timeline',
@@ -78,7 +79,7 @@ test.describe('Response card, wide screen', () => {
     await page.goto('/learn')
   })
 
-  test('the open card fits the drawer without scrolling, and its tabs follow the menu order', async ({
+  test('the open card fits the drawer without scrolling, opens on Learn, and its tabs run Learn, Tools, References, Data pages', async ({
     page,
   }) => {
     const drawer = await openDrawer(page)
@@ -98,13 +99,16 @@ test.describe('Response card, wide screen', () => {
     expect(card.y + card.height).toBeLessThanOrEqual(list.y + list.height + 1)
 
     const tabs = await tabsOf(answer)
-    expect(tabs[0].label).toBe('Compliance')
-    const restPositions = tabs.slice(1).map((t) => MENU_ORDER.indexOf(t.label))
-    expect(restPositions.every((p) => p >= 0)).toBe(true)
-    expect(restPositions).toEqual([...restPositions].sort((a, b) => a - b))
     const labels = tabs.map((t) => t.label)
+    expect(labels.every((l) => MENU_ORDER.includes(l))).toBe(true)
     expect(labels).not.toContain('Top 5')
     for (const label of ['Learn', 'Compliance', 'Library']) expect(labels).toContain(label)
+    // Learn always leads, even though the best match is the CNSA 2.0 framework (it is still named in the
+    // direct answer and the source line); the card opens on it. Tools come next, ahead of the reference
+    // and data tabs, which the menu order would put first.
+    expect(labels.slice(0, 2)).toEqual(['Learn', 'Tools'])
+    await expect(answer.getByRole('tab', { selected: true })).toHaveAccessibleName(/^Learn, /)
+    await expect(answer.getByRole('group', { name: 'Direct answer' })).toContainText(/CNSA 2\.0/)
 
     // The card does not change size as the learner steps.
     const before = (await answer.boundingBox())!.height
@@ -257,6 +261,12 @@ test.describe('Response card, wide screen', () => {
     await page.keyboard.press('Home')
     await expect(firstTab).toBeFocused()
     await expect(firstTab).toHaveAttribute('aria-selected', 'true')
+    // The card opens on Learn; the arrows reach the Glossary tab, where the term itself is.
+    const glossaryTab = answer.getByRole('tab', { name: /^Glossary, \d+ resources?$/ })
+    for (let i = 0; i < 15 && (await glossaryTab.getAttribute('aria-selected')) !== 'true'; i++)
+      await page.keyboard.press('ArrowRight')
+    await expect(glossaryTab).toBeFocused()
+    await expect(glossaryTab).toHaveAttribute('aria-selected', 'true')
 
     // Prev and Next with the keyboard: focus stays on the button.
     const next = answer.getByRole('button', { name: /^Next resource/ })
@@ -347,6 +357,8 @@ test.describe('Response card, phone', () => {
   }) => {
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, CONCEPT)
+    // The card opens on Learn; the term itself is on the Glossary tab.
+    await openTab(answer, /^Glossary, \d+ resources?$/)
     const read = answer.getByRole('button', { name: 'Read here: ML-KEM', exact: true })
     await read.click()
     const pinned = drawer.getByRole('region', { name: 'ML-KEM', exact: true })
@@ -367,6 +379,7 @@ for (const height of [844, 667]) {
     await page.goto('/learn')
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, CONCEPT)
+    await openTab(answer, /^Glossary, \d+ resources?$/)
     await answer.getByRole('button', { name: 'Read here: ML-KEM', exact: true }).click()
     await expect(drawer.getByRole('region', { name: 'ML-KEM', exact: true })).toBeVisible()
 
