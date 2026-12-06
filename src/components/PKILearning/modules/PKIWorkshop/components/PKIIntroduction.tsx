@@ -50,7 +50,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">Components</div>
+            <div className="type-block-title text-primary mb-1">Components</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Certificate Authorities (CAs)</li>
               <li>Registration Authorities (RAs)</li>
@@ -58,7 +58,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">Trust Models</div>
+            <div className="type-block-title text-success mb-1">Trust Models</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Hierarchical (Root → Intermediate → EE)</li>
               <li>Bridge CA (cross-certification)</li>
@@ -66,7 +66,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-warning mb-1">Standards</div>
+            <div className="type-block-title text-warning mb-1">Standards</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>X.509v3 certificates (RFC 5280)</li>
               <li>
@@ -169,7 +169,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-2">Signing (CA)</div>
+            <div className="type-block-title text-primary mb-2">Signing (CA)</div>
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Construct TBSCertificate (subject, key, extensions)</li>
               <li>Hash the TBSCertificate (SHA-256, SHA-384, etc.)</li>
@@ -178,7 +178,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ol>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-2">Verification (Relying Party)</div>
+            <div className="type-block-title text-success mb-2">Verification (Relying Party)</div>
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Extract signature from certificate</li>
               <li>Hash the TBSCertificate independently</li>
@@ -209,7 +209,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-1">Classical (RSA / ECDSA)</div>
+            <div className="type-block-title text-primary mb-1">Classical (RSA / ECDSA)</div>
             <p className="text-xs text-muted-foreground">
               Proven, widely deployed. Small signatures and keys: an RSA-2048 signature is 256 B; an
               ECDSA P-256 signature is 64 B (raw r and s) with a 65 B uncompressed public key.
@@ -217,7 +217,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">PQC (ML-DSA / SLH-DSA)</div>
+            <div className="type-block-title text-success mb-1">PQC (ML-DSA / SLH-DSA)</div>
             <p className="text-xs text-muted-foreground">
               Quantum-resistant. ML-DSA-65: 3,309 B signature and 1,952 B public key (FIPS 204 Table
               2). SLH-DSA-SHA2-128s: 7,856 B signature and 32 B public key (FIPS 205 Table 2). The
@@ -226,7 +226,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
-            <div className="text-sm font-bold text-warning mb-1">
+            <div className="type-block-title text-warning mb-1">
               Hybrid / <InlineTooltip term="Composite Certificate">Composite</InlineTooltip>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -270,7 +270,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <Button
           variant="ghost"
           onClick={onNavigateToWorkshop}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2"
+          className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Workshop <ArrowRight size={16} />
         </Button>
@@ -318,7 +318,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-            <div className="text-sm font-bold text-status-error mb-1">Traditional PQC Chain</div>
+            <div className="type-block-title text-status-error mb-1">Traditional PQC Chain</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 3 ML-DSA-44 signatures (intermediate cert, leaf cert, CertificateVerify) — 3 × 2,420
@@ -331,7 +331,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">MTC Approach</div>
+            <div className="type-block-title text-success mb-1">MTC Approach</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 Leaf public key: <strong>1,312 B</strong>
@@ -373,13 +373,13 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-4 py-2"
+            className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Try MTC Comparison in Workshop <ArrowRight size={16} />
           </Button>
           <Link
             to="/learn/merkle-tree-certs"
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             <TreePine size={14} /> Full MTC Workshop Module
           </Link>

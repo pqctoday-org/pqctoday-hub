@@ -222,7 +222,7 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
               max={500}
               value={amountEth}
               onChange={(e) => setAmountEth(Math.max(1, Number(e.target.value) || 1))}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground"
+              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
           <div className="p-3 rounded-lg bg-muted/40 border border-border">

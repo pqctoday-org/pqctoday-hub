@@ -58,7 +58,11 @@ export const ConfigureCard: React.FC<ConfigureCardProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           {!expanded && onStart && (
-            <Button variant="default" onClick={onStart} className="h-8 gap-1.5 text-xs">
+            <Button
+              variant="default"
+              onClick={onStart}
+              className="h-8 gap-1.5 text-xs max-md:min-h-touch"
+            >
               <Play size={12} />
               Start with defaults
             </Button>

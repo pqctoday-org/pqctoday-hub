@@ -155,7 +155,7 @@ export const TokenizationExplorer: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={handleReset}
-              className="h-8 px-2 text-xs"
+              className="max-md:min-h-touch h-8 px-2 text-xs"
               aria-label="Reset animation"
             >
               <RotateCcw size={14} className="mr-1" />
@@ -165,7 +165,7 @@ export const TokenizationExplorer: React.FC = () => {
               variant={isPlaying ? 'secondary' : 'default'}
               size="sm"
               onClick={isPlaying ? stopTimer : handlePlay}
-              className="h-8 px-3 text-xs"
+              className="max-md:min-h-touch h-8 px-3 text-xs"
               aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
             >
               {isPlaying ? (

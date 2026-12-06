@@ -13,7 +13,7 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   return (
     <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
       {chip ? (
-        <span className="inline-block type-small px-2 py-0.5 rounded border font-bold mb-1 bg-primary/10 text-primary border-primary/30">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
           {chip}
         </span>
       ) : null}

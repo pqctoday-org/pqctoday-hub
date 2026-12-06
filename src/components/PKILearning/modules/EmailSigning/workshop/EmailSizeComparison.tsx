@@ -50,7 +50,7 @@ export function EmailSizeComparison() {
         Unsigned outer MIME Subject
         <input
           aria-label="Unsigned outer MIME Subject"
-          className="block w-full rounded border border-border bg-background p-2"
+          className="max-md:min-h-touch block w-full rounded border border-border bg-background p-2"
           value={subject}
           onChange={(e) => setSubject(e.target.value.replace(/[\r\n]/g, ''))}
         />
@@ -180,7 +180,7 @@ export function EmailSizeComparison() {
                 value={
                   lineEndings === 'crlf' ? sample.certPem.replace(/\n/g, '\r\n') : sample.certPem
                 }
-                className="w-full h-24 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-24 font-mono bg-background border border-border"
               />
             </label>
             <label className="block">
@@ -189,7 +189,7 @@ export function EmailSizeComparison() {
                 readOnly
                 aria-label={`${sample.label} CMS DER base64`}
                 value={sample.cmsBase64}
-                className="w-full h-20 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-20 font-mono bg-background border border-border"
               />
             </label>
             <label className="block">
@@ -198,7 +198,7 @@ export function EmailSizeComparison() {
                 readOnly
                 aria-label={`${sample.label} complete MIME entity`}
                 value={value.mime}
-                className="w-full h-28 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-28 font-mono bg-background border border-border"
               />
             </label>
           </div>

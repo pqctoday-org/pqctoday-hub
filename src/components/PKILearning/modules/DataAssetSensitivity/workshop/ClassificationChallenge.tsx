@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, Eye } from 'lucide-react'
+import { CheckCircle, XCircle, Eye } from 'lucide-react'
 import {
   CLASSIFICATION_SCENARIOS,
   SENSITIVITY_TIERS,
@@ -8,6 +8,7 @@ import {
   type SensitivityTier,
 } from '../data/sensitivityConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { logQuizAnswer } from '@/utils/analytics'
 
 interface ClassificationChallengeProps {
@@ -19,7 +20,6 @@ const TIER_ORDER: SensitivityTier[] = ['low', 'medium', 'high', 'critical']
 export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = ({ assets }) => {
   const [answers, setAnswers] = useState<Record<string, SensitivityTier | null>>({})
   const [revealed, setRevealed] = useState<Set<string>>(new Set())
-  const [referenceOpen, setReferenceOpen] = useState(false)
 
   const handleSelect = (scenarioId: string, tier: SensitivityTier) => {
     if (revealed.has(scenarioId)) return
@@ -50,30 +50,12 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
 
   return (
     <div className="space-y-6">
-      {/* Intro */}
-      <div className="bg-status-info/10 border border-status-info/30 rounded-lg p-4">
-        <p className="text-sm text-foreground">
-          <span className="font-semibold text-status-info">Challenge:</span> Classify each data
-          scenario using the four-tier sensitivity model (Low / Medium / High / Critical). Select
-          your answer to reveal immediate feedback, the HNDL implication, and which compliance
-          frameworks apply. Your Step 1 assets are available as a reference below.
-        </p>
-      </div>
-
       {/* Reference Panel — user's Step 1 assets */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setReferenceOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-muted hover:bg-muted/80 transition-colors text-sm font-medium text-foreground"
+      <div className="border border-border rounded-lg px-4">
+        <Expander
+          title={`Your Asset Inventory (Step 1) — ${assets.length} asset${assets.length !== 1 ? 's' : ''}`}
         >
-          <span>
-            Your Asset Inventory (Step 1) — {assets.length} asset{assets.length !== 1 ? 's' : ''}
-          </span>
-          {referenceOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </Button>
-        {referenceOpen && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto -mx-4">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
@@ -114,7 +96,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
               </tbody>
             </table>
           </div>
-        )}
+        </Expander>
       </div>
 
       {/* Score bar + Reveal All */}
@@ -141,7 +123,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
           variant="ghost"
           onClick={revealAll}
           disabled={revealed.size === CLASSIFICATION_SCENARIOS.length}
-          className="flex items-center gap-2 text-sm px-3 py-1.5 border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-40 text-foreground"
+          className="max-md:min-h-touch flex items-center gap-2 text-sm px-3 py-1.5 border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-40 text-foreground"
         >
           <Eye size={14} />
           Reveal All
@@ -202,7 +184,7 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
                           variant="ghost"
                           key={tier}
                           onClick={() => handleSelect(scenario.id, tier)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors min-w-[70px] ${cfg?.bgClass ?? ''} ${cfg?.colorClass ?? ''} ${cfg?.borderClass ?? ''} hover:opacity-80`}
+                          className={`max-md:min-h-touch px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors min-w-[70px] ${cfg?.bgClass ?? ''} ${cfg?.colorClass ?? ''} ${cfg?.borderClass ?? ''} hover:opacity-80`}
                         >
                           {cfg?.label ?? tier}
                         </Button>

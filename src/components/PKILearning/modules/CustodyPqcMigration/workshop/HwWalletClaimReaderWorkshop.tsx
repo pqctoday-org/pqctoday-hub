@@ -55,7 +55,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
               W13: Hardware Wallet &ldquo;Quantum-Ready&rdquo; Claim Reader
             </h2>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
+          <span className="type-chip px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
             Fully classified: {completedCount}/{HW_CLAIM_CARDS.length}
           </span>
         </div>
@@ -82,7 +82,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   active
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-muted/40 text-foreground border-border hover:bg-muted/70'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {done ? (
                   <CheckCircle2 size={12} className="text-status-success" aria-hidden="true" />
@@ -95,7 +95,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
 
         <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
           <p className="type-eyebrow text-primary">Statement to classify</p>
-          <p className="text-sm font-semibold text-foreground">{card.productLabel}</p>
+          <p className="type-block-title text-foreground">{card.productLabel}</p>
           <p className="text-sm text-muted-foreground">{card.statement}</p>
         </div>
 
@@ -113,7 +113,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   pickedPart === partId
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-background/60 text-foreground border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {/* eslint-disable-next-line security/detect-object-injection */}
                 {PART_LABELS[partId]}
@@ -132,7 +132,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   pickedMaturity === opt.value
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-background/60 text-foreground border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {opt.label}
               </Button>

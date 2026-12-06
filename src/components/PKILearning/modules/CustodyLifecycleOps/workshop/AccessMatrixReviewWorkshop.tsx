@@ -50,7 +50,10 @@ export const AccessMatrixReviewWorkshop: React.FC = () => {
                   onChange={() => toggle(row.id)}
                   className="mt-1 cursor-pointer"
                 />
-                <label htmlFor={inputId} className="flex-1 text-xs space-y-1 cursor-pointer">
+                <label
+                  htmlFor={inputId}
+                  className="flex-1 text-xs space-y-1 cursor-pointer max-md:min-h-touch"
+                >
                   <span className="block font-bold text-foreground">{row.role}</span>
                   <span className="block text-muted-foreground">
                     <strong>Listed:</strong> {row.listedPermission}

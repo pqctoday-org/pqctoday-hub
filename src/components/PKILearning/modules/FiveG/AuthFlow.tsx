@@ -197,7 +197,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
           </label>
           <input
             id="auth-network-sqn"
-            className="w-full rounded border border-border bg-background p-2 font-mono text-xs"
+            className="w-full rounded border border-border bg-background p-2 font-mono text-xs max-md:min-h-touch"
             value={snapshot.networkSqnHex}
             onChange={(event) => edit((context) => context.setChallengeSqn(event.target.value), 1)}
           />
@@ -232,7 +232,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
         </label>
         <input
           id="auth-received-autn"
-          className="w-full rounded border border-border bg-background p-2 font-mono text-xs"
+          className="w-full rounded border border-border bg-background p-2 font-mono text-xs max-md:min-h-touch"
           value={snapshot.receivedAutnHex}
           onChange={(event) => edit((context) => context.setReceivedAutn(event.target.value), 5)}
         />
@@ -265,7 +265,7 @@ export const AuthFlow: React.FC<AuthFlowProps> = ({ onBack }) => {
         </label>
         <input
           id="auth-received-response"
-          className="w-full rounded border border-border bg-background p-2 font-mono text-xs"
+          className="w-full rounded border border-border bg-background p-2 font-mono text-xs max-md:min-h-touch"
           value={snapshot.receivedResStarHex}
           onChange={(event) =>
             edit((context) => context.setReceivedResponse(event.target.value), 6)

@@ -184,7 +184,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
                   setDurations(next)
                   setDurationCase('custom')
                 }}
-                className="w-full rounded border border-border bg-background px-3 py-2"
+                className="max-md:min-h-touch w-full rounded border border-border bg-background px-3 py-2"
               />
             </label>
           ))}
@@ -247,14 +247,14 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
                     <Button
                       variant="ghost"
                       onClick={() => rewind(a)}
-                      className="px-1 py-0.5 type-small h-auto border border-border"
+                      className="max-md:min-h-touch max-md:min-w-touch px-1 py-0.5 type-small h-auto border border-border"
                     >
                       ←
                     </Button>
                     <Button
                       variant="ghost"
                       onClick={() => advance(a)}
-                      className="flex-1 px-1 py-0.5 type-small h-auto border border-border"
+                      className="max-md:min-h-touch flex-1 px-1 py-0.5 type-small h-auto border border-border"
                     >
                       {stage === 'reassess' ? '✓' : '→'}
                     </Button>

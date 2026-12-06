@@ -799,12 +799,12 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
                       : idx < currentPart
                         ? 'text-status-success'
                         : 'text-muted-foreground'
-                  }`}
+                  } max-md:min-h-touch max-md:min-w-touch`}
                 >
                   <div
                     className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
                       idx === currentPart
-                        ? 'border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary bg-primary/10'
                         : idx < currentPart
                           ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)]'
                           : 'border-border bg-background'
@@ -857,7 +857,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
             variant="ghost"
             onClick={() => setCurrentPart((p) => Math.max(0, p - 1))}
             disabled={currentPart === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed max-md:min-h-touch"
           >
             <ChevronLeft size={16} />
             Previous

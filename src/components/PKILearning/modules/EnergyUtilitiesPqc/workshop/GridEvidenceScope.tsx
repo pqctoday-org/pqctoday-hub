@@ -57,7 +57,7 @@ export const GridEvidenceScope: React.FC = () => {
       {/* Verdict Banner */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-bold text-sm">
+          <div className="flex items-center gap-2 type-block-title">
             {unknownCount > 0 ? (
               <AlertTriangle size={17} className="shrink-0" />
             ) : noCount > 0 ? (
@@ -104,7 +104,7 @@ export const GridEvidenceScope: React.FC = () => {
                       size="sm"
                       aria-pressed={current === opt.value}
                       onClick={() => setAnswer(item.id, opt.value)}
-                      className="h-8 px-3 text-xs"
+                      className="h-8 px-3 text-xs max-md:min-h-touch"
                     >
                       {opt.label}
                     </Button>
@@ -119,7 +119,7 @@ export const GridEvidenceScope: React.FC = () => {
                 {item.drivers.map((drv) => (
                   <span
                     key={drv}
-                    className="px-2 py-0.5 rounded bg-muted text-muted-foreground type-small"
+                    className="px-2 py-0.5 rounded bg-muted text-muted-foreground type-chip"
                   >
                     {drv}
                   </span>

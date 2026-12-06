@@ -260,29 +260,35 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     const [isOpen, setIsOpen] = useState(defaultOpen)
     const hasChildren = !!children
 
+    const rowContent = (
+      <>
+        {hasChildren ? (
+          <span className="text-muted-foreground mt-0.5">
+            {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          </span>
+        ) : (
+          <span className="w-[14px]" />
+        )}
+        <span className="text-primary font-medium">{label}:</span>
+        {value && <span className="text-foreground">{value}</span>}
+      </>
+    )
+
     return (
       <div className="text-xs">
-        <div
-          role={hasChildren ? 'button' : undefined}
-          tabIndex={hasChildren ? 0 : undefined}
-          className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/10' : ''}`}
-          onClick={() => hasChildren && setIsOpen(!isOpen)}
-          onKeyDown={(e) => {
-            if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              setIsOpen(!isOpen)
-            }
-          }}
-        >
-          {hasChildren && (
-            <span className="text-muted-foreground mt-0.5">
-              {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </span>
-          )}
-          {!hasChildren && <span className="w-[14px]" />}
-          <span className="text-primary font-medium">{label}:</span>
-          {value && <span className="text-foreground">{value}</span>}
-        </div>
+        {hasChildren ? (
+          <Button
+            variant="ghost"
+            type="button"
+            aria-expanded={isOpen}
+            className="h-auto w-full justify-start items-start gap-1 rounded-none px-0 py-0.5 text-left text-xs font-normal hover:bg-muted/10 max-md:min-h-touch"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {rowContent}
+          </Button>
+        ) : (
+          <div className="flex items-start gap-1 py-0.5">{rowContent}</div>
+        )}
         {hasChildren && isOpen && (
           <div className="ml-4 border-l border-border pl-2">{children}</div>
         )}
@@ -725,7 +731,7 @@ S8Y=
               disabled={isMeasuringChain}
               variant="ghost"
               onClick={loadExampleCert}
-              className="text-sm text-primary hover:text-primary/80 underline mb-2"
+              className="text-sm text-primary hover:text-primary/80 underline mb-2 max-md:min-h-touch"
             >
               Or load example certificate
             </Button>
@@ -784,7 +790,7 @@ S8Y=
               setSelectedArtifactId('') // Clear selection on manual edit
               setSelectedArtifactName('')
             }}
-            className="w-full h-64 bg-muted/30 border border-border rounded p-3 text-foreground font-mono text-xs resize-none focus:border-primary/50 outline-none"
+            className="w-full h-64 bg-muted/30 border border-border rounded p-3 text-foreground font-mono text-xs resize-none focus:border-primary/50 outline-none max-md:min-h-touch"
             placeholder="Paste PEM content here..."
           />
 
@@ -799,59 +805,67 @@ S8Y=
               {isCrlInput ? 'Parse CRL' : 'Parse Details'}
             </Button>
 
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => handleConvert('DER')}
-                disabled={isMeasuringChain || isConverting || !certInput || isCrlInput}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs"
-              >
-                {isConverting ? (
-                  <Loader2 className="animate-spin" size={14} />
-                ) : (
-                  <ArrowRightLeft size={14} />
-                )}
-                To DER
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => handleConvert('P7B')}
-                disabled={
-                  isMeasuringChain ||
-                  isConverting ||
-                  !certInput ||
-                  certInput.includes('REQUEST') ||
-                  isCrlInput
-                }
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs"
-                title="CSRs and CRLs cannot be converted to P7B"
-              >
-                {isConverting ? (
-                  <Loader2 className="animate-spin" size={14} />
-                ) : (
-                  <ArrowRightLeft size={14} />
-                )}
-                To P7B
-              </Button>
+            <div className="space-y-1">
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => handleConvert('DER')}
+                  disabled={isMeasuringChain || isConverting || !certInput || isCrlInput}
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs max-md:min-h-touch"
+                >
+                  {isConverting ? (
+                    <Loader2 className="animate-spin" size={14} />
+                  ) : (
+                    <ArrowRightLeft size={14} />
+                  )}
+                  To DER
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleConvert('P7B')}
+                  disabled={
+                    isMeasuringChain ||
+                    isConverting ||
+                    !certInput ||
+                    certInput.includes('REQUEST') ||
+                    isCrlInput
+                  }
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs max-md:min-h-touch"
+                >
+                  {isConverting ? (
+                    <Loader2 className="animate-spin" size={14} />
+                  ) : (
+                    <ArrowRightLeft size={14} />
+                  )}
+                  To P7B
+                </Button>
+              </div>
+              <p className="type-small text-muted-foreground">
+                CSRs and CRLs cannot be converted to P7B.
+              </p>
             </div>
           </div>
 
           {/* Fingerprint button — shown for X.509 certificates */}
           {isCertInput && certInput && (
-            <Button
-              variant="ghost"
-              onClick={handleGetFingerprint}
-              disabled={isMeasuringChain || isFingerprintLoading}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Compute the SHA-256 fingerprint of this certificate"
-            >
-              {isFingerprintLoading ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <FileText size={16} />
-              )}
-              Get SHA-256 Fingerprint
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleGetFingerprint}
+                disabled={isMeasuringChain || isFingerprintLoading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isFingerprintLoading ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <FileText size={16} />
+                )}
+                Get SHA-256 Fingerprint
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Compute the SHA-256 fingerprint of this certificate.
+              </p>
+            </>
           )}
 
           {fingerprint && (
@@ -863,20 +877,24 @@ S8Y=
 
           {/* CSR self-signature verify — shown when input is a CSR */}
           {isCsrInput && certInput && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyCsr}
-              disabled={isMeasuringChain || isVerifyingCsr}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify the CSR's self-signature (proves key possession)"
-            >
-              {isVerifyingCsr ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Verify CSR Signature
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyCsr}
+                disabled={isMeasuringChain || isVerifyingCsr}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifyingCsr ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Verify CSR Signature
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Verify the CSR's self-signature (proves key possession).
+              </p>
+            </>
           )}
 
           {csrVerifyResult && (
@@ -951,20 +969,24 @@ S8Y=
           )}
 
           {canVerifyChain && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyChain}
-              disabled={isMeasuringChain || verificationBusy}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify this certificate's trust chain against the Root CA"
-            >
-              {isVerifying ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Verify Chain Against Root CA
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyChain}
+                disabled={isMeasuringChain || verificationBusy}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifying ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Verify Chain Against Root CA
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Verify this certificate's trust chain against the Root CA.
+              </p>
+            </>
           )}
 
           {visibleVerifyResult && (
@@ -999,20 +1021,24 @@ S8Y=
           )}
 
           {canVerifyCrl && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyCrl}
-              disabled={isMeasuringChain || verificationBusy}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Check revocation with the selected sample issuer and CRL"
-            >
-              {isVerifyingCrl ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Check Revocation Status (CRL)
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyCrl}
+                disabled={isMeasuringChain || verificationBusy}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifyingCrl ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Check Revocation Status (CRL)
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Check revocation with the selected sample issuer and CRL.
+              </p>
+            </>
           )}
 
           {visibleCrlResult && (
@@ -1087,7 +1113,7 @@ S8Y=
                   disabled={isMeasuringChain}
                   variant="ghost"
                   onClick={() => setViewMode('tree')}
-                  className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`max-md:min-h-touch flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
                     viewMode === 'tree'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:text-secondary-foreground hover:bg-secondary/90'
@@ -1100,7 +1126,7 @@ S8Y=
                   disabled={isMeasuringChain}
                   variant="ghost"
                   onClick={() => setViewMode('raw')}
-                  className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`max-md:min-h-touch flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
                     viewMode === 'raw'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:text-secondary-foreground hover:bg-secondary/90'

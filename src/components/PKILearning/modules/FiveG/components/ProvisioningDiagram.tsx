@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Factory, Truck, Server, CreditCard, Lock } from 'lucide-react'
+import { Factory, Server, CreditCard, Lock } from 'lucide-react'
 
 interface ProvisioningDiagramProps {
   step: number
@@ -16,8 +16,8 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       {/* Node 1: IDEMIA / Thales (SIM Factory) */}
       <div
         className={`
-        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step <= 3 ? 'border-primary bg-primary/10 shadow-[0_0_20px_hsl(var(--primary)/0.2)]' : 'border-border bg-card/40'}
+        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2
+        ${step <= 3 ? 'border-primary bg-primary/10' : 'border-border bg-card/40'}
       `}
       >
         <Factory className="w-8 h-8 mb-2" />
@@ -45,16 +45,6 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
           </div>
         )}
 
-        {/* Step 4: Transport / Import (Truck moving L -> R) */}
-        {step >= 3 && step <= 4 && (
-          <div
-            className="absolute top-1/2 left-0 w-8 h-8 -translate-y-1/2 transition-all duration-[2000ms]"
-            style={{ left: step === 4 ? '100%' : '20%', opacity: step === 4 ? 0 : 1 }}
-          >
-            <Truck className="text-foreground w-6 h-6" />
-          </div>
-        )}
-
         {/* Labels */}
         <div className="absolute top-1/3 w-full text-center">
           {step === 0 && <span className="text-xs text-primary">Sample key generation</span>}
@@ -74,8 +64,8 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       {/* Node 2: MNO Core (UDM) */}
       <div
         className={`
-        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step === 4 && accepted ? 'border-success bg-success/10 shadow-[0_0_20px_hsl(var(--success)/0.2)]' : 'border-border bg-card/40'}
+        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2
+        ${step === 4 && accepted ? 'border-success bg-success/10' : 'border-border bg-card/40'}
       `}
       >
         <Server className="w-8 h-8 mb-2" />
@@ -86,8 +76,8 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       {/* Node 3: USIM (Physical Card) - Positioned absolutely bottom center */}
       <div
         className={`
-        absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-20 h-20 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step === 2 ? 'border-primary bg-primary/10 shadow-[0_0_20px_hsl(var(--primary)/0.2)]' : 'border-border bg-card/40'}
+        absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-20 h-20 rounded-xl flex flex-col items-center justify-center border-2
+        ${step === 2 ? 'border-primary bg-primary/10' : 'border-border bg-card/40'}
       `}
       >
         <CreditCard className="w-6 h-6 mb-2 rotate-90" />

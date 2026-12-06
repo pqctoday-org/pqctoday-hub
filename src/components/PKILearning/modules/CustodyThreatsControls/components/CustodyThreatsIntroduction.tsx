@@ -295,7 +295,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 1 — Bybit (21 February 2025)</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               UI Tampering + Blind Signing + delegatecall
             </span>
           </div>
@@ -322,7 +322,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 2 — Drift (1 April 2026)</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               Social Engineering + Durable Nonce Pre-Approvals
             </span>
           </div>
@@ -347,7 +347,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 3 — {BINANCE_INCIDENT_METADATA.title}</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               Signing-Service Abuse + EIP-7702 Persistence
             </span>
           </div>

@@ -82,7 +82,7 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
               key={row.id}
               variant="ghost"
               onClick={() => setHighlighted(row.id)}
-              className={`w-full h-auto block text-left space-y-1 rounded-lg p-3 border transition-colors whitespace-normal ${
+              className={`w-full h-auto block text-left space-y-1 rounded-lg p-3 border transition-colors whitespace-normal max-md:min-h-touch ${
                 isHighlighted
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:bg-muted/50'
@@ -92,7 +92,7 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
                 <span className="font-bold text-foreground flex items-center gap-2">
                   {row.label}
                   {row.pq && (
-                    <span className="type-small px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40 font-bold">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40">
                       PQ
                     </span>
                   )}
@@ -113,7 +113,6 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
                 <div
                   className="absolute top-0 bottom-0 border-l-2 border-dashed border-destructive/70"
                   style={{ left: `${(DNS_UDP_LIMIT_BYTES / maxBytes) * 100}%` }}
-                  title={`DNS UDP ceiling: ${DNS_UDP_LIMIT_BYTES.toLocaleString()} B`}
                 />
               </div>
               {isHighlighted && <p className="text-xs text-muted-foreground pt-1">{row.note}</p>}

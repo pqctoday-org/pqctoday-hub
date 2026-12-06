@@ -101,7 +101,7 @@ const ASN1TreeNode: React.FC<{
       <div
         role="button"
         tabIndex={hasChildren ? 0 : -1}
-        className={`flex items-center gap-1 py-1 px-2 rounded text-xs cursor-pointer hover:bg-muted/50 transition-colors ${
+        className={`flex items-center gap-1 py-1 px-2 max-md:min-h-touch rounded text-xs cursor-pointer hover:bg-muted/50 transition-colors ${
           isHighlighted ? 'bg-primary/10 border border-primary/30' : ''
         }`}
         onClick={() => hasChildren && setExpanded(!expanded)}
@@ -166,7 +166,7 @@ export const CMSSigningDemo: React.FC = () => {
             variant="ghost"
             key={step.id}
             onClick={() => setActiveStep(step.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeStep === step.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -197,7 +197,7 @@ export const CMSSigningDemo: React.FC = () => {
               <div
                 role="button"
                 tabIndex={0}
-                className={`flex-1 text-center p-3 rounded-lg border transition-colors cursor-pointer ${
+                className={`flex-1 text-center p-3 max-md:min-h-touch rounded-lg border transition-colors cursor-pointer ${
                   activeStep === step.id
                     ? 'bg-primary/10 border-primary/50 text-primary'
                     : SIGNING_STEPS.findIndex((s) => s.id === activeStep) > idx
@@ -241,7 +241,7 @@ export const CMSSigningDemo: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setAlgorithmView('ecdsa')}
-              className={`text-xs px-3 py-1.5 rounded transition-colors ${
+              className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded transition-colors ${
                 algorithmView === 'ecdsa'
                   ? 'bg-warning/20 text-warning border border-warning/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-warning/30'
@@ -252,7 +252,7 @@ export const CMSSigningDemo: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setAlgorithmView('ml-dsa')}
-              className={`text-xs px-3 py-1.5 rounded transition-colors ${
+              className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded transition-colors ${
                 algorithmView === 'ml-dsa'
                   ? 'bg-success/20 text-success border border-success/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-success/30'

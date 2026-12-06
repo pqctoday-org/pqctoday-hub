@@ -154,7 +154,7 @@ export const MigrationRiskMatrix: React.FC = () => {
             variant={view === 'matrix' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setView('matrix')}
-            className="text-xs h-8 px-3"
+            className="max-md:min-h-touch text-xs h-8 px-3"
           >
             <BarChart3 size={12} className="mr-1" />
             Risk Matrix
@@ -163,7 +163,7 @@ export const MigrationRiskMatrix: React.FC = () => {
             variant={view === 'dag' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setView('dag')}
-            className="text-xs h-8 px-3"
+            className="max-md:min-h-touch text-xs h-8 px-3"
           >
             <GitBranch size={12} className="mr-1" />
             Dependencies
@@ -226,19 +226,16 @@ export const MigrationRiskMatrix: React.FC = () => {
                             onClick={() =>
                               setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                             }
-                            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 type-small font-medium transition-colors border cursor-pointer ${
+                            className={`max-md:min-h-touch h-auto whitespace-normal inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 type-small font-medium transition-colors border cursor-pointer ${
                               selectedComponentId === v.id
                                 ? 'border-primary bg-primary/20 text-primary'
                                 : `border-border bg-background/80 text-foreground hover:border-primary/30`
                             }`}
-                            title={v.componentLabel}
                           >
                             {v.hndlExposure && (
                               <AlertTriangle size={8} className="text-status-error shrink-0" />
                             )}
-                            <span className="truncate max-w-[80px]">
-                              {v.componentLabel.split(' ').slice(0, 2).join(' ')}
-                            </span>
+                            <span className="whitespace-normal text-left">{v.componentLabel}</span>
                           </Button>
                         ))}
                       </div>
@@ -311,7 +308,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                               if (v)
                                 setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                             }}
-                            className={`rounded-lg p-2 border text-left transition-colors ${
+                            className={`max-md:min-h-touch rounded-lg p-2 border text-left transition-colors ${
                               isCriticalPath
                                 ? 'border-status-error/30 bg-status-error/5'
                                 : 'border-border bg-muted/20'
@@ -457,7 +454,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                       onClick={() => {
                         if (depVec) setSelectedComponentId(depVec.id)
                       }}
-                      className="inline-flex items-center gap-1 type-small rounded px-1.5 py-0.5 bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors cursor-pointer"
+                      className="max-md:min-h-touch inline-flex items-center gap-1 type-small rounded px-1.5 py-0.5 bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors cursor-pointer"
                     >
                       <ArrowRight size={8} />
                       {depVec?.componentLabel ?? dep}
@@ -556,7 +553,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                     onClick={() =>
                       setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                     }
-                    className={`flex items-center gap-2 w-full text-left transition-colors rounded ${
+                    className={`max-md:min-h-touch flex items-center gap-2 w-full text-left transition-colors rounded ${
                       selectedComponentId === v.id ? 'bg-muted/30' : 'hover:bg-muted/20'
                     }`}
                   >

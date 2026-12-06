@@ -2,7 +2,7 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { ShieldAlert, ExternalLink, Bitcoin, Hexagon, Zap } from 'lucide-react'
-import { InfoTooltip } from './InfoTooltip'
+import { CryptoTerm, CryptoTermsNote } from './CryptoTerm'
 
 export const PQCThreatSummary: React.FC = () => {
   return (
@@ -15,10 +15,11 @@ export const PQCThreatSummary: React.FC = () => {
           <p className="text-muted-foreground text-sm leading-relaxed">
             Every cryptographic algorithm you used in this module — secp256k1 (ECDSA), Ed25519
             (EdDSA), and the elliptic curves underlying HD wallets — is vulnerable to{' '}
-            <InfoTooltip term="shors" />. A sufficiently powerful quantum computer (
-            <InfoTooltip term="qday" />) could derive private keys from public keys, breaking the
+            <CryptoTerm term="shors" />. A sufficiently powerful quantum computer (
+            <CryptoTerm term="qday" />) could derive private keys from public keys, breaking the
             security of all three blockchains.
           </p>
+          <CryptoTermsNote terms={['shors', 'qday', 'hnfl']} />
         </div>
       </div>
 
@@ -100,7 +101,7 @@ export const PQCThreatSummary: React.FC = () => {
       {/* HNFL Callout */}
       <div className="glass-panel p-4 border-l-4 border-l-destructive">
         <h4 className="type-block-title mb-2 flex items-center gap-2">
-          <InfoTooltip term="hnfl" /> Risk for Blockchains
+          <CryptoTerm term="hnfl" /> Risk for Blockchains
         </h4>
         <p className="text-sm text-muted-foreground leading-relaxed">
           On-chain data is <strong className="text-foreground">immutable</strong> — unlike
@@ -126,9 +127,7 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Bitcoin size={18} className="text-warning shrink-0" />
-              <span className="font-semibold text-foreground text-sm">
-                Bitcoin — BIP-360 (P2MR)
-              </span>
+              <span className="type-block-title text-foreground">Bitcoin — BIP-360 (P2MR)</span>
             </div>
             <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
               Draft
@@ -154,9 +153,7 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Hexagon size={18} className="text-accent shrink-0" />
-              <span className="font-semibold text-foreground text-sm">
-                Ethereum — AA + EIP-7702
-              </span>
+              <span className="type-block-title text-foreground">Ethereum — AA + EIP-7702</span>
             </div>
             <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
               Active Research
@@ -205,7 +202,7 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Zap size={18} className="text-success shrink-0" />
-              <span className="font-semibold text-foreground text-sm">Solana — SIMD Process</span>
+              <span className="type-block-title text-foreground">Solana — SIMD Process</span>
             </div>
             <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground">
               Community Discussion

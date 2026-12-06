@@ -431,7 +431,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
               type="text"
               value={plaintext}
               onChange={(e) => setPlaintext(e.target.value)}
-              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-md:min-h-touch"
               maxLength={200}
             />
           </div>

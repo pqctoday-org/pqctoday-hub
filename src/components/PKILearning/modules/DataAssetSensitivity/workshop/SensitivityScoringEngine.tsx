@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
-import { ChevronDown, ChevronUp, ArrowDownUp } from 'lucide-react'
+import { ArrowDownUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   scoreAsset,
   getPriorityBand,
@@ -116,63 +117,54 @@ function AssetScoreRow({
   rank: number
   weights: ScoringWeights
 }) {
-  const [expanded, setExpanded] = useState(false)
   const band = getPriorityBand(scored.compositeScore)
   const tierConfig = SENSITIVITY_TIERS.find((t) => t.id === scored.sensitivityTier)
   const retConfig = RETENTION_CONFIGS.find((r) => r.id === scored.retentionPeriod)
 
   return (
-    <div
-      className={`border rounded-lg transition-colors ${expanded ? 'border-primary/30' : 'border-border'}`}
-    >
-      <div className="flex items-center gap-3 p-3">
-        <span className="text-xs font-bold text-muted-foreground w-5 text-right shrink-0">
-          {rank}
-        </span>
+    <div className="border border-border rounded-lg px-3">
+      <Expander
+        title={
+          <div className="flex w-full items-center gap-3 font-normal">
+            <span className="text-xs font-bold text-muted-foreground w-5 text-right shrink-0">
+              {rank}
+            </span>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
-            {tierConfig && (
-              <span
-                className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
+                {tierConfig && (
+                  <span
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                  >
+                    {tierConfig.label}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <ScoreBar value={scored.sensitivityScore} colorClass="bg-status-error/70" />
+                <ScoreBar value={scored.retentionScore} colorClass="bg-status-warning/70" />
+                <ScoreBar value={scored.complianceScore} colorClass="bg-primary/70" />
+                <ScoreBar value={scored.hndlScore} colorClass="bg-secondary/70" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div
+                className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
               >
-                {tierConfig.label}
+                {scored.compositeScore}
+              </div>
+              <span
+                className={`hidden sm:inline type-small px-2 py-0.5 rounded border font-bold ${band.colorClass} ${band.bgClass}`}
+              >
+                {band.label}
               </span>
-            )}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <ScoreBar value={scored.sensitivityScore} colorClass="bg-status-error/70" />
-            <ScoreBar value={scored.retentionScore} colorClass="bg-status-warning/70" />
-            <ScoreBar value={scored.complianceScore} colorClass="bg-primary/70" />
-            <ScoreBar value={scored.hndlScore} colorClass="bg-secondary/70" />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <div
-            className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
-          >
-            {scored.compositeScore}
-          </div>
-          <span
-            className={`hidden sm:inline type-small px-2 py-0.5 rounded border font-bold ${band.colorClass} ${band.bgClass}`}
-          >
-            {band.label}
-          </span>
-          <Button
-            variant="ghost"
-            onClick={() => setExpanded(!expanded)}
-            className="p-1 h-auto text-muted-foreground"
-            aria-label={expanded ? 'Collapse breakdown' : 'Show breakdown'}
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </Button>
-        </div>
-      </div>
-
-      {expanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-3">
+        }
+      >
+        <div className="pb-4 pt-2 space-y-3">
           <h4 className="type-eyebrow">Score Breakdown</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-muted/30 rounded p-2 text-center">
@@ -227,7 +219,7 @@ function AssetScoreRow({
             <span className="text-primary font-bold">{scored.compositeScore}</span>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -338,7 +330,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
                     step={5}
                     value={weights[key]}
                     onChange={(e) => handleWeightChange(key, Number(e.target.value))}
-                    className="w-full accent-primary"
+                    className="max-md:min-h-touch w-full accent-primary"
                     aria-label={`${label} weight`}
                   />
                 </div>
@@ -420,7 +412,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
           <Button
             variant="ghost"
             onClick={() => setSortDescending((s) => !s)}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="max-md:min-h-touch flex items-center gap-1.5 text-xs text-muted-foreground"
           >
             <ArrowDownUp size={14} />
             {sortDescending ? 'Highest first' : 'Lowest first'}

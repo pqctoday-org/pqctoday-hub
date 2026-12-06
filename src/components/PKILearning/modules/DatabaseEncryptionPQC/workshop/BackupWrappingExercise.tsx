@@ -195,7 +195,12 @@ export function BackupWrappingExercise() {
             >
               Rewrap backup data key with v2
             </Button>
-            <Button variant="ghost" onClick={() => void startSample()} disabled={working}>
+            <Button
+              className="max-md:min-h-touch"
+              variant="ghost"
+              onClick={() => void startSample()}
+              disabled={working}
+            >
               Start over
             </Button>
           </div>

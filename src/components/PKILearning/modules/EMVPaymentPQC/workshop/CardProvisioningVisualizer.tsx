@@ -130,7 +130,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setSelectedPhase(phase)}
-                  className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all shrink-0 ${
+                  className={`max-md:min-h-touch flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all shrink-0 ${
                     isActive
                       ? 'bg-primary/20 text-primary ring-1 ring-primary/50'
                       : 'text-muted-foreground hover:bg-muted/50'

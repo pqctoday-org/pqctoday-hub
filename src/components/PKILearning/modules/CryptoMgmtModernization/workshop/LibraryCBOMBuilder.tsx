@@ -631,7 +631,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               id="cmm-user-sbom"
               value={userSbom}
               onChange={(e) => setUserSbom(e.target.value)}
-              className="w-full h-24 bg-background border border-input rounded px-2 py-1 type-code font-mono text-foreground"
+              className="max-md:min-h-touch w-full h-24 bg-background border border-input rounded px-2 py-1 type-code font-mono text-foreground"
               placeholder="Paste an object with a components array to override the sample"
             />
           </div>
@@ -737,12 +737,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         </td>
                         <td className="p-2 text-muted-foreground">{row.pqcSupport}</td>
                         <td className="p-2">
-                          <span
-                            role="img"
-                            aria-label={`Posture: ${row.posture}`}
-                            title={`Posture: ${row.posture}`}
-                            className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
-                          />
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
+                            />
+                            <span className="capitalize">{row.posture}</span>
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -824,12 +825,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   <td className="p-2 text-muted-foreground max-w-[220px]">{lib.pqcSupport}</td>
                   <td className="p-2 text-center">{lib.openCveHigh}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${lib.posture}`}
-                      title={`Posture: ${lib.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
+                      />
+                      <span className="capitalize">{lib.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -893,12 +895,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[180px]">{h.platformBinding}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${getHsmPqcPosture(h)}`}
-                      title={`Posture: ${getHsmPqcPosture(h)}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
+                      />
+                      <span className="capitalize">{getHsmPqcPosture(h)}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -948,12 +951,13 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   <td className="p-2 font-mono text-foreground">{f.classical}</td>
                   <td className="p-2 font-mono text-foreground max-w-[260px]">{f.pqcTarget}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${f.posture}`}
-                      title={`Posture: ${f.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
+                      />
+                      <span className="capitalize">{f.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}

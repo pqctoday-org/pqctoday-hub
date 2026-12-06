@@ -85,7 +85,7 @@ export const PostureKPIDesigner: React.FC = () => {
                   <label
                     key={k.id}
                     htmlFor={inputId}
-                    className={`flex items-start gap-2 text-xs cursor-pointer rounded p-1 hover:bg-muted/40 ${
+                    className={`flex items-start gap-2 text-xs cursor-pointer rounded p-1 max-md:min-h-touch hover:bg-muted/40 ${
                       hidden ? 'opacity-40' : ''
                     }`}
                   >

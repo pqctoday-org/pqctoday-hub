@@ -3,10 +3,8 @@ import React, { useMemo, useState } from 'react'
 import { X, FileText } from 'lucide-react'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import type { VirtualFile } from '@/components/OpenSSLStudio/store'
-import { motion } from 'framer-motion'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 interface Props {
   isOpen: boolean
@@ -25,7 +23,6 @@ export const FileSelectionModal: React.FC<Props> = ({
 }) => {
   const { files } = useOpenSSLStore()
   const [searchTerm, setSearchTerm] = useState('')
-  const reduced = usePrefersReducedMotion()
 
   const filteredFiles = useMemo(() => {
     let res = files
@@ -52,18 +49,14 @@ export const FileSelectionModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
-      <motion.div
-        initial={{ opacity: reduced ? 1 : 0, scale: reduced ? 1 : 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]"
-      >
+      <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h3 className="type-block-title">{title}</h3>
           <Button
             variant="ghost"
             onClick={onClose}
             aria-label="Close"
-            className="p-1 hover:bg-muted rounded-full transition-colors"
+            className="p-1 hover:bg-muted rounded-full transition-colors max-md:min-h-touch max-md:min-w-touch"
           >
             <X size={20} />
           </Button>
@@ -90,7 +83,7 @@ export const FileSelectionModal: React.FC<Props> = ({
                 variant="ghost"
                 key={file.name}
                 onClick={() => handleSelect(file)}
-                className="w-full flex items-center gap-3 p-3 rounded hover:bg-muted transition-colors text-left group"
+                className="w-full flex items-center gap-3 p-3 rounded hover:bg-muted transition-colors text-left group max-md:min-h-touch"
               >
                 <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 group-hover:text-primary">
                   <FileText size={16} />
@@ -111,7 +104,7 @@ export const FileSelectionModal: React.FC<Props> = ({
         <div className="p-4 border-t border-border bg-muted/50 text-xs text-muted-foreground">
           Files are loaded from the OpenSSL Studio Workbench.
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }

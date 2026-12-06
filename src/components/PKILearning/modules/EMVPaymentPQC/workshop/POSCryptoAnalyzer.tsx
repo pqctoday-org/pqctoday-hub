@@ -266,7 +266,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
               variant={ceremonyMode === 'classical' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setCeremonyMode('classical')}
-              className="text-xs h-7 px-2"
+              className="max-md:min-h-touch text-xs h-7 px-2"
             >
               Classical
             </Button>
@@ -274,7 +274,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
               variant={ceremonyMode === 'pqc' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setCeremonyMode('pqc')}
-              className="text-xs h-7 px-2"
+              className="max-md:min-h-touch text-xs h-7 px-2"
             >
               PQC
             </Button>

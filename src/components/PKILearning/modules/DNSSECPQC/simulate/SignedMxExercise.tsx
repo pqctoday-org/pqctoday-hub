@@ -27,7 +27,7 @@ export function SignedMxExercise() {
       <fieldset className="space-x-3">
         <legend>UDP response budget</legend>
         {[1232, 4096].map((size) => (
-          <label key={size}>
+          <label key={size} className="inline-flex items-center gap-1 max-md:min-h-touch">
             <input
               type="radio"
               name={budgetGroup}
@@ -42,7 +42,7 @@ export function SignedMxExercise() {
         ))}
       </fieldset>
 
-      <label className="block">
+      <label className="flex items-center gap-1 max-md:min-h-touch">
         <input
           type="checkbox"
           checked={corrupt}

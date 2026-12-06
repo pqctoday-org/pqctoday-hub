@@ -130,7 +130,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
+                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -155,7 +155,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+              className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
             >
               Take Quiz <ArrowRight size={14} />
             </Button>

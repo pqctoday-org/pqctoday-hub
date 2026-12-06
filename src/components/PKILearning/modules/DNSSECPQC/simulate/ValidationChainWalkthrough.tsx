@@ -47,7 +47,7 @@ export const ValidationChainWalkthrough: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setView('today')}
-          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border ${
+          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border max-md:min-h-touch ${
             view === 'today'
               ? 'bg-primary/20 border-primary/50 text-primary'
               : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -58,7 +58,7 @@ export const ValidationChainWalkthrough: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setView('full')}
-          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border ${
+          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border max-md:min-h-touch ${
             view === 'full'
               ? 'bg-success/20 border-success/50 text-foreground'
               : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'

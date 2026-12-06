@@ -52,7 +52,7 @@ export const StackMigrationDiffs: React.FC = () => {
               aria-selected={isSelected}
               variant="ghost"
               onClick={() => setSelectedId(stack.id)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors max-md:min-h-touch ${
                 isSelected
                   ? 'bg-background text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -68,7 +68,7 @@ export const StackMigrationDiffs: React.FC = () => {
       <div className="rounded-lg border border-border bg-card p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-semibold text-foreground">{current.stackLabel}</span>
-          <span className="text-xs font-mono px-2 py-0.5 rounded border border-border text-muted-foreground">
+          <span className="type-chip font-mono px-2 py-0.5 rounded border border-border text-muted-foreground">
             {current.runtimeFloor}
           </span>
         </div>
@@ -82,14 +82,14 @@ export const StackMigrationDiffs: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <h4 className="type-block-title text-status-error">{current.beforeTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => handleCopy(`${current.id}-before`, current.beforeCode)}
                 aria-label={`Copy before code for ${current.stackLabel}`}
               >
@@ -110,14 +110,14 @@ export const StackMigrationDiffs: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <h4 className="type-block-title text-status-success">{current.afterTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => handleCopy(`${current.id}-after`, current.afterCode)}
                 aria-label={`Copy after code for ${current.stackLabel}`}
               >

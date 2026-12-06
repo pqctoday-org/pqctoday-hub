@@ -162,9 +162,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-foreground">
-              Select Actual Submitted Payload:
-            </p>
+            <p className="type-block-title text-foreground">Select Actual Submitted Payload:</p>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant={payloadKind === 'transfer' ? 'default' : 'outline'}
@@ -227,7 +225,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
             ).map((opt) => (
               <label
                 key={opt.id}
-                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
               >
                 <input
                   type="radio"

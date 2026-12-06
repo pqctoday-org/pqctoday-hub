@@ -86,7 +86,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               &ldquo;non-compliant&rdquo;.
             </p>
           </div>
-          <span className="type-small px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30 font-medium">
+          <span className="type-chip px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30">
             As of 2026-11-21 · Standalone presets
           </span>
         </div>
@@ -111,11 +111,11 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     active
                       ? 'bg-primary/10 border-primary text-foreground'
                       : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/60'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">{preset.name}</span>
-                    <span className="type-small px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
+                    <span className="type-chip px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
                       {preset.implementedControls.length}/{CONTROL_ROWS.length} controls
                     </span>
                   </div>
@@ -153,7 +153,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     selected
                       ? 'bg-primary/15 border-primary text-primary font-semibold'
                       : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {j.shortName}
                 </Button>
@@ -172,7 +172,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   showMarketPractice
                     ? 'bg-status-info/15 border-status-info/40 text-status-info'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {showMarketPractice ? 'Hide' : 'Show'} Insurer &amp; Auditor Columns (Market
                 Practice)
@@ -185,7 +185,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   showUsContextBand
                     ? 'bg-status-warning/15 border-status-warning/40 text-status-warning'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {showUsContextBand ? 'Hide' : 'Show'} US Federal Context Band (SAB 121/122 &amp;
                 OCC)
@@ -198,7 +198,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   onlyUnmappedControls
                     ? 'bg-status-warning/15 border-status-warning/40 text-status-warning'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {onlyUnmappedControls
                   ? `Showing ${unmappedCount} unmapped controls only`
@@ -225,7 +225,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-foreground">{profile.shortName}</span>
-                <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
+                <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
                   {profile.band}
                 </span>
               </div>
@@ -314,11 +314,11 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                         <div className="font-semibold text-foreground">{ctrl.label}</div>
                         <div className="type-small text-muted-foreground">{ctrl.moduleLink}</div>
                         {hasControl ? (
-                          <span className="inline-flex items-center gap-1 type-small px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                             <CheckCircle2 size={11} aria-hidden="true" /> Mapped in preset
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 type-small px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30">
                             <ShieldAlert size={11} aria-hidden="true" /> no mapped control found
                             (reviewer analysis)
                           </span>
@@ -337,7 +337,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             ) : (
                               <>
                                 <div className="flex flex-wrap items-center gap-1">
-                                  <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-foreground border-border font-medium">
+                                  <span className="type-chip px-1.5 py-0.5 rounded border bg-muted text-foreground border-border">
                                     {cell.bindingVerb}
                                   </span>
                                   {std && cell.citation ? (
@@ -415,7 +415,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     <Link to={std.deepLink} className="font-semibold text-primary hover:underline">
                       {item.title}
                     </Link>
-                    <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                       {item.instrumentType}
                     </span>
                   </div>

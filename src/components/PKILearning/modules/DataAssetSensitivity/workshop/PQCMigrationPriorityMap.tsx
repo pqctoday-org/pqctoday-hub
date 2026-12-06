@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, ExternalLink, Download } from 'lucide-react'
+import React, { useMemo } from 'react'
+import { ExternalLink, Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   getPriorityBand,
   formatConfidentialityPeriod,
@@ -45,7 +46,6 @@ const MIGRATION_EFFORT_COLOR: Record<string, string> = {
 }
 
 function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number }) {
-  const [expanded, setExpanded] = useState(false)
   const band = getPriorityBand(scored.compositeScore)
   const tierConfig = SENSITIVITY_TIERS.find((t) => t.id === scored.sensitivityTier)
   const typeConfig = ASSET_TYPES.find((t) => t.id === scored.assetType)
@@ -60,72 +60,64 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
   const earliestDeadline = getEarliestDeadline(scored.complianceFlags)
 
   return (
-    <div
-      className={`border rounded-lg transition-colors ${expanded ? 'border-primary/30' : 'border-border'}`}
-    >
-      <div className="flex items-center gap-3 p-4">
-        <div
-          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${band.bgClass} border ${
-            band.label === 'Critical'
-              ? 'border-status-error/40'
-              : band.label === 'High'
-                ? 'border-status-warning/40'
-                : band.label === 'Medium'
-                  ? 'border-status-info/40'
-                  : 'border-status-success/40'
-          } ${band.colorClass}`}
-        >
-          {rank}
-        </div>
+    <div className="border border-border rounded-lg px-3">
+      <Expander
+        title={
+          <div className="flex w-full items-center gap-3 font-normal">
+            <div
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${band.bgClass} border ${
+                band.label === 'Critical'
+                  ? 'border-status-error/40'
+                  : band.label === 'High'
+                    ? 'border-status-warning/40'
+                    : band.label === 'Medium'
+                      ? 'border-status-info/40'
+                      : 'border-status-success/40'
+              } ${band.colorClass}`}
+            >
+              {rank}
+            </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-sm font-bold text-foreground">{scored.name}</span>
-            {tierConfig && (
-              <span
-                className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-sm font-bold text-foreground">{scored.name}</span>
+                {tierConfig && (
+                  <span
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                  >
+                    {tierConfig.label}
+                  </span>
+                )}
+                <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+                  {typeConfig?.label ?? scored.assetType}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+                <span>Retention: {retConfig?.label}</span>
+                <span>Confidentiality: {formatConfidentialityPeriod(scored)}</span>
+                {earliestDeadline.year && (
+                  <span
+                    className={
+                      earliestDeadline.year <= 2027 ? 'text-status-error' : 'text-status-warning'
+                    }
+                  >
+                    Deadline: {earliestDeadline.year} ({earliestDeadline.name})
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <div
+                className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
               >
-                {tierConfig.label}
-              </span>
-            )}
-            <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
-              {typeConfig?.label ?? scored.assetType}
-            </span>
+                {scored.compositeScore}
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-            <span>Retention: {retConfig?.label}</span>
-            <span>Confidentiality: {formatConfidentialityPeriod(scored)}</span>
-            {earliestDeadline.year && (
-              <span
-                className={
-                  earliestDeadline.year <= 2027 ? 'text-status-error' : 'text-status-warning'
-                }
-              >
-                Deadline: {earliestDeadline.year} ({earliestDeadline.name})
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <div
-            className={`w-14 text-center py-1.5 rounded-lg border font-bold text-base ${band.colorClass} ${band.bgClass}`}
-          >
-            {scored.compositeScore}
-          </div>
-          <Button
-            variant="ghost"
-            onClick={() => setExpanded(!expanded)}
-            className="p-1 h-auto text-muted-foreground"
-            aria-label={expanded ? 'Collapse' : 'Expand details'}
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </Button>
-        </div>
-      </div>
-
-      {expanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-border/50 space-y-4">
+        }
+      >
+        <div className="pb-4 pt-2 space-y-4">
           {/* PQC Recommendation */}
           <div>
             <h4 className="type-eyebrow mb-2">PQC Migration Path</h4>
@@ -203,7 +195,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
             </Link>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

@@ -188,7 +188,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
               variant="ghost"
               onClick={handleResetCA}
               disabled={phase === 'ca' || phase === 'sending'}
-              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch"
             >
               <RefreshCw size={12} /> Regenerate CA
             </Button>

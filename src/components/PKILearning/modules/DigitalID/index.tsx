@@ -228,7 +228,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           <Button
             variant="ghost"
             onClick={onBack}
-            className="text-sm border border-border px-4 py-2 hover:bg-muted rounded text-muted-foreground transition-colors"
+            className="text-sm border border-border px-4 py-2 hover:bg-muted rounded text-muted-foreground transition-colors max-md:min-h-touch"
           >
             &larr; Back to Tools
           </Button>

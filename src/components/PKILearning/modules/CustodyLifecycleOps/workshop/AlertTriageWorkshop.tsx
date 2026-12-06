@@ -64,10 +64,10 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
       <div className="glass-panel p-5 space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+            <span className="type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
               {ev.sourceCategory}
             </span>
-            <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted text-foreground border-border">
+            <span className="type-chip px-2 py-0.5 rounded border bg-muted text-foreground border-border">
               Stage: {ev.stage}
             </span>
             <span className="text-xs text-muted-foreground">{ev.timestamp}</span>

@@ -61,7 +61,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
                   active
                     ? 'bg-primary/15 text-primary border-primary/50'
                     : 'bg-muted/40 text-foreground border-border hover:bg-muted/70'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {s.name}
               </Button>
@@ -70,7 +70,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
         </div>
 
         <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
-          <p className="text-sm font-semibold text-foreground">{scenario.name}</p>
+          <p className="type-block-title text-foreground">{scenario.name}</p>
           <p className="text-sm text-muted-foreground">{scenario.summary}</p>
         </div>
 
@@ -96,7 +96,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
                       ? 'bg-status-success/10 border-status-success/50 text-foreground'
                       : 'bg-status-error/10 border-status-error/50 text-foreground'
                     : 'bg-background/60 border-border hover:bg-muted/50 text-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div className="flex items-start gap-2">
                   {isSelected ? (
@@ -163,7 +163,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
             <Radio size={18} className="text-primary" aria-hidden="true" />
             <h3 className="type-block-title">Part 2: Party-to-Party HNDL Exposure Panel</h3>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
+          <span className="type-chip px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
             Classified: {hndlAnswered}/{HNDL_CHANNEL_MESSAGES.length} · Correct: {hndlScore}/
             {HNDL_CHANNEL_MESSAGES.length}
           </span>
@@ -196,7 +196,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
                         pick === true
                           ? 'bg-primary/20 text-primary border-primary/50'
                           : 'bg-background/60 text-foreground border-border'
-                      }`}
+                      } max-md:min-h-touch`}
                     >
                       HNDL target now
                     </Button>
@@ -207,7 +207,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
                         pick === false
                           ? 'bg-primary/20 text-primary border-primary/50'
                           : 'bg-background/60 text-foreground border-border'
-                      }`}
+                      } max-md:min-h-touch`}
                     >
                       Not HNDL (auth / public)
                     </Button>

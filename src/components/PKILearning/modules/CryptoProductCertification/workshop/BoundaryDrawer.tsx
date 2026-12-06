@@ -152,7 +152,12 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
           >
             Show the usual boundary
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setInside(new Set())}>
+          <Button
+            className="max-md:min-h-touch"
+            size="sm"
+            variant="ghost"
+            onClick={() => setInside(new Set())}
+          >
             <RotateCcw size={14} className="mr-1.5" aria-hidden="true" /> Clear
           </Button>
         </div>

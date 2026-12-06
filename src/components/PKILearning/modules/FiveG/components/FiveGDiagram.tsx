@@ -17,8 +17,8 @@ export const FiveGDiagram: React.FC<FiveGDiagramProps> = ({ step, profile }) => 
       {/* USIM Node */}
       <div
         className={`
-        relative z-10 w-32 h-32 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${usimActive ? 'border-primary bg-primary/10 shadow-glow' : 'border-border bg-card/40'}
+        relative z-10 w-32 h-32 rounded-xl flex flex-col items-center justify-center border-2 
+        ${usimActive ? 'border-primary bg-primary/10' : 'border-border bg-card/40'}
       `}
       >
         <div className="text-2xl sm:text-4xl mb-2">📱</div>
@@ -30,11 +30,6 @@ export const FiveGDiagram: React.FC<FiveGDiagramProps> = ({ step, profile }) => 
       <div className="flex-1 relative h-full flex flex-col items-center justify-center mx-4">
         {/* Connection Line */}
         <div className="absolute top-1/2 left-0 w-full h-1 bg-border/20 -translate-y-1/2"></div>
-
-        {/* Animated Data Packet — active during crypto operations (ECDH, KDF, encrypt, MAC) */}
-        {step >= 4 && step < 8 && (
-          <div className="absolute top-1/2 left-1/4 w-3 h-3 bg-secondary rounded-full animate-[ping_1.5s_cubic-bezier(0,0,0.2,1)_infinite] -translate-y-1/2"></div>
-        )}
 
         {/* Labels based on Step — aligned with 11-step SUCI flow */}
         <div className="absolute top-1/3 w-full text-center">
@@ -67,8 +62,8 @@ export const FiveGDiagram: React.FC<FiveGDiagramProps> = ({ step, profile }) => 
       {/* Home Network Node */}
       <div
         className={`
-        relative z-10 w-32 h-32 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${hnActive ? 'border-secondary bg-secondary/10 shadow-[0_0_20px_hsl(var(--secondary)/0.3)]' : 'border-border bg-card/40'}
+        relative z-10 w-32 h-32 rounded-xl flex flex-col items-center justify-center border-2 
+        ${hnActive ? 'border-secondary bg-secondary/10' : 'border-border bg-card/40'}
       `}
       >
         <div className="text-2xl sm:text-4xl mb-2">☁️</div>

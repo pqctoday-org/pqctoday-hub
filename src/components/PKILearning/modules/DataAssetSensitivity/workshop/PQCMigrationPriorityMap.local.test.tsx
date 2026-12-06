@@ -57,7 +57,7 @@ describe('priority-map applicability', () => {
     const scored = scoreAsset(asset, DEFAULT_SCORING_WEIGHTS)
     expect(scored.complianceScore).toBe(0)
     expect(screen.getByText(String(scored.compositeScore))).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand details' }))
+    fireEvent.click(screen.getByRole('button', { expanded: false }))
     expect(screen.getByText(/No specific mandate/)).toBeInTheDocument()
   })
 })

@@ -564,7 +564,7 @@ distinguished_name = dn
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">01</span>
+              <span className="text-primary font-mono type-stat">01</span>
               <span className="text-muted-foreground">|</span>
               Key configuration
             </h3>
@@ -664,7 +664,7 @@ distinguished_name = dn
         <div className="bg-card/80 border border-border rounded-2xl p-5">
           <div className="mb-4 border-b border-border pb-3">
             <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">02</span>
+              <span className="text-primary font-mono type-stat">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
             </h3>
@@ -682,8 +682,7 @@ distinguished_name = dn
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-                    title="View profile documentation"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info
@@ -773,7 +772,7 @@ distinguished_name = dn
                       checked={attr.enabled}
                       disabled={attr.status === 'mandatory'}
                       onChange={(e) => handleAttributeChange(attr.id, 'enabled', e.target.checked)}
-                      className="rounded border-border bg-muted text-primary focus:ring-primary cursor-pointer w-4 h-4"
+                      className="rounded border-border bg-muted text-primary focus:ring-primary cursor-pointer w-4 h-4 max-md:min-h-touch max-md:min-w-touch"
                       aria-label={`Include ${attr.label}`}
                     />
                   </td>
@@ -850,7 +849,7 @@ distinguished_name = dn
                 variant="ghost"
                 size="sm"
                 aria-label="Dismiss hint"
-                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground"
+                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => setErrorHint(null)}
               >
                 <X size={12} />

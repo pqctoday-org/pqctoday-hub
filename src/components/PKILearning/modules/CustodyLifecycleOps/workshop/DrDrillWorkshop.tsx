@@ -114,7 +114,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={choice.quorumPresent}
@@ -125,7 +125,7 @@ export const DrDrillWorkshop: React.FC<Props> = ({ initialPreset }) => {
             <span>Enforce live-key quorum for backup decryption &amp; restore</span>
           </label>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={choice.reconcileChainBeforeResume}

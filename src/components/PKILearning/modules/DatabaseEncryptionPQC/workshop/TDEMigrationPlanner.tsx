@@ -97,7 +97,7 @@ export const TDEMigrationPlanner: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => handleStepClick(idx)}
-                className={`flex flex-col items-center gap-1 px-2 py-1 rounded transition-colors ${
+                className={`max-md:min-h-touch flex flex-col items-center gap-1 px-2 py-1 rounded transition-colors ${
                   idx === currentStep
                     ? 'text-primary'
                     : completedSteps.has(idx)
@@ -217,14 +217,14 @@ export const TDEMigrationPlanner: React.FC = () => {
               variant="ghost"
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
-              className="px-5 py-2.5 rounded-lg border border-border hover:bg-muted disabled:opacity-40 text-foreground text-sm transition-colors"
+              className="max-md:min-h-touch px-5 py-2.5 rounded-lg border border-border hover:bg-muted disabled:opacity-40 text-foreground text-sm transition-colors"
             >
               &larr; Previous
             </Button>
             <Button
               variant="ghost"
               onClick={handleMarkComplete}
-              className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+              className={`max-md:min-h-touch px-5 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                 completedSteps.has(currentStep)
                   ? 'bg-status-success/10 text-status-success border border-status-success/30'
                   : 'bg-primary text-primary-foreground hover:text-primary-foreground hover:bg-primary/90'
@@ -278,7 +278,7 @@ export const TDEMigrationPlanner: React.FC = () => {
               setCompletedSteps(new Set())
               setShowSummary(false)
             }}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors underline"
+            className="max-md:min-h-touch text-sm text-muted-foreground hover:text-foreground transition-colors underline"
           >
             Reset and start over
           </Button>

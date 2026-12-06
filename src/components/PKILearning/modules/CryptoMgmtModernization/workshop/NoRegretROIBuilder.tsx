@@ -98,14 +98,14 @@ const ParamSlider: React.FC<{
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="max-md:min-h-touch w-full accent-primary"
       />
       {hint && <p className="type-small text-muted-foreground">{hint}</p>}
       {resetTo !== undefined && value !== resetTo && (
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1 type-small underline"
+          className="max-md:min-h-touch h-6 px-1 type-small underline"
           onClick={() => onChange(resetTo)}
         >
           Use the study value (${resetTo.toLocaleString('en-US')})
@@ -366,7 +366,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
           <Button
             variant="ghost"
             onClick={handleResetAll}
-            className="text-xs flex items-center gap-1"
+            className="max-md:min-h-touch text-xs flex items-center gap-1"
           >
             <RotateCcw size={12} />
             Reset all
