@@ -329,7 +329,9 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
   // A tab's group is the first group any of its rows belongs to. The best match never moves its tab ahead of Learn.
   const listedIn = new Map<string, string>() // the group a row is listed in (a name card is not listed: it carries its record's own group)
   for (const group of p.groups)
-    for (const r of group.rows) if (!listedIn.has(r.tag)) listedIn.set(r.tag, group.name)
+    for (const r of group.rows)
+      // a workshop step is a tool, even in an answer saved when steps were listed with the lessons
+      if (!listedIn.has(r.tag)) listedIn.set(r.tag, r.tag.includes('/w:') ? 'Tools' : group.name)
   const groupRank = (rows: AssistantRow[]): number =>
     Math.min(
       ...rows.map((r) => GROUP_RANK.get(listedIn.get(r.tag) ?? r.group) ?? ASSISTANT_GROUPS.length)
