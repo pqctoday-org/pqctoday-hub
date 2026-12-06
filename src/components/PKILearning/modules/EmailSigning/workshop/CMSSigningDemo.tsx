@@ -306,16 +306,6 @@ export const CMSSigningDemo: React.FC = () => {
         </div>
       </div>
 
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> The CMS SignedData structure is identical for classical and PQC
-          algorithms &mdash; only the algorithm OIDs and size of the signature value change. This is
-          by design: CMS was built with algorithm agility from the start (RFC 5652, 2009). ML-DSA
-          signatures are defined for CMS in RFC 9882.
-        </p>
-      </div>
-
       <KatValidationPanel
         specs={EMAIL_KAT_SPECS}
         label="Email cryptographic primitive checks"

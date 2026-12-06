@@ -126,12 +126,6 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">Simulation Scope Disclaimer:</strong> Browser SoftHSMv3
-        (WASM) is an educational emulator, not a FIPS 140-3 validated module. Calldata parsing and
-        policy enforcement logic outside PKCS#11 calls run in page JavaScript.
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[

@@ -150,12 +150,6 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Checking these sample planning items records your review; it does not test database or
-        provider compatibility or establish migration readiness. With your own tools, evaluate
-        supported versions, confidentiality requirements, dependencies and representative workload
-        tests.
-      </p>
       {/* Sample checklist coverage */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-4 mb-3">

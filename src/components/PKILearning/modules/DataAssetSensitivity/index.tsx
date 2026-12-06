@@ -25,6 +25,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Catalog your data assets with type, sensitivity tier, retention period, and encryption details.',
     icon: Database,
+    frame: {
+      shows:
+        'How each data asset you list gets a type, a sensitivity tier, a retention period, its current encryption and a harvest-now-decrypt-later risk year, starting from a few sample assets.',
+      limits:
+        "The starting assets are fictional, and the risk year subtracts each asset's confidentiality period, or its retention when none is set, from an assumed quantum year (2034 by default, adjustable from 2028 to 2042); signing-only assets show Not applicable. It cannot show that anyone has already captured your data.",
+      withYourTools:
+        'Export a list of your real data stores from your data catalog or CMDB and fill in, for each, the owner, how long it must stay confidential and what protects it today.',
+    },
   },
   {
     id: 'classification-challenge',
@@ -32,6 +40,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Classify 10 real-world data scenarios using the four-tier model — get immediate feedback with HNDL implications.',
     icon: ListChecks,
+    frame: {
+      shows:
+        "Whether you can place sample data scenarios into the module's four tiers (Low, Medium, High, Critical), with the reasoning and the harvest-now-decrypt-later consequence shown after each answer.",
+      limits:
+        "The four tiers are this module's own sample policy, not a tier list defined by any law or standard, and each scenario has one fixed expected tier. Real classification also depends on the actor, the place and the contract.",
+      withYourTools:
+        "Take your own organisation's data classification policy and run five of your real systems through it, noting where two systems with the same data end up in different tiers.",
+    },
   },
   {
     id: 'conflict-resolver',
@@ -39,6 +55,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Resolve multi-framework sensitivity conflicts: when GDPR, HIPAA, CNSA 2.0, and FIPS 140-3 disagree, which tier governs?',
     icon: Scale,
+    frame: {
+      shows:
+        'Which tier a sample policy gives an asset when GDPR, HIPAA, CNSA 2.0 and FIPS 140-3 each push in a different direction, using four resolution rules, with the reasoning for each.',
+      limits:
+        "The tiers and the four resolution rules are this module's sample policy, and the laws themselves define no such tier mapping. Whether a framework applies depends on the actor, system and place, which the sample answers do not decide for you.",
+      withYourTools:
+        'For one system you own, write down which frameworks you have confirmed apply to it, and ask your compliance or legal contact which of them sets the strictest duty.',
+    },
   },
   {
     id: 'sensitivity-scoring',
@@ -46,6 +70,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score each asset across 4 weighted dimensions to produce a composite PQC urgency score.',
     icon: SlidersHorizontal,
+    frame: {
+      shows:
+        'How a sensitivity, retention, compliance and confidentiality-window weighting turns into one composite urgency score per asset, and how moving a weight, or the quantum year set in step 1, changes the ranking, next to ML-KEM and SHA-256 known-answer checks run in a browser SoftHSM.',
+      limits:
+        'The weights, the compliance points and the 2034 quantum year are teaching defaults, and the score is a planning estimate and not a prediction. It ranks only the assets you entered in this session.',
+      withYourTools:
+        'Rank your own top ten data stores twice, once with your own weights and once with equal weights, and see which stay near the top.',
+    },
   },
   {
     id: 'priority-map',
@@ -53,6 +85,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Your prioritized PQC migration list with recommended algorithms and compliance deadlines.',
     icon: Map,
+    frame: {
+      shows:
+        'A ranked migration list from the assets you scored, with a sample post-quantum algorithm choice for each tier and asset type and the compliance deadlines attached to its flags, ready to export as Markdown.',
+      limits:
+        "The ranking uses the weights and quantum year you set in steps 1 and 4, and the algorithm choices and deadlines are the module's fixed lookup as of its last review, which you must check against current guidance. It is a planning list, not proof that any asset is protected.",
+      withYourTools:
+        'Compare this list with the crypto inventory or CBOM for the same systems, and check that each top-ranked asset also appears there with its current algorithm.',
+    },
   },
 ]
 

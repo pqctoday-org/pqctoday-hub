@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { StatTiles } from '@/components/grammar'
-import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Info, Layers } from 'lucide-react'
+import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_ARCHITECTURE_ZONES, type GridDomainId } from '../data/energyGridData'
 
@@ -41,18 +41,6 @@ export const GridProtocolMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Educational Scope Disclaimer */}
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Sample Mapper:</strong> Explore a fictional utility estate across
-          generation/transmission substations, SCADA control centers, AMI meshes, and DER edge
-          gateways. Separate each <strong>operational grid service</strong> from its{' '}
-          <strong>protected asset</strong>, and reconcile against passive OT discovery in
-          production.
-        </span>
-      </div>
-
       {/* Summary Metrics */}
       <StatTiles
         title="Summary"

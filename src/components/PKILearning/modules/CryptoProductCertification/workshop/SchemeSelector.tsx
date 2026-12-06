@@ -90,13 +90,6 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           shows which schemes can answer a customer’s question; Part B asks you to match real
           procurement claims to the right record.
         </p>
-        <Callout tone="info">
-          <p>
-            This selector never recommends “the highest level”. A level is chosen for a defined
-            boundary from the threat and the environment; the useful output is the question each
-            scheme answers and what is still missing.
-          </p>
-        </Callout>
       </div>
 
       {/* Part A */}
