@@ -65,7 +65,7 @@ describe('Hospital planning sample model scope', () => {
       )
     ).not.toBeInTheDocument()
     expect(matrixSnapshot()).toBe(matrix)
-    const roadmap = screen.getByText('Selected Migration Work').closest('.glass-panel')!
+    const roadmap = screen.getByText('Selected Migration Work').closest('[data-closed-section]')!
     expect(
       within(roadmap as HTMLElement).getByText('Patient Portal & Telehealth')
     ).toBeInTheDocument()
