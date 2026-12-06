@@ -154,7 +154,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
             1. What the Compromised Frontend Displays vs Submits
           </h3>
 
-          <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
+          <div className="text-xs space-y-1">
             <p className="type-eyebrow text-muted-foreground">
               Browser Screen Summary (Always Shows Benign Text):
             </p>

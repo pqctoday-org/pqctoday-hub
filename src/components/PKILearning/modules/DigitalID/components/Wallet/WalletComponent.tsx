@@ -214,11 +214,11 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
               {wallet.keys.length === 0 ? (
                 <p className="text-muted-foreground">No keys generated yet.</p>
               ) : (
-                <div className="space-y-4">
+                <div className="divide-y divide-border">
                   {wallet.keys.map((key) => (
                     <div
                       key={key.id}
-                      className="flex items-center justify-between p-3 border rounded-lg bg-secondary/10"
+                      className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                     >
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-primary/10 rounded-full">

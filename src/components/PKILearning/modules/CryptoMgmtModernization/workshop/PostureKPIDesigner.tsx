@@ -75,7 +75,7 @@ export const PostureKPIDesigner: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {PILLARS.map((p) => (
-          <div key={p.id} className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div key={p.id} className="p-3">
             <div className="font-bold text-sm text-foreground mb-2">{p.label}</div>
             <div className="space-y-2">
               {byPillar[p.id].map((k) => {
@@ -132,7 +132,7 @@ export const PostureKPIDesigner: React.FC = () => {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {selectedForPreview.map((k) => (
-              <div key={k.id} className="bg-muted/40 rounded-lg p-3 border border-border">
+              <div key={k.id} className="p-3">
                 <div className="type-eyebrow text-muted-foreground">
                   {PILLARS.find((p) => p.id === k.pillar)?.label}
                 </div>

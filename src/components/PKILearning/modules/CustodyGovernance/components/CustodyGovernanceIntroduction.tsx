@@ -180,11 +180,11 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                 {pair.map((q) => (
                   <div
                     key={q.id}
-                    className="p-4 rounded-lg bg-muted/40 border border-border flex flex-col justify-between space-y-3"
+                    className="border-t border-border pt-4 flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+                        <span className="type-chip px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
                           {q.number}
                         </span>
                         <h3 className="type-block-title">{q.title}</h3>
@@ -212,7 +212,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                       <p className="type-small text-muted-foreground">
                         Cross-reference: {q.crossRef}
                       </p>
-                      {q.sourceClaimId ? <ClaimLine id={q.sourceClaimId} chip={q.number} /> : null}
+                      {q.sourceClaimId ? (
+                        <ClaimLine id={q.sourceClaimId} chip={q.number} ruled={false} />
+                      ) : null}
                       <AnalysisLine id={q.analysisClaimId} title={`${q.number} pattern`} />
                     </div>
                   </div>
@@ -344,7 +346,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           </ReaderSubsection>
 
           <ReaderSubsection subsectionId="quantum-supervisory-roadmaps">
-            <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-3">
+            <div className="space-y-3">
               <h3 className="type-block-title flex items-center gap-2">
                 <BookOpen size={15} className="text-primary" aria-hidden="true" />
                 Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Module B §8c)

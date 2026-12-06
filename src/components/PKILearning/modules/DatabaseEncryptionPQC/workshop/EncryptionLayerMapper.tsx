@@ -160,11 +160,11 @@ export const EncryptionLayerMapper: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-2 shrink-0">
                     {isSupported ? (
-                      <span className="type-small px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-bold">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                         Supported
                       </span>
                     ) : (
-                      <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                         Not Available
                       </span>
                     )}
@@ -191,7 +191,7 @@ export const EncryptionLayerMapper: React.FC = () => {
                 <div className="flex items-center gap-2 mb-3">
                   <Layers size={18} className="text-primary" />
                   <h3 className="type-block-title">{activeLayerInfo.label}</h3>
-                  <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                  <span className="type-chip px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     {activeLayerInfo.depth}
                   </span>
                 </div>

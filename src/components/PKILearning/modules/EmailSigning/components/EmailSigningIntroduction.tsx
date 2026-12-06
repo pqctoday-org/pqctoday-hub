@@ -43,8 +43,8 @@ const Step1SmimeCmsKem: React.FC = () => (
             </blockquote>
             <p className="text-xs text-muted-foreground mt-2">&mdash; RFC 5652, Section 1</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">S/MIME Signing</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">SignedData</code> structure: the
@@ -52,7 +52,7 @@ const Step1SmimeCmsKem: React.FC = () => (
                 the sender&apos;s certificate.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-primary mb-1">S/MIME Encryption</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">AuthEnvelopedData</code>{' '}
@@ -63,7 +63,7 @@ const Step1SmimeCmsKem: React.FC = () => (
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-1">Where CMS is used</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
               <span>&bull; Email (S/MIME)</span>
@@ -139,8 +139,8 @@ const Step1SmimeCmsKem: React.FC = () => (
             </strong>{' '}
             &mdash; a fundamentally different approach.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-destructive mb-2">
                 Classical: Key Transport
               </div>
@@ -162,7 +162,7 @@ const Step1SmimeCmsKem: React.FC = () => (
                 <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-success mb-2">PQC: KEM + Key Wrap</div>
               <div className="space-y-2 text-center">
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
@@ -188,7 +188,7 @@ const Step1SmimeCmsKem: React.FC = () => (
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-1">
               Why PQC uses KEMs instead of key transport
             </div>
@@ -236,8 +236,8 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             and declare the permitted operations (signing vs encryption). PQC introduces new
             considerations for key usage and algorithm negotiation.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Signing Certificate</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -256,7 +256,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-primary mb-1">Encryption Certificate</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>

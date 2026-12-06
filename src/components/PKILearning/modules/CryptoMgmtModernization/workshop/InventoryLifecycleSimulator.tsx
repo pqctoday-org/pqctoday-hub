@@ -120,7 +120,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
         asset or starting another iteration does not change those records or create a time saving.
       </p>
 
-      <div className="flex flex-wrap items-center gap-3 bg-muted/40 rounded-lg p-3 border border-border">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="text-sm">
           <span className="font-bold text-primary">Iteration {iteration}</span>{' '}
         </div>
@@ -145,10 +145,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
         </Button>
       </div>
 
-      <section
-        className="rounded-lg border border-border p-4 space-y-3"
-        aria-label="Fictional remediation durations"
-      >
+      <section className="space-y-3" aria-label="Fictional remediation durations">
         <h3 className="type-block-title">Calculate from fictional completed-remediation records</h3>
         <p className="text-xs text-muted-foreground">
           Each input is elapsed hours from the declared start to completion of one fictional case,
@@ -228,10 +225,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
 
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {LOOP_STAGES.map((stage) => (
-          <div
-            key={stage}
-            className="bg-muted/30 rounded-lg p-2 border border-border min-h-[200px]"
-          >
+          <div key={stage} className="p-2 min-h-[200px]">
             <div className="type-eyebrow text-primary mb-2">{LOOP_STAGE_LABELS[stage]}</div>
             <div className="space-y-2">
               {stageBuckets[stage].map((a) => (
@@ -275,7 +269,7 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {CLM_SCENARIOS.map((s) => (
-            <div key={s.id} className="bg-muted/40 rounded-lg p-3 border border-border">
+            <div key={s.id} className="p-3">
               <div className="flex justify-between items-start gap-2 mb-1">
                 <div className="font-bold text-xs text-foreground">{s.title}</div>
                 <div className="type-eyebrow text-muted-foreground whitespace-nowrap">

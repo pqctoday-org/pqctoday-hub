@@ -110,9 +110,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>

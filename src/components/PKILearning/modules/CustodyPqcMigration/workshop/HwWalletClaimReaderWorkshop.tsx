@@ -93,7 +93,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
           })}
         </div>
 
-        <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
+        <div className="border-t border-border pt-4 space-y-1.5">
           <p className="type-eyebrow text-primary">Statement to classify</p>
           <p className="type-block-title text-foreground">{card.productLabel}</p>
           <p className="text-sm text-muted-foreground">{card.statement}</p>

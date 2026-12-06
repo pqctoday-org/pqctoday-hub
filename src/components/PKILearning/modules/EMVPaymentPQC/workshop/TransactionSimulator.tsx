@@ -108,7 +108,7 @@ function AuthorizationEvidencePractice() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           Local card authentication
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select className="max-md:min-h-touch"> preserved for form semantics and Playwright combobox/selectOption tests */}
+          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
             className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={card}
@@ -121,7 +121,7 @@ function AuthorizationEvidencePractice() {
         </label>
         <label className="block text-sm">
           Issuer response
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select className="max-md:min-h-touch"> preserved for form semantics and Playwright combobox/selectOption tests */}
+          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
             className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={issuer}

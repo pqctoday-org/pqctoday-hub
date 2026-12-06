@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Step } from '../../components/StepWizard'
-import { CryptoTerm, CryptoTermsNote } from '../../components/CryptoTerm'
+import { CryptoTermsNote } from '../../components/CryptoTerm'
 import { useArtifactManagement } from '../../hooks/useArtifactManagement'
 import { useFileRetrieval } from '../../hooks/useFileRetrieval'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
@@ -32,9 +32,9 @@ export function useEthereumVerification({
       title: '9. Inspect Sample Verification Outputs',
       description: (
         <>
-          Attempt software ECDSA <CryptoTerm term="ecdsa" /> verification of the sample digest, then
-          compare a separately recovered address with the available expected address using the
-          sample recovery parameter <CryptoTerm term="recoveryParam" />.
+          Attempt software ECDSA verification of the sample digest, then compare a separately
+          recovered address with the available expected address using the sample recovery parameter
+          (v).
           <br />
           <br />A service error, missing file-derived signer or address mismatch keeps this step
           incomplete. Read the OpenSSL response and address comparison independently. Neither a

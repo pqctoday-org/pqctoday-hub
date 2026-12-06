@@ -125,7 +125,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
                 <Eye size={12} /> Key Exchange (Ephemeral)
               </h4>
-              <div className="bg-muted/50 rounded border border-border p-2">
+              <div>
                 <KeyExchangeBadge algorithm={keyExchangeAlgorithm} />
               </div>
             </div>
@@ -136,9 +136,9 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
             <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
               <Shield size={12} /> Static Keys & Identity
             </h4>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {/* Certificate */}
-              <div className="bg-muted/50 rounded border border-border p-2">
+              <div className="py-2 first:pt-0 last:pb-0">
                 <div className="flex items-center justify-between mb-1">
                   <div className="type-eyebrow text-muted-foreground">Certificate (Public Key)</div>
                   {config.certificates.certPem && (
@@ -167,7 +167,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               </div>
 
               {/* Private Key */}
-              <div className="bg-muted/50 rounded border border-border p-2">
+              <div className="py-2 first:pt-0 last:pb-0">
                 <div className="type-eyebrow text-muted-foreground mb-1">Private Key</div>
                 <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.keyPem ? (
@@ -180,7 +180,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
               {/* CA Certificate (New Section) */}
               {config.certificates.caPem && (
-                <div className="bg-muted/50 rounded border border-border p-2 mt-2">
+                <div className="py-2 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between mb-1">
                     <div className="type-eyebrow text-muted-foreground">Root CA (Trust Anchor)</div>
                     <Button
@@ -217,12 +217,9 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                 No secrets established yet.
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 {filteredSecrets.map((s, i) => (
-                  <div
-                    key={i}
-                    className="bg-muted/50 rounded border border-border p-2 group hover:border-border/80 transition-colors"
-                  >
+                  <div key={i} className="py-2 first:pt-0 last:pb-0">
                     <div className="flex justify-between items-center mb-1">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="type-small font-bold text-warning truncate">

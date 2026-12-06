@@ -92,7 +92,7 @@ export const ValidationChainWalkthrough: React.FC = () => {
                   </div>
                 </div>
                 <span
-                  className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${
+                  className={`type-chip px-2 py-0.5 rounded border shrink-0 ${
                     isPq
                       ? 'bg-success/20 text-foreground border-success/50'
                       : 'bg-muted text-muted-foreground border-border'

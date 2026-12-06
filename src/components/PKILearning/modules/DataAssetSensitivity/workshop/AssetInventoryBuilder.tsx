@@ -34,7 +34,7 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   if (!config) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
+      className={`inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
     >
       {tier === 'critical' && <ShieldAlert size={10} />}
       {tier === 'high' && <Shield size={10} />}
@@ -420,7 +420,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
         )}
 
         {assets.length > 0 && (
-          <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             <strong className="text-foreground">HNDL Risk Year</strong> is the threshold year for
             newly captured data: assumed CRQC year (
             <span className="font-mono text-primary">{crqcYear}</span>) − required confidentiality

@@ -76,7 +76,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Assign Severity</span>
             <div className="flex gap-2">
               {(['low', 'high', 'critical'] as const).map((sev) => (
@@ -92,7 +92,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Assign Response</span>
             <div className="flex gap-2">
               {(['log', 'page', 'auto-pause'] as const).map((resp) => (

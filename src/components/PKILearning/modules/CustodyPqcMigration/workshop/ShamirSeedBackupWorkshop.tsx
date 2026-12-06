@@ -126,7 +126,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
         </div>
 
         {/* Reconstruct with any 2 shares */}
-        <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
+        <div className="border-t border-border pt-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-foreground">
               Reconstruct with t = 2 shares (Lagrange interpolation at x = 0):

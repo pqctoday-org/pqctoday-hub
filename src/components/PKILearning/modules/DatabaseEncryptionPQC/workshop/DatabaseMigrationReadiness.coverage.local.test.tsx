@@ -2,6 +2,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import path from 'node:path'
+import { SRC_ROOT, workshopFrameEntries } from '@/components/grammar/grammarGuards'
 import { DatabaseMigrationReadiness } from './DatabaseMigrationReadiness'
 // A labelled unit fixture exercises the low-complexity branch even though the
 // current five displayed catalogue rows are high/medium. This is not a product claim.
@@ -20,7 +22,11 @@ describe('database checklist participation does not establish technical readines
     render(<DatabaseMigrationReadiness />)
     expect(screen.getByText('Sample Checklist Coverage')).toBeInTheDocument()
     expect(screen.getByText('0 of 10 items reviewed')).toBeInTheDocument()
-    expect(screen.getByText(/does not test database or provider compatibility/)).toBeInTheDocument()
+    // The scope note sits in the step's learning frame, rendered above this component.
+    const frame = workshopFrameEntries(
+      path.join(SRC_ROOT, 'components/PKILearning/modules/DatabaseEncryptionPQC/index.tsx')
+    ).find((e) => e.id === 'database-readiness')?.frame
+    expect(frame?.limits).toMatch(/does not test database or provider compatibility/)
     fireEvent.click(screen.getAllByRole('button')[0])
     expect(screen.getByText('1 of 10 items reviewed')).toBeInTheDocument()
     expect(screen.getByText('10%')).toBeInTheDocument()

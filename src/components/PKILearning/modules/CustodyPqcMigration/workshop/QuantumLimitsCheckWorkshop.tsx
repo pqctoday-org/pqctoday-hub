@@ -69,7 +69,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
           })}
         </div>
 
-        <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
+        <div className="border-t border-border pt-4 space-y-2">
           <p className="type-block-title text-foreground">{scenario.name}</p>
           <p className="text-sm text-muted-foreground">{scenario.summary}</p>
         </div>
@@ -142,7 +142,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
               <p className="text-muted-foreground">{chosenOption.explanation}</p>
             </div>
 
-            <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
+            <div className="border-t border-border pt-4 space-y-2">
               <p className="type-eyebrow text-primary">
                 Targeted change ({scenario.remediation.maturity})
               </p>
@@ -179,10 +179,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
             const pick = hndlPicks[item.id]
             const isCorrect = pick !== undefined && pick === item.hndlExposed
             return (
-              <div
-                key={item.id}
-                className="p-4 rounded-lg bg-muted/40 border border-border space-y-2"
-              >
+              <div key={item.id} className="border-t border-border pt-4 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-foreground">{item.message}</p>

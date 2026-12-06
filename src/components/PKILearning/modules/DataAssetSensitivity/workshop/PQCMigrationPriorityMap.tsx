@@ -83,12 +83,12 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
                 <span className="text-sm font-bold text-foreground">{scored.name}</span>
                 {tierConfig && (
                   <span
-                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                    className={`type-chip px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
                   >
                     {tierConfig.label}
                   </span>
                 )}
-                <span className="type-small px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+                <span className="type-chip px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
                   {typeConfig?.label ?? scored.assetType}
                 </span>
               </div>
@@ -136,7 +136,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
                   </p>
                 </div>
               )}
-              <div className="bg-muted/30 rounded-lg p-3 border border-border">
+              <div className="p-3">
                 <p className="type-eyebrow text-muted-foreground mb-1">Hybrid Transition</p>
                 <p className="text-xs font-bold text-foreground">
                   {scored.pqcRecommendation.hybrid}

@@ -437,7 +437,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                   </div>
                   <span
                     className={clsx(
-                      'type-small px-1.5 py-0.5 rounded border',
+                      'type-chip px-1.5 py-0.5 rounded border',
                       evt.side === 'client'
                         ? 'border-primary/30 text-primary'
                         : evt.side === 'server'

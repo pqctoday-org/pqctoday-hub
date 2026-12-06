@@ -34,9 +34,9 @@ describe('assets with no stated applicability', () => {
     expect(latest[0].complianceFlags).toEqual([])
     expect(latest[0].complianceScore).toBe(0)
     // And the algorithm choice is not narrowed to a suite nobody said applies.
-    expect(latest[0].pqcRecommendation.signature).not.toMatch(/ML-DSA-87/)
+    expect(latest[0].pqcRecommendation.signature ?? '').not.toMatch(/ML-DSA-87/)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show breakdown' }))
+    fireEvent.click(screen.getByRole('button', { name: /Newly added asset/, expanded: false }))
     expect(screen.getByText(/Applicability not stated/)).toBeInTheDocument()
   })
 
