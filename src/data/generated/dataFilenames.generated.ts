@@ -31,7 +31,7 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   migrate: 'pqc_product_catalog_12062026_r1.csv',
   threats: 'quantum_threats_hsm_industries_11272026_r2.csv',
   leaders: 'leaders_12052026_r3.csv',
-  compliance: 'compliance_11272026.csv',
+  compliance: 'compliance_12062026_r1.csv',
   algorithms: 'algorithms_transitions_11252026.csv',
   authoritativeSources: 'pqc_authoritative_sources_reference_12062026.csv',
   certificationXref: 'migrate_certification_xref_12052026_r1.csv',
