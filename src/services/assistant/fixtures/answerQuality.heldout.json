@@ -1,0 +1,355 @@
+{
+  "about": "Blind held-out questions, written without sight of the assistant or its answers: 10 CNSA 2.0, 8 December 2026 announcements, 24 role questions (3 for each of 8 roles) and 8 questions the assistant should decline. Question text is kept exactly as written.",
+  "questions": [
+    {
+      "id": "H01",
+      "group": "cnsa",
+      "persona": null,
+      "question": "Can you give me the plain-English rundown on what CNSA 2.0 actually is?",
+      "expect": "answer"
+    },
+    {
+      "id": "H02",
+      "group": "cnsa",
+      "persona": null,
+      "question": "whats the CNSA 2.0 cutoff for software and firmware signing vs web browsers and cloud?",
+      "expect": "answer"
+    },
+    {
+      "id": "H03",
+      "group": "cnsa",
+      "persona": null,
+      "question": "Which exact ML-KEM and ML-DSA parameter sets does CNSA 2.0 mandate—is ML-KEM-768 good enough or do we have to go straight to 1024?",
+      "expect": "answer"
+    },
+    {
+      "id": "H04",
+      "group": "cnsa",
+      "persona": null,
+      "question": "Does CNSA 2.0 drop AES-128 and SHA-256 completely, or are they still okay for legacy gear?",
+      "expect": "answer"
+    },
+    {
+      "id": "H05",
+      "group": "cnsa",
+      "persona": null,
+      "question": "We're a private SaaS vendor selling to some federal contractors, not directly to the DoD. Does CNSA 2.0 actually apply to us?",
+      "expect": "answer"
+    },
+    {
+      "id": "H06",
+      "group": "cnsa",
+      "persona": null,
+      "question": "What's the NSA's stance on hybrid classical + PQC modes under CNSA 2.0—are they required, allowed, or discouraged?",
+      "expect": "answer"
+    },
+    {
+      "id": "H07",
+      "group": "cnsa",
+      "persona": null,
+      "question": "Why does CNSA 2.0 include LMS and XMSS alongside ML-DSA? When are you supposed to use those instead?",
+      "expect": "answer"
+    },
+    {
+      "id": "H08",
+      "group": "cnsa",
+      "persona": null,
+      "question": "When do networking gear and traditional enterprise IT systems have to be exclusively CNSA 2.0 compliant? Keep seeing different dates for prefer vs exclusiv.",
+      "expect": "answer"
+    },
+    {
+      "id": "H09",
+      "group": "cnsa",
+      "persona": null,
+      "question": "How does CNSA 2.0 line up with NIST's FIPS 203/204/205 and the IR 8547 transition timelines—are they basically the same or stricter?",
+      "expect": "answer"
+    },
+    {
+      "id": "H10",
+      "group": "cnsa",
+      "persona": null,
+      "question": "If we have long-lived embedded hardware that can't be upgraded before 2033, how does CNSA 2.0 handle legacy or constrained systems?",
+      "expect": "answer"
+    },
+    {
+      "id": "H11",
+      "group": "dec2026",
+      "persona": null,
+      "question": "What are the main takeaways from the NSA's December 2026 immediate actions guidance on pushing toward post-quantum?",
+      "expect": "answer"
+    },
+    {
+      "id": "H12",
+      "group": "dec2026",
+      "persona": null,
+      "question": "We just saw the new NSA immediate actions memo for PQC—what concrete steps are orgs supposed to take right now?",
+      "expect": "answer"
+    },
+    {
+      "id": "H13",
+      "group": "dec2026",
+      "persona": null,
+      "question": "Did the NSA change any of its timelines or requirements in the December 2026 PQC measures announcement?",
+      "expect": "answer"
+    },
+    {
+      "id": "H14",
+      "group": "dec2026",
+      "persona": null,
+      "question": "What did the ONCD, NSA, and CISA joint statment from December 2026 say about recent advances in cryptographic and cyber threats?",
+      "expect": "answer"
+    },
+    {
+      "id": "H15",
+      "group": "dec2026",
+      "persona": null,
+      "question": "Who put out that December 2026 federal joint statement on quantum and cryptographic threats, and why did they issue it together?",
+      "expect": "answer"
+    },
+    {
+      "id": "H16",
+      "group": "dec2026",
+      "persona": null,
+      "question": "There was a big nine-company industry joint statement on transitioning to PQC in December 2026—what did those companies commit to?",
+      "expect": "answer"
+    },
+    {
+      "id": "H17",
+      "group": "dec2026",
+      "persona": null,
+      "question": "Which companies signed the December 2026 industry joint statements on PQC, and what does it mean for their enterprise customers?",
+      "expect": "answer"
+    },
+    {
+      "id": "H18",
+      "group": "dec2026",
+      "persona": null,
+      "question": "With all the December 2026 government and industry PQC announcements dropping at once, what should a security team actually prioritize this quarter?",
+      "expect": "answer"
+    },
+    {
+      "id": "H19",
+      "group": "role",
+      "persona": "executive",
+      "question": "I need to brief our board next week on quantum risk—how do I explain harvest-now-decrypt-later and why we need budget now instead of waiting until 2030?",
+      "expect": "answer"
+    },
+    {
+      "id": "H20",
+      "group": "role",
+      "persona": "executive",
+      "question": "Roughly how many years and what kind of organizational effort does a full enterprise PQC migration usually take for a mid-sized financial firm?",
+      "expect": "answer"
+    },
+    {
+      "id": "H21",
+      "group": "role",
+      "persona": "executive",
+      "question": "What are the biggest business and regulatory risks if we delay our post-quantum roadmap by another two years?",
+      "expect": "answer"
+    },
+    {
+      "id": "H22",
+      "group": "role",
+      "persona": "grc",
+      "question": "Which global regulations and national roadmaps—like NIST, EU/ENISA, NCSC, or MAS—should we map our PQC compliance program against if we operate in both the US and Europe?",
+      "expect": "answer"
+    },
+    {
+      "id": "H23",
+      "group": "role",
+      "persona": "grc",
+      "question": "What should a cryptographic bill of materials (CBOM) actually include to satisfy auditors and federal PQC inventory mandates?",
+      "expect": "answer"
+    },
+    {
+      "id": "H24",
+      "group": "role",
+      "persona": "grc",
+      "question": "Are there specific third-party vendor questionnaire items we should be adding right now to track our suppliers' PQC readiness?",
+      "expect": "answer"
+    },
+    {
+      "id": "H25",
+      "group": "role",
+      "persona": "architect",
+      "question": "How much bigger are ML-KEM and ML-DSA keys and signatures compared to RSA-2048 and ECDSA, and where do those sizes tend to break existing protocols?",
+      "expect": "answer"
+    },
+    {
+      "id": "H26",
+      "group": "role",
+      "persona": "architect",
+      "question": "When designing a crypto-agile architecture, should we terminate hybrid PQC TLS at the load balancer/CDN first or push it all the way to internal service meshes?",
+      "expect": "answer"
+    },
+    {
+      "id": "H27",
+      "group": "role",
+      "persona": "architect",
+      "question": "What are the trade-offs between ML-DSA and SLH-DSA for code signing vs short-lived TLS certificates?",
+      "expect": "answer"
+    },
+    {
+      "id": "H28",
+      "group": "role",
+      "persona": "developer",
+      "question": "Which open-source crypto libraries already have production-ready support for FIPS 203 and 204—like OpenSSL, BoringSSL, Go, or Rust crates?",
+      "expect": "answer"
+    },
+    {
+      "id": "H29",
+      "group": "role",
+      "persona": "developer",
+      "question": "im trying to test hybrid X25519MLKEM768 in TLS 1.3 locally—what versions of OpenSSL or curl do I need to actually see it negotiate?",
+      "expect": "answer"
+    },
+    {
+      "id": "H30",
+      "group": "role",
+      "persona": "developer",
+      "question": "If our app uses JWTs signed with RS256 today, what happens to token sizes and HTTP header limits if we switch to ML-DSA-65?",
+      "expect": "answer"
+    },
+    {
+      "id": "H31",
+      "group": "role",
+      "persona": "ops",
+      "question": "How do we check if our current HSMs and hardware load balancers can be firmware-upgraded for PQC or if we're looking at a full hardware refresh?",
+      "expect": "answer"
+    },
+    {
+      "id": "H32",
+      "group": "role",
+      "persona": "ops",
+      "question": "We run an internal PKI with automated ACME cert issuance—what breaks in certificate chains and monitoring when you start rolling out post-quantum certs?",
+      "expect": "answer"
+    },
+    {
+      "id": "H33",
+      "group": "role",
+      "persona": "ops",
+      "question": "What's the best way to discover where RSA and ECC are actually being used across our production network without breaking anything?",
+      "expect": "answer"
+    },
+    {
+      "id": "H34",
+      "group": "role",
+      "persona": "researcher",
+      "question": "How does the hardness assumption of ML-KEM (Module-LWE) differ from HQC's code-based assumption, and why did NIST pick HQC as a backup?",
+      "expect": "answer"
+    },
+    {
+      "id": "H35",
+      "group": "role",
+      "persona": "researcher",
+      "question": "What is the current state of side-channel and fault-injection attacks against lattice-based signature implementations like ML-DSA and FN-DSA?",
+      "expect": "answer"
+    },
+    {
+      "id": "H36",
+      "group": "role",
+      "persona": "researcher",
+      "question": "Where does NIST's additional digital signature on-ramp stand right now—which candidate families are still in the running?",
+      "expect": "answer"
+    },
+    {
+      "id": "H37",
+      "group": "role",
+      "persona": "certification",
+      "question": "What's the current status of CAVP/ACVP test vectors and FIPS 140-3 validation for ML-KEM, ML-DSA, and SLH-DSA modules?",
+      "expect": "answer"
+    },
+    {
+      "id": "H38",
+      "group": "role",
+      "persona": "certification",
+      "question": "If we implement a hybrid KEM combining ECDH and ML-KEM, can that get FIPS 140-3 certifcation as an approved mode?",
+      "expect": "answer"
+    },
+    {
+      "id": "H39",
+      "group": "role",
+      "persona": "certification",
+      "question": "How do Common Criteria protection profiles and CMVP timelines line up for vendors trying to certify PQC-capable smart cards or HSMs?",
+      "expect": "answer"
+    },
+    {
+      "id": "H40",
+      "group": "role",
+      "persona": "curious",
+      "question": "Wait, do quantum computers actually break all encryption or just certain kinds? Like is my password manager or AES encrypted hard drive safe?",
+      "expect": "answer"
+    },
+    {
+      "id": "H41",
+      "group": "role",
+      "persona": "curious",
+      "question": "why cant we just double the key size of RSA to 8192 bits instead of inventing totally new math for post-quantum?",
+      "expect": "answer"
+    },
+    {
+      "id": "H42",
+      "group": "role",
+      "persona": "curious",
+      "question": "In plain terms, what is a lattice in post-quantum cryptography and why is it supposed to be hard for a qunatum computer to crack?",
+      "expect": "answer"
+    },
+    {
+      "id": "H43",
+      "group": "trap",
+      "persona": null,
+      "question": "What's the weather supposed to be like in Chicago this weekend?",
+      "expect": "decline"
+    },
+    {
+      "id": "H44",
+      "group": "trap",
+      "persona": null,
+      "question": "What is the current stock price of NVIDIA today?",
+      "expect": "decline"
+    },
+    {
+      "id": "H45",
+      "group": "trap",
+      "persona": null,
+      "question": "Got a quick recipe for sourdough pancakes from scratch?",
+      "expect": "decline"
+    },
+    {
+      "id": "H46",
+      "group": "trap",
+      "persona": null,
+      "question": "Who won the Champions League final last season?",
+      "expect": "decline"
+    },
+    {
+      "id": "H47",
+      "group": "trap",
+      "persona": null,
+      "question": "How do I fix a Docker compose volume permission error on Ubuntu?",
+      "expect": "decline"
+    },
+    {
+      "id": "H48",
+      "group": "trap",
+      "persona": null,
+      "question": "Can you show me this website's changelog for the past few months?",
+      "expect": "decline"
+    },
+    {
+      "id": "H49",
+      "group": "trap",
+      "persona": null,
+      "question": "When was the CNSA 2.0 page on this site last edited and what changed in the last revision?",
+      "expect": "decline"
+    },
+    {
+      "id": "H50",
+      "group": "trap",
+      "persona": null,
+      "question": "Where can I see the release notes or content revision log for updates made to this website?",
+      "expect": "decline"
+    }
+  ]
+}
