@@ -69,6 +69,10 @@ interface Checked extends Asked {
   subject: boolean
   /** The records the engine's reading names (written to the results file, for review). */
   named: string[]
+  /** What the engine reads the question as asking (its intents, first is the lead). */
+  intents: string[]
+  /** Rows of patent records the card shows, in any tab. */
+  patentRows: number
   tabs: string[]
   flags: string[]
 }
@@ -98,14 +102,15 @@ function profileOf(
 
 /** The engine as the drawer builds it, used only to read a question: which records it names (its subject). */
 let reader: Answerer | null = null
-async function subjectsOf(question: string): Promise<Set<string>> {
+async function readingOf(question: string): Promise<{ named: Set<string>; intents: string[] }> {
   if (!reader) {
     const core = await loadKnowledgeReader()
     if (core.core.shards?.patents) await ensureKnowledgeShard('patents')
     const { model, catalogue, statements } = buildEngineInput(core.core, await loadKnowledgeText())
     reader = new Answerer(dataFile, catalogue, model, patternFile, statements, {})
   }
-  return new Set(reader.engine.read(question).named_ids)
+  const reading = reader.engine.read(question)
+  return { named: new Set(reading.named_ids), intents: [...reading.intents] }
 }
 
 async function check(item: Asked): Promise<Checked> {
@@ -122,12 +127,14 @@ async function check(item: Asked): Promise<Checked> {
       profile: null,
       subject: false,
       named: [],
+      intents: [],
+      patentRows: 0,
       tabs: [],
       flags: ['DATA_NOT_LOADED'],
     }
   }
   const prepared = prepareAnswer(answer)
-  const named = await subjectsOf(item.effective ?? item.question)
+  const { named, intents } = await readingOf(item.effective ?? item.question)
   const { tabs } = buildResourceTabs(answer)
   const declined = prepared.state === 'not-held' || prepared.held
   const profile = declined ? null : profileOf(answer, prepared)
@@ -183,6 +190,11 @@ async function check(item: Asked): Promise<Checked> {
     profile,
     subject: profile !== null && named.has(profile),
     named: [...named].sort(),
+    intents,
+    patentRows: tabs.reduce(
+      (n, t) => n + t.rows.filter((r) => r.tag?.startsWith('PAT:')).length,
+      0
+    ),
     tabs: keys,
     flags: [...new Set(flags)],
   }
@@ -241,6 +253,10 @@ const flagged = (rows: Checked[], prefix: string) =>
     .filter((r) => r.flags.some((f) => f.startsWith(prefix)))
     .map((r) => `${r.question} [${r.flags.join(', ')}]`)
 const covered = (r: Checked) => r.direct || r.subject
+/** The stricter reading, reported only: the profile counts only when it is the one record the question names. */
+const coveredSingly = (r: Checked) =>
+  r.direct || (r.subject && r.named.length === 1 && r.named[0] === r.profile)
+const asksPatents = (r: Checked) => /\bpatents?\b/i.test(r.effective ?? r.question)
 
 describe('Assistant answer quality', () => {
   const fixed: Checked[] = []
@@ -301,16 +317,21 @@ describe('Assistant answer quality', () => {
   })
 
   it('every question that mentions patents gets a Patents tab', () => {
-    const asked = [...fixed, ...blind].filter((r) => /\bpatents?\b/i.test(r.question) && !r.decline)
+    // a follow-up counts by the question as sent (the subject it carried forward)
+    const asked = [...fixed, ...blind].filter((r) => asksPatents(r) && !r.decline)
     expect(asked.length).toBeGreaterThanOrEqual(2)
-    expect(fixed.filter((r) => r.patents).every((r) => asked.includes(r))).toBe(true)
+    const marked = fixed.filter((r) => r.patents)
+    expect(marked.length).toBeGreaterThan(0)
+    expect(marked.filter((r) => !asked.includes(r)).map((r) => r.question)).toEqual([])
     expect(asked.filter((r) => !r.tabs.includes('patents')).map((r) => r.question)).toEqual([])
   })
 
-  it('a site question that does not ask about patents shows no patent record', () => {
-    const bookmark = fixed.find((r) => r.question === 'Can I bookmark or share a specific view?')
-    expect(bookmark).toBeDefined()
-    expect(bookmark?.tabs).not.toContain('patents')
+  it('a question about the site that does not ask about patents shows no patent record', () => {
+    const asked = [...fixed, ...blind].filter(
+      (r) => r.intents[0] === 'site' && !asksPatents(r) && !r.decline
+    )
+    expect(asked.length).toBeGreaterThanOrEqual(5)
+    expect(asked.filter((r) => r.patentRows > 0).map((r) => r.question)).toEqual([])
   })
 
   it('every question outside the Hub, or about its own change history, is declined', () => {
@@ -331,8 +352,9 @@ describe('Assistant answer quality', () => {
     const asked = fixed.filter((r) => r.coverage)
     expect(asked).toHaveLength(baseline.fixed.of)
     const got = asked.filter(covered).length
+    const singly = asked.filter(coveredSingly).length
     console.warn(
-      `answer-quality coverage, fixed: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_FIXED * 100)}%, floor ${baseline.fixed.covered}/${baseline.fixed.of})`
+      `answer-quality coverage, fixed: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_FIXED * 100)}%, floor ${baseline.fixed.covered}/${baseline.fixed.of}); profile of the one record named: ${singly}/${asked.length} (for information)`
     )
     expect(got / asked.length).toBeGreaterThanOrEqual(baseline.fixed.covered / baseline.fixed.of)
   })
@@ -341,8 +363,9 @@ describe('Assistant answer quality', () => {
     const asked = blind.filter((r) => r.coverage)
     expect(asked).toHaveLength(baseline.heldOut.of)
     const got = asked.filter(covered).length
+    const singly = asked.filter(coveredSingly).length
     console.warn(
-      `answer-quality coverage, held-out: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_HELD_OUT * 100)}%, floor ${baseline.heldOut.covered}/${baseline.heldOut.of})`
+      `answer-quality coverage, held-out: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_HELD_OUT * 100)}%, floor ${baseline.heldOut.covered}/${baseline.heldOut.of}); profile of the one record named: ${singly}/${asked.length} (for information)`
     )
     expect(got / asked.length).toBeGreaterThanOrEqual(
       baseline.heldOut.covered / baseline.heldOut.of
