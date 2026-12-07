@@ -87,6 +87,7 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
   timeline: 'timeline',
   product: 'pqc_product_catalog',
   algorithm: 'pqc_complete_algorithm_reference',
+  algorithmfamily: 'pqc_complete_algorithm_reference',
   country: 'jurisdictions',
   usecase: 'industry_landscape',
   vendor: 'vendors',

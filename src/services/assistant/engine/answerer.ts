@@ -31,7 +31,7 @@ const INTRODUCTION = 'post-quantum cryptography introduction basics' // what a r
 /** A single word that stands in more than this share of the resources' titles is the subject of the whole Hub ("quantum" is in about one title in ten; "security" in one in twenty; "5g" in three in a thousand). */
 const WHOLE_SUBJECT_SHARE = 0.075
 const STOP = new Set('the a an of to in on for and or is are was were be what which who whom how does do did can could would should i me my we our you your it its this that these those with by from about tell show give please there any some as at into if when where why'.split(' '))
-const ASK = new Set('list show find tell explain describe learn lesson lessons module modules section sections tool tools tutorial course page pages information info resource resources material materials guide guides example examples understand know want need looking look use using work works available offer offers provide get give help site hub'.split(' '))
+const ASK = new Set('list show find tell explain describe learn lesson lessons module modules section sections tool tools tutorial course page pages information info resource resources material materials guide guides example examples understand know want need looking look use using work works available offer offers provide get give help site hub app'.split(' '))
 const GENERIC = ['handshake', 'overview', 'basics', 'fundamentals', 'protocol', 'standard', 'algorithm', 'concept', 'concepts', 'model', 'framework', 'principles']
 const tokens = (t: string): string[] => String(t).toLowerCase().match(/[a-z0-9]+/g) ?? []
 /** A whole number the data file keeps as a float ("1184.0") is said "1184"; other text is left alone. */
@@ -709,7 +709,11 @@ export class Answerer {
     }
     if (!spec.direct && !linked) return null
     if (intent === 'concept' && !linked) return null
-    if (intent === 'source_document' && !linked) return this.documentAnswer(reading)
+    if (intent === 'source_document' && !linked) {
+      const doc = this.documentAnswer(reading)
+      if (doc !== null) return doc
+      if (!(res.kind === 'answer' && res.field === 'fips_standard')) return null
+    }
     if (res.kind !== 'answer' || res.tier === 2 || res.from_fields) return null
     const rec = this.strict.records.get((res.record ?? {}).id ?? '')
     // A retired record answers one question only: what replaced it, and only when the link is proven (the reader's chain).
@@ -722,6 +726,7 @@ export class Answerer {
     if ((value === null || value === undefined || value === '') && intent === 'currency' && res.answer) value = res.answer.label || res.answer.key
     if (value === null || value === undefined || value === '') return null
     if (res.field === 'requires_pqc' && !/^(?:yes|no)$/i.test(String(value).trim())) return null
+    if (res.field === 'deadline' && !/\d/.test(String(value))) return null
     if (spec.direct_field_rx && !linked && (!res.field || !new RegExp(spec.direct_field_rx.replace(/^\(\?i\)/, ''), spec.direct_field_rx.startsWith('(?i)') ? 'i' : '').test(String(res.field)))) return null
     if (spec.one_of_kind && !linked && reading.names.length && reading.names[0].ids.filter((i) => spec.one_of_kind.includes(this.rec(i).type)).length > 1) return null
     for (const n of reading.names.slice(0, 1)) {
@@ -791,11 +796,15 @@ export class Answerer {
   }
   glossaryAnswer(reading: Reading): Result | null {
     const shape = ((this.data.rules.direct_shape.concept ?? []) as string[]).map((r) => new RegExp(r, 'i'))
-    if (reading.names.length !== 1 || !shape.some((rx) => rx.test(reading.clean))) return null
-    const normSubj = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    if (!shape.some((rx) => rx.test(reading.clean))) return null
     const subj = reading.clean.replace(/^(?:what (?:is|are)|define|explain|describe|what does)\s+(?:(?:a|an|the)\s+)?/i, '').replace(/\s+mean$/i, '').trim()
-    if (normSubj(subj) !== normSubj(reading.names[0].text)) return null
-    const ids = reading.names[0].ids.filter((i) => {
+    if (!subj) return null
+    const candIds =
+      // the alias key folds case, accents and punctuation ("Rényi" is "renyi"): the same key, and the same resolver, as the names
+      reading.names.length === 1 && normName(subj) === normName(reading.names[0].text)
+        ? reading.names[0].ids
+        : this.strict.resolve(subj)
+    const ids = candIds.filter((i) => {
       const r = this.rec(i)
       return r.type === 'term' && isActiveStatus(r.status) && String(r.definition ?? '').trim().length >= 20
     })
@@ -984,7 +993,29 @@ export class Answerer {
     if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
     return true
   }
-  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null): Item {
+  orderByObjective(group: string, reading: Reading & { question: string }, shown: Item[], more: Item[], objective: string): [Item[], Item[]] {
+    const generic = new Set(['pqc', 'post', 'quantum', 'cryptography', 'crypto', 'migration', 'migrate', 'plan', 'planning', 'start', 'prepare'])
+    const objToks = new Set(tokens(objective).filter((t) => !STOP.has(t) && !generic.has(t) && t.length >= 3))
+    if (!objToks.size) return [shown, more]
+    const lead = reading.intents.filter((i) => !['name', 'broad', 'not_fact'].includes(i))[0] ?? reading.intents[0]
+    const pinned = new Set<string>(((this.cfg(lead).pin[group] ?? []) as string[]))
+    const after: string[] = group === 'Learn' ? (this.data.finders.learn_after as string[]) : []
+    const hits = (r: Item): number => {
+      const rtoks = new Set(tokens(`${r.title ?? ''} ${r.extract ?? ''}`))
+      let n = 0
+      for (const t of objToks) if (rtoks.has(t)) n++
+      return n
+    }
+    const key = (r: Item): number[] =>
+      pinned.has(r.link) ? [0, 0, 0] : [1, after.length && after.some((p) => String(r.link).startsWith(p)) ? 1 : 0, -hits(r)]
+    const sortIn = (list: Item[]): Item[] =>
+      list
+        .map((r, i) => ({ r, i, k: key(r) }))
+        .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+        .map((x) => x.r)
+    return [sortIn(shown), sortIn(more)]
+  }
+  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null, objective: string | null = null): Item {
     let reading: Reading & { question: string; forced?: boolean } = this.engine.read(question) as any
     if (forceIntent) reading = { ...reading, intent: forceIntent, intents: [forceIntent], forced: true }
     if (reading.intent === 'name' && reading.name_match) {
@@ -992,11 +1023,21 @@ export class Answerer {
       const live = reading.name_match.filter((i) => isActiveStatus(this.rec(i).status))
       reading = live.length ? { ...reading, name_match: live } : { ...reading, intent: 'concept', intents: ['concept'], name_match: null, confidence: 0.3 }
     }
-    const intent = reading.intent
-    const spec = this.data.intents.intents[intent]
+    let intent = reading.intent
+    let spec = this.data.intents.intents[intent]
     const N = this.data.notes
     const model: Item = { question, intent, intents: reading.intents, role, answerText: N.answer_text.default, note: '', direct: null, source: null, nameCard: null, choices: null, groups: [], reading: { names: reading.names.map((n) => n.text), scores: reading.scores, filters: reading.filters } }
-    if (intent === 'name') return this.nameAnswer(model, reading, role, page)
+    if (intent === 'name') {
+      if (this.glossaryAnswer(reading) !== null) {
+        reading = { ...reading, intent: 'concept', intents: ['concept'], name_match: null }
+        intent = 'concept'
+        spec = this.data.intents.intents[intent]
+        model.intent = intent
+        model.intents = reading.intents
+      } else {
+        return this.nameAnswer(model, reading, role, page)
+      }
+    }
     if (this.isOffTopic(reading)) {
       model.note = intent === 'broad' ? N.note.broad : intent === 'not_fact' ? N.note.not_fact : N.note.no_direct.replace('{label}', spec.label)
       return model
@@ -1037,6 +1078,9 @@ export class Answerer {
       // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
+      // both sorts are stable and keep pinned rows and quizzes in place: the objective orders the rows first, then the page
+      // moves its own rows ahead, so the objective still decides among the rows the page has nothing to do with
+      if (objective) [shown, more] = this.orderByObjective(g, findReading, shown, more, objective)
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
       // Learn (always shown first) and the group holding the closest source (the answer) never wait; any other group is shown
       // among the first rows only when its first row is a strong match
