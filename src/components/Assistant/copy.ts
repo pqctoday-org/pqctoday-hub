@@ -13,7 +13,6 @@ export const COPY = {
   answerDefault: 'Here is what the Hub holds on this.',
   answerName: 'One Hub record matches that name.',
   noDirect: 'No direct answer: resources only.',
-  atAGlanceIntro: 'Summary and Hub resources below.',
   fromTheHub: 'From the Hub',
   directAnswer: 'Direct answer',
   loading: 'Looking in the Hub records.',

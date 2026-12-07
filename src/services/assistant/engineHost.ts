@@ -22,11 +22,6 @@ import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
-import {
-  buildNotHeldAnswer,
-  refineAssistantAnswer,
-  shouldRefuseQuestion,
-} from './deterministicQuality'
 import { pageTagFor } from './pageTag'
 import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
@@ -40,7 +35,6 @@ import type { Reading } from './engine/engine'
 
 interface Loaded {
   answerer: Answerer
-  reader: Awaited<ReturnType<typeof loadKnowledgeReader>>
   roles: Set<string>
   intents: Record<string, { label: string; direct: boolean }>
   /** The kind chip of a row: the engine's chip for the record's type, or the record's own kind when the engine has none. */
@@ -115,7 +109,6 @@ async function load(): Promise<Loaded> {
       : stripRecordKey(engineLink)
   return {
     answerer,
-    reader,
     roles: new Set(Object.keys(spec.roles.roles)),
     intents: spec.intents.intents,
     chip,
@@ -255,9 +248,6 @@ export async function answerOnThisThread(
   const loaded = await ensureLoaded()
   const persona: PersonaId | null =
     ctx.persona && loaded.roles.has(ctx.persona) ? ctx.persona : null
-  if (shouldRefuseQuestion(question)) {
-    return buildNotHeldAnswer(question, persona)
-  }
   const raw = loaded.answerer.ask(question, persona, null, loaded.pageTag(ctx.page)) as Raw
   const intent = raw.intent as AssistantIntent
   const excludeLinks =
@@ -323,57 +313,42 @@ export async function answerOnThisThread(
   if (raw.direct && raw.source && base.groups.length) {
     const d = raw.direct as Raw
     const ev = d.evidence as Raw
-    return refineAssistantAnswer(
-      {
-        ...base,
-        state: 'direct',
-        direct: {
-          value: String(d.value),
-          field: d.field ?? null,
-          tag: String(d.tag),
-          goLink: assistantGoLink(String(d.tag)),
-          evidence: {
-            kind: String(ev.kind),
-            title: String(ev.title),
-            tag: String(ev.tag),
-            revision: String(ev.revision),
-            line: String(d.evidence_line),
-          },
+    return {
+      ...base,
+      state: 'direct',
+      direct: {
+        value: String(d.value),
+        field: d.field ?? null,
+        tag: String(d.tag),
+        goLink: assistantGoLink(String(d.tag)),
+        evidence: {
+          kind: String(ev.kind),
+          title: String(ev.title),
+          tag: String(ev.tag),
+          revision: String(ev.revision),
+          line: String(d.evidence_line),
         },
-        source: source(raw.source) as AssistantSource,
       },
-      question,
-      persona,
-      loaded.reader
-    )
+      source: source(raw.source) as AssistantSource,
+    }
   }
   if (intent === 'broad' && base.groups.length) return { ...base, state: 'broad' }
   if (intent === 'not_fact' && base.groups.length) return { ...base, state: 'not-a-fact' }
   if (!base.groups.length) {
-    return refineAssistantAnswer(
-      {
-        state: 'not-held',
-        question,
-        intent,
-        persona,
-        answerText: ASSISTANT_NOT_HELD_TEXT,
-        note: ASSISTANT_NOT_HELD_NOTE,
-        groups: [],
-      },
+    return {
+      state: 'not-held',
       question,
+      intent,
       persona,
-      loaded.reader
-    )
+      answerText: ASSISTANT_NOT_HELD_TEXT,
+      note: ASSISTANT_NOT_HELD_NOTE,
+      groups: [],
+    }
   }
   const strict = loaded.answerer.answerRaw(question)
   const notHeld =
     loaded.intents[intent]?.direct === true &&
     strict.kind === 'unanswered' &&
     NOT_HELD_REASON.test(String(strict.reason ?? ''))
-  return refineAssistantAnswer(
-    { ...base, state: 'resources', source: source(raw.source), notHeld },
-    question,
-    persona,
-    loaded.reader
-  )
+  return { ...base, state: 'resources', source: source(raw.source), notHeld }
 }
