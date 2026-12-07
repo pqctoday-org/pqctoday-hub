@@ -17,7 +17,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'The board decision that unlocks budget and names an owner.',
       phaseId: 'p0',
       cswp39Zone: 'governance',
-      moduleIds: ['pqc-business-case', 'pqc-governance', 'exec-quantum-impact'],
+      moduleIds: [
+        'pqc-business-case',
+        'pqc-governance',
+        'exec-quantum-impact',
+        'custody-governance',
+      ],
       workshopIds: [],
       businessToolIds: ['program-charter'],
       board: {
@@ -171,7 +176,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'Quantum and AI-accelerated crypto exposure, and the evidence behind your risk position.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
-      moduleIds: ['pqc-risk-management', 'data-asset-sensitivity'],
+      moduleIds: [
+        'pqc-risk-management',
+        'data-asset-sensitivity',
+        'ai-crypto-attacks',
+        'custody-threats-controls',
+      ],
       workshopIds: [],
       businessToolIds: ['risk-register'],
       board: {
@@ -251,6 +261,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'compliance-strategy',
         'pqc-governance',
         'skills-team-structure',
+        'custody-pqc-migration',
       ],
       workshopIds: [],
       businessToolIds: ['roadmap-builder'],
@@ -563,7 +574,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'Turn quantum and AI-accelerated crypto risks into an owner, an impact and a documented decision.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
-      moduleIds: ['pqc-risk-management', 'data-asset-sensitivity'],
+      moduleIds: [
+        'pqc-risk-management',
+        'data-asset-sensitivity',
+        'ai-crypto-attacks',
+        'energy-utilities-pqc',
+      ],
       workshopIds: [],
       businessToolIds: ['risk-register'],
       board: {
@@ -637,7 +653,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'Scope what applies into a checklist with an owner and an evidence link on every row.',
       phaseId: 'p4',
       cswp39Zone: 'governance',
-      moduleIds: ['compliance-strategy', 'pqc-governance'],
+      moduleIds: ['compliance-strategy', 'pqc-governance', 'custody-governance', 'cloud-pqc'],
       workshopIds: [],
       businessToolIds: ['compliance-checklist'],
       board: {
@@ -711,7 +727,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: "A supplier's PQC claims scored against what they can actually prove.",
       phaseId: 'p7',
       cswp39Zone: 'governance',
-      moduleIds: ['vendor-risk'],
+      moduleIds: ['vendor-risk', 'custody-pqc-migration'],
       workshopIds: [],
       businessToolIds: ['vendor-scorecard'],
       board: {
@@ -1015,7 +1031,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'Which parameter set for which job, with the sizes and the literature attached.',
       phaseId: 'p5',
       cswp39Zone: 'mitigation',
-      moduleIds: ['pqc-candidates', 'hybrid-crypto'],
+      moduleIds: ['pqc-candidates', 'pqc-algorithms', 'hybrid-crypto', 'ai-crypto-attacks'],
       workshopIds: ['hybrid-sigs'],
       businessToolIds: ['mti-negotiator'],
       board: {
@@ -1093,7 +1109,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'Build the CBOM before you plan a single change.',
       phaseId: 'p2',
       cswp39Zone: 'assets',
-      moduleIds: ['cbom', 'sbom', 'crypto-registry', 'platform-eng-pqc'],
+      moduleIds: ['cbom', 'sbom', 'crypto-registry', 'platform-eng-pqc', 'cloud-pqc'],
       workshopIds: ['openssl-studio'],
       businessToolIds: ['crypto-cbom-builder'],
       board: {
@@ -1170,7 +1186,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'Bigger keys and signatures hit schemas and budgets first.',
       phaseId: 'p6',
       cswp39Zone: 'mitigation',
-      moduleIds: ['crypto-dev-apis', 'pqc-testing-validation', 'dev-quantum-impact'],
+      moduleIds: [
+        'crypto-dev-apis',
+        'pqc-testing-validation',
+        'dev-quantum-impact',
+        'pqc-implementation-security',
+      ],
       workshopIds: ['api-security-jwt', 'cert-capacity'],
       businessToolIds: [],
       board: {
@@ -1561,7 +1582,13 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'Which protocols are ready, which are drafts, and what that means for the design.',
       phaseId: 'p5',
       cswp39Zone: 'migration',
-      moduleIds: ['pqc-candidates', 'network-security-pqc', 'dnssec-pqc', 'mls-group-messaging'],
+      moduleIds: [
+        'pqc-candidates',
+        'pqc-algorithms',
+        'network-security-pqc',
+        'dnssec-pqc',
+        'mls-group-messaging',
+      ],
       workshopIds: ['hybrid-certs'],
       businessToolIds: ['cloud-responsibility-matrix'],
       board: {
@@ -1646,7 +1673,13 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'Where keys live, and what changes when they get bigger.',
       phaseId: 'p6',
       cswp39Zone: 'mitigation',
-      moduleIds: ['hsm-pqc', 'kms-pqc', 'secrets-management-pqc'],
+      moduleIds: [
+        'hsm-pqc',
+        'kms-pqc',
+        'secrets-management-pqc',
+        'cloud-pqc',
+        'custody-lifecycle-ops',
+      ],
       workshopIds: ['envelope-encrypt'],
       businessToolIds: ['infra-modernization-planner'],
       board: {
@@ -1728,7 +1761,13 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'What moves first, what waits, and what your vendors decide for you.',
       phaseId: 'p4',
       cswp39Zone: 'migration',
-      moduleIds: ['crypto-mgmt-modernization', 'crypto-registry', 'database-encryption-pqc'],
+      moduleIds: [
+        'crypto-mgmt-modernization',
+        'crypto-registry',
+        'database-encryption-pqc',
+        'custody-pqc-migration',
+        'energy-utilities-pqc',
+      ],
       workshopIds: [],
       businessToolIds: ['data-at-rest-strategy'],
       board: {
@@ -1806,7 +1845,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'The threat model, the evidence, and the review the design has to survive.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
-      moduleIds: ['pqc-testing-validation', 'confidential-computing'],
+      moduleIds: [
+        'pqc-testing-validation',
+        'confidential-computing',
+        'ai-crypto-attacks',
+        'custody-threats-controls',
+      ],
       workshopIds: ['tpm-playground'],
       businessToolIds: ['risk-treatment-plan'],
       board: {
@@ -1886,7 +1930,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: "Whether today's HSMs clear tomorrow's signing load.",
       phaseId: 'p6',
       cswp39Zone: 'mitigation',
-      moduleIds: ['hsm-pqc', 'kms-pqc'],
+      moduleIds: ['hsm-pqc', 'kms-pqc', 'custody-lifecycle-ops', 'energy-utilities-pqc'],
       workshopIds: ['hsm-capacity'],
       businessToolIds: ['refresh-cycle-alignment'],
       board: {
@@ -1971,7 +2015,13 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'About three minutes to a scored position and the checklist an auditor will ask for.',
       phaseId: 'p1',
       cswp39Zone: 'assets',
-      moduleIds: ['cbom', 'crypto-registry', 'ops-quantum-impact'],
+      moduleIds: [
+        'cbom',
+        'crypto-registry',
+        'ops-quantum-impact',
+        'ai-crypto-attacks',
+        'cloud-pqc',
+      ],
       workshopIds: [],
       businessToolIds: ['audit-checklist'],
       board: {
@@ -2439,7 +2489,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'What is final, what is draft, and what changed since you last looked.',
       phaseId: 'p1',
       cswp39Zone: 'assets',
-      moduleIds: ['standards-bodies', 'pqc-candidates'],
+      moduleIds: ['standards-bodies', 'pqc-candidates', 'pqc-algorithms'],
       workshopIds: ['lms-hss'],
       businessToolIds: ['crypto-vulnerability-watch'],
       board: {
@@ -2520,7 +2570,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'ACVP vectors and KATs you run yourself, log exportable.',
       phaseId: 'verify-close',
       cswp39Zone: 'risk-management',
-      moduleIds: ['pqc-testing-validation', 'slh-dsa'],
+      moduleIds: ['pqc-testing-validation', 'slh-dsa', 'pqc-implementation-security'],
       workshopIds: ['slh-dsa', 'entropy-test'],
       businessToolIds: [],
       board: {
@@ -2600,7 +2650,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'CRQC and AI-accelerated attack scenarios alongside the strongest published counter-claims.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
-      moduleIds: ['quantum-threats', 'data-asset-sensitivity'],
+      moduleIds: ['quantum-threats', 'ai-crypto-attacks', 'data-asset-sensitivity'],
       workshopIds: [],
       businessToolIds: ['crqc-scenario'],
       board: {
@@ -2986,7 +3036,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'PKCS#11 conformance cases against a real engine, not a validation claim.',
       phaseId: 'p6',
       cswp39Zone: 'mitigation',
-      moduleIds: ['hsm-pqc', 'fips-140-3-certification'],
+      moduleIds: [
+        'hsm-pqc',
+        'fips-140-3-certification',
+        'cert-quantum-impact',
+        'pqc-implementation-security',
+      ],
       workshopIds: [],
       businessToolIds: [],
       board: {
@@ -3277,7 +3332,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         'See quantum and AI-assisted attacks break classical cryptography, in this tab.',
       phaseId: '',
       cswp39Zone: '',
-      moduleIds: ['pqc-101', 'quantum-threats'],
+      moduleIds: ['pqc-101', 'quantum-threats', 'ai-crypto-attacks'],
       workshopIds: ['tls-simulator'],
       businessToolIds: ['breach-simulator'],
       board: {
