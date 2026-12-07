@@ -278,7 +278,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     ],
     essentialsMinutes: 220,
     quizDescription:
-      'Test your knowledge on quantum threats, AI attacks on cryptography, risk management, data asset classification, business cases, governance, compliance strategy, cryptographic management modernization, migration planning, vendor risk, and identity & access management.',
+      'Test your knowledge on quantum threats, AI attacks on cryptography, talking about PQC accurately, risk management, data asset classification, business cases, governance, compliance strategy, cryptographic management modernization, migration planning, vendor risk, and identity & access management.',
     quizCategories: [
       'pqc-fundamentals',
       'exec-quantum-impact',
@@ -301,6 +301,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'vendor-risk',
       'iam-pqc',
       'verification-closure',
+      'talking-about-pqc',
     ],
   },
   // 2026-09-07 Executive/GRC split (executive-grc-split-plan.md §4). GRC is a
@@ -438,7 +439,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     ],
     essentialsMinutes: 390,
     quizDescription:
-      'Test your knowledge on quantum risk fundamentals, AI attacks on cryptography, risk management, data asset classification, GRC program design, compliance strategy, standards bodies, governance, team structure, cryptographic inventory (registry, SBOM, CBOM), vendor risk and assurance, cryptographic product certification, crypto agility, migration programs, and verification & closure.',
+      'Test your knowledge on quantum risk fundamentals, AI attacks on cryptography, talking about PQC accurately, risk management, data asset classification, GRC program design, compliance strategy, standards bodies, governance, team structure, cryptographic inventory (registry, SBOM, CBOM), vendor risk and assurance, cryptographic product certification, crypto agility, migration programs, and verification & closure.',
     quizCategories: [
       'pqc-fundamentals',
       'quantum-threats',
@@ -462,6 +463,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'crypto-agility',
       'migration-program',
       'verification-closure',
+      'talking-about-pqc',
     ],
   },
   developer: {
@@ -1336,7 +1338,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     ],
     essentialsMinutes: 536,
     quizDescription:
-      'Test your knowledge on product certification, FIPS 140-3, ACVP lab workflow, entropy sources, HSMs, PQC testing and validation, Common Criteria/EUCC, stateful and hash-based signatures, hybrid cryptography, secure boot, PCI certification, and standards bodies.',
+      'Test your knowledge on AI attacks on cryptography, product certification, FIPS 140-3, ACVP lab workflow, entropy sources, HSMs, PQC testing and validation, Common Criteria/EUCC, stateful and hash-based signatures, hybrid cryptography, secure boot, PCI certification, and standards bodies.',
     quizCategories: [
       'crypto-product-certification',
       'fips-140-3-certification',
@@ -1351,6 +1353,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'secure-boot-pqc',
       'pci-certification',
       'standards-bodies',
+      'ai-crypto-threats',
     ],
   },
   ops: {
