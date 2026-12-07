@@ -33,7 +33,7 @@
     "id": "harvest-now-decrypt-later",
     "term": "Harvest Now, Decrypt Later",
     "acronym": "HNDL",
-    "definition": "An attack strategy where adversaries collect encrypted data today with the intention of decrypting it once quantum computers become available.",
+    "definition": "An attack strategy where adversaries record selected encrypted traffic today, intending to decrypt it later if a cryptographically relevant quantum computer can break the quantum-vulnerable key establishment that protected it. Long-lived sensitive data is most at risk; not every encrypted file or session is exposed.",
     "plainDefinition": "When hackers steal encrypted data today and store it until they have a quantum computer to crack it.",
     "plainDefinitionAcronym": "Harvest Now, Decrypt Later — attackers steal encrypted data today to crack it when quantum computers arrive.",
     "relatedModule": "/threats",
