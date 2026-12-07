@@ -376,7 +376,7 @@ export class Strict {
   // A stored answer fits a question about the same thing or a narrower one, never a different or broader one ("What
   // libraries support ML-KEM?" is not "What HSMs support ML-KEM?"; "Do existing HSMs ..." fits "Do HSMs ..."). When both
   // name a subject, they are lined up on the predicate they share: the stored question's subject words must all be in the
-  // question's own subject, and the question may add words in front of it but not a phrase of its own ("libraries for HSMs").
+  // question's own subject (an inflected form counts: "supporting" for "support"), and the question may add words in front of it but not a phrase of its own ("libraries for HSMs").
   // When only the stored question names one, all of it must be in the question; when only the question does, the stored
   // question must hold no word the question lacks.
   sameAnswerType(qText: string, qw: Set<string>, eText: string, ew: Set<string>): boolean {
@@ -385,12 +385,27 @@ export class Strict {
     const sq = this.subject(qText, es), se = this.subject(eText, qs)
     if (sq !== null && se !== null) {
       const [pq, pe] = beforeSharedRun(this.afterLead(qText) ?? [], this.afterLead(eText) ?? [])
-      if (pe.some((t) => !this.stop.has(t) && !this.filler.has(t) && !pq.includes(t))) return false
+      const forms = new Set(pq.map(qaStem))
+      const missing = pe.filter((t) => !this.stop.has(t) && !this.filler.has(t) && !forms.has(qaStem(t)))
+      if (missing.length && !this.genericVerbFor(pq, pe, missing)) return false
       return !pq.some((t) => PREP.has(t) && !pe.includes(t))
     }
     if (se !== null) return !se[0].length
     if (sq !== null && sq[0].length) return ![...es].some((w) => !qs.has(w))
     return true
+  }
+
+  // The question has the same subject, word for word, and puts a generic verb where the stored question has its own
+  // ("Do HSMs implement ..." against "Do HSMs support ..."): the answer is about the same kind of thing. Only the last word
+  // before the shared predicate may differ, and the question's word must be a generic one from the filler list, so a
+  // different noun ("Rust HSMs" against "Rust libraries") still splits them.
+  genericVerbFor(pq: string[], pe: string[], missing: string[]): boolean {
+    const last = pq.length - 1
+    return (
+      missing.length === 1 && missing[0] === pe[pe.length - 1] && pq.length === pe.length && pq.length >= 2 &&
+      pq.slice(0, last).every((t, i) => t === pe[i]) && this.filler.has(pq[last]) && !PREP.has(pq[last]) &&
+      pq.slice(0, last).some((t) => !this.stop.has(t) && !this.filler.has(t) && !PREP.has(t))
+    )
   }
 
   closestQa(question: string): Result | null {

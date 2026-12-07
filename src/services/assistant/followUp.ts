@@ -48,25 +48,40 @@ const MAX_PRONOUN_WORDS = 10
  * "Is it possible (for a small bank) to migrate?", "Is it true that ...", "Wouldn't it be better to move now?",
  * "Is it (still) worth it/doing", "Is it time", "Is it too late", "Does/doesn't it matter". Those judgements are a closed
  * set; any other word before "to" is about the thing itself ("Is it vulnerable to ...", "Is it subject to DORA?").
- * "safe", "hard", "difficult" and "easy" with a plain "to <verb>" describe the thing ("Is it safe to use today?",
- * "Is it hard to implement in Java?"); they are a dummy "it" only before "for <someone> to" or "that".
- * A bare "Is it mandatory?" refers back to the previous answer.
+ * "safe", "hard", "difficult", "easy" and "enough" with a plain "to <verb>" describe the thing ("Is it safe to use
+ * today?", "Is it enough to resist quantum attacks?"); they are a dummy "it" only before "for <someone> to" or "that".
+ * The "for" phrase may be any length ("for a small regional bank to"). "to" counts only in front of a verb: in front
+ * of a noun phrase ("important to banks", "to the EU", "to us", "connected to NSS") it names who the judgement is
+ * for, and "it" refers back. A bare "Is it mandatory?" refers back to the previous answer.
  */
 const DUMMY_PREDICATE =
-  '(?:possible|impossible|necessary|unnecessary|mandatory|required|true|false|legal|important|wise|advisable|recommended|better|best|enough|realistic|feasible|worthwhile|too\\s+(?:late|early|soon)|an?\\s+(?:good|bad)\\s+(?:idea|time))'
-const THING_PREDICATE = '(?:safe|unsafe|hard|difficult|easy)'
+  '(?:possible|impossible|necessary|unnecessary|mandatory|required|true|false|legal|important|wise|advisable|recommended|better|best|realistic|feasible|worthwhile|too\\s+(?:late|early|soon)|an?\\s+(?:good|bad)\\s+(?:idea|time))'
+const THING_PREDICATE = '(?:safe|unsafe|hard|difficult|easy|enough)'
 const DUMMY_LEAD =
   "\\b(?:(?:is|was|isn't|wasn't) it(?:\\s+not)?|(?:will|would|could|might|should|can|won't|wouldn't|couldn't|shouldn't|can't) it(?:\\s+not)? be)\\s+(?:(?:still|really|even|more|less|very)\\s+)?"
 /** Where a word must end: not followed by a letter, digit or hyphen ("time" is not "time-consuming"). */
 const END = '(?![\\w-])'
-const FOR_SOMEONE_TO = `for\\s+(?:\\S+\\s+){1,3}to${END}`
+const FOR_SOMEONE_TO = `for\\s+(?:\\S+\\s+)+?to${END}`
 const DUMMY_IT = new RegExp(
   `${DUMMY_LEAD}${DUMMY_PREDICATE}\\s+(?:that|to|${FOR_SOMEONE_TO})${END}` +
     `|${DUMMY_LEAD}${THING_PREDICATE}\\s+(?:that${END}|${FOR_SOMEONE_TO})` +
     `|${DUMMY_LEAD}(?:worth\\s+(?:it|\\S+ing)|time|too\\s+(?:late|early|soon))${END}` +
     `|\\b(?:does|did|will|would|doesn't|didn't|won't|wouldn't) it matter${END}`,
-  'i'
+  'gi'
 )
+/** A word that starts a noun phrase after "to": a determiner or object pronoun, a capitalised name, or a plural. */
+const NOUN_PHRASE_START =
+  /^(?:(?:the|a|an|this|that|these|those|my|our|your|their|his|her|its|every|each|all|most|some|any|me|us|you|him|them)$|[A-Z]|[a-z]+[^\Wsui]s$)/
+
+/** True when "it" points at nothing: some dummy pattern matches and its "to" (if any) is followed by a verb. */
+function hasDummyIt(text: string): boolean {
+  for (const m of text.matchAll(DUMMY_IT)) {
+    if (!/\bto$/i.test(m[0])) return true
+    const next = text.slice((m.index ?? 0) + m[0].length).match(/^\s+([\w-]+)/)
+    if (!next || !NOUN_PHRASE_START.test(next[1])) return true
+  }
+  return false
+}
 const PRONOUN_RX = /\b(?:its|it)\b/i
 const DEFINE_SUBJECT_RX =
   /^(?:what (?:is|are)|define|explain|describe|tell me about|who is)\s+(?:(?:a|an|the)\s+)?(.+)$/i
@@ -86,7 +101,7 @@ function resolvePronounFollowUp(
   const cleaned = cleanTrail(question)
   const words = cleaned.split(/\s+/).filter(Boolean)
   if (words.length < 2 || words.length > MAX_PRONOUN_WORDS) return null
-  if (!PRONOUN_RX.test(cleaned) || DUMMY_IT.test(cleaned)) return null
+  if (!PRONOUN_RX.test(cleaned) || hasDummyIt(cleaned)) return null
   const entity = extractEntity(prior)
   if (!entity) return null
   // One pass, so an entity that itself contains "IT" ("German IT Security Act") is never rewritten again.

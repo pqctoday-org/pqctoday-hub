@@ -63,6 +63,22 @@ describe('pronoun follow-ups', () => {
     // "time" inside a hyphenated word is not "is it time"
     ['ML-KEM', 'Is it time-consuming?', 'Is ML-KEM time-consuming'],
     ['ML-KEM', 'Is it time-sensitive?', 'Is ML-KEM time-sensitive'],
+    // "enough to <verb>" is about the thing itself, like "safe to use"
+    [
+      'AES-128',
+      'Is it enough to resist quantum attacks?',
+      'Is AES-128 enough to resist quantum attacks',
+    ],
+    // "to" in front of a noun phrase names who or what the judgement is for, not an action
+    ['CNSA 2.0', 'Is it important to banks?', 'Is CNSA 2.0 important to banks'],
+    ['CNSA 2.0', 'Is it important to the EU?', 'Is CNSA 2.0 important to the EU'],
+    ['CNSA 2.0', 'Is it important to us?', 'Is CNSA 2.0 important to us'],
+    ['CNSA 2.0', 'Is it important to NIST?', 'Is CNSA 2.0 important to NIST'],
+    [
+      'CNSA 2.0',
+      'Is it mandatory for federal systems connected to NSS?',
+      'Is CNSA 2.0 mandatory for federal systems connected to NSS',
+    ],
   ])('after %s, the referential "%s" is resolved', (entity, q, want) => {
     const r = resolveFollowUp(q, after(entity))
     expect(r.effectiveQuestion).toBe(want)
@@ -94,6 +110,15 @@ describe('pronoun follow-ups', () => {
     'Is it necessary to upgrade?',
     'Is it a good idea to wait?',
     'Is it safe for banks to wait?',
+    // a "for" phrase of any length before "to <verb>"
+    'Is it possible for a small regional bank to migrate?',
+    'Is it safe for a small regional bank to wait?',
+    'Is it enough for banks to wait?',
+    'Is it enough that we use AES-256?',
+    // "to <verb>" stays an action even when the verb ends in -s or -ss
+    'Is it important to focus on key exchange first?',
+    'Is it necessary to access the HSM directly?',
+    'Is it important to know the deadlines?',
   ])('"%s" has a dummy "it" and is asked as typed', (q) => {
     const r = resolveFollowUp(q, after('CNSA 2.0'))
     expect(r.effectiveQuestion).toBe(q)
