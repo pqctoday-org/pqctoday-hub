@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * GENERATED — do not edit by hand.
- * Source: src/data/role_board_content_12062026.csv
+ * Source: src/data/role_board_content_12062026_r1.csv
  * Regenerate: npm run generate:role-board-content
  */
 import type { PersonaJourneyBoard, RoleBoardVariant } from '../personaConfig'
@@ -2859,8 +2859,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
-          'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
+          'ACVP lab workflow',
+          'Entropy',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -2932,8 +2932,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
-          'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
+          'ACVP lab workflow',
+          'Entropy',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3006,8 +3006,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
-          'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
+          'ACVP lab workflow',
+          'Entropy',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3084,8 +3084,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
-          'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
+          'ACVP lab workflow',
+          'Entropy',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3154,8 +3154,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
-          'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
+          'ACVP lab workflow',
+          'Entropy',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
