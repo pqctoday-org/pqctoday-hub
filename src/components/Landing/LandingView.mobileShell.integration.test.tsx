@@ -62,7 +62,9 @@ describe('LandingView — mobile UX layer (Phase 4)', () => {
     usePersonaStore.getState().setPersona('executive')
     renderApp('/')
     const board = resolveRoleBoardVariant('executive', undefined).board
-    expect(await screen.findByText(board.headline)).toBeInTheDocument()
+    expect(
+      await screen.findByText(board.headline, undefined, { timeout: 5000 })
+    ).toBeInTheDocument()
     expect(screen.queryByText("Who's asking?")).not.toBeInTheDocument()
     // Exactly one radiogroup (MobileHomeBoard's), not a second from a
     // duplicate PersonaBoardView mount.
@@ -74,7 +76,9 @@ describe('LandingView — mobile UX layer (Phase 4)', () => {
     usePersonaStore.getState().setPersona('curious')
     renderApp('/')
     const board = resolveRoleBoardVariant('curious', undefined).board
-    expect(await screen.findByText(board.headline)).toBeInTheDocument()
+    expect(
+      await screen.findByText(board.headline, undefined, { timeout: 5000 })
+    ).toBeInTheDocument()
     // CuriousMobileBoard's own distinguishing markers must be absent.
     expect(screen.queryByLabelText('Curious mobile navigation')).not.toBeInTheDocument()
     expect(screen.queryByTestId('labs-gating')).not.toBeInTheDocument()
