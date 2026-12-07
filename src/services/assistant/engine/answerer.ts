@@ -796,11 +796,11 @@ export class Answerer {
   glossaryAnswer(reading: Reading): Result | null {
     const shape = ((this.data.rules.direct_shape.concept ?? []) as string[]).map((r) => new RegExp(r, 'i'))
     if (!shape.some((rx) => rx.test(reading.clean))) return null
-    const normSubj = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
     const subj = reading.clean.replace(/^(?:what (?:is|are)|define|explain|describe|what does)\s+(?:(?:a|an|the)\s+)?/i, '').replace(/\s+mean$/i, '').trim()
     if (!subj) return null
     const candIds =
-      reading.names.length === 1 && normSubj(subj) === normSubj(reading.names[0].text)
+      // the alias key folds case, accents and punctuation ("Rényi" is "renyi"): the same key, and the same resolver, as the names
+      reading.names.length === 1 && normName(subj) === normName(reading.names[0].text)
         ? reading.names[0].ids
         : this.strict.resolve(subj)
     const ids = candIds.filter((i) => {
@@ -1077,8 +1077,10 @@ export class Answerer {
       // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
+      // both sorts are stable and keep pinned rows and quizzes in place: the objective orders the rows first, then the page
+      // moves its own rows ahead, so the objective still decides among the rows the page has nothing to do with
+      if (objective) [shown, more] = this.orderByObjective(g, findReading, shown, more, objective)
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      else if (objective) [shown, more] = this.orderByObjective(g, findReading, shown, more, objective)
       // Learn (always shown first) and the group holding the closest source (the answer) never wait; any other group is shown
       // among the first rows only when its first row is a strong match
       const late = g !== 'Learn' && g !== leadGroup && this.lateGroup(intent, head)

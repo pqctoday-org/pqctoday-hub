@@ -47,6 +47,12 @@ const PAIR = [
 export function normName(text: string): string {
   return text.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
+// Singular of a plural noun, enough to compare "library" with "libraries" and "HSM" with "HSMs".
+const stem = (w: string): string => {
+  if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y'
+  if (w.length > 4 && /(?:ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2)
+  return w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w
+}
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const has = (text: string, cue: string): boolean => (cue.trim() ? new RegExp('(?<![a-z0-9])' + esc(cue.trim()) + '(?![a-z0-9])').test(text) : false)
 const setLeq = (a: Iterable<string>, b: Iterable<string>) => { const B = new Set(b); for (const x of a) if (!B.has(x)) return false; return true }
@@ -55,6 +61,23 @@ const qaStem = (w: string): string => {
   if (w.length < 5 || /\d/.test(w)) return w
   const s = w.replace(/(?:ized|ised|ing|ed|es|s)$/, '')
   return s.length >= 3 ? s : w
+}
+
+const NOT_A_TYPE = new Set('we they he she us them people someone anyone everyone'.split(' '))
+
+const PREP = new Set('for of in on with from about into by at to without under over'.split(' '))
+// What comes before the longest run of words the two share (their common predicate), on each side; the earliest such
+// run on ties. With no shared word, all of each.
+function beforeSharedRun(a: string[], b: string[]): [string[], string[]] {
+  let best = 0, ia = a.length, ib = b.length
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) {
+      let k = 0
+      while (i + k < a.length && j + k < b.length && a[i + k] === b[j + k]) k++
+      if (k > best) { best = k; ia = i; ib = j }
+    }
+  }
+  return [a.slice(0, ia), b.slice(0, ib)]
 }
 
 export class Strict {
@@ -325,6 +348,50 @@ export class Strict {
     return { kind: 'unanswered', reason: 'found the name but not what is being asked', read_as: `name: ${named}` }
   }
 
+  // The subject of a question that names one ("Which HSMs ...", "Do existing HSMs ..."): its words, each singular, up to
+  // the first word the other question also has, and that shared word (null when there is none). null when the question
+  // names no subject ("What is ...", "How ...", "Do we ...").
+  subject(text: string, other: Set<string>): [string[], string | null] | null {
+    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.toLowerCase())
+    if (!m) return null
+    const toks = (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an')
+    if (!toks.length || this.stop.has(toks[0]) || this.filler.has(toks[0]) || NOT_A_TYPE.has(toks[0])) return null
+    const out: string[] = []
+    for (const t of toks) {
+      if (this.stop.has(t) || this.filler.has(t)) continue
+      if (other.has(stem(t))) return [out, stem(t)]
+      out.push(stem(t))
+    }
+    return [out, null]
+  }
+
+  // The words after the question's lead, articles dropped, each singular; null when it has no lead.
+  afterLead(text: string): string[] | null {
+    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.toLowerCase())
+    if (!m) return null
+    return (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an').map(stem)
+  }
+
+  // A stored answer fits a question about the same thing or a narrower one, never a different or broader one ("What
+  // libraries support ML-KEM?" is not "What HSMs support ML-KEM?"; "Do existing HSMs ..." fits "Do HSMs ..."). When both
+  // name a subject, they are lined up on the predicate they share: the stored question's subject words must all be in the
+  // question's own subject, and the question may add words in front of it but not a phrase of its own ("libraries for HSMs").
+  // When only the stored question names one, all of it must be in the question; when only the question does, the stored
+  // question must hold no word the question lacks.
+  sameAnswerType(qText: string, qw: Set<string>, eText: string, ew: Set<string>): boolean {
+    const oneLetter = (t: string) => (t.toLowerCase().match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((w) => w.length === 1 && !this.stop.has(w))
+    const qs = new Set([...[...qw].map(stem), ...oneLetter(qText)]), es = new Set([...[...ew].map(stem), ...oneLetter(eText)])
+    const sq = this.subject(qText, es), se = this.subject(eText, qs)
+    if (sq !== null && se !== null) {
+      const [pq, pe] = beforeSharedRun(this.afterLead(qText) ?? [], this.afterLead(eText) ?? [])
+      if (pe.some((t) => !this.stop.has(t) && !this.filler.has(t) && !pq.includes(t))) return false
+      return !pq.some((t) => PREP.has(t))
+    }
+    if (se !== null) return !se[0].length
+    if (sq !== null && sq[0].length) return ![...es].some((w) => !qs.has(w))
+    return true
+  }
+
   closestQa(question: string): Result | null {
     const qw = this.words(question)
     if (qw.size < (this.model.qa_match?.min_words ?? 4)) return null
@@ -336,7 +403,7 @@ export class Strict {
     let bestScore = 0
     for (const i of [...cand].sort((a, b) => a - b)) {
       const { entry, words: ew } = this.qa[i]
-      if (!ew.size) continue
+      if (!ew.size || !this.sameAnswerType(question, qw, entry.question, ew)) continue
       let score = 0
       if (entry.source === 'hub_faq' && entry.eligibility === 'reviewed') {
         const ews = new Set([...ew].map((w) => qaStem(w)))
