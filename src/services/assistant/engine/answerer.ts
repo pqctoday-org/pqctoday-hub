@@ -304,6 +304,7 @@ export class Answerer {
   private pageVocab: Map<string, number>
   private scopeRx: RegExp | null
   private offTopicRx: RegExp | null
+  private refusedRx: RegExp | null
   private weakNames: Set<string>
   constructor(data: any, cat: Catalogue, model: Model, strictPatterns: any, statements: any, docHashes: any) {
     this.data = data
@@ -322,6 +323,7 @@ export class Answerer {
     this.pageVocab = buildVocab(Object.values((data.finders?.page_words ?? {}) as Record<string, string[]>).flatMap((ws) => ws.map((w) => [w, 1] as [string, number])))
     this.scopeRx = data.rules?.scope_rx ? new RegExp(String(data.rules.scope_rx), 'i') : null
     this.offTopicRx = data.rules?.off_topic_rx ? new RegExp(String(data.rules.off_topic_rx), 'i') : null
+    this.refusedRx = data.rules?.refused_rx ? new RegExp(String(data.rules.refused_rx), 'i') : null
     this.weakNames = new Set<string>((data.rules?.weak_single_names ?? []) as string[])
     for (const r of cat.resources) this.resByLink.set(r.link, r)
     for (const r of model.records) if (r.link) { this.linkOfRec.set(r.id, r.link); const a = this.recOfLink.get(r.link); if (a) a.push(r.id); else this.recOfLink.set(r.link, [r.id]) }
@@ -538,7 +540,7 @@ export class Answerer {
         if (!this.allowed(it, cfg.only[it.group])) continue
         let sc = this.score(it, cfg, filt)
         if (asksPatents) {
-          if (it.type === 'patent') sc += 3.5 - Math.min(0.0, this.prior(it, cfg.prior))
+          if (it.type === 'patent') sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior))
           else if (ln.startsWith('/patents')) sc += 2.0
         }
         sc *= rank === 0 ? 1.0 : 0.6
@@ -967,6 +969,7 @@ export class Answerer {
   }
   isOffTopic(reading: Reading & { forced?: boolean }): boolean {
     if (reading.forced || !this.scopeRx) return false
+    if (this.refusedRx && this.refusedRx.test(reading.clean)) return true
     const intent = reading.intent
     if (intent === 'name' || intent === 'site' || (intent === 'broad' && (reading.confidence ?? 0) >= 0.8)) return false
     const nonStop = tokens(reading.clean).filter((t) => !STOP.has(t))
