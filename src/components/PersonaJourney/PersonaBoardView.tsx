@@ -135,9 +135,21 @@ function ProvenanceChip({ label }: { label: string }) {
   )
 }
 
-/** The path position of a step, "P3" from the framework phase id `p3`; none for a step with no phase. */
-const phaseMark = (phaseId: string): string | undefined =>
-  /^p\d+$/.test(phaseId) ? phaseId.toUpperCase() : undefined
+/** Plain-English migration phase shown inside the active board description (never as a P# suffix on path chips). */
+const PHASE_LABELS: Record<string, string> = {
+  p0: 'Migration phase 0 · Mandate & governance',
+  p1: 'Migration phase 1 · Discovery & posture',
+  p2: 'Migration phase 2 · Cryptography inventory',
+  p3: 'Migration phase 3 · Risk & compliance',
+  p4: 'Migration phase 4 · Architecture & roadmap',
+  p5: 'Migration phase 5 · Pilot & cutover',
+  p6: 'Migration phase 6 · Key infrastructure & capacity',
+  p7: 'Migration phase 7 · Suppliers & assurance',
+  'verify-close': 'Verification & closeout',
+}
+const phaseLabel = (phaseId: string): string | undefined =>
+  // eslint-disable-next-line security/detect-object-injection -- fixed phaseId lookup
+  PHASE_LABELS[phaseId]
 const phaseNumber = (phaseId: string): number =>
   /^p\d+$/.test(phaseId) ? Number(phaseId.slice(1)) : Number.MAX_SAFE_INTEGER
 
@@ -231,14 +243,14 @@ export function PersonaBoardView({
     </>
   )
 
+  const activePhaseLabel = phaseLabel(active.phaseId)
+
   // The one filter row: the role's steps, one chosen (they switch the whole board).
   const stepChoice = (
     <div data-filter-part className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h2 className="type-block-title">Your path as {persona.label}</h2>
-        <span className="type-small hidden text-muted-foreground md:inline">
-          Role-board steps, by phase
-        </span>
+        <span className="type-small hidden text-muted-foreground md:inline">Recommended path</span>
       </div>
       {/* On a phone the steps are one row that scrolls sideways, so they never push the next step
           off the first screen; the chosen step is scrolled into view. */}
@@ -259,7 +271,6 @@ export function PersonaBoardView({
           options={steps.map((v) => ({
             value: v.id,
             label: v.chipLabel,
-            suffix: phaseMark(v.phaseId),
             title: v.chipDescription,
             testId: `board-variant-chip-${v.id}`,
           }))}
@@ -269,7 +280,15 @@ export function PersonaBoardView({
           }}
         />
       </div>
-      <p className="type-small text-muted-foreground">{active.chipDescription}</p>
+      <p className="type-small text-muted-foreground">
+        {activePhaseLabel && (
+          <>
+            <span className="font-medium text-foreground">{activePhaseLabel}</span>
+            {' · '}
+          </>
+        )}
+        {active.chipDescription}
+      </p>
     </div>
   )
 

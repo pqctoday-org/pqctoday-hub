@@ -16,6 +16,8 @@
  * and the command center, replacing inline filter logic that previously lived
  * in each consumer.
  */
+import { isIndustryUniversal, reviewedAllSectorAnswer, coversEverySector } from './sectorCoverage'
+export { reviewedAllSectorAnswer, coversEverySector }
 import type { BodyType, ComplianceFramework } from '../data/complianceData'
 import { complianceFrameworks } from '../data/complianceData'
 import { sourceOrganizationFor, type SourceOrganizationKind } from '../data/sourceOrganizations'
@@ -544,48 +546,8 @@ function classifyMatch(profile: UserProfile, fields: ItemFields): ClassifyResult
  * with the wizard. It decides display relevance only; legal coverage needs a
  * matching sector tag or an explicit reviewed all-sector flag.
  */
-function isIndustryUniversal(industries: string[]): boolean {
-  return industries.length === 0 || industries.length >= 3
-}
-
 function isCountryUniversal(countries: string[]): boolean {
   return countries.length === 0 || countries.includes('Global')
-}
-
-/**
- * Records reviewed as covering every sector by their own scope clause, used only while the
- * compliance catalogue's reviewed all-sector cell is blank (a filled cell, yes or no, decides
- * on its own). GDPR: Regulation (EU) 2016/679, Article 2(1), defines its material scope by the
- * processing of personal data, not by sector. Add a record only after reading its scope clause.
- */
-const REVIEWED_ALL_SECTOR_IDS: ReadonlySet<string> = new Set(['GDPR'])
-
-/**
- * The reviewed all-sector answer for a framework: the catalogue cell when it is filled in
- * (`true` for yes, `false` for no), else `true` for a record on the reviewed list above, else
- * `undefined` (not reviewed). Every reader of the rule goes through this, so the list and the
- * sector-tag fallback can never disagree.
- */
-export function reviewedAllSectorAnswer(
-  fw: Pick<ComplianceFramework, 'id' | 'allSectorsReviewed'>
-): boolean | undefined {
-  if (fw.allSectorsReviewed !== undefined) return fw.allSectorsReviewed
-  return REVIEWED_ALL_SECTOR_IDS.has(fw.id) ? true : undefined
-}
-
-/**
- * Whether a framework is shown to readers in every sector. A reviewed answer decides: `yes`
- * covers every sector, `no` covers only the sectors it names, however many tags it carries.
- * A blank (not yet reviewed) answer falls back to the older sector-tag count, unless the
- * record is on the reviewed list above. The Assess wizard, the report filter, the Business
- * Center and the applicability engine all read this one function.
- */
-export function coversEverySector(
-  fw: Pick<ComplianceFramework, 'id' | 'industries' | 'allSectorsReviewed'>
-): boolean {
-  const reviewed = reviewedAllSectorAnswer(fw)
-  if (reviewed !== undefined) return reviewed
-  return isIndustryUniversal(fw.industries)
 }
 
 export function applicableFrameworks(

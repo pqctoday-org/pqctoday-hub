@@ -21,9 +21,13 @@ const HEALTH_PATH = '/api/status'
 const TIMEOUT_MS = 3000
 
 function resolveBaseUrl(): string | null {
-  const raw = (import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined) ?? DEFAULT_BASE_URL
-  const trimmed = raw.trim().replace(/\/$/, '')
-  return trimmed.length > 0 ? trimmed : null
+  const raw = import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined
+  if (raw !== undefined) {
+    const trimmed = raw.trim().replace(/\/$/, '')
+    return trimmed.length > 0 ? trimmed : null
+  }
+  // In production static builds without an explicit sandbox URL, never probe localhost:4000.
+  return import.meta.env.PROD ? null : DEFAULT_BASE_URL
 }
 
 export function useSandboxAvailable(): SandboxAvailability {
@@ -45,7 +49,7 @@ export function useSandboxAvailable(): SandboxAvailability {
         // Only the status matters. An unread body keeps the request pending in Chromium, so
         // the page never reaches network idle while a sandbox answers.
         void res.body?.cancel()
-        if (!cancelled) setState('available')
+        if (!cancelled) setState(res.ok ? 'available' : 'unavailable')
       })
       .catch(() => {
         if (!cancelled) setState('unavailable')

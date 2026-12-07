@@ -395,8 +395,9 @@ export function Expander({
           type="button"
           aria-expanded={isOpen}
           aria-controls={id}
+          aria-label={typeof title === 'string' && title.trim() ? title : 'Toggle details'}
           onClick={toggle}
-          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch"
+          className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
         >
           {title}
           <span

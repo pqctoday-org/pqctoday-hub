@@ -90,6 +90,13 @@ const ALGORITHMS: AlgorithmOption[] = [
     keySizeLabel: 'Category 3',
   },
   {
+    id: 'mldsa87',
+    name: 'ML-DSA-87 (FIPS 204)',
+    group: 'Quantum-Safe',
+    genCommand: 'openssl genpkey -algorithm ml-dsa-87',
+    keySizeLabel: 'Category 5',
+  },
+  {
     id: 'slhdsa128s',
     name: 'SLH-DSA-SHA2-128s (FIPS 205)',
     group: 'Quantum-Safe',
@@ -562,15 +569,31 @@ distinguished_name = dn
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Step 1: Key Configuration */}
         <div className="border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
-          <div className="mb-4 border-b border-border pb-3">
-            <h3 className="type-block-title flex items-center gap-3">
-              <span className="text-primary font-mono type-stat">01</span>
-              <span className="text-muted-foreground">|</span>
-              Key configuration
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1 ml-11">
-              Generate new keypair • Select algorithm • Choose key size
-            </p>
+          <div className="mb-4 border-b border-border pb-3 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="type-block-title flex items-center gap-3">
+                <span className="text-primary font-mono type-stat">01</span>
+                <span className="text-muted-foreground">|</span>
+                Key configuration
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1 ml-11">
+                Generate new keypair • Select algorithm • Choose key size
+              </p>
+            </div>
+            <Button
+              variant="gradient"
+              size="sm"
+              onClick={handleGenerate}
+              disabled={isGenerating || loadingProfile || Boolean(loadingError)}
+              className="shrink-0 flex items-center gap-1.5"
+            >
+              {isGenerating ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <FileSignature size={14} />
+              )}
+              Quick generate CSR
+            </Button>
           </div>
 
           <div className="space-y-2">

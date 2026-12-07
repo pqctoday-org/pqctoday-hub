@@ -35,6 +35,7 @@ import {
 } from '../constants'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import {
+  Expander,
   OperationBar,
   RoleButton,
   SetupSheet,
@@ -919,12 +920,45 @@ export const HybridCertFormats: React.FC = () => {
           <p className="text-sm text-muted-foreground">
             Generate and compare classical, post-quantum and hybrid certificate approaches.
             Certificate authentication, key encapsulation and TLS key exchange are separate
-            properties. Start with the classical TLS baseline below, then inspect the certificate
-            formats.
+            properties.
           </p>
         </div>
 
-        <CertificateTlsExercise />
+        {/* Generate All, Cancel, Clear — placed above the fold */}
+        <OperationBar
+          runningId={generating === 'all' ? 'all' : null}
+          operations={[
+            {
+              id: 'all',
+              label: 'Generate all current formats',
+              onRun: () => void generateAll(),
+              done: Object.keys(results).length > 0,
+              disabled: generating !== null || !hsm.isReady,
+            },
+          ]}
+          extras={
+            <>
+              {generating === 'all' && (
+                <RoleButton onClick={cancelRun}>
+                  <Square size={14} aria-hidden="true" />
+                  Cancel
+                </RoleButton>
+              )}
+              {generating === null && Object.keys(results).length > 0 && (
+                <RoleButton emphasis="quiet" onClick={clearResults}>
+                  <Trash2 size={14} aria-hidden="true" />
+                  Clear results
+                </RoleButton>
+              )}
+            </>
+          }
+        />
+
+        <Expander title="Certificate-to-TLS exercise (compare RSA vs ML-DSA over RFC 10024 hybrid groups)">
+          <div className="pt-3">
+            <CertificateTlsExercise />
+          </div>
+        </Expander>
 
         <WhyThisMatters
           title="Why Hybrid Certificates? Migration Without Breaking Relying Parties"
@@ -960,36 +994,6 @@ export const HybridCertFormats: React.FC = () => {
             </span>
           </p>
         )}
-
-        {/* Generate All, Cancel, Clear */}
-        <OperationBar
-          runningId={generating === 'all' ? 'all' : null}
-          operations={[
-            {
-              id: 'all',
-              label: 'Generate all current formats',
-              onRun: () => void generateAll(),
-              done: Object.keys(results).length > 0,
-              disabled: generating !== null || !hsm.isReady,
-            },
-          ]}
-          extras={
-            <>
-              {generating === 'all' && (
-                <RoleButton onClick={cancelRun}>
-                  <Square size={14} aria-hidden="true" />
-                  Cancel
-                </RoleButton>
-              )}
-              {generating === null && Object.keys(results).length > 0 && (
-                <RoleButton emphasis="quiet" onClick={clearResults}>
-                  <Trash2 size={14} aria-hidden="true" />
-                  Clear results
-                </RoleButton>
-              )}
-            </>
-          }
-        />
         {generating === null && Object.keys(results).length > 0 && (
           <p className="text-xs text-muted-foreground">
             Clear results removes the results and destroys every key these runs created in the HSM.

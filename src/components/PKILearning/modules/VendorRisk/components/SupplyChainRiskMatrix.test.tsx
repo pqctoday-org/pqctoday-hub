@@ -215,6 +215,7 @@ vi.mock('@/hooks/useExecutiveModuleData', () => ({
 
 vi.mock('@/store/useMigrateSelectionStore', () => ({
   useSelectedProductIds: () => [],
+  registerProductIdMap: vi.fn(),
 }))
 
 vi.mock('@/store/useModuleStore', () => ({

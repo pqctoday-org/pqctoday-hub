@@ -53,7 +53,7 @@ describe('profile criticality and presence', () => {
     ).toBe('crlDistributionPoints = URI:http://crl.example.com/root.crl\n')
   })
   it('preserves constraint rows across the corpus and reports the algorithm-only file unsupported', () => {
-    expect(Object.keys(profiles)).toHaveLength(15)
+    expect(Object.keys(profiles)).toHaveLength(16)
     let constraints = 0
     for (const [name, text] of Object.entries(profiles)) {
       if (name.endsWith('Cert-GeneralIT_CABF_TLSBR_2025_PQC.csv')) {
@@ -69,7 +69,7 @@ describe('profile criticality and presence', () => {
         if (a.label.toLowerCase().includes('constraints')) constraints++
       }
     }
-    expect(constraints).toBe(13)
+    expect(constraints).toBe(14)
   })
   it('does not convert extension criticality or RDN Critical cells into mandatory presence', () => {
     const text =

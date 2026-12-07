@@ -82,7 +82,7 @@ export function ToolBriefCard({
       aria-label="What you will do"
       data-tool-brief
       className={cn(
-        'flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3',
+        'flex flex-col gap-1.5 rounded-2xl border border-border bg-card px-3.5 py-2',
         className
       )}
     >
@@ -101,10 +101,12 @@ export function ToolBriefCard({
       )}
       {forYou}
       {workedExample && (
-        <p className="type-small">
-          <span className="font-semibold">Worked example: </span>
-          {workedExample}
-        </p>
+        <details className="type-small" data-brief-worked-example>
+          <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">
+            Worked example <span aria-hidden="true">▸</span>
+          </summary>
+          <p className="pt-1 text-muted-foreground">{workedExample}</p>
+        </details>
       )}
       {(runtimeAndPrivacy || practises || runsLine) && (
         <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
