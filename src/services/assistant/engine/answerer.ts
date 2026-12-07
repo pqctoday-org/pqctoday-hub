@@ -992,7 +992,29 @@ export class Answerer {
     if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
     return true
   }
-  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null): Item {
+  orderByObjective(group: string, reading: Reading & { question: string }, shown: Item[], more: Item[], objective: string): [Item[], Item[]] {
+    const generic = new Set(['pqc', 'post', 'quantum', 'cryptography', 'crypto', 'migration', 'migrate', 'plan', 'planning', 'start', 'prepare'])
+    const objToks = new Set(tokens(objective).filter((t) => !STOP.has(t) && !generic.has(t) && t.length >= 3))
+    if (!objToks.size) return [shown, more]
+    const lead = reading.intents.filter((i) => !['name', 'broad', 'not_fact'].includes(i))[0] ?? reading.intents[0]
+    const pinned = new Set<string>(((this.cfg(lead).pin[group] ?? []) as string[]))
+    const after: string[] = group === 'Learn' ? (this.data.finders.learn_after as string[]) : []
+    const hits = (r: Item): number => {
+      const rtoks = new Set(tokens(`${r.title ?? ''} ${r.extract ?? ''}`))
+      let n = 0
+      for (const t of objToks) if (rtoks.has(t)) n++
+      return n
+    }
+    const key = (r: Item): number[] =>
+      pinned.has(r.link) ? [0, 0, 0] : [1, after.length && after.some((p) => String(r.link).startsWith(p)) ? 1 : 0, -hits(r)]
+    const sortIn = (list: Item[]): Item[] =>
+      list
+        .map((r, i) => ({ r, i, k: key(r) }))
+        .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+        .map((x) => x.r)
+    return [sortIn(shown), sortIn(more)]
+  }
+  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null, objective: string | null = null): Item {
     let reading: Reading & { question: string; forced?: boolean } = this.engine.read(question) as any
     if (forceIntent) reading = { ...reading, intent: forceIntent, intents: [forceIntent], forced: true }
     if (reading.intent === 'name' && reading.name_match) {
@@ -1056,6 +1078,7 @@ export class Answerer {
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
+      else if (objective) [shown, more] = this.orderByObjective(g, findReading, shown, more, objective)
       // Learn (always shown first) and the group holding the closest source (the answer) never wait; any other group is shown
       // among the first rows only when its first row is a strong match
       const late = g !== 'Learn' && g !== leadGroup && this.lateGroup(intent, head)

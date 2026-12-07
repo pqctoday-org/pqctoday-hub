@@ -48,6 +48,8 @@ export interface AssistantContext {
   persona?: PersonaId | null
   /** An industry the learner works in (one of the Hub's fixed industry names). Accepted now; not yet used to order rows. */
   industry?: string | null
+  /** The learner's focused journey objective title, used to prioritize aligned rows within each group without changing the answer type. */
+  objective?: string | null
   /** A region group or place (for example `EU`, `US`). Accepted now; not yet used to order rows. */
   region?: string | null
   /**
