@@ -311,12 +311,12 @@ export function ResponseCard({
       ) : (
         <AnswerTextBlock
           text={
-            entityProfile
-              ? p.note
-                  .replace(/\s*No direct answer:\s*resources only\.?/gi, '')
-                  .trim() || COPY.atAGlanceIntro
-              : p.note.trim()
-                ? p.note
+            p.note.trim()
+              ? entityProfile
+                ? p.note.replace(COPY.noDirect, COPY.atAGlanceIntro)
+                : p.note
+              : entityProfile
+                ? COPY.atAGlanceIntro
                 : COPY.noDirect
           }
         />

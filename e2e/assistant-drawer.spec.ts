@@ -9,6 +9,7 @@ import {
   drawerOf,
   isPhone,
   openDrawer,
+  openTab,
   openerOf,
   returnControl,
   seedHub,
@@ -88,8 +89,12 @@ for (const [name, viewport] of [
       await page.goto('/learn')
       const drawer = await openDrawer(page)
 
+      // ML-KEM has a sourced profile: its "At a glance" card shows, and the note says the summary and
+      // resources follow instead of "No direct answer: resources only."
       const concept = await ask(page, drawer, CONCEPT)
-      await expect(concept.getByText('No direct answer: resources only.')).toBeVisible()
+      await expect(concept.getByRole('region', { name: 'At a glance: ML-KEM' })).toBeVisible()
+      await expect(concept.getByText(/Summary and Hub resources below\./)).toBeVisible()
+      await expect(concept.getByText(/No direct answer/)).toHaveCount(0)
       await expect(concept.getByText(/^Closest: /)).toBeVisible()
 
       const card = await ask(page, drawer, NAME)
@@ -239,6 +244,8 @@ for (const [name, viewport] of [
       await page.goto('/learn')
       const drawer = await openDrawer(page)
       const answer = await ask(page, drawer, FACT)
+      // The card opens on Learn; the framework itself is on the Compliance tab.
+      await openTab(answer, /^Compliance, \d+ resources?$/)
       await answer.getByRole('button', { name: 'Go to page: CNSA 2.0', exact: true }).click()
       await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
 
@@ -321,7 +328,12 @@ for (const [name, viewport] of [
       await expect(answer.getByRole('button', { name: 'Saved to My work' })).toBeFocused()
       expect(await focusedName(page)).toBe('Saved to My work')
 
-      // Go to the page the answer points to: the first resource of the card comes after Save answer.
+      // Go to the page the answer points to. The card opens on Learn: Tab reaches the selected tab after Save
+      // answer, the arrow keys select Compliance, and Tab goes on into its first resource.
+      await pressUntil(page, 'Tab', /^Learn, \d+ resources?$/)
+      for (let i = 0; i < 15 && !/^Compliance, /.test(await focusedName(page)); i++)
+        await page.keyboard.press('ArrowRight')
+      expect(await focusedName(page)).toMatch(/^Compliance, \d+ resources?$/)
       await pressUntil(page, 'Tab', /^Go to page: CNSA 2\.0$/)
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
@@ -493,6 +505,7 @@ test.describe('Assistant drawer on a 390 px phone: the dock and the sheet', () =
     await page.goto('/learn')
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, FACT)
+    await openTab(answer, /^Compliance, \d+ resources?$/)
     await answer.getByRole('button', { name: 'Go to page: CNSA 2.0', exact: true }).click()
     await expect(page).toHaveURL(/\/compliance/)
     await expect(drawerOf(page)).toHaveCount(0)

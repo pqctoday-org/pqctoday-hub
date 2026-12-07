@@ -6,6 +6,7 @@ import {
   ask,
   drawerOf,
   openDrawer,
+  openTab,
   returnControl,
   seedHub,
   trackForeignRequests,
@@ -62,6 +63,8 @@ test.describe('Assistant drawer, core', () => {
   }) => {
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, FACT)
+    // The card opens on Learn; the framework itself is on the Compliance tab.
+    await openTab(answer, /^Compliance, \d+ resources?$/)
     await answer.getByRole('button', { name: 'Go to page: CNSA 2.0', exact: true }).click()
     await expect(page).toHaveURL(/\/compliance\?framework=CNSA-2/)
     await expect(page.getByRole('complementary', { name: /^Record: .*CNSA 2\.0/ })).toBeVisible({
