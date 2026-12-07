@@ -125,6 +125,9 @@ describe('pronoun follow-ups', () => {
     // a "to <noun>" inside the "for" phrase does not hide the "to <verb>" after it
     'Is it mandatory for agencies reporting to NIST to migrate?',
     'Is it safe for links to the EU to fail?',
+    // a capitalised word followed by a preposition or particle is a verb ("to SSH into")
+    'Is it necessary to SSH into the server?',
+    'Is it safe for admins to SSH into it?',
   ])('"%s" has a dummy "it" and is asked as typed', (q) => {
     const r = resolveFollowUp(q, after('CNSA 2.0'))
     expect(r.effectiveQuestion).toBe(q)

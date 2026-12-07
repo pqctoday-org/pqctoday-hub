@@ -76,6 +76,20 @@ const DUMMY_IT = new RegExp(
 const NOUN_PHRASE_START =
   /^(?:(?:the|a|an|this|that|these|those|my|our|your|their|his|her|its|every|each|all|most|some|any|me|us|you|him|them)$|[A-Z]|(?!(?:always|sometimes)$)[a-z]+[^\Wsuia]s$)/
 
+/** A capitalised word is a name unless a preposition or particle follows it, which makes it a verb ("to SSH into"). */
+const PARTICLE = /^(?:into|onto|in|on|off|out|up|down|over|through|with|from|at|for|to|back|via)$/i
+
+/** True when the words after a "to" start a noun phrase rather than a verb. */
+function nounPhraseAfter(rest: string): boolean {
+  if (!/^\s/.test(rest)) return false
+  const [first, second] = rest
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^\w-]+$/, ''))
+  if (!first || !/^[\w-]+$/.test(first) || !NOUN_PHRASE_START.test(first)) return false
+  return !(/^[A-Z]/.test(first) && second !== undefined && PARTICLE.test(second))
+}
+
 /**
  * True when "it" points at nothing: some dummy pattern matches and a "to" it ends on is followed by a verb. When that
  * "to" is followed by a noun phrase, a later "to <verb>" still counts ("for agencies reporting to NIST to migrate").
@@ -84,10 +98,10 @@ function hasDummyIt(text: string): boolean {
   for (const m of text.matchAll(DUMMY_IT)) {
     if (!/\bto$/i.test(m[0])) return true
     const rest = text.slice((m.index ?? 0) + m[0].length)
-    const next = rest.match(/^\s+([\w-]+)/)
-    if (!next || !NOUN_PHRASE_START.test(next[1])) return true
-    for (const later of rest.matchAll(/\bto\s+([\w-]+)/gi))
-      if (!NOUN_PHRASE_START.test(later[1])) return true
+    if (!nounPhraseAfter(rest)) return true
+    for (const later of rest.matchAll(/\bto(?=\s)/gi)) {
+      if (!nounPhraseAfter(rest.slice((later.index ?? 0) + 2))) return true
+    }
   }
   return false
 }

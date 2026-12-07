@@ -67,9 +67,9 @@ const NOT_A_TYPE = new Set('we they he she us them people someone anyone everyon
 
 // Words that start a phrase of a question's own in front of its subject ("libraries for HSMs", "libraries and HSMs").
 const PREP = new Set('for of in on with from about into by at to without under over and or'.split(' '))
-// What comes before the longest run of words the two share (their common predicate), on each side; the earliest such
-// run on ties. With no shared word, all of each.
-function beforeSharedRun(a: string[], b: string[]): [string[], string[]] {
+// What comes before the longest run of words the two share (their common predicate), on each side, and what comes after
+// it on the second side; the earliest such run on ties. With no shared word, all of each and nothing after.
+function aroundSharedRun(a: string[], b: string[]): [string[], string[], string[]] {
   let best = 0, ia = a.length, ib = b.length
   for (let i = 0; i < a.length; i++) {
     for (let j = 0; j < b.length; j++) {
@@ -78,7 +78,7 @@ function beforeSharedRun(a: string[], b: string[]): [string[], string[]] {
       if (k > best) { best = k; ia = i; ib = j }
     }
   }
-  return [a.slice(0, ia), b.slice(0, ib)]
+  return [a.slice(0, ia), b.slice(0, ib), best ? b.slice(ib + best) : []]
 }
 
 export class Strict {
@@ -367,16 +367,17 @@ export class Strict {
   }
 
   // The words after the question's lead, articles dropped, each singular; null when it has no lead.
-  afterLead(text: string): string[] | null {
+  afterLead(text: string, singular = true): string[] | null {
     const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.trim().toLowerCase())
     if (!m) return null
-    return (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an').map((t) => (this.stop.has(t) || this.filler.has(t) ? t : stem(t)))
+    return (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an').map((t) => (!singular || this.stop.has(t) || this.filler.has(t) ? t : stem(t)))
   }
 
   // A stored answer fits a question about the same thing or a narrower one, never a different or broader one ("What
   // libraries support ML-KEM?" is not "What HSMs support ML-KEM?"; "Do existing HSMs ..." fits "Do HSMs ..."). When both
   // name a subject, they are lined up on the predicate they share: the stored question's subject words must all be in the
-  // question's own subject (an inflected form counts: "supporting" for "support"), and the question may add words in front of it but not a phrase of its own ("libraries for HSMs").
+  // question's own subject (an inflected form counts: "supporting" for "support"); a qualifier the stored question adds
+  // after the shared predicate must be in the question too ("... in Rust" does not answer "What libraries implement ML-KEM?"), and the question may add words in front of it but not a phrase of its own ("libraries for HSMs").
   // When only the stored question names one, all of it must be in the question; when only the question does, the stored
   // question must hold no word the question lacks.
   sameAnswerType(qText: string, qw: Set<string>, eText: string, ew: Set<string>): boolean {
@@ -384,10 +385,17 @@ export class Strict {
     const qs = new Set([...[...qw].map(stem), ...oneLetter(qText)]), es = new Set([...[...ew].map(stem), ...oneLetter(eText)])
     const sq = this.subject(qText, es), se = this.subject(eText, qs)
     if (sq !== null && se !== null) {
-      const [pq, pe] = beforeSharedRun(this.afterLead(qText) ?? [], this.afterLead(eText) ?? [])
+      const aq = this.afterLead(qText) ?? []
+      const [pq, pe, tail] = aroundSharedRun(aq, this.afterLead(eText) ?? [])
+      const everywhere = new Set(aq.map(qaStem))
+      if (tail.some((t) => !this.stop.has(t) && !this.filler.has(t) && !everywhere.has(qaStem(t)))) return false
       const forms = new Set(pq.map(qaStem))
       const missing = pe.filter((t) => !this.stop.has(t) && !this.filler.has(t) && !forms.has(qaStem(t)))
-      if (missing.length && !this.genericVerbFor(pq, pe, missing)) return false
+      const typed: (string | null)[] = [
+        pq.length ? ((this.afterLead(qText, false) ?? [])[pq.length - 1] ?? null) : null,
+        pe.length ? ((this.afterLead(eText, false) ?? [])[pe.length - 1] ?? null) : null,
+      ]
+      if (missing.length && !this.genericVerbFor(pq, pe, missing, typed)) return false
       return !pq.some((t) => PREP.has(t) && !pe.includes(t))
     }
     if (se !== null) return !se[0].length
@@ -398,13 +406,15 @@ export class Strict {
   // The question ends its subject with the stored subject, word for word, then puts a generic verb where the stored
   // question has its own ("Do HSMs implement ..." or "Which Rust HSMs implement ..." against "... HSMs support ..."): the
   // answer is about the same kind of thing. Only the last word before the shared predicate may differ, and the question's
-  // word must be a generic one from the filler list, so a different noun ("Rust HSMs" against "Rust libraries") still
-  // splits them.
-  genericVerbFor(pq: string[], pe: string[], missing: string[]): boolean {
+  // word must be a generic one from the filler list. A word typed as a plural is a noun, not a verb, on either side, so a
+  // different noun ("Rust HSMs" or "Rust keys" against "Rust libraries") still splits them. `typed` holds the two last
+  // words as typed.
+  genericVerbFor(pq: string[], pe: string[], missing: string[], typed: (string | null)[]): boolean {
     const n = pe.length, off = pq.length - n
     return (
       missing.length === 1 && missing[0] === pe[n - 1] && n >= 2 && off >= 0 &&
       pe.slice(0, n - 1).every((t, i) => t === pq[off + i]) && this.filler.has(pq[pq.length - 1]) && !PREP.has(pq[pq.length - 1]) &&
+      typed.every((w) => w !== null && stem(w) === w) &&
       pe.slice(0, n - 1).some((t) => !this.stop.has(t) && !this.filler.has(t) && !PREP.has(t))
     )
   }
