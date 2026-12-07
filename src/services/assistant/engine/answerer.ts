@@ -503,7 +503,7 @@ export class Answerer {
       if (f.industries.length && f.industries.some((x) => x.match.some((m) => d.industry.includes(m)))) bonus += 1.5
       if (f.places.length) {
         if (f.places.some((x) => x.match.some((m) => d.place.includes(m)))) bonus += 2.0
-        else if (d.place.some((p) => p.includes('GLOBAL'))) bonus += 0.7
+        else if (d.place.includes(this.data.filters.global_place)) bonus += 0.7 // scoped worldwide (the place filter's global name)
       }
       if (bonus) {
         out.set(rec.link, bonus)

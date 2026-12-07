@@ -733,6 +733,7 @@
   "version": 1
  },
  "filters": {
+  "global_place": "Global",
   "industries": [
    {
     "cues": [
@@ -1025,9 +1026,7 @@
     ],
     "match": [
      "EU",
-     "PQC-REGION-EU",
-     "PQC-REGION-EUROPE",
-     "PQC-REGION-EMEA",
+     "EMEA",
      "European Union",
      "Europe",
      "DE",
@@ -1057,8 +1056,7 @@
     ],
     "match": [
      "US",
-     "PQC-REGION-US",
-     "PQC-REGION-AMERICAS",
+     "Americas",
      "United States"
     ]
    },
@@ -1204,7 +1202,7 @@
      "asia-pacific"
     ],
     "match": [
-     "PQC-REGION-APAC",
+     "APAC",
      "JP",
      "KR",
      "AU",
@@ -1222,7 +1220,7 @@
      "african"
     ],
     "match": [
-     "PQC-REGION-AFRICA",
+     "Africa",
      "ZA",
      "NG",
      "KE",
@@ -1236,7 +1234,6 @@
      "international"
     ],
     "match": [
-     "PQC-REGION-GLOBAL",
      "Global",
      "International"
     ]

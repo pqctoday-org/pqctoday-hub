@@ -14,7 +14,7 @@ export interface Data {
   rules: Rules
   roles: { no_role: string[]; roles: Record<string, { order: string[] }> }
   notes: Notes
-  filters: { industries: FilterRow[]; places: FilterRow[] }
+  filters: { industries: FilterRow[]; places: FilterRow[]; global_place: string }
   words: { stop: string[]; filler: string[] }
 }
 export interface IntentSpec { number: number; label: string; order: string[] | 'role'; direct: boolean }
