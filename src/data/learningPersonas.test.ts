@@ -296,11 +296,16 @@ describe('pathModuleCount — one module count for Home, Learn and the Report', 
 describe('learningPersonas.ts states no counts in prose', () => {
   it('has no "<n> min", "<n> modules/lessons" or "<n>/<n> personas" text outside the guarded fields', () => {
     const source = readFileSync(join(process.cwd(), 'src/data/learningPersonas.ts'), 'utf8')
+    // a comment's continuation lines are read as one sentence, so "about 1½" /
+    // "hours." split across two lines is still caught
     const stated = source
       .split('\n')
       .filter((line) => !/^\s*(estimatedMinutes|essentialsMinutes):/.test(line))
+      .join('\n')
+      .replace(/\n\s*\/\/\s*/g, ' ')
+      .split('\n')
       .filter((line) =>
-        /\b\d+\s*(min|minutes|modules|lessons)\b|\b\d+\/\d+\s*personas?\b|\b\d+-\d+ item\b/.test(
+        /\b\d+\s*(min|minutes|modules|lessons)\b|\d½?\s*hours?\b|\b\d+\/\d+\s*personas?\b|\b\d+-\d+ item\b/.test(
           line
         )
       )

@@ -1701,8 +1701,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     ],
     estimatedMinutes: 1143,
     // Curious journey review (owner decision C2, 16 Oct 2026): a beginner's
-    // must-do set is the idea, the threat and one real handshake — about 1½
-    // hours. Candidates, risk and compliance stay on the full path as the
+    // must-do set is the idea and the threat. Since 4.233 it also holds AI
+    // attacks on crypto (owner: must-do for all personas) and how to talk
+    // about PQC. Candidates, risk and compliance stay on the full path as the
     // optional "at work" modules.
     essentials: ['pqc-101', 'quantum-threats', 'ai-crypto-attacks', 'talking-about-pqc'],
     essentialsMinutes: 135,
