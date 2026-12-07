@@ -503,7 +503,7 @@ export class Answerer {
       if (f.industries.length && f.industries.some((x) => x.match.some((m) => d.industry.includes(m)))) bonus += 1.5
       if (f.places.length) {
         if (f.places.some((x) => x.match.some((m) => d.place.includes(m)))) bonus += 2.0
-        else if (d.place.some((p) => p.includes('GLOBAL'))) bonus += 0.7
+        else if (d.place.includes(this.data.filters.global_place)) bonus += 0.7 // scoped worldwide (the place filter's global name)
       }
       if (bonus) {
         out.set(rec.link, bonus)
@@ -537,7 +537,8 @@ export class Answerer {
       }
       const filt = cfg.filter ? this.filterBonus(reading, pool, cfg.field_bonus) : null
       for (const [ln, it] of pool) {
-        if (!this.allowed(it, cfg.only[it.group])) continue
+        // a question that asks about patents shows patent records even where its intent allows only pages ("Does the site track patents?")
+        if (!this.allowed(it, cfg.only[it.group]) && !(asksPatents && it.type === 'patent')) continue
         let sc = this.score(it, cfg, filt)
         if (asksPatents) {
           if (it.type === 'patent') { sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior)); it.patent_hit = true }
@@ -774,7 +775,7 @@ export class Answerer {
   private fmt(t: string, ev: Item) { return t.replace('{kind}', ev.kind).replace('{title}', ev.title).replace('{tag}', ev.tag).replace('{revision}', ev.revision) }
   kindChip(rec: Rec): string { return this.data.rows.kind_chip[rec.type] ?? titleCase(rec.type) }
   evidence(rec: Rec, res: Result): Item | null {
-    // The evidence line never names a data file or its revision (owner decision, 6 Dec 2026): it says what the answer
+    // The evidence line never names a data file or its revision: it says what the answer
     // was checked against ("Source document checked"), with no date.
     const file = this.revisionOf(rec.family)
     const lv = rec.family === 'library' ? rec.last_verified : ''
