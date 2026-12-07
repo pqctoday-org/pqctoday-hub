@@ -384,7 +384,7 @@ export class Answerer {
   lateGroup(intent: string, head: Item | undefined): boolean {
     if (this.cfg(intent).first_turn !== 'strong') return false
     if (!head) return true
-    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat')) return false
+    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat') || Boolean(head.patent_hit)) return false
     return true
   }
   contentWords(reading: Reading): string[] {
@@ -540,7 +540,7 @@ export class Answerer {
         if (!this.allowed(it, cfg.only[it.group])) continue
         let sc = this.score(it, cfg, filt)
         if (asksPatents) {
-          if (it.type === 'patent') sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior))
+          if (it.type === 'patent') { sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior)); it.patent_hit = true }
           else if (ln.startsWith('/patents')) sc += 2.0
         }
         sc *= rank === 0 ? 1.0 : 0.6
