@@ -10,8 +10,10 @@
  * - R2: no release note, changelog or Content Revisions record, no data-file revision or check date anywhere.
  * - Raw tokens: no internal code (a `PQC-REGION-*` region, a tool-item, step or index label) in what a card shows.
  * - "At a glance": no note saying there is no direct answer beside an "At a glance" profile.
- * - Patent questions get a Patents tab; questions outside the Hub, or about its own change history, are declined.
- * - Coverage: a direct answer from a record's verified field, or an "At a glance" profile. The targets are 70 percent
+ * - Every question that mentions patents gets a Patents tab; questions outside the Hub, or about its own change history,
+ *   are declined.
+ * - Coverage: a direct answer from a record's verified field, or an "At a glance" profile of the question's own subject
+ *   (a record the engine's reading of the question names, never a side record that happens to lead a group). The targets are 70 percent
  *   of the CNSA 2.0, December 2026 and role questions and 55 percent of the held-out questions that expect an answer;
  *   until a release decides to hold them, coverage is reported against them and must not fall below the floor
  *   measured on an earlier head (`answerQuality.baseline.json`; raise the floor when coverage rises).
@@ -26,7 +28,13 @@ import { buildResourceTabs } from '@/components/Assistant/resourceTabs'
 import { FAQ_DATA } from '@/components/FAQ/faqData'
 import { isPersonaId, type PersonaId } from '@/data/personaIds'
 import type { AssistantAnswer } from '../contract'
+import { buildEngineInput } from '../buildEngine'
+import patternFile from '../data/answer.generated.json'
+import dataFile from '../data/data.generated.json'
+import { Answerer } from '../engine/answerer'
 import { answerOnThisThread, forgetThisThread } from '../engineHost'
+import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
 import { resolveFollowUp } from '../followUp'
 import { stubKnowledgeFetch } from '../testSupport'
 import regression from '../fixtures/answerQuality.regression.json'
@@ -57,6 +65,10 @@ interface Checked extends Asked {
   declined: boolean
   direct: boolean
   profile: string | null
+  /** The profile is of the question's own subject: a record the engine's reading names. */
+  subject: boolean
+  /** The records the engine's reading names (written to the results file, for review). */
+  named: string[]
   tabs: string[]
   flags: string[]
 }
@@ -84,6 +96,18 @@ function profileOf(
   return tags.find((t) => t in profiles) ?? null
 }
 
+/** The engine as the drawer builds it, used only to read a question: which records it names (its subject). */
+let reader: Answerer | null = null
+async function subjectsOf(question: string): Promise<Set<string>> {
+  if (!reader) {
+    const core = await loadKnowledgeReader()
+    if (core.core.shards?.patents) await ensureKnowledgeShard('patents')
+    const { model, catalogue, statements } = buildEngineInput(core.core, await loadKnowledgeText())
+    reader = new Answerer(dataFile, catalogue, model, patternFile, statements, {})
+  }
+  return new Set(reader.engine.read(question).named_ids)
+}
+
 async function check(item: Asked): Promise<Checked> {
   const answer = await answerOnThisThread(
     item.effective ?? item.question,
@@ -96,11 +120,14 @@ async function check(item: Asked): Promise<Checked> {
       declined: false,
       direct: false,
       profile: null,
+      subject: false,
+      named: [],
       tabs: [],
       flags: ['DATA_NOT_LOADED'],
     }
   }
   const prepared = prepareAnswer(answer)
+  const named = await subjectsOf(item.effective ?? item.question)
   const { tabs } = buildResourceTabs(answer)
   const declined = prepared.state === 'not-held' || prepared.held
   const profile = declined ? null : profileOf(answer, prepared)
@@ -154,6 +181,8 @@ async function check(item: Asked): Promise<Checked> {
     declined,
     direct: Boolean(prepared.direct),
     profile,
+    subject: profile !== null && named.has(profile),
+    named: [...named].sort(),
     tabs: keys,
     flags: [...new Set(flags)],
   }
@@ -211,7 +240,7 @@ const flagged = (rows: Checked[], prefix: string) =>
   rows
     .filter((r) => r.flags.some((f) => f.startsWith(prefix)))
     .map((r) => `${r.question} [${r.flags.join(', ')}]`)
-const covered = (r: Checked) => r.direct || r.profile !== null
+const covered = (r: Checked) => r.direct || r.subject
 
 describe('Assistant answer quality', () => {
   const fixed: Checked[] = []
@@ -271,10 +300,17 @@ describe('Assistant answer quality', () => {
     expect(flagged([...fixed, ...blind], 'CONTRADICTS_AT_A_GLANCE')).toEqual([])
   })
 
-  it('a patent question gets a Patents tab', () => {
-    const asked = fixed.filter((r) => r.patents)
-    expect(asked.length).toBeGreaterThan(0)
+  it('every question that mentions patents gets a Patents tab', () => {
+    const asked = [...fixed, ...blind].filter((r) => /\bpatents?\b/i.test(r.question) && !r.decline)
+    expect(asked.length).toBeGreaterThanOrEqual(2)
+    expect(fixed.filter((r) => r.patents).every((r) => asked.includes(r))).toBe(true)
     expect(asked.filter((r) => !r.tabs.includes('patents')).map((r) => r.question)).toEqual([])
+  })
+
+  it('a site question that does not ask about patents shows no patent record', () => {
+    const bookmark = fixed.find((r) => r.question === 'Can I bookmark or share a specific view?')
+    expect(bookmark).toBeDefined()
+    expect(bookmark?.tabs).not.toContain('patents')
   })
 
   it('every question outside the Hub, or about its own change history, is declined', () => {

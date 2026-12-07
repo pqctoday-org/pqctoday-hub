@@ -537,7 +537,8 @@ export class Answerer {
       }
       const filt = cfg.filter ? this.filterBonus(reading, pool, cfg.field_bonus) : null
       for (const [ln, it] of pool) {
-        if (!this.allowed(it, cfg.only[it.group])) continue
+        // a question that asks about patents shows patent records even where its intent allows only pages ("Does the site track patents?")
+        if (!this.allowed(it, cfg.only[it.group]) && !(asksPatents && it.type === 'patent')) continue
         let sc = this.score(it, cfg, filt)
         if (asksPatents) {
           if (it.type === 'patent') { sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior)); it.patent_hit = true }
