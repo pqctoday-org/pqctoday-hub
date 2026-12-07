@@ -167,7 +167,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       id: 'risk',
       order: 3,
       chipLabel: 'Know your exposure',
-      chipDescription: 'A sample risk position and the evidence behind it.',
+      chipDescription:
+        'Quantum and AI-accelerated crypto exposure, and the evidence behind your risk position.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
       moduleIds: ['pqc-risk-management', 'data-asset-sensitivity'],
@@ -558,7 +559,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       id: 'risk-register',
       order: 2,
       chipLabel: 'Record exposure and treatment',
-      chipDescription: 'Turn a risk into an owner, an impact and a documented decision.',
+      chipDescription:
+        'Turn quantum and AI-accelerated crypto risks into an owner, an impact and a documented decision.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
       moduleIds: ['pqc-risk-management', 'data-asset-sensitivity'],
@@ -2594,7 +2596,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       id: 'threatmodel',
       order: 4,
       chipLabel: 'Interrogate the threat model',
-      chipDescription: 'CRQC scenarios and the strongest published counter-claims.',
+      chipDescription:
+        'CRQC and AI-accelerated attack scenarios alongside the strongest published counter-claims.',
       phaseId: 'p3',
       cswp39Zone: 'risk-management',
       moduleIds: ['quantum-threats', 'data-asset-sensitivity'],
@@ -3270,7 +3273,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       id: 'break',
       order: 2,
       chipLabel: 'Watch it break',
-      chipDescription: 'See a real connection fall over, in this tab.',
+      chipDescription:
+        'See quantum and AI-assisted attacks break classical cryptography, in this tab.',
       phaseId: '',
       cswp39Zone: '',
       moduleIds: ['pqc-101', 'quantum-threats'],
