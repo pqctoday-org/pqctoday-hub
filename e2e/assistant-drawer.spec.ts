@@ -24,6 +24,7 @@ import {
 
 const FACT = 'When is the CNSA 2.0 deadline?'
 const CONCEPT = 'What is ML-KEM?'
+const PROFILE_NO_DIRECT = 'What is the CNSA 2.0 deadline for operating systems?'
 const NAME = 'ML-KEM'
 const CHOICES = 'Kyber'
 const BROAD = 'help'
@@ -89,10 +90,10 @@ for (const [name, viewport] of [
       await page.goto('/learn')
       const drawer = await openDrawer(page)
 
-      // ML-KEM has a sourced profile: its "At a glance" card shows, and the note says the summary and
-      // resources follow instead of "No direct answer: resources only."
-      const concept = await ask(page, drawer, CONCEPT)
-      await expect(concept.getByRole('region', { name: 'At a glance: ML-KEM' })).toBeVisible()
+      // CNSA 2.0 has a sourced profile but this question has no direct answer: its "At a glance" card shows, and
+      // the note says the summary and resources follow instead of "No direct answer: resources only."
+      const concept = await ask(page, drawer, PROFILE_NO_DIRECT)
+      await expect(concept.getByRole('region', { name: 'At a glance: CNSA 2.0' })).toBeVisible()
       await expect(concept.getByText(/Summary and Hub resources below\./)).toBeVisible()
       await expect(concept.getByText(/No direct answer/)).toHaveCount(0)
       await expect(concept.getByText(/^Closest: /)).toBeVisible()
