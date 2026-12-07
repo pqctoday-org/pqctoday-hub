@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */ // keys are trusted (PERSONAS ids / path module ids)
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import {
   PERSONAS,
@@ -216,6 +218,50 @@ describe('persona-path reach guard (WS17)', () => {
     }
   })
 
+  // 4.233 (2026-12-06): a lesson's own manifest is the one place that says, in data,
+  // which personas a learn path is written for (`learnPaths[].personas`). A persona
+  // named there must find the lesson on its own path, or the lesson's audience and
+  // the curriculum disagree (FHE named certification engineers but sat on no
+  // cert-engineer path until this release).
+  it("every persona a lesson's learn path names has that lesson on its path", () => {
+    const missing = MANIFESTS.flatMap((m) =>
+      (m.learnPaths ?? []).flatMap((lp) =>
+        (lp.personas ?? [])
+          .filter((persona) => !PERSONAS[persona].recommendedPath.includes(m.id))
+          .map((persona) => `${m.id} (path ${lp.id}) names ${persona}`)
+      )
+    )
+    expect(missing, missing.join('; ')).toEqual([])
+  })
+
+  // Owner, 4.233: AI as an attacker of cryptography is a critical, current topic.
+  // Every persona meets it early, inside the first six lesson stops of its path.
+  it.each(PERSONA_IDS)('%s: ai-crypto-attacks sits early on the path', (id) => {
+    const index = PERSONAS[id].recommendedPath.indexOf('ai-crypto-attacks')
+    expect(index, `ai-crypto-attacks missing from ${id}`).toBeGreaterThanOrEqual(0)
+    expect(index, `ai-crypto-attacks is stop ${index + 1} on ${id}`).toBeLessThan(6)
+    // Owner, 4.233: "Must-do for all 8" — an essential for every persona.
+    expect(PERSONAS[id].essentials).toContain('ai-crypto-attacks')
+  })
+
+  // Owner, 4.233: "pqc algorithm is technical track" — exactly the five technical
+  // paths carry it, after its take-first lessons, and it is never an essential.
+  it('pqc-algorithms is on exactly the technical paths, after its prerequisites', () => {
+    const technical = ['developer', 'architect', 'researcher', 'cert-engineer', 'ops']
+    expect(
+      PERSONA_IDS.filter((id) => PERSONAS[id].recommendedPath.includes('pqc-algorithms'))
+    ).toEqual(technical)
+    for (const id of PERSONA_IDS) {
+      const path = PERSONAS[id].recommendedPath
+      const index = path.indexOf('pqc-algorithms')
+      for (const pre of ['pqc-101', 'quantum-threats']) {
+        if (index >= 0 && path.includes(pre))
+          expect(path.indexOf(pre), `${id}: ${pre} before pqc-algorithms`).toBeLessThan(index)
+      }
+      expect(PERSONAS[id].essentials).not.toContain('pqc-algorithms')
+    }
+  })
+
   // The two narrow-reach modules the round-8 census found (both on exactly one
   // path) were placed at a topical cluster position on 2026-09-18; keep them
   // from silently dropping back to one path.
@@ -240,6 +286,25 @@ describe('pathModuleCount — one module count for Home, Learn and the Report', 
     expect(pathModuleCount(id)).toBe(
       persona.pathItems.filter((p) => p.type === 'module').length - 1
     )
+  })
+})
+
+// 4.233: comments in learningPersonas.ts once stated path sizes and minute totals
+// ("19-52 item path", "560 min", "3/6 personas") that drifted silently as lessons
+// were added. Counts live only in the guarded fields (estimatedMinutes,
+// essentialsMinutes, pathModuleCount), so the file's prose may not state one.
+describe('learningPersonas.ts states no counts in prose', () => {
+  it('has no "<n> min", "<n> modules/lessons" or "<n>/<n> personas" text outside the guarded fields', () => {
+    const source = readFileSync(join(process.cwd(), 'src/data/learningPersonas.ts'), 'utf8')
+    const stated = source
+      .split('\n')
+      .filter((line) => !/^\s*(estimatedMinutes|essentialsMinutes):/.test(line))
+      .filter((line) =>
+        /\b\d+\s*(min|minutes|modules|lessons)\b|\b\d+\/\d+\s*personas?\b|\b\d+-\d+ item\b/.test(
+          line
+        )
+      )
+    expect(stated, stated.join('\n')).toEqual([])
   })
 })
 
