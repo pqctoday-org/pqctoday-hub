@@ -920,8 +920,8 @@ export class Answerer {
     const intent = reading.intent
     if (intent === 'name' || intent === 'site' || (intent === 'broad' && (reading.confidence ?? 0) >= 0.8)) return false
     const nonStop = tokens(reading.clean).filter((t) => !STOP.has(t))
-    if (nonStop.length < 3) return false
-    if (reading.filters.industries.length || reading.filters.places.length) return false
+    if (nonStop.length < (intent === 'broad' ? 3 : 2)) return false
+    if (reading.filters.industries.length) return false
     if (reading.names.some((n) => !this.weakNames.has(n.text))) return false
     const fixed = nonStop.map((t) => this.res.fix(t)).join(' ')
     if (this.scopeRx.test(reading.clean) || this.scopeRx.test(fixed)) return false

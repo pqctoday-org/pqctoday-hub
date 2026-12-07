@@ -309,7 +309,17 @@ export function ResponseCard({
           <NoteBlock note={p.note} />
         </>
       ) : (
-        <AnswerTextBlock text={p.note.trim() ? p.note : COPY.noDirect} />
+        <AnswerTextBlock
+          text={
+            p.note.trim()
+              ? entityProfile
+                ? p.note.replace(COPY.noDirect, COPY.atAGlanceIntro)
+                : p.note
+              : entityProfile
+                ? COPY.atAGlanceIntro
+                : COPY.noDirect
+          }
+        />
       )}
       {p.passage && <PassageBlock {...p.passage} />}
       {p.nameCard && <NameCardBlock card={p.nameCard} onAction={onAction} />}

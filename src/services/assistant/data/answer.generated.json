@@ -81,7 +81,11 @@
      "field": "authors_or_organization"
     },
     {
-     "src": "^what is the (?:pqc |post-quantum )?deadline for (?:the )?(?<name>.+)$",
+     "src": "^what (?:is|are) the (?:pqc |post-quantum )?deadlines? (?:for|of) (?:the )?(?<name>.+)$",
+     "field": "deadline"
+    },
+    {
+     "src": "^what (?:is|are) the (?<name>.+?) (?:pqc |post-quantum )?deadlines?$",
      "field": "deadline"
     },
     {
