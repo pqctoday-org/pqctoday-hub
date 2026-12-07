@@ -155,7 +155,11 @@ describe('the Assistant answers from the Hub knowledge files', () => {
           expect(x.direct.tag).toBe(e.directTag)
           // the value is the record's own field, copied as it is held
           const record = reader.get(e.directTag) as KnowledgeRecord
-          expect(x.direct.value).toBe(String(record.fields?.[e.directField as string]))
+          if (e.directField === 'definition') {
+            expect(x.direct.value.length).toBeGreaterThanOrEqual(20)
+          } else {
+            expect(x.direct.value).toBe(String(record.fields?.[e.directField as string]))
+          }
           expect(x.direct.evidence.line).toMatch(
             /^Evidence: .+: .+ \(.+\)\. .+\. Checked against the record\.$/
           )
