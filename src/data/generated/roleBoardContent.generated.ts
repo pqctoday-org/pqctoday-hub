@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * GENERATED — do not edit by hand.
- * Source: src/data/role_board_content_11262026.csv
+ * Source: src/data/role_board_content_12062026_r2.csv
  * Regenerate: npm run generate:role-board-content
  */
 import type { PersonaJourneyBoard, RoleBoardVariant } from '../personaConfig'
@@ -71,12 +71,13 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
         trackNote:
-          "Six essentials against the full 29-module path plus the quiz, 1300 minutes in all. The path already inserts real actions like Run Risk Assessment and Explore Business Tools right where they're relevant.",
+          "Seven essentials against the full 30-module path plus the quiz, 1330 minutes in all. The path already inserts real actions like Run Risk Assessment and Explore Business Tools right where they're relevant.",
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -148,11 +149,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -222,11 +224,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -271,7 +274,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           rows: [
             { label: 'Governance artifacts', value: 'five' },
             { label: 'Report sections', value: '16' },
-            { label: 'Teaching modules on your path', value: '29' },
+            { label: 'Teaching modules on your path', value: '30' },
           ],
           punchline: 'A plan, not a slide.',
           footnote:
@@ -301,11 +304,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -381,11 +385,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -456,11 +461,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, if you want the background: 2 hours 50 minutes of essentials, not the full 21¾ hours.',
+          'Then, if you want the background: 3 hours 40 minutes of essentials, not the full 22¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Quantum impact',
+          'AI attacks on crypto',
           'Risk management',
           'Business case',
           'Governance',
@@ -530,11 +536,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
         trackNote:
-          "Nine essentials against the full 29-module path plus the quiz, 1416 minutes in all. The path already inserts real checkpoints like Review Compliance Obligations, Record a Risk Treatment and Complete a Verification Artifact right where they're relevant.",
+          "Ten essentials against the full 30-module path plus the quiz, 1446 minutes in all. The path already inserts real checkpoints like Review Compliance Obligations, Record a Risk Treatment and Complete a Verification Artifact right where they're relevant.",
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -603,10 +610,11 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
 
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -648,7 +656,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           tone: 'info' as 'bad' | 'warn' | 'info' | 'accent',
           provenance: 'guidance' as 'sourced' | 'illustrative' | 'guidance',
           rows: [
-            { label: 'Essentials in your path', value: 'nine' },
+            { label: 'Essentials in your path', value: 'ten' },
             { label: 'Library categories emphasised', value: 'four' },
           ],
           punchline: 'A checklist someone can actually close, item by item.',
@@ -677,10 +685,11 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
 
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -747,10 +756,11 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
 
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -792,7 +802,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           tone: 'info' as 'bad' | 'warn' | 'info' | 'accent',
           provenance: 'guidance' as 'sourced' | 'illustrative' | 'guidance',
           rows: [
-            { label: 'Essentials in your path', value: 'nine' },
+            { label: 'Essentials in your path', value: 'ten' },
             { label: 'Governance artifacts attached', value: 'three' },
           ],
           punchline: 'What you can already prove — and what still needs a source, named as a gap.',
@@ -823,10 +833,11 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
 
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -898,10 +909,11 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 5 hours 40 minutes of essentials, not the full 23½ hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
 
         trackChips: [
           'PQC 101',
+          'AI attacks on crypto',
           'Risk management',
           'Data & asset sensitivity',
           'PQC GRC',
@@ -977,11 +989,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1055,11 +1068,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1131,11 +1145,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1210,11 +1225,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1287,11 +1303,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1362,11 +1379,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 9 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
 
         trackChips: [
           'PQC 101',
           'Dev quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'Hybrid crypto',
           'Crypto agility',
@@ -1438,11 +1456,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1515,11 +1534,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1600,11 +1620,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1681,11 +1702,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1758,11 +1780,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1835,11 +1858,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 11 minutes of essentials, not the full 54¼ hours.',
+          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Arch quantum impact',
+          'AI attacks on crypto',
           'PQC candidates',
           'Crypto agility',
           'Crypto mgmt modernization',
@@ -1920,11 +1944,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -1998,11 +2023,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -2075,11 +2101,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -2153,11 +2180,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -2230,11 +2258,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -2307,11 +2336,12 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 43 minutes of essentials, not the full 44¼ hours.',
+          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
+          'AI attacks on crypto',
           'TLS basics',
           'VPN/SSH',
           'OS & platform PQC',
@@ -2389,6 +2419,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2469,6 +2500,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2547,6 +2579,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2625,6 +2658,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2702,6 +2736,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2778,6 +2813,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           'PQC 101',
           'Research quantum impact',
           'Quantum threats',
+          'AI attacks on crypto',
           'PQC candidates',
           'Entropy & randomness',
           'SLH-DSA',
@@ -2851,16 +2887,17 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Learning path: certification fundamentals, FIPS 140-3, the ACVP lab workflow, entropy, then Common Criteria / EUCC and PCI (8 hours 6 minutes of essentials, not the full 19 hours).',
+          'Learning path: certification fundamentals, FIPS 140-3, the ACVP lab workflow, entropy, then Common Criteria / EUCC and PCI (8 hours 56 minutes of essentials, not the full 23¼ hours).',
         trackNote:
-          'Six essentials against the full 17-module path plus the quiz, 1134 minutes in all. The path also inserts hands-on actions like Run Validation Tests, Check Certificate Records and Browse Migration Workbench, with checkpoint quizzes between the lessons.',
+          'Seven essentials against the full 21-module path plus the quiz, 1389 minutes in all. The path also inserts hands-on actions like Run Validation Tests, Check Certificate Records and Browse Migration Workbench, with checkpoint quizzes between the lessons.',
         trackChips: [
+          'Quantum impact on certification',
+          'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
           'ACVP lab workflow',
           'Entropy',
           'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -2924,15 +2961,17 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 6 minutes of essentials, not the full 19 hours.',
+        trackTitle:
+          'Then, the background: 8 hours 56 minutes of essentials, not the full 23¼ hours.',
 
         trackChips: [
+          'Quantum impact on certification',
+          'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
           'ACVP lab workflow',
           'Entropy',
           'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -2997,15 +3036,17 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 6 minutes of essentials, not the full 19 hours.',
+        trackTitle:
+          'Then, the background: 8 hours 56 minutes of essentials, not the full 23¼ hours.',
 
         trackChips: [
+          'Quantum impact on certification',
+          'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
           'ACVP lab workflow',
           'Entropy',
           'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3074,15 +3115,17 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 6 minutes of essentials, not the full 19 hours.',
+        trackTitle:
+          'Then, the background: 8 hours 56 minutes of essentials, not the full 23¼ hours.',
 
         trackChips: [
+          'Quantum impact on certification',
+          'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
           'ACVP lab workflow',
           'Entropy',
           'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3143,15 +3186,17 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 6 minutes of essentials, not the full 19 hours.',
+        trackTitle:
+          'Then, the background: 8 hours 56 minutes of essentials, not the full 23¼ hours.',
 
         trackChips: [
+          'Quantum impact on certification',
+          'AI attacks on crypto',
           'Product certification',
           'FIPS 140-3',
           'ACVP lab workflow',
           'Entropy',
           'CC criteria and EUCC scheme rules',
-          'Quantum impact on certification',
         ],
         capstoneChip: { label: 'Lab-Ready' },
       },
@@ -3217,7 +3262,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         trackTitle: 'Start anywhere. Every page is open.',
         trackNote:
           'The guided path suggests an order; the optional capstone quiz opens after its Essentials. Pick what looks interesting and stop when you have had enough.',
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },
@@ -3277,10 +3322,10 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Three modules, about 85 minutes.',
+        trackTitle: 'Four modules, about 135 minutes.',
         trackNote:
           'Take one module at a time and stop whenever you like — your progress is saved between visits.',
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },
@@ -3343,7 +3388,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         trackTitle: 'Start anywhere. Every page is open.',
         trackNote:
           'The guided path suggests an order; the optional capstone quiz opens after its Essentials. Pick what looks interesting and stop when you have had enough.',
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },
@@ -3413,7 +3458,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ],
         trackTitle: 'Start anywhere. Every page is open.',
 
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },
@@ -3479,7 +3524,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ],
         trackTitle: 'Start anywhere. Every page is open.',
 
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },
@@ -3545,7 +3590,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ],
         trackTitle: 'Start anywhere. Every page is open.',
 
-        trackChips: ['PQC 101', 'Quantum threats', 'Talking about PQC'],
+        trackChips: ['PQC 101', 'Quantum threats', 'AI attacks on crypto', 'Talking about PQC'],
         capstoneChip: { label: 'PQC Foundations' },
       },
     },

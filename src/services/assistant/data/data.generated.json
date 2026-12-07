@@ -1,5 +1,739 @@
 {
+ "faq_qa": {
+  "entries": [
+   {
+    "answer": "Active FIPS 140-2 certificates moved to the CMVP Historical List on 21 September 2026, so adding ML-KEM, ML-DSA, or SLH-DSA runs through FIPS 140-3 and a congested Modules in Process (MIP) queue across new validations and 1SUB/3SUB/5SUB updates.",
+    "eligibility": "reviewed",
+    "key": "cert-engineer-quantum-impact",
+    "question": "What should certification engineers know about PQC validation?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "DORA has applied since 17 January 2025. For financial entities covered by the general ICT risk management framework, Article 6 of Delegated Regulation (EU) 2024/1774 requires an encryption and cryptographic-controls policy based on data classification and ICT risk.",
+    "eligibility": "reviewed",
+    "key": "dora-cryptography",
+    "question": "What is DORA and when did it take effect?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Open the Python Workbench to edit real Python and run it in your browser. The signature exercise uses the Hub’s PKCS#11 adapter and a software token to sign and verify a sample message with ML-DSA-65.",
+    "eligibility": "reviewed",
+    "key": "editable-python",
+    "question": "Where can I edit and run Python crypto code in the browser?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "eIDAS 2.0 (Regulation (EU) 2024/1183, amending Regulation (EU) No 910/2014) is the updated EU regulation governing electronic identification and trust services, including the European Digital Identity Wallet (EUDI Wallet).",
+    "eligibility": "reviewed",
+    "key": "faq:compliance:2",
+    "question": "What is eIDAS 2.0's PQC requirement?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Executive Order 14306 (June 2025) streamlined its predecessor EO 14144 and removed the binding PQC procurement requirement for federal agencies.",
+    "eligibility": "reviewed",
+    "key": "faq:compliance:5",
+    "question": "What is Executive Order 14306?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "NERC-CIP (North American Electric Reliability Corporation — Critical Infrastructure Protection) standards set mandatory security requirements for the bulk electric system, including electronic security perimeters and communications between control centers.",
+    "eligibility": "reviewed",
+    "key": "faq:compliance:6",
+    "question": "What is NERC-CIP's relevance to PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Common Criteria (ISO/IEC 15408) is the international framework for evaluating IT product security, and the Common Criteria Recognition Arrangement (CCRA) supports recognition of certificates among participating nations (check the Common Criteria portal for the current member list).",
+    "eligibility": "reviewed",
+    "key": "faq:compliance:7",
+    "question": "What is Common Criteria's role in PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "PCI DSS v4.0.1 is the only active version of the standard (v4.0 retired on 31 December 2024) and the new requirements of v4.0 have been effective since 31 March 2025 (PCI SSC announcement, 11 June 2024).",
+    "eligibility": "reviewed",
+    "key": "faq:compliance:9",
+    "question": "What does PCI DSS 4.0 require for PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Post-quantum cryptography refers to cryptographic algorithms designed to resist attacks from both classical and quantum computers. These algorithms rely on mathematical problems — such as lattice structures, hash functions, and error-correcting codes — that remain hard even for quantum computers.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:1",
+    "question": "What is post-quantum cryptography (PQC)?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Shor's algorithm can factor large integers and compute discrete logarithms in polynomial time on a sufficiently large quantum computer, directly breaking RSA and elliptic curve cryptography.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:10",
+    "question": "Why is RSA vulnerable but AES is not?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "LMS (Leighton-Micali Signature) and XMSS (eXtended Merkle Signature Scheme) are stateful hash-based signature schemes standardized in NIST SP 800-208.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:12",
+    "question": "What are LMS and XMSS, and how do they differ from SLH-DSA?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism) is standardized in FIPS 203, published by NIST in August 2024. It is a lattice-based KEM that replaces classical ECDH and RSA key exchange for establishing shared secrets.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:2",
+    "question": "What is ML-KEM and what FIPS standard covers it?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "ML-DSA (Module-Lattice-Based Digital Signature Algorithm) is standardized in FIPS 204, published by NIST in August 2024. It is a lattice-based digital signature scheme that replaces RSA and ECDSA for authentication and integrity.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:3",
+    "question": "What is ML-DSA and what FIPS standard covers it?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "SLH-DSA (Stateless Hash-Based Digital Signature Algorithm), formerly known as SPHINCS+, is standardized in FIPS 205, published in August 2024.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:4",
+    "question": "What is SLH-DSA (SPHINCS+)?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "A hybrid cryptographic approach combines a classical algorithm (such as ECDH) with a post-quantum algorithm (such as ML-KEM).",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:6",
+    "question": "What is a hybrid cryptographic approach?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "A Key Encapsulation Mechanism (KEM) uses a recipient's public key to encapsulate a randomly generated shared secret, producing a ciphertext that only the private key holder can decapsulate.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:7",
+    "question": "What is the difference between a KEM and traditional key exchange?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "RSA, ECDSA, ECDH, DSA, and Diffie-Hellman are all vulnerable to quantum attack because they rely on the hardness of integer factoring or the discrete logarithm problem, both of which Shor's algorithm solves efficiently.",
+    "eligibility": "reviewed",
+    "key": "faq:fundamentals:9",
+    "question": "What classical algorithms are quantum-vulnerable?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "EMV payment systems face PQC questions at several separate layers, and they should not be merged.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:1",
+    "question": "What is the PQC impact on payment systems (EMV)?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Digital identity systems including the EU Digital Identity Wallet (EUDI), mobile driver licenses (mDL via ISO 18013-5), and FIDO2/WebAuthn passwordless authentication all rely on digital signatures that are quantum-vulnerable.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:10",
+    "question": "How does PQC affect digital identity?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "5G security is affected in several areas: SUCI (Subscription Concealed Identifier) privacy protection needs a PQC encryption Profile C, SIM/eSIM provisioning key exchange must migrate to ML-KEM, and network slice authentication needs PQC-capable certificates.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:2",
+    "question": "How does PQC affect 5G telecom security?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "IoT devices face severe constraints for PQC adoption: limited memory (often under 256KB RAM), slow processors (Cortex-M class), and low bandwidth connections make full ML-DSA certificate chains impractical.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:3",
+    "question": "What is the PQC challenge for IoT devices?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Healthcare data faces among the highest HNDL risk because biometric records and genomic data have effective confidentiality requirements of 75 years or more — far exceeding the expected time until a CRQC is available.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:4",
+    "question": "How does PQC affect healthcare data?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Aerospace faces unique PQC challenges including 20-year or longer mission lifecycles for satellites and aircraft, DO-178C and DO-326A airworthiness certification costs for crypto updates, and bandwidth-constrained satellite links where compact signatures are critical.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:5",
+    "question": "What PQC challenges does aerospace face?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The automotive industry must address PQC across V2X (Vehicle-to-Everything) PKI certificates, in-vehicle network authentication, and over-the-air software update signing, all complicated by vehicles that stay in service for a long time.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:6",
+    "question": "How does the automotive industry approach PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Energy and utility operators must separate operational grid services (SCADA telecontrol, AMI meter collection, IED firmware distribution) from protected assets (long-lived grid topology records, metering histories, and signing roots) and match PQC patterns to strict physical constraints.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:7",
+    "question": "What is the energy sector PQC migration?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Code signing pipelines need to migrate from RSA or ECDSA to ML-DSA for signing container images (cosign/Notation), operating system packages (RPM, Debian, npm), and SLSA supply chain attestations.",
+    "eligibility": "reviewed",
+    "key": "faq:industries:9",
+    "question": "What PQC changes do code signing pipelines need?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "PKCS#11 version 3.2 introduces native PQC support through new mechanism types (CKM_ML_KEM, CKM_ML_DSA, CKM_SLH_DSA) and two new functions — C_EncapsulateKey and C_DecapsulateKey — for the KEM paradigm that does not fit the traditional encrypt/decrypt model.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:1",
+    "question": "How does PKCS#11 v3.2 support PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Major HSM vendors including Thales (Luna), Entrust (nShield) and Utimaco have announced or delivered PQC algorithm support including ML-KEM and ML-DSA, with varying levels of FIPS 140-3 validation status.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:2",
+    "question": "What HSMs support ML-KEM and ML-DSA?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "OpenSSL 3.x uses a loadable provider architecture, so cryptographic algorithms can be added without modifying the core library. Loading a provider does not by itself make an application quantum-safe: what an application uses depends on the OpenSSL version, the API it calls and the protocol it negotiates.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:3",
+    "question": "What is the OpenSSL provider architecture for PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The setup depends on the distribution and on the TLS library an application uses.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:4",
+    "question": "How do you configure PQC TLS on Linux?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "HashiCorp Vault's PQC migration is easier to plan if you separate its mechanisms. Vault encrypts the data it writes to storage with a 256-bit AES-GCM cipher behind its security barrier, and the transit engine's default key type is aes256-gcm96; these symmetric mechanisms are not what Shor's algorithm breaks.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:5",
+    "question": "What is HashiCorp Vault's PQC migration path?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Start by tracing what actually protects the data in each database, because only some of those dependencies are quantum-exposed.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:6",
+    "question": "What database encryption changes need PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "UEFI Secure Boot migration requires replacing the Platform Key (PK), Key Exchange Key (KEK), and signature database (db) entries from RSA-2048 signatures to ML-DSA, which involves coordinated firmware vendor updates across the entire boot chain.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:7",
+    "question": "What is the UEFI Secure Boot PQC migration path?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Zero Trust architecture relies heavily on cryptographic authentication at every access point — device attestation certificates, mutual TLS, JWT and SAML token signatures, and API gateway authentication all use algorithms that are quantum-vulnerable and need PQC upgrades.",
+    "eligibility": "reviewed",
+    "key": "faq:infrastructure:8",
+    "question": "How does Zero Trust architecture change with PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC migration lifecycle consists of seven phases: Discover (cryptographic inventory), Assess (risk evaluation), Prepare (architecture and planning), Test (validation and interoperability), Deploy/Launch (production rollout), Ramp Up (expand coverage), and Stay Agile (ongoing monitoring and algorithm updates).",
+    "eligibility": "reviewed",
+    "key": "faq:migration:1",
+    "question": "What are the seven phases of PQC migration?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Decommissioning & Program Closure module covers the final phase: verifying that quantum-vulnerable algorithms are fully removed, retiring classical crypto without breaking interoperability, capturing evidence that the work is complete, and handing the program over to business-as-usual operations.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:10",
+    "question": "How do I safely retire legacy cryptography at the end of a migration?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Migrate catalog covers nine infrastructure layers — Cloud, Network, Application Servers, Libraries, Security Software, Database, Security Stack, OS, and Hardware.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:2",
+    "question": "What infrastructure layers does the Migrate catalog cover?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "A badge appears only where a certification record backs it. \"FIPS 140-3\" means the product holds a FIPS 140-3 module certificate; \"FIPS 140-3 in process\" means NIST lists the module as in process; \"CAVP only\" means its algorithms are CAVP-validated — the prerequisite for a certificate, not a certificate.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:3",
+    "question": "What do the FIPS badges in the Migrate catalog mean?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The first step in PQC migration is conducting a comprehensive cryptographic inventory — identifying every place your organization uses cryptography across code, configuration files, certificates, protocols, and third-party dependencies.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:4",
+    "question": "What should organizations do first for PQC migration?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Risk Assessment is a 13-step wizard that evaluates your organization across dimensions including industry, country, cryptographic usage, data sensitivity, compliance requirements, migration readiness, infrastructure maturity, and vendor dependencies.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:5",
+    "question": "How does the PQC Risk Assessment wizard work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Migrate catalog tracks hundreds of products across nine infrastructure layers, each assessed for PQC readiness with specific algorithm support details and FIPS validation status.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:6",
+    "question": "How many PQC-ready products does the catalog track?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Yes, the PQC Risk Assessment report can be printed or saved as a PDF directly from your browser, preserving the full compliance gap analysis, threat landscape visualization, and prioritized migration roadmap.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:7",
+    "question": "Can the assessment report be exported as PDF?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Migrate page is an asset-first workbench: you start from what you actually run, pick quantum-safe replacement products, and assemble a sequenced plan aligned to NIST IR 8547 and CNSA 2.0.",
+    "eligibility": "reviewed",
+    "key": "faq:migration:8",
+    "question": "What is the Migration Workbench?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "A CBOM is a structured, machine-readable inventory of where and how your systems use cryptography — algorithms, key lengths, certificates, protocols, and libraries — typically formatted using the CycloneDX standard, analogous to a software bill of materials (SBOM).",
+    "eligibility": "reviewed",
+    "key": "faq:migration:9",
+    "question": "What is a Cryptography Bill of Materials (CBOM)?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Simulation is a playable, end-to-end walkthrough of a quantum-safe migration.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:11",
+    "question": "What is the PQC Migration Simulation?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Yes. The Patents page is a searchable landscape of post-quantum cryptography patents, scored for quantum relevance and crypto-agility and tagged by assignee, region, protocol, replaced classical algorithm, hardware component, and NIST standardization status.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:12",
+    "question": "Does PQC Today track the PQC patent landscape?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "PQC Today curates dedicated learning journeys for eight roles — Executive, GRC & Compliance, Developer, Architect, Researcher, Certification Engineer, IT Operations, and Curious Explorer — separating a streamlined Essentials track from deeper domain mastery so each role focuses on the decisions it actually owns.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:13",
+    "question": "How do the 8 role learning paths and Knowledge Graph (/explore) work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Quiz draws from a pool of 1,178 scenario- and decision-based questions spanning FIPS 203/204/205, NIST IR 8547, CNSA 2.0 FAQ v2.2, EO 14412 / OMB M-26-15, FIPS 140-3 and EUCC validation, cloud KMS boundaries, side-channel defenses, and sector-specific OT/grid constraints.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:14",
+    "question": "How does the adaptive PQC Quiz work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Yes. Most pages put their state in the URL, so the link in your address bar recreates what you see — an opened item (a specific algorithm protocol, leader, patent, library document, threat, or timeline milestone), a filtered result set, or an active tab.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:16",
+    "question": "Can I bookmark or share a specific view?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "OpenSSL WASM Studio lets you run OpenSSL 3.6 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:2",
+    "question": "What is OpenSSL WASM Studio?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "PQC Today offers 85 interactive learning modules (plus a 1,178-question adaptive quiz) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:3",
+    "question": "How many learning modules does PQC Today offer?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Risk Assessment is a 13-step comprehensive wizard (with a 6-step quick path) that evaluates your organization across industry context, country-specific regulations, cryptographic usage patterns, data sensitivity levels, compliance requirements, and infrastructure maturity.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:4",
+    "question": "How does the PQC Risk Assessment work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Yes, PQC Today is fully open source under the AGPL-3.0 license, with source code available on GitHub at pqctoday-org/pqctoday-hub. Community contributions are welcome for new modules, data updates, and platform improvements.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:5",
+    "question": "Is PQC Today open source?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Assistant answers from the Hub's own records, on your device. It finds the records that match your question and shows the closest one first, with its source and a link into the Hub.",
+    "eligibility": "reviewed",
+    "key": "faq:platform:8",
+    "question": "How does the PQC Assistant work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "For the X25519MLKEM768 group specified in RFC 10024, the client share is 1,216 B (32 X25519 + 1,184 ML-KEM encapsulation-key bytes), and the server share is 1,120 B (32 X25519 + 1,088 ML-KEM ciphertext bytes).",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:1",
+    "question": "How does ML-KEM change the TLS 1.3 handshake?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Algorithms page has a Protocol Support tab — a matrix showing post-quantum readiness across protocols (TLS 1.2/1.3, SSH, IKEv2/IPsec, S/MIME, DNSSEC, KMIP, MLS, and more) along four dimensions: pure and hybrid KEM, and pure and hybrid signatures.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:10",
+    "question": "Where can I see which protocols support post-quantum cryptography?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "X25519MLKEM768 combines an ephemeral X25519 exchange with ML-KEM-768 for TLS 1.3 key agreement. The combined secret feeds the TLS key schedule.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:3",
+    "question": "What is X25519MLKEM768?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "For VPN and IPsec, RFC 9370 lets IKEv2 run multiple key exchanges when it builds a security association, which is how a post-quantum key exchange such as ML-KEM is added alongside a classical Diffie-Hellman group (strongSwan, for example, includes an ML-KEM key-exchange plugin).",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:4",
+    "question": "What PQC algorithms work for VPN/IPsec?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "OpenSSH 8.5 (2021) introduced the sntrup761x25519-sha512 hybrid key exchange, and OpenSSH 9.0 made it the default. OpenSSH 9.9 added the NIST-standardized mlkem768x25519-sha256 hybrid key exchange (RFC 10042), and OpenSSH 10.0 made mlkem768x25519-sha256 the default key-exchange algorithm.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:5",
+    "question": "What OpenSSH version supports PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "RFC 9629 defines the generic KEMRecipientInfo mechanism for using a KEM such as ML-KEM (not ML-DSA) within the CMS framework that underpins S/MIME email security.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:6",
+    "question": "How does S/MIME support PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "For ML-DSA-65, the raw signature is 3,309 B (FIPS 204). In a compact JWS with the usual base64url-encoded signature, the base64url signature segment is 4,412 B (4,412 ASCII characters), before the encoded header, payload and two dots.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:7",
+    "question": "What is the JWT size problem with PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PKI Workshop has a measured example with matching fictional certificate metadata: homogeneous ML-DSA-65 versus RSA-2048 with SHA-256/PKCS#1 v1.5 signatures.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:8",
+    "question": "How do PQC certificates affect TLS chain size?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Merkle Tree Certificates are a compact certificate format that replaces full certificate chains with short Merkle inclusion proofs, dramatically reducing the TLS handshake overhead caused by large PQC signatures and public keys.",
+    "eligibility": "reviewed",
+    "key": "faq:protocols:9",
+    "question": "What is a Merkle Tree Certificate?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Vendor Risk module provides six-dimension vendor scorecards evaluating PQC algorithm support, FIPS validation status, migration roadmap maturity, CBOM (Cryptography Bill of Materials) availability, contractual crypto-agility commitments, and supply chain dependencies.",
+    "eligibility": "reviewed",
+    "key": "faq:roles:10",
+    "question": "How do I assess vendor PQC readiness?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Treat sample and research libraries and production libraries as two different decisions.",
+    "eligibility": "reviewed",
+    "key": "faq:roles:2",
+    "question": "What PQC libraries should developers use?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "PQC-ready architecture requires crypto-agility patterns that abstract algorithm selection behind configuration, hybrid deployment strategies that combine classical and PQC algorithms during the transition, and infrastructure migration sequencing that prioritizes the highest-risk components.",
+    "eligibility": "reviewed",
+    "key": "faq:roles:3",
+    "question": "How should architects design for PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "IT operations teams should plan for automated certificate rotation, HSM firmware upgrades to support PKCS#11 v3.2 PQC mechanisms, system-wide crypto-policy updates via tools like update-crypto-policies, and monitoring dashboards to track algorithm deprecation across the infrastructure.",
+    "eligibility": "reviewed",
+    "key": "faq:roles:4",
+    "question": "What PQC operations tasks should IT teams plan?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Business Case module provides an ROI calculator that estimates the cost of delayed migration versus proactive investment, a breach cost model incorporating quantum-specific scenarios, compliance penalty exposure analysis based on your regulatory environment, and a board-ready investment memo generator.",
+    "eligibility": "reviewed",
+    "key": "faq:roles:6",
+    "question": "How do I build a PQC business case for the board?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "RFC 9881 defines algorithm identifiers for ML-DSA within the X.509 Public Key Infrastructure — specifying OIDs and SubjectPublicKeyInfo encodings for ML-DSA public keys and signatures in certificates.",
+    "eligibility": "reviewed",
+    "key": "faq:standards:10",
+    "question": "What are RFC 9881 and RFC 9882?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "CNSA 2.0 (Commercial National Security Algorithm Suite 2.0) is NSA guidance for protecting National Security Systems.",
+    "eligibility": "reviewed",
+    "key": "faq:standards:3",
+    "question": "What is CNSA 2.0?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "NIST Special Publication 800-208 standardizes the use of LMS (Leighton-Micali Signature) and XMSS (eXtended Merkle Signature Scheme) stateful hash-based signature algorithms.",
+    "eligibility": "reviewed",
+    "key": "faq:standards:4",
+    "question": "What is SP 800-208?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "RFC 9629 defines the generic KEMRecipientInfo mechanism for using any KEM within the Cryptographic Message Syntax (CMS); the ML-KEM-specific CMS profile is RFC 9936, enabling PQC-protected S/MIME email encryption.",
+    "eligibility": "reviewed",
+    "key": "faq:standards:5",
+    "question": "What does RFC 9629 cover?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "NIST Cybersecurity White Paper 39 provides practical guidance for organizations preparing their migration to post-quantum cryptography, covering cryptographic inventory, risk assessment, and phased transition planning.",
+    "eligibility": "reviewed",
+    "key": "faq:standards:9",
+    "question": "What is NIST CSWP 39?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "In an HNDL attack, an adversary intercepts and stores encrypted communications today with the intent of decrypting them once a sufficiently powerful quantum computer becomes available.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:1",
+    "question": "What is a \"Harvest Now, Decrypt Later\" (HNDL) attack?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Harvest Now, Forge Later (HNFL) is a threat where an adversary collects signed artifacts and public keys today, waiting until a quantum computer can forge valid digital signatures to impersonate trusted entities.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:2",
+    "question": "What is HNFL (Harvest Now, Forge Later)?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "A Cryptographically Relevant Quantum Computer (CRQC) can run an attack such as Shor's algorithm against a specified production key size.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:3",
+    "question": "What is a CRQC and when might one exist?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Financial services, healthcare, government and defense, and critical infrastructure face the highest quantum risk due to their combination of long data confidentiality requirements, strict regulatory obligations, and high-value targets.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:4",
+    "question": "What industries face the highest quantum risk?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Bitcoin and Ethereum rely on ECDSA signatures (secp256k1) for transaction authorization, which Shor's algorithm would break by recovering private keys from exposed public keys.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:5",
+    "question": "What is the quantum threat to Bitcoin and Ethereum?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Grover's algorithm gives a quadratic speedup for brute-force key search. In the idealized query-count model that is the often-quoted halving: about 2^64 Grover iterations for a 128-bit key and 2^128 for a 256-bit key.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:6",
+    "question": "How does Grover's algorithm affect symmetric encryption?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Mosca's Theorem states that if the sum of your data's required confidentiality period and your organization's migration timeline exceeds the estimated time until a CRQC is available, then you must begin migrating now.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:7",
+    "question": "What is Mosca's Theorem?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Threats dashboard covers over 20 industries, each with detailed threat criticality levels, HNDL and HNFL risk assessments, and actionable mitigation strategies.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:8",
+    "question": "How many industries does the PQC Today Threats dashboard cover?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Physical qubits are hardware units; logical qubits use quantum error correction to make computations reliable. There is no universal physical-to-logical conversion ratio: code, physical error rate, connectivity, algorithm and target runtime matter.",
+    "eligibility": "reviewed",
+    "key": "faq:threats:9",
+    "question": "What is the difference between physical and logical qubits?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "According to NIST IR 8547 (final, October 2026), quantum-vulnerable public-key algorithms such as RSA and ECDSA are deprecated after 2030 and disallowed after 2035 for systems that follow NIST standards.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:1",
+    "question": "When does NIST plan to deprecate classical algorithms?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Microsoft has announced the integration of ML-KEM across its core infrastructure including Azure cloud services, Windows, and Microsoft 365, with hybrid PQC key exchange already available in some services.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:10",
+    "question": "When did Microsoft announce PQC transition?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "These three countries each publish dated milestones, but from different authorities and for different audiences, so they should not be lumped together.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:11",
+    "question": "What PQC timelines exist for Japan, Singapore, and Australia?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "France, through ANSSI, has set some of the most aggressive PQC timelines in Europe, requiring PQC support in qualified security products and mandating hybrid deployment as an immediate transitional measure.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:2",
+    "question": "Which country has the most aggressive PQC deadline?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "EU Recommendation 2024/1101 calls on member states to develop coordinated national strategies for transitioning to post-quantum cryptography, emphasizing crypto agility and hybrid approaches during the migration period.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:3",
+    "question": "What is the EU's PQC transition target?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The UK's National Cyber Security Centre (NCSC) has published a PQC migration roadmap with a target completion date of 2035, aligned with NIST's disallowance timeline.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:4",
+    "question": "When does the UK plan to complete PQC transition?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Canadian Centre for Cyber Security published ITSM.40.001, which defines a phased PQC migration approach including discovery (cryptographic inventory), planning (risk assessment and roadmap), and migration (implementation and validation).",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:5",
+    "question": "What are Canada's PQC migration phases?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "QUANTITY is a joint BSI and DLR (German Aerospace Center) initiative launched in March 2025 focused on quantum cryptanalysis — stress-testing PQC algorithm candidates to validate their security assumptions and inform algorithm selection, rather than deploying quantum-safe infrastructure directly.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:6",
+    "question": "What is Germany's QUANTITY initiative?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "There is no single current deadline accurately described as a 2033 CNSA 2.0 exclusive phase.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:7",
+    "question": "What is the CNSA 2.0 exclusive phase deadline?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Chrome (default since version 131, November 2024; version 124 shipped the earlier draft X25519Kyber768Draft00), Microsoft Edge, and Firefox all support the X25519MLKEM768 hybrid key exchange in TLS 1.3, combining classical X25519 ECDH with ML-KEM-768 for post-quantum protection.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:8",
+    "question": "What web browsers support ML-KEM for TLS?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The G7 Cyber Expert Group has recommended that financial sector institutions begin PQC transition planning, recognizing the systemic risk that quantum computing poses to the global financial system.",
+    "eligibility": "reviewed",
+    "key": "faq:timeline:9",
+    "question": "What is the G7 financial sector PQC target?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "SoftHSM WASM mode is a browser-based PKCS#11 version 3.2 HSM emulation featuring a dual-engine architecture with both C++ and Rust implementations for cross-check verification.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:1",
+    "question": "What is the SoftHSM WASM mode?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The BB84 QKD simulator is an interactive demonstration of the BB84 quantum key distribution protocol with a configurable Eve (eavesdropper) interception slider that shows how increasing interception rates raise the quantum bit error rate and trigger eavesdropper detection.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:2",
+    "question": "What is the BB84 QKD simulator?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The TLS Handshake Simulator lets you step through a complete TLS 1.3 handshake in classical (X25519), hybrid (X25519MLKEM768), and pure PQC (ML-KEM-768) modes, showing the byte-level content of each message and a side-by-side comparison of handshake size overhead.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:4",
+    "question": "What is the TLS Handshake Simulator?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PQC Configuration Generator produces ready-to-use server configuration snippets for deploying hybrid PQC TLS on nginx, Apache, and HAProxy, including the correct cipher suite strings, SSL/TLS protocol versions, and certificate paths.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:5",
+    "question": "What is the PQC Configuration Generator?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Risk Heatmap is a 5-by-5 likelihood-versus-impact matrix for visualizing and prioritizing PQC migration actions across different asset types, threat scenarios, and infrastructure components.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:6",
+    "question": "What is the Risk Heatmap?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The Crypto Agility Framework is an interactive workshop that guides you through CBOM scanning to inventory cryptographic usage, algorithm abstraction layer design for isolating crypto implementations from business logic, and a 12-category remediation prioritization system.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:7",
+    "question": "What is the Crypto Agility Framework?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "The PKCS#11 Simulator walks you through eight PQC operations using the PKCS#11 v3.2 API: token initialization, session management, ML-KEM key generation, key encapsulation, key decapsulation, ML-DSA signing, signature verification, and key attribute inspection.",
+    "eligibility": "reviewed",
+    "key": "faq:tools:8",
+    "question": "How does the PKCS#11 Simulator work?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "FIPS 140-3 specifies requirements for cryptographic modules. Algorithm validation, a submission listed as in process and a CMVP module validation certificate record different things.",
+    "eligibility": "reviewed",
+    "key": "fips-module-scope",
+    "question": "What is FIPS 140-3 and why does the validation backlog matter?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "RFC 10024 defines hybrid key agreement. TLS negotiates peer authentication separately. A trusted RSA certificate can authenticate a connection that negotiates X25519MLKEM768, so that connection has hybrid key agreement and classical authentication.",
+    "eligibility": "reviewed",
+    "key": "hybrid-tls-certificate",
+    "question": "Which certificate can authenticate a hybrid TLS 1.3 handshake?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Article 21(2)(h) of NIS2 calls for policies and procedures for cryptography and, where appropriate, encryption. The directive names no PQC algorithm or algorithm-specific migration deadline.",
+    "eligibility": "reviewed",
+    "key": "nis2-cryptography",
+    "question": "What does NIS2 require for PQC?",
+    "source": "hub_faq"
+   },
+   {
+    "answer": "Known-answer validation (such as ACVP vector testing) confirms that an implementation computes the right mathematical output, not that its compiled binary or silicon resists timing, power, electromagnetic, or fault-injection attacks.",
+    "eligibility": "reviewed",
+    "key": "pqc-implementation-security",
+    "question": "Why is mathematical security not enough — what is PQC implementation security?",
+    "source": "hub_faq"
+   }
+  ],
+  "version": 1
+ },
  "filters": {
+  "global_place": "Global",
   "industries": [
    {
     "cues": [
@@ -292,9 +1026,7 @@
     ],
     "match": [
      "EU",
-     "PQC-REGION-EU",
-     "PQC-REGION-EUROPE",
-     "PQC-REGION-EMEA",
+     "EMEA",
      "European Union",
      "Europe",
      "DE",
@@ -324,8 +1056,7 @@
     ],
     "match": [
      "US",
-     "PQC-REGION-US",
-     "PQC-REGION-AMERICAS",
+     "Americas",
      "United States"
     ]
    },
@@ -471,7 +1202,7 @@
      "asia-pacific"
     ],
     "match": [
-     "PQC-REGION-APAC",
+     "APAC",
      "JP",
      "KR",
      "AU",
@@ -489,7 +1220,7 @@
      "african"
     ],
     "match": [
-     "PQC-REGION-AFRICA",
+     "Africa",
      "ZA",
      "NG",
      "KE",
@@ -503,7 +1234,6 @@
      "international"
     ],
     "match": [
-     "PQC-REGION-GLOBAL",
      "Global",
      "International"
     ]
@@ -843,7 +1573,7 @@
     "prior": {
      "Data pages": {
       "path:/faq": 2.15,
-      "path:/sponsor": 0.8,
+      "path:/sponsor": -1.5,
       "type:page": 2.0
      },
      "Learn": {
@@ -1217,7 +1947,7 @@
    },
    "concept": {
     "about": "wants a term, algorithm, standard or idea explained",
-    "direct": false,
+    "direct": true,
     "examples": [
      "What is ML-KEM?",
      "Explain hybrid key exchange.",
@@ -1897,6 +2627,10 @@
    ]
   },
   "direct_shape": {
+   "concept": [
+    "^(?:what (?:is|are)|define|explain|describe)\\b",
+    "^what does .+ mean$"
+   ],
    "source_document": [
     "\\b(?:where (?:is|can i (?:find|read|get|download|see))|where to (?:find|read|get|download)|link to|url (?:for|of)|download|read the (?:original|standard|spec(?:ification)?|document|text))\\b"
    ]
@@ -1904,7 +2638,7 @@
   "intents": {
    "business_tool": [
     {
-     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|tco|total cost|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|board deck|exec(?:utive)? summary|executive|vendor risk|vendor questionnaire|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|crypto(?:graphic)? bill of materials|inventory of (?:crypto|cryptographic))\\b",
+     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|tco|total cost|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|board deck|exec(?:utive)? summary|executive(?!\\s+order)|vendor risk|vendor questionnaire|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|crypto(?:graphic)? bill of materials|inventory of (?:crypto|cryptographic))\\b",
      "w": 2
     },
     {
@@ -1920,7 +2654,7 @@
      "w": 3
     },
     {
-     "rx": "\\b(?:business|executive|management|board|cfo|ciso|compliance|governance|enterprise|organi[sz]ation)\\b",
+     "rx": "\\b(?:business|executive(?!\\s+order)|management|board|cfo|ciso|compliance|governance|enterprise|organi[sz]ation)\\b",
      "w": 1
     },
     {
@@ -2056,7 +2790,7 @@
      "w": 3
     },
     {
-     "rx": "^(?:what|which) (?:is|are|was) the (?:\\w+ ){0,3}(?:size|length|status|version|level|category|date|year|owner|publisher|author|country|region|license|licence|type|number|count|number of|cost|price|price of|key size|signature size|public key|ciphertext|enforcement body|enforcer|regulator|deadline|currency|maturity|rating|acronym|abbreviation)\\b",
+     "rx": "^(?:what|which) (?:is|are|was) the (?:[\\w-]+ ){0,3}(?:size|length|status|version|level|category|date|year|owner|publisher|author|country|region|license|licence|type|number|count|number of|cost|price|price of|key size|signature size|public key|ciphertext|enforcement body|enforcer|regulator|deadline|currency|maturity|rating|acronym|abbreviation)\\b",
      "w": 3
     },
     {
@@ -2082,6 +2816,11 @@
      "has_name": true,
      "rx": "\\bwhat (?:\\w+ ){0,2}(?:security level|security category|nist level|key size|signature size|public key size|ciphertext size)\\b",
      "w": 3
+    },
+    {
+     "has_name": true,
+     "rx": "\\b(?:cryptographic |math(?:ematical)? )?family\\b",
+     "w": 5
     },
     {
      "rx": "\\bhow (?:many|much) .{0,40}(?:bytes|bits|steps|modules|sections|lessons)\\b",
@@ -2397,7 +3136,7 @@
      "w": 3
     },
     {
-     "rx": "\\b(?:what(?:'s| is) new|anything new|new (?:on|in|here)|whats new|changelog|change log|release notes?|latest (?:release|update|changes?|version of the (?:site|hub))|recent (?:changes|updates|additions)|what changed|this (?:site|website|hub|page|app|platform)|the (?:site|website|hub)|pqc today|go to|open the|take me to|navigate|where is the .{1,40}(?:page|section|tab|menu)|(?:site|website|hub) (?:cover|offer|contain|have|include)|dark mode|light mode|my role|switch (?:role|persona|my role)|persona|bookmark\\w*|settings|faq|keyboard shortcuts?|accessib\\w+|sign (?:in|up)|log ?in|account|contact|feedback|about (?:this|the) (?:site|hub|website)|how (?:do|can) i (?:navigate|find|switch|change|save|export|share|install))\\b",
+     "rx": "\\b(?:what(?:'s| is) new|anything new|new (?:on|in|here)|whats new|changelog|change log|content revisions?|revision log|data trust log|release notes?|latest (?:release|update|changes?|version of the (?:site|hub))|recent (?:changes|updates|additions)|what changed|this (?:site|website|hub|page|app|platform)|the (?:site|website|hub)|pqc today|go to|open the|take me to|navigate|where is the .{1,40}(?:page|section|tab|menu)|(?:site|website|hub) (?:cover|offer|contain|have|include)|dark mode|light mode|my role|switch (?:role|persona|my role)|persona|bookmark\\w*|settings|faq|keyboard shortcuts?|accessib\\w+|sign (?:in|up)|log ?in|account|contact|feedback|about (?:this|the) (?:site|hub|website)|how (?:do|can) i (?:navigate|find|save|export|share|(?:switch|change) (?:my |the )?(?:role|persona|theme|mode|settings)|install (?:this |the )?(?:site|hub|app|pwa)))\\b",
      "w": 4
     },
     {
@@ -2479,6 +3218,7 @@
     }
    ]
   },
+  "off_topic_rx": "\\b(?:weather|temperature|capital of|population of|(?:stock |share |market )?price of|exchange rate|recipe for|calories in)\\b",
   "priority": [
    "not_fact",
    "risk",
@@ -2498,6 +3238,7 @@
    "site",
    "concept"
   ],
+  "refused_rx": "\\b(?:changelog|change log|content revisions?|revision log|data trust log|data file revisions?|last[- ](?:verified|checked|edited|modified)|verification dates?|edit history)\\b",
   "scope_rx": "\\b(?:quant\\w*|qunatum\\w*|qubit\\w*|pqc|postquantum|quantum[- ]?proof|crypt\\w*|crytpo\\w*|cipher\\w*|encrypt\\w*|decrypt\\w*|hybrid\\w*|handshake\\w*|rollout\\w*|cutover\\w*|sign(?:ing|ature|atures|ed|s|er)?|keys?|keypair\\w*|keygen\\w*|cert(?:s|ificate|ificates|ification|ified)?|hash(?:es|ing)?|kems?|mlkem\\w*|mldsa\\w*|slhdsa\\w*|fndsa\\w*|fn[- ]?dsa|dsa|rsa|ecc|ecdh|ecdsa|eddsa|ed25519|x25519\\w*|secp\\w*|aes|chacha\\w*|sha\\d*|shake\\d*|tls|mtls|dtls|ssh|vpn|ipsec|ikev2|wireguard|quic|https|hsm\\w*|softhsm\\w*|pki|kms|pkcs\\w*|kmip|fips\\w*|acvp|cmvp|eucc|common\\s+criteria|nist|sp\\s*800[- ]?\\d+|ietf|rfc|etsi|iso|iec|anssi|bsi|ncsc|cisa|nsa|enisa|cnsa\\w*|dora|nis2|eidas|hipaa|fedramp|fisma|pci|gdpr|sox|nerc[- ]?cip|executive\\s+order|cbom\\w*|sbom\\w*|oscal|kat|kats|lattice\\w*|isogen\\w*|code[- ]based|multivariate|stateless|stateful|shor\\w*|grover\\w*|mosca\\w*|crqc\\w*|hndl|hnfl|y2q|migrat\\w*|agilit\\w*|readiness|posture|mandat\\w*|compli\\w*|regulat\\w*|standard\\w*|algorithm\\w*|protocol\\w*|vendor\\w*|supplier\\w*|product\\w*|patent\\w*|threat\\w*|vulnerab\\w*|attack\\w*|breach\\w*|side[- ]channel\\w*|deadlin\\w*|mileston\\w*|timeline\\w*|roadmap\\w*|assess\\w*|playbook\\w*|scorecard\\w*|worksheet\\w*|heatmap\\w*|register|charter|policy|policies|govern\\w*|raci|roi|tco|kpis?|contingenc\\w*|firmware|boot|uefi|tpm|tee|enclave\\w*|smart[- ]?card\\w*|sim|esim|5g|6g|iot|ot|scada|avionics|aerospace|automotive|satellit\\w*|orbit|banking|banks|financial|healthcare|telecom\\w*|openssl|liboqs|boringssl|wolfssl|cloudflare|hashicorp|vault|wasm|sphincs\\w*|sphinc\\w*|kyber\\w*|kybr\\w*|kybir\\w*|dilithium\\w*|dillithium\\w*|dilithum\\w*|falcon\\w*|mceliece|frodokem|hqc|bike|ntru\\w*|saber|mayo|hawk|sqisign|faest|sdith|mqom|gemss|rainbow|xmss\\w*|lms|hss|wots\\w*|ascon|passkey\\w*|webauthn|fido\\w*|jwt|jws|jwe|jose|cose|oauth\\w*|oidc|saml|kerberos|ldap|dnssec|bgpsec|rpki|mls|signal|openpgp|pgp|smime|cms|x\\.?509|crl|ocsp|qkd|qrng|puf|trng|drbg|random\\w*|entropy|noise|tamper\\w*|security|secure|cyber\\w*|hardware|software|token\\w*|custody|rulebook|website|glossary|faq|playground|studio|simulation|simulator|sandbox|workbench|explore|navigate|browse|landed|3d|graph\\w*|sponsor\\w*|editorial|independ\\w*|licen[cs]\\w*|open[- ]source|privacy|terms|role|roles|persona\\w*|module\\w*|lesson\\w*|course\\w*|quiz\\w*|track\\w*|bookmark\\w*|progress|site|hub|page|zxwidget|zebra|zork|testland|acme)\\b",
   "second_ratio": 0.8,
   "strip_prefix": [

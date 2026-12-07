@@ -248,7 +248,13 @@ export async function answerOnThisThread(
   const loaded = await ensureLoaded()
   const persona: PersonaId | null =
     ctx.persona && loaded.roles.has(ctx.persona) ? ctx.persona : null
-  const raw = loaded.answerer.ask(question, persona, null, loaded.pageTag(ctx.page)) as Raw
+  const raw = loaded.answerer.ask(
+    question,
+    persona,
+    null,
+    loaded.pageTag(ctx.page),
+    ctx.objective ?? null
+  ) as Raw
   const intent = raw.intent as AssistantIntent
   const excludeLinks =
     intent === 'name' && raw.nameCard?.link
